@@ -41,7 +41,7 @@ func init() {
 					{"NewSd", evP("NewSd")},
 					{"HandleId", evP("HandleId")},
 					{"ObjectServer", evP("ObjectServer")},
-					{"SubjectLogonId", evP("SubjectLogonId")},
+					{"SubjectLogonId", evLuid("SubjectLogonId")},
 				},
 			}},
 			{Pred: "em_is_wmi_5857", Leaf: &Leaf{

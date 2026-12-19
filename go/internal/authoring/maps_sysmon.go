@@ -66,7 +66,7 @@ func init() {
 				NativeExtract: []Prop{
 					{"UtcTime", sysPl("UtcTime")},
 					{"ParentProcessGuid", sysPl("ParentProcessGuid")},
-					{"LogonId", sysPl("LogonId")},
+					{"LogonId", HexStr(sysPl("LogonId"))},
 					{"LogonGuid", sysPl("LogonGuid")},
 					{"OriginalFileName", sysPl("OriginalFileName")},
 					{"Company", sysPl("Company")},

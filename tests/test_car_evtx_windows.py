@@ -60,7 +60,7 @@ def test_4624_interactive_login():
     assert ev["owning_pid"] == "0x1FC"                       # hex, enrich parses it
     assert ev["guid"] == "user_session-WIN-1M3263ACE5D-Security-1234"
     # join keys / non-canonical detail surfaced into _native, never canonical
-    assert ev["_native"]["SubjectLogonId"] == "0x3E7"
+    assert ev["_native"]["SubjectLogonId"] == "0x3e7"
     assert ev["_native"]["LogonType"] == "2"
     assert ev["_native"]["WorkstationName"] == "WIN-1M3263ACE5D"
 
@@ -122,7 +122,7 @@ def test_4779_disconnect_is_logout_with_477x_field_names():
             "ClientName": "ATTACKER-PC", "ClientAddress": "192.168.1.50"}
     ev = go_normalize("evtx_security_sessions", _evtx(4779, "Security", data))
     assert ev["car_object"] == "user_session" and ev["car_action"] == "logout"
-    assert ev["user"] == "jcloudy" and ev["login_id"] == "0x2A5E1"
+    assert ev["user"] == "jcloudy" and ev["login_id"] == "0x2a5e1"
     assert ev["src_ip"] == "192.168.1.50"
     assert ev["uid"] is None                     # 4779 carries no SID: honest null
     assert ev["_native"]["ClientName"] == "ATTACKER-PC"
@@ -195,7 +195,7 @@ def test_4697_service_create_field_names():
     assert ev["image_path"] == "C:\\Tools\\pwn.exe" and ev["exe"] == "pwn.exe"
     assert ev["command_line"] == "C:\\Tools\\pwn.exe"
     assert ev["user"] == "SYSTEM"                # run-as account (LocalSystem→SYSTEM canonical), NOT the installer
-    assert ev["_native"]["SubjectLogonId"] == "0x2A5E1"   # installer LUID join key
+    assert ev["_native"]["SubjectLogonId"] == "0x2a5e1"   # installer LUID join key
     assert ev["_native"]["StartType"] == "2"
 
 
@@ -290,7 +290,7 @@ def test_sec_4688_maps_parent_process_and_subject_user():
     assert ev["user"] == "WIN-ABC$"                       # Target "-" -> Subject
     assert ev["command_line"] is None                    # cmdline auditing off — honest null
     assert ev["parent_pid"] == "0x4"                     # raw for enrich's hex-aware join
-    assert ev["_native"]["SubjectLogonId"] == "0x3E7"    # process -> user_session key
+    assert ev["_native"]["SubjectLogonId"] == "0x3e7"    # process -> user_session key
     # a process running AS a distinct target user keeps that user, not the creator
     ev2 = go_normalize("evtx_process", _sec_4688_parent(Payload=__import__("json").dumps(
         {"EventData": {"Data": [
@@ -339,7 +339,7 @@ def test_sec_4688_is_process_create():
     assert ev["integrity_level"] == "system"             # S-1-16-16384
     assert ev["sid"] == "S-1-5-18"                       # null-target falls through to Subject
     assert ev["command_line"] is None                    # not audited -> honest null
-    assert ev["_native"]["SubjectLogonId"] == "0x3E7"    # process -> session join key
+    assert ev["_native"]["SubjectLogonId"] == "0x3e7"    # process -> session join key
     assert ev["source_host"] == "WIN-1M3263ACE5D"
     # a real runas: Target names a different user -> that wins
     import json as _json

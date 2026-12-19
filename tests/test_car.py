@@ -47,7 +47,7 @@ def test_security_4624_is_authentication_success():
     assert ev["user"] is None                            # '-' is an honest blank
     assert ev["guid"].startswith("authentication-HOST1.example.com-Security-")
     assert ev["app_name"] == "svchost.exe"               # basename, per MITRE example
-    assert ev["_native"]["TargetLogonId"] == "0x338F0"   # join key surfaced
+    assert ev["_native"]["TargetLogonId"] == "0x338f0"   # join key, one rendering
 
 
 def test_security_4625_is_failure_with_reason():
@@ -232,5 +232,5 @@ def test_security_4672_admin_logon_grabs_role_and_privileges():
     assert ev["car_object"] == "authentication" and ev["car_action"] == "success"
     assert ev["user_role"] == "administrator"          # 4672 = admin privileges granted
     assert ev["uid"] == "S-1-5-18"
-    assert ev["_native"]["SubjectLogonId"] == "0x3E7"  # LUID for the end-cascade
+    assert ev["_native"]["SubjectLogonId"] == "0x3e7"  # LUID for the end-cascade
     assert "SeDebugPrivilege" in ev["_native"]["PrivilegeList"]

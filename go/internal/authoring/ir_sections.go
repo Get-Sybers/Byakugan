@@ -19,6 +19,7 @@ func irMarkerKinds() pyjson.Value {
 		"ext",
 		"first",
 		"hex_int",
+		"hex_str",
 		"host_label",
 		"lower",
 		"map_value",
@@ -51,6 +52,7 @@ func irRoutes() pyjson.Value {
 				"evtx_bits",
 				"evtx_rdp",
 				"evtx_more",
+				"evtx_kerberos_ntlm",
 			),
 		),
 		// goevtx.jsonl: goevtx (the evtx lane): the same record shape, one file per log
@@ -65,6 +67,7 @@ func irRoutes() pyjson.Value {
 				"evtx_bits",
 				"evtx_rdp",
 				"evtx_more",
+				"evtx_kerberos_ntlm",
 			),
 		),
 		pa(
@@ -442,6 +445,7 @@ func irEvtxMaps() pyjson.Value {
 		"evtx_bits",              // BITS-Client 59/60 -> http
 		"evtx_rdp",               // TerminalServices 21/24/25 -> user_session
 		"evtx_more",              // 4907/5857/20003/30803/7001/7002/7034 -> file/module/service/flow/user_session
+		"evtx_kerberos_ntlm",     // Security 4768/4769/4771/4776 -> authentication
 	)
 }
 
@@ -464,6 +468,7 @@ func irAdapters() pyjson.Value {
 				"evtx_bits",
 				"evtx_rdp",
 				"evtx_more",
+				"evtx_kerberos_ntlm",
 			),
 		),
 	)

@@ -1,0 +1,1990 @@
+{
+ "cases": [
+  {
+   "predicate": "is_sec_4768_ok",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_ok",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0\"}]}}"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_ok",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x00000000\"}]}}"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x00000000\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_ok",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0X0\"}]}}"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0X0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_ok",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \" 0x0 \"}]}}"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \" 0x0 \"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_ok",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x18\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x18\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_ok",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"24\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"24\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_ok",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0xC000006A\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0xC000006A\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_ok",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"3221225578\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"3221225578\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_ok",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_ok",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"-\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"-\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_ok",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_ok",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0xZZ\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0xZZ\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_ok",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"abc\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"abc\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_ok",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"1e3\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"1e3\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_ok",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"-1\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"-1\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_ok",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_ok",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_ok",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "not json"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "not json"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_ok",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "System",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "System",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_ok",
+   "rec": {
+    "EventId": "4768",
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": "4768",
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_ok",
+   "rec": {
+    "EventId": 4768.0,
+    "Channel": "Microsoft-Windows-Security-Auditing",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x12\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768.0,
+    "Channel": "Microsoft-Windows-Security-Auditing",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x12\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_ok",
+   "rec": {
+    "EventId": 4624,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4624,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_fail",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_fail",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_fail",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x00000000\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x00000000\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_fail",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0X0\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0X0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_fail",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \" 0x0 \"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \" 0x0 \"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_fail",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x18\"}]}}"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x18\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_fail",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"24\"}]}}"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"24\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_fail",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0xC000006A\"}]}}"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0xC000006A\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_fail",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"3221225578\"}]}}"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"3221225578\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_fail",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_fail",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"-\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"-\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_fail",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_fail",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0xZZ\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0xZZ\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_fail",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"abc\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"abc\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_fail",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"1e3\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"1e3\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_fail",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"-1\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"-1\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_fail",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_fail",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_fail",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "not json"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "Security",
+    "Payload": "not json"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_fail",
+   "rec": {
+    "EventId": 4768,
+    "Channel": "System",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4768,
+    "Channel": "System",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_fail",
+   "rec": {
+    "EventId": "4768",
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": "4768",
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_fail",
+   "rec": {
+    "EventId": 4768.0,
+    "Channel": "Microsoft-Windows-Security-Auditing",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x12\"}]}}"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4768.0,
+    "Channel": "Microsoft-Windows-Security-Auditing",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x12\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4768_fail",
+   "rec": {
+    "EventId": 4624,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4624,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_ok",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_ok",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0\"}]}}"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_ok",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x00000000\"}]}}"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x00000000\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_ok",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0X0\"}]}}"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0X0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_ok",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \" 0x0 \"}]}}"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \" 0x0 \"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_ok",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x18\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x18\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_ok",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"24\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"24\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_ok",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0xC000006A\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0xC000006A\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_ok",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"3221225578\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"3221225578\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_ok",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_ok",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"-\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"-\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_ok",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_ok",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0xZZ\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0xZZ\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_ok",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"abc\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"abc\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_ok",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"1e3\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"1e3\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_ok",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"-1\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"-1\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_ok",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_ok",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_ok",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "not json"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "not json"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_ok",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "System",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "System",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_ok",
+   "rec": {
+    "EventId": "4769",
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": "4769",
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_ok",
+   "rec": {
+    "EventId": 4769.0,
+    "Channel": "Microsoft-Windows-Security-Auditing",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x12\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769.0,
+    "Channel": "Microsoft-Windows-Security-Auditing",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x12\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_ok",
+   "rec": {
+    "EventId": 4624,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4624,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_fail",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_fail",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_fail",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x00000000\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x00000000\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_fail",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0X0\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0X0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_fail",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \" 0x0 \"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \" 0x0 \"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_fail",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x18\"}]}}"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x18\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_fail",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"24\"}]}}"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"24\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_fail",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0xC000006A\"}]}}"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0xC000006A\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_fail",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"3221225578\"}]}}"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"3221225578\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_fail",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_fail",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"-\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"-\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_fail",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_fail",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0xZZ\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0xZZ\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_fail",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"abc\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"abc\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_fail",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"1e3\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"1e3\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_fail",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"-1\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"-1\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_fail",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_fail",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_fail",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "not json"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "Security",
+    "Payload": "not json"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_fail",
+   "rec": {
+    "EventId": 4769,
+    "Channel": "System",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4769,
+    "Channel": "System",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_fail",
+   "rec": {
+    "EventId": "4769",
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": "4769",
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_fail",
+   "rec": {
+    "EventId": 4769.0,
+    "Channel": "Microsoft-Windows-Security-Auditing",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x12\"}]}}"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4769.0,
+    "Channel": "Microsoft-Windows-Security-Auditing",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x12\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4769_fail",
+   "rec": {
+    "EventId": 4624,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4624,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4771",
+   "rec": {
+    "EventId": 4771,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x18\"}]}}"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4771,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x18\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4771",
+   "rec": {
+    "EventId": 4771,
+    "Channel": "Security"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4771,
+    "Channel": "Security"
+   }
+  },
+  {
+   "predicate": "is_sec_4771",
+   "rec": {
+    "EventId": 4771,
+    "Channel": "System",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x18\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4771,
+    "Channel": "System",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x18\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4771",
+   "rec": {
+    "EventId": "4771",
+    "Channel": "Security"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": "4771",
+    "Channel": "Security"
+   }
+  },
+  {
+   "predicate": "is_sec_4771",
+   "rec": {
+    "EventId": 4624,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4624,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_ok",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_ok",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0\"}]}}"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_ok",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x00000000\"}]}}"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x00000000\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_ok",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0X0\"}]}}"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0X0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_ok",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \" 0x0 \"}]}}"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \" 0x0 \"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_ok",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x18\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x18\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_ok",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"24\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"24\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_ok",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0xC000006A\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0xC000006A\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_ok",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"3221225578\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"3221225578\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_ok",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_ok",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"-\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"-\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_ok",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_ok",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0xZZ\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0xZZ\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_ok",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"abc\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"abc\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_ok",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"1e3\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"1e3\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_ok",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"-1\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"-1\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_ok",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_ok",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_ok",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "not json"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "not json"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_ok",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "System",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "System",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_ok",
+   "rec": {
+    "EventId": "4776",
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": "4776",
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_ok",
+   "rec": {
+    "EventId": 4776.0,
+    "Channel": "Microsoft-Windows-Security-Auditing",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x12\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776.0,
+    "Channel": "Microsoft-Windows-Security-Auditing",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x12\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_ok",
+   "rec": {
+    "EventId": 4624,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4624,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_fail",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_fail",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_fail",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x00000000\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x00000000\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_fail",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0X0\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0X0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_fail",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \" 0x0 \"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \" 0x0 \"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_fail",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x18\"}]}}"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x18\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_fail",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"24\"}]}}"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"24\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_fail",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0xC000006A\"}]}}"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0xC000006A\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_fail",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"3221225578\"}]}}"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"3221225578\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_fail",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_fail",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"-\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"-\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_fail",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0x\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_fail",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0xZZ\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"0xZZ\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_fail",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"abc\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"abc\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_fail",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"1e3\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"1e3\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_fail",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"-1\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}, {\"@Name\": \"Status\", \"#text\": \"-1\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_fail",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"TargetUserName\", \"#text\": \"alice\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_fail",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_fail",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "not json"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "Security",
+    "Payload": "not json"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_fail",
+   "rec": {
+    "EventId": 4776,
+    "Channel": "System",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4776,
+    "Channel": "System",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_fail",
+   "rec": {
+    "EventId": "4776",
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": "4776",
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_fail",
+   "rec": {
+    "EventId": 4776.0,
+    "Channel": "Microsoft-Windows-Security-Auditing",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x12\"}]}}"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4776.0,
+    "Channel": "Microsoft-Windows-Security-Auditing",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x12\"}]}}"
+   }
+  },
+  {
+   "predicate": "is_sec_4776_fail",
+   "rec": {
+    "EventId": 4624,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4624,
+    "Channel": "Security",
+    "Payload": "{\"EventData\": {\"Data\": [{\"@Name\": \"Status\", \"#text\": \"0x0\"}]}}"
+   }
+  }
+ ]
+}

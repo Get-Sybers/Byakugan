@@ -53,7 +53,7 @@ func TestSecurity4624IsAuthenticationSuccess(t *testing.T) {
 		t.Fatalf("guid: %v", guid)
 	}
 	native, _ := get("_native").(*pyjson.Object)
-	if tl, _ := native.Get("TargetLogonId"); tl != "0x338F0" {
+	if tl, _ := native.Get("TargetLogonId"); tl != "0x338f0" { // hex_str: one rendering
 		t.Fatalf("TargetLogonId: %v", tl)
 	}
 	// Python event key order — the JSON contract downstream tools read

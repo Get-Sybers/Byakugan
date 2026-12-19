@@ -1,4 +1,4 @@
-// Package markers interprets the 24 marker kinds of the IR against a record —
+// Package markers interprets the marker kinds of the IR against a record —
 // the Go side of byakugan/normalize.py _resolve, ported clause by clause.
 // A spec is a plain field-name string or {"!": ["kind", arg...]} (the
 // export_ir encoding); sources recurse. tests/parity/genf/<family>.py records
@@ -8,6 +8,7 @@ package markers
 
 import (
 	"fmt"
+	"math/big"
 	"strings"
 	"sync"
 
@@ -335,6 +336,16 @@ func Resolve(spec pyjson.Value, rec *record.Record) (pyjson.Value, error) {
 		}
 		return nil, nil
 
+	case "hex_str":
+		v, err := Resolve(arg(args, 0), rec)
+		if err != nil {
+			return nil, err
+		}
+		if record.Blank(v) {
+			return nil, nil
+		}
+		return hexStr(record.Strip(record.PyStr(v))), nil
+
 	case "ts_before":
 		av, err := Resolve(arg(args, 0), rec)
 		if err != nil {
@@ -389,6 +400,21 @@ func Resolve(spec pyjson.Value, rec *record.Record) (pyjson.Value, error) {
 	default:
 		return nil, fmt.Errorf("markers: unknown source marker kind %q", kind)
 	}
+}
+
+// hexStr is the hex_str marker's body: every numeric rendering of a hex-typed
+// field ("0x3E7", "0x00000000000003e7", "999") becomes its shortest lower-case
+// 0x form ("0x3e7"); anything else is kept as recorded.
+func hexStr(s string) string {
+	digits, base, allowed := s, 10, "0123456789"
+	if strings.HasPrefix(s, "0x") || strings.HasPrefix(s, "0X") {
+		digits, base, allowed = s[2:], 16, "0123456789abcdefABCDEF"
+	}
+	if digits == "" || strings.Trim(digits, allowed) != "" {
+		return s
+	}
+	n, _ := new(big.Int).SetString(digits, base)
+	return "0x" + n.Text(16)
 }
 
 // arg returns args[i] or nil.

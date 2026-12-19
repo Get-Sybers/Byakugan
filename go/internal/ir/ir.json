@@ -11,6 +11,7 @@
   "ext",
   "first",
   "hex_int",
+  "hex_str",
   "host_label",
   "lower",
   "map_value",
@@ -371,6 +372,1317 @@
    ],
    "default": null
   },
+  "evtx_kerberos_ntlm": {
+   "variants": [
+    [
+     "is_sec_4768_ok",
+     {
+      "object": "authentication",
+      "action": "success",
+      "ts": "TimeCreated",
+      "guid": {
+       "fields": [
+        "Computer",
+        "Channel",
+        "EventRecordId"
+       ]
+      },
+      "host": {
+       "!": [
+        "host_label",
+        "Computer"
+       ]
+      },
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "target_user",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetUserName"
+         ]
+        }
+       ],
+       [
+        "method",
+        {
+         "!": [
+          "const",
+          "Kerberos"
+         ]
+        }
+       ],
+       [
+        "target_uid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetSid"
+         ]
+        }
+       ],
+       [
+        "target_ad_domain",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetDomainName"
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "EventId",
+       "EventRecordId",
+       "Channel",
+       "Computer",
+       "Payload",
+       "SourceFile",
+       "RemoteHost",
+       "MapDescription"
+      ],
+      "native_extract": [
+       [
+        "IpAddress",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "IpAddress"
+         ]
+        }
+       ],
+       [
+        "IpPort",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "IpPort"
+         ]
+        }
+       ],
+       [
+        "ServiceName",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "ServiceName"
+         ]
+        }
+       ],
+       [
+        "ServiceSid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "ServiceSid"
+         ]
+        }
+       ],
+       [
+        "TicketOptions",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TicketOptions"
+         ]
+        }
+       ],
+       [
+        "TicketEncryptionType",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TicketEncryptionType"
+         ]
+        }
+       ],
+       [
+        "PreAuthType",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "PreAuthType"
+         ]
+        }
+       ],
+       [
+        "Status",
+        {
+         "!": [
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "Status"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "LogonGuid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "LogonGuid"
+         ]
+        }
+       ],
+       [
+        "TransmittedServices",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TransmittedServices"
+         ]
+        }
+       ],
+       [
+        "CertIssuerName",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "CertIssuerName"
+         ]
+        }
+       ],
+       [
+        "CertSerialNumber",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "CertSerialNumber"
+         ]
+        }
+       ],
+       [
+        "CertThumbprint",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "CertThumbprint"
+         ]
+        }
+       ]
+      ]
+     }
+    ],
+    [
+     "is_sec_4768_fail",
+     {
+      "object": "authentication",
+      "action": "failure",
+      "ts": "TimeCreated",
+      "guid": {
+       "fields": [
+        "Computer",
+        "Channel",
+        "EventRecordId"
+       ]
+      },
+      "host": {
+       "!": [
+        "host_label",
+        "Computer"
+       ]
+      },
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "target_user",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetUserName"
+         ]
+        }
+       ],
+       [
+        "method",
+        {
+         "!": [
+          "const",
+          "Kerberos"
+         ]
+        }
+       ],
+       [
+        "target_uid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetSid"
+         ]
+        }
+       ],
+       [
+        "target_ad_domain",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetDomainName"
+         ]
+        }
+       ],
+       [
+        "decision_reason",
+        {
+         "!": [
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "Status"
+           ]
+          }
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "EventId",
+       "EventRecordId",
+       "Channel",
+       "Computer",
+       "Payload",
+       "SourceFile",
+       "RemoteHost",
+       "MapDescription"
+      ],
+      "native_extract": [
+       [
+        "IpAddress",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "IpAddress"
+         ]
+        }
+       ],
+       [
+        "IpPort",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "IpPort"
+         ]
+        }
+       ],
+       [
+        "ServiceName",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "ServiceName"
+         ]
+        }
+       ],
+       [
+        "ServiceSid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "ServiceSid"
+         ]
+        }
+       ],
+       [
+        "TicketOptions",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TicketOptions"
+         ]
+        }
+       ],
+       [
+        "TicketEncryptionType",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TicketEncryptionType"
+         ]
+        }
+       ],
+       [
+        "PreAuthType",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "PreAuthType"
+         ]
+        }
+       ],
+       [
+        "Status",
+        {
+         "!": [
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "Status"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "LogonGuid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "LogonGuid"
+         ]
+        }
+       ],
+       [
+        "TransmittedServices",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TransmittedServices"
+         ]
+        }
+       ],
+       [
+        "CertIssuerName",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "CertIssuerName"
+         ]
+        }
+       ],
+       [
+        "CertSerialNumber",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "CertSerialNumber"
+         ]
+        }
+       ],
+       [
+        "CertThumbprint",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "CertThumbprint"
+         ]
+        }
+       ]
+      ]
+     }
+    ],
+    [
+     "is_sec_4769_ok",
+     {
+      "object": "authentication",
+      "action": "success",
+      "ts": "TimeCreated",
+      "guid": {
+       "fields": [
+        "Computer",
+        "Channel",
+        "EventRecordId"
+       ]
+      },
+      "host": {
+       "!": [
+        "host_label",
+        "Computer"
+       ]
+      },
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "target_user",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetUserName"
+         ]
+        }
+       ],
+       [
+        "method",
+        {
+         "!": [
+          "const",
+          "Kerberos"
+         ]
+        }
+       ],
+       [
+        "target_ad_domain",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetDomainName"
+         ]
+        }
+       ],
+       [
+        "auth_target",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "ServiceName"
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "EventId",
+       "EventRecordId",
+       "Channel",
+       "Computer",
+       "Payload",
+       "SourceFile",
+       "RemoteHost",
+       "MapDescription"
+      ],
+      "native_extract": [
+       [
+        "IpAddress",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "IpAddress"
+         ]
+        }
+       ],
+       [
+        "IpPort",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "IpPort"
+         ]
+        }
+       ],
+       [
+        "ServiceName",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "ServiceName"
+         ]
+        }
+       ],
+       [
+        "ServiceSid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "ServiceSid"
+         ]
+        }
+       ],
+       [
+        "TicketOptions",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TicketOptions"
+         ]
+        }
+       ],
+       [
+        "TicketEncryptionType",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TicketEncryptionType"
+         ]
+        }
+       ],
+       [
+        "PreAuthType",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "PreAuthType"
+         ]
+        }
+       ],
+       [
+        "Status",
+        {
+         "!": [
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "Status"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "LogonGuid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "LogonGuid"
+         ]
+        }
+       ],
+       [
+        "TransmittedServices",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TransmittedServices"
+         ]
+        }
+       ],
+       [
+        "CertIssuerName",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "CertIssuerName"
+         ]
+        }
+       ],
+       [
+        "CertSerialNumber",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "CertSerialNumber"
+         ]
+        }
+       ],
+       [
+        "CertThumbprint",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "CertThumbprint"
+         ]
+        }
+       ]
+      ]
+     }
+    ],
+    [
+     "is_sec_4769_fail",
+     {
+      "object": "authentication",
+      "action": "failure",
+      "ts": "TimeCreated",
+      "guid": {
+       "fields": [
+        "Computer",
+        "Channel",
+        "EventRecordId"
+       ]
+      },
+      "host": {
+       "!": [
+        "host_label",
+        "Computer"
+       ]
+      },
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "target_user",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetUserName"
+         ]
+        }
+       ],
+       [
+        "method",
+        {
+         "!": [
+          "const",
+          "Kerberos"
+         ]
+        }
+       ],
+       [
+        "target_ad_domain",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetDomainName"
+         ]
+        }
+       ],
+       [
+        "auth_target",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "ServiceName"
+         ]
+        }
+       ],
+       [
+        "decision_reason",
+        {
+         "!": [
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "Status"
+           ]
+          }
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "EventId",
+       "EventRecordId",
+       "Channel",
+       "Computer",
+       "Payload",
+       "SourceFile",
+       "RemoteHost",
+       "MapDescription"
+      ],
+      "native_extract": [
+       [
+        "IpAddress",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "IpAddress"
+         ]
+        }
+       ],
+       [
+        "IpPort",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "IpPort"
+         ]
+        }
+       ],
+       [
+        "ServiceName",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "ServiceName"
+         ]
+        }
+       ],
+       [
+        "ServiceSid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "ServiceSid"
+         ]
+        }
+       ],
+       [
+        "TicketOptions",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TicketOptions"
+         ]
+        }
+       ],
+       [
+        "TicketEncryptionType",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TicketEncryptionType"
+         ]
+        }
+       ],
+       [
+        "PreAuthType",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "PreAuthType"
+         ]
+        }
+       ],
+       [
+        "Status",
+        {
+         "!": [
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "Status"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "LogonGuid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "LogonGuid"
+         ]
+        }
+       ],
+       [
+        "TransmittedServices",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TransmittedServices"
+         ]
+        }
+       ],
+       [
+        "CertIssuerName",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "CertIssuerName"
+         ]
+        }
+       ],
+       [
+        "CertSerialNumber",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "CertSerialNumber"
+         ]
+        }
+       ],
+       [
+        "CertThumbprint",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "CertThumbprint"
+         ]
+        }
+       ]
+      ]
+     }
+    ],
+    [
+     "is_sec_4771",
+     {
+      "object": "authentication",
+      "action": "failure",
+      "ts": "TimeCreated",
+      "guid": {
+       "fields": [
+        "Computer",
+        "Channel",
+        "EventRecordId"
+       ]
+      },
+      "host": {
+       "!": [
+        "host_label",
+        "Computer"
+       ]
+      },
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "target_user",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetUserName"
+         ]
+        }
+       ],
+       [
+        "method",
+        {
+         "!": [
+          "const",
+          "Kerberos"
+         ]
+        }
+       ],
+       [
+        "target_uid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetSid"
+         ]
+        }
+       ],
+       [
+        "target_ad_domain",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetDomainName"
+         ]
+        }
+       ],
+       [
+        "decision_reason",
+        {
+         "!": [
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "Status"
+           ]
+          }
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "EventId",
+       "EventRecordId",
+       "Channel",
+       "Computer",
+       "Payload",
+       "SourceFile",
+       "RemoteHost",
+       "MapDescription"
+      ],
+      "native_extract": [
+       [
+        "IpAddress",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "IpAddress"
+         ]
+        }
+       ],
+       [
+        "IpPort",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "IpPort"
+         ]
+        }
+       ],
+       [
+        "ServiceName",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "ServiceName"
+         ]
+        }
+       ],
+       [
+        "ServiceSid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "ServiceSid"
+         ]
+        }
+       ],
+       [
+        "TicketOptions",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TicketOptions"
+         ]
+        }
+       ],
+       [
+        "TicketEncryptionType",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TicketEncryptionType"
+         ]
+        }
+       ],
+       [
+        "PreAuthType",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "PreAuthType"
+         ]
+        }
+       ],
+       [
+        "Status",
+        {
+         "!": [
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "Status"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "LogonGuid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "LogonGuid"
+         ]
+        }
+       ],
+       [
+        "TransmittedServices",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TransmittedServices"
+         ]
+        }
+       ],
+       [
+        "CertIssuerName",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "CertIssuerName"
+         ]
+        }
+       ],
+       [
+        "CertSerialNumber",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "CertSerialNumber"
+         ]
+        }
+       ],
+       [
+        "CertThumbprint",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "CertThumbprint"
+         ]
+        }
+       ]
+      ]
+     }
+    ],
+    [
+     "is_sec_4776_ok",
+     {
+      "object": "authentication",
+      "action": "success",
+      "ts": "TimeCreated",
+      "guid": {
+       "fields": [
+        "Computer",
+        "Channel",
+        "EventRecordId"
+       ]
+      },
+      "host": {
+       "!": [
+        "host_label",
+        "Computer"
+       ]
+      },
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "target_user",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetUserName"
+         ]
+        }
+       ],
+       [
+        "hostname",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "Workstation"
+         ]
+        }
+       ],
+       [
+        "method",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "PackageName"
+         ]
+        }
+       ],
+       [
+        "auth_service",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "PackageName"
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "EventId",
+       "EventRecordId",
+       "Channel",
+       "Computer",
+       "Payload",
+       "SourceFile",
+       "RemoteHost",
+       "MapDescription"
+      ],
+      "native_extract": [
+       [
+        "Status",
+        {
+         "!": [
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "Status"
+           ]
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ],
+    [
+     "is_sec_4776_fail",
+     {
+      "object": "authentication",
+      "action": "failure",
+      "ts": "TimeCreated",
+      "guid": {
+       "fields": [
+        "Computer",
+        "Channel",
+        "EventRecordId"
+       ]
+      },
+      "host": {
+       "!": [
+        "host_label",
+        "Computer"
+       ]
+      },
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "target_user",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetUserName"
+         ]
+        }
+       ],
+       [
+        "hostname",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "Workstation"
+         ]
+        }
+       ],
+       [
+        "method",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "PackageName"
+         ]
+        }
+       ],
+       [
+        "auth_service",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "PackageName"
+         ]
+        }
+       ],
+       [
+        "decision_reason",
+        {
+         "!": [
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "Status"
+           ]
+          }
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "EventId",
+       "EventRecordId",
+       "Channel",
+       "Computer",
+       "Payload",
+       "SourceFile",
+       "RemoteHost",
+       "MapDescription"
+      ],
+      "native_extract": [
+       [
+        "Status",
+        {
+         "!": [
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "Status"
+           ]
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   ],
+   "default": null
+  },
   "evtx_more": {
    "variants": [
     [
@@ -558,9 +1870,14 @@
         "SubjectLogonId",
         {
          "!": [
-          "payload",
-          "Payload",
-          "SubjectLogonId"
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "SubjectLogonId"
+           ]
+          }
          ]
         }
        ]
@@ -1381,9 +2698,14 @@
         "SubjectLogonId",
         {
          "!": [
-          "payload",
-          "Payload",
-          "SubjectLogonId"
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "SubjectLogonId"
+           ]
+          }
          ]
         }
        ],
@@ -1698,9 +3020,14 @@
         "TargetLogonId",
         {
          "!": [
-          "payload",
-          "Payload",
-          "TargetLogonId"
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "TargetLogonId"
+           ]
+          }
          ]
         }
        ],
@@ -1708,9 +3035,14 @@
         "SubjectLogonId",
         {
          "!": [
-          "payload",
-          "Payload",
-          "SubjectLogonId"
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "SubjectLogonId"
+           ]
+          }
          ]
         }
        ],
@@ -1887,16 +3219,26 @@
           "first",
           {
            "!": [
-            "payload",
-            "Payload",
-            "SubStatus"
+            "hex_str",
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "SubStatus"
+             ]
+            }
            ]
           },
           {
            "!": [
-            "payload",
-            "Payload",
-            "Status"
+            "hex_str",
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "Status"
+             ]
+            }
            ]
           },
           {
@@ -1925,9 +3267,14 @@
         "TargetLogonId",
         {
          "!": [
-          "payload",
-          "Payload",
-          "TargetLogonId"
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "TargetLogonId"
+           ]
+          }
          ]
         }
        ],
@@ -1935,9 +3282,14 @@
         "SubjectLogonId",
         {
          "!": [
-          "payload",
-          "Payload",
-          "SubjectLogonId"
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "SubjectLogonId"
+           ]
+          }
          ]
         }
        ],
@@ -2051,9 +3403,14 @@
         "SubjectLogonId",
         {
          "!": [
-          "payload",
-          "Payload",
-          "SubjectLogonId"
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "SubjectLogonId"
+           ]
+          }
          ]
         }
        ],
@@ -2172,19 +3529,24 @@
         "login_id",
         {
          "!": [
-          "first",
+          "hex_str",
           {
            "!": [
-            "payload",
-            "Payload",
-            "TargetLogonId"
-           ]
-          },
-          {
-           "!": [
-            "payload",
-            "Payload",
-            "LogonID"
+            "first",
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "TargetLogonId"
+             ]
+            },
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "LogonID"
+             ]
+            }
            ]
           }
          ]
@@ -2299,9 +3661,14 @@
         "SubjectLogonId",
         {
          "!": [
-          "payload",
-          "Payload",
-          "SubjectLogonId"
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "SubjectLogonId"
+           ]
+          }
          ]
         }
        ],
@@ -2403,19 +3770,24 @@
         "login_id",
         {
          "!": [
-          "first",
+          "hex_str",
           {
            "!": [
-            "payload",
-            "Payload",
-            "TargetLogonId"
-           ]
-          },
-          {
-           "!": [
-            "payload",
-            "Payload",
-            "LogonID"
+            "first",
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "TargetLogonId"
+             ]
+            },
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "LogonID"
+             ]
+            }
            ]
           }
          ]
@@ -2521,9 +3893,14 @@
         "SubjectLogonId",
         {
          "!": [
-          "payload",
-          "Payload",
-          "SubjectLogonId"
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "SubjectLogonId"
+           ]
+          }
          ]
         }
        ],
@@ -2625,19 +4002,24 @@
         "login_id",
         {
          "!": [
-          "first",
+          "hex_str",
           {
            "!": [
-            "payload",
-            "Payload",
-            "TargetLogonId"
-           ]
-          },
-          {
-           "!": [
-            "payload",
-            "Payload",
-            "LogonID"
+            "first",
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "TargetLogonId"
+             ]
+            },
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "LogonID"
+             ]
+            }
            ]
           }
          ]
@@ -2743,9 +4125,14 @@
         "SubjectLogonId",
         {
          "!": [
-          "payload",
-          "Payload",
-          "SubjectLogonId"
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "SubjectLogonId"
+           ]
+          }
          ]
         }
        ],
@@ -2996,9 +4383,14 @@
         "SubjectLogonId",
         {
          "!": [
-          "payload",
-          "Payload",
-          "SubjectLogonId"
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "SubjectLogonId"
+           ]
+          }
          ]
         }
        ]
@@ -3214,9 +4606,14 @@
         "SubjectLogonId",
         {
          "!": [
-          "payload",
-          "Payload",
-          "SubjectLogonId"
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "SubjectLogonId"
+           ]
+          }
          ]
         }
        ]
@@ -3506,9 +4903,14 @@
         "LogonId",
         {
          "!": [
-          "payload",
-          "Payload",
-          "LogonId"
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "LogonId"
+           ]
+          }
          ]
         }
        ],
@@ -18061,7 +19463,8 @@
     "evtx_sysmon",
     "evtx_bits",
     "evtx_rdp",
-    "evtx_more"
+    "evtx_more",
+    "evtx_kerberos_ntlm"
    ]
   ],
   [
@@ -18074,7 +19477,8 @@
     "evtx_sysmon",
     "evtx_bits",
     "evtx_rdp",
-    "evtx_more"
+    "evtx_more",
+    "evtx_kerberos_ntlm"
    ]
   ],
   [
@@ -18396,7 +19800,8 @@
   "evtx_sysmon",
   "evtx_bits",
   "evtx_rdp",
-  "evtx_more"
+  "evtx_more",
+  "evtx_kerberos_ntlm"
  ],
  "adapters": {
   "jlecmd_dest": {
@@ -18415,7 +19820,8 @@
     "evtx_sysmon",
     "evtx_bits",
     "evtx_rdp",
-    "evtx_more"
+    "evtx_more",
+    "evtx_kerberos_ntlm"
    ]
   }
  },
@@ -19177,6 +20583,13 @@
   "is_sec_4624",
   "is_sec_4625",
   "is_sec_4672",
+  "is_sec_4768_fail",
+  "is_sec_4768_ok",
+  "is_sec_4769_fail",
+  "is_sec_4769_ok",
+  "is_sec_4771",
+  "is_sec_4776_fail",
+  "is_sec_4776_ok",
   "jl_is_dest_entry",
   "l2t_td_create",
   "l2t_td_delete",

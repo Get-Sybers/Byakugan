@@ -29,8 +29,8 @@ families:
     platform: [windows]
     domain: filesystem
     object: null            # event-log family: rows carry per-record objects
-    lanes: [evtx_bits, evtx_more, evtx_process, evtx_rdp, evtx_security,
-            evtx_security_sessions, evtx_services, evtx_sysmon]
+    lanes: [evtx_bits, evtx_kerberos_ntlm, evtx_more, evtx_process, evtx_rdp,
+            evtx_security, evtx_security_sessions, evtx_services, evtx_sysmon]
     surface: winevt
     fa: [{id: WindowsEventLogs, coverage: leaf}]
     default: {evidence: definitive, time: event-time}

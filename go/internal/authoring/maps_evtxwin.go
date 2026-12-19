@@ -35,7 +35,7 @@ func sessionProps() []Prop {
 	return []Prop{
 		{"user", UserCanon(First(evP("TargetUserName"), evP("AccountName"), "UserName"))},
 		{"uid", evP("TargetUserSid")},
-		{"login_id", First(evP("TargetLogonId"), evP("LogonID"))},
+		{"login_id", HexStr(First(evP("TargetLogonId"), evP("LogonID")))},
 		{"login_type", MapValue(evP("LogonType"), loginTypeTable, false)},
 		{"hostname", HostLabel("Computer")},
 		{"src_ip", Regex1(First(evP("IpAddress"), evP("ClientAddress")),
@@ -52,7 +52,7 @@ var sessionKeep = []string{
 func sessionNative() []Prop {
 	return []Prop{
 		{"LogonType", evP("LogonType")},
-		{"SubjectLogonId", evP("SubjectLogonId")},
+		{"SubjectLogonId", evLuid("SubjectLogonId")},
 		{"WorkstationName", evP("WorkstationName")},
 		{"ClientName", evP("ClientName")},
 		{"SessionName", evP("SessionName")},
@@ -85,7 +85,7 @@ func svcNative() []Prop {
 	return []Prop{
 		{"StartType", First(evP("StartType"), evP("ServiceStartType"))},
 		{"ServiceType", evP("ServiceType")},
-		{"SubjectLogonId", evP("SubjectLogonId")},
+		{"SubjectLogonId", evLuid("SubjectLogonId")},
 	}
 }
 
@@ -158,7 +158,7 @@ func init() {
 				Keep: []string{"EventId", "EventRecordId", "Channel", "Computer",
 					"Payload", "SourceFile", "MapDescription"},
 				NativeExtract: []Prop{
-					{"SubjectLogonId", evP("SubjectLogonId")},
+					{"SubjectLogonId", evLuid("SubjectLogonId")},
 					{"TokenElevationType", evP("TokenElevationType")},
 					{"MandatoryLabel", evP("MandatoryLabel")},
 					{"SubjectDomainName", evP("SubjectDomainName")},

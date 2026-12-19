@@ -47,6 +47,7 @@ func EpochTS(s Src) Src             { return env("epoch_ts", s) }
 func ExePath(s Src) Src             { return env("exe_path", s) }
 func HostLabel(s Src) Src           { return env("host_label", s) }
 func HexInt(s Src) Src              { return env("hex_int", s) }
+func HexStr(s Src) Src              { return env("hex_str", s) }
 func UnescapeBackslashes(s Src) Src { return env("unescape_backslashes", s) }
 func WinProgramPath(s Src) Src      { return env("win_program_path", s) }
 func WinProgramName(s Src) Src      { return env("win_program_name", s) }

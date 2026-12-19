@@ -102,6 +102,7 @@ DERIVATIONS: dict[str, Derivation] = {
     "evtx_bits": _evtxecmd("Microsoft-Windows-Bits-Client/Operational (59/60)"),
     "evtx_rdp": _evtxecmd("TerminalServices channels (21/24/25)"),
     "evtx_more": _evtxecmd("assorted channels (4907/5857/20003/30803/7001/7002/7034)"),
+    "evtx_kerberos_ntlm": _evtxecmd("Security channel (4768/4769/4771/4776)"),
     # ---- log2timeline / Plaso parsers ---------------------------------------
     "l2t_filestat": _plaso("filestat (file-system $STANDARD_INFORMATION times)",
                            "disk image / file system"),
@@ -240,7 +241,7 @@ def _leaves(entry: dict):
 # Classify how each CAR property is produced from the source record, so the
 # manifest self-documents which values are lifted verbatim vs derived/inferred.
 _DERIVE = {"basename", "ext", "lower", "domain_of", "epoch_ts", "concat",
-           "exe_path", "host_label", "hex_int", "unescape_backslashes",
+           "exe_path", "host_label", "hex_int", "hex_str", "unescape_backslashes",
            "replace", "at", "ts_before"}
 _INFER = {"regex1", "map_value"}
 

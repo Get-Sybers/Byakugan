@@ -17,6 +17,7 @@ routes:
   - evtx_bits
   - evtx_rdp
   - evtx_more
+  - evtx_kerberos_ntlm
 - match: goevtx.jsonl
   lanes:
   - evtx_security
@@ -27,6 +28,7 @@ routes:
   - evtx_bits
   - evtx_rdp
   - evtx_more
+  - evtx_kerberos_ntlm
 - match: conn.json
   lanes:
   - zeek_conn
@@ -193,6 +195,7 @@ evtx_maps:
 - evtx_bits
 - evtx_rdp
 - evtx_more
+- evtx_kerberos_ntlm
 adapters:
   jlecmd_dest:
     adapter: jlecmd
@@ -209,3 +212,4 @@ adapters:
     - evtx_bits
     - evtx_rdp
     - evtx_more
+    - evtx_kerberos_ntlm

@@ -12,7 +12,7 @@ import json
 
 from byakugan import normalize
 from go_engine import go_normalize
-from byakugan.normalize import (lower, user_canon, win_program_name,
+from byakugan.normalize import (hex_str, lower, user_canon, win_program_name,
                                        win_program_path)
 
 _r = normalize._resolve
@@ -131,3 +131,31 @@ def test_three_sources_converge_on_one_token():
     assert {_res(user_canon("v"), f) for f in forms} == {"SYSTEM"}
     svc = [r"NT AUTHORITY\NETWORK SERVICE", "Network Service", "NetworkService", "S-1-5-20"]
     assert {_res(user_canon("v"), f) for f in svc} == {"NETWORK SERVICE"}
+
+
+# --- hex-typed fields (logon ids, NTSTATUS): one rendering per value ---------
+# EvtxECmd, Plaso and goevtx each render the same number differently; the
+# engine's resolver is Go (go/internal/markers, replayed from
+# marker_vectors/hex_str.json) and this is its Python mirror.
+def test_hex_str_folds_every_numeric_rendering():
+    for rendering in ("0x3E7", "0x3e7", "0X3E7", "0x00000000000003e7", "999", " 999 ", 999):
+        assert _res(hex_str("v"), rendering) == "0x3e7", rendering
+    assert _res(hex_str("v"), "0") == "0x0" and _res(hex_str("v"), "0x0000000000000000") == "0x0"
+    assert _res(hex_str("v"), "3221225578") == "0xc000006a"
+
+
+def test_hex_str_keeps_what_is_not_a_number():
+    for kept in ("%%2313", "abc", "0x", "0xZZ", "-5", "1.5"):
+        assert _res(hex_str("v"), kept) == kept
+    for blank in (None, "", "-"):
+        assert _res(hex_str("v"), blank) is None
+
+
+def test_hex_str_through_the_engine():
+    payload = json.dumps({"EventData": {"Data": [
+        {"@Name": "TargetLogonId", "#text": "6003213"}, {"@Name": "LogonType", "#text": "2"}]}})
+    ev = go_normalize("evtx_security_sessions",
+                      {"EventId": 4624, "Channel": "Security", "Computer": "TestComputer",
+                       "EventRecordId": 31880, "TimeCreated": "2019-02-06T14:18:35Z",
+                       "Payload": payload})
+    assert ev["login_id"] == "0x5b9a0d"

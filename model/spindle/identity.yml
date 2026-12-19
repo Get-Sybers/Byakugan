@@ -794,6 +794,7 @@ external:
     - EventRecordId
   maps:
   - evtx_bits
+  - evtx_kerberos_ntlm
   - evtx_more
   - evtx_process
   - evtx_rdp
