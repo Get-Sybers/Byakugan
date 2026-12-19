@@ -2470,6 +2470,127 @@
        ]
       ]
      }
+    ],
+    [
+     "em_is_scm_7040",
+     {
+      "object": "service",
+      "action": "modify",
+      "ts": "TimeCreated",
+      "guid": {
+       "fields": [
+        "Computer",
+        "Channel",
+        "EventRecordId"
+       ]
+      },
+      "host": {
+       "!": [
+        "host_label",
+        "Computer"
+       ]
+      },
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "name",
+        {
+         "!": [
+          "first",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "param4"
+           ]
+          },
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "param1"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "hostname",
+        {
+         "!": [
+          "host_label",
+          "Computer"
+         ]
+        }
+       ],
+       [
+        "fqdn",
+        {
+         "!": [
+          "regex1",
+          "Computer",
+          "^([^.]+\\..+)$"
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "EventId",
+       "EventRecordId",
+       "Channel",
+       "Computer",
+       "Provider",
+       "Payload",
+       "SourceFile",
+       "MapDescription",
+       "UserName",
+       "UserId"
+      ],
+      "native_extract": [
+       [
+        "param1",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "param1"
+         ]
+        }
+       ],
+       [
+        "param2",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "param2"
+         ]
+        }
+       ],
+       [
+        "param3",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "param3"
+         ]
+        }
+       ],
+       [
+        "param4",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "param4"
+         ]
+        }
+       ]
+      ]
+     }
     ]
    ],
    "default": null
@@ -7245,6 +7366,587 @@
         }
        ]
       ]
+     }
+    ]
+   ],
+   "default": null
+  },
+  "goamcache": {
+   "variants": [
+    [
+     "goamcache_is_file_entry",
+     {
+      "object": "process",
+      "action": "create",
+      "ts": "FileKeyLastWriteTimestamp",
+      "guid": {
+       "fields": [
+        "FullPath",
+        "FileKeyLastWriteTimestamp"
+       ]
+      },
+      "host": null,
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "exe",
+        {
+         "!": [
+          "win_program_name",
+          "FullPath"
+         ]
+        }
+       ],
+       [
+        "image_path",
+        {
+         "!": [
+          "win_program_path",
+          "FullPath"
+         ]
+        }
+       ],
+       [
+        "sha1_hash",
+        {
+         "!": [
+          "lower",
+          "SHA1"
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "FileKeyLastWriteTimestamp",
+       "ProgramId",
+       "FullPath",
+       "Name",
+       "FileExtension",
+       "Publisher",
+       "ProductName",
+       "Version",
+       "ProductVersion",
+       "BinFileVersion",
+       "BinaryType",
+       "LinkDate",
+       "Size"
+      ],
+      "native_extract": [
+       [
+        "execution_inferred",
+        {
+         "!": [
+          "const",
+          true
+         ]
+        }
+       ],
+       [
+        "time_meaning",
+        {
+         "!": [
+          "const",
+          "amcache key write time, not run time"
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   ],
+   "default": null
+  },
+  "goappcompat": {
+   "variants": [
+    [
+     "goappcompat_is_entry",
+     {
+      "object": "process",
+      "action": "create",
+      "ts": "LastModifiedTimeUTC",
+      "guid": {
+       "fields": [
+        "SourceFile",
+        "ControlSet",
+        "CacheEntryPosition"
+       ]
+      },
+      "host": null,
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "exe",
+        {
+         "!": [
+          "win_program_name",
+          "Path"
+         ]
+        }
+       ],
+       [
+        "image_path",
+        {
+         "!": [
+          "win_program_path",
+          "Path"
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "ControlSet",
+       "CacheEntryPosition",
+       "Path",
+       "LastModifiedTimeUTC",
+       "SourceFile"
+      ],
+      "native_extract": [
+       [
+        "execution_inferred",
+        {
+         "!": [
+          "const",
+          true
+         ]
+        }
+       ],
+       [
+        "time_meaning",
+        {
+         "!": [
+          "const",
+          "file mtime, not run time"
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   ],
+   "default": null
+  },
+  "gole_create": {
+   "variants": [
+    [
+     "gole_has_created",
+     {
+      "object": "file",
+      "action": "create",
+      "ts": "TargetCreated",
+      "guid": {
+       "fields": [
+        "SourceFile"
+       ]
+      },
+      "host": null,
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "file_path",
+        {
+         "!": [
+          "first",
+          "LocalPath",
+          "TargetIDAbsolutePath"
+         ]
+        }
+       ],
+       [
+        "file_name",
+        {
+         "!": [
+          "basename",
+          {
+           "!": [
+            "first",
+            "LocalPath",
+            "TargetIDAbsolutePath"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "extension",
+        {
+         "!": [
+          "ext",
+          {
+           "!": [
+            "first",
+            "LocalPath",
+            "TargetIDAbsolutePath"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "user",
+        {
+         "!": [
+          "user_canon",
+          {
+           "!": [
+            "first",
+            {
+             "!": [
+              "regex1",
+              "SourceFile",
+              "(?i)[/\\\\]Users[/\\\\]([^/\\\\]+)[/\\\\]"
+             ]
+            },
+            {
+             "!": [
+              "regex1",
+              {
+               "!": [
+                "first",
+                "LocalPath",
+                "TargetIDAbsolutePath"
+               ]
+              },
+              "(?i)[/\\\\]Users[/\\\\]([^/\\\\]+)[/\\\\]"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "SourceFile",
+       "SourceModified",
+       "SourceAccessed",
+       "TargetCreated",
+       "TargetModified",
+       "TargetAccessed",
+       "FileSize",
+       "Name",
+       "RelativePath",
+       "WorkingDirectory",
+       "Arguments",
+       "IconLocation",
+       "CommonPath",
+       "HeaderFlags",
+       "FileAttributes"
+      ],
+      "native_extract": []
+     }
+    ]
+   ],
+   "default": null
+  },
+  "gole_modify": {
+   "variants": [
+    [
+     "gole_has_modified",
+     {
+      "object": "file",
+      "action": "modify",
+      "ts": "TargetModified",
+      "guid": {
+       "fields": [
+        "SourceFile"
+       ]
+      },
+      "host": null,
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "file_path",
+        {
+         "!": [
+          "first",
+          "LocalPath",
+          "TargetIDAbsolutePath"
+         ]
+        }
+       ],
+       [
+        "file_name",
+        {
+         "!": [
+          "basename",
+          {
+           "!": [
+            "first",
+            "LocalPath",
+            "TargetIDAbsolutePath"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "extension",
+        {
+         "!": [
+          "ext",
+          {
+           "!": [
+            "first",
+            "LocalPath",
+            "TargetIDAbsolutePath"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "user",
+        {
+         "!": [
+          "user_canon",
+          {
+           "!": [
+            "first",
+            {
+             "!": [
+              "regex1",
+              "SourceFile",
+              "(?i)[/\\\\]Users[/\\\\]([^/\\\\]+)[/\\\\]"
+             ]
+            },
+            {
+             "!": [
+              "regex1",
+              {
+               "!": [
+                "first",
+                "LocalPath",
+                "TargetIDAbsolutePath"
+               ]
+              },
+              "(?i)[/\\\\]Users[/\\\\]([^/\\\\]+)[/\\\\]"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "SourceFile",
+       "SourceModified",
+       "SourceAccessed",
+       "TargetCreated",
+       "TargetModified",
+       "TargetAccessed",
+       "FileSize",
+       "Name",
+       "RelativePath",
+       "WorkingDirectory",
+       "Arguments",
+       "IconLocation",
+       "CommonPath",
+       "HeaderFlags",
+       "FileAttributes"
+      ],
+      "native_extract": []
+     }
+    ]
+   ],
+   "default": null
+  },
+  "gole_read": {
+   "variants": [
+    [
+     "gole_has_accessed",
+     {
+      "object": "file",
+      "action": "read",
+      "ts": "TargetAccessed",
+      "guid": {
+       "fields": [
+        "SourceFile"
+       ]
+      },
+      "host": null,
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "file_path",
+        {
+         "!": [
+          "first",
+          "LocalPath",
+          "TargetIDAbsolutePath"
+         ]
+        }
+       ],
+       [
+        "file_name",
+        {
+         "!": [
+          "basename",
+          {
+           "!": [
+            "first",
+            "LocalPath",
+            "TargetIDAbsolutePath"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "extension",
+        {
+         "!": [
+          "ext",
+          {
+           "!": [
+            "first",
+            "LocalPath",
+            "TargetIDAbsolutePath"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "user",
+        {
+         "!": [
+          "user_canon",
+          {
+           "!": [
+            "first",
+            {
+             "!": [
+              "regex1",
+              "SourceFile",
+              "(?i)[/\\\\]Users[/\\\\]([^/\\\\]+)[/\\\\]"
+             ]
+            },
+            {
+             "!": [
+              "regex1",
+              {
+               "!": [
+                "first",
+                "LocalPath",
+                "TargetIDAbsolutePath"
+               ]
+              },
+              "(?i)[/\\\\]Users[/\\\\]([^/\\\\]+)[/\\\\]"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "SourceFile",
+       "SourceModified",
+       "SourceAccessed",
+       "TargetCreated",
+       "TargetModified",
+       "TargetAccessed",
+       "FileSize",
+       "Name",
+       "RelativePath",
+       "WorkingDirectory",
+       "Arguments",
+       "IconLocation",
+       "CommonPath",
+       "HeaderFlags",
+       "FileAttributes"
+      ],
+      "native_extract": []
+     }
+    ]
+   ],
+   "default": null
+  },
+  "gorb": {
+   "variants": [
+    [
+     "gorb_is_deletion",
+     {
+      "object": "file",
+      "action": "delete",
+      "ts": "DeletedOn",
+      "guid": {
+       "fields": [
+        "SourceName"
+       ]
+      },
+      "host": null,
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "file_path",
+        "FileName"
+       ],
+       [
+        "file_name",
+        {
+         "!": [
+          "basename",
+          "FileName"
+         ]
+        }
+       ],
+       [
+        "extension",
+        {
+         "!": [
+          "ext",
+          "FileName"
+         ]
+        }
+       ],
+       [
+        "user",
+        {
+         "!": [
+          "user_canon",
+          {
+           "!": [
+            "regex1",
+            "FileName",
+            "(?i)[/\\\\]Users[/\\\\]([^/\\\\]+)[/\\\\]"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "uid",
+        {
+         "!": [
+          "regex1",
+          "SourceName",
+          "(?i)[$_]Recycle\\.Bin[/\\\\](S-1-[0-9-]+)"
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "SourceName",
+       "FileType",
+       "FileSize",
+       "DeletedOn"
+      ],
+      "native_extract": []
      }
     ]
    ],
@@ -17463,6 +18165,222 @@
    ],
    "default": null
   },
+  "plaso_services": {
+   "variants": [
+    [
+     "plasosvc_is_service",
+     {
+      "object": "service",
+      "action": "metadata",
+      "ts": null,
+      "guid": {
+       "spindle": "plaso_services"
+      },
+      "host": {
+       "!": [
+        "host_label",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "image_hostname"
+         ]
+        }
+       ]
+      },
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "name",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "name"
+         ]
+        }
+       ],
+       [
+        "image_path",
+        {
+         "!": [
+          "exe_path",
+          {
+           "!": [
+            "payload",
+            "Record",
+            "image_path"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "exe",
+        {
+         "!": [
+          "basename",
+          {
+           "!": [
+            "exe_path",
+            {
+             "!": [
+              "payload",
+              "Record",
+              "image_path"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "command_line",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "image_path"
+         ]
+        }
+       ],
+       [
+        "user",
+        {
+         "!": [
+          "user_canon",
+          {
+           "!": [
+            "payload",
+            "Record",
+            "object_name"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "hostname",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "image_hostname"
+         ]
+        }
+       ],
+       [
+        "fqdn",
+        {
+         "!": [
+          "regex1",
+          {
+           "!": [
+            "payload",
+            "Record",
+            "image_hostname"
+           ]
+          },
+          "^([^.]+\\..+)$"
+         ]
+        }
+       ]
+      ],
+      "keep": [],
+      "native_extract": [
+       [
+        "data_type",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "data_type"
+         ]
+        }
+       ],
+       [
+        "key_path",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "key_path"
+         ]
+        }
+       ],
+       [
+        "last_write",
+        "Timestamp"
+       ],
+       [
+        "service_dll",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "service_dll"
+         ]
+        }
+       ],
+       [
+        "service_type",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "service_type"
+         ]
+        }
+       ],
+       [
+        "start_type",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "start_type"
+         ]
+        }
+       ],
+       [
+        "error_control",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "error_control"
+         ]
+        }
+       ],
+       [
+        "object_name",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "object_name"
+         ]
+        }
+       ],
+       [
+        "artefact_file",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "display_name"
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   ],
+   "default": null
+  },
   "plaso_shellitem": {
    "variants": [
     [
@@ -19562,7 +20480,8 @@
    [
     "plaso_exec_winreg",
     "plaso_registry",
-    "plaso_shellitem"
+    "plaso_shellitem",
+    "plaso_services"
    ]
   ],
   [
@@ -19746,27 +20665,37 @@
    []
   ],
   [
+   "gole.jsonl",
+   [
+    "gole_create",
+    "gole_modify",
+    "gole_read"
+   ]
+  ],
+  [
+   "gorb.jsonl",
+   [
+    "gorb"
+   ]
+  ],
+  [
+   "goamcache.jsonl",
+   [
+    "goamcache"
+   ]
+  ],
+  [
+   "goappcompat.jsonl",
+   [
+    "goappcompat"
+   ]
+  ],
+  [
    "gomft.jsonl",
    []
   ],
   [
-   "gole.jsonl",
-   []
-  ],
-  [
-   "gorb.jsonl",
-   []
-  ],
-  [
    "gosbe.jsonl",
-   []
-  ],
-  [
-   "goamcache.jsonl",
-   []
-  ],
-  [
-   "goappcompat.jsonl",
    []
   ],
   [
@@ -20381,6 +21310,19 @@
      ]
     ]
    },
+   "plaso_services": {
+    "object": "service",
+    "kind": "entity",
+    "scope": "intrinsic",
+    "version": 1,
+    "identity": [
+     [
+      "key_path",
+      "native.key_path",
+      null
+     ]
+    ]
+   },
    "plaso_shellitem": {
     "object": "file",
     "kind": "entity",
@@ -20436,6 +21378,41 @@
       "Computer",
       "Channel",
       "EventRecordId"
+     ]
+    }
+   },
+   "goamcache_entry": {
+    "object": "process",
+    "form": {
+     "fields": [
+      "FullPath",
+      "FileKeyLastWriteTimestamp"
+     ]
+    }
+   },
+   "goappcompat_entry": {
+    "object": "process",
+    "form": {
+     "fields": [
+      "SourceFile",
+      "ControlSet",
+      "CacheEntryPosition"
+     ]
+    }
+   },
+   "gole_lnk": {
+    "object": "file",
+    "form": {
+     "fields": [
+      "SourceFile"
+     ]
+    }
+   },
+   "gorb_record": {
+    "object": "file",
+    "form": {
+     "fields": [
+      "SourceName"
      ]
     }
    },
@@ -20563,6 +21540,7 @@
   "em_is_4907_file",
   "em_is_pnp_20003",
   "em_is_scm_7034",
+  "em_is_scm_7040",
   "em_is_smb_30803",
   "em_is_winlogon_7001",
   "em_is_winlogon_7002",
@@ -20578,6 +21556,12 @@
   "evtxx_is_bits_transfer",
   "evtxx_is_ts_session",
   "fse_is_record",
+  "goamcache_is_file_entry",
+  "goappcompat_is_entry",
+  "gole_has_accessed",
+  "gole_has_created",
+  "gole_has_modified",
+  "gorb_is_deletion",
   "is_http_origin",
   "is_http_tunnel",
   "is_sec_4624",
@@ -20620,6 +21604,7 @@
   "plasoshell_create",
   "plasoshell_modify",
   "plasoshell_read",
+  "plasosvc_is_service",
   "plasoweb_is_ff_cache",
   "plasoweb_is_ff_visit",
   "plasoweb_is_ie_visit",
@@ -21026,6 +22011,18 @@
     "guid": "a575d9ce-94fc-5bee-b275-796a81fdda40"
    },
    {
+    "name": "plaso_services",
+    "kind": "entity",
+    "version": 1,
+    "source": "synthetic",
+    "key": {
+     "_obj": "service",
+     "_v": 1,
+     "key_path": "HKEY_LOCAL_MACHINE\\System\\ControlSet001\\Services\\BITS"
+    },
+    "guid": "1524e30e-3fcf-537e-ac1b-b4bb62f9ee0d"
+   },
+   {
     "name": "plaso_shellitem",
     "kind": "entity",
     "version": 1,
@@ -21079,6 +22076,49 @@
      "EventRecordId": 2623
     },
     "guid": "process-WIN-1M3263ACE5D-Security-2623"
+   },
+   {
+    "name": "goamcache_entry",
+    "kind": "entity",
+    "source": "synthetic",
+    "car_object": "process",
+    "values": {
+     "FullPath": "c:\\windows\\system32\\notepad.exe",
+     "FileKeyLastWriteTimestamp": "2024-03-01T12:00:00Z"
+    },
+    "guid": "process-c:\\windows\\system32\\notepad.exe-2024-03-01T12:00:00Z"
+   },
+   {
+    "name": "goappcompat_entry",
+    "kind": "record",
+    "source": "synthetic",
+    "car_object": "process",
+    "values": {
+     "SourceFile": "/input/Windows/System32/config/SYSTEM",
+     "ControlSet": 1,
+     "CacheEntryPosition": 0
+    },
+    "guid": "process-/input/Windows/System32/config/SYSTEM-1-0"
+   },
+   {
+    "name": "gole_lnk",
+    "kind": "record",
+    "source": "real",
+    "car_object": "file",
+    "values": {
+     "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk"
+    },
+    "guid": "file-/input/Users/IEUser/Desktop/sample.lnk"
+   },
+   {
+    "name": "gorb_record",
+    "kind": "record",
+    "source": "synthetic",
+    "car_object": "file",
+    "values": {
+     "SourceName": "/input/_Recycle.Bin/S-1-5-21-1-2-3-1001/_IQ3K5N7.docx"
+    },
+    "guid": "file-/input/_Recycle.Bin/S-1-5-21-1-2-3-1001/_IQ3K5N7.docx"
    },
    {
     "name": "jlecmd_entry",

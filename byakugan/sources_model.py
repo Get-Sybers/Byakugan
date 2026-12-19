@@ -92,6 +92,11 @@ def _evtxecmd(channel: str) -> Derivation:
                       "raw Windows Event Log (.evtx)", alt=[_WINEVT_ALT])
 
 
+def _gowl(tool: str, parser: str, evidence: str) -> Derivation:
+    return Derivation(tool, "Get-Sybers", "https://github.com/Get-Sybers/gowindowlicker",
+                      parser, evidence)
+
+
 DERIVATIONS: dict[str, Derivation] = {
     # ---- raw Windows event logs via EvtxECmd (alt: Plaso winevt adapter) -----
     "evtx_security": _evtxecmd("Security channel (4624/4625/4672)"),
@@ -135,6 +140,8 @@ DERIVATIONS: dict[str, Derivation] = {
                                 "disk image (Windows registry hives)"),
     "plaso_registry": _plaso("winreg (registry key/value plugins)",
                              "disk image (Windows registry hives)"),
+    "plaso_services": _plaso("winreg/windows_services (the SYSTEM hive's Services key)",
+                             "disk image (Windows registry hives)"),
     "plaso_shellitem": _plaso("shell items (embedded, e.g. in lnk/registry)",
                               "disk image (embedded shell items)"),
     "plaso_fseventsd": _plaso("fseventsd (macOS FSEvents)",
@@ -161,6 +168,19 @@ DERIVATIONS: dict[str, Derivation] = {
                                 "https://github.com/Get-Sybers/GoDFIR-toolz",
                                 "Windows Prefetch (.pf)",
                                 "disk image (Windows Prefetch)"),
+    # The gowindowlicker sub-tools (Get-Sybers/gowindowlicker): one Windows
+    # artefact each, in the tool's own record shape.
+    "gorb": _gowl("gorb", "Recycle Bin $I records", "disk image ($Recycle.Bin)"),
+    "goappcompat": _gowl("goappcompat", "ShimCache (AppCompatCache value)",
+                         "disk image (SYSTEM registry hive)"),
+    "goamcache": _gowl("goamcache", "Amcache.hve (InventoryApplicationFile)",
+                       "disk image (Amcache.hve)"),
+    "gole_create": _gowl("gole", "Shell Link (.lnk) target creation time",
+                         "disk image (LNK shortcut files)"),
+    "gole_modify": _gowl("gole", "Shell Link (.lnk) target modification time",
+                         "disk image (LNK shortcut files)"),
+    "gole_read": _gowl("gole", "Shell Link (.lnk) target access time",
+                       "disk image (LNK shortcut files)"),
     # ---- Zeek ----------------------------------------------------------------
     "zeek_conn": Derivation("Zeek", "The Zeek Project", "https://zeek.org",
                             "conn.log", "network capture (pcap / live traffic)"),

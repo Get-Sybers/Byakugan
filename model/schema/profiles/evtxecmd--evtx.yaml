@@ -419,6 +419,12 @@ fields:
 - name: param2
   type: string
   binds: surplus
+- name: param3
+  type: string
+  binds: surplus
+- name: param4
+  type: string
+  binds: mapping
 - name: peer
   type: string
   binds: surplus

@@ -72,6 +72,7 @@ routes:
   - plaso_exec_winreg
   - plaso_registry
   - plaso_shellitem
+  - plaso_services
 - match: .L2tSyslog
   lanes:
   - plaso_exec_cron
@@ -163,17 +164,23 @@ routes:
   - jlecmd_dest
 - match: goese.jsonl
   lanes: []
+- match: gole.jsonl
+  lanes:
+  - gole_create
+  - gole_modify
+  - gole_read
+- match: gorb.jsonl
+  lanes:
+  - gorb
+- match: goamcache.jsonl
+  lanes:
+  - goamcache
+- match: goappcompat.jsonl
+  lanes:
+  - goappcompat
 - match: gomft.jsonl
   lanes: []
-- match: gole.jsonl
-  lanes: []
-- match: gorb.jsonl
-  lanes: []
 - match: gosbe.jsonl
-  lanes: []
-- match: goamcache.jsonl
-  lanes: []
-- match: goappcompat.jsonl
   lanes: []
 - match: gowxt.jsonl
   lanes: []

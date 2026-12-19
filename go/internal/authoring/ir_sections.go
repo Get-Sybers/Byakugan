@@ -151,12 +151,15 @@ func irRoutes() pyjson.Value {
 				"plaso_exec_prefetch",
 			),
 		),
+		// .L2tWinreg: one row can be several things at once — an execution
+		// artefact, the registry key it sits in, the service that key defines
 		pa(
 			".L2tWinreg",
 			pa(
 				"plaso_exec_winreg",
 				"plaso_registry",
 				"plaso_shellitem",
+				"plaso_services",
 			),
 		),
 		pa(
@@ -376,31 +379,45 @@ func irRoutes() pyjson.Value {
 			"goese.jsonl",
 			[]pyjson.Value{},
 		),
+		// gole.jsonl: gole shortcuts -> file, one event per recorded target time
+		pa(
+			"gole.jsonl",
+			pa(
+				"gole_create",
+				"gole_modify",
+				"gole_read",
+			),
+		),
+		// gorb.jsonl: gorb Recycle Bin $I records -> file/delete
+		pa(
+			"gorb.jsonl",
+			pa(
+				"gorb",
+			),
+		),
+		// goamcache.jsonl: goamcache InventoryApplicationFile entries -> process
+		pa(
+			"goamcache.jsonl",
+			pa(
+				"goamcache",
+			),
+		),
+		// goappcompat.jsonl: goappcompat ShimCache entries -> process
+		pa(
+			"goappcompat.jsonl",
+			pa(
+				"goappcompat",
+			),
+		),
 		// Go tools with no CAR map yet — routed to nothing EXPLICITLY (known, not
-		// unknown): a raw $MFT entry, a shortcut, a $I record, a shellbag, an
-		// Amcache/ShimCache entry, a Timeline activity. Their records stay raw.
+		// unknown): a raw $MFT entry, a shellbag, a Timeline activity. Their
+		// records stay raw.
 		pa(
 			"gomft.jsonl",
 			[]pyjson.Value{},
 		),
 		pa(
-			"gole.jsonl",
-			[]pyjson.Value{},
-		),
-		pa(
-			"gorb.jsonl",
-			[]pyjson.Value{},
-		),
-		pa(
 			"gosbe.jsonl",
-			[]pyjson.Value{},
-		),
-		pa(
-			"goamcache.jsonl",
-			[]pyjson.Value{},
-		),
-		pa(
-			"goappcompat.jsonl",
 			[]pyjson.Value{},
 		),
 		pa(
@@ -1081,6 +1098,19 @@ func irSpindle() pyjson.Value {
 					),
 				),
 			),
+			"plaso_services", po(
+				"object", "service",
+				"kind", "entity",
+				"scope", "intrinsic",
+				"version", pyjson.Int(1),
+				"identity", pa(
+					pa(
+						"key_path",
+						"native.key_path",
+						nil,
+					),
+				),
+			),
 			"plaso_shellitem", po(
 				"object", "file",
 				"kind", "entity",
@@ -1136,6 +1166,41 @@ func irSpindle() pyjson.Value {
 						"Computer",
 						"Channel",
 						"EventRecordId",
+					),
+				),
+			),
+			"goamcache_entry", po(
+				"object", "process",
+				"form", po(
+					"fields", pa(
+						"FullPath",
+						"FileKeyLastWriteTimestamp",
+					),
+				),
+			),
+			"goappcompat_entry", po(
+				"object", "process",
+				"form", po(
+					"fields", pa(
+						"SourceFile",
+						"ControlSet",
+						"CacheEntryPosition",
+					),
+				),
+			),
+			"gole_lnk", po(
+				"object", "file",
+				"form", po(
+					"fields", pa(
+						"SourceFile",
+					),
+				),
+			),
+			"gorb_record", po(
+				"object", "file",
+				"form", po(
+					"fields", pa(
+						"SourceName",
 					),
 				),
 			),
@@ -1632,6 +1697,19 @@ func irGolden() pyjson.Value {
 				),
 				"guid", "a575d9ce-94fc-5bee-b275-796a81fdda40",
 			),
+			// golden: synthetic: a Services subkey in the shape the LoneWolf rows have (tests/test_car_services.py)
+			po(
+				"name", "plaso_services",
+				"kind", "entity",
+				"version", pyjson.Int(1),
+				"source", "synthetic",
+				"key", po(
+					"_obj", "service",
+					"_v", pyjson.Int(1),
+					"key_path", "HKEY_LOCAL_MACHINE\\System\\ControlSet001\\Services\\BITS",
+				),
+				"guid", "1524e30e-3fcf-537e-ac1b-b4bb62f9ee0d",
+			),
 			// golden: synthetic: a shell item embedded in the lnk above
 			po(
 				"name", "plaso_shellitem",
@@ -1690,6 +1768,53 @@ func irGolden() pyjson.Value {
 					"EventRecordId", pyjson.Int(2623),
 				),
 				"guid", "process-WIN-1M3263ACE5D-Security-2623",
+			),
+			// golden: synthetic: the record goamcache writes for its own test hive
+			po(
+				"name", "goamcache_entry",
+				"kind", "entity",
+				"source", "synthetic",
+				"car_object", "process",
+				"values", po(
+					"FullPath", "c:\\windows\\system32\\notepad.exe",
+					"FileKeyLastWriteTimestamp", "2024-03-01T12:00:00Z",
+				),
+				"guid", "process-c:\\windows\\system32\\notepad.exe-2024-03-01T12:00:00Z",
+			),
+			// golden: synthetic: the record goappcompat writes for its own test hive
+			po(
+				"name", "goappcompat_entry",
+				"kind", "record",
+				"source", "synthetic",
+				"car_object", "process",
+				"values", po(
+					"SourceFile", "/input/Windows/System32/config/SYSTEM",
+					"ControlSet", pyjson.Int(1),
+					"CacheEntryPosition", pyjson.Int(0),
+				),
+				"guid", "process-/input/Windows/System32/config/SYSTEM-1-0",
+			),
+			// golden: real: the shortcut golnk ships as test data, as gole records it
+			po(
+				"name", "gole_lnk",
+				"kind", "record",
+				"source", "real",
+				"car_object", "file",
+				"values", po(
+					"SourceFile", "/input/Users/IEUser/Desktop/sample.lnk",
+				),
+				"guid", "file-/input/Users/IEUser/Desktop/sample.lnk",
+			),
+			// golden: synthetic: the record gorb writes for its own test $I file
+			po(
+				"name", "gorb_record",
+				"kind", "record",
+				"source", "synthetic",
+				"car_object", "file",
+				"values", po(
+					"SourceName", "/input/_Recycle.Bin/S-1-5-21-1-2-3-1001/_IQ3K5N7.docx",
+				),
+				"guid", "file-/input/_Recycle.Bin/S-1-5-21-1-2-3-1001/_IQ3K5N7.docx",
 			),
 			// golden: synthetic (tests/test_car_jlecmd.py shape)
 			po(

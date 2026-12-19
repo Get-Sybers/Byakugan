@@ -1057,6 +1057,110 @@
    "rec": {},
    "result": false,
    "rec_after": {}
+  },
+  {
+   "predicate": "em_is_scm_7040",
+   "rec": {
+    "EventId": 7040,
+    "Channel": "System"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 7040,
+    "Channel": "System"
+   }
+  },
+  {
+   "predicate": "em_is_scm_7040",
+   "rec": {
+    "EventId": "7040",
+    "Channel": "System"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": "7040",
+    "Channel": "System"
+   }
+  },
+  {
+   "predicate": "em_is_scm_7040",
+   "rec": {
+    "EventId": 7040.9,
+    "Channel": "System"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 7040.9,
+    "Channel": "System"
+   }
+  },
+  {
+   "predicate": "em_is_scm_7040",
+   "rec": {
+    "EventId": 7040,
+    "Channel": "Security"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 7040,
+    "Channel": "Security"
+   }
+  },
+  {
+   "predicate": "em_is_scm_7040",
+   "rec": {
+    "EventId": 7034,
+    "Channel": "System"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 7034,
+    "Channel": "System"
+   }
+  },
+  {
+   "predicate": "em_is_scm_7040",
+   "rec": {
+    "EventId": 7040
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 7040
+   }
+  },
+  {
+   "predicate": "em_is_scm_7040",
+   "rec": {
+    "EventId": null,
+    "Channel": "System"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": null,
+    "Channel": "System"
+   }
+  },
+  {
+   "predicate": "em_is_scm_7040",
+   "rec": {
+    "EventId": "0x1B80",
+    "Channel": "System"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": "0x1B80",
+    "Channel": "System"
+   }
+  },
+  {
+   "predicate": "em_is_scm_7040",
+   "rec": {
+    "Channel": "System"
+   },
+   "result": false,
+   "rec_after": {
+    "Channel": "System"
+   }
   }
  ]
 }

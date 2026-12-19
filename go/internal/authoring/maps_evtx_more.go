@@ -1,10 +1,10 @@
 package authoring
 
 // evtx_more — additional Windows event-log → CAR maps (Go-native port of
-// byakugan/mappings/evtx_more.py). One key, evtx_more, with seven variants:
+// byakugan/mappings/evtx_more.py). One key, evtx_more, with eight variants:
 //   4907(File)→file/acl_modify, WMI 5857→module/load, PnP 20003→service/create,
 //   SMB 30803→flow/start, Winlogon 7001/7002→user_session login/logout,
-//   SCM 7034→service/stop.
+//   SCM 7034→service/stop, SCM 7040→service/modify.
 //
 // Predicates em_is_* are already in go/internal/predicates. EVTX_HOST /
 // EVTX_FQDN / EVTX_KEEP mirror byakugan/mappings/_common.py.
@@ -133,6 +133,25 @@ func init() {
 				},
 				Keep:          evtxMoreKeep,
 				NativeExtract: []Prop{{"param2", evP("param2")}},
+			}},
+			// SCM 7040: a service's start type was changed. param4 is the
+			// service's key name (Vista and later); param1 its display name.
+			{Pred: "em_is_scm_7040", Leaf: &Leaf{
+				Object: "service", Action: "modify", Ts: "TimeCreated",
+				Guid: GuidFields("Computer", "Channel", "EventRecordId"),
+				Host: HostLabel("Computer"),
+				Props: []Prop{
+					{"name", First(evP("param4"), evP("param1"))},
+					{"hostname", HostLabel("Computer")},
+					{"fqdn", evtxFqdn()},
+				},
+				Keep: append(append([]string{}, evtxMoreKeep...), "UserId"),
+				NativeExtract: []Prop{
+					{"param1", evP("param1")},
+					{"param2", evP("param2")},
+					{"param3", evP("param3")},
+					{"param4", evP("param4")},
+				},
 			}},
 		},
 	})

@@ -70,6 +70,7 @@ evidences:
   when: SYSTEM hive services enumeration
   basis: Installed service configuration as hive content — a state assertion, no event time.
   sources:
+  - byakugan:ir.json
   - dfir-toolkit#10
 - object: service
   action: modify

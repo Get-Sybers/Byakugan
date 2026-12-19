@@ -436,6 +436,13 @@ evidences:
   - byakugan:ir.json
   - evtx-etw-resources#33
 - object: service
+  action: modify
+  evidence: definitive
+  time: event-time
+  basis: ir.json closure (scaffold — semantics from the family default)
+  sources:
+  - byakugan:ir.json
+- object: service
   action: stop
   evidence: definitive
   time: event-time

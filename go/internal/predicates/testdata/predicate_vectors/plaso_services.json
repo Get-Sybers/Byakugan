@@ -1,0 +1,108 @@
+{
+ "cases": [
+  {
+   "predicate": "plasosvc_is_service",
+   "rec": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "BITS"
+    }
+   },
+   "result": true,
+   "rec_after": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "BITS"
+    }
+   }
+  },
+  {
+   "predicate": "plasosvc_is_service",
+   "rec": {
+    "Record": {
+     "data_type": "windows:registry:key_value"
+    }
+   },
+   "result": false,
+   "rec_after": {
+    "Record": {
+     "data_type": "windows:registry:key_value"
+    }
+   }
+  },
+  {
+   "predicate": "plasosvc_is_service",
+   "rec": {
+    "Record": {
+     "data_type": "windows:registry:service:x"
+    }
+   },
+   "result": false,
+   "rec_after": {
+    "Record": {
+     "data_type": "windows:registry:service:x"
+    }
+   }
+  },
+  {
+   "predicate": "plasosvc_is_service",
+   "rec": {
+    "Record": {
+     "data_type": null
+    }
+   },
+   "result": false,
+   "rec_after": {
+    "Record": {
+     "data_type": null
+    }
+   }
+  },
+  {
+   "predicate": "plasosvc_is_service",
+   "rec": {
+    "Record": {}
+   },
+   "result": false,
+   "rec_after": {
+    "Record": {}
+   }
+  },
+  {
+   "predicate": "plasosvc_is_service",
+   "rec": {
+    "Record": null
+   },
+   "result": false,
+   "rec_after": {
+    "Record": null
+   }
+  },
+  {
+   "predicate": "plasosvc_is_service",
+   "rec": {
+    "Record": "windows:registry:service"
+   },
+   "result": false,
+   "rec_after": {
+    "Record": "windows:registry:service"
+   }
+  },
+  {
+   "predicate": "plasosvc_is_service",
+   "rec": {},
+   "result": false,
+   "rec_after": {}
+  },
+  {
+   "predicate": "plasosvc_is_service",
+   "rec": {
+    "data_type": "windows:registry:service"
+   },
+   "result": false,
+   "rec_after": {
+    "data_type": "windows:registry:service"
+   }
+  }
+ ]
+}

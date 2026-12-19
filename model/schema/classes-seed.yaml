@@ -62,7 +62,7 @@ families:
     platform: [windows]
     domain: filesystem
     object: process
-    lanes: ["plaso_exec_winreg/amcache", "plaso_exec_winreg/amcache_link_time"]
+    lanes: [goamcache, "plaso_exec_winreg/amcache", "plaso_exec_winreg/amcache_link_time"]
     surface: amcache
     fa: [{id: WindowsAMCacheHveFile, coverage: leaf}]
     default: {evidence: heuristic, time: bounded}
@@ -70,7 +70,7 @@ families:
     platform: [windows]
     domain: filesystem
     object: process
-    lanes: ["plaso_exec_winreg/appcompatcache"]
+    lanes: [goappcompat, "plaso_exec_winreg/appcompatcache"]
     surface: shimcache
     fa: [{id: WindowsAppCompatCache, coverage: leaf}]
     default: {evidence: heuristic, time: bounded}
@@ -86,7 +86,7 @@ families:
     platform: [windows]
     domain: filesystem
     object: windows-registry-key
-    lanes: [recmd_batch, plaso_registry, "plaso_exec_winreg/bam"]
+    lanes: [recmd_batch, plaso_registry, plaso_services, "plaso_exec_winreg/bam"]
     surface: registry-core
     fa: [{id: WindowsSystemRegistryFilesAndTransactionLogs, coverage: leaf},
          {id: WindowsUserRegistryFiles, coverage: leaf}]
@@ -111,7 +111,7 @@ families:
     platform: [windows]
     domain: filesystem
     object: file
-    lanes: [jlecmd_dest, l2t_lnk]
+    lanes: [gole_create, gole_modify, gole_read, jlecmd_dest, l2t_lnk]
     surface: recent
     fa: [{id: WindowsUserRecentFiles, coverage: leaf}, {id: WindowsUserJumpLists, coverage: leaf}]
     default: {evidence: heuristic, time: event-time}
@@ -119,7 +119,7 @@ families:
     platform: [windows]
     domain: filesystem
     object: file
-    lanes: [l2t_recyclebin]
+    lanes: [gorb, l2t_recyclebin]
     surface: recyclebin
     fa: [{id: WindowsRecycleBinMetadata, coverage: leaf}]
     default: {evidence: definitive, time: event-time}

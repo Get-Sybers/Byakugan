@@ -20,9 +20,12 @@ def test_framework_files_are_routed():
     assert pipeline.route("goprefetch.jsonl") == ["prefetch_dump"]
     assert pipeline.route("gojle.jsonl") == ["jlecmd_dest"]
     assert pipeline.route("NetworkDataUsage.jsonl") == ["esedump_srum"]
+    assert pipeline.route("gorb.jsonl") == ["gorb"]
+    assert pipeline.route("goamcache.jsonl") == ["goamcache"]
+    assert pipeline.route("goappcompat.jsonl") == ["goappcompat"]
+    assert pipeline.route("gole.jsonl") == ["gole_create", "gole_modify", "gole_read"]
     # known, not unknown: the index and the tools with no CAR map route to nothing explicitly
-    for name in ("goese.jsonl", "gomft.jsonl", "gole.jsonl", "gorb.jsonl", "gosbe.jsonl",
-                 "goamcache.jsonl", "goappcompat.jsonl", "gowxt.jsonl"):
+    for name in ("goese.jsonl", "gomft.jsonl", "gosbe.jsonl", "gowxt.jsonl"):
         assert pipeline.route(name) == [], name
     # every known Go tool's <tool>.jsonl has an explicit route (mapped, or to nothing)
     for tool in pipeline.GODFIR_TOOLS:
