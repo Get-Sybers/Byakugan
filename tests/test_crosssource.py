@@ -10,7 +10,7 @@ import os
 
 import pytest
 
-from byakugan import crosssource, store
+from byakugan import crosssource, ids, store
 
 
 def _store(case_dir, source, events):
@@ -298,3 +298,52 @@ def test_image_lead_never_crosses_hosts(tmp_path):
     # no shared hash, different hosts -> no image convergence
     assert [c for c in crosssource.converge(d) if c["tier"] == "heuristic_image"] == []
 
+
+# --------------------------------------------------------------------------- #
+# an empty or default host is un-joinable, never a match (CAR-CrossSource.md)
+# --------------------------------------------------------------------------- #
+@pytest.mark.parametrize("host", ["", None, "-", "  ", "localhost", "LOCALHOST.localdomain"])
+def test_image_lead_never_fuses_hostless_sources(tmp_path, host):
+    d = str(tmp_path)
+    # two appliance sources, neither naming a host, both running the same binary
+    _store(d, "pfsense", [_proc("x", host=host, exe="cmd.exe")])
+    _store(d, "dualserver", [_proc("y", host=host, exe="cmd.exe")])
+    assert crosssource.converge(d) == []
+
+
+def _packaged_file(host):
+    # an intrinsic identity every install of one distro package shares: the
+    # same path with the same packaged mtime
+    key = {"_obj": "file", "_v": 1, "file_path": "/usr/bin/ls",
+           "event_time": "2019-02-28T15:30:31+00:00"}
+    return {"car_object": "file", "car_action": "modify", "guid": ids.guid_of(key),
+            "source_host": host, "timestamp": key["event_time"], "file_path": key["file_path"],
+            "source_artefact": "l2t_filestat",
+            "_native": {"spindle_key": key, "spindle_scope": "intrinsic"}}
+
+
+def test_record_identity_never_fuses_hostless_sources(tmp_path):
+    d = str(tmp_path)
+    _store(d, "pfsense", [_packaged_file("")])
+    _store(d, "dualserver", [_packaged_file("")])
+    assert crosssource.converge(d) == []
+
+
+def test_record_identity_still_joins_a_named_host(tmp_path):
+    d = str(tmp_path)
+    # the same record of one named host, parsed by two tools: a union
+    _store(d, "plaso", [_packaged_file("WEB01")])
+    _store(d, "second-tool", [_packaged_file("WEB01")])
+    (c,) = crosssource.converge(d)
+    assert c["tier"] == "definitive_record" and c["join_key"][0] == "WEB01"
+
+
+def test_hostless_rows_still_converge_on_host_independent_keys(tmp_path):
+    d = str(tmp_path)
+    # content identity needs no host: the same bytes are the same bytes
+    for src, guid in (("a", "f-1"), ("b", "f-2")):
+        _store(d, src, [{"car_object": "file", "car_action": "create", "guid": guid,
+                         "source_host": "", "timestamp": "2026-01-01T00:00:00Z",
+                         "sha256_hash": "DEADBEEF"}])
+    (c,) = crosssource.converge(d)
+    assert c["tier"] == "definitive_content"

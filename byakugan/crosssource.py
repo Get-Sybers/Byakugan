@@ -38,6 +38,10 @@ doubt; anything else is heuristic; what cannot be known is an honest null):
                       possibly a different process instance. A lead, never a
                       destructive merge — tagged heuristic so a consumer can weigh it.
 
+The two host-scoped tiers (definitive_record, heuristic_image) need a host
+that names a machine: a row whose `source_host` is empty or a shared default
+joins nothing on them, so hostless sources never fuse into one phantom host.
+
     python -m byakugan.crosssource <case-dir> [--out FILE] [--tier ...]
 """
 from __future__ import annotations
@@ -77,9 +81,23 @@ _META = {"event_id", "_row_index", "car_object", "native", "_native", "_source",
          "link_confidence", "source_artefact"}
 
 
+# Host values that name no machine: a blank, the parsers' "-" placeholder and
+# the default name every unconfigured Linux image or appliance shares. Sources
+# carrying one are unrelated until proven otherwise (CAR-CrossSource.md).
+_NO_HOST = {"", "-", "localhost", "localhost.localdomain"}
+
+
 def _basename(p) -> str:
     import re
     return re.split(r"[\\/]", str(p))[-1]
+
+
+def _joinable_host(host) -> str | None:
+    """`host` when it names a machine, else None. A host-scoped join key
+    needs one: an empty or default host is un-joinable, never a match."""
+    if host is None or str(host).strip().lower() in _NO_HOST:
+        return None
+    return host
 
 
 # --- canonical native GUID join keys (B1) ---------------------------------- #
@@ -172,8 +190,8 @@ def _keys(row: dict) -> list[tuple[str, tuple]]:
     """The convergence keys a row participates in, strongest first."""
     keys: list[tuple[str, tuple]] = []
     obj = row["car_object"]
-    host = row.get("source_host")
-    if spindle.equatable_across_sources(row):
+    host = _joinable_host(row.get("source_host"))
+    if host is not None and spindle.equatable_across_sources(row):
         # same record across sources: host + object + guid (+ version via the key)
         ver = (row.get("native") or {}).get("spindle_key", {})
         v = ver.get("_v") if isinstance(ver, dict) else None
@@ -190,7 +208,7 @@ def _keys(row: dict) -> list[tuple[str, tuple]]:
         # a USN change and a registry mount both name; the host a MachineGuid
         # identifies) — keyed on (class, value), host- and object-independent
         keys.append((DEFINITIVE_NATIVE_ID, (cls, val)))
-    if obj in _IMAGED:
+    if host is not None and obj in _IMAGED:
         ik = _image_key(row)
         if ik:
             keys.append((HEURISTIC_IMAGE, (host, obj, ik)))
