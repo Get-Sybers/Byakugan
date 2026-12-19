@@ -17,6 +17,20 @@ def test_smtp_starttls_stays_raw_but_content_maps_to_email():
     assert ev["src_domain"] == "evil.com" and ev["subject"] == "hi"
 
 
+def test_smtp_reply_to_and_received_chain_reach_their_columns():
+    rec = {"ts": 1341856306.0, "uid": "Cs", "trans_depth": 1, "id.orig_h": "10.0.0.5",
+           "id.resp_h": "1.2.3.4", "helo": "mail", "mailfrom": "a@evil.com",
+           "rcptto": "v@corp.com", "from": "A <a@evil.com>", "to": "v@corp.com", "subject": "hi",
+           "reply_to": "collect@elsewhere.example", "path": ["1.2.3.4", "10.0.0.5", "192.0.2.77"]}
+    ev = go_normalize("zeek_smtp", rec)
+    # Reply-To differs from the envelope sender: the phishing tell, kept as recorded
+    assert ev["return_address"] == "collect@elsewhere.example" != ev["src_address"]
+    assert ev["server_relay"] == ["1.2.3.4", "10.0.0.5", "192.0.2.77"]
+    assert ev["_native"]["path"] == ev["server_relay"]       # still kept beside the column
+    bare = go_normalize("zeek_smtp", {k: v for k, v in rec.items() if k not in ("reply_to", "path")})
+    assert bare["return_address"] is None and bare["server_relay"] is None
+
+
 def test_files_is_network_observed_file_with_mime_and_flow_link():
     rec = {"ts": 1341856306.0, "fuid": "FdEQ", "uid": "Cno6", "source": "HTTP",
            "mime_type": "application/x-dosexec", "seen_bytes": 94208}

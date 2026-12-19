@@ -20,6 +20,7 @@ variants:
   - image_path
   - pid
   - user
+  - uid
   - hostname
   - fqdn
 - when: em_is_wmi_5857

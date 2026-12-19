@@ -75,6 +75,9 @@ fields:
 - name: orig_bytes
   type: int
   binds: mapping
+- name: path
+  type: string
+  binds: mapping
 - name: proto
   type: string
   binds: mapping
@@ -85,6 +88,9 @@ fields:
   type: string
   binds: mapping
 - name: referrer
+  type: string
+  binds: mapping
+- name: reply_to
   type: string
   binds: mapping
 - name: request_body_len

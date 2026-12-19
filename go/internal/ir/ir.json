@@ -1795,6 +1795,16 @@
         }
        ],
        [
+        "uid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "SubjectUserSid"
+         ]
+        }
+       ],
+       [
         "hostname",
         {
          "!": [
@@ -20358,6 +20368,14 @@
        [
         "date",
         "date"
+       ],
+       [
+        "return_address",
+        "reply_to"
+       ],
+       [
+        "server_relay",
+        "path"
        ]
       ],
       "keep": [

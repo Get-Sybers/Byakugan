@@ -29,6 +29,11 @@ func init() {
 					{"to", "to"},
 					{"subject", "subject"},
 					{"date", "date"},
+					// the Reply-To header: attacker-chosen, so a mismatch with
+					// src_address is a signal and never an identity
+					{"return_address", "reply_to"},
+					// the Received chain zeek read out of the headers
+					{"server_relay", "path"},
 				},
 				Keep: []string{
 					"uid", "trans_depth", "helo", "path", "tls", "fuids",

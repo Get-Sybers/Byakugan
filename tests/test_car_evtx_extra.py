@@ -44,3 +44,29 @@ def test_ts_session_userdata_and_local_is_null_ip():
     assert go_normalize("evtx_rdp", _ts(24))["car_action"] == "logout"
     rdp = go_normalize("evtx_rdp", _ts(21, "10.0.0.9"))
     assert rdp["src_ip"] == "10.0.0.9"                 # a real remote source
+
+
+# --- Security 4907: the auditing settings on a file were changed --------------
+# SYNTHETIC, in the EvtxECmd shape. The map was written against 1,686 real
+# LoneWolf rows (docs/CAR-Relations.md, coverage pass); none is in this repo.
+def _4907(**o):
+    data = {"SubjectUserSid": "S-1-5-18", "SubjectUserName": "DESKTOP-PM6C56D$",
+            "SubjectDomainName": "WORKGROUP", "SubjectLogonId": "0x3E7",
+            "ObjectServer": "Security", "ObjectType": "File",
+            "ObjectName": r"C:\Windows\System32\drivers\wfplwfs.sys", "HandleId": "0x1f4",
+            "OldSd": "S:AI", "NewSd": "S:ARAI(AU;SAFA;DCLCRPCRSDWDWO;;;WD)",
+            "ProcessId": "0x2f4", "ProcessName": r"C:\Windows\System32\poqexec.exe"}
+    data.update(o)
+    return {"EventId": 4907, "Channel": "Security", "Computer": "DESKTOP-PM6C56D",
+            "EventRecordId": 812, "TimeCreated": "2018-03-27T12:11:42+00:00",
+            "Payload": json.dumps({"EventData": {"Data": [
+                {"@Name": k, "#text": v} for k, v in data.items()]}})}
+
+
+def test_4907_names_the_acting_account_by_sid():
+    ev = go_normalize("evtx_more", _4907())
+    assert ev["car_object"] == "file" and ev["car_action"] == "acl_modify"
+    assert ev["file_name"] == "wfplwfs.sys" and ev["pid"] == 0x2f4
+    assert ev["uid"] == "S-1-5-18"                           # file.uid: the acting entity's SID
+    assert ev["_native"]["SubjectLogonId"] == "0x3e7"
+    assert go_normalize("evtx_more", _4907(ObjectType="Key")) is None

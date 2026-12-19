@@ -25,4 +25,6 @@ variants:
   - to
   - subject
   - date
+  - return_address
+  - server_relay
 default: null

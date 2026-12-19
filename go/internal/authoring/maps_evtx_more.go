@@ -32,6 +32,8 @@ func init() {
 					{"image_path", evP("ProcessName")},
 					{"pid", HexInt(evP("ProcessId"))},
 					{"user", UserCanon(evP("SubjectUserName"))},
+					// the SID of the account that changed the audit settings
+					{"uid", evP("SubjectUserSid")},
 					{"hostname", HostLabel("Computer")},
 					{"fqdn", evtxFqdn()},
 				},
