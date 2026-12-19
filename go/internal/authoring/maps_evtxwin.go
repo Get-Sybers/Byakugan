@@ -46,7 +46,7 @@ func sessionProps() []Prop {
 
 var sessionKeep = []string{
 	"EventId", "EventRecordId", "Channel", "Computer", "Payload",
-	"SourceFile", "RemoteHost", "MapDescription",
+	"SourceFile", "RemoteHost", "MapDescription", stampHost, stampOrigin,
 }
 
 func sessionNative() []Prop {
@@ -78,7 +78,7 @@ func svcProps() []Prop {
 
 var svcKeep = []string{
 	"EventId", "EventRecordId", "Channel", "Computer", "Payload",
-	"SourceFile", "MapDescription", "UserId",
+	"SourceFile", "MapDescription", "UserId", stampHost, stampOrigin,
 }
 
 func svcNative() []Prop {
@@ -156,7 +156,7 @@ func init() {
 					{"hostname", HostLabel("Computer")},
 				},
 				Keep: []string{"EventId", "EventRecordId", "Channel", "Computer",
-					"Payload", "SourceFile", "MapDescription"},
+					"Payload", "SourceFile", "MapDescription", stampHost, stampOrigin},
 				NativeExtract: []Prop{
 					{"SubjectLogonId", evLuid("SubjectLogonId")},
 					{"TokenElevationType", evP("TokenElevationType")},

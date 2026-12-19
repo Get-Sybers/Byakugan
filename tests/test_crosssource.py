@@ -7,10 +7,11 @@ gives the command line + hash, memory the pid + recovered command line, a disk
 execution artefact the run — converged into more than any one source held.
 """
 import os
+import sqlite3
 
 import pytest
 
-from byakugan import crosssource, ids, store
+from byakugan import crosssource, ids, l1physical, store
 
 
 def _store(case_dir, source, events):
@@ -347,3 +348,105 @@ def test_hostless_rows_still_converge_on_host_independent_keys(tmp_path):
                          "sha256_hash": "DEADBEEF"}])
     (c,) = crosssource.converge(d)
     assert c["tier"] == "definitive_content"
+
+
+# --------------------------------------------------------------------------- #
+# host identity: one machine renders under a different source_host per lane
+# --------------------------------------------------------------------------- #
+_MACHINE_GUID = "8b9b9f31-6016-4b10-83ef-324b62a37898"       # LoneWolf's MachineGuid
+
+
+def _registry(case_dir, rows):
+    """A per-case L1-physical registry, written as the Go module writes it."""
+    path = os.path.join(case_dir, l1physical.DB_FILE_NAME)
+    conn = sqlite3.connect(path)
+    conn.executescript(l1physical.render_ddl())
+    for r in rows:
+        conn.execute(
+            "INSERT INTO spindle (case_id, asset_id, host_id, host_label, disk_serial, "
+            "volume_guid, image_sha256, name, registered_at, updated_at) VALUES "
+            "(:case_id, :asset_id, :host_id, :host_label, NULL, NULL, NULL, NULL, :ts, :ts)",
+            {"case_id": "lonewolf", "host_id": None, "host_label": None,
+             "ts": "2026-10-21T00:00:00Z", **r})
+    conn.commit()
+    conn.close()
+    return path
+
+
+def _lanes(d):
+    # the same machine, as three lanes name it (CAR-CrossSource.md, measured)
+    _store(d, "windowlicker_goevtx_WD-WX41A", [_proc("log-1", host="WIN-1M3263ACE5D", exe="cmd.exe")])
+    _store(d, "l2t_DESKTOP-PM6C56D", [_proc("pf-1", host="DESKTOP-PM6C56D", exe="CMD.EXE")])
+    _store(d, "godfir_toolz_lonewolf", [_proc("srum-1", host="LONEWOLF", exe="cmd.exe")])
+
+
+def test_three_labels_of_one_machine_do_not_join_without_a_host_id(tmp_path):
+    d = str(tmp_path)
+    _lanes(d)
+    assert crosssource.converge(d) == []
+
+
+def test_the_registry_reconciles_the_labels_of_one_machine(tmp_path):
+    d = str(tmp_path)
+    _lanes(d)
+    _registry(d, [
+        {"asset_id": "WD-WX41A", "host_id": _MACHINE_GUID, "host_label": "WIN-1M3263ACE5D"},
+        {"asset_id": "vol-1", "host_id": _MACHINE_GUID, "host_label": "DESKTOP-PM6C56D"},
+        {"asset_id": "hive-1", "host_id": _MACHINE_GUID, "host_label": "lonewolf"},
+    ])
+    (c,) = crosssource.converge(d)
+    assert c["tier"] == "heuristic_image"
+    assert c["join_key"] == [_MACHINE_GUID, "process", "cmd.exe"]    # scoped by the host id
+    assert len(c["sources"]) == 3
+
+
+def test_a_source_is_tied_to_its_host_by_its_evidence_asset(tmp_path):
+    d = str(tmp_path)
+    # neither source names a host; each is named for the evidence asset it parsed
+    _store(d, "windowlicker_goamcache_WD-WX41A", [_proc("am-1", host="", exe="tool.exe")])
+    _store(d, "windowlicker_goappcompat_WD-WX41A", [_proc("shim-1", host="", exe="tool.exe")])
+    _store(d, "windowlicker_goamcache_OTHER-DISK", [_proc("am-2", host="", exe="tool.exe")])
+    _registry(d, [{"asset_id": "WD-WX41A", "host_id": _MACHINE_GUID},
+                  {"asset_id": "OTHER-DISK", "host_id": "11111111-2222-4333-8444-555555555555"}])
+    (c,) = crosssource.converge(d)
+    assert c["join_key"][0] == _MACHINE_GUID
+    assert c["sources"] == ["windowlicker_goamcache_WD-WX41A", "windowlicker_goappcompat_WD-WX41A"]
+
+
+def test_the_stamp_a_parser_put_on_the_record_needs_no_registry(tmp_path):
+    d = str(tmp_path)
+    stamp = {"Host": {"MachineID": _MACHINE_GUID.upper()}}
+    _store(d, "a", [dict(_proc("a-1", host="WIN-1M3263ACE5D", exe="cmd.exe"), _native=stamp)])
+    _store(d, "b", [dict(_proc("b-1", host="", exe="cmd.exe"), _native=stamp)])
+    (c,) = crosssource.converge(d)
+    assert c["join_key"][0] == _MACHINE_GUID
+
+
+def test_a_label_two_machines_share_joins_nothing(tmp_path):
+    d = str(tmp_path)
+    # two unrelated machines both called DESKTOP-ABC: the label names neither
+    _store(d, "s1", [_proc("x", host="DESKTOP-ABC", exe="cmd.exe")])
+    _store(d, "s2", [_proc("y", host="desktop-abc", exe="cmd.exe")])
+    _registry(d, [{"asset_id": "disk-1", "host_id": "aaaa", "host_label": "DESKTOP-ABC"},
+                  {"asset_id": "disk-2", "host_id": "bbbb", "host_label": "DESKTOP-ABC"}])
+    assert crosssource.converge(d) == []
+
+
+def test_registry_rows_without_a_host_id_reconcile_nothing(tmp_path):
+    d = str(tmp_path)
+    _lanes(d)
+    _registry(d, [{"asset_id": "WD-WX41A", "host_label": "WIN-1M3263ACE5D"},
+                  {"asset_id": "vol-1", "host_label": "DESKTOP-PM6C56D"}])
+    assert crosssource.converge(d) == []
+
+
+def test_the_registry_can_be_named_explicitly(tmp_path):
+    d, elsewhere = str(tmp_path / "car"), str(tmp_path / "case")
+    os.makedirs(d), os.makedirs(elsewhere)
+    _lanes(d)
+    db = _registry(elsewhere, [
+        {"asset_id": "a", "host_id": _MACHINE_GUID, "host_label": "WIN-1M3263ACE5D"},
+        {"asset_id": "b", "host_id": _MACHINE_GUID, "host_label": "DESKTOP-PM6C56D"}])
+    assert crosssource.converge(d) == []
+    (c,) = crosssource.converge(d, registry=db)
+    assert c["join_key"][0] == _MACHINE_GUID and len(c["sources"]) == 2

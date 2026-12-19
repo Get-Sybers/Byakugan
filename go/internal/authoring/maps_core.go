@@ -41,9 +41,19 @@ func authProps() []Prop {
 	}
 }
 
+// evidenceStamp is the identity gowindowlicker brands onto every record it
+// writes (its origin package): Host.MachineID is the imaged machine's
+// MachineGuid, Origin the evidence disk, volume and image the record was
+// parsed from. A record from any other processor carries neither, and an
+// absent kept field is omitted, so listing them costs those lanes nothing.
+const (
+	stampHost   = "Host"
+	stampOrigin = "Origin"
+)
+
 var authKeep = []string{
 	"EventId", "EventRecordId", "Channel", "Computer", "Payload",
-	"SourceFile", "RemoteHost", "MapDescription",
+	"SourceFile", "RemoteHost", "MapDescription", stampHost, stampOrigin,
 }
 
 func authNative() []Prop {

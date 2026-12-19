@@ -42,7 +42,17 @@ The two host-scoped tiers (definitive_record, heuristic_image) need a host
 that names a machine: a row whose `source_host` is empty or a shared default
 joins nothing on them, so hostless sources never fuse into one phantom host.
 
-    python -m byakugan.crosssource <case-dir> [--out FILE] [--tier ...]
+**Which machine a row belongs to** is settled in this order (HostScope):
+the host id the parser itself stamped on the record (`native.Host.MachineID`,
+the imaged machine's MachineGuid); else the host id the case's L1-physical
+registry records for the source's evidence asset; else the one host id the
+registry lists the row's `source_host` label under; else the label itself.
+One machine renders under a different `source_host` on every lane, so only a
+host id lets its lanes join; a label the registry lists under two host ids
+names no one machine and joins nothing.
+
+    python -m byakugan.crosssource <case-dir> [--out FILE] [--registry DB]
+
 """
 from __future__ import annotations
 
@@ -52,7 +62,7 @@ import json
 import os
 import sys
 
-from . import carmodel, native_ids, spindle, store
+from . import carmodel, l1physical, native_ids, spindle, store
 
 # the strongest-to-weakest tiers; a converged group keeps the strongest that
 # joined it (so a content-hash match outranks a mere image-path lead).
@@ -98,6 +108,55 @@ def _joinable_host(host) -> str | None:
     if host is None or str(host).strip().lower() in _NO_HOST:
         return None
     return host
+
+
+class HostScope:
+    """Host-identity reconciliation at read time (the L1-physical registry's
+    R2): the stable host id behind a row, so one machine's lanes share a scope
+    whatever each lane called it."""
+
+    def __init__(self, hosts: dict[str, dict] | None = None):
+        self.by_asset: dict[str, str] = {}
+        self.by_label: dict[str, set[str]] = {}
+        for host_id, group in (hosts or {}).items():
+            if not host_id:                     # no host id: un-joinable, never fused
+                continue
+            for asset in group["assets"]:
+                self.by_asset[asset] = host_id
+            for label in group["labels"]:
+                self.by_label.setdefault(label.casefold(), set()).add(host_id)
+
+    @classmethod
+    def from_registry(cls, db_path: str | None) -> "HostScope":
+        """The scope a case's registry gives; an absent registry gives none."""
+        if not db_path or not os.path.exists(db_path):
+            return cls()
+        conn = l1physical.connect(db_path)
+        try:
+            return cls(l1physical.reconcile_hosts(conn))
+        finally:
+            conn.close()
+
+    def _asset_host(self, source: str) -> str | None:
+        # a flat-lane source is named <lane>_<subtool>_<asset-id>
+        hits = [a for a in self.by_asset if source == a or source.endswith("_" + a)]
+        return self.by_asset[max(hits, key=len)] if hits else None
+
+    def of(self, row: dict) -> str | None:
+        """The host a row's host-scoped keys are scoped to, or None."""
+        stamp = (row.get("native") or {}).get("Host")
+        if isinstance(stamp, dict) and stamp.get("MachineID"):
+            return str(stamp["MachineID"]).strip().lower()
+        by_asset = self._asset_host(row.get("_source") or "")
+        if by_asset:
+            return by_asset
+        label = _joinable_host(row.get("source_host"))
+        if label is None:
+            return None
+        ids = self.by_label.get(str(label).casefold())
+        if not ids:
+            return label
+        return next(iter(ids)) if len(ids) == 1 else None
 
 
 # --- canonical native GUID join keys (B1) ---------------------------------- #
@@ -186,11 +245,11 @@ def _image_key(row: dict) -> str | None:
     return _basename(v).lower() if v else None
 
 
-def _keys(row: dict) -> list[tuple[str, tuple]]:
+def _keys(row: dict, scope: HostScope | None = None) -> list[tuple[str, tuple]]:
     """The convergence keys a row participates in, strongest first."""
     keys: list[tuple[str, tuple]] = []
     obj = row["car_object"]
-    host = _joinable_host(row.get("source_host"))
+    host = (scope or HostScope()).of(row)
     if host is not None and spindle.equatable_across_sources(row):
         # same record across sources: host + object + guid (+ version via the key)
         ver = (row.get("native") or {}).get("spindle_key", {})
@@ -239,16 +298,25 @@ def _merge_properties(rows: list[dict]) -> tuple[dict, dict]:
     return props, conflicts
 
 
-def converge(case_dir: str) -> list[dict]:
+def registry_path(case_dir: str) -> str | None:
+    """The case's L1-physical registry, when one sits in the case directory."""
+    path = os.path.join(case_dir, l1physical.DB_FILE_NAME)
+    return path if os.path.exists(path) else None
+
+
+def converge(case_dir: str, registry: str | None = None) -> list[dict]:
     """Every cross-source convergence in the case: a group of rows from ≥2
     DIFFERENT sources that describe the same entity, with the merged property
-    view and the tier it was joined at (the strongest tier wins a group)."""
+    view and the tier it was joined at (the strongest tier wins a group).
+    `registry` is the case's L1-physical registry (default: the one in
+    `case_dir`, if any); host identity is reconciled over it."""
     by_source = _load_case(case_dir)
+    scope = HostScope.from_registry(registry or registry_path(case_dir))
     # bucket every row under each key it participates in
     buckets: dict[tuple[str, tuple], list[dict]] = {}
     for rows in by_source.values():
         for row in rows:
-            for key in _keys(row):
+            for key in _keys(row, scope):
                 buckets.setdefault(key, []).append(row)
 
     converged: list[dict] = []
@@ -317,8 +385,10 @@ def main(argv=None) -> int:
         description="cross-source convergence over a case's aggregate materialised CAR trees")
     ap.add_argument("case_dir", help="a batch output tree (one <source>/car_<object>.jsonl set per source)")
     ap.add_argument("--out", help="output path (default: <case_dir>/crosssource.jsonl)")
+    ap.add_argument("--registry", help="the case's L1-physical registry "
+                    f"(default: <case_dir>/{l1physical.DB_FILE_NAME}, when present)")
     a = ap.parse_args(argv)
-    converged = converge(a.case_dir)
+    converged = converge(a.case_dir, a.registry)
     out = a.out or os.path.join(a.case_dir, "crosssource.jsonl")
     write_jsonl(converged, out)
     rep = summary(converged)

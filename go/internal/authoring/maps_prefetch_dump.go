@@ -18,6 +18,7 @@ func init() {
 				Keep: []string{
 					"SourceFilename", "SourceModified", "Executable", "Path", "Hash",
 					"Version", "FileSize", "RunCount", "LastRun", "PreviousRuns", "FilesAccessed",
+					stampHost, stampOrigin,
 				},
 			}},
 		},

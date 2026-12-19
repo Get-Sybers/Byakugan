@@ -9,7 +9,8 @@ package authoring
 //   - goamcache   : an InventoryApplicationFile  → process/create (plaso_exec_winreg)
 //   - gole_*      : a shortcut's target times    → file create/modify/read (l2t_lnk)
 //
-// None of these records names its host; the pipeline's fallback host applies.
+// None of these records names its host by name; the pipeline's fallback host
+// applies, and the tools' own evidence stamp (stampHost, stampOrigin) is kept.
 // Predicates are in go/internal/predicates/predicates_gotools.go.
 
 // the Recycle Bin folder is named for its owner's SID; an image export
@@ -34,7 +35,7 @@ func goleLeaf(action, ts string) *Leaf {
 			"SourceFile", "SourceModified", "SourceAccessed", "TargetCreated",
 			"TargetModified", "TargetAccessed", "FileSize", "Name", "RelativePath",
 			"WorkingDirectory", "Arguments", "IconLocation", "CommonPath",
-			"HeaderFlags", "FileAttributes",
+			"HeaderFlags", "FileAttributes", stampHost, stampOrigin,
 		},
 	}
 }
@@ -52,7 +53,7 @@ func init() {
 					{"user", UserCanon(userFromPath("FileName"))},
 					{"uid", Regex1("SourceName", recycleBinSid)},
 				},
-				Keep: []string{"SourceName", "FileType", "FileSize", "DeletedOn"},
+				Keep: []string{"SourceName", "FileType", "FileSize", "DeletedOn", stampHost, stampOrigin},
 			}},
 		},
 	})
@@ -67,7 +68,7 @@ func init() {
 					{"image_path", WinProgramPath("Path")},
 				},
 				Keep: []string{"ControlSet", "CacheEntryPosition", "Path",
-					"LastModifiedTimeUTC", "SourceFile"},
+					"LastModifiedTimeUTC", "SourceFile", stampHost, stampOrigin},
 				NativeExtract: []Prop{
 					{"execution_inferred", Const(true)},
 					{"time_meaning", Const("file mtime, not run time")},
@@ -90,6 +91,7 @@ func init() {
 					"FileKeyLastWriteTimestamp", "ProgramId", "FullPath", "Name",
 					"FileExtension", "Publisher", "ProductName", "Version",
 					"ProductVersion", "BinFileVersion", "BinaryType", "LinkDate", "Size",
+					stampHost, stampOrigin,
 				},
 				NativeExtract: []Prop{
 					{"execution_inferred", Const(true)},

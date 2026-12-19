@@ -32,6 +32,7 @@ func init() {
 				Keep: []string{
 					"HivePath", "HiveType", "Category", "Description",
 					"Comment", "ValueType", "Deleted", "Recursive",
+					stampHost, stampOrigin,
 				},
 			}},
 		},

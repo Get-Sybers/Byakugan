@@ -11,7 +11,7 @@ package authoring
 
 var evtxMoreKeep = []string{
 	"EventId", "EventRecordId", "Channel", "Computer", "Provider",
-	"Payload", "SourceFile", "MapDescription", "UserName",
+	"Payload", "SourceFile", "MapDescription", "UserName", stampHost, stampOrigin,
 }
 
 // evtxFqdn is EVTX_FQDN: the Computer value only when it is a real FQDN.

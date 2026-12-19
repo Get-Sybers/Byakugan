@@ -31,6 +31,7 @@ func sysSigValid() Src {
 var sysmonKeep = []string{
 	"EventId", "EventRecordId", "Channel", "Computer", "Provider",
 	"Payload", "SourceFile", "MapDescription", "UserName", "ExecutableInfo",
+	stampHost, stampOrigin,
 }
 
 func init() {

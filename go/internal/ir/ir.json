@@ -107,6 +107,8 @@
        "AppIdName",
        "UserIdName",
        "TimeStamp",
+       "Host",
+       "Origin",
        "InterfaceLuid",
        "L2ProfileId",
        "L2ProfileFlags",
@@ -184,6 +186,8 @@
        "AppIdName",
        "UserIdName",
        "TimeStamp",
+       "Host",
+       "Origin",
        "ForegroundCycleTime",
        "BackgroundCycleTime",
        "FaceTime",
@@ -313,7 +317,9 @@
        "Computer",
        "Payload",
        "SourceFile",
-       "MapDescription"
+       "MapDescription",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -445,7 +451,9 @@
        "Payload",
        "SourceFile",
        "RemoteHost",
-       "MapDescription"
+       "MapDescription",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -672,7 +680,9 @@
        "Payload",
        "SourceFile",
        "RemoteHost",
-       "MapDescription"
+       "MapDescription",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -884,7 +894,9 @@
        "Payload",
        "SourceFile",
        "RemoteHost",
-       "MapDescription"
+       "MapDescription",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -1111,7 +1123,9 @@
        "Payload",
        "SourceFile",
        "RemoteHost",
-       "MapDescription"
+       "MapDescription",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -1338,7 +1352,9 @@
        "Payload",
        "SourceFile",
        "RemoteHost",
-       "MapDescription"
+       "MapDescription",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -1551,7 +1567,9 @@
        "Payload",
        "SourceFile",
        "RemoteHost",
-       "MapDescription"
+       "MapDescription",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -1659,7 +1677,9 @@
        "Payload",
        "SourceFile",
        "RemoteHost",
-       "MapDescription"
+       "MapDescription",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -1833,7 +1853,9 @@
        "Payload",
        "SourceFile",
        "MapDescription",
-       "UserName"
+       "UserName",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -1997,7 +2019,9 @@
        "Payload",
        "SourceFile",
        "MapDescription",
-       "UserName"
+       "UserName",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -2110,7 +2134,9 @@
        "Payload",
        "SourceFile",
        "MapDescription",
-       "UserName"
+       "UserName",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -2212,7 +2238,9 @@
        "Payload",
        "SourceFile",
        "MapDescription",
-       "UserName"
+       "UserName",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -2319,7 +2347,9 @@
        "Payload",
        "SourceFile",
        "MapDescription",
-       "UserName"
+       "UserName",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -2387,7 +2417,9 @@
        "Payload",
        "SourceFile",
        "MapDescription",
-       "UserName"
+       "UserName",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -2465,7 +2497,9 @@
        "Payload",
        "SourceFile",
        "MapDescription",
-       "UserName"
+       "UserName",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -2556,6 +2590,8 @@
        "SourceFile",
        "MapDescription",
        "UserName",
+       "Host",
+       "Origin",
        "UserId"
       ],
       "native_extract": [
@@ -2822,7 +2858,9 @@
        "Computer",
        "Payload",
        "SourceFile",
-       "MapDescription"
+       "MapDescription",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -2961,7 +2999,9 @@
        "Payload",
        "SourceFile",
        "MapDescription",
-       "UserName"
+       "UserName",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -3144,7 +3184,9 @@
        "Payload",
        "SourceFile",
        "RemoteHost",
-       "MapDescription"
+       "MapDescription",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -3391,7 +3433,9 @@
        "Payload",
        "SourceFile",
        "RemoteHost",
-       "MapDescription"
+       "MapDescription",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -3527,7 +3571,9 @@
        "Payload",
        "SourceFile",
        "RemoteHost",
-       "MapDescription"
+       "MapDescription",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -3775,7 +3821,9 @@
        "Payload",
        "SourceFile",
        "RemoteHost",
-       "MapDescription"
+       "MapDescription",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -4007,7 +4055,9 @@
        "Payload",
        "SourceFile",
        "RemoteHost",
-       "MapDescription"
+       "MapDescription",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -4239,7 +4289,9 @@
        "Payload",
        "SourceFile",
        "RemoteHost",
-       "MapDescription"
+       "MapDescription",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -4475,7 +4527,9 @@
        "Payload",
        "SourceFile",
        "MapDescription",
-       "UserId"
+       "UserId",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -4698,7 +4752,9 @@
        "Payload",
        "SourceFile",
        "MapDescription",
-       "UserId"
+       "UserId",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -5007,7 +5063,9 @@
        "SourceFile",
        "MapDescription",
        "UserName",
-       "ExecutableInfo"
+       "ExecutableInfo",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -5251,7 +5309,9 @@
        "SourceFile",
        "MapDescription",
        "UserName",
-       "ExecutableInfo"
+       "ExecutableInfo",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -5471,7 +5531,9 @@
        "SourceFile",
        "MapDescription",
        "UserName",
-       "ExecutableInfo"
+       "ExecutableInfo",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -5644,7 +5706,9 @@
        "SourceFile",
        "MapDescription",
        "UserName",
-       "ExecutableInfo"
+       "ExecutableInfo",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -5895,7 +5959,9 @@
        "SourceFile",
        "MapDescription",
        "UserName",
-       "ExecutableInfo"
+       "ExecutableInfo",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -6021,7 +6087,9 @@
        "SourceFile",
        "MapDescription",
        "UserName",
-       "ExecutableInfo"
+       "ExecutableInfo",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -6157,7 +6225,9 @@
        "SourceFile",
        "MapDescription",
        "UserName",
-       "ExecutableInfo"
+       "ExecutableInfo",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -6328,7 +6398,9 @@
        "SourceFile",
        "MapDescription",
        "UserName",
-       "ExecutableInfo"
+       "ExecutableInfo",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -6464,7 +6536,9 @@
        "SourceFile",
        "MapDescription",
        "UserName",
-       "ExecutableInfo"
+       "ExecutableInfo",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -6702,7 +6776,9 @@
        "SourceFile",
        "MapDescription",
        "UserName",
-       "ExecutableInfo"
+       "ExecutableInfo",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -6969,7 +7045,9 @@
        "SourceFile",
        "MapDescription",
        "UserName",
-       "ExecutableInfo"
+       "ExecutableInfo",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -7175,7 +7253,9 @@
        "SourceFile",
        "MapDescription",
        "UserName",
-       "ExecutableInfo"
+       "ExecutableInfo",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -7352,7 +7432,9 @@
        "SourceFile",
        "MapDescription",
        "UserName",
-       "ExecutableInfo"
+       "ExecutableInfo",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -7441,7 +7523,9 @@
        "BinFileVersion",
        "BinaryType",
        "LinkDate",
-       "Size"
+       "Size",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -7512,7 +7596,9 @@
        "CacheEntryPosition",
        "Path",
        "LastModifiedTimeUTC",
-       "SourceFile"
+       "SourceFile",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -7646,7 +7732,9 @@
        "IconLocation",
        "CommonPath",
        "HeaderFlags",
-       "FileAttributes"
+       "FileAttributes",
+       "Host",
+       "Origin"
       ],
       "native_extract": []
      }
@@ -7761,7 +7849,9 @@
        "IconLocation",
        "CommonPath",
        "HeaderFlags",
-       "FileAttributes"
+       "FileAttributes",
+       "Host",
+       "Origin"
       ],
       "native_extract": []
      }
@@ -7876,7 +7966,9 @@
        "IconLocation",
        "CommonPath",
        "HeaderFlags",
-       "FileAttributes"
+       "FileAttributes",
+       "Host",
+       "Origin"
       ],
       "native_extract": []
      }
@@ -7954,7 +8046,9 @@
        "SourceName",
        "FileType",
        "FileSize",
-       "DeletedOn"
+       "DeletedOn",
+       "Host",
+       "Origin"
       ],
       "native_extract": []
      }
@@ -19671,7 +19765,9 @@
        "RunCount",
        "LastRun",
        "PreviousRuns",
-       "FilesAccessed"
+       "FilesAccessed",
+       "Host",
+       "Origin"
       ],
       "native_extract": []
      }
@@ -19768,7 +19864,9 @@
        "Comment",
        "ValueType",
        "Deleted",
-       "Recursive"
+       "Recursive",
+       "Host",
+       "Origin"
       ],
       "native_extract": []
      }
