@@ -13,7 +13,11 @@ enrichment, spindle, STIX) and decodes those same tables from ir.json.
 make -C go build     # -> go/bin/byakugan-parse
 make -C go test      # go vet + go test ./...
 make -C go fmt
+make -C go conform   # the gate: gofmt, vet, tidy, test, the two IR checks, the arm64 build
 ```
+
+From the repository root, `make check` runs this gate together with the
+Python drift gates and the test suite.
 
 ## Layout
 
@@ -133,8 +137,17 @@ The map tables live in `internal/authoring`; regenerate the embedded ir.json
 from them (byte-identical, committed) and gate drift in CI with:
 
 ```sh
-make -C go gen-ir          # rewrites internal/ir/ir.json from the authoring layer
+make -C go gen-ir          # rewrites internal/ir/ir.json from the authoring layer, then rebuilds
 make -C go gen-ir-check    # CI drift gate (byakugan-parse gen-ir --check)
+make -C go ir-check        # the embedded IR matches ir.json; every predicate has a Go port
+```
+
+`gen-ir` builds the engine twice: once to compile the authoring tables that
+write the file, once more to embed what was written. From the repository
+root, `make regen` runs it and then every generator that reads the IR.
+
+```sh
+make regen                 # gen-ir, model/generate.py, schema_gen, render_elastic, then every drift gate
 ```
 
 The Go predicate/marker replay vectors under

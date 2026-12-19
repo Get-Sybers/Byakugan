@@ -1,0 +1,73 @@
+# Byakugan — the one entry point for building, regenerating and proving the
+# repository. `make check` needs only Python and Go and is what to run before
+# every push; `make ci` adds the linters CI runs. The Go targets live in
+# go/Makefile and go/l1physical/Makefile; this file calls them.
+PYTHON ?= python
+PREK_CONFIG := .github/.pre-commit-config.yaml
+GO_MODULES := go go/l1physical
+
+.DEFAULT_GOAL := help
+.PHONY: help setup build regen drift test test-py test-go conform lint docs-lint check ci clean
+
+help: ## list the targets
+	@awk -F':.*## ' '/^[a-z-]+:.*## /{printf "  %-10s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+
+setup: ## the CAR submodule, the dev install and the parse engine
+	git submodule update --init model/sources/car
+	$(PYTHON) -m pip install -e '.[dev]'
+	$(MAKE) build
+
+build: ## the Go parse engine (go/bin/byakugan-parse)
+	$(MAKE) -C go build
+
+# model/generate.py comes before schema_gen: schema_gen reads the model/car,
+# model/superset and model/relationships snapshots it writes.
+regen: ## regenerate every generated layer, in dependency order, then run drift
+	$(MAKE) -C go gen-ir
+	$(PYTHON) model/generate.py
+	$(PYTHON) -m byakugan.schema_gen
+	$(PYTHON) model/projection/render_elastic.py
+	$(MAKE) drift
+
+drift: ## every drift gate and validator: the generated layers match their sources
+	$(MAKE) -C go gen-ir-check ir-check
+	$(MAKE) -C go/l1physical ddl-check
+	$(PYTHON) -m byakugan.spindle --check
+	$(PYTHON) model/generate.py --check
+	$(PYTHON) -m byakugan.schema_gen --check
+	$(PYTHON) -m byakugan.conform --strict
+	$(PYTHON) model/projection/validate.py
+	$(PYTHON) model/projection/render_elastic.py --check
+	$(PYTHON) model/stix/validate.py
+	$(PYTHON) rules/validate.py > /dev/null
+
+test-py: build ## the pytest suite (the CAR map tests drive the built engine)
+	$(PYTHON) -m pytest -q
+
+test-go: ## go vet and go test in both Go modules
+	@set -e; for m in $(GO_MODULES); do $(MAKE) -C $$m test; done
+
+test: test-py test-go ## every test
+
+conform: ## the Go gate in both modules: gofmt, vet, tidy, build, test, arm64 build
+	@set -e; for m in $(GO_MODULES); do $(MAKE) -C $$m conform; done
+
+lint: ## golangci-lint in both Go modules, then every prek hook (Markdown included)
+	@set -e; for m in $(GO_MODULES); do $(MAKE) -C $$m lint; done
+	@command -v prek >/dev/null 2>&1 || { echo "prek is not installed: uv tool install prek (or pipx install prek)"; exit 1; }
+	prek run --config $(PREK_CONFIG) --all-files
+
+docs-lint: ## offline links and anchors (lychee) and Markdown spelling (typos)
+	@command -v lychee >/dev/null 2>&1 || { echo "lychee is not installed: https://lychee.cli.rs/installation/"; exit 1; }
+	@command -v typos >/dev/null 2>&1 || { echo "typos is not installed: https://github.com/crate-ci/typos#install"; exit 1; }
+	lychee --offline --include-fragments --no-progress --config .github/lychee.toml .
+	git ls-files -z -- '*.md' | xargs -0 -r typos --format brief --force-exclude --config .github/_typos.toml --
+
+check: drift conform test-py ## drift, the Go gate and pytest: needs only Python and Go
+	@echo "check: ok"
+
+ci: check lint docs-lint ## everything CI's all_green covers that can run locally
+	@echo "ci: ok"
+
+clean: ## remove the built engine
+	$(MAKE) -C go clean

@@ -12,7 +12,9 @@
 /.github/                           @Get-Sybers
 /.github/ci-deployment/             @Get-Sybers
 /.github/.pre-commit-config.yaml    @Get-Sybers
+/Makefile                           @Get-Sybers
 /go/Makefile                        @Get-Sybers
+/go/l1physical/Makefile             @Get-Sybers
 /go/go.mod                          @Get-Sybers
 /.github/.golangci.yml              @Get-Sybers
 /pyproject.toml                     @Get-Sybers

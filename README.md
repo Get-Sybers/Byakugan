@@ -71,8 +71,7 @@ Byakugan works as an individual component in three shapes:
 ## Quickstart
 
 ```sh
-git submodule update --init model/sources/car     # the pinned CAR model (the only submodule the engine reads)
-make -C go build                                 # the Go parse engine (Go >= 1.27)
+make setup                                       # the CAR submodule, the dev install and the Go parse engine (Go >= 1.27)
 
 python -m byakugan --in <file-or-dir> --out <dir>   # build: one source
 python -m byakugan --batch <processed_dir>          # build: every source, isolated
@@ -201,7 +200,8 @@ TTPs) and its workstreams are tracked in
 ## Contributing
 
 Setup (submodules + dev install), commands, code style, and the branch/release
-flow are in [CONTRIBUTING.md](CONTRIBUTING.md).
+flow are in [CONTRIBUTING.md](CONTRIBUTING.md). `make check` proves a checkout:
+every drift gate, the Go gate and the test suite; `make` lists the targets.
 
 Dependencies are traced in three files, each carrying its own upgrade path:
 [`requirements.txt`](requirements.txt) (runtime — the same list as

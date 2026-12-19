@@ -38,6 +38,12 @@ All notable changes are documented here, following
   `out_of_range`) and takes `--in-range-only`.
 - `THIRD_PARTY_NOTICES.md`, and `model/ingest_wellknown_guids.py`, which
   builds `byakugan/wellknown_guid_nodes.json`.
+- A root `Makefile`, the one entry point for proving a checkout: `make check`
+  (every drift gate, the Go gate in both modules and pytest), `make regen`
+  (every generated layer in dependency order), `make lint`, `make docs-lint`
+  and `make ci`, which covers what CI's `all_green` gates and can run on a
+  workstation. `go/Makefile` and `go/l1physical/Makefile` gain `conform`,
+  `fmt-check`, `tidy-check`, `cross`, `ir-check` and `vuln`.
 - CI is a thin caller of [BalrogsGate](https://github.com/Get-Sybers/BalrogsGate)
   v0.1.0 (`.github/workflows/ci.yml`, replacing `lint.yml`): the lint tier
   (every hook in `.github/.pre-commit-config.yaml` over every file — YAML, the
@@ -68,6 +74,9 @@ All notable changes are documented here, following
 
 ### Fixed
 
+- `make -C go gen-ir` left the built engine embedding the old `ir.json`, so
+  the next `ir-check` failed until a second build. It now rebuilds after
+  writing the file.
 - **A fake MAC mined out of a well-known GUID joined unrelated hosts.** A
   version-1-shaped GUID is usually a published constant (a COM CLSID, a GPO,
   the CatRoot subsystem GUID) whose node is the NIC of the vendor machine

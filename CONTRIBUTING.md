@@ -9,6 +9,12 @@ initialise that submodule, then install and build:
 ```sh
 git clone https://github.com/Get-Sybers/Byakugan
 cd Byakugan
+make setup          # the three steps below, in order
+```
+
+`make setup` runs:
+
+```sh
 git submodule update --init model/sources/car    # the CAR model — the one submodule the engine reads
 pip install -e '.[dev]'                        # loose install, from pyproject's extras
 make -C go build                               # the Go parse engine — REQUIRED to run the pipeline
@@ -43,6 +49,28 @@ See [go/README.md](go/README.md).
 A model refresh is a **submodule-pin bump** (or, for the vendored ATT&CK file, a
 refresh with its header pin) followed by `python model/generate.py` — never a
 hand edit of anything under `model/` (see [docs/DataModel.md](docs/DataModel.md)).
+
+## The Makefile
+
+The root `Makefile` is the one entry point for building, regenerating and
+proving the repository; `make` on its own lists the targets. The Go targets
+live in `go/Makefile` and `go/l1physical/Makefile`, which the root calls.
+
+| target | what it does | needs |
+| --- | --- | --- |
+| `make check` | `drift`, `conform` and the pytest suite — run it before every push | Python, Go |
+| `make drift` | every drift gate and validator: `ir.json`, the IR's predicates, the L1 DDL, the spindle snapshot, `model/`, `model/schema/`, the projection and `elastic/`, the STIX contract, the rules | Python, Go |
+| `make conform` | the Go gate in both modules: gofmt, `go vet`, `go mod tidy -diff`, build, test, the arm64 build, and each module's own drift check (`ir.json`; the L1 DDL) | Go, Python |
+| `make regen` | regenerate every generated layer in dependency order, then `drift` | Python, Go |
+| `make test` | pytest, and `go vet` + `go test` in both modules | Python, Go |
+| `make lint` | golangci-lint in both modules, then every prek hook (Markdown included) | golangci-lint, prek |
+| `make docs-lint` | offline links and anchors, and Markdown spelling | lychee, typos |
+| `make ci` | `check`, `lint` and `docs-lint` | all of the above |
+
+`make ci` covers what CI's `all_green` gates and can run on a workstation.
+Three CI checks have no target: the gitleaks scan of the whole history, the
+comment budget and the PR-title check. `make -C go vuln` (and the same in
+`go/l1physical`) runs govulncheck.
 
 ## Where things are authored
 
@@ -82,11 +110,7 @@ upgrade is a diff in a known place rather than an archaeology exercise:
 After ANY dependency change, re-prove the repo:
 
 ```sh
-python -m pytest -q
-python model/projection/validate.py && python model/projection/render_elastic.py --check && python model/stix/validate.py
-python -m byakugan.spindle --check
-python -m byakugan.schema_gen --check && python -m byakugan.conform --strict
-make -C go build test && ./go/bin/byakugan-parse gen-ir --check go/internal/ir/ir.json
+make check
 ```
 
 `tests/test_requirements_sync.py` keeps the files honest: it fails if
@@ -103,8 +127,10 @@ python -m byakugan.timeline <car-dir>               # the unified CAR timeline o
 python -m byakugan.verify <car-dir>                 # the CAR run-through over a materialised tree
 python -m byakugan build|timeline|verify|car-vocab|load   # the env-driven sub-tools (cli.py; BYAKUGAN_<SUBTOOL>_*)
 python -m byakugan.build_data_model --write out/    # export the models for inspection
+make check                                          # every drift gate, the Go gate and pytest
+make regen                                          # regenerate every generated layer, in order, then check for drift
 make -C go build test                               # build the parse engine + go vet/test
-make -C go gen-ir                                   # re-serialise ir.json after a map / route / identity change
+make -C go gen-ir                                   # re-serialise ir.json after a map / route / identity change, and rebuild
 python -m byakugan.gen_sources --out DIR            # export the source manifests the maps imply (a reading copy; nothing is committed)
 python -m byakugan.schema_gen                       # regenerate model/schema/{classes,mappings,profiles,vocab,wire}
 python model/generate.py                            # regenerate model/{car,superset,relationships,spindle}
@@ -127,7 +153,8 @@ golangci-lint, build and test (on amd64 and arm64) and govulncheck for each of
 identity registry, its snapshot and the golden vectors), `l1physical --check`,
 `ir-check` (every IR predicate is ported) and `gen-ir --check` (ir.json is in
 step with the authoring tables), then `pytest` — with the submodules checked
-out. `all_green` is the one required check. Run the hooks locally with
+out. `all_green` is the one required check. `make ci` runs the same checks
+locally (see **The Makefile**). Run the hooks alone with
 `prek run --config .github/.pre-commit-config.yaml --all-files`, and install
 them with `prek install --config .github/.pre-commit-config.yaml`. The
 `elastic-e2e` workflow (path-filtered, or by hand) starts a throwaway
@@ -186,10 +213,14 @@ of its own; the container is GoDFIR-toolz's `get-sybers/byakugan`.
 4. Add the source's provenance (`DERIVATIONS` in `byakugan/sources_model.py`)
    and, for a new artefact class, its seed rows in
    `model/schema/classes-seed.yaml` / `profiles-seed.yaml`.
-5. Regenerate, in this order, and commit the outputs: `make -C go gen-ir`,
-   `python -m byakugan.schema_gen`, `python model/generate.py`.
+5. Regenerate and commit the outputs: `make regen`. It runs
+   `make -C go gen-ir`, `python model/generate.py`,
+   `python -m byakugan.schema_gen` and
+   `python model/projection/render_elastic.py`, in that order —
+   `schema_gen` reads the `model/` snapshots `generate.py` writes — and then
+   every drift gate.
 6. Add a test under `tests/` (the map tests drive the engine through
-   `tests/go_engine.py`); run `pytest -q` and `make -C go build test`.
+   `tests/go_engine.py`); run `make check`.
 
 ## Changing a row identity (the change protocol)
 
