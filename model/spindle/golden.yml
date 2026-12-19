@@ -302,6 +302,15 @@ identities:
     key_path: HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\Run
     last_write: '2020-09-16T13:14:30.462820Z'
   guid: a575d9ce-94fc-5bee-b275-796a81fdda40
+- name: plaso_service_drivers
+  kind: entity
+  version: 1
+  source: synthetic
+  key:
+    _obj: driver
+    _v: 1
+    key_path: HKEY_LOCAL_MACHINE\System\ControlSet001\Services\iagpio
+  guid: 8097702b-d342-52fc-858d-b2e1c946f503
 - name: plaso_services
   kind: entity
   version: 1

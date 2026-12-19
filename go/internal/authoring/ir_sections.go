@@ -160,6 +160,7 @@ func irRoutes() pyjson.Value {
 				"plaso_registry",
 				"plaso_shellitem",
 				"plaso_services",
+				"plaso_service_drivers",
 			),
 		),
 		pa(
@@ -1098,6 +1099,19 @@ func irSpindle() pyjson.Value {
 					),
 				),
 			),
+			"plaso_service_drivers", po(
+				"object", "driver",
+				"kind", "entity",
+				"scope", "intrinsic",
+				"version", pyjson.Int(1),
+				"identity", pa(
+					pa(
+						"key_path",
+						"native.key_path",
+						nil,
+					),
+				),
+			),
 			"plaso_services", po(
 				"object", "service",
 				"kind", "entity",
@@ -1696,6 +1710,19 @@ func irGolden() pyjson.Value {
 					"last_write", "2020-09-16T13:14:30.462820Z",
 				),
 				"guid", "a575d9ce-94fc-5bee-b275-796a81fdda40",
+			),
+			// golden: synthetic: a kernel driver's Services subkey, the LoneWolf iagpio row's key (tests/test_car_services.py)
+			po(
+				"name", "plaso_service_drivers",
+				"kind", "entity",
+				"version", pyjson.Int(1),
+				"source", "synthetic",
+				"key", po(
+					"_obj", "driver",
+					"_v", pyjson.Int(1),
+					"key_path", "HKEY_LOCAL_MACHINE\\System\\ControlSet001\\Services\\iagpio",
+				),
+				"guid", "8097702b-d342-52fc-858d-b2e1c946f503",
 			),
 			// golden: synthetic: a Services subkey in the shape the LoneWolf rows have (tests/test_car_services.py)
 			po(

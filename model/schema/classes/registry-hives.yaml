@@ -22,6 +22,13 @@ references:
   coverage: leaf
 aliases: []
 evidences:
+- object: driver
+  action: metadata
+  evidence: definitive
+  time: bounded
+  basis: ir.json closure (scaffold — semantics from the family default)
+  sources:
+  - byakugan:ir.json
 - object: process
   action: create
   evidence: definitive

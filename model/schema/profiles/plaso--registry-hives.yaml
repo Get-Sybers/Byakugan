@@ -20,6 +20,7 @@ artefact_class: registry-hives
 lanes:
 - plaso_exec_winreg
 - plaso_registry
+- plaso_service_drivers
 - plaso_services
 transport: jsonl
 fields:

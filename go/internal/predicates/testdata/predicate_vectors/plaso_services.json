@@ -103,6 +103,322 @@
    "rec_after": {
     "data_type": "windows:registry:service"
    }
+  },
+  {
+   "predicate": "plasosvc_is_driver",
+   "rec": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "x",
+     "service_type": 1
+    }
+   },
+   "result": true,
+   "rec_after": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "x",
+     "service_type": 1
+    }
+   }
+  },
+  {
+   "predicate": "plasosvc_is_driver",
+   "rec": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "x",
+     "service_type": 2
+    }
+   },
+   "result": true,
+   "rec_after": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "x",
+     "service_type": 2
+    }
+   }
+  },
+  {
+   "predicate": "plasosvc_is_driver",
+   "rec": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "x",
+     "service_type": "1"
+    }
+   },
+   "result": true,
+   "rec_after": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "x",
+     "service_type": "1"
+    }
+   }
+  },
+  {
+   "predicate": "plasosvc_is_driver",
+   "rec": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "x",
+     "service_type": "2"
+    }
+   },
+   "result": true,
+   "rec_after": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "x",
+     "service_type": "2"
+    }
+   }
+  },
+  {
+   "predicate": "plasosvc_is_driver",
+   "rec": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "x",
+     "service_type": 8
+    }
+   },
+   "result": false,
+   "rec_after": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "x",
+     "service_type": 8
+    }
+   }
+  },
+  {
+   "predicate": "plasosvc_is_driver",
+   "rec": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "x",
+     "service_type": 16
+    }
+   },
+   "result": false,
+   "rec_after": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "x",
+     "service_type": 16
+    }
+   }
+  },
+  {
+   "predicate": "plasosvc_is_driver",
+   "rec": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "x",
+     "service_type": 32
+    }
+   },
+   "result": false,
+   "rec_after": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "x",
+     "service_type": 32
+    }
+   }
+  },
+  {
+   "predicate": "plasosvc_is_driver",
+   "rec": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "x",
+     "service_type": 272
+    }
+   },
+   "result": false,
+   "rec_after": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "x",
+     "service_type": 272
+    }
+   }
+  },
+  {
+   "predicate": "plasosvc_is_driver",
+   "rec": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "x",
+     "service_type": 1.0
+    }
+   },
+   "result": true,
+   "rec_after": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "x",
+     "service_type": 1.0
+    }
+   }
+  },
+  {
+   "predicate": "plasosvc_is_driver",
+   "rec": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "x",
+     "service_type": 2.9
+    }
+   },
+   "result": true,
+   "rec_after": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "x",
+     "service_type": 2.9
+    }
+   }
+  },
+  {
+   "predicate": "plasosvc_is_driver",
+   "rec": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "x",
+     "service_type": null
+    }
+   },
+   "result": false,
+   "rec_after": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "x",
+     "service_type": null
+    }
+   }
+  },
+  {
+   "predicate": "plasosvc_is_driver",
+   "rec": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "x",
+     "service_type": ""
+    }
+   },
+   "result": false,
+   "rec_after": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "x",
+     "service_type": ""
+    }
+   }
+  },
+  {
+   "predicate": "plasosvc_is_driver",
+   "rec": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "x",
+     "service_type": "kernel"
+    }
+   },
+   "result": false,
+   "rec_after": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "x",
+     "service_type": "kernel"
+    }
+   }
+  },
+  {
+   "predicate": "plasosvc_is_driver",
+   "rec": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "x",
+     "service_type": true
+    }
+   },
+   "result": false,
+   "rec_after": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "x",
+     "service_type": true
+    }
+   }
+  },
+  {
+   "predicate": "plasosvc_is_driver",
+   "rec": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "x",
+     "service_type": false
+    }
+   },
+   "result": false,
+   "rec_after": {
+    "Record": {
+     "data_type": "windows:registry:service",
+     "name": "x",
+     "service_type": false
+    }
+   }
+  },
+  {
+   "predicate": "plasosvc_is_driver",
+   "rec": {
+    "Record": {
+     "data_type": "windows:registry:service"
+    }
+   },
+   "result": false,
+   "rec_after": {
+    "Record": {
+     "data_type": "windows:registry:service"
+    }
+   }
+  },
+  {
+   "predicate": "plasosvc_is_driver",
+   "rec": {
+    "Record": {
+     "data_type": "windows:registry:key_value",
+     "service_type": 1
+    }
+   },
+   "result": false,
+   "rec_after": {
+    "Record": {
+     "data_type": "windows:registry:key_value",
+     "service_type": 1
+    }
+   }
+  },
+  {
+   "predicate": "plasosvc_is_driver",
+   "rec": {
+    "Record": null
+   },
+   "result": false,
+   "rec_after": {
+    "Record": null
+   }
+  },
+  {
+   "predicate": "plasosvc_is_driver",
+   "rec": {},
+   "result": false,
+   "rec_after": {}
   }
  ]
 }

@@ -18165,6 +18165,172 @@
    ],
    "default": null
   },
+  "plaso_service_drivers": {
+   "variants": [
+    [
+     "plasosvc_is_driver",
+     {
+      "object": "driver",
+      "action": "metadata",
+      "ts": null,
+      "guid": {
+       "spindle": "plaso_service_drivers"
+      },
+      "host": {
+       "!": [
+        "host_label",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "image_hostname"
+         ]
+        }
+       ]
+      },
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "image_path",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "image_path"
+         ]
+        }
+       ],
+       [
+        "module_name",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "name"
+         ]
+        }
+       ],
+       [
+        "hostname",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "image_hostname"
+         ]
+        }
+       ],
+       [
+        "fqdn",
+        {
+         "!": [
+          "regex1",
+          {
+           "!": [
+            "payload",
+            "Record",
+            "image_hostname"
+           ]
+          },
+          "^([^.]+\\..+)$"
+         ]
+        }
+       ]
+      ],
+      "keep": [],
+      "native_extract": [
+       [
+        "data_type",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "data_type"
+         ]
+        }
+       ],
+       [
+        "key_path",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "key_path"
+         ]
+        }
+       ],
+       [
+        "last_write",
+        "Timestamp"
+       ],
+       [
+        "service_dll",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "service_dll"
+         ]
+        }
+       ],
+       [
+        "service_type",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "service_type"
+         ]
+        }
+       ],
+       [
+        "start_type",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "start_type"
+         ]
+        }
+       ],
+       [
+        "error_control",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "error_control"
+         ]
+        }
+       ],
+       [
+        "object_name",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "object_name"
+         ]
+        }
+       ],
+       [
+        "artefact_file",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "display_name"
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   ],
+   "default": null
+  },
   "plaso_services": {
    "variants": [
     [
@@ -20481,7 +20647,8 @@
     "plaso_exec_winreg",
     "plaso_registry",
     "plaso_shellitem",
-    "plaso_services"
+    "plaso_services",
+    "plaso_service_drivers"
    ]
   ],
   [
@@ -21310,6 +21477,19 @@
      ]
     ]
    },
+   "plaso_service_drivers": {
+    "object": "driver",
+    "kind": "entity",
+    "scope": "intrinsic",
+    "version": 1,
+    "identity": [
+     [
+      "key_path",
+      "native.key_path",
+      null
+     ]
+    ]
+   },
    "plaso_services": {
     "object": "service",
     "kind": "entity",
@@ -21604,6 +21784,7 @@
   "plasoshell_create",
   "plasoshell_modify",
   "plasoshell_read",
+  "plasosvc_is_driver",
   "plasosvc_is_service",
   "plasoweb_is_ff_cache",
   "plasoweb_is_ff_visit",
@@ -22009,6 +22190,18 @@
      "last_write": "2020-09-16T13:14:30.462820Z"
     },
     "guid": "a575d9ce-94fc-5bee-b275-796a81fdda40"
+   },
+   {
+    "name": "plaso_service_drivers",
+    "kind": "entity",
+    "version": 1,
+    "source": "synthetic",
+    "key": {
+     "_obj": "driver",
+     "_v": 1,
+     "key_path": "HKEY_LOCAL_MACHINE\\System\\ControlSet001\\Services\\iagpio"
+    },
+    "guid": "8097702b-d342-52fc-858d-b2e1c946f503"
    },
    {
     "name": "plaso_services",

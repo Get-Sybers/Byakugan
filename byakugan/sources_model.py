@@ -142,6 +142,8 @@ DERIVATIONS: dict[str, Derivation] = {
                              "disk image (Windows registry hives)"),
     "plaso_services": _plaso("winreg/windows_services (the SYSTEM hive's Services key)",
                              "disk image (Windows registry hives)"),
+    "plaso_service_drivers": _plaso("winreg/windows_services (Services subkeys of Type 1 or 2)",
+                                    "disk image (Windows registry hives)"),
     "plaso_shellitem": _plaso("shell items (embedded, e.g. in lnk/registry)",
                               "disk image (embedded shell items)"),
     "plaso_fseventsd": _plaso("fseventsd (macOS FSEvents)",

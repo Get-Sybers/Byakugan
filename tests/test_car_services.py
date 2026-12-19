@@ -1,8 +1,10 @@
 """Tests for the two service maps that read configuration, not installs:
 
-* plaso_services — a SYSTEM hive Services subkey -> service/metadata. The row
-  is SYNTHETIC, in the shape docs/car-provenance/lonewolf-fs-recheck/service.md
-  measured on the 1,796 real LoneWolf rows (their top-level fields and values).
+* plaso_services — a SYSTEM hive Services subkey -> service/metadata, and
+  plaso_service_drivers — the subkeys of Type 1 or 2 -> driver/metadata. The
+  rows are SYNTHETIC, in the shape docs/car-provenance/lonewolf-fs-recheck/
+  service.md and driver.md measured on the 1,796 real LoneWolf rows (their
+  top-level fields and values).
 * evtx_more 7040 — a start-type change -> service/modify. SYNTHETIC: no 7040
   occurs in any evidence on hand; the record follows the SCM parameter layout
   the real 7034 rows have.
@@ -84,6 +86,49 @@ def test_the_winreg_table_yields_the_registry_row_and_the_service_row():
                        _service_row())
     assert sorted((e["car_object"], e["car_action"]) for e in events) == \
         [("registry", "key_edit"), ("service", "metadata")]
+
+
+# --- Services subkeys of Type 1 / 2: the driver they register -----------------
+
+def _driver_row(**record):
+    base = {"name": "iagpio", "service_type": 1, "start_type": 3,
+            "image_path": "\\SystemRoot\\System32\\drivers\\iagpio.sys",
+            "key_path": "HKEY_LOCAL_MACHINE\\System\\ControlSet001\\Services\\iagpio"}
+    base.update(record)
+    row = _service_row(**base)
+    for absent in ("object_name", "service_dll"):            # a kernel driver has neither
+        del row["Record"][absent]
+    return row
+
+
+def test_driver_subkey_is_a_timeless_driver_state_row():
+    ev = go_normalize("plaso_service_drivers", _driver_row())
+    assert ev["car_object"] == "driver" and ev["car_action"] == "metadata"
+    assert "metadata" in carmodel.actions("driver")
+    assert ev["timestamp"] is None                           # registered to load; no load is recorded
+    assert ev["image_path"] == "\\SystemRoot\\System32\\drivers\\iagpio.sys"
+    assert ev["module_name"] == "iagpio"
+    assert ev["hostname"] == "DESKTOP-PM6C56D"
+    assert ev["_native"]["service_type"] == 1 and ev["_native"]["start_type"] == 3
+    assert ev["_native"]["spindle_key"]["_obj"] == "driver"
+    assert spindle.validate_record(ev) == []
+    for runtime_only in ("base_address", "pid", "sha256_hash", "signer"):
+        assert ev.get(runtime_only) is None
+
+
+def test_only_kernel_and_file_system_driver_types_are_drivers():
+    for service_type in (1, 2):
+        assert go_normalize("plaso_service_drivers", _driver_row(service_type=service_type))
+    for service_type in (8, 16, 32, 272, None):
+        assert go_normalize("plaso_service_drivers", _driver_row(service_type=service_type)) is None
+
+
+def test_a_driver_subkey_is_read_as_registry_service_and_driver():
+    events = go_events(["plaso_exec_winreg", "plaso_registry", "plaso_shellitem",
+                        "plaso_services", "plaso_service_drivers"], _driver_row())
+    assert sorted(e["car_object"] for e in events) == ["driver", "registry", "service"]
+    # one key, three objects: the object is part of the identity, so the guids differ
+    assert len({e["guid"] for e in events}) == 3
 
 
 def test_other_registry_rows_are_not_services():

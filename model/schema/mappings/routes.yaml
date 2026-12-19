@@ -73,6 +73,7 @@ routes:
   - plaso_registry
   - plaso_shellitem
   - plaso_services
+  - plaso_service_drivers
 - match: .L2tSyslog
   lanes:
   - plaso_exec_cron

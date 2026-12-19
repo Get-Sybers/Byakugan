@@ -11,6 +11,12 @@ the LOCAL source is the same materialised JSONL tree every other consumer
 
   python -m byakugan.timeline <car-dir-or-tree> [--out FILE]
          [--host H] [--after ISO] [--before ISO] [--objects-only | --edges-only]
+         [--in-range-only]
+
+The summary line reports the timeline's real extent (`first`, `last`) over the
+entries whose timestamp an event can fall on, and counts the rest as
+`out_of_range`: an unset field decoded as 1970 or a counter at its maximum
+decoded as 2106 would otherwise stretch the span across a century.
 
 SOURCE (epic #99 phase 5): the same rows can come from Elasticsearch instead
 of the local JSONL tree — `--elastic <es-url>` (with `--namespace`, default
@@ -35,6 +41,7 @@ import glob
 import json
 import os
 import sys
+from datetime import datetime, timedelta, timezone
 
 from . import store
 from .elastic import inverse_projection
@@ -49,6 +56,31 @@ from .normalize import parse_ts as _parse_ts
 # monkeypatch actually takes effect).
 PAGE_SIZE = 1000
 _PIT_KEEP_ALIVE = "2m"
+
+# The window an event can fall in. Nothing this engine maps records an event
+# before the DOS/FAT epoch, and none can postdate the run (a year of clock
+# skew is tolerated). A stamp outside it is an unset or mis-decoded field: an
+# epoch-zero value shifted by a time zone, a 32-bit counter at its maximum.
+SPAN_FLOOR = datetime(1980, 1, 1, tzinfo=timezone.utc)
+SPAN_SKEW = timedelta(days=366)
+
+
+def in_range(entry: dict, now: datetime | None = None) -> bool:
+    """True when the entry's timestamp is an instant an event can fall on."""
+    dt = _parse_ts(entry.get("timestamp"))
+    ceiling = (now or datetime.now(timezone.utc)) + SPAN_SKEW
+    return dt is not None and SPAN_FLOOR <= dt <= ceiling
+
+
+def span(rows: list[dict], now: datetime | None = None) -> dict:
+    """The timeline's real extent: the first and last in-range timestamps, as
+    recorded, and how many entries fall outside the window. Out-of-range
+    entries are counted, never dropped: they are evidence of a bad stamp."""
+    now = now or datetime.now(timezone.utc)
+    inside = [e for e in rows if in_range(e, now)]
+    return {"first": inside[0]["timestamp"] if inside else None,
+            "last": inside[-1]["timestamp"] if inside else None,
+            "out_of_range": len(rows) - len(inside)}
 
 
 def _find_stores(path: str) -> list[str]:
@@ -320,6 +352,9 @@ def main(argv=None) -> int:
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--objects-only", action="store_true")
     g.add_argument("--edges-only", action="store_true")
+    ap.add_argument("--in-range-only", action="store_true",
+                    help="leave out entries stamped before 1980 or after the run: "
+                         "unset or mis-decoded timestamps (they are counted either way)")
     ap.add_argument("--elastic", default="",
                     help="Elasticsearch base URL: build the timeline from "
                         "logs-car.*-<namespace> instead of car_dir")
@@ -345,10 +380,14 @@ def main(argv=None) -> int:
         rows = build_timeline(a.car_dir, a.host, a.after, a.before,
                               a.objects_only, a.edges_only)
     out = a.out or os.path.join(a.car_dir, "timeline.jsonl")
+    extent = span(rows)
+    if a.in_range_only:
+        rows = [e for e in rows if in_range(e)]
     write_jsonl(rows, out)
     json.dump({"car_dir": a.car_dir, "timeline": out, "entries": len(rows),
                "objects": sum(1 for e in rows if e["kind"] == "object"),
-               "relationships": sum(1 for e in rows if e["kind"] == "relationship")},
+               "relationships": sum(1 for e in rows if e["kind"] == "relationship"),
+               **extent},
               sys.stdout, default=str)
     sys.stdout.write("\n")
     return 0 if rows else 1

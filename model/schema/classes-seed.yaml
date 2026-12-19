@@ -86,7 +86,8 @@ families:
     platform: [windows]
     domain: filesystem
     object: windows-registry-key
-    lanes: [recmd_batch, plaso_registry, plaso_services, "plaso_exec_winreg/bam"]
+    lanes: [recmd_batch, plaso_registry, plaso_service_drivers, plaso_services,
+            "plaso_exec_winreg/bam"]
     surface: registry-core
     fa: [{id: WindowsSystemRegistryFilesAndTransactionLogs, coverage: leaf},
          {id: WindowsUserRegistryFiles, coverage: leaf}]

@@ -139,3 +139,59 @@ def test_sort_orders_by_instant_not_string(tmp_path):
     st.export_jsonl(str(tmp_path))
     rows = timeline.build_timeline(str(tmp_path), objects_only=True)
     assert [r["guid"] for r in rows] == ["A", "B"]   # 00.000 before 00.500
+
+
+# --------------------------------------------------------------------------- #
+# the real extent: an unset or mis-decoded stamp does not stretch the span
+# --------------------------------------------------------------------------- #
+def _stamped(ts, guid):
+    return {"car_object": "file", "car_action": "modify", "guid": guid,
+            "source_host": "H", "timestamp": ts, "file_path": "/x"}
+
+
+def _stray_tree(tmp_path):
+    st = store.CarStore()
+    st.insert_events(_events() + [
+        _stamped("1970-01-02T00:00:00Z", "zero"),     # epoch zero, shifted a day
+        _stamped("1979-12-31T23:59:59Z", "pre"),
+        _stamped("2106-02-07T06:28:15Z", "max"),      # a 32-bit counter at its maximum
+        _stamped("1980-01-01T00:00:00Z", "floor"),    # the floor itself is in range
+    ])
+    st.export_jsonl(str(tmp_path))
+    return str(tmp_path)
+
+
+def test_span_reports_the_real_extent_and_counts_the_strays(tmp_path):
+    rows = timeline.build_timeline(_stray_tree(tmp_path))
+    assert len(rows) == 6                              # nothing is dropped
+    assert timeline.span(rows) == {"first": "1980-01-01T00:00:00Z",
+                                   "last": "2020-01-01T00:00:01Z", "out_of_range": 3}
+    assert timeline.span([]) == {"first": None, "last": None, "out_of_range": 0}
+
+
+def test_summary_carries_the_extent_and_the_file_keeps_every_entry(tmp_path, capsys):
+    tree = _stray_tree(tmp_path)
+    assert timeline.main([tree]) == 0
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["entries"] == 6 and summary["out_of_range"] == 3
+    assert summary["first"] == "1980-01-01T00:00:00Z" and summary["last"] == "2020-01-01T00:00:01Z"
+    with open(os.path.join(tree, "timeline.jsonl"), encoding="utf-8") as fh:
+        assert sum(1 for _ in fh) == 6
+
+
+def test_in_range_only_leaves_the_strays_out_and_still_counts_them(tmp_path, capsys):
+    tree = _stray_tree(tmp_path)
+    assert timeline.main([tree, "--in-range-only"]) == 0
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["entries"] == 3 and summary["out_of_range"] == 3
+    with open(os.path.join(tree, "timeline.jsonl"), encoding="utf-8") as fh:
+        stamps = [json.loads(line)["timestamp"] for line in fh]
+    assert stamps == ["1980-01-01T00:00:00Z", "2020-01-01T00:00:00Z", "2020-01-01T00:00:01Z"]
+
+
+def test_a_stamp_after_the_run_is_out_of_range():
+    from datetime import datetime, timezone
+    now = datetime(2024, 6, 1, tzinfo=timezone.utc)
+    assert timeline.in_range({"timestamp": "2025-05-31T00:00:00Z"}, now)       # within the skew
+    assert not timeline.in_range({"timestamp": "2025-06-03T00:00:00Z"}, now)
+    assert not timeline.in_range({"timestamp": "not a time"}, now)
