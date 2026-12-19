@@ -4351,6 +4351,384 @@
        ]
       ]
      }
+    ],
+    [
+     "evtxwin_is_sec_4800",
+     {
+      "object": "user_session",
+      "action": "lock",
+      "ts": "TimeCreated",
+      "guid": {
+       "fields": [
+        "Computer",
+        "Channel",
+        "EventRecordId"
+       ]
+      },
+      "host": {
+       "!": [
+        "host_label",
+        "Computer"
+       ]
+      },
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "user",
+        {
+         "!": [
+          "user_canon",
+          {
+           "!": [
+            "first",
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "TargetUserName"
+             ]
+            },
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "AccountName"
+             ]
+            },
+            "UserName"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "uid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetUserSid"
+         ]
+        }
+       ],
+       [
+        "login_id",
+        {
+         "!": [
+          "hex_str",
+          {
+           "!": [
+            "first",
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "TargetLogonId"
+             ]
+            },
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "LogonID"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "login_type",
+        {
+         "!": [
+          "map_value",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "LogonType"
+           ]
+          },
+          {
+           "10": "rdp",
+           "2": "interactive",
+           "3": "remote"
+          },
+          false
+         ]
+        }
+       ],
+       [
+        "hostname",
+        {
+         "!": [
+          "host_label",
+          "Computer"
+         ]
+        }
+       ],
+       [
+        "src_ip",
+        {
+         "!": [
+          "regex1",
+          {
+           "!": [
+            "first",
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "IpAddress"
+             ]
+            },
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "ClientAddress"
+             ]
+            }
+           ]
+          },
+          "^(?!(?:::1|127\\.0\\.0\\.1|LOCAL)$)(.+)$"
+         ]
+        }
+       ],
+       [
+        "src_port",
+        {
+         "!": [
+          "regex1",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "IpPort"
+           ]
+          },
+          "^(?!0$)(\\d+)$"
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "EventId",
+       "EventRecordId",
+       "Channel",
+       "Computer",
+       "Payload",
+       "SourceFile",
+       "RemoteHost",
+       "MapDescription",
+       "Host",
+       "Origin"
+      ],
+      "native_extract": [
+       [
+        "SessionId",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "SessionId"
+         ]
+        }
+       ]
+      ]
+     }
+    ],
+    [
+     "evtxwin_is_sec_4801",
+     {
+      "object": "user_session",
+      "action": "unlock",
+      "ts": "TimeCreated",
+      "guid": {
+       "fields": [
+        "Computer",
+        "Channel",
+        "EventRecordId"
+       ]
+      },
+      "host": {
+       "!": [
+        "host_label",
+        "Computer"
+       ]
+      },
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "user",
+        {
+         "!": [
+          "user_canon",
+          {
+           "!": [
+            "first",
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "TargetUserName"
+             ]
+            },
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "AccountName"
+             ]
+            },
+            "UserName"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "uid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetUserSid"
+         ]
+        }
+       ],
+       [
+        "login_id",
+        {
+         "!": [
+          "hex_str",
+          {
+           "!": [
+            "first",
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "TargetLogonId"
+             ]
+            },
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "LogonID"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "login_type",
+        {
+         "!": [
+          "map_value",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "LogonType"
+           ]
+          },
+          {
+           "10": "rdp",
+           "2": "interactive",
+           "3": "remote"
+          },
+          false
+         ]
+        }
+       ],
+       [
+        "hostname",
+        {
+         "!": [
+          "host_label",
+          "Computer"
+         ]
+        }
+       ],
+       [
+        "src_ip",
+        {
+         "!": [
+          "regex1",
+          {
+           "!": [
+            "first",
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "IpAddress"
+             ]
+            },
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "ClientAddress"
+             ]
+            }
+           ]
+          },
+          "^(?!(?:::1|127\\.0\\.0\\.1|LOCAL)$)(.+)$"
+         ]
+        }
+       ],
+       [
+        "src_port",
+        {
+         "!": [
+          "regex1",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "IpPort"
+           ]
+          },
+          "^(?!0$)(\\d+)$"
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "EventId",
+       "EventRecordId",
+       "Channel",
+       "Computer",
+       "Payload",
+       "SourceFile",
+       "RemoteHost",
+       "MapDescription",
+       "Host",
+       "Origin"
+      ],
+      "native_extract": [
+       [
+        "SessionId",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "SessionId"
+         ]
+        }
+       ]
+      ]
+     }
     ]
    ],
    "default": null
@@ -21847,6 +22225,8 @@
   "evtxwin_is_sec_4688",
   "evtxwin_is_sec_4697",
   "evtxwin_is_sec_4778",
+  "evtxwin_is_sec_4800",
+  "evtxwin_is_sec_4801",
   "evtxwin_is_sec_logoff",
   "evtxwin_is_sys_7045",
   "evtxx_is_bits_transfer",

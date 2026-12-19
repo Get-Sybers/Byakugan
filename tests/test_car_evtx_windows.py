@@ -146,8 +146,8 @@ def test_4778_reconnect_and_local_console_address():
 
 def test_failures_and_non_session_events_stay_raw():
     # 4625: a FAILED logon opens no session; 4648: issuance, no outcome;
-    # 4800/4801 lock events are outside this artefact's scope; wrong channel.
-    for eid in (4625, 4648, 4688, 4800, 4801):
+    # 4688 is a process, not a session; wrong channel.
+    for eid in (4625, 4648, 4688):
         assert go_normalize("evtx_security_sessions",
                                    _evtx(eid, "Security", _4624_DATA)) is None, eid
     assert go_normalize("evtx_security_sessions",
@@ -360,3 +360,23 @@ def test_sec_4688_not_claimed_by_other_evtx_maps():
     # a 4688 is a process, not a session/service/auth
     assert go_normalize("evtx_security_sessions", _sec_4688()) is None
     assert go_normalize("evtx_services", _sec_4688()) is None
+
+
+# --- user_session: 4800 lock / 4801 unlock (SYNTHETIC) -------------------------
+# Neither occurs in the evidence on hand ("Other Logon/Logoff Events" auditing
+# is off by default); the rows follow the documented schema, EvtxECmd shape.
+_LOCK_DATA = {"TargetUserSid": "S-1-5-21-2734969515-1644526556-1039763013-1001",
+              "TargetUserName": "jcloudy", "TargetDomainName": "DESKTOP-PM6C56D",
+              "TargetLogonId": "0x2A5E1", "SessionId": "1"}
+
+
+def test_4800_is_lock_and_4801_is_unlock():
+    lock = go_normalize("evtx_security_sessions", _evtx(4800, "Security", _LOCK_DATA))
+    assert lock["car_object"] == "user_session" and lock["car_action"] == "lock"
+    assert lock["user"] == "jcloudy" and lock["login_id"] == "0x2a5e1"   # the session's own key
+    assert lock["uid"] == _LOCK_DATA["TargetUserSid"]
+    assert lock["_native"]["SessionId"] == "1"
+    assert lock.get("login_successful") is None          # a lock records no login decision
+    unlock = go_normalize("evtx_security_sessions", _evtx(4801, "Security", _LOCK_DATA))
+    assert unlock["car_action"] == "unlock" and unlock["login_id"] == "0x2a5e1"
+    assert go_normalize("evtx_security_sessions", _evtx(4800, "System", _LOCK_DATA)) is None

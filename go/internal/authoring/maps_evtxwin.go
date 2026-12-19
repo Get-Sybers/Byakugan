@@ -2,7 +2,7 @@ package authoring
 
 // evtx_windows — Windows event logs beyond Sysmon → user_session / service /
 // process (Go-native port of byakugan/mappings/evtx_windows.py):
-//   - evtx_security_sessions : Security 4624/4634/4647/4779/4778 → user_session
+//   - evtx_security_sessions : Security 4624/4634/4647/4779/4778/4800/4801 → user_session
 //   - evtx_services          : System 7045 / Security 4697 → service/create
 //   - evtx_process           : Security 4688 → process/create
 //
@@ -58,6 +58,9 @@ func sessionNative() []Prop {
 		{"SessionName", evP("SessionName")},
 	}
 }
+
+// lockNative: 4800/4801 carry the terminal-services session number.
+func lockNative() []Prop { return []Prop{{"SessionId", evP("SessionId")}} }
 
 // svcRaw / svcImg: 7045 ImagePath / 4697 ServiceFileName, coalesced.
 func svcRaw() Src { return First(evP("ImagePath"), evP("ServiceFileName")) }
@@ -123,6 +126,22 @@ func init() {
 				Host:  HostLabel("Computer"),
 				Props: sessionProps(),
 				Keep:  sessionKeep, NativeExtract: sessionNative(),
+			}},
+			// 4800 / 4801: the session itself was locked or unlocked. Both name
+			// it by TargetLogonId, the same key its 4624 carries.
+			{Pred: "evtxwin_is_sec_4800", Leaf: &Leaf{
+				Object: "user_session", Action: "lock", Ts: "TimeCreated",
+				Guid:  GuidFields("Computer", "Channel", "EventRecordId"),
+				Host:  HostLabel("Computer"),
+				Props: sessionProps(),
+				Keep:  sessionKeep, NativeExtract: lockNative(),
+			}},
+			{Pred: "evtxwin_is_sec_4801", Leaf: &Leaf{
+				Object: "user_session", Action: "unlock", Ts: "TimeCreated",
+				Guid:  GuidFields("Computer", "Channel", "EventRecordId"),
+				Host:  HostLabel("Computer"),
+				Props: sessionProps(),
+				Keep:  sessionKeep, NativeExtract: lockNative(),
 			}},
 		},
 	})

@@ -587,6 +587,170 @@
    "rec": {},
    "result": false,
    "rec_after": {}
+  },
+  {
+   "predicate": "evtxwin_is_sec_4800",
+   "rec": {
+    "EventId": 4800,
+    "Channel": "Security"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4800,
+    "Channel": "Security"
+   }
+  },
+  {
+   "predicate": "evtxwin_is_sec_4800",
+   "rec": {
+    "EventId": 4800,
+    "Channel": "System"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4800,
+    "Channel": "System"
+   }
+  },
+  {
+   "predicate": "evtxwin_is_sec_4800",
+   "rec": {
+    "EventId": "4800",
+    "Channel": "Security"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": "4800",
+    "Channel": "Security"
+   }
+  },
+  {
+   "predicate": "evtxwin_is_sec_4800",
+   "rec": {
+    "EventId": 4800.0,
+    "Channel": "Security"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4800.0,
+    "Channel": "Security"
+   }
+  },
+  {
+   "predicate": "evtxwin_is_sec_4800",
+   "rec": {
+    "EventId": 4624,
+    "Channel": "Security"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4624,
+    "Channel": "Security"
+   }
+  },
+  {
+   "predicate": "evtxwin_is_sec_4800",
+   "rec": {
+    "EventId": 4800
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4800
+   }
+  },
+  {
+   "predicate": "evtxwin_is_sec_4800",
+   "rec": {
+    "EventId": 4800,
+    "Channel": null
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4800,
+    "Channel": null
+   }
+  },
+  {
+   "predicate": "evtxwin_is_sec_4801",
+   "rec": {
+    "EventId": 4801,
+    "Channel": "Security"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4801,
+    "Channel": "Security"
+   }
+  },
+  {
+   "predicate": "evtxwin_is_sec_4801",
+   "rec": {
+    "EventId": 4801,
+    "Channel": "System"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4801,
+    "Channel": "System"
+   }
+  },
+  {
+   "predicate": "evtxwin_is_sec_4801",
+   "rec": {
+    "EventId": "4801",
+    "Channel": "Security"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": "4801",
+    "Channel": "Security"
+   }
+  },
+  {
+   "predicate": "evtxwin_is_sec_4801",
+   "rec": {
+    "EventId": 4801.0,
+    "Channel": "Security"
+   },
+   "result": true,
+   "rec_after": {
+    "EventId": 4801.0,
+    "Channel": "Security"
+   }
+  },
+  {
+   "predicate": "evtxwin_is_sec_4801",
+   "rec": {
+    "EventId": 4624,
+    "Channel": "Security"
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4624,
+    "Channel": "Security"
+   }
+  },
+  {
+   "predicate": "evtxwin_is_sec_4801",
+   "rec": {
+    "EventId": 4801
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4801
+   }
+  },
+  {
+   "predicate": "evtxwin_is_sec_4801",
+   "rec": {
+    "EventId": 4801,
+    "Channel": null
+   },
+   "result": false,
+   "rec_after": {
+    "EventId": 4801,
+    "Channel": null
+   }
   }
  ]
 }

@@ -100,7 +100,8 @@ def _gowl(tool: str, parser: str, evidence: str) -> Derivation:
 DERIVATIONS: dict[str, Derivation] = {
     # ---- raw Windows event logs via EvtxECmd (alt: Plaso winevt adapter) -----
     "evtx_security": _evtxecmd("Security channel (4624/4625/4672)"),
-    "evtx_security_sessions": _evtxecmd("Security channel (4624/4634/4647/4778/4779)"),
+    "evtx_security_sessions": _evtxecmd(
+        "Security channel (4624/4634/4647/4778/4779/4800/4801)"),
     "evtx_process": _evtxecmd("Security channel (4688)"),
     "evtx_services": _evtxecmd("System 7045 / Security 4697"),
     "evtx_sysmon": _evtxecmd("Microsoft-Windows-Sysmon/Operational"),

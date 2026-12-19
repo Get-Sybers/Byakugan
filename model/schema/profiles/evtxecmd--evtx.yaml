@@ -269,6 +269,9 @@ fields:
 - name: SessionID
   type: string
   binds: surplus
+- name: SessionId
+  type: string
+  binds: surplus
 - name: SessionName
   type: string
   binds: surplus

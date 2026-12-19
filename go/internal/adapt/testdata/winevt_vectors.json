@@ -3324,6 +3324,122 @@
     "SourceFile": "NTFS:\\Windows\\System32\\winevt\\Logs\\Security.evtx",
     "MapDescription": null
    }
+  },
+  {
+   "wrapped": {
+    "SourceImage": "LoneWolf.E01",
+    "Timestamp": "2018-04-06T02:14:10.0Z",
+    "Parser": "winevtx",
+    "Record": {
+     "data_type": "windows:evtx:record",
+     "event_identifier": 4800,
+     "strings": [
+      "S-1-5-21-2734969515-1644526556-1039763013-1001",
+      "jcloudy",
+      "DESKTOP-PM6C56D",
+      "0x000000000002a5e1",
+      "1"
+     ],
+     "xml_string": "<Event><System><Channel>Security</Channel><Computer>DESKTOP-PM6C56D</Computer></System></Event>",
+     "source_name": "Microsoft-Windows-Security-Auditing",
+     "record_number": 9100,
+     "hostname": "DESKTOP-PM6C56D"
+    }
+   },
+   "out": {
+    "EventId": 4800,
+    "Provider": "Microsoft-Windows-Security-Auditing",
+    "Channel": "Security",
+    "Computer": "DESKTOP-PM6C56D",
+    "EventRecordId": 9100,
+    "TimeCreated": "2018-04-06T02:14:10.0Z",
+    "Payload": {
+     "EventData": {
+      "Data": [
+       {
+        "@Name": "TargetUserSid",
+        "#text": "S-1-5-21-2734969515-1644526556-1039763013-1001"
+       },
+       {
+        "@Name": "TargetUserName",
+        "#text": "jcloudy"
+       },
+       {
+        "@Name": "TargetDomainName",
+        "#text": "DESKTOP-PM6C56D"
+       },
+       {
+        "@Name": "TargetLogonId",
+        "#text": "0x000000000002a5e1"
+       },
+       {
+        "@Name": "SessionId",
+        "#text": "1"
+       }
+      ]
+     }
+    },
+    "SourceFile": null,
+    "MapDescription": null
+   }
+  },
+  {
+   "wrapped": {
+    "SourceImage": "LoneWolf.E01",
+    "Timestamp": "2018-04-06T02:14:10.0Z",
+    "Parser": "winevtx",
+    "Record": {
+     "data_type": "windows:evtx:record",
+     "event_identifier": 4801,
+     "strings": [
+      "S-1-5-21-2734969515-1644526556-1039763013-1001",
+      "jcloudy",
+      "DESKTOP-PM6C56D",
+      "0x000000000002a5e1",
+      "1"
+     ],
+     "xml_string": "<Event><System><Channel>Security</Channel><Computer>DESKTOP-PM6C56D</Computer></System></Event>",
+     "source_name": "Microsoft-Windows-Security-Auditing",
+     "record_number": 9101,
+     "hostname": "DESKTOP-PM6C56D"
+    }
+   },
+   "out": {
+    "EventId": 4801,
+    "Provider": "Microsoft-Windows-Security-Auditing",
+    "Channel": "Security",
+    "Computer": "DESKTOP-PM6C56D",
+    "EventRecordId": 9101,
+    "TimeCreated": "2018-04-06T02:14:10.0Z",
+    "Payload": {
+     "EventData": {
+      "Data": [
+       {
+        "@Name": "TargetUserSid",
+        "#text": "S-1-5-21-2734969515-1644526556-1039763013-1001"
+       },
+       {
+        "@Name": "TargetUserName",
+        "#text": "jcloudy"
+       },
+       {
+        "@Name": "TargetDomainName",
+        "#text": "DESKTOP-PM6C56D"
+       },
+       {
+        "@Name": "TargetLogonId",
+        "#text": "0x000000000002a5e1"
+       },
+       {
+        "@Name": "SessionId",
+        "#text": "1"
+       }
+      ]
+     }
+    },
+    "SourceFile": null,
+    "MapDescription": null
+   }
   }
  ]
 }

@@ -493,6 +493,13 @@ evidences:
   - car-vocabulary-ruling
   - attack-datasources:contribution/user_account.yml:44-68
 - object: user_session
+  action: lock
+  evidence: definitive
+  time: event-time
+  basis: ir.json closure (scaffold — semantics from the family default)
+  sources:
+  - byakugan:ir.json
+- object: user_session
   action: login
   evidence: definitive
   time: event-time

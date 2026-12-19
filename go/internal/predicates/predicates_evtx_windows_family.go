@@ -26,6 +26,13 @@ func init() {
 	Register("evtxwin_is_sec_4778", func(r *record.Record) bool {
 		return evtxwinIsChannelEvent(r, "Security", 4778)
 	})
+	// 4800 "the workstation was locked" / 4801 "the workstation was unlocked"
+	Register("evtxwin_is_sec_4800", func(r *record.Record) bool {
+		return evtxwinIsChannelEvent(r, "Security", 4800)
+	})
+	Register("evtxwin_is_sec_4801", func(r *record.Record) bool {
+		return evtxwinIsChannelEvent(r, "Security", 4801)
+	})
 	Register("evtxwin_is_sys_7045", func(r *record.Record) bool {
 		return evtxwinIsChannelEvent(r, "System", 7045)
 	})

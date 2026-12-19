@@ -456,7 +456,7 @@ func irEvtxMaps() pyjson.Value {
 	// inferences, quarantined in docs/to-be-validated/evtx_audit.yml.
 	return pa(
 		"evtx_security",          // Security 4624/4625/4672 -> authentication
-		"evtx_security_sessions", // Security 4624/4634/4647/4778/4779 -> user_session
+		"evtx_security_sessions", // Security 4624/4634/4647/4778/4779/4800/4801 -> user_session
 		"evtx_process",           // Security 4688 -> process
 		"evtx_services",          // System 7045 / Security 4697 -> service
 		"evtx_sysmon",            // Sysmon EIDs -> process/flow/file/registry/module/driver/thread

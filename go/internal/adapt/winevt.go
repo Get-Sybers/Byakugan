@@ -85,6 +85,10 @@ var winevtRules = []winevtRule{
 		"SessionName", "ClientName", "ClientAddress"}},
 	{"Security", 4779, "E", []string{"AccountName", "AccountDomain", "LogonID",
 		"SessionName", "ClientName", "ClientAddress"}},
+	{"Security", 4800, "E", []string{"TargetUserSid", "TargetUserName",
+		"TargetDomainName", "TargetLogonId", "SessionId"}},
+	{"Security", 4801, "E", []string{"TargetUserSid", "TargetUserName",
+		"TargetDomainName", "TargetLogonId", "SessionId"}},
 	// ---- System channel: Service Control Manager ----------------------------
 	{"System", 7045, "E", []string{"ServiceName", "ImagePath", "ServiceType",
 		"StartType", "AccountName"}},
