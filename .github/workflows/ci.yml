@@ -41,8 +41,10 @@ jobs:
     permissions:
       contents: read
     with:
+      # Tool configuration lives in .github/ (BalrogsGate looks there first).
       must-have: >-
-        .golangci.yml .pinact.yaml .github/zizmor.yml pyproject.toml
+        .golangci.yml .ansible-lint _typos.toml .editorconfig-checker.json
+        .github/pinact.yaml .github/zizmor.yml pyproject.toml
         .github/ci-deployment/requirements.txt .github/ci-deployment/requirements.yml
       # The docs tier runs markdownlint-cli2; the Go gate verifies .golangci.yml.
       skip-hooks: no-commit-to-branch,markdownlint-cli2,golangci-lint-config-verify

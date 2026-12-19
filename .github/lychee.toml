@@ -6,7 +6,8 @@
 #                flakes and it is a required check.
 #   * Nightly  : `lychee ...` checks every external URL (GitHub links included)
 #                and opens/updates a "Link checker report" issue on failure.
-# Per-link exceptions go in .lycheeignore (one regex per line).
+# Per-link exceptions go in `exclude` below (lychee reads a .lycheeignore only
+# from the working directory, so this repository keeps none).
 # TOML note: keep every top-level key above the [hosts.*] tables.
 
 # Inputs

@@ -1,6 +1,6 @@
 ---
 # zizmor — https://docs.zizmor.sh (GitHub Actions static analysis)
-# Runs in pre-commit and in CI (same version, from .pre-commit-config.yaml).
+# Runs in pre-commit and in CI (same version, from .github/.pre-commit-config.yaml).
 rules:
   unpinned-uses:
     config:

@@ -29,3 +29,5 @@ coverage.out
 # is never committed.
 go.work
 go.work.sum
+# lychee link-check cache (lychee.toml sets cache = true)
+.lycheecache
