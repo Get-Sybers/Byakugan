@@ -1,4 +1,5 @@
 # PROPERTY-PROVENANCE CATALOGUE — MITRE CAR `process`, **UNMINED FILESYSTEM ARTEFACTS**
+
 ## Grounded in the REAL LoneWolf Windows-10 disk image (plaso timeline)
 
 **Object:** `process`. This pass is the *filesystem-artefact* sweep — the on-disk residue that names
@@ -30,7 +31,7 @@ and `l2t_srum` — i.e. exactly the six the prior pass covered. **Every other di
 `file` or `registry` object, or is dropped raw.** The consequence for `process`:
 
 | plaso data_type | LoneWolf rows | where it goes today | process fields it *could* fill but doesn't |
-|---|---:|---|---|
+| --- | ---: | --- | --- |
 | `windows:registry:service` | **1796** | `plaso_registry` → **registry**/key_edit | image_path, exe, command_line (ImagePath+args), user/sid (ObjectName) |
 | `windows:registry:task_scheduler:task_cache:entry` | **1454** | `plaso_registry` → registry (task_name **not even in native**) | task name only — the command is in the XML plaso doesn't read |
 | `windows:lnk:link` | **1639** (350 w/ args, 521 w/ workdir) | `l2t_lnk` → **file** (and *Not-a-time* rows dropped) | exe/image_path (target), command_line (args), current_working_directory |
@@ -60,7 +61,7 @@ only; **join** = reachable on `process` via cross-source enrichment; **yes(prior
 execution-artefact pass. Confidence C=Confirmed on this data, I=Inferred/structural.
 
 | field | fs artefact → native field | action | mined? (where / NO) | conf & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | **exe** | .job `application` (basename); Service `image_path`/ImagePath; RecentApps `AppPath`; CompatAssist\Store value-name; diagnosed_apps `process_name`; MUICache value-name; LNK target/`env_var_location`; Winlogon `command`; Run `entries`; BootExecute `value` | create | **NO for all** (.job/dest_list/trigger raw; rest → **reg**/**file**) | C. Every one carries a real program name; none reaches `process.exe`. |
 | **image_path** | .job `application` (full `C:\…\DropboxUpdate.exe`); **Service `image_path`** (`\SystemRoot\…\iagpio.sys`); RecentApps `AppPath` (`C:\Windows\system32\notepad.exe`); CompatAssist value-name (`C:\…\FileSyncConfig.exe`); LNK `local_path`/`env_var_location` | create | **NO** — Service `image_path` is a **canonical column but on the `registry` object**; RecentApps/CompatAssist ride the unindexable `values` list; .job raw; LNK → file | C. Highest-volume clean path is Service (1796) + RecentApps (74). |
 | **command_line** | **.job `application`+`parameters`** (`…DropboxUpdate.exe` + `/ua /installsource scheduler`); **LNK `command_line_arguments`** (350 rows, e.g. `/name Microsoft.DeviceManager`); Service ImagePath value (svchost `-k …`); Run `entries` command; Winlogon `command`; BootExecute `value` (`autocheck autochk *`) | create | **NO** (.job raw; LNK → file, *Not-a-time* dropped; Service/Run/Winlogon/BootExecute → reg native) | **C — CORRECTS the prior "no disk source for command_line".** .job and LNK are genuine disk sources of process ARGUMENTS. Recorded-not-run for LNK/Run/task (a recipe, not proof of an invocation). |
@@ -139,6 +140,8 @@ from disk. Real filesystem data revises three of those:
 
 **Tier 2 — real execution/autostart evidence, lower volume or messier:**
 
+<!-- markdownlint-disable MD029 -- one ranking runs across the tiers -->
+
 4. **AppCompatFlags → Compatibility Assistant\Store** (per-user, **5 keys**, several exe each). The
    value *names* are full paths of programs that ran and tripped the compat assistant:
    `"C:\Program Files\DellTPad\ApMsgFwd.exe"`, `"C:\Users\jcloudy\AppData\Local\Microsoft\OneDrive\…\
@@ -174,6 +177,8 @@ from disk. Real filesystem data revises three of those:
    disk-only process. (No signer — pe_coff does not do Authenticode; see §5.)
 
 ---
+
+<!-- markdownlint-enable MD029 -->
 
 ## 4. Jump Lists — the launching app (partially there, mostly raw)
 
@@ -224,6 +229,7 @@ The execution-artefact pass proved the pipeline drops the **user** that sits in 
 filesystem pass finds the same pattern one level up: **the disk is full of program paths, command lines
 and a real username that never reach the `process` object because the artefact is routed to `registry`
 or `file`, or dropped raw.** Concretely, on real LoneWolf data:
+
 - **command_line and current_working_directory — declared unfillable from disk — actually have disk
   sources** (`.job` application+parameters; LNK command_line_arguments+working_directory).
 - **A real `user` (`DESKTOP-PM6C56D\jcloudy`) is sitting, populated, in 4 `.job` rows that no map

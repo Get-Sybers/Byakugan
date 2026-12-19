@@ -1,0 +1,6 @@
+---
+# ansible-lint: the only Ansible content is the CI controller manifest in
+# .github/ci-deployment/, which the pre-commit hook passes as its path.
+profile: production
+exclude_paths:
+  - model/sources/ # upstream CAR and ForensicArtifacts submodules

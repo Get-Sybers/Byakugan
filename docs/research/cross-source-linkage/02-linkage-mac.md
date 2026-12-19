@@ -32,6 +32,7 @@ The node decodes cleanly to real hardware MACs (see
   Dell MAC leaked by the MountPoints2 volume GUID.
 
 Not every v1-shaped node is a hardware MAC, so three families are excluded:
+
 - the OLE/COM node `000000000046` (the `…-c000-000000000046` family);
 - the RFC synthetic placeholder `806e6f6e6963` (e.g.
   `{5c3108bb-31c0-11e8-9b10-806e6f6e6963}` — an `80:6e:6f:6e:69:63` non-address);
@@ -47,6 +48,7 @@ strings out of `native`.
 
 `mac_address` became the **3rd non-MITRE header column** (after `owning_guid`
 and the `volume_guid` from [Step 01](01-linkage-volume-guid.md)):
+
 - `enrich` lifts it onto every object;
 - `crosssource` converges rows on a `mac` class;
 - it projects to a custom `car.mac_address` field — ECS's MAC fields are
@@ -64,6 +66,7 @@ queryable column and a convergence class, alongside the volume GUID from
 
 Two device-linkage gaps from the same hunt remain (see
 [`crosslink/SUMMARY.md`](../../car-provenance/crosslink/SUMMARY.md)):
+
 - **B4 · plaso data loss** — `MountedDevices` / `DefaultGatewayMac` / device
   bytes are emitted only as `(6 bytes)` / `(224 bytes)` summaries, so the raw
   MAC/serial is dropped by the parser before any normalisation could recover it

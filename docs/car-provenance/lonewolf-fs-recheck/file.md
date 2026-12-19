@@ -19,7 +19,7 @@ Everything is grounded in the REAL plaso output
 ## 0. What LoneWolf actually contains — file-bearing data_types (whole-file, grounded)
 
 | data_type | count | map today | → CAR object | mined for `file`? |
-|---|---:|---|---|---|
+| --- | ---: | --- | --- | --- |
 | `fs:stat` (filestat) | **1,968,065** | `l2t_filestat` (plaso_linux.py:351) | file | YES (path/mac/sha256) |
 | `windows:registry:key_value` | 1,506,720 | `plaso_registry` | registry | n/a (registry) |
 | `fs:ntfs:usn_change` | **359,999** | `l2t_usnjrnl` (plaso_linux.py:356) | file | YES (bare-leaf path) |
@@ -74,7 +74,7 @@ a richer one unmined · **N** no source · **UNMINED** a real source is present
 and is NOT mapped to this field.
 
 | field | fs artefact → native field | action | mined? | conf & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | **company** | `olecf:document_summary_info.company` (49); `windows:registry:amcache.company_name` (564/604) | create | **UNMINED** | **The ONLY on-disk sources for `company`, and BOTH are dropped.** doc-summary carries `company="Microsoft"` verbatim; amcache carries the binary's `company_name`. High-value, fully grounded. See §3.2/§3.3. |
 | **content** | (MFT resident `$DATA`) | create/write | **N** | No `$MFT` → no resident small-file content; no carving. Honest null (blocked by §3.1). |
 | **creation_time** | filestat/usn/shellitem/lnk `Timestamp` on create rows | create | **Y** | Present. Unchanged from prior pass. |
@@ -126,8 +126,10 @@ disk-file evidence — worth recording so the backlog does not re-flag them:
 ## 3. Ranked UNMINED opportunities (value × groundedness, filesystem-only)
 
 ### 3.1 `$MFT` metafiles — the master blocker (COLLECTION-lane fix) — HIGHEST
+
 The `mft` parser did not run (`fs:ntfs:mft` = 0). Extracting `$MFT` unlocks, in
 one stroke, five things nothing else on a Windows image can give:
+
 - **`previous_creation_time` + action `timestomp`** — the `$SI` creation vs `$FN`
   creation diff (the classic `$SI < $FN` timestomp tell). No other artefact has a
   second birth stamp to compare.
@@ -146,7 +148,9 @@ run the `mft` parser and collect `$MFT`** — flag to epic #134. Until then ever
 row above is an honest null *for want of input*, not a map defect.
 
 ### 3.2 `olecf:document_summary_info` + `openxml:metadata` → file (map gap) — HIGH
+
 Two document-metadata data_types are **present and completely unmapped**:
+
 - `olecf:document_summary_info` (49) — carries **`company`** (e.g. `"Microsoft"`),
   `application_version`, `shared_document`, and the doc's own `sha256_hash`. This
   is the **only on-disk `file.company` source** and it is dropped. It is the exact
@@ -161,10 +165,12 @@ Two document-metadata data_types are **present and completely unmapped**:
   (all rows here are "Not a time"), authoring fields native. **Clean, low-risk.**
 
 ### 3.3 amcache → file: recover the SHA-1 (+ company) — HIGH, grounded bug
+
 All **604** `windows:registry:amcache` rows are `timestamp_desc="Link Time"`, so
 they route **entirely** to the timestamp-less `file` record in
 `plaso_exec.py:244` (`plaso_is_amcache_link_time`) — the execution/process
 variant fires 0×. But that file record has two grounded defects:
+
 - `props.sha1_hash = _R("sha1")` — **there is no `sha1` key.** The program SHA-1
   is in **`file_identifier`** (all 604 rows: length 44 = a `"0000"` pad + 40 hex,
   e.g. `00009842cd168f6b…`). So `file.sha1_hash` resolves **NULL** today while the
@@ -177,6 +183,7 @@ names the company*; both fixes are one line each. (This is the "file half" of th
 prior backlog's "amcache double-bug" #3 — recorded here for the `file` object.)
 
 ### 3.4 `olecf:dest_list:entry` (jump-list DestList) → file/read — MEDIUM-HIGH
+
 **72** rows, **unmapped**. Each DestList entry is a file the user opened via a
 jump list, carrying a clean **`path`** (target file), the origin **`hostname`**
 (`desktop-pm6c56d` — where the file lived), `entry_number`, `pin_status`, and the
@@ -188,11 +195,13 @@ Recorded-not-trusted (a DestList entry can be stale). Grounds real case activity
 (the `f01b4d95…automaticDestinations-ms` under `\Users\jcloudy\…\Recent`).
 
 ### 3.5 save/open MRU `entries` → file/read (accessed files + the app) — MEDIUM
+
 `RecentDocs` (93), `OpenSavePidlMRU` (88), `LastVisitedPidlMRU` (20) arrive as
 `windows:registry:mrulistex`/`mrulist` and today become **registry `key_edit`**
 rows only — the accessed FILE named in the value is preserved only as a native
 `entries` string, never a CAR `file`/read. These strings name the case-defining
 files verbatim:
+
 - RecentDocs `.txt`: `"Path: key.txt, Shell item: [key.lnk]"` (the ransom-note file)
 - OpenSavePidlMRU `\html`: `"Shell item path: <My Computer> {b4bfcc3a-…}\Cubs'
   Anthony Rizzo …'It's too Easy to Get a Gun'.html"` (downloaded/saved articles)
@@ -207,6 +216,7 @@ recorded-not-trusted); some shell-item halves already surface via
 LastVisited `Path: <app>`). Medium confidence.
 
 ### 3.6 `signer` / `signature_valid` — NO on-disk source (TOOL gap) — noted
+
 pe_coff:file carries **0** signer/signature keys (plaso `pe` extracts
 imphash/sha256/sections but does **not** verify Authenticode). The security
 catalog (`catroot\*.cat`) is not parsed; amcache here has no signer field. The
@@ -217,18 +227,21 @@ extractor that does not exist. Honest no-source; flag to the collection lane as 
 tool gap, not a map gap.
 
 ### 3.7 `$Secure:$SDS` owner SID + ACL → owner/owner_uid/acl_modify — BLOCKED
+
 The canonical NTFS owner/ACL source. `$Secure`/`$SDS` are present only as filestat
 metafile *paths* (no content decode); `security_descriptor` key = 0 everywhere.
 Ties to §3.1 — needs `$MFT` security-ids + `$Secure:$SDS` parsing. `acl_modify`
 has no producer at all on this image.
 
 ### 3.8 thumbcache / IconCache — NO parser (TOOL gap) — noted
+
 `thumbcache_*.db` (782 path hits) and `IconCache.db` (1,266) hold thumbnails/paths
 of **deleted** files — a classic recovery source. Plaso has no parser for them,
 so their contents are unmined; only the container files appear via filestat.
 Tool/collection gap (e.g. thumbcache_viewer-class extraction).
 
 ### 3.9 `windows:distributed_link_tracking:creation` → native only — LOW
+
 **254** rows, unmapped. Carries `uuid` (ObjectID / DLT file-droid GUID), a
 node **`mac_address`** (the origin machine's NIC), `origin` (the .lnk) and a
 Creation Time. No clean CAR **file** field fits a tracking GUID or a MAC —

@@ -3,11 +3,8 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-# Distribution and import package are both byakugan.
-# The STIX namespace/producer identity seed strings are frozen INSIDE
-# ids.py/stix.py — wire-format constants that never depend on packaging and
-# move only with a contract version bump (last: v4, re-seeded to the byakugan
-# name — every deterministic id re-minted).
+# The STIX identity seeds are frozen in ids.py/stix.py: they move only with a
+# contract version bump (last: v4), never with packaging.
 name = "byakugan"
 version = "0.1.0"
 description = "Byakugan — normalise raw DFIR processor output (EvtxECmd, log2timeline, Zeek, Anamnesis) into finished MITRE CAR: a materialised per-source JSONL tree, the relationship cascade, and the CAR→ECS / CAR→STIX projections."
@@ -31,28 +28,20 @@ Issues = "https://github.com/Get-Sybers/Byakugan/issues"
 byakugan = "byakugan.cli:main"
 
 [tool.pytest.ini_options]
-# every test lives under tests/ — the vendored trees under model/sources/ are
-# never walked
+# every test lives under tests/; the vendored model/sources/ is never walked
 testpaths = ["tests"]
-# tests/ holds shared helpers (go_engine.py, processed_fixtures.py) that the
-# test modules import as top-level modules (`from go_engine import ...`). Put
-# tests/ on sys.path explicitly so collection works regardless of pytest's
-# import mode or the directory pytest is invoked from.
+# shared helpers in tests/ are imported as top-level modules (`from go_engine
+# import ...`), whatever pytest's import mode or working directory
 pythonpath = ["tests"]
-# Vendored source catalogues carry their own upstream test suites; collection
-# stops at the vendor boundary. norecursedirs REPLACES pytest's default list,
-# so the stock entries are restated here alongside the vendor dirs.
+# stop at the vendored catalogues' own test suites; norecursedirs REPLACES
+# pytest's default list, so the stock entries are restated
 norecursedirs = [".*", "build", "dist", "*.egg", "node_modules", "venv", "_darcs", "CVS", "{arch}",
                  "sources"]
 
 [tool.setuptools]
-# byakugan.adapters is gone: the winevt/jlecmd/l2t-split plumbing it held now
-# lives in the Go parse engine (go/internal/{adapt,split}).
-# byakugan.elastic is the Elastic runtime (load/projection/inverse_projection/
-# _http); the projection CONTRACT it reads (model/projection/) and the
-# rendered elastic/ tree `load --setup` applies are not code and are not
-# packaged here — they are read from the checked-out source tree like the
-# CAR model itself.
+# byakugan.elastic is the Elastic runtime; the projection contract
+# (model/projection/) and the rendered elastic/ tree are read from the
+# checkout, like the CAR model, not packaged.
 packages = ["byakugan", "byakugan.mappings", "byakugan.elastic",
             "byakugan.exchange", "byakugan.exchange.cti"]
 

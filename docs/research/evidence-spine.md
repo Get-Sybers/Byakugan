@@ -19,7 +19,7 @@ Evidence is tracked in three disconnected ways, and the middle is tracked by
 nothing but filesystem convention:
 
 | Stage | Tracked with | Identity used |
-|---|---|---|
+| --- | --- | --- |
 | **Intake** (`collection.py`) | SQLite `.registry.db` (collections / files / events) + shadow files (`.collection`, `.collection.log`, `.collection.hashes`), SHA-1 | `name + relpath` |
 | **Processing** (lanes / roles) | *nothing*: bare files in shared `processed/<source>/<host>/`, discovered by extension-glob + hard-coded output-path contracts in Go | `host` / capture string |
 | **CAR** (Byakugan) | per-source materialised JSONL (`car_<object>.jsonl` + `car_relationships.jsonl`) | `source_artefact` filename |
@@ -55,7 +55,7 @@ A hard boundary. This is the plumbing *under* processing, not the analysis on to
 of it.
 
 | In scope | Out of scope |
-|---|---|
+| --- | --- |
 | Acquisition intake (disks, memory, captures, loose files) | The analysis graph: the materialised CAR JSONL, the 13 CAR objects |
 | Storage structure: disks → volumes, serials, offsets | Detection / ES\|QL, `logs-car.*`, STIX sightings |
 | Files: extracted per volume, with hashes | Any link *into* CAR |
@@ -93,7 +93,7 @@ the STIX exchange (`stix/`).
 
 Definitive containment, top to bottom. No heuristics for the spine.
 
-```
+```text
 host   DESKTOP-1                                    // hostname from SYSTEM hive
   └─ disk   WD-WX21A9…            owns              // serial + image sha256
        └─ volume  Volume{9f3c…}   owns              // offset 0x100000, NTFS
@@ -106,7 +106,7 @@ Each object is keyed by something **intrinsic**, so the same disk imaged twice i
 the same disk and ownership is decidable from the identifiers alone:
 
 | Our object / edge | CASE/UCO construct | Identity anchor |
-|---|---|---|
+| --- | --- | --- |
 | host | `ObservableObject` (Device) + hostname | hostname |
 | disk | `ObservableObject` + **Disk** + **ContentData** facet | serial + image sha256 |
 | volume | `ObservableObject` + **Volume / DiskPartition** facet | disk serial + offset |
@@ -222,7 +222,7 @@ redoing the core):**
 ## 7. Decisions locked
 
 | Question | Decision |
-|---|---|
+| --- | --- |
 | Vocabulary | **Adopt CASE/UCO**: the standard, in the same JSON-LD world as STIX 2.1. |
 | Verbosity | **Compact serialization**: Lever A (shared context, flat, one object/line); Lever B available. |
 | Identity | **Deterministic CASE ids** from the natural key (`disk-<serial>`, `file-<sha256>`): stable, free dedupe. |

@@ -7,6 +7,7 @@ Per-object detail: one `<object>.md` per CAR object in this dir. The first-round
 property-provenance catalogues in the parent directory are the priors this builds on.
 
 ## The five recurring patterns (this is the real finding)
+
 Almost every gap is one of five shapes — and most are **cheap re-emits of data plaso
 already parsed**, not new tooling:
 
@@ -36,6 +37,7 @@ already parsed**, not new tooling:
    (`.L2tChromeCache`) has no route; `.job` (winjob), olecf doc-summary, openxml metadata unrouted.
 
 ## Cheap code fixes (data already in-store — routing/derivation only)
+
 - **A1 · user-from-path** in `plaso_registry`, `plaso_exec` (userassist), `plaso_shellitem`,
   `l2t_lnk`, `l2t_recyclebin` (+ resolve BAM/recycle/ProfileList SID→name via SAM). Names 100%
   of userassist/shellbag/registry activity. Retire the dead `hive_user_sid` regex (matches 0%).
@@ -63,17 +65,20 @@ already parsed**, not new tooling:
 - **A11 · WebCache `response_headers` → `http`** (the ONLY on-disk source of `response_status_code`/`http_version`).
 
 ## Collection-lane / new-parser gaps (epic #134 — not map defects)
+
 - **$MFT absent** (`fs:ntfs:mft`=0): blocks `timestomp`, `previous_creation_time`, resident `$DATA` content, `$I30` deleted names, and NTFS `$Secure` owner/ACL — 5 `file` fields at once. The `l2t_mft` map is already well-formed; the disk lane just isn't extracting `$MFT`.
 - **SRUM empty** (`windows:srum:*`=0): SRUDB.dat is a dirty ESE db libesedb skips + the Zimmerman SRUM step is unwired → the only disk source of `flow` in/out bytes yields nothing.
 - **New parsers, artefacts present but unread:** ActivitiesCache.db / Win10 Timeline (richest process source: exe+cmdline+user+title+duration; `windows_timeline` fired 0), mail stores (`store.vol`+`HxStore.hxd` present; also PST/OST via `pff`) → the whole `email` object (0/21 today), minidumps/`.dmp` (the only disk `thread` stack/start source), WMI `OBJECTS.DATA`, WER, ADS/Zone.Identifier (download provenance), `.cat` CatRoot (true `signature_valid`).
 
 ## Honest no-sources (document, never fake)
+
 - **thread**: near-total — a runtime/ETW object; only minidump bodies (+ the `<image>.<pid>.dmp` filename PID) offer anything from disk.
 - **socket**: mostly runtime — only firewall *config* (a policy, not an observed bind).
 - **flow**: the wire 5-tuple / `content` / `packet_count` / `tcp_flags` / `proto_info` / L7 — a dead disk can't hold them.
 - Per-field structural nulls: `base_address`/`pid`/`tid` (module/driver/thread), `env_vars`/`parent_*`/`integrity_level`/`command_line`(mostly) (process), `login_id`/`login_type`/`src_*` (user_session), `response_time`/`method`/`decision_reason` (authentication), the delivery-verdict actions + wire ports (email), `md5` (disk gives SHA-1/256), `signer`/`signature_valid` (need Authenticode/.cat verification, no parser).
 
 ## Bottom line
+
 On a Windows dead-box image *full* of user-attributable execution, access, service, driver, and
 web evidence, the pipeline today emits CAR rows with null `user` and misses whole objects
 (`service`/`driver`/`email` = 0 from disk). The bulk of the fix is **re-emitting data plaso already

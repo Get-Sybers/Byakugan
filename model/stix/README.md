@@ -21,7 +21,7 @@ and with the engine — that is `validate.py` plus `tests/test_stix.py`.
 
 ## Layout
 
-```
+```text
 model/stix/
 ├── README.md          this file — the model, stated as fact
 ├── conventions.yml    the id-derivation rules (global vs case-scoped), the identity conventions
@@ -70,7 +70,7 @@ predefined property home already covers.
 ## What a bundle holds
 
 | STIX object | from | one per |
-|---|---|---|
+| --- | --- | --- |
 | SCOs (`process`, `file`, `directory`, `windows-registry-key`, `network-traffic`, `user-account`, `ipv4-addr`/`ipv6-addr`, `domain-name`, `url`, `email-addr`, `email-message`, `x-car-thread`, `x-car-record`) | object event rows | entity a row observes (superset-filled across rows); `x-car-record` anchors a row that projects no entity |
 | content SCOs (`file` by hash, `user-account` by real SID) | superset `content_node` (derive's content pass over the same events) | content |
 | `observed-data` | object event rows | row with an identity and a time — the observation, `x_car_*` extension properties, `x_car_native` verbatim, `x_car_fields` for what no SCO property homed (a guid-less row keys nothing off itself: its content/path SCOs stand, no observation — `observations_skipped_no_identity`) |

@@ -1,0 +1,23 @@
+# typos — https://github.com/crate-ci/typos (BalrogsGate's docs tier spell-checks
+# Markdown with it). Domain vocabulary only: fix a real misspelling instead.
+
+[files]
+extend-exclude = [
+  "docs/standards/", # vendored OASIS STIX specification, kept as published
+  "model/sources/",  # upstream CAR and ForensicArtifacts submodules
+]
+
+[default.extend-identifiers]
+RetrievIR = "RetrievIR" # the RetrievIR live-response collector
+SHOULDs = "SHOULDs"     # RFC 2119 SHOULD requirements, as a plural
+ANDed = "ANDed"         # combined with a boolean AND
+
+[default.extend-words]
+helo = "helo"               # the SMTP HELO command (Zeek smtp.log `helo`)
+hve = "hve"                 # registry hive file extension (Amcache.hve)
+mis = "mis"                 # prefix: mis-routed, mis-classified, mis-parse
+inh = "inh"                 # "(inh)": inherited, defined in docs/car-provenance/module.md
+maco = "maco"               # the Maco malware configuration extractor
+requireds = "requireds"     # a specification's required properties, as a noun
+unparseable = "unparseable" # an accepted spelling
+clonable = "clonable"       # an accepted spelling

@@ -12,7 +12,7 @@ This document investigates what would be required to develop a new plaso `psort`
 
 Plaso's `psort` tool processes a `.plaso` storage file and routes each event through an **output module** chosen at runtime via the `--output_format` flag. The pipeline is:
 
-```
+```text
 psort → OutputMediator → OutputModule.GetFieldValues() → OutputModule.WriteFieldValues()
 ```
 
@@ -26,14 +26,14 @@ All output modules inherit from `OutputModule` defined in [`plaso/output/interfa
 Key abstract methods that every output module **must** implement:
 
 | Method | Signature | Purpose |
-|--------|-----------|---------|
+| --- | --- | --- |
 | `GetFieldValues` | `(self, output_mediator, event, event_data, event_data_stream, event_tag)` | Extracts structured data from a plaso event and returns a `dict[str, str]` |
 | `WriteFieldValues` | `(self, output_mediator, field_values)` | Consumes the dict returned by `GetFieldValues` and writes to the output |
 
 Optional lifecycle hooks:
 
 | Method | Purpose |
-|--------|---------|
+| --- | --- |
 | `WriteHeader(output_mediator)` | Called once before the first event (e.g. open file, write preamble) |
 | `WriteFooter()` | Called once after the last event (e.g. flush buffer, close file) |
 | `Open(**kwargs)` | Opens the backing output resource |
@@ -95,7 +95,7 @@ Source: [`plaso/output/__init__.py`](https://github.com/log2timeline/plaso/blob/
 Two closely analogous modules to study as templates:
 
 | Module | File | Description |
-|--------|------|-------------|
+| --- | --- | --- |
 | `json` | [`plaso/output/json_out.py`](https://github.com/log2timeline/plaso/blob/main/plaso/output/json_out.py) | One JSON object per event, wrapped in a top-level `{}` |
 | `json_line` | [`plaso/output/json_line.py`](https://github.com/log2timeline/plaso/blob/main/plaso/output/json_line.py) | One JSON object per line (NDJSON); simplest possible module |
 
@@ -107,7 +107,7 @@ Source: [`plaso/output/shared_json.py`](https://github.com/log2timeline/plaso/bl
 Each call to `GetFieldValues` receives:
 
 | Parameter | Type | Notable attributes |
-|-----------|------|--------------------|
+| --- | --- | --- |
 | `output_mediator` | `OutputMediator` | timezone, `use_fallback_path_spec`, formatter access |
 | `event` | `EventObject` | `timestamp` (microseconds since epoch), `date_time`, `timestamp_desc`, `GetAttributes()` |
 | `event_data` | `EventData` | `data_type` (e.g. `"fs:stat"`, `"windows:registry:key_value"`), `_parser_chain`, all parsed attributes |
@@ -120,7 +120,7 @@ Each call to `GetFieldValues` receives:
 The `OutputMediator` provides several helper methods useful for STIX field population:
 
 | Method | Returns |
-|--------|---------|
+| --- | --- |
 | `GetHostname(event_data)` | `str` — hostname associated with the event |
 | `GetUsername(event_data)` | `str` — username associated with the event |
 | `GetMACBRepresentation(event, event_data)` | `str` — MACB string (`"M..."`) |
@@ -135,7 +135,7 @@ Source: [`plaso/output/mediator.py`](https://github.com/log2timeline/plaso/blob/
 
 `psort` calls output module methods in this exact lifecycle sequence:
 
-```
+```sh
 psort --output_format stix --write out.json timeline.plaso
        │
        ▼
@@ -159,6 +159,7 @@ PsortTool: output_module.Close()
 ```
 
 Sources:
+
 - [`plaso/cli/psort_tool.py`](https://github.com/log2timeline/plaso/blob/main/plaso/cli/psort_tool.py) lines 500–562
 - [`plaso/multi_process/output_engine.py`](https://github.com/log2timeline/plaso/blob/main/plaso/multi_process/output_engine.py) lines 617–644
 - [`plaso/cli/tool_options.py`](https://github.com/log2timeline/plaso/blob/main/plaso/cli/tool_options.py) lines 120–165
@@ -190,7 +191,7 @@ Spec: [§7.1 Bundle](https://docs.oasis-open.org/cti/stix/v2.1/os/stix-v2.1-os.h
 Required properties:
 
 | Property | Type | Mapping to plaso |
-|----------|------|-----------------|
+| --- | --- | --- |
 | `first_observed` | timestamp | `event.timestamp` (converted from µs) |
 | `last_observed` | timestamp | `event.timestamp` (same as first for single events; for MACB groups: timestamp of the last event in the group) |
 | `number_observed` | integer ≥ 1 | `1` per event, or `len(macb_group)` when using `WriteFieldValuesOfMACBGroup` |
@@ -207,7 +208,7 @@ Spec: [§7.7 Observed Data](https://docs.oasis-open.org/cti/stix/v2.1/os/stix-v2
 A plaso event's `event_data.data_type` determines which SCO(s) to create:
 
 | Plaso `data_type` prefix | STIX SCO | Key STIX properties populated |
-|--------------------------|----------|-------------------------------|
+| --- | --- | --- |
 | `fs:stat` | [`file`](https://docs.oasis-open.org/cti/stix/v2.1/os/stix-v2.1-os.html#_99bl2dibcztv) | `name`, `size`, `hashes`, `ctime`, `mtime`, `atime`, `parent_directory_ref` |
 | `fs:stat:ntfs` | `file` + [`windows-pebinary-ext`](https://docs.oasis-open.org/cti/stix/v2.1/os/stix-v2.1-os.html#_gg5zibdavb24) or `ntfs-ext` | File attributes specific to NTFS |
 | `windows:registry:key_value` | [`windows-registry-key`](https://docs.oasis-open.org/cti/stix/v2.1/os/stix-v2.1-os.html#_luvw8wjlfo3y) | `key`, `values` (name/data/type tuples), `modified_time` |
@@ -538,7 +539,7 @@ Spec: [§7.8 Indicator](https://docs.oasis-open.org/cti/stix/v2.1/os/stix-v2.1-o
 ## 6. Summary of Required Artefacts
 
 | Artefact | Type | Action |
-|----------|------|--------|
+| --- | --- | --- |
 | `plaso/output/stix_out.py` | New file | Create output module with `STIXOutputModule` and `_STIXObjectMapper` |
 | `plaso/output/__init__.py` | Existing file | Add `from plaso.output import stix_out` |
 | `stix2 >= 3.0.0` | New dependency | Add to `setup.cfg` / `pyproject.toml` install_requires |
@@ -553,7 +554,7 @@ Spec: [§7.8 Indicator](https://docs.oasis-open.org/cti/stix/v2.1/os/stix-v2.1-o
 ## 7. References
 
 | Source | URL |
-|--------|-----|
+| --- | --- |
 | Plaso output and formatting documentation | <https://plaso.readthedocs.io/en/latest/sources/user/Output-and-formatting.html> |
 | `plaso/output/interface.py` — `OutputModule` base class | <https://github.com/log2timeline/plaso/blob/main/plaso/output/interface.py> |
 | `plaso/output/text_file.py` — `TextFileOutputModule` | <https://github.com/log2timeline/plaso/blob/main/plaso/output/text_file.py> |
@@ -614,7 +615,7 @@ This section provides exact field-by-field mappings from plaso's parser `EventDa
 Source: [`plaso/parsers/filestat.py` — `FileStatEventData`](https://github.com/log2timeline/plaso/blob/main/plaso/parsers/filestat.py)
 
 | `FileStatEventData` attribute | STIX `file` property | Notes |
-|-------------------------------|---------------------|-------|
+| --- | --- | --- |
 | `filename` | `name` | Basename; full path context stored in `observed-data` labels |
 | `file_size` | `size` | Integer bytes |
 | `creation_time` | `ctime` | `dfdatetime.DateTimeValues` → ISO 8601 via `.CopyToDateTimeStringISO8601()` |
@@ -685,13 +686,14 @@ def _MapFileStat(event, event_data, event_data_stream):
 ### 8.2 `windows:registry:*` → `windows-registry-key` SCO
 
 Sources:
+
 - [`plaso/parsers/winreg_plugins/appcompatcache.py`](https://github.com/log2timeline/plaso/blob/main/plaso/parsers/winreg_plugins/appcompatcache.py)
 - [`plaso/parsers/winreg_plugins/services.py`](https://github.com/log2timeline/plaso/blob/main/plaso/parsers/winreg_plugins/services.py)
 
 All Windows Registry `EventData` subclasses share a `key_path` attribute. The standard STIX `windows-registry-key` SCO maps cleanly:
 
 | `EventData` attribute | STIX `windows-registry-key` property | Notes |
-|----------------------|--------------------------------------|-------|
+| --- | --- | --- |
 | `key_path` | `key` | Full Registry key path e.g. `HKEY_LOCAL_MACHINE\...` |
 | `last_written_time` / `registry_last_written_time` | `modified_time` | `dfdatetime.DateTimeValues` → ISO 8601 |
 | `values` (list of tuples: name, type, data) | `values` | List of `WindowsRegistryValueType` objects |
@@ -735,13 +737,14 @@ if hasattr(event_data, "path") and event_data.path:
 ### 8.3 `windows:evt:record` and `windows:evtx:record` → `process` SCO + per-Event-ID dispatch
 
 Sources:
+
 - [`plaso/parsers/winevt.py` — `WinEvtRecordEventData`](https://github.com/log2timeline/plaso/blob/main/plaso/parsers/winevt.py)
 - [`plaso/parsers/winevtx.py` — `WinEvtxRecordEventData`](https://github.com/log2timeline/plaso/blob/main/plaso/parsers/winevtx.py)
 
 Windows Event Log records require per-Event-ID dispatch. Well-known event IDs and their SCO mappings:
 
 | Event ID | Description | Primary STIX SCO | Secondary SCO |
-|----------|-------------|-----------------|---------------|
+| --- | --- | --- | --- |
 | 4624 | Successful logon | `user-account` (account_login from strings[5]) | — |
 | 4625 | Failed logon | `user-account` | — |
 | 4634 / 4647 | Logoff | `user-account` | — |
@@ -754,7 +757,7 @@ Windows Event Log records require per-Event-ID dispatch. Well-known event IDs an
 **Field-to-STIX mapping for EVTX (`WinEvtxRecordEventData`):**
 
 | Attribute | STIX mapping |
-|-----------|--------------|
+| --- | --- |
 | `event_identifier` | `x_event_id` custom property on `observed-data` labels |
 | `source_name` | `x_source_name` custom property |
 | `provider_identifier` | `x_provider_identifier` custom property |
@@ -796,7 +799,7 @@ def _MapEvtx4688(event_data):
 Source: [`plaso/parsers/utmp.py` — `UtmpEventData`](https://github.com/log2timeline/plaso/blob/main/plaso/parsers/utmp.py)
 
 | `UtmpEventData` attribute | STIX mapping |
-|--------------------------|--------------|
+| --- | --- |
 | `username` | `user-account.account_login` |
 | `pid` | `process.pid` |
 | `hostname` | `network-traffic.src_ref` hostname context |
@@ -838,7 +841,7 @@ Source: [`plaso/parsers/winreg_plugins/appcompatcache.py`](https://github.com/lo
 AppCompatCache records executables that have run on the system — high forensic value. The recommended STIX representation creates both a `file` SCO (the executable) and a `windows-registry-key` SCO (the AppCompatCache key), linked by a `related-to` SRO:
 
 | `AppCompatCacheEventData` attribute | STIX mapping |
-|------------------------------------|--------------|
+| --- | --- |
 | `path` | `file.name` (basename); full path in `x_full_path` custom property |
 | `key_path` | `windows-registry-key.key` |
 | `registry_last_written_time` | `windows-registry-key.modified_time` |
@@ -1522,13 +1525,13 @@ if __name__ == "__main__":
 ### 11.1 Direct Dependency: `stix2`
 
 | Package | Minimum version | PyPI | Notes |
-|---------|----------------|------|-------|
+| --- | --- | --- | --- |
 | `stix2` | `>= 2.0.0` | <https://pypi.org/project/stix2/> | Both 2.x and 3.x can produce STIX 2.1 content; 3.x makes STIX 2.1 the default |
 
 ### 11.2 Transitive Dependencies Introduced by `stix2`
 
 | Package | Purpose | Already in plaso? |
-|---------|---------|-------------------|
+| --- | --- | --- |
 | `requests` | HTTP for TAXII feeds (optional use path) | Possibly — check `requirements.txt` |
 | `simplejson` | JSON serialisation | Possibly |
 | `stix2-patterns` | STIX pattern validation for `Indicator` objects | No — new dep |
@@ -1636,7 +1639,7 @@ for obj in bundle.objects:
 For a plaso file from a standard Windows investigation (~50,000 events):
 
 | Object type | Estimated count | Per-object memory |
-|-------------|----------------|------------------|
+| --- | --- | --- |
 | `observed-data` | ~50,000 | ~1–2 KB |
 | `file` SCOs (deduplicated) | ~5,000–15,000 | ~500 B |
 | `windows-registry-key` SCOs | ~5,000–20,000 | ~500 B |
@@ -1707,7 +1710,7 @@ def _FlushBatch(self):
 Plaso timelines may contain data that should not leave an investigation environment:
 
 | Data type | Where it appears in STIX |
-|-----------|--------------------------|
+| --- | --- |
 | Usernames and SIDs | `user-account.account_login`, `.user_id` |
 | File paths | `file.name`, `x-plaso-event.attributes` |
 | Command lines (may contain passwords) | `process.command_line` |
@@ -1715,6 +1718,7 @@ Plaso timelines may contain data that should not leave an investigation environm
 | Internal network addresses | `ipv4-addr.value`, `network-traffic` |
 
 Recommended mitigations:
+
 1. A **scrubbing pass** on `attributes` dict in `_MapGeneric` (strip known-sensitive field names)
 2. CLI option flags `--stix-redact-usernames`, `--stix-redact-paths`, `--stix-redact-cmdlines`
 3. Apply TLP data markings to restrict bundle distribution

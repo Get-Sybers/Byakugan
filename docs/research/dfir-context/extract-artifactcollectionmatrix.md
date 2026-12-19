@@ -7,7 +7,7 @@ A single-README comparison matrix of forensic **live-collection tools**, not of 
 ## Attribution
 
 - **Name:** Forensic Artifact Live Collection Tool Matrix (README.md:1)
-- **URL:** https://github.com/swisscom/ArtifactCollectionMatrix
+- **URL:** <https://github.com/swisscom/ArtifactCollectionMatrix>
 - **Pinned commit:** `32ffc6fb28bac04a8dc72fedfc47bdcc6c265346` (2024-11-09, "Updating Windows matrix for several tools"; sole commit visible in the shallow clone)
 - **License:** Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0) — LICENSE:1 reads "Creative Commons Attribution-ShareAlike 4.0 International Public License"; README.md:101-103 confirms "The work by Swisscom CSIRT is licensed under a Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0) License".
 - **Authors/maintainers:** Swisscom CSIRT, as the repo states it (README.md:101; initial announcements via @swisscom_csirt, README.md:21, 52). Community contributions invited by issue/PR (README.md:92-95).

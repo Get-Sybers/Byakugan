@@ -13,7 +13,7 @@ Grounding: `byakugan/third_party/car/data_model/driver.yaml`, `car_data_model.js
 ## Source universe (what can produce a `driver` row)
 
 | Src key | Artefact / tool | Event / plugin | Emits object | In pipeline? | File |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | **S1** | Sysmon (EvtxECmd, `Microsoft-Windows-Sysmon/Operational`) | **EID 6 DriverLoad** | `driver`/`load` | **YES (mapped)** | `mappings/sysmon.py:432` |
 | **S2** | Memory image, Anamnesis (MemProcFS) | **`windows.modules`** (PsActiveModuleList walk) | `driver`/`load` | **YES (mapped)** | `Anamnesis internal/normalize/mappings.yaml`; plugin driver `python/get_sybers_get-sybers/volatility.py:58` |
 | S3 | Memory image, Volatility 3 | `windows.dumpfiles` / `moddump` + hasher | (would feed driver hashes) | **NO** (not in `DEFAULT_PLUGINS`) | — |
@@ -32,7 +32,7 @@ Grounding: `byakugan/third_party/car/data_model/driver.yaml`, `car_data_model.js
 Legend for "currently mapped?": **YES** = shipped engine writes this canonical column for a `driver` row; **NO** = no artefact in the pipeline writes it to the `driver` object (even where the raw datum exists elsewhere).
 
 | field | sources (source → native field) | action(s) | currently mapped? (yes+where / NO) | confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | **base_address** | **S2** memory `windows.modules` → `Base` (kernel virtual load addr) | load | **YES** — `Anamnesis mappings.yaml` (`base_address:"Base"`); `driver.base_address` col in `car.db` | High. **Memory is the ONLY source.** Sysmon EID 6, 7045, PE, amcache carry no runtime load address (disk/log artefacts never observe where the kernel mapped it). S1 leaves it null. |
 | **fqdn** | **S1** Sysmon EID 6 → `Computer` (only if dotted) | load | **YES** — `sysmon.py` `_image_load_props()` via `_FQDN` | High. Inferred: claimed only when `Computer` contains a dot; a NetBIOS name is not faked into an FQDN. S2 (memory) does not stamp fqdn on the driver plugin row → null there. |
 | **hostname** | **S1** Sysmon EID 6 → `Computer` (first DNS label) | load | **YES** — `sysmon.py` via `_HOSTNAME` | High. (The stale `driver.yaml` coverage_map omits this — engine does map it.) S2 windows.modules yields no hostname on the row (kernel-global); memory host lives in `image_context`, not the driver row. |
@@ -50,6 +50,7 @@ Legend for "currently mapped?": **YES** = shipped engine writes this canonical c
 ## Per-action coverage
 
 ### `load`
+
 Two **complementary** mapped sources whose field coverage barely overlaps:
 
 - **S1 Sysmon EID 6** → identity + integrity: `module_name, image_path, md5/sha1/sha256, signer, signature_valid, hostname, fqdn`. **No `base_address`, no `pid`.**
@@ -58,7 +59,9 @@ Two **complementary** mapped sources whose field coverage barely overlaps:
 **Union of mapped sources covers 10 of 11 fields** — everything except `pid` (which has no source at all). `base_address` comes *only* from memory; hashes + signature come *only* from Sysmon. Neither source alone is complete; together (via cross-source join, below) they reconcile.
 
 ### `unload`
+
 **ZERO coverage — no source anywhere.** The `driver.yaml` coverage_map's `unload` row is empty, and no artefact in the repo emits a driver-unload event:
+
 - Sysmon has **no** DriverUnload event (EID 6 is load-only).
 - Memory `windows.modules` is a **load-state snapshot** (a module present in `PsLoadedModuleList`), not an unload observation; ts is `None`/store-only.
 This is an **honest structural no-source**, not merely an unmapped one.
@@ -68,6 +71,7 @@ This is an **honest structural no-source**, not merely an unmapped one.
 ## Cross-source convergence (wired, report-layer)
 
 `byakugan/byakugan/crosssource.py` converges per-source `car.db` stores. Because `driver ∈ _HASHED` (line 47) and `driver ∈ _IMAGED` (line 49), a Sysmon EID 6 driver row and a memory `windows.modules` driver row for the **same `.sys`** converge:
+
 - at **DEFINITIVE_CONTENT** tier if a shared content hash exists (only if the memory row were hashed — currently it is not), or
 - at **HEURISTIC_IMAGE** tier on the `image_path` **basename** (this is the realistic join today).
 
@@ -78,6 +82,7 @@ This is an **honest structural no-source**, not merely an unmapped one.
 ## Evidence-store reality check (`data_store/processed`)
 
 The current light test set (LS24) exercises **no** driver evidence:
+
 - `windows_logs/unspecified_host/log_EvtxECmd_Output.json`: **0** Sysmon EID 6 records, **0** System 7045.
 - `volatility/memdump.mem/plugins/`: only `banners, mftscan, anamnesis.processes, anamnesis.registry, anamnesis.sessions, pslist` ran — **`windows.modules` did not run / produced nothing**, so `car.db` `driver` table = **0 rows** (the table + full 11-column schema exist and are correct).
 
@@ -88,6 +93,7 @@ So the maps are in place and correct, but there is **no grounded driver output i
 ## Summary
 
 **Coverage of `driver`:**
+
 - **load:** strong. 10/11 fields covered across two mapped sources (Sysmon EID 6 + memory `windows.modules`); `base_address` memory-only, hashes/signature Sysmon-only, and they reconcile via cross-source image-path join.
 - **unload:** 0/11 — no source exists anywhere (structural, not a mere gap).
 - **`pid`:** 0 sources on either action — a model field nothing populates for drivers (kernel loads them).

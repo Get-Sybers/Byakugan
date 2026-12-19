@@ -33,7 +33,7 @@ Mail app** (`microsoft.windowscommunicationsapps` / `Comms.Apps.Messaging` / `Un
 **On-disk mail stores actually present (recorded as `fs:stat`, contents UNPARSED):**
 
 | artefact on disk | path (LoneWolf) | size | what it holds | plaso saw it as |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | **Win10 Mail ESE store** `store.vol` (Unistore) | `\Users\jcloudy\AppData\Local\Comms\UnistoreDB\store.vol` | 6,291,456 B | message/contact/calendar **metadata**: from/to/subject, submit/delivery times, read-state, folder | `fs:stat` (file existence + MAC times) |
 | **HxStore** `HxStore.hxd` | `\Users\jcloudy\AppData\Local\Packages\microsoft.windowscommunicationsapps_8wekyb3d8bbwe\LocalState\HxStore.hxd` | 4,194,304 B | full messages: **body + transport headers + attachments** (also present in a **VSS2 shadow copy** → historical state) | `fs:stat` only |
 | **Gmail webmail cache** | Chrome `Cache` / `History` / `Autofill` / cookies | — | account address, message URLs, cached fragments/titles | `chrome:cache:entry` / `history` / `autofill` → routed to **`http`**, never `email` |
@@ -48,8 +48,8 @@ Mail app** (`microsoft.windowscommunicationsapps` / `Comms.Apps.Messaging` / `Un
 Legend for "mail-store artefact → native field": **PST/OST** = Outlook personal store via libpff (`pff`); **store.vol** = Win10 Mail Unistore ESE; **HxStore** = `HxStore.hxd`; **.eml/.msg** = loose RFC5322 / MAPI message files; **mbox+Gloda** = Thunderbird mbox + `global-messages-db.sqlite`; **webmail** = browser cache/history/autofill; **reg}** = mail-account registry. `mined?` is **NO** for every row — **no mail parser is wired** (see Headline). Actions per MITRE: block, delete, deliver, quarantine, redirect.
 
 | field | mail-store artefact → native field | action(s) | mined? | conf & caveats |
-|---|---|---|---|---|
-| **from** | PST/OST `PR_SENDER_NAME`/`PR_SENDER_EMAIL_ADDRESS`; store.vol sender col; HxStore From; .eml/.msg `From:`; mbox `From `; Gloda `messenger`/`identity` | deliver | **NO** (no mail parser) | High as a value; **forgeable** (MITRE says so). Display sender, never attribution. |
+| --- | --- | --- | --- | --- |
+| **from** | PST/OST `PR_SENDER_NAME`/`PR_SENDER_EMAIL_ADDRESS`; store.vol sender col; HxStore From; .eml/.msg `From:`; mbox `"From "`; Gloda `messenger`/`identity` | deliver | **NO** (no mail parser) | High as a value; **forgeable** (MITRE says so). Display sender, never attribution. |
 | **to** | PST/OST `PR_DISPLAY_TO`; store.vol recipient row; HxStore To; .eml `To:`; mbox; Gloda | deliver | **NO** | High. Header To — a **display list, ≠ real recipients**; CC/BCC not represented here either. |
 | **dest_address** | PST/OST recipient table (`PR_SMTP_ADDRESS`/`PR_RECEIVED_BY_*`); store.vol recipient EntryIDs; HxStore; .eml `To`/`Delivered-To` | deliver | **NO** | Med-High. A client store keeps **header/MAPI** recipients, not the SMTP-envelope RCPT — so this is "resolved recipient", not envelope-authoritative (that authority is only on the wire/server). |
 | **src_address** | PST/OST `PR_SENDER_SMTP_ADDRESS`/`PR_SENT_REPRESENTING_SMTP_ADDRESS`; store.vol; HxStore; .eml `From`/`Sender`; mbox; Gloda; **webmail account** (`jimcloudy1@gmail.com`) from browser autofill/cache/cookies; reg} Mail-app / Outlook-profile SMTP address | deliver | **NO** | High. **Strongest value ALREADY on this disk** — the signed-in webmail account. For a received message the "sender" is the correspondent; for the account owner it's the webmail/profile address. |

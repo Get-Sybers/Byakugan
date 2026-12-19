@@ -20,7 +20,7 @@ One file per object (all 13). Each has a per-field table
 plus a source×field coverage matrix.
 
 | object | fields | active producers | headline |
-|---|---:|---:|---|
+| --- | ---: | ---: | --- |
 | [process](process.md) | 29 | 13 (+1 inert) | `env_vars`/`uid`/`cwd` memory-only; `sid` from 4688/memory not Sysmon1; 67/102 analytics use it |
 | [file](file.md) | 26 | 18 | best-covered; `timestomp`/`previous_creation_time` from $SI/$FN unused; 4663/5140 write path quarantined |
 | [flow](flow.md) | 27 | 5 | endpoint identity (`exe`/`user`/`pid`) only from Sysmon 3 / memory / WFP 5156, never from pcap |
@@ -36,6 +36,7 @@ plus a source×field coverage matrix.
 | [email](email.md) | 21 | 1 | zeek_smtp only, STARTTLS → empty in practice; needs a mail-store/server-log parser |
 
 ## How to read it
+
 - **"currently mapped?"** is the gap column — a `NO` where a genuine source exists is a completeness gap (see [COMPLETENESS-BACKLOG.md](COMPLETENESS-BACKLOG.md)); a `NO` with no source is an **honest null** (documented, never faked).
 - Grounded in `byakugan/byakugan/mappings/` + `sources/*.yaml` (engine), `Anamnesis internal/normalize/mappings.yaml` (memory), `docs/to-be-validated/evtx_audit.yml` (the quarantined audit family), and `car_data_model.json`.
 - **Do not trust the upstream `*.yaml` `coverage_map`s** — the agents found driver/thread/flow sensor cards overclaim (`pid`, `src_tid`, `uid` listed but not on the wire). The per-field tables here are ground truth.

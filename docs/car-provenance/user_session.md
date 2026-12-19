@@ -10,7 +10,7 @@ Authoritative "find once, done" map of **every canonical field × every artefact
 ## Source universe (what actually feeds `user_session` in this engine)
 
 | # | source key | tool / parser | events | actions produced | map file | source yaml |
-|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- |
 | S1 | `evtx_security_sessions` | EvtxECmd (Security channel) *(alt: Plaso winevt via `l2t_winevt` adapter)* | 4624; 4634/4647/4779; 4778 | login/**unlock**(LogonType 7); logout; reconnect | `byakugan/byakugan/mappings/evtx_windows.py` | `sources/evtx_security_sessions.yaml` |
 | S2 | `evtx_rdp` | EvtxECmd (TerminalServices-LocalSessionManager) | 21; 24; 25 | login; logout; reconnect | `byakugan/byakugan/mappings/evtx_extra.py` | `sources/evtx_rdp.yaml` |
 | S3 | `evtx_more` | EvtxECmd (System / Winlogon) | 7001; 7002 | login; logout | `byakugan/byakugan/mappings/evtx_more.py` | `sources/evtx_more.yaml` |
@@ -28,7 +28,7 @@ Authoritative "find once, done" map of **every canonical field × every artefact
 ### `dest_ip` — destination IP of the session (remote/RDP only)
 
 | source | native field → | action(s) | mapped? | confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | **ALL (S1–S7)** | — (none) | — | **NO — honest no-source everywhere** | High. No host-side session artefact records a *destination* address: `Computer` is the destination *host* (→ `hostname`), not an IP. EvtxECmd `evtx_windows.py:154-156` explicitly nulls it; SMB SOCKADDR blobs (`evtx_more.py:158`) are kept native, never faked into `dest_ip`. `dest_ip`/`dest_port` are meaningful only for a *client-side/outbound* RDP session, which none of these logs capture. |
 
 **Verdict:** `dest_ip` is **unmapped for all 5 actions from all 7 sources** — and correctly so; there is no grounded source.
@@ -36,13 +36,13 @@ Authoritative "find once, done" map of **every canonical field × every artefact
 ### `dest_port` — destination port (remote/RDP only)
 
 | source | native field → | action(s) | mapped? | confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | **ALL (S1–S7)** | — (none) | — | **NO — honest no-source everywhere** | High. Same as `dest_ip`: no session artefact records a destination port. |
 
 ### `hostname` — host of the session, without domain (the machine the session runs ON)
 
 | source | native field → | action(s) | mapped? | confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | S1 `evtx_security_sessions` | `Computer` → `host_label()` (first DNS label) `[derived]` | login, logout, reconnect, unlock | **YES** — `evtx_windows.py` `_session_props()` | High. |
 | S2 `evtx_rdp` | `Computer` → `host_label()` `[derived]` | login, logout, reconnect | **YES** — `evtx_extra.py` | High. |
 | S3 `evtx_more` (7001/7002) | `Computer` → `host_label()` `[derived]` | login, logout | **YES** — `evtx_more.py` (`_HOST`) | High. |
@@ -54,7 +54,7 @@ Authoritative "find once, done" map of **every canonical field × every artefact
 ### `login_id` — the Windows LUID; THE join key of the authentication↔user_session cascade (persists until logout)
 
 | source | native field → | action(s) | mapped? | confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | S1 `evtx_security_sessions` | `first(TargetLogonId, LogonID)` `[coalesced]` | login, logout, reconnect, unlock | **YES** — `evtx_windows.py` `_session_props()` | High. THE designed key. 4624 family uses `TargetLogonId`; the 4778/4779 pair uses `LogonID` (coalesced). Well-known singletons (`0x3e7/0x3e5/0x3e4`) recur per boot → heuristic across multi-boot logs (`docs/CAR-Relations.md` auth §, R1). `0x0`/blank = null session, never a key. |
 | S6 `windows.anamnesis.sessions` | `LogonId` = `_TOKEN.AuthenticationId` (hex) `[direct]` | login | **YES** — `Anamnesis mappings.yaml` | High. This is the *real* LUID (same value 4624 logs as `TargetLogonId`) → **cross-artefact joinable** (evtx 4624 ↔ memory session; `CAR-Relations.md`: 1616/1616, 104 definitive on lonewolf). Verified in evidence: `windows.anamnesis.sessions.jsonl` rows carry `LogonId:"0x3e7"`. |
 | S7 `windows.sessions` (built-in fallback) | `"Session ID"` (TS session int) `[direct]` | login | **YES, but near-miss** — `Anamnesis mappings.yaml` | Low-Med. This is the *terminal-services session number* (0/1/…), **not** the token LUID — so it will NOT join evtx `TargetLogonId`. S6 is preferred precisely to avoid this; S7 is a degraded fallback when the custom plugin is absent. |
@@ -65,7 +65,7 @@ Authoritative "find once, done" map of **every canonical field × every artefact
 ### `login_successful` — boolean; was the login attempt successful
 
 | source | native field → | action(s) | mapped? | confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | S1 `evtx_security_sessions` (4624) | `const(True)` `[asserted]` | login, **unlock** | **YES (True only)** — `evtx_windows.py` (`login_successful=const(True)`) | High. A mapped 4624 *is* the successful logon. **Not set** on logout/reconnect (a logoff/disconnect records no login decision) → null there. |
 | S3 `evtx_more` (7001) | `const(True)` `[asserted]` | login | **YES (True only)** — `evtx_more.py` | Med. Winlogon 7001 corroborates a completed logon. Not set on 7002/logout. |
 | S6 `windows.anamnesis.sessions` | `const(True)` `[asserted]` | login | **YES (True only)** — `Anamnesis mappings.yaml` (**recently extended**) | High. Proven by existence: a live access-token bearing the AuthenticationId LUID exists only because LSA completed the logon. |
@@ -78,7 +78,7 @@ Authoritative "find once, done" map of **every canonical field × every artefact
 ### `login_type` — CAR vocabulary (`interactive` / `local` / `rdp` / `remote`)
 
 | source | native field → | action(s) | mapped? | confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | S1 `evtx_security_sessions` | `map_value(LogonType, {2→interactive, 3→remote, 10→rdp})` `[inferred]` | login, logout, reconnect, unlock | **YES (partial)** — `evtx_windows.py` `_LOGIN_TYPE` | High. Only the three vetted ints map. Every other `LogonType` (0 system, 4 batch, 5 service, 7 unlock, 8/9 cleartext/new-cred, 11 cached) → **null**, with the raw int kept in `_native.LogonType`. **`local` has no source here** (console feeders like utmp would assert it, but don't). Note: `LogonType 7` drives the **unlock action**, not `login_type`. |
 | S2 `evtx_rdp` | — (deliberately null) | login/logout/reconnect | **NO** | High. EID 21 fires for BOTH console and RDP (only `Address` distinguishes) → asserting `rdp` would be a guess. **Gap:** even a non-`LOCAL` `Address` (proven RDP) does not set `login_type=rdp`. |
 | S3–S7 (Winlogon / Linux / memory) | — | — | **NO — null** | High. utmp record-type ints are NOT the CAR vocabulary → kept native (`plaso_linux.py`); sshd `authentication_method` (password/publickey) is native, not `login_type`; memory carries none. |
@@ -86,7 +86,7 @@ Authoritative "find once, done" map of **every canonical field × every artefact
 ### `src_ip` — source IP of the session (remote/RDP only)
 
 | source | native field → | action(s) | mapped? | confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | S1 `evtx_security_sessions` | `regex1(first(IpAddress, ClientAddress), <not ::1/127.0.0.1/LOCAL>)` `[inferred]` | login, logout, reconnect, unlock | **YES** — `evtx_windows.py` `_session_props()` | High. 4624 `IpAddress` (type 3/10); 4778/4779 `ClientAddress`. Console (type 2) is blank/`-`/`LOCAL` → null. **This is one RDP `src_ip` path.** |
 | S2 `evtx_rdp` | `regex1(userdata("Address"), <not LOCAL>)` `[inferred]` | login, logout, reconnect | **YES** — `evtx_extra.py` | High. **The TerminalServices RDP client IP is mapped.** Console session `Address="LOCAL"` → honest null. |
 | S4 `l2t_utmp`/`utmpx` | `regex1(ip_address, <not 0.0.0.0/127.0.0.1/::1>)` `[inferred]` | login, logout | **YES** — `plaso_linux.py` `_SRC_IP` | High. Remote source of the login; loopback/unset → null. |
@@ -99,7 +99,7 @@ Authoritative "find once, done" map of **every canonical field × every artefact
 ### `src_port` — source port
 
 | source | native field → | action(s) | mapped? | confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | S1 `evtx_security_sessions` | `regex1(IpPort, <not 0>)` `[inferred]` | login, logout, reconnect, unlock | **YES** — `evtx_windows.py` | High. 4624 `IpPort`; `0`/`-` → null. Only network logons carry it. |
 | S5 `l2t_text` (sshd) | `port` `[direct]` | login | **YES** — `plaso_linux.py` (`extra_props`) | High. sshd client port. |
 | S2 `evtx_rdp` | — | login/logout/reconnect | **NO — null** | High. TerminalServices records no client port. |
@@ -109,7 +109,7 @@ Authoritative "find once, done" map of **every canonical field × every artefact
 ### `uid` — SID / ID of the user
 
 | source | native field → | action(s) | mapped? | confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | S1 `evtx_security_sessions` | `TargetUserSid` `[direct]` | login, logout, reconnect, unlock | **YES** — `evtx_windows.py` | High. **Caveat:** the 4778/4779 pair carries **no SID** → `uid` null on those records (affects some reconnect/logout rows). |
 | S3 `evtx_more` (7001/7002) | `UserSid` `[direct]` | login, logout | **YES** — `evtx_more.py` | High. This is 7001/7002's *only* identity (no username) → uid-only rows. |
 | S6 `windows.anamnesis.sessions` | `Sid` (token user SID) `[direct]` | login | **YES** — `Anamnesis mappings.yaml` | High. Verified in evidence (`Sid:"S-1-5-18"`). |
@@ -120,7 +120,7 @@ Authoritative "find once, done" map of **every canonical field × every artefact
 ### `user` — the account affiliated with the session
 
 | source | native field → | action(s) | mapped? | confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | S1 `evtx_security_sessions` | `first(TargetUserName, AccountName, UserName)` `[coalesced]` | login, logout, reconnect, unlock | **YES** — `evtx_windows.py` | High. 4778/4779 use `AccountName`; `UserName` (EvtxECmd column) is last-resort. |
 | S2 `evtx_rdp` | `userdata("User")` `[direct]` | login, logout, reconnect | **YES** — `evtx_extra.py` | High. |
 | S4 `l2t_utmp`/`utmpx` | `username` `[direct]` | login, logout | **YES** — `plaso_linux.py` | High. |
@@ -136,7 +136,7 @@ Authoritative "find once, done" map of **every canonical field × every artefact
 Legend: ✔ mapped · ✔* mapped True-only (asserted) · ~ partial / near-miss · ✘ no source / null. "best source" in parentheses.
 
 | field | login | logout | reconnect | unlock | lock |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | dest_ip | ✘ | ✘ | ✘ | ✘ | ✘ |
 | dest_port | ✘ | ✘ | ✘ | ✘ | ✘ |
 | hostname | ✔ (S1/2/3/4/5) | ✔ (S1/2/3/4) | ✔ (S1/2) | ✔ (S1) | ✘ |

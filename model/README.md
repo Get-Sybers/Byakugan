@@ -20,7 +20,7 @@ The live source of truth is **not** this directory — it is the pinned submodul
 and the code that reconstructs the models from them:
 
 | Submodule | Pinned commit |
-|-----------|---------------|
+| --- | --- |
 | [`model/sources/car`](sources/car) (MITRE CAR data model) | `1b922fe1527d956e222a99473472e594f10f610b` |
 | [`model/sources/attack-datasources/`](sources/attack-datasources/) (ATT&CK data sources — vendored frozen file; upstream archived) | `5d50f731de441eb09078623a2c29cc3420a01949` (in the envelope header) |
 
@@ -33,7 +33,7 @@ normally committed; see [`docs/DataModel.md`](../docs/DataModel.md)).
 
 ## Layout
 
-```
+```text
 model/
 ├── generate.py                      the ONE generator — reproduces everything below
 ├── car/

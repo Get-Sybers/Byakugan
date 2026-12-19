@@ -1,7 +1,7 @@
-# yamllint config for the hand-written YAML specs under docs/to-be-validated/
-# (indented sequences). The source manifests are no longer a committed tree:
-# the tests validate what byakugan.sources_model builds against
-# byakugan/car_source_schema.yaml (yamale), so nothing else is linted here.
+# yamllint config: the yamllint hook in .pre-commit-config.yaml (BalrogsGate's
+# lint tier) checks every committed YAML file with it, in strict mode. The source
+# manifests are validated separately: the tests check what
+# byakugan.sources_model builds against byakugan/car_source_schema.yaml (yamale).
 extends: default
 rules:
   line-length: disable

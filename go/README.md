@@ -9,26 +9,28 @@ enrichment, spindle, STIX) and decodes those same tables from ir.json.
 
 ## Build
 
-    make -C go build     # -> go/bin/byakugan-parse
-    make -C go test      # go vet + go test ./...
-    make -C go fmt
+```sh
+make -C go build     # -> go/bin/byakugan-parse
+make -C go test      # go vet + go test ./...
+make -C go fmt
+```
 
 ## Layout
 
-| package            | what                                                              |
-| ------------------ | ----------------------------------------------------------------- |
-| `internal/pyjson`  | Python-faithful value model + JSON codec (`Dumps`, `Canonical`, `Str`) — byte-identical to CPython `json` / `str()`; vectors under `testdata/` |
-| `internal/ids`     | the identity recipe of `byakugan/ids.py`: uuid5 chain, `Mint`, `GuidOf`, `Render`, `FieldsGuid` — pinned to `model/spindle/golden.yml` via the IR |
-| `internal/pyre`    | Python-regex adapter: RE2 compile + the start-anchored negative-lookahead idiom as {deny, accept} pairs; vectors under `testdata/` |
-| `internal/ir`      | embedded IR load + validation                                     |
-| `internal/record`  | the input-record type: ordered object, blank rule, Python str()/truthiness/strip/int()/float(), EvtxECmd Payload lazy parse (stripped view) + `EvtxPayloadField` (unstripped gating view) |
+| package | what |
+| --- | --- |
+| `internal/pyjson` | Python-faithful value model + JSON codec (`Dumps`, `Canonical`, `Str`) — byte-identical to CPython `json` / `str()`; vectors under `testdata/` |
+| `internal/ids` | the identity recipe of `byakugan/ids.py`: uuid5 chain, `Mint`, `GuidOf`, `Render`, `FieldsGuid` — pinned to `model/spindle/golden.yml` via the IR |
+| `internal/pyre` | Python-regex adapter: RE2 compile + the start-anchored negative-lookahead idiom as {deny, accept} pairs; vectors under `testdata/` |
+| `internal/ir` | embedded IR load + validation |
+| `internal/record` | the input-record type: ordered object, blank rule, Python str()/truthiness/strip/int()/float(), EvtxECmd Payload lazy parse (stripped view) + `EvtxPayloadField` (unstripped gating view) |
 | `internal/readers` | `iter_jsonl` semantics: utf-8-sig, errors='replace' maximal subparts, universal newlines, line cleaning; byte-level vectors under `testdata/` |
 | `internal/markers` | the 22-kind resolver (the Python marker DSL's `_resolve`), `parse_ts`, `_clean_ts`, epoch/isoformat rendering; vectors globbed from `testdata/marker_vectors/*.json` (`core.json` = the engine-wide set) |
 | `internal/predicates` | `Register(name, fn)` registry, one `predicates_<family>.go` per map family — all 80 IR predicates; `Check` is a HARD completeness gate (`ir-check` exits 1, `TestRegistryAgainstIR` fails). Vectors globbed from `testdata/predicate_vectors/*.json`, one file per family |
 | `internal/spindle` | identity resolution over the normalized event + positional fallback + spindle natives; vectors under `testdata/` |
 | `internal/normalize` | the orchestrator: variant select → action gate → exact event key order → natives → props → guid LAST |
-| `internal/adapt`   | the winevt RULES table (wrapped Plaso winevt/winevtx row → EvtxECmd shape) and the jlecmd DestList flatten, ported from `byakugan/adapters/` |
-| `internal/split`   | the raw-l2t container splitter (`byakugan/adapters/l2t_split.py`): physical-line `RecordId`, `L2t<Camel>` table names, plaso-µs `Timestamp` |
+| `internal/adapt` | the winevt RULES table (wrapped Plaso winevt/winevtx row → EvtxECmd shape) and the jlecmd DestList flatten, ported from `byakugan/adapters/` |
+| `internal/split` | the raw-l2t container splitter (`byakugan/adapters/l2t_split.py`): physical-line `RecordId`, `L2t<Camel>` table names, plaso-µs `Timestamp` |
 | `cmd/byakugan-parse` | CLI: `parse` (adapters `none`/`winevt`/`jlecmd`, adapter-route-key fan-out) emits PyDumps event lines in input order; `split-l2t` writes the per-parser table files + a JSON summary; `ir-check` validates the embedded IR, byte-compares `--in`, and FAILS on any unported IR predicate |
 
 ## How the pipeline uses it
@@ -38,14 +40,18 @@ Python ingestion path left. `byakugan/pipeline.py` resolves it via
 `$BYAKUGAN_PARSE_BIN`, then `<repo>/go/bin/byakugan-parse`, then `PATH`, and
 exits with a `make -C go build` hint if it finds none; it then calls
 
-    byakugan-parse parse --in FILE --artefacts k1,k2 [--host H] [--adapter winevt|jlecmd]
+```sh
+byakugan-parse parse --in FILE --artefacts k1,k2 [--host H] [--adapter winevt|jlecmd]
+```
 
 once per source file (the routed map keys of that file, adapter route keys
 `l2t_winevt` / `jlecmd_dest` passed verbatim and fanned out here via
 `ir.adapters`) and `json.loads`es the emitted lines straight into the
 unchanged enrich → store → superset → derive → STIX path, and
 
-    byakugan-parse split-l2t --in RAW.jsonl --out-dir TMP
+```sh
+byakugan-parse split-l2t --in RAW.jsonl --out-dir TMP
+```
 
 for a raw log2timeline container, into a tempdir under the source's output dir.
 Routing (`pipeline.ROUTES`, read back from the IR's `routes`), the decoded map tables
@@ -113,8 +119,8 @@ shape of it is worth knowing before optimising anything here:
 `require` block, no third-party modules, and therefore no `go.sum` (CI sets
 `cache: false` for exactly that reason). The mapping tables it needs are not
 fetched either: `internal/ir/ir.json` is embedded at build time. Upgrading the
-Go side means bumping the `go` directive in `go.mod` (and the toolchain version
-in `.github/workflows/lint.yml` + CONTRIBUTING.md), then re-running
+Go side means bumping the `go` directive in `go.mod` (CI reads the toolchain
+version from it; update the prerequisite in CONTRIBUTING.md), then re-running
 `make -C go build test` and `pytest -q`.
 `tests/test_requirements_sync.py::test_go_module_is_stdlib_only` fails the
 moment a third-party module or a `go.sum` appears, so this paragraph cannot go
@@ -126,8 +132,10 @@ stale. The Python side's inventories are `requirements.txt` and
 The map tables live in `internal/authoring`; regenerate the embedded ir.json
 from them (byte-identical, committed) and gate drift in CI with:
 
-    make -C go gen-ir          # rewrites internal/ir/ir.json from the authoring layer
-    make -C go gen-ir-check    # CI drift gate (byakugan-parse gen-ir --check)
+```sh
+make -C go gen-ir          # rewrites internal/ir/ir.json from the authoring layer
+make -C go gen-ir-check    # CI drift gate (byakugan-parse gen-ir --check)
+```
 
 The Go predicate/marker replay vectors under
 `go/internal/predicates/testdata/` and `go/internal/markers/testdata/` are

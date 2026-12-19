@@ -31,7 +31,7 @@ Content-quality caveats that shape the ingest:
 ## Attribution
 
 - **Name:** MITRE_Alerts (self-titled "MITRE ATT&CK Detection Rules Library")
-- **URL:** https://github.com/ViperHawk/MITRE_Alerts
+- **URL:** <https://github.com/ViperHawk/MITRE_Alerts>
 - **Pin:** `4595c395d5391b0ec742f9a874e1ec388f16176a` (shallow clone tip,
   2025-07-02, "Update Onion_ReadMe")
 - **License type:** MIT *claimed* (README badge + "see the LICENSE

@@ -9,7 +9,7 @@ file is the credit registry; recurring sources live as submodules under
 [docs/ForensicArtifacts-Ingest.md](../../ForensicArtifacts-Ingest.md)).
 
 | source | pin | license | credit | taken | verdict |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | [nasbench/EVTX-ETW-Resources](https://github.com/nasbench/EVTX-ETW-Resources) | `a3fa2bd` | MIT | Nasreddine Bencherchali (nasbench) | 28 evtx evidences rows from the per-provider event catalogs; the account-management gap register | once-only; if recurring sync is ever wanted: sparse-checkout of `ETWProvidersCSVs/` only (never the 17GB tree) |
 | [fsfang/DFIR-Toolkit](https://github.com/fsfang/DFIR-Toolkit) | `667e628` | none declared — cited, not copied | FS FANG | 20 rows across 8 families from its EvtxECmd curations and collection glosses; one source defect recorded (System-channel ids aimed at Security.evtx — those bindings never seed) | once-only |
 | [microsoft/Microsoft-365-Defender-Hunting-Queries](https://github.com/microsoft/Microsoft-365-Defender-Hunting-Queries) | `efa17a6` | MIT | Microsoft Corporation + named community contributors | 15 rows across 6 families, each recording the sensor→disk-artefact tier degradation | once-only (repo deprecated 2022; a recurring feed would target Azure-Sentinel's hunting-queries tree) |

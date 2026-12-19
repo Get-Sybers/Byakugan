@@ -36,7 +36,7 @@ no parser).
 ## 1. Filesystem source inventory (measured on LoneWolf) — what each could give `module`
 
 | fs artefact | plaso data_type | rows | today maps to | module content it holds | emits `module`? |
-|---|---|---:|---|---|---|
+| --- | --- | ---: | --- | --- | --- |
 | **PE files on disk** | `pe_coff:file` | **150,708** | `file/create` (`plaso_fs_extra.py:188` `_pe_map`, time-free entity) | `display_name`→path, `sha256_hash`, `imphash`, `pe_type` (DLL/EXE/SYS), `section_names`, `export_dll_name` | **NO** |
 | **Prefetch loaded-module list** | `windows:prefetch:execution` | **1,312** | `process/create`; `mapped_files` kept **native only** (`plaso_exec.py:231`) | `mapped_files[]` (every DLL/file the run touched), `path_hints[0]`+`executable` (the owning process) | **NO** |
 | **Amcache** | `windows:registry:amcache` | 604 | `process/create` (exe) / `file/create` (link-time) | `full_path`, `file_identifier`(SHA-1), `sha256_hash`, `company_name`, `product_name`, `file_version` | **NO** — and **no DLL rows** (see §3) |
@@ -53,66 +53,77 @@ canonical `module` field from the disk artefact today (**all NO** — no fs sour
 produces a `module` row at all).
 
 ### base_address
+
 | fs artefact → native field | action | mined? | conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | — none — | load | **NO (honest no-source)** | **Runtime-only field.** A load VA exists only in a live/memory view. No disk artefact (PE, prefetch, amcache, shimcache) records where a module was mapped. Memory `windows.anamnesis.modules`→`Base` is the sole producer (prior pass). Permanent null from disk. |
 
 ### fqdn / hostname
+
 | fs artefact → native field | action | mined? | conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | PE / prefetch / amcache / shimcache → `image_hostname` (lane-stamped) | load | NO (fs→module not wired) | **Would be High if wired.** Every plaso row already carries `image_hostname` (the imaged host), used verbatim by the process/file maps. A prefetch- or PE-derived `module/load` would inherit it directly. `fqdn` only when the stamped host is dotted (dot-guard, same as elsewhere) — usually a bare NetBIOS name → honest null. |
 
 ### image_path  *(CAR = the OWNING PROCESS image, not the DLL)*
+
 | fs artefact → native field | action | mined? | conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Prefetch → `path_hints[0]` / `executable`** | load | **NO** | **Medium-High.** Prefetch is the ONE disk source that pairs a module list with its owning process: each `mapped_files` entry belongs to the process named by `executable` (bare name, always present) / `path_hints[0]` (full path — but a plaso **list** the marker set can't index today; same limitation the process map hit, `plaso_exec.py:218`). So a prefetch `module/load` gets correct `image_path` when path_hints is non-empty, else the bare name in a native field + honest null. |
 | PE / amcache / shimcache | load | NO | **No-source.** A PE on disk has no owning process; amcache/shimcache index the executable itself, not a load-into-process relationship. |
 
 ### module_name  *(DLL basename)*
+
 | fs artefact → native field | action | mined? | conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Prefetch → `basename(mapped_files[i])`** | load | **NO** | **High.** e.g. `\VOLUME{…}\WINDOWS\SYSTEM32\NTDLL.DLL` → `NTDLL.DLL`. Free from the path. |
 | **PE → `basename(display_name)`** | load (presence) | **NO** | **High.** `NTFS:\Windows\System32\<x>.dll` → `<x>.dll`. But PE has no load event — presence on disk, not a load into a process (§3). |
 | amcache/shimcache → `basename(full_path/path)` | — | NO | Only exe/sys/cpl paths here → not module basenames (§3). |
 | PE version-resource `OriginalFileName` | — | **NO (no-source)** | **Plaso's `pe` parser extracts NO VERSIONINFO** — 0 of 150,708 rows carry `original_file_name`/`company_name`/`file_version`/`product_name` (measured). The "OriginalFileName → module_name" idea needs a new PE-resource reader; not in the pipeline. |
 
 ### module_path  *(full path of the loaded DLL)*
+
 | fs artefact → native field | action | mined? | conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Prefetch → `mapped_files[i]`** | load | **NO — #1 gap** | **High** for the path itself. Full NT path per entry, e.g. `\VOLUME{01d3c5cc91d8a333-aa920881}\WINDOWS\SYSTEM32\NTDLL.DLL`. Caveats: **volume-GUID prefix** (`\VOLUME{…}`) needs stripping/normalising to join other sources; the list **mixes DLLs with data files** (saw `LOCALE.NLS` alongside DLLs) — filter by extension/`pe_type`; **no per-module load time, no base_address, no hash, no runtime pid**. Sample run (`TASKHOSTW.EXE`) had **54** mapped files. |
 | **PE → `display_name` path** (`_PATH` strips the `VSS/NTFS:` volume prefix, `plaso_fs_extra.py:55`) | load (presence) | **NO — #2 gap** | **High** for the path. `\Windows\System32\*.dll` (23,779), `\Windows\SysWOW64\*.dll` (14,689), `\Windows\WinSxS\*` (66,234, incl. SxS side-by-side + `.mui`). Covers live NTFS **and** VSS1/VSS2 shadow copies. Presence, not a load. |
 
 ### md5_hash
+
 | fs artefact → native field | action | mined? | conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | — none — | load | **NO (no-source)** | No disk PE source emits MD5. Plaso `pe` hashes SHA-256 only; amcache carries SHA-1. |
 
 ### sha1_hash
+
 | fs artefact → native field | action | mined? | conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Amcache → `file_identifier`** (SHA-1) | load | **NO** | **Low relevance for module here.** `file_identifier` is the SHA-1 (44 chars = plaso's `0000` prefix + 40 hex) — present on all 604 rows. BUT amcache has **zero DLL rows** on LoneWolf (566 exe / 36 sys / 2 cpl — §3), so it hydrates `process`/`driver`, not `module`. **Bonus bug:** the amcache map reads `sha1=_R("sha1")` (`plaso_exec.py:286`), a field **absent** in this plaso build — the real SHA-1 is `file_identifier`, so amcache SHA-1 is currently NOT captured at all (a field-name mismatch, affects process/file rows). |
 | PE / prefetch / shimcache | load | NO | No SHA-1 (PE=sha256, prefetch/shimcache no module hash). |
 
 ### sha256_hash
+
 | fs artefact → native field | action | mined? | conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **PE → `sha256_hash`** (the `pe` parser hashes the file) | load | **NO — #2 gap** | **High** as a disk-file hash: present on 100 % of 150,708 `pe_coff:file` rows, incl. all 137,979 DLLs, keyed by disk path. This is the natural `module.sha256_hash` hydration source (join module_path→PE path). Caveat: it is the **on-disk** file's hash — matches a loaded module only if the loaded copy equals the disk copy (true for clean loads; a packed/hollowed in-memory image will differ — that discrepancy is itself signal). Also carries native `imphash`, `pe_type`, `section_names`. |
 | amcache → `sha256_hash` | load | NO | Present, but no DLL rows (§3) → hydrates process/driver, not module. |
 | shimcache → `sha256_hash` | load | NO | Present, but exe/appx only (§3). |
 
 ### signature_valid / signer
+
 | fs artefact → native field | action | mined? | conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | — none — | load | **NO (honest no-source from disk)** | **Plaso extracts NO Authenticode/catalog signer and runs NO WinVerifyTrust.** 0 of 150,708 PE rows carry a signer/signature field (measured). Amcache's `company_name`/`product_name` are **version-resource strings, NOT the signer** (and are dropped by the map anyway). Getting `signer`/`signature_valid` from disk needs a new step: parse the PE Authenticode cert **or** the `\Windows\System32\catroot` security-catalog for the file's hash, then verify — not wired. Today only Sysmon EID 7's own `Signature`/`SignatureStatus` supplies these. |
 
 ### pid
+
 | fs artefact → native field | action | mined? | conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | — none — | load | **NO (honest no-source from disk)** | Prefetch is per-**executable** (aggregates runs), never records a runtime PID; PE/amcache/shimcache are disk files. `module.pid` from any fs source is a permanent null (only Sysmon7/WMI/memory give it). |
 
 ### tid
+
 | fs artefact → native field | action | mined? | conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | — none — | load | **NO (honest no-source)** | No artefact in the whole pipeline records the loading thread; disk least of all. Permanent null. |
 
 ---
@@ -227,7 +238,7 @@ remains the only signer source.
 ## 6. Coverage at a glance — filesystem sources vs `module` (13 fields)
 
 | field | Prefetch `mapped_files` | PE `pe_coff:file` | Amcache | Shimcache | best fs today |
-|---|:--:|:--:|:--:|:--:|---|
+| --- | :--: | :--: | :--: | :--: | --- |
 | base_address | – | – | – | – | **no-source (runtime)** |
 | fqdn | (avail) | (avail) | (avail) | (avail) | inherit `image_hostname` |
 | hostname | (avail) | (avail) | (avail) | (avail) | inherit `image_hostname` |

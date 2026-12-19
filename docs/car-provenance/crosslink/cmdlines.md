@@ -9,19 +9,20 @@ Volatility plugins and `car.db`.
 
 ## 0. The single most important finding: the four sources are FOUR DIFFERENT HOSTS
 
-The task frames the goal as "the SAME execution seen via log + memory + prefetch/amcache
-+ tasks". On this dataset that literal cross-vantage convergence is **not physically
+The task frames the goal as "the SAME execution seen via log + memory + prefetch/amcache +
+tasks". On this dataset that literal cross-vantage convergence is **not physically
 possible across all three of log+memory+disk**, because the command-rich sources come
 from three unrelated machines (plus a Linux box):
 
 | Source file(s) | Host | Command vantage it provides |
-|---|---|---|
+| --- | --- | --- |
 | `log2timeline/jsonl/DESKTOP-PM6C56D.jsonl` (LoneWolf.E01 disk, user `jcloudy`) | **DESKTOP-PM6C56D** | Disk artefacts: prefetch, amcache, shimcache, BAM, UserAssist, LNK args, Run keys, Services ImagePath, .job tasks, RunMRU. **No full argv anywhere.** |
 | `windows_logs/unspecified_host/log_EvtxECmd_Output.json` + `signatures/hayabusa/timeline.jsonl` | **DESKTOP-M913391** | Sysmon EID 1 process creation — **full command line with argv**. |
 | `volatility/memdump.mem/plugins/*.jsonl` + `car.db` | **BGP-WS1-CONF** | Memory-resident process command lines (full argv). |
 | `log2timeline/jsonl/5g-webui.jsonl` | **5g-webui** (Linux) | `fs:stat` + `linux:utmp` only — no Windows command artefacts. |
 
 Consequences:
+
 - **CAR `command_line` is populated ONLY from the memory host (BGP-WS1-CONF).** The disk
   host's rich execution evidence and the Sysmon host's full cmdlines never enter CAR.
 - The true multi-vantage convergence therefore exists **within** each host, not across
@@ -33,10 +34,11 @@ Consequences:
 ## 1. Command / distinctive-exe inventory (what each artefact carries)
 
 ### DESKTOP-PM6C56D — LoneWolf disk (log2timeline), no argv, not in CAR
+
 Counts are records extracted from the 4.17 M-line timeline:
 
 | Artefact (`data_type`) | Records | Field carrying command evidence | Argv? |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `windows:prefetch:execution` | 1,312 | `executable`, `path_hints`, `run_count` | exe + run count only |
 | `windows:registry:amcache` | 604 | `full_path`, `filename`, `sha256`? | full path only |
 | `windows:registry:appcompatcache` (shimcache) | 1,463 | `path` | full path only |
@@ -52,6 +54,7 @@ Counts are records extracted from the 4.17 M-line timeline:
 | `windows:evtx:record` EID 4104 (PS ScriptBlock) | 2 | script text | script only |
 
 ### DESKTOP-M913391 — Sysmon host (full argv)
+
 - `EvtxECmd` EID 1 (`Microsoft-Windows-Sysmon/Operational`): `ExecutableInfo` = full argv,
   `PayloadData6` = `ParentCommandLine`. ~45 process-creation events.
 - `hayabusa/timeline.jsonl`: `Details.Cmdline` + `Details.ParentCmdline` = full argv, plus
@@ -59,6 +62,7 @@ Counts are records extracted from the 4.17 M-line timeline:
   **`Cmd.EXE Missing Space Characters Execution Anomaly` (1)**.
 
 ### BGP-WS1-CONF — memory host (full resident argv)
+
 - `windows.anamnesis.processes.jsonl`: `CommandLine`, `ImageFileName`, `Path`, `Cwd`, `EnvVars`, SID, integrity.
 - `windows.pslist.jsonl`: `ImageFileName` (exe only), PID/PPID, CreateTime.
 - `car.db → process` (180 rows, **157 with `command_line`**): the **normalized** form of
@@ -73,7 +77,7 @@ Legend for "supplies": **exe**=binary name only · **path**=full image path, no 
 **argv**=full command line with arguments · **args**=arguments only.
 
 | Distinctive command / binary | Host | Artefacts carrying it (+ what each supplies) | In CAR `command_line`? | Convergence use |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | **`s3browser-win32.exe`** (`C:\Program Files\S3 Browser\`) — insider S3 exfil tool | DESKTOP-PM6C56D | prefetch (exe `S3BROWSER-WIN32.EXE`, run_count=5, path) · amcache (path `c:\program files\s3 browser\s3browser-win32.exe` + `s3browser-con.exe`) · bam (`\Device\HarddiskVolume4\Program Files\S3 Browser\s3browser-win32.exe` + last-run) · userassist (path, execs=2 & 4) · mrulistex (typed `s3browser-win32.exe`) · lnk/shellitem (shortcut) | **NO** (disk host absent from CAR) | **6-vantage execution proof of one binary** — install + first run + repeated GUI launches. Every vantage is exe/path only; **argv is unrecoverable on this host**. |
 | **`s3browser-7-6-9.exe`** installer (Downloads → Temp `IS-*.TMP`) | DESKTOP-PM6C56D | prefetch (`S3BROWSER-7-6-9.EXE` from `\USERS\JCLOUDY\DOWNLOADS`, then `.TMP` from `\APPDATA\LOCAL\TEMP\IS-SE75Q.TMP`) · amcache (`c:\users\jcloudy\downloads\s3browser-7-6-9.exe`) | NO | Ties the download → temp-extract → install chain; anchors S3 Browser provenance to `jcloudy`'s Downloads. |
 | **`GoogleUpdateSetup.exe` / `GoogleUpdate.exe`** (incl. `\Temp\GUME1E0.tmp\`) | DESKTOP-PM6C56D | prefetch (27) · amcache (28) · shimcache (24) · bam (1) | NO | **4-vantage** disk convergence; shows shimcache+amcache+prefetch agreeing on the same image path across temp + install locations. |
@@ -117,7 +121,7 @@ command content present in the processed data that **no CAR `command_line` field
 normalises** — quantified with live examples.
 
 | Native source | Records with a command/args | In CAR? | Real examples (verbatim) |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Services `image_path`** (`windows:registry:service`) | **634 of 1,796** carry arguments | CAR `service` table = **0 rows** | `%SystemRoot%\System32\svchost.exe -k netsvcs -p` · `"…\DropboxUpdate.exe" /svc` · `"…\GoogleUpdate.exe" /medsvc` · `"…\NVDisplay.Container.exe" -s NVDisplay.ContainerLocalSystem -f "C:\ProgramData\NVIDIA\…log" -l 3 -d "…plugins\LocalSystem"` — the `-k <group>` service-host grouping (the exact `-k netsvcs` flag the task calls out) is only in native. |
 | **Run/RunOnce keys** (`windows:registry:run`) | 31 entries | not in CAR | `Uninstall 18.025.0204.0009: C:\Windows\system32\cmd.exe /q /c rmdir /s /q "C:\Users\jcloudy\AppData\Local\Microsoft\OneDrive\18.025.0204.0009"` · `GrpConv: grpconv -o` · `Dropbox: "…\Dropbox.exe" /systemstartup` · `GoogleDriveSync: "…\googledrivesync.exe" /autostart` |
 | **Scheduled-task `.job`** (`windows:tasks:job`) | 4 (all with params) | not in CAR | `application=…\DropboxUpdate.exe  parameters=/ua /installsource scheduler` · `parameters=/c` |
@@ -245,6 +249,7 @@ rule CMD_Silent_RecursiveDelete
 ---
 
 ### Artefact-extraction working files
+
 This pass projected per-artefact JSONL out of the processed tree —
 `prefetch.jsonl amcache.jsonl appcompatcache.jsonl bam.jsonl userassist.jsonl lnk.jsonl
 service.jsonl run.jsonl taskjob.jsonl taskcache.jsonl mrulistex.jsonl shellitem.jsonl

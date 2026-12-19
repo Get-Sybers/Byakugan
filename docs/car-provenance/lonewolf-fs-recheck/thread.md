@@ -1,4 +1,5 @@
 # PROPERTY-PROVENANCE CATALOGUE — MITRE CAR `thread`, FILESYSTEM / DISK ARTEFACTS
+
 ## Grounded in the REAL LoneWolf Windows-10 disk image (plaso timeline)
 
 **Object:** `thread` — the smallest scheduled unit of execution, a purely **runtime** entity
@@ -55,7 +56,7 @@ is about what *could* be mined and honestly documenting why almost none of it ca
 ## 1. Disk-artefact universe that could conceivably bear on threads (full-file counts)
 
 | Artefact | how it appears in the timeline | rows | thread relevance | parsed content? |
-|---|---|---:|---|---|
+| --- | --- | ---: | --- | --- |
 | **User-mode crash dumps** (`*.dmp`) | `fs:stat` metadata only | 6 distinct files (see §2) | **THE one real disk source** of faulting-thread TID + stack + loaded modules | ❌ **contents never parsed** |
 | **`hiberfil.sys`** (memory-on-disk) | `fs:stat` metadata only | 1 file, **6.83 GB** | live thread stacks/TEBs/KTHREADs **iff carved** (= the memory `create` lane) | ❌ not carved by plaso |
 | **`pagefile.sys` / `swapfile.sys`** (memory-on-disk) | `fs:stat` metadata only | pagefile 3.08 GB; swapfile present | paged-out thread stacks **iff carved** | ❌ not carved |
@@ -75,7 +76,7 @@ Real user-mode crash dumps exist on the LoneWolf disk — captured by Windows Er
 `LocalDumps` / Chrome Crashpad — and each is **the only dead-box artefact that actually contains
 thread runtime state** (the faulting thread's TID, its call stack, and the module list at crash time):
 
-```
+```text
 \Users\jcloudy\AppData\Local\CrashDumps\Dropbox.exe.13188.dmp          (jcloudy)
 \Users\jcloudy\AppData\Local\CrashDumps\Dropbox.exe.5748.dmp           (jcloudy)
 \Users\jcloudy\AppData\Local\CrashDumps\Dropbox.exe.9780.dmp           (jcloudy)
@@ -83,6 +84,7 @@ thread runtime state** (the faulting thread's TID, its call stack, and the modul
 \Users\jcloudy\AppData\Local\Google\Chrome\User Data\Crashpad\reports\080881cc-….dmp   (Chrome Crashpad)
 \Users\jcloudy\AppData\Local\Google\Chrome\User Data\Crashpad\reports\561ca1c6-….dmp   (Chrome Crashpad)
 ```
+
 (each also duplicated in the `VSS2:` shadow copy).
 
 **Every one of these is stored only as an `fs:stat` / `filestat` record** — keys are exactly
@@ -169,7 +171,7 @@ Legend — **mined?**: essentially all **NO**. "UNMINED (dump)" = recoverable on
 parser that does not exist; "carve" = only via hiberfil/pagefile carving (= the memory lane).
 
 | field | fs artefact → native field | action | mined? | confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | hostname | image context → `image_hostname` (`DESKTOP-PM6C56D`), stamped on every plaso row | (n/a) | **NO** for a *thread* record (no thread record is emitted from disk); the value exists generically on every fs row | high value / low specificity. Not thread-specific; it is the image's host, inherited by any object. |
 | src_pid | — (the CREATOR is never recorded on disk) | create/remote_create | **NO** | HONEST NO-SOURCE, permanent. No dead-box artefact records who *created* a thread. Only ETW/EDR do. |
 | src_tid | — | remote_create | **NO** | HONEST NO-SOURCE, permanent. The creating thread id exists in no disk artefact (nor in Sysmon nor memory — see LS24). Dead field for disk. |

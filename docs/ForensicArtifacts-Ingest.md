@@ -25,7 +25,7 @@ submodule is a refresh-time input: engines and tests never read it, and CI
 never checks it out (`GIT_SUBMODULE_STRATEGY` stays unset). Only `ingest.py`
 consults it, and the committed index is canonical.
 
-```
+```text
 bump pin        git -C model/sources/forensicartifacts fetch && git -C model/sources/forensicartifacts checkout <new>
 regenerate      python model/ingest_forensicartifacts.py
 review          the index.json diff is the reviewable surface of the upstream change
@@ -44,7 +44,7 @@ Top level: `generated_from {repo, commit, tool}`, `artifact_count`,
 `artifacts[]` sorted by name. Per artifact:
 
 | field | meaning |
-|---|---|
+| --- | --- |
 | `name` | upstream definition name (CamelCase grammar) |
 | `file` | source file within `artifacts/data/` |
 | `summary` | first line of the upstream `doc` |

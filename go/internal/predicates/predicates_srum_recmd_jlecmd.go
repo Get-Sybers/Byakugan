@@ -37,18 +37,10 @@ func init() {
 	})
 }
 
-// srjDataType is plaso_srum._dt:
-//
-//	r = rec.get("Record")
-//	return str((r or {}).get("data_type") or "")
-//
-// Both `or` folds are Python truthiness, not the engine's blank rule: a FALSY
-// non-dict Record (None, {}, [], "", 0, False) reads as the empty dict, and a
-// falsy data_type (None, "", 0, False) reads as "". A TRUTHY non-dict Record
-// makes Python raise AttributeError — Go returns "" (so: no match) instead of
-// panicking. That shape cannot reach the gate on the live lane (the L2tSrum
-// route always carries a dict Record), so no vector pins it: Python cannot
-// survive it to be recorded.
+// srjDataType is plaso_srum._dt, `str((rec.get("Record") or {}).get("data_type") or "")`.
+// Both `or` folds are Python truthiness, not the engine's blank rule. A truthy
+// non-dict Record makes Python raise AttributeError; Go returns "" (no match).
+// The L2tSrum route always carries a dict Record, so no vector pins that shape.
 func srjDataType(r *record.Record) string {
 	var dtv pyjson.Value
 	if rv := r.Get("Record"); record.Truthy(rv) {
@@ -64,14 +56,10 @@ func srjDataType(r *record.Record) string {
 	return record.PyStr(dtv)
 }
 
-// srjRecmdIsValueRecord is recmd.recmd_is_value_record:
-//
-//	return bool(rec.get("KeyPath")) and rec.get("Deleted") is not True
-//
-// `is not True` is an IDENTITY test against the True singleton, not
-// truthiness: only a real JSON `true` declines the record. A Deleted of 1,
-// "true", "True" or any other truthy non-bool is NOT the True object, so the
-// record is still claimed — reproduced exactly (the vectors pin it).
+// srjRecmdIsValueRecord is recmd.recmd_is_value_record,
+// `bool(rec.get("KeyPath")) and rec.get("Deleted") is not True`. `is not True`
+// is an identity test: only a JSON `true` declines the record; 1, "true" and
+// other truthy non-bools are still claimed (the vectors pin it).
 func srjRecmdIsValueRecord(r *record.Record) bool {
 	if !record.Truthy(r.Get("KeyPath")) {
 		return false

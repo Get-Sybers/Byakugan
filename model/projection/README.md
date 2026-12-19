@@ -21,7 +21,7 @@ those decisions in step with the generated CAR model (`model/car/objects/`)
 
 ## Layout
 
-```
+```text
 model/projection/
 ├── README.md                      this file
 ├── conventions.yml                cross-cutting rules: the common header, data-stream shape,
@@ -104,7 +104,7 @@ loader builds from CAR data that is not a field of its own (e.g.
 ### Namespace decisions, per object
 
 | object | ECS home | native (`car.<object>.*`) |
-|---|---|---|
+| --- | --- | --- |
 | authentication | `user.*` = the account **being authenticated**, `source.user.*` = the initiating account, `related.user`, `event.outcome`, `source.domain`, `destination.domain` | `method`, `user_type`, `target_user_type` |
 | driver | `file.*` (the driver image; ECS has no driver object), `file.code_signature.*`, `process.pid` | `base_address` |
 | email | `email.*` (sender = envelope, from = header, to = envelope recipient), `source/destination.*` | `dest`-vs-`to` overflow, `server_relay`, `message_links`, `src_domain`, `message_body` |
@@ -173,8 +173,8 @@ such a tree verbatim:
   `process.entity_id`, ... Component templates are named `logs-car@<model>`,
   Elastic's own `<type>@<name>` convention and the one DX_DFIR's
   `logs-dxdfir@<lane>` tree uses.
-- `elastic/templates/index/logs-car-<object>.json` (13) + `logs-car-rel.json`
-  + `logs-car-inferred.json` + `logs-car-content.json` — `index_patterns`,
+- `elastic/templates/index/logs-car-<object>.json` (13) + `logs-car-rel.json` +
+  `logs-car-inferred.json` + `logs-car-content.json` — `index_patterns`,
   `data_stream: {}`, `composed_of: [logs-car@header, the stream's own
   component, logs-car@custom]`, with `ignore_missing_component_templates` so
   the template applies before DX_DFIR creates its own `@custom`

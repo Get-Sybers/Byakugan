@@ -1,0 +1,120 @@
+---
+# CI: a thin caller of BalrogsGate's reusable workflows, pinned to an exact
+# release, plus the Python harness gate this repository owns.
+#
+# Order: `changes`, `lint` and `docs` run first; `go` and `python` run only
+# after lint and docs pass and only when `changes` finds a file outside the
+# documentation; `all_green` is the one status check the ruleset requires (a
+# deliberately skipped gate is green). Raise the BalrogsGate tag in every
+# `uses:` line and in .github/ci-deployment/requirements.yml together.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main]
+  merge_group:
+  workflow_dispatch:
+  schedule:
+    - cron: "10 6 * * 1-5"
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-changes.yml@v0.1.0
+    permissions:
+      contents: read
+    with:
+      # The Ansible planner reads .github/ci-deployment/ from main, so it is
+      # enabled once that manifest has landed there.
+      ansible-plan: false
+
+  lint:
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-lint.yml@v0.1.0
+    permissions:
+      contents: read
+    with:
+      must-have: >-
+        .golangci.yml .pinact.yaml .github/zizmor.yml pyproject.toml
+        .github/ci-deployment/requirements.txt .github/ci-deployment/requirements.yml
+      # The docs tier runs markdownlint-cli2; the Go gate verifies .golangci.yml.
+      skip-hooks: no-commit-to-branch,markdownlint-cli2,golangci-lint-config-verify
+
+  docs:
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-docs.yml@v0.1.0
+    permissions:
+      contents: read
+
+  go:
+    needs: [changes, lint, docs]
+    if: needs.changes.outputs.run == 'true'
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-go.yml@v0.1.0
+    permissions:
+      contents: read
+
+  python:
+    name: Python harness
+    needs: [changes, lint, docs]
+    if: needs.changes.outputs.run == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # model/sources/car is the model source; forensicartifacts rides along
+          submodules: recursive
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go/go.mod
+          cache: false
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e '.[dev]'
+      - name: Build the parse engine
+        working-directory: go
+        run: go build -o bin/byakugan-parse ./cmd/byakugan-parse
+      - name: Spindle identity registry and model/spindle snapshot match the code
+        run: python -m byakugan.spindle --check
+      - name: L1-physical registry DDL matches the code
+        run: python -m byakugan.l1physical --check
+      - name: Every IR predicate is ported to the Go engine
+        run: ./go/bin/byakugan-parse ir-check --in go/internal/ir/ir.json
+      - name: ir.json matches the Go authoring tables
+        run: ./go/bin/byakugan-parse gen-ir --check go/internal/ir/ir.json
+      - name: Tests (the CAR map tests run against the built engine)
+        run: pytest -q
+
+  all_green:
+    name: all_green
+    if: ${{ always() }}
+    needs: [changes, lint, docs, go, python]
+    runs-on: ubuntu-24.04
+    permissions: {}
+    timeout-minutes: 2
+    steps:
+      - name: Every required job succeeded
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS"
+          if jq -e '[.[] | .result] | any(. == "failure" or . == "cancelled")' <<< "$RESULTS" > /dev/null; then
+            echo "::error::a required job failed or was cancelled"
+            exit 1
+          fi

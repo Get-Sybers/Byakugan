@@ -230,7 +230,7 @@ with loader-surfaced counts; removals ride the schema version.
 
 ## Layout
 
-```
+```text
 model/schema/
   envelope.schema.json               the version/provenance envelope
   defs.schema.json                   shared $defs property library

@@ -10,7 +10,7 @@ Authoritative, exhaustive map of **every canonical `registry` field → every ar
 ## 1. Field & action semantics (grounded)
 
 | Field | CAR meaning (registry.yaml) | OSSEM-CDM analogue |
-|---|---|---|
+| --- | --- | --- |
 | `key` | The registry key path (folder-like). `HKLM\SYSTEM\CurrentControlSet\services\RpcSs` | `key_path` |
 | `value` | Descriptive **name** of the data being stored. `InstalledVersion` | `value_name` |
 | `data` | The **content** of `value`, typically a text string. | `value_data` |
@@ -32,7 +32,7 @@ Authoritative, exhaustive map of **every canonical `registry` field → every ar
 ## 2. Source universe (every registry-capable source in the repo)
 
 | Code | Source → CAR route | Map file | Actions produced | Status |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | **SYS12** | Sysmon EID 12 *RegistryEvent (Object create/delete)* via EvtxECmd `evtx_sysmon` | `byakugan/byakugan/mappings/sysmon.py` | `add` (Create\*), `remove` (Delete\*) | **ACTIVE** |
 | **SYS13** | Sysmon EID 13 *RegistryEvent (Value Set)* | `sysmon.py` | `value_edit` | **ACTIVE** |
 | **SYS14** | Sysmon EID 14 *RegistryEvent (Key/Value Rename)* | `sysmon.py` | `key_edit` | **ACTIVE** |
@@ -45,6 +45,7 @@ Authoritative, exhaustive map of **every canonical `registry` field → every ar
 | **SEC4663/4660** | Security 4663 (Key access) / 4660 (object deleted) | 4663-File only in `evtx_audit.yml`; Key path → raw | none for registry | **NO registry mapping** (honest — see §5) |
 
 Notes carried from source:
+
 - **PLREG value/data/type live in a `values` LIST** the declarative marker set cannot index → they stay in `_native.values`; only `key`/`hive`/`image_path`/`hostname` are canonical columns. So PLREG cannot populate `value`/`data`/`type` as columns even though the data is present.
 - **PLREG `image_path`** = the winreg record's `image_path` (present on **service** rows: the configured `svchost`/service binary). This is the *configured* binary, **not** the process that wrote the key — a field-name near-collision; see caveats.
 - **PLREG `key_edit`** is a **semantic overload**: a registry snapshot = the key as it exists at its `LastWrite`, mapped to `key_edit` (not a literal rename). SYS14 `key_edit` *is* a literal rename.
@@ -60,7 +61,7 @@ Legend: **Mapped?** = yes (+map location) / NO. **Conf** = confidence the field 
 ### `key` — the registry key path (the universal strongest field; every source supplies it)
 
 | Source → native field | Action(s) | Mapped? | Conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | SYS12 → `TargetObject` | add, remove | yes — `sysmon.py:_registry_props` (`key: payload("TargetObject")`) | High — full path. |
 | SYS13 → `TargetObject` | value_edit | yes — `sysmon.py:_registry_props` | High, **caveat**: for a value event the path **includes the value-name segment** (KQL shape kept); the bare value is split into `value`. |
 | SYS14 → `TargetObject` | key_edit | yes — `sysmon.py` | High. |
@@ -72,7 +73,7 @@ Legend: **Mapped?** = yes (+map location) / NO. **Conf** = confidence the field 
 ### `value` — the value name (value-level sources only)
 
 | Source → native field | Action(s) | Mapped? | Conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | SYS13 → `basename(TargetObject)` | value_edit | yes — `sysmon.py` (`with_value=True`) | Med-High — derived by taking the last path segment; EID 13 is always a value so the split is safe. |
 | SEC4657 → `ObjectValueName` | add, value_edit, remove | **NO** (quarantined) | High. |
 | RECMD → `ValueName` | value_edit | yes — `recmd.py` | High. |
@@ -84,7 +85,7 @@ Legend: **Mapped?** = yes (+map location) / NO. **Conf** = confidence the field 
 ### `data` — the content of the value
 
 | Source → native field | Action(s) | Mapped? | Conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | SYS13 → `Details` | value_edit | yes — `sysmon.py` (`with_data=True`) | High. |
 | SEC4657 → `NewValue` | add, value_edit, remove | **NO** (quarantined) | High. |
 | RECMD → `first(ValueData, ValueData2, ValueData3)` | value_edit | yes — `recmd.py` | High — coalesces RECmd's multi-slot value rendering. |
@@ -95,7 +96,7 @@ Legend: **Mapped?** = yes (+map location) / NO. **Conf** = confidence the field 
 ### `type` — the value data type (REG_SZ, REG_DWORD, …)
 
 | Source → native field | Action(s) | Mapped? | Conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | RECMD → `ValueType` | value_edit | yes — `recmd.py` (promoted to canonical column) | High. |
 | MEM → `ValueType` | value_edit | yes — `mappings.py` | High. |
 | SEC4657 → `NewValueType` | add, value_edit | **NO** (quarantined) | High. |
@@ -106,7 +107,7 @@ Legend: **Mapped?** = yes (+map location) / NO. **Conf** = confidence the field 
 ### `hive` — the logical hive
 
 | Source → native field | Action(s) | Mapped? | Conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | RECMD → `HiveType` | value_edit | yes — `recmd.py` | High — RECmd's normalized hive designation. |
 | MEM → `Hive` | value_edit | yes — `mappings.py` | High — NT form `\REGISTRY\MACHINE\SYSTEM`. |
 | PLREG → `display_name` | key_edit | yes — `plaso_registry.py` | **Med** — this is the **hive FILE path** (Plaso `display_name`), i.e. the containing hive rendered as a file path, not the `HKEY_*` root symbol. |
@@ -116,7 +117,7 @@ Legend: **Mapped?** = yes (+map location) / NO. **Conf** = confidence the field 
 ### `new_content` — data/key-name after an edit
 
 | Source → native field | Action(s) | Mapped? | Conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | SYS13 → `Details` | value_edit | yes — `sysmon.py` (`new_content = Details`) | High — the row IS the value_edit; `Details` is the written data = exactly `new_content`. |
 | SEC4657 → `NewValue` | value_edit, add | **NO** (quarantined) | High — 4657 explicitly carries `OldValue`→native + `NewValue`→`new_content`. |
 | RECMD → `first(ValueData, ValueData2, ValueData3)` | value_edit | yes — `recmd.py` | Med — snapshot convention: the value's *current* content is treated as `new_content` (parity w/ Sysmon map); "which value changed last is not per-value attributable" caveat rides with the action. |
@@ -127,7 +128,7 @@ Legend: **Mapped?** = yes (+map location) / NO. **Conf** = confidence the field 
 ### `image_path` — the WRITER's binary (live-event sources only)
 
 | Source → native field | Action(s) | Mapped? | Conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | SYS12 / SYS13 / SYS14 → `Image` | add, remove, value_edit, key_edit | yes — `sysmon.py:_registry_props` (`image_path: payload("Image")`) | High — the true process that made the registry access. |
 | SEC4657 → `ProcessName` | add, value_edit, remove | **NO** (quarantined) | High — the writer process image. |
 | PLREG → `image_path` | key_edit | yes — `plaso_registry.py` | **LOW / semantic caveat** — populated only on **service** rows, and it is the **configured** service binary (`svchost`/ImagePath value), **NOT** the process that wrote the key. A field-name near-collision; treat as key content, not writer provenance. |
@@ -137,7 +138,7 @@ Legend: **Mapped?** = yes (+map location) / NO. **Conf** = confidence the field 
 ### `pid` — the WRITER's pid (live-event sources only)
 
 | Source → native field | Action(s) | Mapped? | Conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | SYS12 / SYS13 / SYS14 → `ProcessId` | add, remove, value_edit, key_edit | yes — `sysmon.py` | High. (Also surfaced as `owning_pid`/`owning_guid` tier-1 link.) |
 | SEC4657 → `hex_int(ProcessId)` | add, value_edit, remove | **NO** (quarantined) | High — 4657's ProcessId is hex; quarantine spec converts. |
 | PLREG | — | **NO** | **Honest no-source** — dead hive. |
@@ -147,7 +148,7 @@ Legend: **Mapped?** = yes (+map location) / NO. **Conf** = confidence the field 
 ### `user` — user context of the writing process
 
 | Source → native field | Action(s) | Mapped? | Conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | SYS12 / SYS13 / SYS14 → `User` | add, remove, value_edit, key_edit | yes — `sysmon.py` | Med-High — **absent pre-v11 Sysmon** on registry events → honest null then. |
 | SEC4657 → `SubjectUserName` | add, value_edit, remove | **NO** (quarantined) | High — the writer's account. |
 | RECMD → the `<name>` captured from the hive's `...\Users\<name>\...` path | value_edit | yes — `recmd.py` | **Med** — the **hive owner** from a per-user hive path (`Users/<name>`); **system hives → null**. Owner ≠ necessarily the writer. |
@@ -157,7 +158,7 @@ Legend: **Mapped?** = yes (+map location) / NO. **Conf** = confidence the field 
 ### `hostname`
 
 | Source → native field | Action(s) | Mapped? | Conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | SYS12 / SYS13 / SYS14 → `Computer` (first DNS label) | all | yes — `sysmon.py` (`_HOSTNAME`) | High. |
 | SEC4657 → `host_label(Computer)` | — | **NO** (quarantined) | High once enabled. |
 | PLREG → `image_hostname` | key_edit | yes — `plaso_registry.py` (`hostname: _R("image_hostname")`) | High — image identity stamped by the lane. |
@@ -167,7 +168,7 @@ Legend: **Mapped?** = yes (+map location) / NO. **Conf** = confidence the field 
 ### `fqdn`
 
 | Source → native field | Action(s) | Mapped? | Conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | SYS12 / SYS13 / SYS14 → `Computer` (only if it contains a dot) | all | yes — `sysmon.py` (`_FQDN`) | Med — claimed **only** when `Computer` is genuinely an FQDN; a bare NetBIOS name → honest null (never faked). |
 | SEC4657 → the label of `Computer` up to the first dot | — | **NO** (quarantined) | Med — same discipline. |
 | MEM → `Tcpip\Parameters` Hostname/Domain/DhcpDomain (Anamnesis CAR layer) | value_edit | yes (passthrough, tool-defined) | Med/unknown — the plugin captures `Tcpip\Parameters` for fqdn; whether the CAR layer emits `fqdn` is defined by Anamnesis (passthrough source). |
@@ -179,7 +180,7 @@ Legend: **Mapped?** = yes (+map location) / NO. **Conf** = confidence the field 
 ## 4. Coverage matrix — source × action (which sources fire which action)
 
 | Action | SYS12 | SYS13 | SYS14 | SEC4657 | PLREG | RECMD | MEM |
-|---|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
+| --- | :--: | :--: | :--: | :--: | :--: | :--: | :--: |
 | `add` | ✅ | — | — | ⛔quar | — | — | — |
 | `remove` | ✅ | — | — | ⛔quar | — | ⛔(Deleted→raw) | — |
 | `key_edit` | — | — | ✅(rename) | — | ✅(snapshot) | — | — |
@@ -204,6 +205,7 @@ Legend: **Mapped?** = yes (+map location) / NO. **Conf** = confidence the field 
 ## 6. Summary — coverage & ranked UNMAPPED gaps
 
 **Active coverage (what works today):**
+
 - Live writer events: **SYS12/13/14** give the full live picture including the WRITER (`image_path`/`pid`/`user`) — the only sources that do. SYS13 is the richest single row (`key`,`value`,`data`,`new_content`,`image_path`,`pid`,`user`,`hostname`,`fqdn`).
 - Dead-hive state: **PLREG** (every `windows:registry:*` → `key_edit`, hundreds of thousands of rows on M57), **RECMD** and **MEM** (per-value → `value_edit` with `hive`/`value`/`data`/`type`/`new_content`/`user`).
 - Every field has ≥1 active source **except** those that are honest no-sources per source.

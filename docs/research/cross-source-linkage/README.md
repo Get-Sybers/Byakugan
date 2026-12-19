@@ -28,7 +28,7 @@ Two problems stood in the way, and the value hunt named them precisely:
 ## The steps
 
 | # | Step | What it delivers |
-|---|------|------------------|
+| --- | --- | --- |
 | 1 | [Volume GUID as a first-class join key](01-linkage-volume-guid.md) | the strongest disk key (6 data_types) mined from native + a queryable column |
 | 2 | [MAC address from v1 GUIDs](02-linkage-mac.md) | the NIC MAC decoded out of DLT/volume GUID nodes → a device-linkage key |
 | 3 | [Network identity: DNS/SSL/x509 → resolved flows](03-network-identity.md) | a bare C2 IP reads as its domain + certificate (the C2 chain, resolved) |
@@ -41,7 +41,7 @@ Two problems stood in the way, and the value hunt named them precisely:
 
 ## How the pieces compose
 
-```
+```text
 raw evidence ─▶ per-source maps ─▶ CAR objects (spindle identity)
                                      │
         native linkage keys ────────┤  volume_guid / mac_address / dest_fqdn / cert
@@ -63,7 +63,7 @@ rows and lining detections up against them. A separate design note works the lay
 *beneath* it — how raw evidence is tracked and passed to processing, before CAR:
 
 | Doc | What it proposes |
-|-----|------------------|
+| --- | --- |
 | [Evidence Spine — a raw-evidence ownership graph (CASE/UCO)](../evidence-spine.md) | a compact CASE/UCO graph (host → disk → volume → file → extraction) for the raw-data layer; decoupled from `car.db`/`superset.db`, meeting the analysis graph only at the processed artefact |
 
 It is a proposal (no code yet), and it is where the spindle identity the arc above

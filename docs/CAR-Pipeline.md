@@ -19,7 +19,7 @@ The design is deliberately small and **repeatable**, and the engine is
 and writes only the materialised JSONL tree — no SQLite anywhere. One recipe,
 run per source:
 
-```
+```text
 input source ──▶ artefact map(s) ──▶ normalize ──▶ enrich (self- ──▶ in-memory
    (a file        (object/action/      (raw row →     contained,        CarStore +
     or a dir)      property rules)      CAR event)     within-source)   SupersetStore
@@ -40,7 +40,7 @@ within itself, and its own materialised JSONL tree.** A source is a coherent
 evidence set:
 
 | source | what counts as "the source" |
-|---|---|
+| --- | --- |
 | Windows event logs | one goevtx item (`windowlicker/[<collection>/]goevtx/<host>/<log>/goevtx.jsonl` — one log; the older `windows_logs/<item>/` too), OR a directory of `*_EvtxECmd_Output.json` (a host's channels), OR the host's Plaso `winevtx` output |
 | Zeek | one capture's per-protocol logs (`conn.json`, `http.json`, …) together (`zeek/[<collection>/]<capture>/`) |
 | log2timeline | one image's rendered timeline (`log2timeline/[<collection>/]<host>/timeline.jsonl` beside its storage file, the older `jsonl/<source>/` folder, or a raw `<image>.jsonl` — a container of many parsers, split internally) |
@@ -57,7 +57,7 @@ aggregate — never part of the per-source product (see §9, still to build).
 
 Run it:
 
-```
+```sh
 python -m byakugan --in <file-or-dir> --out <dir> [--host NAME] [--artefacts k1,k2]
 # → <dir>/car_<object>.jsonl (one JSONL per populated object) + car_relationships.jsonl
 ```
@@ -65,7 +65,7 @@ python -m byakugan --in <file-or-dir> --out <dir> [--host NAME] [--artefacts k1,
 ## 3. Components (`byakugan/`)
 
 | module | role |
-|---|---|
+| --- | --- |
 | `carmodel.py` | the 13 CAR objects, reconstructed live via `build_data_model` from the pinned CAR model — no committed copy |
 | `build_data_model.py` | builds the CAR (13) + the CAR+ATT&CK superset (~38) + the relationship catalogue live from the pinned CAR + ATT&CK model — no committed copy |
 | `mappings/` | decodes the per-artefact map tables from `go/internal/ir/ir.json` (authored in `go/internal/authoring/`) for the Python introspection consumers |
@@ -101,7 +101,7 @@ holds evidence with no CAR home — never faked into a canonical column.
 ## 5. Artefact coverage (source → CAR objects)
 
 | artefact | map(s) | CAR objects filled |
-|---|---|---|
+| --- | --- | --- |
 | **Windows event logs** (EvtxECmd *and* Plaso winevtx — same maps) | `evtx_security`, `evtx_security_sessions`, `evtx_process`, `evtx_services`, `evtx_bits`, `evtx_rdp`, `evtx_sysmon` | authentication, user_session, process, service, http (BITS), module, driver, thread, registry, file, flow (Sysmon) |
 | **Zeek** | `zeek_conn`, `zeek_http`, `zeek_smtp`, `zeek_files` | flow, http, email, file |
 | **Plaso execution** | `plaso_exec_prefetch/winreg/cron` | process |
@@ -179,7 +179,7 @@ anything but a positional observation. Every such row now gets a **spindle
 id**, minted exactly the way `stix.py` mints a STIX 2.1 §2.9 id — `ids.py` is
 the one shared recipe:
 
-```
+```text
 guid       = uuid5(SPINDLE_NS, canonical_json({"_obj": <object>, "_v": <version>, <name>: <value>, …}))
 SPINDLE_NS = uuid5(CAR_NS, "spindle")
 ```
@@ -229,7 +229,7 @@ the identity its guid carries — the registry entries with their kind, scope
 and version, or the external form. The registry today:
 
 | map | object | identity (`native.spindle_key`) |
-|---|---|---|
+| --- | --- | --- |
 | `l2t_mft` | file | `file_reference`, `event_time` |
 | `l2t_usnjrnl` | file | `usn`, `file_reference` |
 | `l2t_filestat` | file | `file_path`, `event_time` |

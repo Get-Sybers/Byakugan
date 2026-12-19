@@ -23,7 +23,7 @@ Control Manager 7045 appears as `1073748869` (0x40001B85; displayed ID = low 16 
 ## Attribution
 
 - **Name:** EVTX-ETW-Resources
-- **URL:** https://github.com/nasbench/EVTX-ETW-Resources
+- **URL:** <https://github.com/nasbench/EVTX-ETW-Resources>
 - **Pin:** `a3fa2bdbfd123907b8a10cfa87da9b3da0db2e74` (shallow clone, 2026-09-30)
 - **License:** MIT (Copyright (c) 2022 Nasreddine Bencherchali)
 - **Authors:** Nasreddine Bencherchali (nasbench) + community contributors
@@ -278,6 +278,7 @@ not a fit). Sysmon 15 alternate data stream created could arguably be file.creat
 out to keep the row set bounded.
 
 **Beyond the fit, the repo also offers** (useful later, not evidences rows):
+
 - Per-build raw ETW provider manifests (`ETWProvidersManifests/<WindowsN>/…`, ~890 XML per build) — field-level provenance for any future lane.
 - Per-build combined event inventories (`ETWEventsList/CSV/…` + `etw-global-stats.csv`) — diffable "which events exist in build X" baselines (e.g. W11 24H2 26100.1742).
 - ThirdParty provider catalogs (Defender, SentinelOne, Splashtop, Office) — candidate future lanes for AV/RMM telemetry.

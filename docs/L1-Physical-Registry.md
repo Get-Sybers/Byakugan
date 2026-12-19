@@ -38,7 +38,7 @@ of truth the Go module embeds and the Python reader reads (drift-gated, like the
 spindle snapshot).
 
 | column | type | what |
-|---|---|---|
+| --- | --- | --- |
 | `case_id` | `TEXT NOT NULL` | the asserted investigation scope (see **Case scope**) |
 | `asset_id` | `TEXT NOT NULL` | the per-asset key = the flat leaf (see **The asset-id**) |
 | `host_id` | `TEXT` | OS-native stable host id, stored **as-is**: Win MachineGuid / Linux `machine-id` / mac hardware UUID |
@@ -71,7 +71,7 @@ disk's* serial from the gomount manifest. The names `volume_guid` and
 
 `asset_id` is the first non-blank of, in order:
 
-```
+```text
 disk_serial  >  volume_guid  >  image_sha256  >  cleaned(name)
 ```
 
@@ -88,7 +88,7 @@ The row carries the evidence-spine ownership chain
 ([research/evidence-spine.md](research/evidence-spine.md) §4) in its leaf-most,
 per-asset form:
 
-```
+```text
 host   (host_id, host_label)            // the machine the evidence came from
   └─ disk    (disk_serial)              // + image_sha256 identifies the acquisition
        └─ volume  (volume_guid)         // the logical container
@@ -175,7 +175,7 @@ foreign keys on to write — the `.registry.db` open discipline.
 carries the mechanics:
 
 | call | what |
-|---|---|
+| --- | --- |
 | `Open(path)` / `OpenRead(path)` | open-or-create read-write / existing read-only |
 | `Register(Spindle)` | per-asset upsert, keyed `(case_id, asset_id)` |
 | `Lookup(caseID, assetID)` / `Get(Spindle)` | read one row |

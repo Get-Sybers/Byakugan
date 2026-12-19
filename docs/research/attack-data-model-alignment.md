@@ -64,7 +64,7 @@ The question set this answers (from the alignment request):
 Enterprise v19.2 bundle contents (counts, `enterprise-attack-19.2.json`):
 
 | type | count | state |
-|---|---:|---|
+| --- | ---: | --- |
 | `relationship` | 21,262 | `uses` 18,457 · `mitigates` 1,448 · `detects` 697 · `subtechnique-of` 477 · `revoked-by` 157 · `attributed-to` 26 |
 | `x-mitre-analytic` | 1,758 | live (0 deprecated) — **new in v18** |
 | `attack-pattern` | 858 | 697 live techniques |
@@ -79,7 +79,7 @@ Enterprise v19.2 bundle contents (counts, `enterprise-attack-19.2.json`):
 
 The detection meta-model, as it exists in the live data:
 
-```
+```text
 attack-pattern (T1234)  ←── detects ───  x-mitre-detection-strategy (DET0103)
                                               │ x_mitre_analytic_refs
                                               ▼
@@ -140,7 +140,7 @@ to what* lives in ADM's relationship schema
 (`src/schemas/sro/relationship.schema.ts:52-94`, the `relationshipMap`):
 seven relationship types with enumerated endpoint types —
 
-```
+```text
 uses:            [malware | tool | intrusion-set | campaign] → [attack-pattern | malware | tool]
                  (minus malware/tool → malware/tool pairs)
 mitigates:       [course-of-action]                          → [attack-pattern]
@@ -472,7 +472,7 @@ layer to collide with. Sizes: **S** ≈ a focused day, **M** ≈ a few days,
 **L** ≈ a week-plus of mapping work (spreadable).
 
 | # | Seam | Today | Aligned state | Size | Touches |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | 1 | **Technique identity** in the behaviour layer | `stix.py` mints its own content-keyed `attack-pattern` ids; hardcoded 14-entry `ATTACK_TACTICS` table — **already wrong**: v19 renamed TA0005 to `stealth` and added TA0112 `defense-impairment` | MITRE's authoritative `attack-pattern--<uuid>` ids, `revoked-by` substitution, phases from the pinned tactics — the DX_DFIR `attack_index` semantics, brought home | **S** | `byakugan/stix.py`, new pinned index, `model/stix/conventions.yml` (id-recipe → `contract.version` bump), `tests/test_stix*.py` |
 | 2 | **The ATT&CK pin itself** | No attack-stix-data input exists; ATT&CK arrives only via the archived data-sources YAML | A version+sha256 pin, an opt-in fetcher, a deterministic compact index build with a `--check` drift gate — the submodule-pin discipline, applied to a release artifact | **S–M** | new `byakugan/attack/` module, `model/attack/` snapshot, CI |
 | 3 | **Superset ATT&CK side** | Objects + actions derived from the *archived* repo's component names | Same derivation over the *live* pinned components (97/116 names identical; 9 new, 19 keep-as-`extension`); scalar fields still CAR's, architecture unchanged | **M** | `byakugan/build_data_model.py`, `model/superset/*`, `docs/DataModel.md`, `tests/test_superset.py`, `test_data_model_build.py` |
@@ -558,7 +558,7 @@ Beyond "our detections get correct technique identity":
 identifiers, and extend where upstream has nothing.** Per layer:
 
 | Layer we built | Verdict | Why |
-|---|---|---|
+| --- | --- | --- |
 | CAR object model (13 objects, scalar fields) | **Keep** | The only field-level observable model in this family; upstream analytics are prose over log-source names, not row shapes. Frozen upstream = stable foundation. |
 | Superset objects + actions | **Modify input** (archived YAML → pinned live components) | Same architecture; component names still verb-shaped; 97/116 carry over verbatim. |
 | 243-edge relationship vocabulary | **Own it** | Abandoned upstream, no successor in v10–v19 STIX; it is now Byakugan's asset (typing tiers already handle "ours beyond ATT&CK"). |
@@ -595,7 +595,7 @@ detection model — locally now, and as upstream contribution material later.
 
 #### Data flow
 
-```
+```text
 mitre-attack/attack-stix-data
   index.json ──(pin bump, reviewed)──►  byakugan/attack/pin.yml
                                           {domain, version, url, sha256, collection_id}
@@ -697,7 +697,7 @@ sources bound to the same components. The component side is mostly
 pre-computed: **49 of the 106 live components land mechanically on the 13
 CAR objects** (Appendix A — the seed of this file), with the misfits flagged
 there (ATT&CK's "Image *" components are container/VM images, not PE
-modules; "Drive *" has no CAR object; "Application Log Content" belongs to
+modules; `Drive *` has no CAR object; "Application Log Content" belongs to
 the superset's `application_log`, not `email`). `gen_sources.py` emits a generated
 `attack:` block per source (components covered, log sources, count of
 analytics/techniques reachable); `car_source_schema.yaml` extends;

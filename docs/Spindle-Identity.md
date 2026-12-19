@@ -23,7 +23,7 @@ the IR pins). The resolved, materialized snapshot is
 
 `byakugan/ids.py` — the same minting `stix.py` uses for STIX 2.1 §2.9 ids:
 
-```
+```text
 guid       = uuid5(SPINDLE_NS, canonical_json({"_obj": <car_object>, "_v": <version>,
                                                <name>: <value>, ...}))
 SPINDLE_NS = uuid5(CAR_NS, "spindle")

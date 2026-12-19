@@ -52,7 +52,7 @@ one contract every consumer reads: downstream ingestion, `byakugan.verify`,
 ## Components
 
 | | |
-|---|---|
+| --- | --- |
 | `byakugan/carmodel.py` | the 13 CAR objects, reconstructed live from the pinned car submodule |
 | `byakugan/build_data_model.py` | reconstructs CAR (13) and the CAR+ATT&CK superset (38) + the ATT&CK relationship catalogue from the pinned submodules |
 | `go/internal/authoring/` → `go/internal/ir/ir.json` | the declarative per-artefact maps, authored in Go (one `maps_<family>.go` per family, predicates in `go/internal/predicates/`) and serialised to the IR the engine embeds; `byakugan/mappings/` decodes the same tables from `ir.json` for the Python introspection consumers |
@@ -69,7 +69,7 @@ one contract every consumer reads: downstream ingestion, `byakugan.verify`,
 ## Coverage
 
 | artefact | CAR objects filled |
-|---|---|
+| --- | --- |
 | Windows event logs (EvtxECmd **and** Plaso — same maps) | authentication, user_session, process, service, http (BITS), file/module/flow (audit + WMI + SMB), and Sysmon process/flow/file/registry/module/driver/thread |
 | Zeek | flow, http, email (content-gated), file |
 | Plaso execution artefacts (prefetch/amcache/appcompatcache/userassist/bam/cron) | process (shimcache rows labelled `execution_inferred`; the amcache Link Time row is a timestamp-less file record carrying `compile_time`) |

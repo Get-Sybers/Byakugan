@@ -27,7 +27,7 @@ not), each named **exactly** the CAR object name (`process`, `module`,
 object's own CAR properties (`internal/store/store.go`'s `header` var,
 quoted verbatim):
 
-```
+```text
 timestamp · car_action · guid · owning_pid · owning_offset · owning_guid ·
 parent_pid · parent_guid · link_confidence · source_plugin · source_image · native
 ```

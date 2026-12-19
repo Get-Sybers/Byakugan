@@ -81,7 +81,7 @@ Legend — **action**: which socket action the artefact would carry. **mined?**:
 projection today (almost always **NO**). `fs artefact → native field` is the on-disk source column.
 
 | field | fs artefact → native field | action | mined? | conf & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | **image_path** | FirewallRules rule string `App=` (e.g. `%SystemRoot%\system32\svchost.exe`) → rule value `data` | bind/listen (configured) | **NO** — ingested as `registry` native `values[]` only; never projected to `socket` | **Med (config).** 40 distinct App paths; svchost dominates (786) so `Svc=` is needed to disambiguate which hosted service. Env-var form (`%SystemRoot%`) needs expansion. It is the *permitted* binary, not an observed bind. |
 | **local_port** | FirewallRules `LPort=` on `Dir=In` rules → rule value `data` | bind/listen (configured) | **NO** | **Med (config).** 895 In-rules carry LPort. **Caveat: not always numeric** — keywords (`Teredo`, `RPC`, `RPC-EPMap`, `IPHTTPS`) and lists/ranges (`137,138`) appear; parser must handle them. A rule is a *policy* — the port may never actually be bound. |
 | **protocol** | FirewallRules `Protocol=` (`6`→TCP, `17`→UDP) → rule value `data` | bind/listen (configured) | **NO** | **Med (config).** Needs numeric→name normalize (same fix the inert 5158 map needs). Non-L4 protos also appear (1/58 ICMP, 47 GRE, 41 IPv6, 2 IGMP) — those are not TCP/UDP sockets and should be filtered/kept native. |
