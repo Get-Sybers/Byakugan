@@ -19,7 +19,7 @@ Scope: plaso (`log2timeline/jsonl/*`), Windows logs (`windows_logs/`), Zeek (`ze
 ## 1. Multi-Host Map — which artefacts = which machine
 
 | Machine (hostname) | Artefact(s) | Asserting field / evidence | Primary user | Scenario / network |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | **DESKTOP-PM6C56D** | `log2timeline/jsonl/DESKTOP-PM6C56D.jsonl` (disk `LoneWolf.E01`, Win10) | plaso `image_hostname` | `jcloudy` | "LoneWolf" scenario — **no** berylia domain, **no** 10.27/100.x IPs; isolated from the exercise network |
 | **5g-webui** | `log2timeline/jsonl/5g-webui.jsonl` (disk `5g-image-1.vmdk`, Linux) | plaso `image_hostname`; FQDN from on-disk cert `/srv/certs/5g-webui.sac.baf.10.berylia.org_cert.crt` | root | berylia exercise (`sac.baf.10.berylia.org`) |
 | **BGP-WS1-CONF** | `volatility/memdump.mem/plugins/*.jsonl` + `car.db` (process/file/registry/user_session) | registry `...\Control\ComputerName\ComputerName = BGP-WS1-CONF`; process env `COMPUTERNAME=BGP-WS1-CONF`; CAR `hostname` column | `Administrator` | berylia exercise — static IP **10.27.32.51/25**, GW **10.27.32.1**, DNS **100.95.95.4** |
@@ -37,7 +37,7 @@ Scope: plaso (`log2timeline/jsonl/*`), Windows logs (`windows_logs/`), Zeek (`ze
 `| value | artefacts | normalised? | link use |`
 
 | value (host/IP/MAC/domain) | artefacts asserting it | normalised (CAR)? | link use |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `DESKTOP-PM6C56D` | plaso DESKTOP-PM6C56D.jsonl only | n/a (plaso `image_hostname`) | single-artefact; no cross-link |
 | `5g-webui` | plaso 5g-webui.jsonl only | n/a (plaso `image_hostname`) | anchors Linux disk; FQDN carries berylia bridge |
 | `BGP-WS1-CONF` | memory: pslist/anamnesis.* + `car.db` process/file/registry/user_session | **YES** — CAR `hostname` (from registry ComputerName + env) | memory host identity; NOT found in any disk/log |
@@ -59,6 +59,7 @@ Scope: plaso (`log2timeline/jsonl/*`), Windows logs (`windows_logs/`), Zeek (`ze
 ## 3. Cross-source IP / domain links (zeek ↔ registry ↔ memory)
 
 ### Link A — DNS resolver bridges MEMORY ↔ NETWORK
+
 - **Memory (`BGP-WS1-CONF`)** — `windows.anamnesis.registry.jsonl`, key `\REGISTRY\MACHINE\SYSTEM\ControlSet001\Services\Tcpip\Parameters\Interfaces\{89b3e14f-e403-4965-be04-aaeceb0a4e2f}`:
   - `IPAddress = 10.27.32.51`, `SubnetMask = 255.255.255.128` (/25), `DefaultGateway = 10.27.32.1`
   - `NameServer = 100.95.95.4`; Tcpip6 `NameServer = 2a07:1181:95:95::4`; `DhcpServer = 255.255.255.255` (static)
@@ -66,11 +67,13 @@ Scope: plaso (`log2timeline/jsonl/*`), Windows logs (`windows_logs/`), Zeek (`ze
 - **Inference:** `BGP-WS1-CONF` (10.27.32.51) and the Zeek client (10.27.33.61) are on **adjacent /25 subnets of the same network** and share DNS infrastructure. `10.27.32.51` itself does **not** appear in the pcap, so BGP-WS1-CONF's own traffic was not captured — the bridge is the shared resolver, not host identity.
 
 ### Link B — berylia.org bridges DISK ↔ NETWORK
+
 - **5g-webui disk:** `fs:stat` on `/srv/certs/5g-webui.sac.baf.10.berylia.org_cert.crt` → host FQDN in `berylia.org`.
 - **Zeek DFIRdump:** DNS queries dominated by `dfir-rt-web02.berylia.org` (7912) and `scoring-c2.berylia.org` (15); SSL SNI + HTTP Host = `scoring-c2.berylia.org`; x509 subject `CN=berylia.org`, SAN `*.berylia.org`; also `*.fastedge.cloud.confidential.baf.27.berylia.org`.
 - **Inference:** the 5g-webui disk and the Zeek capture belong to the same `berylia.org` exercise domain (5g-webui in `baf.10`, Zeek DNS traffic in `baf.27` — sibling org segments).
 
 ### Link C — DNS→IP→flow C2 chain (within Zeek; not normalised)
+
 - `scoring-c2.berylia.org` --(DNS A via 100.95.95.4)--> `100.101.0.42` --(conn)--> flows `10.27.33.61 → 100.101.0.42` on ports **22 (SSH), 80 (HTTP), 443 (HTTPS)**.
 - HTTP beacons use `User-Agent: masscan/1.0` POSTing to `/stuffing.php`, `/quintuple.jsp`, etc. → classic scored-C2 beaconing. This full chain is derivable ONLY by manually joining Zeek's raw `dns.answers` ↔ `conn` ↔ `http`; no normaliser ties them.
 

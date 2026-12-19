@@ -20,7 +20,7 @@
 ## Filesystem source universe (what the LoneWolf disk actually produced)
 
 | # | Disk artefact | data_type (parser) | rows in LoneWolf | Maps to flow today? | Flow value |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | **FS1** | **SRUM `SruDb`** (SRUDB.dat, ESE) | `windows:srum:network_usage` (`esedb/srum`) | **0** (see gap #1) | **MAPPED** → flow/message (`plaso_srum.py:73`) | in_bytes/out_bytes + exe/image_path/uid — **no endpoints**. Empty. |
 | **FS2** | **NetworkList profiles** (SOFTWARE hive) | `windows:registry:network` (`winreg/networks`) | **6** | mis-routed → **registry/key_edit** (`plaso_registry.py`) | SSID, gateway MAC, DNS suffix, first/last-connected. **Fills NO flow field** (near-miss). |
 | **FS3** | **Chrome downloads** (History sqlite) | `chrome:history:file_downloaded` (`sqlite/chrome_27_history`) | **42** | **UNMAPPED** (no chrome handler in `plaso_web.py`) | download **source URL** + received/total bytes + start/end — an **http/get**; byte/time flow-adjacent. |
@@ -35,6 +35,7 @@
 | **FS12** | RDP client MRU (`Terminal Server Client\Servers`, NTUSER) | `windows:registry:key_value` (buried) | (in 1.5M key_value) | → registry/key_edit | outbound RDP **dest host** — a weak dest_hostname/dest_fqdn, not surfaced. |
 
 **Empirical confirmations (streamed over all 4.17M events):**
+
 - `windows:srum:*` data_type count = **0**. SRUDB.dat **exists on disk** (filestat: `\Windows\System32\sru\SRUDB.dat` + `SRUDB.jfm`, in VSS2) but produced **no parsed SRUM rows**. `data_store/processed/zimmerman/` (the dedicated SRUM two-step target) is **empty (.gitkeep only)**. SRUM is 0 end-to-end.
 - `Zone.Identifier` substring = **0 lines**. `pfirewall` = 18 lines, **all `windows:registry:key_value` from the SYSTEM hive** (the FirewallPolicy log-path value) — **no parsed firewall-log content**.
 - `windows:registry:network` sampled: `ssid="Net 2.4"`, `default_gateway_mac_address="5c:8f:e0:2a:1c:68"`, `dns_suffix="<none>"`, `connection_type=71`, rows at `"Creation Time"` (first-connected) and `"Last Connection Time"`.
@@ -47,7 +48,7 @@
 Legend — **mined?**: **mapped-0** = an active map exists but has no input rows; **NO(fs)** = no filesystem source fills it; **near-miss** = a present artefact carries related data but not this canonical field; **unmapped** = a present artefact could feed it but no map consumes it.
 
 | field | fs artefact → native field | action | mined? | confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | **out_bytes** | FS1 SRUM `bytes_sent`; (FS3 chrome download `received_bytes` is *in*-direction) | message | **mapped-0** (SRUM) | High design, **zero data**. SRUM is the *only* disk source and it is empty everywhere. Hourly per-app aggregate — never a per-connection count. |
 | **in_bytes** | FS1 SRUM `bytes_received`; FS3 chrome `received_bytes` (download) | message | **mapped-0** (SRUM); **unmapped** (FS3) | Same as out_bytes. FS3 download bytes are real but belong to `http` (a GET body), not flow — mapping them to flow.in_bytes would be a category slip. |
 | **exe** | FS1 SRUM `application` (basename); FS3/FS4 give the browser, not the flow owner | start/message | **mapped-0** (SRUM) | The one disk field that ties bytes to a process — but SRUM is empty. `application` may be a `\Device\…` path or a bare service name. |
@@ -105,6 +106,7 @@ Legend — **mined?**: **mapped-0** = an active map exists but has no input rows
 - **hosts file** — filestat sees the file; content is not parsed, and a static name→IP map is not a flow event.
 
 ## Key file references
+
 - Real data: `data_store/processed/log2timeline/jsonl/DESKTOP-PM6C56D.jsonl` (data_type inventory tallied over that file).
 - Mapped-but-empty SRUM: `byakugan/byakugan/mappings/plaso_srum.py:73`; source decl `byakugan/byakugan/sources_model.py:120`; SRUM two-step lane `ansible/collections/get_sybers.dxdfir/roles/dxdfir_zimmerman/` (output `data_store/processed/zimmerman/` — empty).
 - Plaso lane (no `--parsers`, default preset): `python/get_sybers_get-sybers/plaso.py:312`; argv `roles/dxdfir_plaso/defaults/main.yml`.

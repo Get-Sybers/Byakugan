@@ -49,7 +49,7 @@ below survived verification, and the gapcheck's corrections are applied.
 ## Concept verdicts for the Artefact Class layer
 
 | FA concept | Verdict | Disposition |
-|---|---|---|
+| --- | --- | --- |
 | `aliases` | **ADOPT** | class instances carry prior names + covering FA names; keep FA's collision check, extended cross-namespace (spindle external ids, sensor names) |
 | `urls` | **ADOPT** | matches `car_source_schema.yaml`'s existing citation discipline; each seed cites its FA definitions |
 | name grammar | **ADAPT** | OS-prefix CamelCase seeds the naming inventory as *provenance strings only* — suffixes name containers (`…PlistFile`, `…SQLiteDatabaseFile`), i.e. how evidence is stored, not what it is; never the class key |
@@ -68,7 +68,7 @@ those cite `WindowsUserRegistryFiles` and must record the upstream
 absence explicitly rather than fabricate authority.
 
 | family | platform | gomount set | byakugan lane | FA provenance |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | prefetch | windows | prefetch | prefetch_dump, plaso_exec_prefetch | WindowsPrefetchFiles (+ WindowsSuperFetchFiles uncollected) |
 | evtx | windows | winevt | evtx_* (8 lanes) | WindowsEventLogs (FILE catch-all) + per-channel WindowsXMLEventLog* |
 | mft | windows | mft | l2t_mft | NTFSMFTFiles |

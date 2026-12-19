@@ -22,7 +22,7 @@ equivalents.
 ## What a hit becomes
 
 | hit field | STIX |
-|---|---|
+| --- | --- |
 | `DetectionId` / `rule.id` / `detection.id` / `kibana.alert.rule.rule_id` | `indicator` (one per rule, global id). Its `pattern` **is** the rule's `query` from the rules-as-code directory (`--rules-dir`, or the container's `/rules` — the canonical set ships in this repo, [`rules/`](../rules/README.md), baked into the image; a runtime mount overrides it), `pattern_type` the rule's `language`, `pattern_version` the Elastic stack version; `created` / `valid_from` / `modified` are the rule's `created` / `updated`; the detection id is a `dxdfir` external reference. A hit whose rule is a stub, undated or missing is **skipped and counted** (`summary.hits.skipped`) — a pattern is never invented |
 | `AttackIds` / `threat.technique.id` / `kibana.alert.rule.threat` | `indicator --indicates--> attack-pattern` SROs whose `target_ref` is **MITRE's own** ATT&CK object id (BP §5.2 / §2.2; [`data/attack-index.json`](../byakugan/exchange/data/attack-index.json)). No attack-pattern is minted locally. The rule's techniques are `relationship_class: declared`, a technique only the hit carries is `derived`; a revoked technique resolves to its replacement (reported under `summary.hits.techniques.substituted`), an unknown one is reported, not invented. The rule's techniques are also `mitre-attack` external references and `kill_chain_phases` on the indicator |
 | the row itself | `sighting` of the indicator (case-scoped id): `created` = the detection time, `first_seen` / `last_seen` = the hit time; identical rows collapse into one sighting with `count` |
@@ -71,7 +71,7 @@ bundle and whose JSON schema is
 [`extension/dxdfir-extension.schema.json`](../byakugan/exchange/extension/dxdfir-extension.schema.json):
 
 | object | extension properties |
-|---|---|
+| --- | --- |
 | `indicator` | `detection_id`, `severity`, `status` (`ported` / `stub`) |
 | `sighting` | `case_id`, `run_id`, `detection_id`, `severity`, `source`, `car_guid`; an indicator-match sighting also carries `feed`, `matched {field, atomic, index, id}`, `indicator {type, name, provider}`, `alert_ids` |
 | `relationship` | `relationship_class`: `declared` (by a rule author) / `derived` (from evidence) |

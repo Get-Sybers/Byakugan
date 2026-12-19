@@ -120,7 +120,7 @@ vendorable source: attribution required, redistribution and adaptation
 granted). Verified mineable pages:
 
 | Page | Yields |
-|---|---|
+| --- | --- |
 | `desktop-src/shell/knownfolderid.md` | ~110+ KNOWNFOLDERIDs: GUID, display name, folder type (PERUSER/COMMON/VIRTUAL/FIXED), **default path** (`%USERPROFILE%\Downloads`…), CSIDL equivalent, legacy names |
 | `desktop-src/shell/controlpanel-canonical-names.md` | control-panel item → canonical name + GUID + module + OS availability |
 | `desktop-src/properties/props-system-*.md` (33 categories) | per-property `propertyDescription` with **formatID GUID + propID** — e.g. `PKEY_ItemNameDisplay` = `{B725F130-47EF-101A-A5F1-02608C9EEBAC}, 10` — the raw pairs sitting in LNK / jump-list / shellbag property stores |
@@ -275,7 +275,7 @@ per-version fields. For v1: the 60-bit timestamp (100 ns ticks since
 GUIDs (run, not recalled):
 
 | GUID | What decodes | Lesson |
-|---|---|---|
+| --- | --- | --- |
 | `31B2F340-016D-11D2-945F-00C04FB984F9` (Default Domain Policy GPO) | v1 → **1998-06-11T20:46:04Z**, node `00:c0:4f:…` (real vendor OUI) | genuine machine provenance falls out of a bare GUID |
 | `88C6C381-2E85-11D0-…-444553540000` (ActiveX Cache Folder) | v1 → 1996-10-25, node = ASCII **"DEST"** | placeholder nodes pass the I/G-bit test — node classification needs pattern checks, not just the multicast bit `_node_to_mac` tests now |
 | `20D04FE0-3AEA-1069-…` (My Computer CLSID) | "v1" → year **1676** | pre-standard GUIDs parse as v1 with garbage time — a plausibility window (~1995‥now+1y) must gate every extracted fact |
@@ -310,7 +310,7 @@ What the dissector powers, in existing mechanisms:
 The pipeline can only enrich what the parsers emit:
 
 | Parser | Gap |
-|---|---|
+| --- | --- |
 | `gole` (.lnk) | omits tracker droids entirely (golnk limitation) — the richest v1 GUIDs in Windows, lost on that lane; the plaso lnk lane carries them, and `gojle` proves the v1-droid→MAC decode in-house already |
 | `gosbe` (shellbags) | `knownFolders` map is **10 entries** (`gosbe/main.go:60-71`) vs ~460+ available from tiers 1–2; unknown root GUIDs stay raw in `AbsolutePath` |
 | `goevtx` | emits `Provider` name, no provider GUID — GUID-only WPP/TraceLogging records stay anonymous downstream |

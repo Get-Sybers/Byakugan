@@ -6,7 +6,7 @@ boundary contract in [`model/projection/`](../model/projection/README.md) by
 the way DX_DFIR's own `elastic/` tree is — *configuration as data*: templates by
 kind, a Kibana space as a directory — so the same walk deploys either.
 
-```
+```text
 elastic/
 ├── templates/
 │   ├── component/             # component templates, one logs-car@<model> each:

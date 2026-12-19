@@ -8,6 +8,7 @@ listening events in particular can be helpful in detecting malicious activity."*
 READ-ONLY audit, evidence as of 2026-09-07.
 
 Grounded in:
+
 - `byakugan/third_party/car/data_model/socket.yaml` + `docs/data_model/socket.md` (semantics + upstream coverage map)
 - `car_data_model.json` (canonical field/action list — matches the object header above exactly)
 - `byakugan/model/{car,projection}/objects/socket.yml` (reconstructed CAR object + ECS projection)
@@ -29,7 +30,7 @@ Grounded in:
 ## Source universe (what can, in principle, supply a `socket` row) — status in THIS repo
 
 | Source | Native table/event | → CAR object here | socket status |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Volatility 3 `windows.netscan` / `windows.netstat` / `windows.anamnesis.network`** (Anamnesis) | bound/LISTENING pooled `_TCP/UDP` endpoint objects | **`socket`/`listen`** (via `is_bound_socket` predicate) | **ACTIVE** — `Anamnesis internal/normalize/mappings.yaml` `_SOCKET_MAP` |
 | **Security 5158** (WFP "connection bind allowed") | `SourceAddress/SourcePort/Protocol/Application/ProcessID` | **`socket`/`bind`** | **INERT** — `docs/to-be-validated/evtx_audit.yml` key `security_5158_wfp_bind` |
 | osquery 4.6.0 `socket_events` | (bind/listen/close) | `socket` bind/listen/close **(upstream CAR coverage map only)** | **NOT INGESTED** — no osquery collector or mapping in this repo |
@@ -48,65 +49,75 @@ Legend — **action**: which socket action the row carries. **mapped?**: `yes+wh
 `native → field` is the source column feeding the CAR field.
 
 ### `family` — AF_INET / AF_INET6 / AF_UNIX (socket type)
+
 | source (native → field) | action | mapped? | confidence & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Vol3 netscan `Proto` → `family()` | listen | **yes** — anamnesis `mappings.py` `_SOCKET_MAP` (`family("Proto")`) | **Med.** Value form diverges: emits **`ipv4`/`ipv6`** (ECS-style, from `TCPv4`→`ipv4` in `normalize.py`), **not** the CAR-documented `AF_INET`/`AF_INET6`. Consequence: the STIX `_b_socket` `socket-ext` gate (`str(fam).startswith("AF_")` in `stix.py:995`) never fires, so `address_family`/`is_listening` are dropped from the STIX SCO — though the CAR field itself is populated. Windows memory is only ever ipv4/ipv6, **never AF_UNIX**. |
 | Security 5158 WFP | bind | **NO** — 5158 map omits `family` entirely | — |
 | osquery `socket_events` | bind/listen/close | NO (not ingested) | upstream coverage lists osquery for family |
 
 ### `image_path` — path to the executable that acted on the socket
+
 | source (native → field) | action | mapped? | confidence & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Vol3 netscan (owning process) | listen | **yes (by ENRICHMENT)** — anamnesis `enrich.py` `_INHERIT` (line 72) fills `image_path` from the owning process | **High.** NOT native to the netscan row (netscan `Owner` = `ImageFileName`, the process **name** only, no path — `Anamnesis internal/collect (collectNetwork)`). Filled from the owner's `image_path`, joined **definitively** on `OwnerOffset` (the kernel `_EPROCESS` pointer), falling back to (reusable) PID. Null if the owning process isn't recovered. |
 | Security 5158 WFP `Application` → `image_path` | bind | **INERT** — `docs/to-be-validated/evtx_audit.yml` (`image_path: Application`) | Native full path when promoted; inert today. |
 | osquery `socket_events` | bind/listen/close | NO (not ingested) | upstream coverage lists osquery |
 
 ### `local_address` — IP the socket accepts on (no port)
+
 | source (native → field) | action | mapped? | confidence & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Vol3 netscan `LocalAddr` → `local_address` | listen | **yes** — `_SOCKET_MAP` | **High.** `0.0.0.0`/`::` legitimately appears for wildcard listeners (also the `is_bound_socket` trigger). |
 | Security 5158 WFP `SourceAddress` → `local_address` | bind | **INERT** — `docs/to-be-validated/evtx_audit.yml` | High once promoted. |
 | osquery `socket_events` | bind/listen/close | NO (not ingested) | upstream |
 
 ### `local_path` — AF_UNIX socket filesystem path (`/tmp/foo`)
+
 | source (native → field) | action | mapped? | confidence & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | — | — | **NO SOURCE (honest gap)** | Only a **Linux/AF_UNIX** concept. Would require **auditd `SOCKADDR`** (`saddr` unix path) — not implemented (`plaso_linux.py` has no socket mapping). Windows memory netscan is IP-only; 5158 has no path. **Even the upstream CAR coverage map leaves `local_path` empty for all three actions** (`docs/data_model/socket.md`). The ECS projection reserves `local_path → file.path` (`model/projection/objects/socket.yml`), but nothing feeds it. |
 
 ### `local_port` — bound port at the local end
+
 | source (native → field) | action | mapped? | confidence & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Vol3 netscan `LocalPort` → `local_port` | listen | **yes** — `_SOCKET_MAP` | **High.** |
 | Security 5158 WFP `SourcePort` → `local_port` | bind | **INERT** — `docs/to-be-validated/evtx_audit.yml` | High once promoted. |
 | osquery `socket_events` | bind/listen/close | NO (not ingested) | upstream |
 
 ### `pid` — process that acted on the socket
+
 | source (native → field) | action | mapped? | confidence & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Vol3 netscan `PID` → `pid` (+ `owning_pid=PID`, `owning_offset=OwnerOffset`) | listen | **yes** — `_SOCKET_MAP` | **High.** The `pid` value is the heuristic/reusable owner PID (kept for humans); the **definitive** process linkage is `OwnerOffset` (`network.py:16` "reusable PID is only a heuristic"). |
 | Security 5158 WFP `ProcessID` (**decimal**) → `pid` | bind | **INERT** — `docs/to-be-validated/evtx_audit.yml` | Note: WFP `ProcessID` is decimal (unlike hex 4663 `ProcessId`). |
 | osquery `socket_events` | bind/listen/close | NO (not ingested) | upstream |
 
 ### `protocol` — TCP / UDP
+
 | source (native → field) | action | mapped? | confidence & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Vol3 netscan `Proto` → `transport()` → `TCP`/`UDP` | listen | **yes** — `_SOCKET_MAP` (`transport("Proto")`) | **High.** Clean `TCPv4`→`TCP` extraction (`normalize.py`). |
 | Security 5158 WFP `Protocol` → `protocol` (**raw**) | bind | **INERT** — `docs/to-be-validated/evtx_audit.yml` | **Caveat:** mapped **raw** (numeric IP proto `6`/`17`), *not* normalized — unlike sibling 5156/5157 which apply `map_value(Protocol,{6:tcp,17:udp})`. Fix on promotion. |
 | osquery `socket_events` | bind/listen/close | NO (not ingested) | upstream |
 
 ### `remote_address` — IP at the remote end
+
 | source (native → field) | action | mapped? | confidence & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | — | — | **NO SOURCE (by design)** | A socket with a live remote end **is a connection → modeled as `flow`, not `socket`** in every producer here. Memory netscan keeps `ForeignAddr` only as `keep` native (never mapped to `remote_address`); non-listening rows route to `_FLOW_MAP`. 5158 `bind` is local-only. The STIX/`_network` plumbing (`stix.py:989`) *reads* `remote_address` if present, but no mapping ever sets it. osquery upstream lists it, but osquery isn't ingested. |
 
 ### `remote_port` — port at the remote end
+
 | source (native → field) | action | mapped? | confidence & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | — | — | **NO SOURCE (by design)** | Same as `remote_address`: a remote endpoint means it's a `flow`. `ForeignPort` retained as native only. |
 
 ### `success` — did the socket op succeed
+
 | source (native → field) | action | mapped? | confidence & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Vol3 netscan → `const(True)` | listen | **yes** — `_SOCKET_MAP` (`"success": const(True)`) | **High-but-inferential.** Not observed — **proven by existence**: "a kernel socket object exists only after a successful bind/listen" (`mappings.py:51`, CHANGELOG). Never `false` (no failure events captured). |
 | Security 5158 WFP → `const(true)` | bind | **INERT** — `docs/to-be-validated/evtx_audit.yml` (`success: const(true)`) | Same existence inference (5158 is the *allowed* bind). A *blocked* bind has no distinct EID mapped. |
 | osquery `socket_events` | — | NO | **Upstream CAR coverage map also leaves `success` EMPTY** — no sensor supplies it upstream either. |
@@ -116,7 +127,7 @@ Legend — **action**: which socket action the row carries. **mapped?**: `yes+wh
 ## Action coverage
 
 | action | source(s) | mapped? | note |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **`listen`** | Vol3 memory netscan/netstat/`anamnesis.network` | **yes (ACTIVE)** — anamnesis `_SOCKET_MAP action=listen` | A memory snapshot sees the **steady-state** listener → `listen`. This is the entire active socket object. |
 | **`bind`** | Security 5158 WFP | **INERT** — `docs/to-be-validated/evtx_audit.yml` | Schema-grounded, not sample-verified; absent from all corpora. |
 | **`close`** | — | **NO SOURCE** | No producer emits `close`: a memory snapshot can't observe a close transition; no WFP close EID is mapped; osquery upstream has it but isn't ingested. |

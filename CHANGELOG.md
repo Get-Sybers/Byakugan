@@ -7,6 +7,19 @@ All notable changes are documented here, following
 ## [Unreleased]
 
 ### Added
+
+- CI is a thin caller of [BalrogsGate](https://github.com/Get-Sybers/BalrogsGate)
+  v0.1.0 (`.github/workflows/ci.yml`, replacing `lint.yml`): the lint tier
+  (every `.pre-commit-config.yaml` hook over every file — YAML, the Ansible
+  controller manifest, workflows, editorconfig, secrets — a gitleaks scan of
+  history, a comment budget and the PR-title check), the docs tier (Markdown,
+  offline links, spelling), BalrogsGate's native Go gate over `go/` and
+  `go/l1physical/`, and this repository's Python harness gate, all behind one
+  `all_green` check. The handbook's mandatory files come with it
+  (`.pre-commit-config.yaml`, `.markdownlint-cli2.yaml`, `lychee.toml`,
+  `.gitleaks.toml`, `.pinact.yaml`, `.github/zizmor.yml`, `SECURITY.md` at the
+  root), plus the `get_sybers.ci_deployment` manifest in `.github/ci-deployment/`.
+  Dependabot now also updates `go/l1physical`.
 - The repository-level pieces of the get-sybers standard (DX_DFIR
   `docs/reference/build-and-test.md`): golangci-lint v2 over the Go engine
   (`.golangci.yml`, `make -C go lint`) in the `lint-and-test` workflow, with
@@ -15,10 +28,20 @@ All notable changes are documented here, following
   policy, a pull-request template, `.editorconfig` and `.gitattributes`.
 
 ### Changed
+
 - The workflows run with a read-only token that is never persisted in the
   checkout, and superseded runs of the same ref are cancelled.
 
 ### Fixed
+
+- The `model/sources/car` submodule points at upstream
+  `https://github.com/mitre-attack/car` (the same pinned commit):
+  `Get-Sybers/car` no longer exists, so every checkout with submodules, and
+  with it CI, failed.
+- Markdown across `docs/`, `go/`, `model/` and `rules/` passes markdownlint:
+  table rows whose unescaped `|` dropped cells now escape it, wrapped lines
+  that began with `+` no longer render as stray bullets, and code fences
+  declare a language.
 - The CAR build now reads the **flat lane layout** DX_DFIR's output flatten
   produces: `<lane>/<subtool>/<asset-id>.jsonl` — one file per (parser, evidence
   asset), named for the asset. Previously both source discovery

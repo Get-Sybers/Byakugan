@@ -27,7 +27,7 @@ The service definition is carried on the plaso record itself (verified top-level
 presence over the 1,796 rows):
 
 | plaso field (top-level) | present | → CAR `service` field |
-|---|---|---|
+| --- | --- | --- |
 | `name` (Services subkey name) | 1796/1796 | `name` [direct] |
 | `image_path` (ImagePath, args intact) | 1760/1796 | `command_line` verbatim; `image_path`/`exe` after parse |
 | `object_name` (run-as ObjectName) | **718/1796** | `user` [direct] |
@@ -48,7 +48,7 @@ change lights up ~608 service objects per LoneWolf-class disk image, from data a
 **service NO** = no `service` object is emitted from disk today.
 
 | field | Services-key / other fs artefact → native field | action | mined? | conf & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | **name** | Services subkey name → plaso `name` (1796); RECmd subkey/ValueName | create | registry YES / service **NO** | HIGH. Verbatim key name. The one field on every row. |
 | **image_path** | ImagePath → plaso `image_path` (1760/1796) → parse bare exe | create | registry YES (as `registry.image_path`) / service **NO** | HIGH. Env-vars stay literal (`%SystemRoot%\System32\svchost.exe`) — the exe_path parse must expand `%SystemRoot%`. For the **205 svchost-hosted** live services the exe is svchost.exe; the *real* binary is `service_dll` (below). |
 | **exe** | `basename(image_path)` | create | service **NO** | HIGH, derived. Inherits svchost caveat (basename = `svchost.exe`, not the DLL). |
@@ -69,7 +69,7 @@ supply the missing *runtime/plant-time* dimension the static Services key cannot
 the real timeline:
 
 | artefact | rows (LoneWolf) | maps to (today) | what it adds for a service |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Prefetch** `windows:prefetch:execution` | 1,312 | `plaso_exec.py` → **process/create** | The service **exe actually RAN** = de-facto `start` evidence — but only for **exe-hosted** services; svchost-hosted (205) share `svchost.exe`'s prefetch → ambiguous, cannot attribute a start to one service. |
 | **Amcache** `windows:registry:amcache` | 604 | `plaso_exec.py` → **process/create** + **file/create** (PE link time) | Service **binary presence + SHA1 + PE compile time** (when it was planted/built). Keyed on binary path, not service name. |
 | **$MFT / filestat** `fs:stat` | 1,968,065 | `plaso_fs_extra.py` → **file** (create/modify) | Service binary / `service_dll` **existence + NTFS creation time** = when the binary was dropped on disk. Corroborates image_path; joins by path. |
@@ -90,7 +90,7 @@ The Services key is a **static snapshot at its key LastWrite time** (all 1,796 r
 one action:
 
 | action | fs source | verdict |
-|---|---|---|
+| --- | --- | --- |
 | **create** | Services subkey exists @ key LastWrite | **THE reconstruction target.** LastWrite is the install/config-time proxy. |
 | **start** | prefetch of exe-hosted service (indirect) | Not a service action today; would over-assert if promoted (and blind for svchost DLLs). |
 | **stop / pause** | — | **No fs source.** A static config key cannot record a stop/pause. |
@@ -127,6 +127,7 @@ one action:
   `car_data_model.json`.
 
 ### service_type / start_type reference (observed distributions)
+
 - `service_type`: 1 Kernel driver (937), 2 FS driver (111), 8 recognizer (3) → ~1,051 **driver**
   rows (overlap CAR `driver`); 16 Win32-own (154), 32 Win32-shared (528), +interactive/
   per-user flags (96/224/272/288) → the true **service**-object subset (~745 rows /≈248 distinct).

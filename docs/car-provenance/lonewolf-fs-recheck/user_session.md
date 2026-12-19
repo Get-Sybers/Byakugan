@@ -21,7 +21,7 @@ lane** those seven sources ignore.
 `"object": "user_session"` in the codebase is an **event-log / winevt / utmp / memory** source:
 
 | emitter | file | lane |
-|---|---|---|
+| --- | --- | --- |
 | Security 4624-family | `mappings/evtx_windows.py:231,248,259` | evtx |
 | Winlogon 7001/7002 | `mappings/evtx_more.py:172,183` | evtx |
 | RDP TerminalServices 21/24/25 | `mappings/evtx_extra.py:80` | evtx |
@@ -49,7 +49,7 @@ Legend for **mined?**: **NO(reg)** = the artefact IS ingested but only as a `reg
 as `user_session`; **NO(none)** = not ingested at all; **null** = honest no-source from disk.
 
 | field | fs artefact → native field | action | mined? | conf & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | **user** | SAM `sam_users.username` (`jcloudy`) **[direct]**; SOFTWARE `ProfileList\<SID>.ProfileImagePath` basename (`C:\Users\jcloudy`→`jcloudy`) **[derived]** | login | **NO(reg)** — both become `registry/key_edit`; username sits in `_native`, ProfileImagePath in `_native.values` | HIGH. Two independent disk sources agree. |
 | **uid** (SID) | SAM `account_rid` (`1001`) **[direct]** + machine domain-SID prefix from any `ProfileList\S-1-5-21-…` subkey → full SID `S-1-5-21-2734969515-1644526556-1039763013-1001` **[derived]**; or the ProfileList key SID itself **[direct from key_path]** | login | **NO(reg)** | HIGH. RID→SID reconstruction is deterministic (one domain-SID prefix per image; also in `SAM\Domains\Account\V`). ProfileList only lists *loaded* profiles, but the prefix it yields resolves every local RID (incl. never-logged-in Administrator/Guest). |
 | **hostname** | `image_hostname` (`DESKTOP-PM6C56D`) on every plaso row **[direct]**; SYSTEM hive `ComputerName` | all | **NO(reg)** as a `user_session` field — value rides on registry rows / the CAR header, never a session | HIGH. |
@@ -67,7 +67,7 @@ as `user_session`; **NO(none)** = not ingested at all; **null** = honest no-sour
 per-account **"Last Login Time"** row whose `Timestamp` IS the last-logon FILETIME; `plaso_registry.py`
 currently drowns it as a `registry/key_edit`. Everything a login row needs is on the record:
 
-```
+```text
 data_type: windows:registry:sam_users   parser: winreg/windows_sam_users
 display_name: NTFS:\Windows\System32\config\SAM     image_hostname: DESKTOP-PM6C56D
 username: jcloudy   account_rid: 1001   login_count: 23

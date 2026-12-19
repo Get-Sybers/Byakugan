@@ -19,7 +19,7 @@ parent_pid, parent_guid, link_confidence, source_plugin, source_image, native`).
 ## 1. Source universe (who emits a `service` object, and who *could*)
 
 | # | Source (event/artefact) | Extractor / map | CAR object emitted | Action | Wired? |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | A | **System 7045** (SCM ServiceInstall) | EvtxECmd → `evtx_services` (`evtx_windows.py`) | **service** | create | YES |
 | B | **Security 4697** (service installed, audited) | EvtxECmd → `evtx_services` (`evtx_windows.py`) | **service** | create | YES |
 | C | **System 20003** (UserPnp — driver-service registration) | EvtxECmd → `evtx_more` (`evtx_more.py`) | **service** | create | YES |
@@ -30,6 +30,7 @@ parent_pid, parent_guid, link_confidence, source_plugin, source_image, native`).
 | H | **Autoruns 13.98** (auto-start services) | CAR upstream sensor only | service | create, delete | **NO** (not in engine) |
 
 Notes:
+
 - **F/G are the big structural point.** Both parse the on-disk **Services** key (the complete
   service definition — `ImagePath`, `Start`, `Type`, `ObjectName`, `DisplayName`, `ServiceDll`),
   but the maps emit a **registry** object (key_edit/value_edit). The service facts survive only
@@ -52,53 +53,63 @@ transformed (basename/exe_path/host_label) · `[coalesced]` first-non-empty of s
 `[inferred]` conditional (fqdn only if dotted).
 
 ### `name`
+
 | sources (source → native field) | action(s) | currently mapped? | confidence & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 7045 → `ServiceName`; 4697 → `ServiceName`; 20003 → `ServiceName`; 7034 → `param1`; svcscan → `Name`; registry(F) → `name` *(native only)*; RECmd(G) → subkey/`ValueName` *(native only)*; autoruns → name *(upstream)* | create (A/B/C), stop (D), snapshot (E) | **YES** — A/B `evtx_services`, C/D `evtx_more`, E `windows.svcscan` all set canonical `name` [direct]. F/G carry it but as registry native, not a `service.name`. | HIGH. The one field every emitter fills. 7034 `param1` is the *display name*, not always the registry key name (near-match caveat). |
 
 ### `image_path`
+
 | sources (source → native field) | action(s) | currently mapped? | confidence & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 7045/4697 → `ImagePath`/`ServiceFileName` (parsed via `exe_path`); 20003 → `DriverFileName`; svcscan → `Binary` \| `Binary (Registry)` (parsed); registry(F) → `image_path` *(promoted to registry.image_path, not service)*; RECmd(G) → ImagePath value *(native)*; autoruns *(upstream)* | create (A/B/C), snapshot (E) | **YES** — A/B/C/E set canonical `image_path` [parsed/direct]. F sets it on the **registry** object. | HIGH. `exe_path()` splits the executable out of an ImagePath that embeds args (`svchost.exe -k …`) — a parse, not a guess. svcscan `Binary` is null for STOPPED services → falls back to `Binary (Registry)`. |
 
 ### `exe`
+
 | sources (source → native field) | action(s) | currently mapped? | confidence & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Derived `basename(image_path)` for every image_path source: 7045/4697, 20003, svcscan; autoruns *(upstream)* | create (A/B/C), snapshot (E) | **YES** — A/B/C/E. | HIGH, fully derived. Inherits the STOPPED-service fallback caveat from `image_path`. No independent artefact carries `exe` alone. |
 
 ### `command_line`
+
 | sources (source → native field) | action(s) | currently mapped? | confidence & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 7045/4697 → `ImagePath`/`ServiceFileName` **verbatim** (incl. args); svcscan → `Binary (Registry)` [direct]; registry(F/G) → ImagePath value *(native only)*; autoruns *(upstream)* | create (A/B), snapshot (E) | **YES** — A/B (`_SVC_RAW`), E (`command_line: "Binary (Registry)"`). | HIGH. **Distinct from `image_path`**: `command_line` keeps the raw ImagePath *with* trailing args; `image_path`/`exe` parse the bare path out. **NOT** carried by 20003 (C) or 7034 (D) — honest null there. |
 
 ### `user`
+
 | sources (source → native field) | action(s) | currently mapped? | confidence & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 7045 → `AccountName`; 4697 → `ServiceAccount` (fallback `UserName`); registry(F) → `object_name`/`ObjectName` *(native only)*; autoruns *(upstream)* | create (A/B) | **YES** — A/B only (`user: first(AccountName, ServiceAccount, UserName)`). | MEDIUM-HIGH. This is the **run-as** account (LocalSystem, NT AUTHORITY\…), usually a *name* not a SID. 4697 `SubjectUserName` (who *installed*) is a different entity and is deliberately **not** coalesced here. **NOT** from svcscan/20003/7034. Registry `ObjectName` is the same run-as value but sits in registry native — an unmapped opportunity. |
 
 ### `hostname`
+
 | sources (source → native field) | action(s) | currently mapped? | confidence & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 7045/4697/20003/7034 → `Computer` (first DNS label, `host_label`); registry(F) → `image_hostname` *(on registry object)* | create (A/B/C), stop (D) | **YES** — A/B/C/D [derived]. | HIGH for evtx. **svcscan (E) sets NO hostname** — the memory service map has no host label (honest null; enrichment/`image_context` supplies host at store level). |
 
 ### `fqdn`
+
 | sources (source → native field) | action(s) | currently mapped? | confidence & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 7045/4697/20003/7034 → `Computer` **iff dotted** (`regex1` `^(.+\..+)$`) | create (A/B/C), stop (D) | **YES** — A/B/C/D [inferred]. | MEDIUM. Only populated when `Computer` actually is an FQDN; a bare NetBIOS name is left null rather than faked. **NOT** from svcscan/registry. |
 
 ### `pid`
+
 | sources (source → native field) | action(s) | currently mapped? | confidence & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **svcscan → `PID`** [direct] | snapshot (E) | **YES — svcscan ONLY** | HIGH but single-source. **This is the field only a running-state source can supply.** 7045/4697 do **not**: an install is not a run, and their `ProcessId` column is the *event writer* (services.exe/lsass), not the service — deliberately left null. 7036 (state=Running) *could* carry it but is unmapped (§4). `pid` here is the running host process (often a shared svchost). |
 
 ### `ppid`
+
 | sources (source → native field) | action(s) | currently mapped? | confidence & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | — none — | — | **NO — no source** | **Honest no-source.** No wired artefact records a service's parent PID as a service field. (svcscan yields `pid` but not a parent; the SCM `services.exe` is the conceptual parent but no map asserts it.) Structural null. |
 
 ### `uid`
+
 | sources (source → native field) | action(s) | currently mapped? | confidence & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | *(candidates, all unmapped)*: 4697 `SubjectUserSid` (installer, native); 7045 `UserId` (writer's SID, native); registry(F) `hive_user_sid` (hive owner, not run-as) | — | **NO — no mapped source** | **Honest near-no-source.** `service.uid` per the model = SID of the user who *acted on* the service (e.g. `S-1-5-18`). The only SIDs in the evidence are the *installer* (4697 Subject) or the *record writer* (7045 UserId) — both deliberately kept native, never promoted, because neither is the run-as identity that `user` names. No source cleanly fills `uid`. |
 
 ---
@@ -124,7 +135,7 @@ lives under the wrong object.
 ## 4. Action coverage & deliberate refusals
 
 | action | mapped source(s) | gap |
-|---|---|---|
+| --- | --- | --- |
 | **create** | 7045 (A), 4697 (B), 20003 (C) | Covered for live/audited installs. Missing dead-disk create (registry F/G) + autoruns (H). |
 | **stop** | 7034 (D) — *crash only* (involuntary) | No *clean/voluntary* stop source (7036 stop-state unmapped). |
 | **delete** | — none — | **No source.** autoruns (upstream) does delete via diff; registry-key-removal is not detected. |
@@ -132,6 +143,7 @@ lives under the wrong object.
 | **start** | — none — | **No mapped source.** 7036 (state → Running) and svcscan `State=Running` are *snapshots*, not start events; deliberately not turned into a `start`. |
 
 **Deliberately NOT mapped (documented honest refusals in the code):**
+
 - **7040** (start-type changed) — the `service` object has no `modify`/config action, so it
   stays raw (`evtx_extra.py` header).
 - **7036** (service entered Running/Stopped state) — "no canonical action here"
@@ -147,7 +159,7 @@ lives under the wrong object.
 **Field coverage of the 10 canonical fields (as `service` objects, today):**
 
 | field | emitted by | verdict |
-|---|---|---|
+| --- | --- | --- |
 | name | A,B,C,D,E | full |
 | image_path | A,B,C,E | full |
 | exe | A,B,C,E | full (derived) |

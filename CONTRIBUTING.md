@@ -6,7 +6,7 @@ The object model is reconstructed live from the pinned **CAR submodule** (the
 ATT&CK data-sources model is a vendored, frozen file — upstream is archived), so
 initialise that submodule, then install and build:
 
-```
+```sh
 git clone https://github.com/Get-Sybers/Byakugan
 cd Byakugan
 git submodule update --init model/sources/car    # the CAR model — the one submodule the engine reads
@@ -17,7 +17,7 @@ make -C go build                               # the Go parse engine — REQUIRE
 For the EXACT versions this repo is proven against (what CI ran on), install the
 pinned inventory instead:
 
-```
+```sh
 pip install -r requirements-dev.txt    # pulls in requirements.txt too
 pip install -e .                       # the package itself, no extras
 ```
@@ -51,7 +51,7 @@ from it and drift-gated in CI (the README's "Repository layout" table says what
 each directory is):
 
 | you want to change | edit | then regenerate |
-|---|---|---|
+| --- | --- | --- |
 | a map (the object / action / props / guid of an artefact family), or one of its predicates | `go/internal/authoring/maps_<family>.go`, `go/internal/predicates/predicates_<family>.go` | `make -C go gen-ir` → `python -m byakugan.schema_gen` |
 | which file names route to which maps | `irRoutes` / `irEvtxMaps` in `go/internal/authoring/ir_sections.go` (the pipeline reads them back from the IR) | as above |
 | a row identity (the fields a disk-image row's guid is minted from) | the `spindle` and `golden` sections of `go/internal/authoring/ir_sections.go` (+ the entry's note in `byakugan/spindle.yml`) | `make -C go gen-ir` → `python model/generate.py` (→ `model/spindle/`) → `python -m byakugan.schema_gen` |
@@ -74,14 +74,14 @@ Every module Byakugan depends on is declared in one of three traced files, so an
 upgrade is a diff in a known place rather than an archaeology exercise:
 
 | file | what | upgrade |
-|---|---|---|
+| --- | --- | --- |
 | [`requirements.txt`](requirements.txt) | runtime (`pyyaml` + `jsonschema` — everything else is the stdlib) | edit the range here **and** in `pyproject.toml` `[project] dependencies`, then `pip install -r requirements.txt` |
 | [`requirements-dev.txt`](requirements-dev.txt) | the exact `pytest` / `yamale` / `yamllint` versions this repo is proven against (`pyproject`'s `dev` extra keeps the loose floors) | bump the pin, then `pip install -r requirements-dev.txt` |
-| [`go/go.mod`](go/go.mod) | the parse engine — **stdlib-only**, no `require` block and no `go.sum` | bump the `go` directive (+ the CI toolchain version), then `make -C go build test` |
+| [`go/go.mod`](go/go.mod) | the parse engine — **stdlib-only**, no `require` block and no `go.sum` | bump the `go` directive (CI reads it), then `make -C go build test` |
 
 After ANY dependency change, re-prove the repo:
 
-```
+```sh
 python -m pytest -q
 python model/projection/validate.py && python model/projection/render_elastic.py --check && python model/stix/validate.py
 python -m byakugan.spindle --check
@@ -96,7 +96,7 @@ ever gains a third-party dependency.
 
 ## Everyday commands
 
-```
+```sh
 python -m byakugan --in <file-or-dir> --out <dir>   # run one source
 python -m byakugan --batch <processed_dir>          # every source
 python -m byakugan.timeline <car-dir>               # the unified CAR timeline over a materialised tree
@@ -113,12 +113,21 @@ pytest -q                                           # the suite (the CAR map tes
 
 The import package is `byakugan` — write all code against it.
 
-CI (`.github/workflows/lint.yml`) runs `spindle --check` (the identity
-registry, its snapshot and the golden vectors), `yamllint` over
-`docs/to-be-validated/`, `gofmt`,
-`make -C go build test`, `ir-check` (every IR predicate is ported) and
-`gen-ir --check` (ir.json is in step with the authoring tables), then `pytest`
-— with the submodules checked out and a Go toolchain installed. The
+CI (`.github/workflows/ci.yml`) is a thin caller of
+[BalrogsGate](https://github.com/Get-Sybers/BalrogsGate), pinned to an exact
+release. On every event its lint tier runs every hook in
+`.pre-commit-config.yaml` (YAML, Ansible, workflows, secrets, editorconfig),
+scans every commit with gitleaks, holds each file and the repository to a
+comment budget, and checks the PR title is a Conventional Commit; its docs tier
+lints Markdown, offline links and spelling (`_typos.toml`). Then, unless only
+documentation changed, its Go gate runs gofmt, `go vet`, `go mod tidy -diff`,
+golangci-lint, build and test (on amd64 and arm64) and govulncheck for each of
+`go/` and `go/l1physical/`, and the `python` job runs `spindle --check` (the
+identity registry, its snapshot and the golden vectors), `l1physical --check`,
+`ir-check` (every IR predicate is ported) and `gen-ir --check` (ir.json is in
+step with the authoring tables), then `pytest` — with the submodules checked
+out. `all_green` is the one required check. Run the hooks locally with
+`prek run --all-files`. The
 `elastic-e2e` workflow (path-filtered, or by hand) starts a throwaway
 Elasticsearch + Kibana with plain `docker run` and runs
 `scripts/e2e_elastic.py` against it — this repo ships no stack or Dockerfile

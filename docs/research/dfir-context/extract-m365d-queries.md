@@ -22,7 +22,7 @@ heuristic execution evidence (prefetch, no command line).
 ## Attribution
 
 - **Name:** Microsoft 365 Defender Hunting Queries (Advanced Hunting)
-- **URL:** https://github.com/microsoft/Microsoft-365-Defender-Hunting-Queries
+- **URL:** <https://github.com/microsoft/Microsoft-365-Defender-Hunting-Queries>
 - **Pin:** `efa17a600b43c897b4b7463cc8541daa1987eeb4` (last commit 2022-02-17, tali-ash)
 - **License:** MIT (Copyright (c) Microsoft Corporation)
 - **Authors:** Microsoft Threat Protection team plus named community

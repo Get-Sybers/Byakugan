@@ -38,7 +38,7 @@ uSaid proved — not as a second database with a traversal engine.
 ### Why Elasticsearch wins for how Byakugan is actually consumed
 
 | Requirement / consumption path | Elasticsearch | Dedicated graph DB (Neo4j/Memgraph/Arango) |
-|---|---|---|
+| --- | --- | --- |
 | Joins the stack DX_DFIR already runs | *Is* the stack — ES 9.4.3 + Kibana on Basic, compose project literally named `byakugan` (`DX_DFIR/docker/elastic/`) | A second server, second query language, second backup/auth surface; nothing in any repo consumes Cypher/Gremlin |
 | Timeline in Kibana | Native: Discover/Lens over `logs-car.*`, `date_histogram` buckets | No Kibana; needs its own viewer |
 | Query by CAR fields | Projection contract + generated field aliases (below) keeps every CAR field addressable | Would need its own CAR property model, built from scratch |
@@ -90,7 +90,7 @@ the DX_DFIR wiring. That is this plan.
 ## How Byakugan is consumed across the repos (the ground truth)
 
 | Repo | Role | Touches the stores how |
-|---|---|---|
+| --- | --- | --- |
 | **Anamnesis** | Producer (memory → CAR) | Writes its **own** `car.db` per image (`internal/store/store.go`); Byakugan reads it 1:1 as an *input* (`readers.py::load_anamnesis_car`). An interchange format, not Byakugan's store. |
 | **GoDFIR-toolz** | Packager | Builds the hardened engine image; `contract.yml` names `car.db`/`superset.db` in `outputs.layout` and uses `car.db` existence as the idempotency marker. Offline, run-once, no pip, no CA bundle in the runtime stage today. |
 | **DX_DFIR** | Orchestrator + stack owner | Ansible drives `build`/`verify`/`timeline` over `data_store/processed/`; output lands in `processed/byakugan/<source>/`. Consumers of the on-disk artefacts: the Go TUI Timeline tab (`timeline.jsonl`), `smoke-test.sh` (`car_*.jsonl`), the lane's output gate (globs for `car.db` / `timeline.jsonl`), `stix/behaviour.py` (reads `car.db` read-only). Filebeat currently tails **all** of `processed/` — including, collaterally, `byakugan/**/car_*.jsonl` into raw non-ECS `logs-dxdfir.byakugan-*`. |
@@ -113,7 +113,7 @@ Two consequences fall out of that table:
 ### Streams and indices
 
 | Name | Kind | Holds | One doc = |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `logs-car.<object>-<ns>` ×13 | data stream | CAR object events (contract v2, unchanged) | one finished CAR event, ECS-projected |
 | `logs-car.rel-<ns>` | data stream | **new** — relationship instances from superset.db (`declared` + `derived`) | one `source →verb→ target` edge |
 | `logs-car.inferred-<ns>` | data stream | **new** — reconstructed-but-unobserved nodes (already named by `superset.py`) | one inferred node |
@@ -349,11 +349,11 @@ here).
 ## The user-supplied Elastic features, mapped to phases
 
 | Feature | Use here | Tier / constraint |
-|---|---|---|
+| --- | --- | --- |
 | Bucket aggregations | `date_histogram` timeline histograms; `terms` by object/host/action; `composite` for paginated rollups | Basic ✔ (Phase 5) |
-| ES|QL | Interactive CAR queries in Kibana/TUI; `LOOKUP JOIN` on `car-detections` (GA 9.1; stack 9.4.3 ✔) | Basic ✔ (Phase 5–6) |
-| Transforms | `car-entity-<ns>`: pivot/latest per `guid` (first/last seen, action counts, distinct targets) as a **lookup-mode** dest so ES|QL can join edges→entities in one query; also the natural engine for cross-source convergence rollups (`content_node`-style) | Basic ✔ (Phase 7) |
-| Cross-cluster search | Only if labs federate later (multi-site); single-node today. CCS itself Basic; **ES|QL-over-CCS is Enterprise** — plan `_search`/EQL for any federation | Deferred |
+| ES\|QL | Interactive CAR queries in Kibana/TUI; `LOOKUP JOIN` on `car-detections` (GA 9.1; stack 9.4.3 ✔) | Basic ✔ (Phase 5–6) |
+| Transforms | `car-entity-<ns>`: pivot/latest per `guid` (first/last seen, action counts, distinct targets) as a **lookup-mode** dest so ES\|QL can join edges→entities in one query; also the natural engine for cross-source convergence rollups (`content_node`-style) | Basic ✔ (Phase 7) |
+| Cross-cluster search | Only if labs federate later (multi-site); single-node today. CCS itself Basic; **ES\|QL-over-CCS is Enterprise** — plan `_search`/EQL for any federation | Deferred |
 | Vector database | Optional: `dense_vector` + kNN over command lines/paths for similarity pivots, vectors computed **outside** the cluster (uSaid precedent) — in-cluster inference/ELSER is Platinum+ | Basic ✔ for BYO vectors (Phase 7, opt-in) |
 | AutoOps | Cloud-connected only (metrics ship to an Elastic Cloud account; free, self-managed supported since ~Nov 2025) — **incompatible with an air-gapped lab**; adopt only for connected deployments | N/A by default |
 

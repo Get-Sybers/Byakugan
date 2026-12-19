@@ -24,7 +24,7 @@ The upstream MITRE `http` data model carries three copy-paste defects that the r
 already diagnosed. They matter because they corrupt the field *semantics*, not just docs:
 
 | Field | MITRE's literal text | Reality (implement this) |
-|---|---|---|
+| --- | --- | --- |
 | `url_scheme` | "type of user that initiated the request." | **Copy-paste error.** Implement the field *name*: the URL scheme (`http`/`https`). Confirmed in `docs/CAR-Relations.md` line 77-78 and the map comment in `plaso_web.py`. |
 | `user_agent_full` | example `HOST1\LOCALUSER1` | Example is a pasted *user* value, not a UA string. The field is the **full User-Agent header string**. |
 | `user_agent_name` | example is the *entire* UA string `Mozilla/5.0 (...) Chrome/58...` | Example is swapped with `user_agent_full`. `user_agent_name` is meant to be the **parsed product name** (e.g. `Chrome`), `user_agent_version` the parsed version (`58.0.3029.83`), `user_agent_device` the parsed device (`SM-G930VC`). Splitting one UA string into name/version/device is a **heuristic parse** — see §3. |
@@ -48,7 +48,7 @@ observation itself proves (e.g. scheme `http` for a cleartext zeek transaction) 
 ### 1a. Currently mapped (wired in the engine + regenerated `sources/*.yaml`)
 
 | Map key | Tool / parser | Native log | Object/actions | Vantage of `hostname` |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `zeek_http` (`core.py`) | Zeek | `http.log` (`http.json`) | http **get/post/put** (origin-form), **tunnel** (CONNECT) | *not mapped* — pcap has no endpoint identity; vantage carried by `source_host` |
 | `evtx_bits` (`evtx_extra.py`) | EvtxECmd / Plaso winevt | Microsoft-Windows-Bits-Client/Operational **59/60** | http **get** | `Computer` (the endpoint that issued the transfer) |
 | `l2t_msiecf` (`plaso_web.py`) | Plaso | `msiecf` (IE `index.dat`) | http **get** | `image_hostname` (imaged endpoint) |
@@ -62,7 +62,7 @@ Routing confirmed in `pipeline.py` (`http.json`→zeek_http; `.L2tMsiecf`/`.L2tF
 ### 1b. Realistic sources that exist in the domain but are NOT mapped here
 
 | Source | Where it lives | What it could supply | Status |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Suricata http EVE** (`eve.json` `event_type:http`) | `data_store/processed/signatures/suricata/` (dir present, **empty** in current evidence) | url/host/UA/method/status/referrer/body-lengths — near-Zeek parity, plus `http.request_headers`/`response_headers` | **UNMAPPED** (no map, no records) |
 | **Proxy access logs** (Squid `access.log`, BlueCoat/ProxySG, Zscaler) | not in store | full URL, method, status, bytes, UA, referrer, client IP, **decrypted HTTPS** | **UNMAPPED** |
 | **IIS / Apache / NGINX W3C access logs** | not in store | server-side: url_remainder, method, status, bytes, UA, referrer, client IP (`c-ip`), `cs-host` | **UNMAPPED** (OSSEM-CDM http schema explicitly names IIS/Apache/NGINX as http sources) |
@@ -82,7 +82,7 @@ Actions listed are those the mapping actually emits.
 ### `hostname` — host on which the request was *seen* (the vantage)
 
 | Source | native → field | action(s) | Mapped? | Confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | Zeek http | *(none)* | — | **NO — deliberate** (`core.py` L19-23, L110-113) | pcap carries no endpoint identity; the vantage is the sensor's `source_host`, not a client-forgeable Host header. Mapping it would fake host attribution. |
 | evtx_bits | `Computer` → `host_label(Computer)` [derived] | get | **yes** — `evtx_extra.py` L63, `sources/evtx_bits.yaml` L39 | High. The endpoint that issued the BITS transfer *is* the http vantage. |
 | l2t_msiecf | `image_hostname` [direct] | get | **yes** — `plaso_web.py` L91 | High. Imaged endpoint = the vantage the artefact was seen on. |
@@ -94,7 +94,7 @@ Actions listed are those the mapping actually emits.
 ### `http_version`
 
 | Source | native → field | action(s) | Mapped? | Confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | Zeek http | `version` [direct] | get/post/put/tunnel | **yes** — `core.py` L116, `sources/zeek_http.yaml` L38 | High/direct. |
 | Suricata http EVE | `http.protocol` (e.g. `HTTP/1.1`) | — | **NO** | Direct if mapped (needs `HTTP/`-strip). |
 | Proxy/IIS | `cs-version` (IIS) | — | **NO** | Server-side, direct. |
@@ -103,7 +103,7 @@ Actions listed are those the mapping actually emits.
 ### `request_body_bytes`
 
 | Source | native → field | action(s) | Mapped? | Confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | Zeek http | `request_body_len` [direct] | get/post/put/tunnel | **yes** — `core.py` L118 | High/direct. (For tunnel this is bytes of the CONNECT request, ~0.) |
 | Suricata http EVE | `http.request_body_len` (if body-logging on) | — | **NO** | Direct if mapped. |
 | Proxy | `cs-bytes` | — | **NO** | Direct. |
@@ -112,13 +112,13 @@ Actions listed are those the mapping actually emits.
 ### `request_body_content` — body of the HTTP request
 
 | Source | native → field | action(s) | Mapped? | Confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | **any source** | — | — | **NO — no source anywhere** | Zeek `http.log` records only body *length*, not content. Body *content* would come from Zeek file-extraction (`orig_fuids` → files.log → extracted file on disk) or a full-packet/proxy capture with body logging. `core.py` keeps `orig_fuids`/`orig_mime_types` in `keep` (join keys to `zeek_files`→`file`) but never asserts `request_body_content`. **Genuine gap; honest null.** |
 
 ### `request_referrer` — the referring URL (client-supplied, forgeable)
 
 | Source | native → field | action(s) | Mapped? | Confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | Zeek http | `referrer` [direct] | get/post/put/tunnel | **yes** — `core.py` L122 | Direct, but **client-supplied** — never proof of real navigation (`CAR-Relations.md` L83-84). Note: rare in evidence — only 1 `referrer` field present across all captured `http.json` rows. |
 | l2t_firefox_places | `from_visit` → `first(regex1(from_visit, ^\S+), from_visit)` [coalesced] | get | **yes** — `plaso_web.py` L142-144 | Medium. Firefox's recorded referring page ("url (host)" suffix stripped). Client-side recorded data, not navigation provenance. |
 | Suricata http EVE | `http.http_refer` [direct] | — | **NO** | Direct if mapped. |
@@ -129,7 +129,7 @@ Actions listed are those the mapping actually emits.
 ### `requester_ip_address` — IP the request was made from
 
 | Source | native → field | action(s) | Mapped? | Confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | Zeek http | `id.orig_h` [direct] | get/post/put/tunnel | **yes** — `core.py` L119 | High/direct (connection-truth origin). |
 | Suricata http EVE | `src_ip` [direct] | — | **NO** | Direct. |
 | Proxy/IIS | `c-ip` / `cs(X-Forwarded-For)` | — | **NO** | Direct (`c-ip`); XFF is client-forgeable. |
@@ -139,7 +139,7 @@ Actions listed are those the mapping actually emits.
 ### `response_body_bytes`
 
 | Source | native → field | action(s) | Mapped? | Confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | Zeek http | `response_body_len` [direct] | get/post/put/tunnel | **yes** — `core.py` L120 | High/direct. |
 | evtx_bits | `bytesTransferred` [direct] | get | **yes** — `evtx_extra.py` L61, `sources/evtx_bits.yaml` L42 | Medium-High. Bytes *transferred* by the BITS job (0 at 'started', final at 'stopped'). Maps to *response* body (a download) — reasonable but note it is transfer-total, not strictly HTTP response-body length. |
 | Suricata http EVE | `http.length` / `http.response_body_len` | — | **NO** | Direct if mapped. |
@@ -149,13 +149,13 @@ Actions listed are those the mapping actually emits.
 ### `response_body_content` — content of the response (no header)
 
 | Source | native → field | action(s) | Mapped? | Confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | **any source** | — | — | **NO — no source anywhere** | Like request body: Zeek records only length; actual content needs file-extraction (`resp_fuids`→files.log→extracted file) or full-packet/proxy body logging. `resp_fuids`/`resp_mime_types` are kept as join keys to `file`, never asserted as content. Firefox/IE cache *do* hold cached response bodies on disk, but the Plaso plugins used emit metadata rows only (size/count), not the object bytes. **Genuine gap; honest null.** |
 
 ### `response_status_code`
 
 | Source | native → field | action(s) | Mapped? | Confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | Zeek http | `status_code` [direct] | get/post/put/tunnel | **yes** — `core.py` L121 | High/direct. Null `status_code` = **no response captured** → asserts no outcome (`CAR-Relations.md` L82), never a fake 0. |
 | l2t_firefox_cache | `response_code` → `hex_int(regex1(response_code, "\s(\d{3})\s"))` [derived] | get/post/put | **yes** — `plaso_web.py` L122-123 | Medium. Parsed out of the cached status line `HTTP/1.1 200 OK`. Deterministic parse. |
 | Suricata http EVE | `http.status` [direct] | — | **NO** | Direct. |
@@ -165,7 +165,7 @@ Actions listed are those the mapping actually emits.
 ### `url_domain` — domain portion of the URL (the Host)
 
 | Source | native → field | action(s) | Mapped? | Confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | Zeek http | `domain_of(host)` [derived] | get/post/put/tunnel | **yes** — `core.py` L114 | High. This is the client-sent **Host header** (lowercased) — client-forgeable (domain fronting); connection-truth destination is `id.resp_h`, kept native (`CAR-Relations.md` L74-76). |
 | evtx_bits | `regex1(url, ^https?://([^/?#]+))` [inferred] | get | **yes** — `evtx_extra.py` L57 | Medium. Parsed from the full BITS url. |
 | l2t_msiecf | `regex1(url, ^https?://([^/?#:]+))` [inferred] | get | **yes** — `plaso_web.py` `_http_props` | Medium. Null for non-URL targets (`about:Home`) — honest. |
@@ -177,7 +177,7 @@ Actions listed are those the mapping actually emits.
 ### `url_full` — the full URL requested
 
 | Source | native → field | action(s) | Mapped? | Confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | Zeek http | `concat("http://", host, uri)` [derived] | get/post/put **(NOT tunnel)** | **yes** — `core.py` L204 | Medium. **Reconstructed** from request-line + Host header, only origin-form. Null if any part missing. **NOT** emitted for tunnel (CONNECT target is authority-form, no URL). Scheme forced `http` — see caveat under `url_scheme`. |
 | evtx_bits | `url` [direct] | get | **yes** — `evtx_extra.py` L55 | High/direct (BITS records the full remote url). |
 | l2t_msiecf | `_IE_URL` = `first(regex1(url, ^Visited:\s*[^@]*@(.+)$), url)` [coalesced] | get | **yes** — `plaso_web.py` L75, L84 | Medium. IE history renders `Visited: user@<url>`; the real URL is extracted. |
@@ -189,7 +189,7 @@ Actions listed are those the mapping actually emits.
 ### `url_remainder` — path after the root domain
 
 | Source | native → field | action(s) | Mapped? | Confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | Zeek http | `uri` [direct] | get/post/put/tunnel | **yes** — `core.py` L115 | High/direct (the request-target path+query). |
 | evtx_bits | `regex1(url, ^https?://[^/]+(/[^\s]*))` [inferred] | get | **yes** — `evtx_extra.py` L59 | Medium. |
 | l2t_msiecf | same regex [inferred] | get | **yes** | Medium. |
@@ -201,7 +201,7 @@ Actions listed are those the mapping actually emits.
 ### `url_scheme` — URL scheme (**NOT** "type of user" — see §0)
 
 | Source | native → field | action(s) | Mapped? | Confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | Zeek http | `const("http")` [asserted] | get/post/put **(NOT tunnel)** | **yes** — `core.py` L203; `sources/zeek_http.yaml` L47 `[asserted]` | Medium. Zeek `http.log` sees **cleartext** HTTP only, so scheme is provably `http`; HTTPS payloads never appear here (they surface as `tunnel`/TLS). Not emitted for tunnel. |
 | evtx_bits | `regex1(url, ^(https?))` [inferred] | get | **yes** — `evtx_extra.py` L58 | Medium (real https/http preserved from the BITS url). |
 | l2t_msiecf / firefox_cache / firefox_places / javaidx | `regex1(url, ^(https?)://)` [inferred] | get(/post/put) | **yes** — `plaso_web.py` `_http_props` | Medium. Null for non-http targets — honest. |
@@ -210,7 +210,7 @@ Actions listed are those the mapping actually emits.
 ### `user_agent_full` — the complete User-Agent header string
 
 | Source | native → field | action(s) | Mapped? | Confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | Zeek http | `user_agent` [direct] | get/post/put/tunnel | **yes** — `core.py` L122, `sources/zeek_http.yaml` L48 | Direct, but **client-supplied** — never proof of real client software (`CAR-Relations.md` L83-84). (Evidence sample: `masscan/1.0 (...)`.) |
 | Suricata http EVE | `http.http_user_agent` [direct] | — | **NO** | Direct. |
 | Proxy/IIS | `cs(User-Agent)` [direct] | — | **NO** | Direct. |
@@ -219,7 +219,7 @@ Actions listed are those the mapping actually emits.
 ### `user_agent_name` / `user_agent_version` / `user_agent_device` — parsed UA components
 
 | Source | native → field | action(s) | Mapped? | Confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | **(derived from `user_agent_full`)** | UA-string parse → name/version/device | — | **NO — no source anywhere** | **Genuine, highest-value gap.** No UA-parsing code exists in the repo (`grep` for these three field names hits only the CAR schema). Splitting one UA string into product name / version / device is a **`[heuristic]`** parse (regex or a `ua_parser`/`woothee` library) with a real error rate, especially for spoofed/embedded/webview UAs — hence honestly unmapped rather than faked. `user_agent_full` is available (from Zeek) to feed such a parser. |
 
 ---
@@ -230,7 +230,7 @@ Actions listed are those the mapping actually emits.
 `N*`=no source anywhere (see notes).
 
 | field | zeek_http | evtx_bits | l2t_msiecf | l2t_ff_cache | l2t_ff_places | l2t_javaidx |
-|---|:--:|:--:|:--:|:--:|:--:|:--:|
+| --- | :--: | :--: | :--: | :--: | :--: | :--: |
 | hostname | d | Y | Y | Y | Y | Y |
 | http_version | Y | · | · | · | · | · |
 | request_body_bytes | Y | · | · | · | · | · |

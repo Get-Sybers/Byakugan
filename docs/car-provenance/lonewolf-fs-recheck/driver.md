@@ -15,7 +15,7 @@
 ## Filesystem source universe (what a disk can produce for a `driver` row)
 
 | Src | Artefact (disk) | Plaso parser → data_type | Real-data volume (LoneWolf) | Currently routed to | Driver object today |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | **D1** | **Amcache `\Root\InventoryDriverBinary\<path.sys>`** (`Amcache.hve`) | `winreg/amcache` → `windows:registry:key_value` | **702 subkeys → 352 UNIQUE `.sys`**; all carry DriverId(SHA1)+DriverSigned=1 | `registry`/key_edit (values in `_native`) **+** a null `process`/create (dropped) | **NO** |
 | **D2** | **SYSTEM hive `…\Services\<name>` with `Type`=1 (kernel) / 2 (filesystem) driver** (`SYSTEM` hive) | `winreg/windows_services` → `windows:registry:service` | **1048 driver-type rows → 361 UNIQUE** (937 Type-1, 111 Type-2, dedup incl. ControlSet+VSS) | `registry`/key_edit (`image_path`/`service_type`/`start_type`/`name` in `_native`) | **NO** |
 | **D3** | **PE `.sys` on disk** (`\System32\drivers`, `\WinSxS`, `\DriverStore`) | `pe` → `pe_coff:file` | **4643 `.sys` rows**; ALL have `sha256_hash`+`imphash`+`pe_type="Driver (SYS)"`; 1172 have `export_dll_name` | `file`/create (timestamp-less), `pe_type` kept native but **unused as a router** | **NO** |
@@ -34,7 +34,7 @@ All D1–D6 rows in this image are duplicated ×2–3 by VSS shadow copies (`VSS
 Legend — **mined?**: does any FILESYSTEM source write this column to a **`driver`** row today. (All are **NO** — no disk source emits a driver object at all.)
 
 | field | fs artefact → native field | action | mined? | confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | **base_address** | **none** (runtime-only) | load | **NO — honest null** | High. A load address is a *runtime* fact (where the kernel mapped the image); the disk never records it. Memory `windows.modules` is the sole source (prior pass). Disk `driver` rows leave it null — correct. |
 | **fqdn** | D1/D2/D3 → plaso `image_hostname` = `DESKTOP-PM6C56D` (NetBIOS, no dot) | load | **NO** | Med. The image identity is a bare NetBIOS name (`DESKTOP-PM6C56D`), not dotted → no honest FQDN. `fqdn` stays null from disk (never fake a dot). Same rule as the Sysmon `_FQDN` guard. |
 | **hostname** | **D1/D2/D3/D5** → `image_hostname` (`DESKTOP-PM6C56D`), lane-stamped on every plaso row | load | **NO** (available, unrouted) | High. Every disk row already carries the host; a disk-driver row would stamp `hostname` trivially. Free the moment a driver object is emitted. |
@@ -54,6 +54,7 @@ Legend — **mined?**: does any FILESYSTEM source write this column to a **`driv
 ## Per-action coverage (disk)
 
 ### `load`
+
 The three primary disk sources are **complementary** and join on the `.sys` path/basename — together they out-cover either Sysmon or memory alone for identity+integrity (they lack only the runtime `base_address`):
 
 - **D1 amcache InventoryDriverBinary** → `image_path, module_name, sha1_hash, signer(proxy), signature_valid(proxy)` + kernel-mode flag + version/compile-stamp (native). *The richest single disk source — 352 drivers.*
@@ -63,6 +64,7 @@ The three primary disk sources are **complementary** and join on the `.sys` path
 **Action semantics.** None of these is a timestamped load *event* — the row stamps are key-write / PE compile-link / file-MFT times, i.e. *presence/recorded* times, never the moment the kernel mapped the driver. So the honest treatment mirrors the pipeline's existing amcache/appcompatcache convention (`native.execution_inferred=True`, `native.time_meaning=…`): action `load` under a **presence-implies-installed/loaded inference**, with the time labelled for what it is. A Services `Start`=0/1/2 (boot/system/auto) is stronger load evidence than `Start`=3 (demand).
 
 ### `unload`
+
 **ZERO disk source** — same structural dead-end as the prior pass. A disk is a snapshot; it cannot witness an unload. `.sys` presence + Services registration prove installation/load-intent, never removal. Honest no-source (not merely unmapped).
 
 ---

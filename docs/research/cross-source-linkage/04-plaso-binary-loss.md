@@ -45,7 +45,7 @@ to the JSON we ingest.
 Concretely, `HKLM\System\MountedDevices` value `\DosDevices\C:` went from the
 useless `"(12 bytes)"` to bytes that decode to:
 
-```
+```text
 c4 81 c4 81 00 7e 00 00 00 00 00 00
 ```
 

@@ -20,6 +20,7 @@ resets them, the documented caveat). MITRE's authentication object has no `guid`
 field — this is the engine's event identity, not a canonical property.
 
 **Joins.**
+
 - → **user_session** via the LUID — the *designed* key: `TargetLogonId` names
   the session a successful authentication opened; `SubjectLogonId` the existing
   session it was requested *from* (valid on failures too). LUIDs are unique per
@@ -39,6 +40,7 @@ field — this is the engine's event identity, not a canonical property.
 `fqdn` ← host identity. Everything target-side is native to the event.
 
 **Limits.**
+
 - A **failed** authentication opens **no** session — the target-session join
   never runs for `failure`.
 - **4648 is not mapped**: it records an explicit-credential logon at *issuance*;
@@ -71,6 +73,7 @@ a pcap carries no endpoint identity.
 **Inheritance.** None today; kept keys (`uid`, fuids) carry the future joins.
 
 **Limits.**
+
 - `hostname` is the host the request was **seen on** (the vantage) — **not**
   the Host header; the header is `url_domain` and is client-forgeable (domain
   fronting): the connection-truth destination is `id.resp_h`, kept native.
@@ -151,7 +154,7 @@ lifetime in `_native` (never a fabricated column); R2's real gain is
 terminated (`enrich._alive_at`), improving owner/parent link correctness.
 
 | # | rule | join key (tier) | fills |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | R1 | **user_session lifecycle** — pair logout→login, close the session | TS id24 by `SessionID`; Security 4634 by `TargetLogonId` LUID (definitive within window; well-known LUID heuristic) | `_native.session_login_guid` / `session_logout_guid` / `session_end` |
 | R2 | **process lifetime bounding** — index terminate/exit; reject a pid-owner that had already exited before the spoke ts | ProcessGuid (definitive) / pid+window (heuristic) | tightens owner/parent pid-window (`_alive_at`) |
 | R3 | **zeek uid spoke→flow** — link each http/file to its connection | `uid` (definitive within capture); `fuid` = file identity | http/file inherit `from_owning_flow` (requester_ip, hostname); `_native.flow_guid` |
@@ -179,7 +182,7 @@ Channel+EventId) added maps for every event that has a CLEAN canonical CAR home
 `l2t_winevt` Plaso adapter). lonewolf coverage rose **2808 → 4852 events (+73%)**:
 
 | (Channel, EventId) | → object/action | count |
-|---|---|---|
+| --- | --- | --- |
 | Security 4907 (ObjectType=File) | file / acl_modify | 1686 |
 | WMI-Activity 5857 | module / load (wmiprvse provider DLL) | 312 |
 | System 20003 (UserPnp) | service / create | 35 |
@@ -207,6 +210,7 @@ relate. Relationship joins are NOT done at map time — maps only normalise and
 surface join keys; joining stays in `enrich.py` (the end stage).
 
 Verified, measured:
+
 - **Sysmon EID 10 (ProcessAccess) → process/access** — was unmapped; the
   cred-dump/injection indicator (source→target handle, GrantedAccess). +2 on the
   attack-samples source.

@@ -53,7 +53,7 @@ The SAME physical host (LoneWolf) renders differently per lane, and many
 sources carry no host at all:
 
 | source (LoneWolf host) | `source_host` values |
-|---|---|
+| --- | --- |
 | event logs (goevtx) | `WIN-1M3263ACE5D`, `DESKTOP-PM6C56D` |
 | godfir-toolz (SRUM/gore) | `LONEWOLF` (the `--host` arg), `desktop-pm6c56d` (from hive paths) |
 | memory | its own image hostname |
@@ -80,7 +80,7 @@ two lanes cannot be proven the same instance by identity — only heuristically
 **3. SID is the one strong cross-lane key — fully populated.**
 
 | | with SID/uid |
-|---|---|
+| --- | --- |
 | event-log process | 40/40 |
 | SRUM process | 15055/15055 |
 | SRUM flow (uid) | 2358/2471 |
@@ -98,7 +98,7 @@ ProcessGuid links are definitive but exist only inside the Sysmon source.
 ## Capability determination (per candidate join)
 
 | # | cross-source join | possible? | tier | blocker / basis |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | A | **scope + host disambiguation** | prerequisite | — | NOT mere canonicalisation — must establish which sources share an origin and refuse to fuse unrelated ones (empty host, coincidental hostname); no positive match ⇒ no join |
 | B | event ↔ **user context** by (scope, host, SID) | **yes, conditional** | **definitive within an established scope** | requires A AND excludes well-known/machine-agnostic SIDs (SYSTEM, LOCAL/NETWORK SERVICE, RID-500/501, BUILTIN); links account, not instance |
 | C | process ↔ process across lanes by (host, pid, create-time window) | yes, narrow | **heuristic** | PID reuse; needs pid+time in BOTH lanes → only memory↔Sysmon↔event-log-4688; **SRUM excluded** (no pid) |
@@ -108,6 +108,7 @@ ProcessGuid links are definitive but exist only inside the Sysmon source.
 | G | file/registry/module ↔ its process across lanes | **no** | — | spokes carry no cross-lane process key; owning_guid is in-source only |
 
 ### Verdict
+
 Cross-source enrichment is **fundamentally heuristic** between lanes, and only
 *within an established shared scope* at all — the sources may be completely
 unrelated origins, so the stage's first job is to refuse false joins. The only
@@ -136,5 +137,6 @@ WITHIN-source property (guid) and must stay there.
    per-source materialised tree.
 
 ## Still to measure (Phase E field-coverage audit)
+
 A per-(artefact × object) fill-rate audit across the full real corpus — pairs
 with this assessment; not required to scope the joins above.

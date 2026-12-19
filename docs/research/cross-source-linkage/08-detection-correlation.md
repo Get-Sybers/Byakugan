@@ -41,7 +41,7 @@ Running the detection lane on the `ls24-sample` collection with `--fetch`
 ### Network — suricata ↔ CAR
 
 | suricata (independent IDS) | CAR (from the same Zeek capture) |
-|---|---|
+| --- | --- |
 | 14 alerts to/from **`100.101.0.42`** — masscan recon + a Go SSH C2 client | the flow to `100.101.0.42` resolves to **`dest_fqdn = scoring-c2.berylia.org`** (DNS + SNI, [Step 03](03-network-identity.md)) and carries the **`berylia.org`** certificate (x509) |
 
 Suricata flags *"masscan + SSH C2 to an IP"*; CAR **names that IP as the C2

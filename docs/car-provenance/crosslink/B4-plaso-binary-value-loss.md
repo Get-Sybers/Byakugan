@@ -56,11 +56,13 @@ Source: `jo-2009-11-20-newComputer.E01` (the M57-JO image behind
 Key `HKEY_LOCAL_MACHINE\System\MountedDevices`, value `\DosDevices\C:`:
 
 **Before (default — matches the shipped M57-JO.jsonl):**
+
 ```json
 {"data": "(12 bytes)", "data_type": "REG_BINARY", "name": "\\DosDevices\\C:"}
 ```
 
 **After (`log2timeline.py --extract_winreg_binary`):**
+
 ```json
 {"data": {"__encoding__": "base64url", "__type__": "bytes",
           "stream": "xIHEgQB-AAAAAAAA"}, "data_type": "REG_BINARY",
@@ -88,7 +90,7 @@ alternative is permanent loss of the serial/MAC/disk-signature at extraction.
 ## Options evaluated
 
 | option | verdict |
-|---|---|
+| --- | --- |
 | psort output-format change / re-render existing `.plaso` | **No** — bytes aren't in the db when parsed without the flag; loss is upstream of psort. |
 | A different psort output module | **No** — same reason; and `shared_json._FormatValues` already handles bytes. |
 | Post-extraction re-read of specific keys via dfVFS/dfwinreg | Works but is a second bespoke pass; unnecessary given a first-class extraction flag exists. |

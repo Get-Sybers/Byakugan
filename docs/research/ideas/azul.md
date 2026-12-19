@@ -14,7 +14,7 @@ Generated from public Azul repositories and docs on 2026-08-31.
 ## What Azul offers
 
 | Area | Finding | Why it matters to Byakugan | Sources |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Core purpose | Azul is positioned as a malware repository/knowledge base for archiving, analytics and clustering, and explicitly says it is **not** a binary triage system. | Good fit for malware/sample enrichment; weak fit as a first-class event-log normalization layer. | [README](https://github.com/AustralianCyberSecurityCentre/azul/blob/main/README.md), [About](https://github.com/AustralianCyberSecurityCentre/azul-docs/blob/main/docs/overview/about.md) |
 | Storage and scale | The docs say Azul is designed to store tens/hundreds of millions of samples, keeps files in S3-compatible storage, and uses OpenSearch plus Kafka in the reference architecture. | Useful if Byakugan later wants long-lived malware/sample enrichment at scale, but heavier than the current CAR timeline problem. | [README](https://github.com/AustralianCyberSecurityCentre/azul/blob/main/README.md), [About](https://github.com/AustralianCyberSecurityCentre/azul-docs/blob/main/docs/overview/about.md), [Architecture](https://github.com/AustralianCyberSecurityCentre/azul-docs/blob/main/docs/sysadmin-guide/20-architecture.md) |
 | Integration surfaces | Azul exposes a web UI, a REST API, and a headless client. The client docs map CLI/API calls to endpoints for binaries, features, plugins, sources, security and statistics. | This makes Azul a plausible downstream or sidecar integration target for file/sample artefacts discovered by Byakugan. | [About](https://github.com/AustralianCyberSecurityCentre/azul-docs/blob/main/docs/overview/about.md), [azul-client README](https://github.com/AustralianCyberSecurityCentre/azul-client/blob/main/README.md), [azul-client API](https://github.com/AustralianCyberSecurityCentre/azul-client/blob/main/docs/api.md) |
@@ -126,7 +126,7 @@ So the argument is **not** "Logstash, Kafka, and OpenSearch are bad technologies
 ## Contribution assessment
 
 | Contribution area | What public docs show | Byakugan-facing opportunity | Sources |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | New analysis plugins | Azul says plugins are the primary way new analytical techniques are added; `azul-runner` provides local and remote execution paths. | Contribute malware/config-extraction plugins if Byakugan finds recurring payload families in investigations. | [Azul contributing](https://github.com/AustralianCyberSecurityCentre/azul-docs/blob/main/docs/developer-guide/01-contributing.md), [azul-runner README](https://github.com/AustralianCyberSecurityCentre/azul-runner/blob/main/README.md) |
 | API plugins | `azul-restapi-server` enables routes through installable plugins via the `azul_restapi.plugin` entry point. | Add Byakugan-specific read/export endpoints only if a shared Azul-backed analyst workflow becomes desirable. | [azul-restapi-server README](https://github.com/AustralianCyberSecurityCentre/azul-restapi-server/blob/main/README.md) |
 | Docs / conventions | Azul's docs explicitly welcome bug reports, feature requests and pull requests, and ask for tests and documentation with new functionality. | A low-risk starting point if you later want to propose provenance or ATT&CK/CAR documentation improvements. | [Azul contributing](https://github.com/AustralianCyberSecurityCentre/azul-docs/blob/main/docs/developer-guide/01-contributing.md) |
@@ -138,7 +138,7 @@ So the argument is **not** "Logstash, Kafka, and OpenSearch are bad technologies
 If Byakugan chooses to vendor/fork Azul components, the minimal set suggested by the integration paths above is:
 
 | Repo | Why it is relevant to Byakugan | Sources |
-|---|---|---|
+| --- | --- | --- |
 | `azul-bedrock` | Highest-value static asset source: `identify.yaml`, Avro schemas, shared models, feature types. | [azul-bedrock README](https://github.com/AustralianCyberSecurityCentre/azul-bedrock/blob/main/README.md), [identify.yaml](https://github.com/AustralianCyberSecurityCentre/azul-bedrock/blob/main/gosrc/identify.yaml), [BinaryEvent schema](https://github.com/AustralianCyberSecurityCentre/azul-bedrock/blob/main/gosrc/events/schemas/v6/1_binary.json) |
 | `azul-runner` | Public plugin SDK if Byakugan wants an Azul-facing plugin/export path. | [azul-runner README](https://github.com/AustralianCyberSecurityCentre/azul-runner/blob/main/README.md) |
 | `azul-metastore` | Public storage/query layer if Byakugan wants to experiment with an Azul-backed enrichment sidecar. | [azul-metastore README](https://github.com/AustralianCyberSecurityCentre/azul-metastore/blob/main/README.md) |
@@ -148,7 +148,7 @@ If Byakugan chooses to vendor/fork Azul components, the minimal set suggested by
 Optional, depending on how much example material is desired:
 
 | Repo | Why it is relevant to Byakugan | Sources |
-|---|---|---|
+| --- | --- | --- |
 | `azul-plugin-maco` | Concrete example of ATT&CK-bearing feature output and config-extraction mapping. | [azul-plugin-maco README](https://github.com/AustralianCyberSecurityCentre/azul-plugin-maco/blob/main/README.md) |
 | `azul-docs` | Convenient local copy of architecture/developer guidance that informs integration decisions. | [azul-docs README](https://github.com/AustralianCyberSecurityCentre/azul-docs/blob/main/README.md) |
 

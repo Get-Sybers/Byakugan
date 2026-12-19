@@ -3,11 +3,12 @@
 READ-ONLY scan (rg / python sqlite3) over the processed tree `data_store/processed/`.
 
 ## Dataset reality: three distinct hosts (linkage is WITHIN a host)
+
 The processed tree mixes three unrelated images. A GUID converges *inside* one host's
 artefacts; it does not (and should not) cross between them.
 
 | host / identity | lane(s) | anchor evidence |
-|---|---|---|
+| --- | --- | --- |
 | **LoneWolf disk `DESKTOP-PM6C56D`** (user `jcloudy`) | `log2timeline/jsonl/DESKTOP-PM6C56D.jsonl` (6.6 GB, plaso) | MachineGuid `8b9b9f31-6016-4b10-83ef-324b62a37898`; Dropbox tasks "Scheduled by DESKTOP-PM6C56D\jcloudy" |
 | **Sysmon host `DESKTOP-M913391`** (user `JDH`, Korean locale) | `windows_logs/unspecified_host/log_EvtxECmd_Output.json`; `signatures/hayabusa/timeline.jsonl` | Sysmon ProcessGuid prefix `a7738ffd-…`; Chrome |
 | **Memory host** (SID base `S-1-5-21-2899045035-919344695-3383792992`, RIDs 500/1000/1001) | `volatility/memdump.mem/plugins/*.jsonl` + `car.db` | FTK Imager 4.7.1 run from `Temp\{787A8B0F-B810-41D6-BA41-4289DB167E05}` |
@@ -46,7 +47,7 @@ them is thrown away too.
 ## High-value GUID classes
 
 | guid class | example value (real) | artefacts it links (lanes / data_types) | normalised to a CAR field? | convergence opportunity |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | **MachineGuid** (host identity) | `8b9b9f31-6016-4b10-83ef-324b62a37898` (LoneWolf, `HKLM\Software\Microsoft\Cryptography`) | plaso `windows:registry:key_value` (3) + `windows:evtx:record` (52) + `fs:stat` (48 — a `\Windows\System32\restore\MachineGuid.txt` was dropped on disk) = **3 data_types** | **No** — only in registry value / evtx payload / filename text | The single per-host join key; should be lifted to `host.id` and stamped on every CAR row for that image |
 | **Volume GUID** (`\\?\Volume{…}`) | `{09931f21-7faf-44a9-81d8-1e73c14b9eaf}` (2,208×, main sys volume; note mixed-case `09931F21…`) | plaso `windows:evtx:record` (1082) + `windows:registry:key_value` (34) + `fs:ntfs:usn_change` (14) + `fs:stat` (12) + `google_drive_sync_log:entry` (5) + `windows:registry:mount_points2` (2) = **6 data_types** | **No** | Best cross-source key on the box — ties USN journal ↔ event log ↔ registry ↔ cloud-sync ↔ mount table. MountPoints2 (`{3869c27a-31b8-11e8-9b12-ecf4bb487fed}`) binds it to HKCU (user) + drive letter + USB |
 | **DLT birth-droid** (LNK object/volume id, v1) | `5c2307d9-3369-11e2-be70-001cc42df40b` (node = MAC **00:1C:C4:2D:F4:0B**) | plaso `windows:lnk:link` (96) + `windows:distributed_link_tracking:creation` (32) = **2 data_types** | Partly — plaso keeps its own `uuid` field, but not into CAR, and the **embedded MAC is never extracted** | File-access provenance: which volume/machine a LNK's target was born on; the v1 node leaks the origin NIC MAC |
@@ -185,6 +186,7 @@ rule HUNT_LoneWolf_DESKTOP_PM6C56D {
 ```
 
 ### Concrete recommendations for the pipeline
+
 1. Lift **MachineGuid → `host.id`** and stamp it on every CAR row of that image (the missing
    per-host anchor).
 2. Add a **volume-GUID join key** (`\\?\Volume{…}`, case-folded) as a first-class CAR field — it

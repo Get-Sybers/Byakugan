@@ -21,7 +21,7 @@ per-channel `WindowsXMLEventLog*`). The specific Event ID is the row `basis`.
 ## Attribution
 
 - **Name:** LabWork_Findings ("Security Research")
-- **URL:** https://github.com/osherjacobs/LabWork_Findings
+- **URL:** <https://github.com/osherjacobs/LabWork_Findings>
 - **Pin:** `27c61d68e3d36663630142cc4fec6fa9e8eebc31` (shallow clone, single commit visible; tip dated 2026-06-29)
 - **Authors:** O.J. / osherjacobs (`osherjacobs@users.noreply.github.com`)
 - **License:** none declared (no LICENSE/COPYING file; no license statement in README)

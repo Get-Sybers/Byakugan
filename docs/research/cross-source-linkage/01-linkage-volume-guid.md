@@ -27,7 +27,7 @@ system volume, seen **2,208×** — ties **6 data_types** together on real data
 (see [`crosslink/guids.md`](../../car-provenance/crosslink/guids.md)):
 
 | data_type | rows |
-|---|---:|
+| --- | ---: |
 | `windows:evtx:record` (event log) | 1082 |
 | `windows:registry:key_value` | 34 |
 | `fs:ntfs:usn_change` (USN change journal) | 14 |
@@ -50,6 +50,7 @@ mixed-case values collapse to one key, and host- and object-independent.
 
 **PR #58/#59** promoted `volume_guid` to a first-class **nullable header column**
 on every CAR object:
+
 - a shared extractor lives in `native_ids.py`;
 - `enrich` lifts it **fill-only-null** (never overwrites an existing value);
 - the CAR model snapshot was regenerated to include the new header;
@@ -68,6 +69,7 @@ disk image, previously thrown away.
 
 The rest of B1 remains open (tracked in
 [`crosslink/SUMMARY.md`](../../car-provenance/crosslink/SUMMARY.md)):
+
 - lift **MachineGuid → `host.id`** and stamp it on every CAR row of the image;
 - in an evtx→CAR projection, map Sysmon **ProcessGuid → `process.entity_id`**
   and **ParentProcessGuid → `parent_guid`**;

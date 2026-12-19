@@ -54,7 +54,7 @@ jobs:
           # scripts/e2e_elastic.py builds a real CarStore (byakugan.store),
           # whose carmodel.load() reads model/sources/car/data_model/*.yaml —
           # the pinned CAR submodule — for every invocation, including
-          # --offline-selftest. Recursive matches lint.yml's own checkout.
+          # --offline-selftest. Recursive matches ci.yml's python job.
           submodules: recursive
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:

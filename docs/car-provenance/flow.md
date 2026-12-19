@@ -13,7 +13,7 @@ Grounded in: `byakugan/third_party/car/data_model/flow.yaml`, `car_data_model.js
 ## Source universe (what actually exists in this repo)
 
 | # | Source | Map | Status | Vantage | Gives endpoint owner (exe/pid/user)? |
-|---|--------|-----|--------|---------|--------------------------------------|
+| --- | --- | --- | --- | --- | --- |
 | **S1** | **Zeek conn.log** | `byakugan/byakugan/mappings/zeek_conn.py` | **MAPPED** | network | **NO** (pcap has no host identity) |
 | **S2** | **Sysmon EID 3 NetworkConnect** | `byakugan/byakugan/mappings/sysmon.py:311` | **MAPPED** | host (endpoint) | **YES** — `exe`,`image_path`,`pid`,`user` native; `ppid` inherited |
 | **S3** | **Memory netscan / netstat** (Volatility) | `Anamnesis internal/normalize/mappings.yaml` (`_FLOW_MAP`) | **MAPPED** | host (memory) | **YES** — `pid`,`exe` native; `image_path`,`user`,`uid`,`ppid` **inherited** from owning `_EPROCESS` (definitive) |
@@ -34,7 +34,7 @@ Grounded in: `byakugan/third_party/car/data_model/flow.yaml`, `car_data_model.js
 Legend for "mapped?": **yes** = an active map fills it; **inherit** = filled by the enrich cascade from the owning process (fill-only-null, never overwrites native); **quarantined** = spec exists in `docs/to-be-validated/`, not active; **NO** = no source in the repo fills it.
 
 | field | sources (source → native field) | action(s) | currently mapped? | confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | **src_ip** | S1 Zeek `id.orig_h`; S2 Sysmon3 `SourceIp`; S3 mem `LocalAddr`; U1 WFP `SourceAddress` | start/message/end | **yes** (S1,S2,S3) | High. Convention: `src`=originator (Zeek) / local endpoint (Sysmon,mem). Memory's local=src is a **snapshot convention**, not proven originator (`network_direction` null there). S4 SMB has only SOCKADDR-hex `LocalAddress`→native, **not** src_ip. |
 | **src_port** | S1 `id.orig_p`; S2 `SourcePort`; S3 `LocalPort`; U1 `SourcePort` | start/message/end | **yes** (S1,S2,S3) | High, same convention as src_ip. |
 | **dest_ip** | S1 `id.resp_h`; S2 `DestinationIp`; S3 `ForeignAddr`; U1 `DestAddress` | start/message/end | **yes** (S1,S2,S3) | High. S4 SMB `RemoteAddress` is SOCKADDR-hex→native, **honest-null dest_ip**. |
@@ -74,7 +74,7 @@ Legend for "mapped?": **yes** = an active map fills it; **inherit** = filled by 
 ### The endpoint-side owner — who fills exe/pid/user/image_path (what pcap/Zeek lack)
 
 | owner field | Sysmon 3 | Memory netscan | WFP 5156 (quarantined) | Zeek/pcap/NetFlow |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `exe` | native (`Image`) | native (`Owner`) | derivable (basename `Application`) | **never** |
 | `image_path` | native (`Image`) | inherit (owner `Path`) | native (`Application`) | **never** |
 | `pid` | native (`ProcessId`) | native (`PID`) | native (`ProcessID`, decimal) | **never** |
@@ -96,6 +96,7 @@ Legend for "mapped?": **yes** = an active map fills it; **inherit** = filled by 
 4. **Sysmon EID 22 DnsQuery (U3), Suricata EVE / NetFlow / pcap (U4)** — no mappers today; would add DNS-based `dest_fqdn`, and (pcap/Suricata) the only realistic path to `content`/`proto_info`.
 
 ### Notes on honesty / near-misses the engine deliberately refuses
+
 - Zeek `tcp_flags` = state-history letters, **not** a TCP bitmask (documented).
 - Zeek `service` → `application_protocol` only; **`proto_info` stays null** (near-miss refused).
 - Sysmon3 `Source/DestinationPortName` → **native**, not `application_protocol` (port-name-table guess).
@@ -105,6 +106,7 @@ Legend for "mapped?": **yes** = an active map fills it; **inherit** = filled by 
 - **`flow.yaml` `coverage_map` lists `sysmon_13`** for the start action — that is MITRE's own sensor-taxonomy token for its Sysmon network-connection sensor config, **not** Windows Sysmon EventID 13 (RegistryValueSet). This repo's authoritative endpoint source for flow is **Sysmon EventID 3 (NetworkConnect)**; treat the data-model `coverage_map` as MITRE's generic placeholder, not this engine's coverage.
 
 ### Key file references
+
 - Active maps: `byakugan/byakugan/mappings/{zeek_conn.py, sysmon.py:311, evtx_more.py:152, plaso_srum.py:73}`
 - Memory flow map: `Anamnesis internal/normalize/mappings.yaml` (`_FLOW_MAP`); inheritance list `Anamnesis internal/enrich` (`_INHERIT`)
 - Enrich inheritance rules: `byakugan/byakugan/relationships.yml` (`from_owning_process` includes `ppid`)

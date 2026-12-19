@@ -48,7 +48,7 @@ pairs; 1,606 rows are persisted-log tier. The `already_mapped` column flags
 event IDs Byakugan's maps already consume (advisory).
 
 | object | rows | | object | rows |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | authentication | 300 | | process | 92 |
 | driver | 32 | | registry | 190 |
 | email | 0 (honest null — no OS mail eventing) | | service | 406 |

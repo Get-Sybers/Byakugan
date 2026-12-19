@@ -25,6 +25,7 @@ that is the event log living on disk, **not a hive/registry artefact**, and is
 covered by the prior event-log audit (`docs/car-provenance/authentication.md`).
 
 **Ground truth inspected (real evidence):**
+
 - `data_store/processed/log2timeline/jsonl/DESKTOP-PM6C56D.jsonl` — **LoneWolf Win10**,
   a **workgroup** host (`DESKTOP-PM6C56D`, no AD). 27 `windows:registry:sam_users`
   rows, 12 `windows:registry:winlogon`, full `SOFTWARE\...\ProfileList`, LSA policy
@@ -65,82 +66,96 @@ routed to `authentication` today (disk sources: **NO** everywhere — auth is
 event-log-only today). Native field shown as `artefact → NativeField`.
 
 ### uid — SID of the subject/initiating context
+
 | fs artefact → native field | action | mined? | conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | SAM `sam_users` → `account_rid` (500/501/1001…) | success | **NO** (→ registry `_native.account_rid`) | MED. **RID only, not a full SID.** Needs the machine SID (from SOFTWARE ProfileList, or SAM `Domains\Account` V-value) to become `S-1-5-21-…-<RID>`. On a *local* logon the subject ≈ the account itself. |
 | SOFTWARE `ProfileList\<SID>` → key basename | — | **NO** | HIGH as a **join key**, not an auth event. Supplies the machine SID + SID→name that upgrades the SAM RID to a real `uid`. |
 
 ### user — name of the initiating user (subject)
+
 | fs artefact → native field | action | mined? | conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | SAM `sam_users` → `username` | success | **NO** (`_native.username`) | HIGH string. Local account name (`jcloudy`, `Administrator`). For a local interactive logon subject≈target. |
 | SOFTWARE `ProfileList\<SID>` → `ProfileImagePath` basename | — | **NO** | HIGH — SID→name resolver (already used by anamnesis `enrich.py` for the memory lane). |
 | Winlogon `DefaultUserName` (autologon) | success | **NO** | LOW — identity hint, and **not set** in the real sample (only WinSxS component-store noise matched); trapped in the `values` list → `_native`. |
 | LogonUI `LastLoggedOnUser` / `LastLoggedOnSAMUser` | success | **NO** | LOW — last interactive user hint; **no dedicated Plaso plugin** (generic `key_value` → unindexed `values` list); not present as a real value in this sample. |
 
 ### target_uid — SID of the account being authenticated
+
 | fs artefact → native field | action | mined? | conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | SAM `sam_users` → `account_rid` (+ machine SID) | success | **NO** | MED — same RID→SID caveat as `uid`. On the SAM record the account **is** the target. |
 | LogonUI `SelectedUserSID` | success | **NO** | LOW — hint; not surfaced (no plugin; not in sample). |
 
 ### target_user — name of the account being authenticated
+
 | fs artefact → native field | action | mined? | conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | SAM `sam_users` → `username` | success | **NO** (`_native.username`) | HIGH string — the local principal whose "Last Login" this row records. **The single strongest disk-native auth field.** |
 
 ### user_type — type of initiating user (Administrator/Standard/Guest)
+
 | fs artefact → native field | action | mined? | conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | SAM `sam_users` → `account_rid` well-known RID | success | **NO** | LOW-MED — **derivation** from RID: 500=Administrator, 501=Guest, 503=DefaultAccount, 504=WDAGUtility(service). Real sample shows all of these. Not recorded, not currently derived. |
 | SAM account control flags (F-value ACB bits: disabled/locked/normal) | success/failure | **NO** | LOW — the ACB flags are in the SAM F-value but **Plaso's `sam_users` plugin does not emit them** (see §5). |
 
 ### target_user_type — type of target account
+
 | fs artefact → native field | action | mined? | conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | SAM `sam_users` → `account_rid` well-known RID | success | **NO** | LOW-MED — same RID derivation (target≈subject on a SAM row). |
 
 ### hostname — origin host the request was made from
+
 | fs artefact → native field | action | mined? | conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | SAM/ProfileList row → `image_hostname` (`DESKTOP-PM6C56D`) | success | **NO** | MED — this is the **image identity** (the host the hive came from = where the local logon happened), stamped by the lane. Legitimate for a *local* logon (origin=target=this host); it is **not** a remote-origin hostname. |
 
 ### ad_domain / target_ad_domain — AD domain (subject / target side)
+
 | fs artefact → native field | action | mined? | conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | SECURITY hive `LSA\Cache` (`NL$1`…) cached **domain** logon | success | **NO** | **NO in-pipeline source.** Cached-cred entries carry the last domain logons but are **DPAPI/LSA-encrypted**; **Plaso winreg does not decrypt LSA secrets** (only LSA *policy* keys surface — Credssp, MSV1_0, `Kerberos\Domains` empty). Would need a secretsdump/creddump-class tool (not in repo). |
 | SECURITY `Policy\Secrets\$MACHINE.ACC` / domain-join secret | success | **NO** | Same — encrypted, not decrypted; no parser. |
 | SOFTWARE `…\Group Policy\History` / `Tcpip\Parameters\Domain` / `ComputerName` | success | **NO** | LOW — domain membership hint only; **this host is a workgroup** so empty here anyway. |
 | Winlogon `DefaultDomainName` | success | **NO** | LOW — identity hint; not set in sample (WinSxS noise only). |
 
 ### auth_service · method · response_time · decision_reason
+
 | fs artefact → native field | action | mined? | conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | — | — | **NO** | **Honest null from disk.** These describe the *live authentication exchange* (which SSP validated, NTLM vs Kerberos, how long it took, why it was denied). No hive/snapshot records them. Only the live event (Security 4624/4625/4776/4768…) carries them. `response_time` has no DFIR source at all. |
 
 ### app_name — application that made the request
+
 | fs artefact → native field | action | mined? | conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | — (Winlogon autostart `Userinit`/`Shell` describes the shell, not the auth caller) | — | **NO** | Effectively no disk source — the calling process of a past logon is not persisted in a hive. |
 
 ### user_agent
+
 | fs artefact → native field | action | mined? | conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | — | — | **NO** | No disk artefact records a logon user-agent (web/IdP-only field). |
 
 ### auth_target — machine authenticated TO
+
 | fs artefact → native field | action | mined? | conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | SAM row → `image_hostname` | success | **NO** | LOW-MED — for a **local** SAM logon the target machine *is* this host; degenerate but true. No record of a *remote* auth_target on a local hive. |
 
 ### fqdn
+
 | fs artefact → native field | action | mined? | conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | — | — | **NO** | Host-identity inheritance only; `image_hostname` is a bare NetBIOS name (no domain on this workgroup host). |
 
 ### user_role / target_user_role
+
 | fs artefact → native field | action | mined? | conf & caveats |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | SAM group membership (RID 544 Administrators via the SAM `Aliases`/`Members`) | success | **NO** | LOW — reconstructable in principle from SAM alias membership, but **Plaso does not parse SAM aliases/group membership** (only `sam_users`). IPAM-role semantics are external. Not derivable in-pipeline today. |
 
 ---
@@ -154,7 +169,7 @@ Time} carrying `username`, `account_rid`, `login_count`, `fullname`, `comments`.
 **Real LoneWolf `Last Login Time` rows (decoded):**
 
 | username | RID | login_count | last_login (UTC) |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | jcloudy | 1001 | 2 | 2018-03-27 09:19:58 |
 | defaultuser0 | 1000 | 2 | 2018-03-27 12:13:28 |
 | jcloudy | 1001 | 15 | 2018-04-04 04:30:48 |
@@ -169,9 +184,10 @@ WDAGUtility(504) all show `login_count 0` — **never logged in** (a defensible
 **Why this is a genuine — but qualified — `authentication.success`:** it is the only
 disk fact with a **timestamp + outcome + principal**: "account `jcloudy` (RID 1001)
 successfully logged on interactively at 2018-04-06 12:26:27, for the 23rd time." That
-fills `success` + `user`/`target_user` + `uid`/`target_uid` (RID→SID via ProfileList)
-+ `hostname`/`auth_target` (this host). `login_count` is decision *context* (no CAR
+fills `success` + `user`/`target_user` + `uid`/`target_uid` (RID→SID via ProfileList) +
+`hostname`/`auth_target` (this host). `login_count` is decision *context* (no CAR
 field — keep native). **Caveats that must ride with it:**
+
 - It is **console/interactive local logon only** (the SAM F-value counter); network/
   RunAs/service logons don't touch it.
 - It is a **snapshot state, not an event** — it has no CAR-Relations §14 event

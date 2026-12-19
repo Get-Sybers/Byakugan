@@ -43,7 +43,7 @@ value/data/type flattening and dirty-hive replay are wired but presently fire on
 **By plaso winreg plugin (`parser`) — this is the real "typed vs generic" split:**
 
 | parser (plugin) | rows | typed? |
-|---|---|---|
+| --- | --- | --- |
 | `winreg/winreg_default` | **1,505,072** | NO — generic key snapshot, value/data/type in `values` list |
 | `winreg/amcache` | 2,215 | typed (exec inventory) |
 | `winreg/windows_services` | 1,796 | typed |
@@ -87,7 +87,7 @@ promotes `data/hive/key/new_content/type/user/value`. "hive/key → native field
 source unless the RECmd column is noted.
 
 | field | hive/key → native field | action | mined? | conf & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | **key** | `key_path` (plaso) / `KeyPath` (recmd) | key_edit / value_edit | **YES** 100% | High. plaso normalises per-user root to `HKEY_CURRENT_USER`; some rows keep the raw `\REGISTRY\MACHINE\...` form (app-package `Registry.dat` hives). |
 | **hive** | `display_name` (plaso) / `HiveType` (recmd) | key_edit / value_edit | **YES** | plaso fills the hive **FILE PATH** (`...\config\SYSTEM`), not the logical root CAR wants (`HKEY_LOCAL_MACHINE`); the root is `key_path`'s first segment, unused. recmd fills it correctly. Semantic mismatch (from lonewolf audit). |
 | **hostname** | `image_hostname` | key_edit | **YES** 100% | High; lane-stamped (`DESKTOP-PM6C56D`). |
@@ -105,7 +105,7 @@ source unless the RECmd column is noted.
 `pipeline.py` `ROUTES` (first-match-wins, filename-pattern → map keys). Registry-relevant:
 
 | Zimmerman output (produced by zimmerman.py) | route pattern present? | consumed by | verdict |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `recmd_batch.json` (RECmd, all hives, Kroll batch) | `_RECmd_Batch_`, `recmd_batch.json` | `recmd_batch` → registry/value_edit | **mined** (but no input in store yet) |
 | `sbecmd.json` (SBECmd — UsrClass/NTUSER **ShellBags**) | **none** | — | **DROPPED.** Registry-hive folder-access evidence unmined. |
 | `amcache.csv` (AmcacheParser — Amcache.hve) | **none** | — | **DROPPED.** SHA1/ProgramId/driver decode unmined; Amcache reaches CAR only via plaso. |
@@ -120,8 +120,10 @@ product that does reach CAR by the fallback.)
 ## 4. Unmined hive-content sweep (be exhaustive)
 
 ### 4a. The `values` LIST flattening — 1.35M rows of value/data/type (SEVERE, from lonewolf, re-quantified)
+
 Every `winreg_default` key carries its values as a list; the marker set can't index a list, so
 `value`/`data`/`type` never become columns. Confirmed rich payloads sitting in the list:
+
 - `HKLM\System\MountedDevices` — `\DosDevices\C:`, `\??\Volume{GUID}` → REG_BINARY drive/volume
   mappings (device & USB correlation, disk signatures).
 - `...\Session Manager\KnownDLLs` — REG_SZ DLL list (search-order-hijack surface).
@@ -135,6 +137,7 @@ RECmd flattens all of this — but only for keys in the curated Kroll batch, and
 lane runs. Full-hive plaso value/data/type is unmined.
 
 ### 4b. Transaction logs (.LOG1/.LOG2 — unflushed writes)
+
 - **plaso emits 0 rows from any `.LOG` file** → the base-hive rows are stale w.r.t. any writes
   still sitting in the transaction log (the most recent registry activity — often the most
   IR-relevant). The Zimmerman filter deliberately co-extracts `.LOG1/.LOG2` for **EZ dirty-hive
@@ -143,6 +146,7 @@ lane runs. Full-hive plaso value/data/type is unmined.
   with their own sequence numbers / write times) are surfaced by no map.
 
 ### 4c. Hive slack / deleted keys & values (registry carving)
+
 - `recmd.py` `recmd_is_value_record` requires `Deleted is not True`; `Deleted: true` records
   (recovered from unallocated) fall to `default: None` → **RAW, unmined**. plaso's winreg parser
   does not carve unallocated at all. So recovered/deleted registry content (a classic
@@ -152,6 +156,7 @@ lane runs. Full-hive plaso value/data/type is unmined.
   a timeless/`add`-style record with a "recovered, time-unknown" caveat.
 
 ### 4d. Hives / keys with NO typed handler (all → `winreg_default`, value/data trapped)
+
 - **LSA Secrets** — `HKLM\Security\Policy\Secrets\*` (45 rows: `DefaultPassword`, service-account
   creds, DPAPI machine keys, `NL$KM`). Present as key rows, but **encrypted** and the pipeline has
   **no SYSKEY/bootkey decryption** (no secretsdump-equivalent) → content unusable.
@@ -173,12 +178,14 @@ lane runs. Full-hive plaso value/data/type is unmined.
   in subkeys) is `winreg_default`.
 
 ### 4e. `network` typed payload dropped (from lonewolf, re-confirmed)
+
 The 6 `windows:registry:network` rows carry `ssid` ("Net 2.4"), `default_gateway_mac_address`
 (`5c:8f:e0:2a:1c:68`), `dns_suffix`, `description`, `connection_type` **natively** — **none** are
 on `plaso_registry`'s `native_extract` allowlist, so only `key/hive/hostname` survive; the wireless
 profile + gateway MAC (T1016, network-geo/attribution) are lost.
 
 ### 4f. ShellBags (UsrClass) — best decoder unrouted
+
 - plaso `windows:registry:bagmru` (62 rows) message is a raw Python object repr
   (`<...AttributeContainerIdentifier object at 0x...>`) — useless. Shell items only surface if
   plaso also emits `windows:shell_item:file_entry` (→ `plaso_shellitem` → **file**/access), and
@@ -187,8 +194,10 @@ profile + gateway MAC (T1016, network-geo/attribution) are lost.
   paths, MRU slot positions, first/last-interacted times — is produced and UNROUTED (§3).**
 
 ## 5. Cross-object flags (typed keys that ALSO belong elsewhere)
+
 Registry rows that are simultaneously evidence for another CAR object (already partly handled by
 `plaso_exec_winreg`/`plaso_shellitem`, flagged so they aren't double-counted as "registry gaps"):
+
 - `run`, `winlogon` `command`/`application` → **process/file** (persistence T1547.001/.004).
 - **IFEO** `Debugger` → **process/file** (T1546.012) — currently neither registry-mined nor exec-mined.
 - `service` `image_path`/`service_dll` → **process/module/service** (T1543.003).
@@ -199,6 +208,7 @@ Registry rows that are simultaneously evidence for another CAR object (already p
 - `sam_users` → **user**; `amcache`/`appcompatcache`/`userassist`/`bam` → **process/file** (execution — already dual-viewed by `plaso_exec_winreg`).
 
 ## 6. Ranked UNMINED opportunities (highest value first)
+
 1. **Route the EZ-tool hive parsers that the lane already runs** — add `sbecmd.json` (ShellBags),
    `amcache.csv`, `appcompatcache.csv` to `pipeline.py` `ROUTES` + write their maps. Zero new
    extraction cost; recovers cleanly-decoded registry evidence currently binned. (SBECmd is the
@@ -219,6 +229,7 @@ Registry rows that are simultaneously evidence for another CAR object (already p
    SAM+SYSTEM) would be a new tool, not a map fix. Flag, don't pretend it's a one-liner.
 
 ## 7. Honest no-sources / correct nulls (do NOT "fix")
+
 - **`pid`** — the writing process is never recorded in a dead hive. Null on 100% is correct.
 - **`image_path` of the writer** — never recorded; the only `image_path` present is the *configured*
   service binary. Writer-image is a genuine no-source for dead hives.

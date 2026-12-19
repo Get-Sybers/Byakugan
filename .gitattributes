@@ -14,8 +14,18 @@ docs/research/event-warrant-map.csv -text
 # CI scaffolding never ships in an archive export
 .github/ export-ignore
 .editorconfig export-ignore
+.editorconfig-checker.json export-ignore
 .gitattributes export-ignore
 .golangci.yml export-ignore
+.pre-commit-config.yaml export-ignore
+.yamllint export-ignore
+.markdownlint-cli2.yaml export-ignore
+lychee.toml export-ignore
+.lycheeignore export-ignore
+.gitleaks.toml export-ignore
+.pinact.yaml export-ignore
+.ansible-lint export-ignore
+_typos.toml export-ignore
 
 # linguist
 docs/** linguist-documentation

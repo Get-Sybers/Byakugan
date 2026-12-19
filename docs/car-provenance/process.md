@@ -26,7 +26,7 @@ generated sources `sources/{evtx_sysmon,evtx_process,memory,plaso_exec_prefetch,
 ## A. Source universe (process producers)
 
 | # | Source (artefact key / predicate) | Tool / parser | Action(s) | Live? | Nature |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | S1 | **Sysmon EID 1** `evtx_sysmon`/`sysmon_proc_create` | EvtxECmd (Sysmon/Operational) | create | ✅ active | create-time telemetry — **richest single source** |
 | S2 | **Sysmon EID 5** `evtx_sysmon`/`sysmon_proc_terminate` | EvtxECmd | terminate | ✅ active | terminate telemetry (shares ProcessGuid with S1) |
 | S3 | **Sysmon EID 10** `evtx_sysmon`/`sysmon_proc_access` | EvtxECmd | access | ✅ active | cross-proc handle open (cred-dump/injection) |
@@ -43,6 +43,7 @@ generated sources `sources/{evtx_sysmon,evtx_process,memory,plaso_exec_prefetch,
 | S14 | **Cron** `plaso_exec_cron`/`plaso_is_cron_task_run` | Plaso L2tText/syslog | create | ✅ active | Linux `CMD` task-run line |
 
 **Identity notes carried over from grounding, so the tables below are not misread:**
+
 - **S3 (EID 10)** is the ONLY Sysmon EID that populates process-`access` columns. **Sysmon EID 8
   (CreateRemoteThread) is mapped to the `thread` object, NOT process** — its Target* values land on
   `thread.tgt_*`/`native`, so it does **not** fill `process.target_*`. (Corrects a common assumption.)
@@ -65,7 +66,7 @@ Confidence — **D** definitive (native identity), **H** heuristic (pid+window /
 **C** config-conditional.
 
 | Field | Sources → native field (✅ live · ⛔ inert · ✗ unmapped) | Action(s) | Currently mapped? | Confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | **command_line** | S1 `CommandLine`; S4 `CommandLine`; S6 `CommandLine` (PEB); S14 `command` (full) · ✗ PowerShell-console/PSReadLine, bash_history, WMI-Activity, 4104 (all raw) | create | ✅ S1 `sysmon.py:269`, S4 `evtx_windows.py:318`, S6 `mem/mappings.py:153`, S14 `plaso_exec.py:384` | **D**/**H**. **S4 only if cmdline process-creation auditing is ON** (else honest null). S6 null when PEB paged out (evidence: 157/180). Execution artefacts (S8–S13) record path only, **never args**. Analytics #2 field (46 refs). |
 | **exe** | S1/S2 `Image`; S3 `SourceImage`; S4 `NewProcessName`; S5 `ProcessName`; S6 `basename(Path)`→`ImageFileName`; S7 `ProcessName`; S8 `executable`; S9 `basename(full_path)`; S10 `basename(UEME_RUNPATH)`; S11 `basename(path)`; S12 `basename(path)`; S13 `basename(application)`; S14 `basename(command[0])` | create, terminate, access | ✅ **every source** (S5 ⛔) | **D**. The one near-universal field (180/180 in memory) and the **#1 analytics field (47 refs)**. S6 always fills via 15-char `ImageFileName` fallback even when `Path` null. |
 | **image_path** | S1/S2 `Image`; S3 `SourceImage`; S4 `NewProcessName`; S5 `ProcessName`; S6 `Path` (PEB); S9 `full_path`; S10 path-form value only; S11 `path`; S12 `path` (NT `\??\`); S13 `\Device\...` form only; S14 rooted `/path` only · **✗ S8 (prefetch)**, **✗ S7 (mem-access)** | create, terminate, access | ✅ most; **✗ prefetch**, **✗ mem-access** | **D**/**H**. **Prefetch fills `exe` only — `image_path` stays null** (`path_hints[]` unindexable → surfaced native). S10/S13/S14 fill only when the value is provably a path. S6 157/180 (null→exe fallback). |
@@ -104,8 +105,9 @@ Confidence — **D** definitive (native identity), **H** heuristic (pid+window /
 blank = null.
 
 ### create
+
 | field | S1 Sysmon1 | S4 4688 | S6 Mem | S8 Prefetch | S9 Amcache | S10 UserAssist | S11 BAM | S12 Shimcache | S13 SRUM | S14 Cron |
-|---|---|---|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | exe | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 | image_path | ✔ | ✔ | ✔ | | ✔ | ○ | ✔ | ✔ | ○ | ○ |
 | command_line | ✔ | ○ | ✔ | | | | | | | ✔ |
@@ -131,10 +133,12 @@ blank = null.
 `○` = conditional (config/audit policy on, or value provably a path/host).
 
 ### terminate — **S2 Sysmon EID 5** (active) · S5 4689 (⛔ inert)
+
 Fills: `exe, image_path, pid, user, guid(real), hostname, fqdn○`. (4689 would add `sid`.)
 **Memory emits no terminate** (snapshot: 180/180 create, 0 terminate); exit times feed only enrich R2 window-bounding.
 
 ### access — **S3 Sysmon EID 10** + **S7 memory access** (both active)
+
 Fills: `pid, exe, image_path(S3), access_level, call_trace(S3 only), target_pid, target_guid, target_name, user(S3 only), hostname/fqdn(S3)`.
 *Evidence note:* both maps exist but neither fired in the sampled corpus (car.db access=0; raw evtx sample had EID 1/5 only, no EID 10) — access is real but sparse in current test data.
 
@@ -152,6 +156,7 @@ Fills: `pid, exe, image_path(S3), access_level, call_trace(S3 only), target_pid,
 ## E. UNMAPPED / single-source gaps — ranked
 
 **Tier 1 — genuinely single-source (a whole class of evidence disappears if that one source is absent):**
+
 1. **`env_vars` — MEMORY ONLY.** No log/disk artefact records a process's environment block. Absent memory ⇒ always null.
 2. **`current_working_directory` — Sysmon EID 1 + memory only.** 4688 and all execution artefacts leave it null.
 3. **`uid` — memory only.** Windows token SID reused as uid; no other source fills it, and Linux uid has no live source (cron maps only `username`).

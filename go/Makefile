@@ -28,8 +28,8 @@ clean:
 	rm -rf bin
 
 # golangci-lint with the repository's .golangci.yml (DX_DFIR
-# docs/reference/build-and-test.md §3.2); CI pins the version in
-# .github/workflows/lint.yml
+# docs/reference/build-and-test.md §3.2); .pre-commit-config.yaml pins the
+# version CI runs
 lint:
 	@command -v golangci-lint >/dev/null 2>&1 || { echo "golangci-lint is not installed: see https://golangci-lint.run/docs/welcome/install/"; exit 1; }
 	golangci-lint config verify

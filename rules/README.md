@@ -25,7 +25,7 @@ python3 rules/validate.py             # JSON summary, exit 1 on a bad rule — t
 ## The rule file
 
 | key | required | meaning |
-|---|---|---|
+| --- | --- | --- |
 | `id` | yes | the registry id — kebab-case, equal to the file stem (`<id>.yml`) |
 | `name` | yes | rule title (no quotes / backslashes) |
 | `status` | yes | `ported` (query is real) or `stub` (query is `null`, intent lives in `todo`) |
@@ -36,13 +36,13 @@ python3 rules/validate.py             # JSON summary, exit 1 on a bad rule — t
 | `created` | no (STIX export: yes) | ISO 8601 date the rule was authored (`"2026-09-02"`). `byakugan stix-export` makes it the indicator's `created` / `valid_from` — STIX 2.1 §3.2: `created` never changes, so it cannot be the export clock; a rule without it is skipped and counted |
 | `updated` | no | ISO 8601 date of the last **material** change (query, name, ATT&CK mapping); defaults to `created`. It becomes the indicator's `modified`, which is what versions the object (STIX 2.1 §3.6) — bump it when the rule changes, never otherwise |
 | `language` | yes | `esql` or `eql` — also the STIX indicator's `pattern_type` (a trust-group value beyond `pattern-type-ov`, see [docs/STIX-Exchange.md](../docs/STIX-Exchange.md)) |
-| `index` | yes | the data streams read (`logs-<dataset>-*`); an ES|QL `FROM` must read exactly these |
-| `query` | ported | the ES|QL / EQL |
+| `index` | yes | the data streams read (`logs-<dataset>-*`); an ES\|QL `FROM` must read exactly these |
+| `query` | ported | the ES\|QL / EQL |
 | `evidence` | yes | the tagged-evidence-line contract: `shape` (`line` / `aggregate`), `stamped_by` (`query` / `engine`), `fields` (what the line carries beyond the source document) |
 | `car_join` | yes | how a hit reaches the car-detections lookup index: `key` (`event.id` / `process.entity_id`) and `via` (`direct` / `provenance` + the provenance fields) |
 | `fields` | no | the ECS fields the query reads and the native lane field each comes from — the contract the ingest pipeline must satisfy |
 | `source` | yes | provenance: `registry` id, `kind` (`kusto` / `jsonl`), the verbatim `kql` or the jsonl `match` function name |
-| `todo` | stub | `query` (the intended ES|QL/EQL) and `blockers` (why it is still a stub) |
+| `todo` | stub | `query` (the intended ES\|QL/EQL) and `blockers` (why it is still a stub) |
 
 `validate.py`'s `validate()` fails fast: the first problem raises
 `ValueError` prefixed with the rule id. Beyond field validation it runs a
@@ -167,7 +167,7 @@ Every detection the retired registry carried, ported or stub (the suite
 and the image build fail if one goes missing):
 
 | registry id | Kusto source | Elastic | reads | status | note |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | `win-eventlog-cleared` | `host.EvtxEcmdJson` | EQL | `logs-dxdfir.evtx-*` | **ported** | `any where` over `event.code` / `winlog.channel` (`:` = the KQL `=~`); engine-stamped |
 | `win-defender-tamper` | `host.EvtxEcmdJson` | ES\|QL line | `logs-dxdfir.evtx-*` | **ported** | `WHERE ... IN`, inline `threat.*` via `EVAL` |
 | `win-service-suspicious-path` | `host.EvtxEcmdJson` | ES\|QL line | `logs-dxdfir.evtx-*` | **ported** | `COALESCE(winlog.event_data.ImagePath, ServiceFileName)`; KQL `(?i)` regex -> `TO_LOWER` + Lucene `RLIKE` (no `\b`: end-or-non-alnum instead) |

@@ -49,7 +49,7 @@ The models are built on demand; the readable snapshot under `model/` is
 generated from them (`python model/generate.py`), never hand-edited. To export
 them for inspection:
 
-```
+```sh
 git submodule update --init model/sources/car
 python -m byakugan.build_data_model --write out/
 ```

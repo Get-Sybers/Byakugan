@@ -13,6 +13,7 @@ Go module: `github.com/Get-Sybers/Byakugan/go` (Go 1.27), lives at `go/` in the 
 Binary: `go/cmd/byakugan-parse` → built to `go/bin/byakugan-parse` by `go/Makefile` (`make -C go build`).
 
 ## Scope split (WHY)
+
 The parsing-hot seam — raw processor files → pre-enrichment CAR event stream — moves to Go:
 stream-reading (utf-8-sig BOM, errors='replace'), raw-l2t container splitting, winevt/jlecmd
 adaptation, the 24-marker resolver over the declarative maps, uuid5/spindle guid minting.
@@ -25,9 +26,11 @@ adapters/jlecmd.py — the whole `byakugan/adapters/` package.
 readers.load_anamnesis_car (sqlite passthrough) stays in Python.
 
 ## Single source of truth: the IR
+
 The Go authoring layer (`go/internal/authoring`) is the source of truth for the map
 tables and serializes them to `go/internal/ir/ir.json` (Python `mappings/_from_ir.py`
 decodes the same file). The IR document:
+
 - mappings: per artefact key {object, action, ts, guid, host, owning_pid, owning_guid, parent_pid,
   props: [[col, marker]...] (ordered pairs), keep: [...], native_extract: [[name, marker]...],
   variants: [[predicate_name, submap]...], default: submap|null}. Markers serialize as nested
@@ -36,7 +39,7 @@ decodes the same file). The IR document:
 - routes: ordered [substring_pattern, [keys]] pairs + evtx_maps list (content-routed set).
 - spindle: full registry parsed from spindle.yml re-serialized as JSON (entries: identity field
   paths, version ints, scope, external forms, positional fallback [SourceImage, RecordId] v1).
-- canon_user: the _canon_user well-known tables (mirrored in normalize.py).
+- canon_user: the `_canon_user` well-known tables (mirrored in normalize.py).
 - predicate_names: sorted list (Go completeness check: every name must be registered in Go).
 CLI: `byakugan-parse gen-ir [--out go/internal/ir/ir.json | --check PATH]` (or `make -C go gen-ir`).
 `--check` byte-compares (CI gate). ir.json is committed; Go embeds it via go:embed.
@@ -48,6 +51,7 @@ dict (e.g. map_value tables) → object). A source arg that is a plain string me
 {"!": ...} means nested marker — exactly mirroring normalize's isinstance(tuple) checks.
 
 ## Go packages (go/internal/...)
+
 - `ir`: load/validate embedded IR; typed structs; ordered pairs preserved.
 - `pyjson`: THE value model + Python-faithful JSON codec.
   - Decode: preserve int-vs-float distinction (json.Number-style: int if token has no ./e/E),
@@ -85,18 +89,18 @@ dict (e.g. map_value tables) → object). A source arg that is a plain string me
   else cut at first case-insensitive '.exe' else first space token), payload, userdata,
   host_label, hex_int, unescape_backslashes, replace, at, ts_before (parse_ts: ' ' or 'T' sep,
   fraction ljust(6,'0') TRUNCATE at 6, Z/offset/naive=UTC), win_program_path, win_program_name,
-  user_canon (tables from IR). _clean_ts drops ^(1601-01-01|1970-01-01|0001-01-01|1600-12-).
+  user_canon (tables from IR). `_clean_ts` drops `^(1601-01-01|1970-01-01|0001-01-01|1600-12-)`.
   Port each from the Python source EXACTLY (read normalize.py while implementing).
 - `predicates`: hand-ported gate functions registered by name in per-family files
   (predicates_sysmon.go, predicates_evtx_windows.go, ... one file per Python mapping module).
   Registration: func init() { Register("name", fn) } — no shared file edits across families.
   SPECIAL: zeek_conn_has_state MUTATES the record (stamps _zc_end_time = ts+duration as ISO-Z
-  microsecond-rounded string, _zc_packet_count = int(orig_pkts+resp_pkts) only when a counter
+  microsecond-rounded string, `_zc_packet_count = int(orig_pkts+resp_pkts)` only when a counter
   exists, type-gated: string values don't count) — reproduce, incl. evaluation order
   (predicate runs before resolve).
 - `spindle`: identity resolution over the NORMALIZED event (field paths, version, scope),
   positional fallback when any intrinsic component blank; emits native spindle_key/scope/ref.
-- `ids`: SPINDLE_NS = uuid5(uuid5(NAMESPACE_URL, "https://github.com/Get-Sybers/Byakugan/stix"),
+- `ids`: SPINDLE_NS = uuid5(uuid5(NAMESPACE_URL, `"https://github.com/Get-Sybers/Byakugan/stix"`),
   "spindle"); mint = uuid5(SPINDLE_NS, PyCanonical({"_obj":obj,"_v":version, name:PyStr(value)...}));
   fields-guid = "<obj>-" + "-".join(PyStr(v)) with any-nil voiding. MUST pass every vector in
   model/spindle/golden.yml (Go test loads that YAML — small hand parser or yaml dep; prefer
@@ -111,12 +115,13 @@ dict (e.g. map_value tables) → object). A source arg that is a plain string me
 - `normalize`: orchestrates: select map entry → variants first-match via predicates → resolve
   action (nil → drop row) → build event in EXACT key order: car_object, car_action, timestamp
   (cleaned), guid, owning_pid, owning_guid_native, parent_pid, owning_guid=nil, parent_guid=nil,
-  link_confidence=nil, source_artefact, source_host, _native {keep fields in list order +
+  link_confidence=nil, source_artefact, source_host, `_native` {keep fields in list order +
   native_extract results (nil skipped) in declaration order + spindle_key/scope/ref}, then
   props merged in declaration order. guid minted LAST (spindle reads the normalized event).
   source_host: map-derived else --host fallback (fill AFTER normalize, as pipeline does).
 
 ## CLI contract
+
 `byakugan-parse parse --in FILE --artefacts k1,k2 [--host H] [--adapter none|winevt|jlecmd]`
 → stdout: one event per line, encoded with PyDumps default-style (byte-identical to Python
 json.dumps(event)); order = input order. Exit 0 even with 0 events; nonzero + stderr on I/O error.
@@ -125,6 +130,7 @@ JSON {"tables": {"L2tX": "path"...}, "lines": N} on stdout.
 `byakugan-parse ir-check` → validates embedded IR against --in ir.json (optional utility).
 
 ## Parity harness (tests/parity/ in the repo)
+
 - LAYOUT IS PER-FAMILY — no shared generator, no shared vector file. Every mapping family owns a
   disjoint set of paths so N agents can port N families in parallel without ever editing the same
   file (see "Per-family porting recipe" below for the exact contract).
@@ -162,14 +168,17 @@ JSON {"tables": {"L2tX": "path"...}, "lines": N} on stdout.
   subset of the four sections (`resolve`, `clean_ts`, `parse_ts`, `payload_field`).
 
 ## Per-family porting recipe (N agents in parallel)
+
 One agent = one mapping family = one disjoint file set. THE WHOLE POINT is that no two agents
 ever open the same file, so the ONLY files a family agent may create or edit are:
 
-    go/internal/predicates/predicates_<family>.go                    # func init(){Register(...)}
-    go/internal/predicates/testdata/predicate_vectors/<family>.json  # generated, committed
-    go/internal/markers/testdata/marker_vectors/<family>.json        # generated, ONLY if needed
-    tests/parity/fixtures/<family>/ , tests/parity/fixtures/<family>_*/   # generated, committed
-    tests/parity/genf/<family>.py                                    # the generator, data only
+```text
+go/internal/predicates/predicates_<family>.go                    # func init(){Register(...)}
+go/internal/predicates/testdata/predicate_vectors/<family>.json  # generated, committed
+go/internal/markers/testdata/marker_vectors/<family>.json        # generated, ONLY if needed
+tests/parity/fixtures/<family>/ , tests/parity/fixtures/<family>_*/   # generated, committed
+tests/parity/genf/<family>.py                                    # the generator, data only
+```
 
 NEVER: any shared Go file (`predicates.go`, `normalize.go`, `markers.go`, `ir.go`, another
 family's `predicates_*.go`), any shared test (`predicates_test.go`, `markers_test.go`,
@@ -180,6 +189,7 @@ them changed is a wrong port, report it instead), and NEVER any git command (no 
 branch, checkout, stash, rebase): the orchestrator commits.
 
 Steps, start to finish:
+
 1. Read the Python family module `byakugan/mappings/<family>.py` and, for every marker kind it
    uses, the matching branch of `byakugan/normalize.py`. The Python source wins over this doc.
 2. Write `go/internal/predicates/predicates_<family>.go`: one `func <name>(r *record.Record) bool`
@@ -201,6 +211,7 @@ Steps, start to finish:
    doc (the Python source wins — the deviation is a note, never a code change to Python).
 
 ## Wiring + deletion — DONE
+
 pipeline.py: file ingestion goes through the Go binary. `pipeline.parse_binary()` resolves
 $BYAKUGAN_PARSE_BIN (an unusable value is fatal, never a silent fallback), else
 <repo>/go/bin/byakugan-parse (relative to the package), else `shutil.which`; missing →
@@ -225,15 +236,18 @@ source / --batch (+idempotent skip, --force) / --derive --stix / explicit --arte
 memory passthrough) produced byte-identical `car_<object>.jsonl`, `sources.yaml`,
 `stix_bundle.json`, car.db + superset.db SQL dumps, summary JSON lines and exit codes against a
 worktree of the pre-wiring commit — 211/211 files identical.
-CI (lint.yml): go toolchain setup, gofmt, `make -C go build test`, `ir-check`,
-`gen-ir --check`, and the CAR map tests (which drive byakugan-parse) inside pytest.
+CI (ci.yml): BalrogsGate's Go gate (gofmt, go vet, golangci-lint, build and test,
+per module), then the python job's `ir-check`, `gen-ir --check` and the CAR map
+tests (which drive byakugan-parse) inside pytest.
 
 ## Benchmark (report numbers honestly)
+
 scripts/bench-parse.py: synthesize 500k-line EvtxECmd JSONL, 1M-line raw l2t container,
 250k-line zeek conn.json; time Python reference (pre-deletion normalize loop) vs Go binary,
 wall clock + peak RSS; print a small table. Run once and record results in go/README.md.
 
 ## Non-negotiables
+
 - Frozen wire constants stay byte-identical (CAR_NS_URL string lives in Go ids too — copy verbatim).
 - No new Python deps. Go deps: stdlib only if possible (no YAML — IR is JSON; uuid5 is sha1 —
   hand-roll, no external uuid dep needed).
@@ -286,6 +300,8 @@ wall clock + peak RSS; print a small table. Run once and record results in go/RE
 
 ## Stage B adjustments (recorded deviations — the Python source won)
 
+<!-- markdownlint-disable MD029 -- deviations are numbered across both stages -->
+
 6. **The live runtime is Python 3.11, not 3.10** (the doc's parse_ts note
    named 3.10): zeek_conn's `_parse_ts` fromisoformat path therefore has
    3.11's LENIENT grammar, and the Go port matches the runtime — any-width
@@ -324,3 +340,5 @@ wall clock + peak RSS; print a small table. Run once and record results in go/RE
     behavior is identical because the engine never serializes the raw
     record and keep-lists never name the cache key. `Record.Set`
     invalidates the field's parse, mirroring the Python `is raw` check.
+
+<!-- markdownlint-enable MD029 -->

@@ -13,7 +13,7 @@ Dataset: `data_store/processed/` — READ-ONLY hunt. All values below are real, 
 ## The four hosts (machine-SID ↔ RID ↔ username reconciliation, real values)
 
 | Host | Source artefacts | Machine SID | RID → username (real) |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **DESKTOP-PM6C56D** (evtx hostname `WIN-1M3263ACE5D`, pre-rename; computer acct `WIN-1M3263ACE5D$`) | `log2timeline/jsonl/DESKTOP-PM6C56D.jsonl` (disk, 6.6GB) | `S-1-5-21-2734969515-1644526556-1039763013` | **1001→jcloudy** (login 15/23), **1000→defaultuser0** (login 2), 500→Administrator, 501→Guest, 503→DefaultAccount, 504→WDAGUtilityAccount, 513→(Domain Users group) |
 | **memdump.mem** | `volatility/memdump.mem/` (memory → `car.db` + anamnesis plugins) | `S-1-5-21-2899045035-919344695-3383792992` | **500→Administrator**, **1000→gt** (`C:\Users\gt`), **1001→scoringbot** (`C:\Users\scoringbot`) |
 | **DESKTOP-M913391** | `windows_logs/unspecified_host/log_EvtxECmd_Output.json` + `signatures/hayabusa/timeline.jsonl` | `S-1-5-21-3081547798-3199192215-1922722758` | **100137→JDH** (`DESKTOP-M913391\JDH`, `C:\Users\JDH`) |
@@ -23,7 +23,7 @@ Zeek network artefacts (`zeek/*/*.json`): **zero SIDs, zero `\Users\`** — as e
 
 ### THE identity spine (DESKTOP-PM6C56D / jcloudy) — the canonical reconciliation chain
 
-```
+```text
 SAM  (windows:registry:sam_users)           Username: jcloudy   RID: 1001   Login count: 15
    +  ProfileList machine SID                S-1-5-21-2734969515-1644526556-1039763013
    =  full SID                               S-1-5-21-2734969515-1644526556-1039763013-1001
@@ -34,6 +34,7 @@ SAM  (windows:registry:sam_users)           Username: jcloudy   RID: 1001   Logi
    -> google_drive_sync_log (app self-binds): "Using SID PySID:S-1-5-21-2734969515-1644526556-1039763013-1001
                                                 for account 'DESKTOP-PM6C56D\jcloudy'"
 ```
+
 A single derivation of `...-1001 = jcloudy = C:\Users\jcloudy` attributes **every** row in the convergence table below.
 
 ---
@@ -41,7 +42,7 @@ A single derivation of `...-1001 = jcloudy = C:\Users\jcloudy` attributes **ever
 ## Convergence keys — same SID/user across ≥2 artefacts
 
 | value (SID / user) | artefacts it appears in | normalised to CAR user/uid/sid? | link / convergence use |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **jcloudy** = `S-1-5-21-2734969515-1644526556-1039763013-1001` | `\Users\jcloudy` path in ~20 disk data_types: fs:stat (92 909), registry:key_value (28 057), chrome:cache (21 636), google_drive_sync_log (18 700), chrome:cookie (8 863), chrome:history (2 293), pe_coff:file (1 323), msie:webcache (921), chrome:autofill (802), shell_item/shellbags (782), evtx (690), lnk:link (597), distributed_link_tracking (160), userassist (151), olecf:dest_list/jumplist (72), registry:mrulistex (65), registry:bagmru (60), openxml:metadata (55), chrome downloads (42). **SID (RID 1001)** in: evtx (42 838), fs:stat (2 448), registry (917), ntfs:usn_change (268), google_drive (133), prefetch (118), bam (64), task_scheduler (6), deleted_item (5). SAM RID 1001, ProfileList. | **NO** (disk → no CAR store; native `username`=`-`). Real value only in `windows:registry:sam_users` message + 10 evtx/task records. | **Primary convergence spine.** One derivation links web history + shellbags + LNK + jumplists + prefetch + evtx logons + file ownership + Drive sync to the same human. |
 | **defaultuser0** = `...-1039763013-1000` | SAM (`sam_users`, RID 1000, login 2), ProfileList, **BAM** `UserSettings\<SID>` execution (message: `[S-1-5-21-2734969515-1644526556-1039763013-1000]`), `\Users\defaultuser0` (10 348 path hits) | **NO** — BAM `username`=`-`, SID only in message string | Ties OOBE/first-boot program execution (BAM) to the staged default profile; distinguishes automated vs. interactive (jcloudy) activity. |
 | **gt** | memory host RID 1000 = `C:\Users\gt` (anamnesis.registry ProfileList) **AND** 5g-webui Linux utmp `username=gt` | Memory: partial (process/session `User` set); Linux: native `username` populated; **no CAR store for either → not in CAR** | **Cross-host username convergence** — same operator/account name `gt` on the memory Windows host and the 5G Linux host; candidate pivot linking the two captures. |
@@ -57,7 +58,7 @@ A single derivation of `...-1001 = jcloudy = C:\Users\jcloudy` attributes **ever
 **Disk plaso `DESKTOP-PM6C56D.jsonl` — records whose raw line carries a full `S-1-5-21-…-RID` SID while CAR user/uid/sid = null (no CAR store exists for disk, so 100% unnormalised):**
 
 | data_type (artefact) | records carrying an S-1-5-21 SID | native `username` |
-|---|---|---|
+| --- | --- | --- |
 | windows:evtx:record | 48 230 | `-` (SID lives in `strings` / `xml_string` array) |
 | windows:registry:key_value | 4 282 | `-` (SID in `key_path`/message, e.g. HKU\<SID>, ProfileList) |
 | fs:stat | 2 544 | `-` (owner SID in NTFS security descriptor) |
@@ -73,7 +74,7 @@ Native `username` field across the **entire** 4 169 774-record disk timeline: `"
 **Memory CAR store `car.db` (the only populated CAR db) — identity-field coverage of populated tables:**
 
 | CAR table | rows | user | uid | sid / owner | verdict |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | `process` | 180 | 159 | 164 | sid 164 | **normalised** (only well-behaved table) |
 | `user_session` | 9 | 4 | 9 | login_id 9 | uid always set; `user` null for font-driver-host SIDs (S-1-5-90/96-*) |
 | `file` (MFTScan) | 31 828 | **0** | **0** | owner 0 / owner_uid 0 | **0% — every identity column null** |

@@ -16,6 +16,7 @@ Source of truth: `car_data_model.json` (lines 337-363) and
 - **Actions (4):** create, remote_create, suspend, terminate
 
 Semantics that drive the whole catalogue (from `thread.yaml`):
+
 - `src_pid`/`src_tid` = **the CREATOR** — the process/thread that *created* the new thread.
 - `tgt_pid`/`tgt_tid` = **the new thread** — the process it runs in + the new thread's id.
 - `remote_create` = a `create` where `src_pid != tgt_pid` (cross-process = injection).
@@ -26,7 +27,7 @@ Semantics that drive the whole catalogue (from `thread.yaml`):
 ## The two source lanes in this repo
 
 | Lane | Engine | Object/action emitted | Where |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Sysmon EID 8 (CreateRemoteThread)** | `byakugan` | `thread/remote_create` | `byakugan/byakugan/mappings/sysmon.py` L442-467; source card `sources/evtx_sysmon.yaml` L319-339 |
 | **Memory / Volatility 3** | `anamnesis` | `thread/create` | plugin `Anamnesis internal/collect (collectThreads)`; map `Anamnesis mappings.yaml` (+ built-in fallback `windows.thrdscan`) |
 
@@ -56,7 +57,7 @@ definitive). Enrichment inheritance from the owning **source** process:
 `byakugan/byakugan/relationships.yml` L21-29 (`exe, image_path, command_line, user, sid, fqdn, hostname, ppid`).
 
 | field | source → native field | action | currently mapped? (yes+where / NO) | confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | hostname | Sysmon EID 8 → `Computer` (first DNS label) | remote_create | **yes** — sysmon.py L462 `hostname:_HOSTNAME`; also enrich-inheritable | high. Derived (first label of Computer). |
 | src_pid | Sysmon EID 8 → `SourceProcessId` | remote_create | **yes** — sysmon.py L454 `src_pid:payload("SourceProcessId")` | high, direct. The creator/injector process = the ACTING/owner process. |
 | src_tid | — (no source-thread id in EID 8) | remote_create | **NO** | HONEST NO-SOURCE. Sysmon does not record the creating thread. Not recoverable from EID 8. |
@@ -95,7 +96,7 @@ from the image's own registry (`enrich.py` L309-318) + inheritance from the owni
 > a `src_pid`.
 
 | field | source → native field | action | currently mapped? (yes+where / NO) | confidence & caveats |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | hostname | Memory → image registry (`ComputerName`) via enrich | create | **yes (enrich)** — enrich.py L309-318 (`_host_identity`) | high per-artefact. Not from the thread record; from the image's own registry. Null if registry evidence absent. |
 | src_pid | — (creator not recorded in a snapshot) | create | **NO** | HONEST NO-SOURCE. Memory records the thread's owner (=target), not its creator. |
 | src_tid | — | create | **NO** | HONEST NO-SOURCE. |
@@ -127,7 +128,7 @@ threads — Win10 unions it with KeyedWaitChain, gated on the cross-thread TERMI
 ## Actions `suspend` and `terminate` — no source
 
 | action | source in repo? | notes |
-|---|---|---|
+| --- | --- | --- |
 | suspend | **NONE** | No artefact in the repo emits `thread/suspend`. Sysmon has no thread-suspend event; would require ETW Threat-Intelligence provider (`KERNEL_THREATINT_TASK_SUSPENDTHREAD`) or EDR telemetry — neither ingested. HONEST NO-SOURCE. |
 | terminate | **NONE (as a CAR event)** | No artefact emits a `thread/terminate` event. Memory *observes* thread death via `_ETHREAD.ExitTime`, but the plugin surfaces `ExitTime` only as **native evidence on the `create` record** (plugin L301-312, map keeps it L221) — it does not synthesise a terminate action. So `terminate` is unmapped; the death timestamp is queryable but not a canonical action. |
 
@@ -140,7 +141,7 @@ start_function, start_module, start_module_name, user, uid, + the four stack fie
 present. Split by lane:
 
 | field | Sysmon EID 8 (remote_create) | Memory (create) |
-|---|---|---|
+| --- | --- | --- |
 | hostname | yes (direct) | yes (enrich) |
 | src_pid | **yes (only source)** | no |
 | src_tid | no | no |
@@ -158,6 +159,7 @@ present. Split by lane:
 | user_stack_limit | no | **yes (only source)** |
 
 **Field-level takeaways:**
+
 - **`src_pid` is Sysmon-EID-8-only** (memory can't name the creator).
 - **`stack_base`, `stack_limit`, `user_stack_base`, `user_stack_limit` are memory-only** (TEB/KTHREAD
   live state; no log/host artefact carries them). Confirms the task's premise exactly.

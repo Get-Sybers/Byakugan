@@ -29,7 +29,7 @@ rows below.
 ## Attribution
 
 - **Name:** DFIR-Toolkit
-- **URL:** https://github.com/fsfang/DFIR-Toolkit
+- **URL:** <https://github.com/fsfang/DFIR-Toolkit>
 - **Pin:** `667e6284a05f77f4c6504ad79cb9113e744747ba` (shallow clone; HEAD commit
   2025-02-17, "Update README.md")
 - **License:** **none** — no LICENSE file anywhere in the tree; default

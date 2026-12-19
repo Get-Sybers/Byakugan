@@ -22,7 +22,7 @@ value.
 ## Attribution
 
 - **Name:** RetrievIR (+ ParseIR)
-- **URL:** https://github.com/joeavanzato/RetrievIR
+- **URL:** <https://github.com/joeavanzato/RetrievIR>
 - **Pin:** `a6a9c144389d447b2dd744607daeeae2e2f37258` (shallow clone; commit
   dated 2024-08-23, "Updating tool locations")
 - **License:** MIT, "Copyright (c) 2023 panscan"

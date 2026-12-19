@@ -1,4 +1,5 @@
 # Byakugan
+
 <p align="center">
   <img src="https://github.com/user-attachments/assets/2b524ed3-0bb0-48a1-a28e-a887b6124e8c" alt="Project Banner" width="85%">
 </p>
@@ -69,7 +70,7 @@ Byakugan works as an individual component in three shapes:
 
 ## Quickstart
 
-```
+```sh
 git submodule update --init model/sources/car     # the pinned CAR model (the only submodule the engine reads)
 make -C go build                                 # the Go parse engine (Go >= 1.27)
 
@@ -157,7 +158,7 @@ over spindle-keyed observations, and OpenCTI as the wire in both directions —
 What each top-level directory is, and whether anything runs from it:
 
 | path | what | status |
-|---|---|---|
+| --- | --- | --- |
 | `byakugan/` | the Python package: the CLI, source discovery and routing, enrichment, the relationship cascade, the CAR→ECS and CAR→STIX projections, the STIX/CTI exchange, and the generators (`schema_gen`, `spindle`) and the manifest exporter (`gen_sources`) | **live** — what `pip install -e .` installs and what the image runs from `/opt/byakugan` |
 | `go/` | the parse engine (`go/bin/byakugan-parse`) and the map tables, authored in Go (`go/internal/authoring/maps_<family>.go`) and serialised to the embedded `go/internal/ir/ir.json` | **live** — the single source of truth for every map and predicate; `make -C go build test` |
 | `model/` | the materialised model: `schema/` (the JSON Schema authority the engine validates against — read at run time — with its curated inputs `classes-seed.yaml`, `profiles-seed.yaml` and `matched-evidences.yaml`), `car/`, `superset/`, `relationships/`, `spindle/` (readable snapshots), the two hand-authored boundary contracts — `projection/` (CAR→ECS: what `byakugan load` projects by, and what `elastic/` is rendered from) and `stix/` (CAR→STIX) — and `sources/` (the upstream inputs, all three: the pinned CAR submodule, the vendored ATT&CK data-sources file, the ForensicArtifacts submodule, plus `forensicartifacts.index.json`, the refresh-time index `model/ingest_forensicartifacts.py` writes from it — nothing reads it at run time) | **live** — `schema/` and `projection/` are read at run time; the snapshots are written by `python model/generate.py` / `python -m byakugan.schema_gen` and drift-gated in CI |
@@ -175,7 +176,7 @@ CI gate: `model/spindle/` (`spindle --check`), `model/schema/` (`schema_gen --ch
 ## Documentation
 
 | doc | what |
-|---|---|
+| --- | --- |
 | [docs/Architecture.md](docs/Architecture.md) | principles, components, coverage, the two-store model |
 | [docs/DataModel.md](docs/DataModel.md) | CAR (13) + the CAR+ATT&CK superset (38), reconstructed live from pinned submodules |
 | [docs/CAR-Pipeline.md](docs/CAR-Pipeline.md) | how the pipeline works end to end |

@@ -62,7 +62,7 @@ and `MicrosoftDocs/win32` `desktop-src/ADSchema/*` raw pages, both fetched
 ## 1. Workstream A — the license-clean primary per tier
 
 | guid-sources.md tier | primary source (pin) | licence | scale / shape |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `dfir-curated` | EricZimmerman/GuidMapping @ `f68fb31`, `Resources/GuidToName.txt` | **MIT** (© 2026 E. Zimmerman) | 14,464 `guid\|display` rows — the live upstream of which davehull's `$EZGuidHT` (371) is a stale vendored subset; it is the table the EZ tools themselves resolve against |
 | `header-dump` | marlersoft/win32json @ `071df49`, `api/*.json` | **MIT** (© Microsoft) | 304 files; 5,431 constants of type `Guid` (`{"Name":"FOLDERID_Downloads","Value":"374de290-123f-4565-9164-39c4925e467b"}` verified) + 9,996 types carrying a `Guid` (7,579 COM interfaces → the `IID_` space); `version.txt` pins the win32metadata release (31.0.4-preview) |
 | `ms-docs` | MicrosoftDocs/win32 `desktop-src/` (unchanged) **+ the ADSchema subtree** (§1.1) | CC-BY-4.0 | knownfolderid / control-panel / property-system as before, plus ~1,800 AD schema pages |
@@ -118,7 +118,7 @@ guid-sources.md establishes the principle ("harvest from the evidence's own
 hive"); this is the concrete map, each with its layout documentation:
 
 | Registry key (harvest) | Yields | Layout doc |
-|---|---|---|
+| --- | --- | --- |
 | `…\Explorer\FolderDescriptions\{GUID}` | known-folder name, `ParentFolder`, `RelativePath` — **this host's** folder mapping, redirection included (beats any static default path) | winreg-kb `Known-folder-identifiers.md` |
 | `HKCR\CLSID\{GUID}` (+`InprocServer32`) | COM class display name + implementing DLL — naming *and* the observed-vs-stock hijack baseline | winreg-kb `COM-class-identifiers.md` |
 | `…\WINEVT\Publishers\{GUID}` | ETW provider name map (the parent doc's harvest, `definitive`) | — |
@@ -144,7 +144,7 @@ process-creation time, epoch seconds | counter since driver start | tail.
 Validated against our own fixture
 (`go/internal/adapt/testdata/winevt_vectors.json`, run 2026-09-23):
 
-```
+```text
 guid = {DFAE8213-70EB-5CDD-0000-0010F66D0A00}   UtcTime = 2019-05-16 14:17:15.753
 epoch u32 = int(Data3 + Data2, 16) = 0x5CDD70EB = 1558016235
           → 2019-05-16T14:17:15Z   == UtcTime, to the second
@@ -281,7 +281,7 @@ New derive-rule candidates surfaced by §2: Sysmon start-time extraction
 ## 4. Verification status
 
 | Claim | Status |
-|---|---|
+| --- | --- |
 | GuidMapping is MIT, 14,464 rows, `guid\|name` | **verified** (cloned, counted, licence read) |
 | win32json is MIT/Microsoft, GUIDs as plain strings, 5,431 + 9,996 | **verified** (cloned, counted, sample parsed) |
 | win32metadata vendored-header licence carve-out | **verified** (LICENSE read) |

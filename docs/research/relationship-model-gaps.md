@@ -42,7 +42,7 @@ file-handle pattern of #107/#108).
 What the model already declares — the floor this register measures from:
 
 | layer | declares |
-|---|---|
+| --- | --- |
 | `cascade_relationships.yml spoke_owner` | 32 (object, action) → verb entries across 11 objects |
 | `cascade_relationships.yml edges` | 5 special edges: `parent_process`/created, `process_access`/accessed, `thread_injection`/accessed, `file_executed`/executed, `auth_session`/created |
 | `cascade_relationships.yml default_spoke_verb` | `accessed` — the silent fallback for every undeclared pair |
@@ -75,7 +75,7 @@ Recommended verb per pair — every recommendation is a verb **already in the
 target) triple exists in ATT&CK under the element aliasing of §2:
 
 | object/action | today | recommend | typing | grounding (component) |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | registry/access | default | `accessed` | exact | Windows Registry Key Access |
 | registry/create | default | `created` | exact | Windows Registry Key Creation |
 | registry/delete | default | `deleted` | exact | Windows Registry Key Deletion |
@@ -164,7 +164,7 @@ tighten the test to assert exact-typed edges stay exact across pin bumps.
 ### 3.1 Joins the engine resolves that produce no edge (engine gaps)
 
 | join | resolved as | missing edge | verb (typing) |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | R3 zeek spoke→flow (`_link_zeek_spoke_to_flow`) | `native.flow_guid` + `flow_link` on http/file rows | `flow --contained--> http`, `flow --contained--> file` | `contained` (exact aliased: Network Traffic Content) |
 | R1 session lifecycle (`_pair_session_lifecycle`) | `native.session_login_guid`/`session_logout_guid`/`session_end` | — recommend **no edge**: both rows are one session entity; the pairing is lifetime metadata, not a relation between two things | decision to ratify |
 
@@ -250,7 +250,7 @@ currently homed on an endpoint row because CAR has no edge to put them on.
 Byakugan does. The register:
 
 | edge | association properties | source of the fact |
-|---|---|---|
+| --- | --- | --- |
 | `process --accessed--> file` (file/access) | `access_level`, `handle_value` | **done** (#108; Anamnesis handles) |
 | `process --accessed--> process` (`process_access`) | `access_level`, `call_trace`, `target_address` | CAR process fields: "Permissions level at which the **target process is accessed**", "Stack trace … of process open/access call", "address range which is accessed" — per-(source,target) facts; Sysmon 10 `GrantedAccess`/`CallTrace` |
 | `process --accessed--> process` (`thread_injection`) | `start_address`, `start_function`, `start_module`, `new_thread_id` | CAR thread fields: where execution begins **in the target**; Sysmon 8 `StartAddress`/`StartFunction`/`StartModule`/`NewThreadId` |
@@ -280,7 +280,7 @@ value), so these *work* — but their kind/scope/stability, the entire point of
 the registry, is unrecorded:
 
 | undeclared form | object | minted by (Anamnesis) | stability note the entry must state |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `thread-<offset>` | thread | `windows.thrdscan`, `windows.anamnesis.threads` | per-image `_ETHREAD` offset (decimal) |
 | `module-<pid>-<base>` | module | `windows.dlllist`, `windows.anamnesis.modules` | per-image; pid+base pair |
 | `driver-<offset>` | driver | `windows.modules` | per-image |
@@ -415,7 +415,7 @@ Validation per increment, as #109 specifies: `python model/generate.py` ·
 ## 9. Decisions — RULED by the owner (2026-09-22); how each landed
 
 | # | decision | ruling | landed as |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | D1 | email verbs | **email has action verbs — they are in CAR** (`data_model/email.yaml`): CAR is upstream research too, so the verbs ground in CAR's own action definitions, catalogue-typed | all five declared: deliver→`created`, block→`stopped`, redirect→`modified`, quarantine→`locked`, delete→`deleted` (§10.1) |
 | D2 | pause/close/suspend | **needs more detailed research** — "if it doesn't fit neatly it's either not handled correctly or not researched properly; the graph has three layers: vectors, transactions, associations" | researched through that lens (§10.2); all three resolved and declared: pause→`modified` (exact), suspend→`accessed`, close→`terminated` |
 | D3 | user-dimension edges | **user grounds in sid/username as CAR states**; an association layer accrues on the SID (non-domain emails, alias accounts); account→account is a transaction — "logged in as or impersonated, or perhaps it's all impersonate" | the ACTOR edges (§10.3): `derived.actors` rules + `derive.actor_edges` — user→process/session `created` (exact triples), subject→target `attempted to authenticate` (the impersonation transaction; `impersonated` is not a catalogue verb) |
@@ -432,7 +432,7 @@ data element (email), **CAR's action definitions are the research base** —
 read verbatim from the pin:
 
 | action | CAR definition (`data_model/email.yaml`) | verb | reading |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | deliver | "an email being **sent to an end recipient**" | `created` | the message comes to exist at the recipient side (CAR-Relations §email: only deliver asserts server-side delivery) |
 | block | "an email being **blocked by the email server**" | `stopped` | the server stopped the delivery transaction |
 | redirect | "an email being **redirected**" | `modified` | its routing changed |
