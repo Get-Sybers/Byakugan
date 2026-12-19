@@ -1,6 +1,7 @@
 ---
 # pre-commit configuration, run with prek (https://prek.j178.dev); the
 # handbook's Go set (repository/template/001-go) with the changes marked below.
+# All CI configuration lives in .github/, so hooks name their config file.
 #
 # THIS FILE IS THE SINGLE SOURCE OF TRUTH FOR LINTER VERSIONS.
 #   * Locally: prek runs every hook below on commit.
@@ -8,8 +9,8 @@
 #              markdownlint-cli2, and its Go gate reads the golangci-lint pin.
 #
 # Install : uv tool install prek      (or: pipx install prek)
-# Enable  : prek install              (installs pre-commit + commit-msg hooks)
-# Run all : prek run --all-files
+# Enable  : prek install --config .github/.pre-commit-config.yaml
+# Run all : prek run --config .github/.pre-commit-config.yaml --all-files
 minimum_pre_commit_version: "4.0.0"
 default_install_hook_types: [pre-commit, commit-msg]
 default_stages: [pre-commit]
@@ -60,6 +61,7 @@ repos:
         # .editorconfig-checker.json turns off IndentSize only: aligned
         # continuation lines are deliberate. gofmt owns Go formatting, and Go raw
         # strings (SQL, usage text) carry their own spacing.
+        args: [-config, .github/.editorconfig-checker.json]
         exclude: \.go$
 
   # --------------------------------------------------------------------- YAML
@@ -67,13 +69,14 @@ repos:
     rev: v1.38.0
     hooks:
       - id: yamllint
-        args: [--strict]
+        args: [--strict, --config-file, .github/.yamllint]
 
   # ----------------------------------------------------------------- Markdown
   - repo: https://github.com/DavidAnson/markdownlint-cli2
     rev: v0.23.3
     hooks:
       - id: markdownlint-cli2
+        args: [--config, .github/.markdownlint-cli2.yaml]
 
   # ------------------------------------------------------------------- shell
   - repo: https://github.com/shellcheck-py/shellcheck-py
@@ -90,6 +93,7 @@ repos:
     rev: v8.30.1
     hooks:
       - id: gitleaks
+        args: [--config, .github/.gitleaks.toml]
 
   # ---------------------------------------------------------- GitHub Actions
   - repo: https://github.com/rhysd/actionlint
@@ -107,7 +111,7 @@ repos:
       - id: check-github-workflows
   - repo: local
     hooks:
-      # Every `uses:` must be pinned to a full commit SHA (see .pinact.yaml).
+      # Every `uses:` must be pinned to a full commit SHA (see .github/pinact.yaml).
       - id: pinact
         name: pinact (actions are SHA-pinned)
         language: golang
@@ -119,12 +123,12 @@ repos:
 
   # ------------------------------------------------------------------ Ansible
   # The only Ansible content is the CI controller manifest; lint just that path
-  # at the production profile (.ansible-lint).
+  # at the production profile (.github/.ansible-lint).
   - repo: https://github.com/ansible/ansible-lint
     rev: v26.9.0
     hooks:
       - id: ansible-lint
-        args: [.github/ci-deployment/]
+        args: [-c, .github/.ansible-lint, .github/ci-deployment/]
 
   # ------------------------------------------------------------- commit style
   - repo: https://github.com/compilerla/conventional-pre-commit
@@ -142,3 +146,4 @@ repos:
     rev: v2.14.0
     hooks:
       - id: golangci-lint-config-verify
+        args: [--config, .github/.golangci.yml]

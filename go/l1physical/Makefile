@@ -25,5 +25,5 @@ ddl-check:
 
 lint:
 	@command -v golangci-lint >/dev/null 2>&1 || { echo "golangci-lint is not installed: see https://golangci-lint.run/docs/welcome/install/"; exit 1; }
-	golangci-lint config verify
-	golangci-lint run ./...
+	golangci-lint config verify --config ../../.github/.golangci.yml
+	golangci-lint run --config ../../.github/.golangci.yml ./...

@@ -10,15 +10,19 @@ All notable changes are documented here, following
 
 - CI is a thin caller of [BalrogsGate](https://github.com/Get-Sybers/BalrogsGate)
   v0.1.0 (`.github/workflows/ci.yml`, replacing `lint.yml`): the lint tier
-  (every `.pre-commit-config.yaml` hook over every file — YAML, the Ansible
-  controller manifest, workflows, editorconfig, secrets — a gitleaks scan of
-  history, a comment budget and the PR-title check), the docs tier (Markdown,
-  offline links, spelling), BalrogsGate's native Go gate over `go/` and
-  `go/l1physical/`, and this repository's Python harness gate, all behind one
-  `all_green` check. The handbook's mandatory files come with it
-  (`.pre-commit-config.yaml`, `.markdownlint-cli2.yaml`, `lychee.toml`,
-  `.gitleaks.toml`, `.pinact.yaml`, `.github/zizmor.yml`, `SECURITY.md` at the
-  root), plus the `get_sybers.ci_deployment` manifest in `.github/ci-deployment/`.
+  (every hook in `.github/.pre-commit-config.yaml` over every file — YAML, the
+  Ansible controller manifest, workflows, editorconfig, secrets — a gitleaks
+  scan of history, a comment budget and the PR-title check), the docs tier
+  (Markdown, offline links, spelling), BalrogsGate's native Go gate over `go/`
+  and `go/l1physical/`, and this repository's Python harness gate, all behind
+  one `all_green` check. All CI configuration lives in `.github/`: the
+  handbook's mandatory files (`.pre-commit-config.yaml`, `.yamllint`,
+  `.markdownlint-cli2.yaml`, `lychee.toml`, `.gitleaks.toml`, `pinact.yaml`,
+  `zizmor.yml`), `.golangci.yml`, `.ansible-lint`, `_typos.toml`,
+  `.editorconfig-checker.json`, `SECURITY.md` and the `get_sybers.ci_deployment`
+  manifest in `.github/ci-deployment/`; only `.editorconfig`, `.gitattributes`
+  and `.gitignore`, which git and editors read from the root, stay there. Run
+  the hooks with `prek run --config .github/.pre-commit-config.yaml`.
   Dependabot now also updates `go/l1physical`.
 - The repository-level pieces of the get-sybers standard (DX_DFIR
   `docs/reference/build-and-test.md`): golangci-lint v2 over the Go engine

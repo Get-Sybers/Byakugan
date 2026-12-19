@@ -115,11 +115,12 @@ The import package is `byakugan` — write all code against it.
 
 CI (`.github/workflows/ci.yml`) is a thin caller of
 [BalrogsGate](https://github.com/Get-Sybers/BalrogsGate), pinned to an exact
-release. On every event its lint tier runs every hook in
-`.pre-commit-config.yaml` (YAML, Ansible, workflows, secrets, editorconfig),
+release, and all CI configuration lives in `.github/`. On every event its lint
+tier runs every hook in `.github/.pre-commit-config.yaml` (YAML, Ansible,
+workflows, secrets, editorconfig),
 scans every commit with gitleaks, holds each file and the repository to a
 comment budget, and checks the PR title is a Conventional Commit; its docs tier
-lints Markdown, offline links and spelling (`_typos.toml`). Then, unless only
+lints Markdown, offline links and spelling (`.github/_typos.toml`). Then, unless only
 documentation changed, its Go gate runs gofmt, `go vet`, `go mod tidy -diff`,
 golangci-lint, build and test (on amd64 and arm64) and govulncheck for each of
 `go/` and `go/l1physical/`, and the `python` job runs `spindle --check` (the
@@ -127,7 +128,8 @@ identity registry, its snapshot and the golden vectors), `l1physical --check`,
 `ir-check` (every IR predicate is ported) and `gen-ir --check` (ir.json is in
 step with the authoring tables), then `pytest` — with the submodules checked
 out. `all_green` is the one required check. Run the hooks locally with
-`prek run --all-files`. The
+`prek run --config .github/.pre-commit-config.yaml --all-files`, and install
+them with `prek install --config .github/.pre-commit-config.yaml`. The
 `elastic-e2e` workflow (path-filtered, or by hand) starts a throwaway
 Elasticsearch + Kibana with plain `docker run` and runs
 `scripts/e2e_elastic.py` against it — this repo ships no stack or Dockerfile

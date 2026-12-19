@@ -11,11 +11,10 @@
 # manifest, linter versions)
 /.github/                           @Get-Sybers
 /.github/ci-deployment/             @Get-Sybers
-/.pre-commit-config.yaml            @Get-Sybers
-/.pinact.yaml                       @Get-Sybers
+/.github/.pre-commit-config.yaml    @Get-Sybers
 /go/Makefile                        @Get-Sybers
 /go/go.mod                          @Get-Sybers
-/.golangci.yml                      @Get-Sybers
+/.github/.golangci.yml              @Get-Sybers
 /pyproject.toml                     @Get-Sybers
 /requirements.txt                   @Get-Sybers
 /requirements-dev.txt               @Get-Sybers
