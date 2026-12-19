@@ -1,5 +1,7 @@
 """BITS -> http and TerminalServices -> user_session grabs (epic #86)."""
 import json
+
+from byakugan import enrich
 from go_engine import go_normalize
 
 
@@ -45,6 +47,48 @@ def test_ts_session_userdata_and_local_is_null_ip():
     rdp = go_normalize("evtx_rdp", _ts(21, "10.0.0.9"))
     assert rdp["src_ip"] == "10.0.0.9"                 # a real remote source
 
+
+# --- R4: a BITS stop event closes the transfer its start event opened ---------
+def _transfer(eid, record_id, when, transfer_id="{C4110F1E-7B1A-4F0A-9D0B-2F3E4A5B6C7D}", **o):
+    rec = _bits(EventId=eid, EventRecordId=record_id, TimeCreated=when)
+    data = json.loads(rec["Payload"])["EventData"]["Data"]
+    for d in data:
+        if d["@Name"] == "transferId":
+            d["#text"] = transfer_id
+        if d["@Name"] in o:
+            d["#text"] = o[d["@Name"]]
+    rec["Payload"] = json.dumps({"EventData": {"Data": data}})
+    return go_normalize("evtx_bits", rec)
+
+
+def test_r4_bits_stop_is_paired_with_its_start_by_transfer_id():
+    start = _transfer(59, 3, "2018-03-27T12:11:42+00:00", bytesTransferred="0")
+    stop = _transfer(60, 4, "2018-03-27T12:11:44+00:00")
+    other = _transfer(60, 9, "2018-03-27T12:20:00+00:00",
+                      transfer_id="{00000000-1111-2222-3333-444444444444}")
+    by = {e["guid"]: e for e in enrich.enrich([start, stop, other])}
+    s, e = by[start["guid"]]["_native"], by[stop["guid"]]["_native"]
+    assert e["transfer_start_guid"] == start["guid"] and e["transfer_link"] == "definitive"
+    assert s["transfer_stop_guid"] == stop["guid"]
+    assert s["transfer_end"] == "2018-03-27T12:11:44+00:00"
+    # a stop whose transfer never started in this log is linked to nothing
+    assert "transfer_start_guid" not in by[other["guid"]]["_native"]
+
+
+def test_r4_pairs_each_retry_with_its_own_start_and_never_across_hosts():
+    first = _transfer(59, 1, "2018-03-27T12:00:00+00:00")
+    stop1 = _transfer(60, 2, "2018-03-27T12:00:05+00:00")
+    retry = _transfer(59, 3, "2018-03-27T12:10:00+00:00")
+    stop2 = _transfer(60, 4, "2018-03-27T12:10:07+00:00")
+    by = {e["guid"]: e for e in enrich.enrich([first, stop1, retry, stop2])}
+    assert by[stop1["guid"]]["_native"]["transfer_start_guid"] == first["guid"]
+    assert by[stop2["guid"]]["_native"]["transfer_start_guid"] == retry["guid"]
+    # the same transfer id on another host is another host's transfer
+    elsewhere = _transfer(60, 7, "2018-03-27T12:00:09+00:00")
+    elsewhere["source_host"] = "OTHER-HOST"
+    lone = _transfer(59, 1, "2018-03-27T12:00:00+00:00")
+    by = {e["guid"]: e for e in enrich.enrich([lone, elsewhere])}
+    assert "transfer_start_guid" not in by[elsewhere["guid"]]["_native"]
 
 # --- Security 4907: the auditing settings on a file were changed --------------
 # SYNTHETIC, in the EvtxECmd shape. The map was written against 1,686 real
