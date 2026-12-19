@@ -50,6 +50,9 @@ packages = ["byakugan", "byakugan.mappings", "byakugan.elastic",
 # pinned submodules, so they are not shipped; only the owned data files are.
 byakugan = ["cascade_relationships.yml", "relationships.yml", "spindle.yml",
             "car_source_schema.yaml",
+            # the node set of the well-known v1 GUIDs (native_ids' MAC gate),
+            # written by model/ingest_wellknown_guids.py
+            "wellknown_guid_nodes.json",
             # model/schema — the schema authority, shipped as package data
             # (byakugan/_schema is a symlink into model/schema; the build
             # copies the resolved files). byakugan.schemadata resolves the

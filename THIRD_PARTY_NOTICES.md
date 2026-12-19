@@ -1,0 +1,42 @@
+# Third-party notices
+
+Data this repository ships that is derived from third-party work, and the
+terms it is used under. Each entry names the file, what it is derived from and
+the pin it was built at; the pin also rides in the file's own header.
+
+Content that is vendored verbatim keeps its notice beside it and is not
+repeated here: the OASIS STIX 2.1 schemas
+([`model/schema/vendor/oasis/VENDOR.md`](model/schema/vendor/oasis/VENDOR.md)),
+the STIX 2.1 specification text (`docs/standards/`) and the ATT&CK data-sources
+file (`model/sources/attack-datasources/`, pin in its header). The CAR and
+ForensicArtifacts catalogues are submodules, fetched with their own licences.
+
+## Well-known GUID node set — `byakugan/wellknown_guid_nodes.json`
+
+The node (the last 12 hex digits) of every version-1 GUID in two published
+GUID tables. `byakugan/native_ids.py` reads it to tell a hardware MAC from the
+node of a published constant. Rebuilt by `model/ingest_wellknown_guids.py`
+from a checkout of each source; neither source is redistributed, only the
+node set derived from them.
+
+| source | pin | licence |
+| --- | --- | --- |
+| [EricZimmerman/GuidMapping](https://github.com/EricZimmerman/GuidMapping), `GuidMapping/Resources/GuidToName.txt` | `96ce8e635847532b405a4ddd6d669538e7890dc6` | MIT, Copyright (c) 2026 Eric Zimmerman |
+| [marlersoft/win32json](https://github.com/marlersoft/win32json), `api/*.json` (win32metadata 31.0.4-preview) | `071df4995290b72320010ecfc2fca51946b5c6b4` | MIT, Copyright (c) Microsoft Corporation |
+
+The MIT terms both sources carry:
+
+> Permission is hereby granted, free of charge, to any person obtaining a copy
+> of this software and associated documentation files (the "Software"), to
+> deal in the Software without restriction, including without limitation the
+> rights to use, copy, modify, merge, publish, distribute, sublicense, and/or
+> sell copies of the Software, and to permit persons to whom the Software is
+> furnished to do so, subject to the following conditions: The above copyright
+> notice and this permission notice shall be included in all copies or
+> substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS",
+> WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+> TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+> NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+> LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
+> CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+> SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

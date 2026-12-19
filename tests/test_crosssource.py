@@ -8,6 +8,8 @@ execution artefact the run — converged into more than any one source held.
 """
 import os
 
+import pytest
+
 from byakugan import crosssource, store
 
 
@@ -242,6 +244,32 @@ def test_native_id_ignores_com_clsid_noise(tmp_path):
             if c["tier"] == "definitive_native_id"] == []
 
 
+@pytest.mark.parametrize("guid", [
+    "20D04FE0-3AEA-1069-A2D8-08002B30309D",     # My Computer CLSID
+    "31B2F340-016D-11D2-945F-00C04FB984F9",     # Default Domain Policy GPO
+    "F750E6C3-38EE-11D1-85E5-00C04FC295EE",     # the CatRoot subsystem GUID
+])
+def test_wellknown_guid_never_bridges_unrelated_hosts(tmp_path, guid):
+    d = str(tmp_path)
+    # F1: two unrelated hosts whose registries merely mention the same
+    # published constant. Its node is a vendor machine's NIC, not theirs.
+    _store(d, "a", [_row("registry", "key_edit", "a-1", "HOST-A",
+                         {"key_path": rf"HKLM\Software\Classes\CLSID\{{{guid}}}"})])
+    _store(d, "b", [_row("registry", "key_edit", "b-1", "HOST-B",
+                         {"key_path": rf"HKCU\Software\Classes\CLSID\{{{guid}}}\x"})])
+    assert crosssource.converge(d) == []
+
+
+def test_native_mac_column_must_be_a_hardware_mac(tmp_path):
+    d = str(tmp_path)
+    # a store built before the F1 gate lifted the My Computer CLSID's node
+    # into mac_address; the column is validated before it is joined on
+    bogus = "08:00:2b:30:30:9d"
+    _store(d, "a", [dict(_row("registry", "key_edit", "a-1", "HOST-A", {"k": "v"}), mac_address=bogus)])
+    _store(d, "b", [dict(_row("registry", "key_edit", "b-1", "HOST-B", {"k": "w"}), mac_address=bogus)])
+    assert crosssource.converge(d) == []
+
+
 def test_native_id_single_source_is_not_a_convergence(tmp_path):
     d = str(tmp_path)
     vol = r"\\?\Volume{09931f21-7faf-44a9-81d8-1e73c14b9eaf}"
@@ -269,3 +297,4 @@ def test_image_lead_never_crosses_hosts(tmp_path):
     _store(d, "s2", [_proc("y", host="HOSTB", exe="cmd.exe")])
     # no shared hash, different hosts -> no image convergence
     assert [c for c in crosssource.converge(d) if c["tier"] == "heuristic_image"] == []
+
