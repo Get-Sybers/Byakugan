@@ -354,6 +354,8 @@ or external form.
 - **ICS adds nothing**: `contribution-ics/` is a strict subset for our
   objects (its `assets.yml`/`operational_databases.yml` carry no
   relationships).
+- *(2026-12-19: R4 is built as a start/stop pairing by `transferId`; R7 is
+  still a spec; 7040 is mapped to `service/modify`.)*
 - **R4/R7 doc-engine drift**: CAR-Relations.md's rule table marks R4 (BITS
   `transferId` assembly) and R7 (7045→4688 service image join, weak) as
   implemented; neither exists in `enrich.py` (the BITS map in

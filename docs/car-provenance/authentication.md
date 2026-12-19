@@ -11,6 +11,17 @@
 - Design law: `byakugan/docs/CAR-Relations.md` (authentication ← 4624/4625; identity/joins/inheritance/limits).
 - Real evidence inspected: `data_store/processed/windows_logs/unspecified_host/log_EvtxECmd_Output.json` (85 records — **Sysmon EID 1/45 & 5/40 only, NO Security channel**), `data_store/processed/zeek/*/ssh.json` (real SSH auth, `auth_success` present), zeek dirs (conn/dns/files/http/notice/ssh/ssl/weird/x509 — **no kerberos/ntlm/radius/smtp**), `data_store/processed/linux_logs/` (empty).
 
+> **Since this catalogue was written** (checked 2026-12-19): Security 4768,
+> 4769, 4771 and 4776 are mapped by `evtx_kerberos_ntlm`
+> (`go/internal/authoring/maps_evtx_kerberos_ntlm.go`). Status 0 is a
+> `success`, any other Status a `failure` with the code as `decision_reason`,
+> and a record with no readable Status asserts neither. `method` is the
+> constant `Kerberos` on the three Kerberos events (MITRE's own example
+> value; the encryption type stays native) and the package name on 4776;
+> `auth_target` is the service name on 4769 only; the client address stays
+> native, as on 4624. Gaps 1 and 2 of §4 are closed; the tables below still
+> show those rows as unmapped.
+
 ---
 
 ## 1. What the pipeline maps TODAY (the whole of it)

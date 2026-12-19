@@ -25,8 +25,8 @@ make -C go fmt
 | `internal/ir` | embedded IR load + validation |
 | `internal/record` | the input-record type: ordered object, blank rule, Python str()/truthiness/strip/int()/float(), EvtxECmd Payload lazy parse (stripped view) + `EvtxPayloadField` (unstripped gating view) |
 | `internal/readers` | `iter_jsonl` semantics: utf-8-sig, errors='replace' maximal subparts, universal newlines, line cleaning; byte-level vectors under `testdata/` |
-| `internal/markers` | the 22-kind resolver (the Python marker DSL's `_resolve`), `parse_ts`, `_clean_ts`, epoch/isoformat rendering; vectors globbed from `testdata/marker_vectors/*.json` (`core.json` = the engine-wide set) |
-| `internal/predicates` | `Register(name, fn)` registry, one `predicates_<family>.go` per map family — all 80 IR predicates; `Check` is a HARD completeness gate (`ir-check` exits 1, `TestRegistryAgainstIR` fails). Vectors globbed from `testdata/predicate_vectors/*.json`, one file per family |
+| `internal/markers` | the 23-kind resolver (the Python marker DSL's `_resolve`), `parse_ts`, `_clean_ts`, epoch/isoformat rendering; vectors globbed from `testdata/marker_vectors/*.json` (`core.json` = the engine-wide set) |
+| `internal/predicates` | `Register(name, fn)` registry, one `predicates_<family>.go` per map family — all 98 IR predicates; `Check` is a HARD completeness gate (`ir-check` exits 1, `TestRegistryAgainstIR` fails). Vectors globbed from `testdata/predicate_vectors/*.json`, one file per family |
 | `internal/spindle` | identity resolution over the normalized event + positional fallback + spindle natives; vectors under `testdata/` |
 | `internal/normalize` | the orchestrator: variant select → action gate → exact event key order → natives → props → guid LAST |
 | `internal/adapt` | the winevt RULES table (wrapped Plaso winevt/winevtx row → EvtxECmd shape) and the jlecmd DestList flatten, ported from `byakugan/adapters/` |

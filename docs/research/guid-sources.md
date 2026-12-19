@@ -1,7 +1,7 @@
 # Windows GUID sources — the enrichment table & structural dissection
 
-**Status:** research (nothing here is implemented; one correctness finding, F1
-below, is actionable now).
+**Status:** research. Step 1 of the order of attack, the noise gate that fixes
+F1, is implemented (see **F1 — what shipped**); the rest is not.
 **Ground truth:** Byakugan @ `c9c6104`, GoDFIR-toolz @ `ee688cf`;
 [davehull/Resolve-WindowsGUID.ps1](https://gist.github.com/davehull/b6c119e3afd63053bb92)
 @ `01768fb`;
@@ -208,6 +208,49 @@ version-4-altered copy of a real CLSID.
 
 Fix = Workstream A's noise gate (membership set + the timestamp plausibility
 window from Workstream B), plus the unmodified CLSID as a regression test.
+
+### F1 — what shipped
+
+`native_ids` now treats a version-1 GUID's node as a hardware MAC only when
+all three hold (`byakugan/native_ids.py`, tests in `tests/test_native_ids.py`
+and `tests/test_crosssource.py` on the unmodified GUIDs):
+
+1. the GUID is RFC-variant (the fourth group opens with `8`, `9`, `a` or `b`);
+2. its embedded time falls between 2000-01-01 and a year past the run;
+3. its node is not one a well-known GUID bears.
+
+Three things differ from the plan above, each because of a measurement.
+
+- **A node set, not a GUID membership set.** Built from the two
+  licence-clean corpora (GuidMapping and win32json, 28,059 GUIDs, 5,670 of
+  them version-1), a membership set misses both the Default Domain Policy GPO
+  and the very CLSID this section reproduces: neither is in either corpus.
+  The node of every version-1 GUID in the corpora (931 nodes,
+  `byakugan/wellknown_guid_nodes.json`) catches the GPO, because other
+  published GUIDs were minted on the same machine. A node listed there minted
+  a published constant, so it is never an evidence host's NIC.
+- **A floor of 2000, not about 1995.** The reproduced CLSID
+  (`f750e6c3-38ee-11d1-…`, the CatRoot subsystem GUID) was minted in 1997 and
+  its node is in neither corpus, so only the time window can reject it. The
+  Windows subsystems that mint host-unique version-1 ids (link tracking, the
+  mount manager, network interfaces) ship with Windows 2000, and 87% of the
+  well-known version-1 corpus predates it.
+- **Literal MACs are gated too.** The null, broadcast and multicast addresses
+  and the pseudo-nodes (`44:45:53:54:00:00`, the Windows dial-up adapter)
+  joined hosts the same way.
+
+**What it does not catch.** Holding one corpus out and gating with the other
+leaves 4% to 11% of the unseen well-known version-1 GUIDs yielding a MAC
+(188 of 4,269, and 99 of 915). A published constant minted after 2000 on a
+machine no corpus knows, a third-party COM class for instance, still passes,
+and two hosts that both mention it still join at the definitive tier. A
+deny-list cannot close that. Mining a version-1 node only where the context
+says the GUID is host-minted (a droid field, a `Volume{…}` token, an
+interface key) would, and is the natural form of step 4 below.
+
+The stevemk14ebr header dump was not used: it carries no licence. Rebuild the
+node set with `model/ingest_wellknown_guids.py`; the sources and their pins
+are in `THIRD_PARTY_NOTICES.md`.
 
 ## Workstream A — the tiered well-known-GUID table
 

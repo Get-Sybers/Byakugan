@@ -5,6 +5,26 @@ provenance audits surfaced, ranked by value/effort. Each is a source that
 genuinely exists but the pipeline doesn't (yet) turn into the CAR field. Honest
 no-source fields are listed last — document them as permanent nulls, never fake.
 
+## Status
+
+Checked against the code on 2026-12-19. Done since this list was written:
+
+- Tier 1.1 `file.uid` from 4907; Tier 1.4 `email.return_address` and
+  `email.server_relay` from Zeek smtp.
+- Tier 2.1 Kerberos 4768/4769/4771 and NTLM 4776 → `authentication`
+  (`evtx_kerberos_ntlm`). The Zeek ssh/kerberos/ntlm logs and the Linux auth
+  lines in that item are still open.
+- Tier 2.2 the registry `Services` key → `service`, on the Plaso lane
+  (`plaso_services`), as `service/metadata` state rows; the subkeys of Type 1
+  or 2 also as `driver/metadata` (`plaso_service_drivers`).
+- Tier 2.4 Zeek dns and ssl → flow (`zeek_dns`, `zeek_ssl`).
+- Tier 2.6 the content-hash collapse across file, process, module and driver
+  in `crosssource.py`.
+- Tier 2.7 4800/4801 → `user_session` lock and unlock. btmp and lastlog are
+  still open.
+
+Everything else below is open.
+
 ## The biggest lever — promote the quarantined audit family
 
 `docs/to-be-validated/evtx_audit.yml` holds schema-grounded, INERT maps for the

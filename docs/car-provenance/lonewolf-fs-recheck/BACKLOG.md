@@ -6,6 +6,25 @@ LoneWolf Win10 image (`DESKTOP-PM6C56D`, plaso 4.17M events, VSS included).
 Per-object detail: one `<object>.md` per CAR object in this dir. The first-round
 property-provenance catalogues in the parent directory are the priors this builds on.
 
+## Status
+
+Checked against the code on 2026-12-19.
+
+- **Done:** A1 (user from path), A3 (amcache SHA-1 from `file_identifier`),
+  A7 (Chrome and Edge history), and the `crosssource.py` half of A4 (module
+  and driver joined into the content-hash collapse).
+- **Done, with a different action than proposed:** A2. The Services key is
+  emitted as `service/metadata` with no timestamp, not `service/create`: the
+  matched-evidences matrix rules it a state assertion. The Services Type 1/2
+  half of A4 is emitted the same way, as `driver/metadata`.
+- **Partly done:** A8. The Go tools' Recycle Bin, ShimCache, Amcache and
+  shortcut output is routed and mapped (`gorb`, `goappcompat`, `goamcache`,
+  `gole_*`). The shellbag, `$MFT` and Timeline tools (gosbe, gomft, gowxt) and
+  the Zimmerman EZ output are still routed to nothing.
+- **Open:** the amcache `InventoryDriverBinary` half of A4 and A6 (both need
+  the `values` list to be indexable), prefetch `mapped_files` → module (needs
+  a record that fans out into several events), A5, A9, A10, A11.
+
 ## The five recurring patterns (this is the real finding)
 
 Almost every gap is one of five shapes — and most are **cheap re-emits of data plaso

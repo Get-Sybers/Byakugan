@@ -1,6 +1,10 @@
 # ATT&CK data-model alignment — research & course of action
 
-**Status:** research (issue-grade COA; nothing here is implemented yet).
+**Status:** research (issue-grade COA). One piece exists: the exchange's
+committed ATT&CK index (`byakugan/exchange/attack_index.py`,
+`data/attack-index.json`, format 1: tactics and techniques only). The format-2
+extension this document plans (data components, log sources, analytics,
+detection strategies) is not built.
 **Ground truth:** ATT&CK v19.2 (enterprise, 2026-08-05, spec 3.3.0), read from
 `mitre-attack/attack-stix-data@6cda5ad`; the pinned submodules at their current
 pins; the `attack-data-model`, `mitreattack-python` and

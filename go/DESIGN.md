@@ -5,7 +5,7 @@
 > reference plumbing, `tests/reference_plumbing.py`, `scripts/bench-parse.py` and
 > the per-family Python predicate modules it describes have all since been
 > retired, and the counts it quotes (24 markers / 77 predicates / 10 external
-> forms) are 22 / 80 / 13 today. The live layout, build and test story is
+> forms) are 23 / 98 / 17 today. The live layout, build and test story is
 > [README.md](README.md).
 
 Repo: /home/user/Byakugan (import package now `byakugan` after the rename).

@@ -10,7 +10,8 @@
   a second map set.
 - **One source → one database.** Enrichment is self-contained within a source;
   no source ever depends on another being present. Cross-source correlation is a
-  separate, later, scope-gated stage.
+  separate, opt-in end stage over the finished trees (`byakugan.crosssource`,
+  [CAR-CrossSource.md](CAR-CrossSource.md)).
 - **Grab maximally, never fake.** Every record that carries a valid CAR object +
   a canonical action is normalised (file MAC times and browser visits as much as
   process creations); nulls and duplicates are fine. What a record cannot supply
@@ -65,18 +66,22 @@ one contract every consumer reads: downstream ingestion, `byakugan.verify`,
 | `byakugan/sources_model.py` + `gen_sources.py` | generates the per-source manifests (objects/actions/properties + provenance) from the maps |
 | `byakugan/store.py` | the in-memory `CarStore` + `car_<object>.jsonl` export/read-back |
 | `byakugan/pipeline.py` | source discovery, routing, batch mode; drives the parse engine per file |
+| `byakugan/native_ids.py` | mines the native join keys no CAR field carries (volume GUID, hardware MAC, USB serial) out of `native` |
+| `byakugan/crosssource.py` | the opt-in end stage: converges rows of different sources that describe one entity, by tier, with host identity reconciled over the L1-physical registry |
+| `byakugan/l1physical.py` | the L1-physical registry's DDL and read path ([L1-Physical-Registry.md](L1-Physical-Registry.md)) |
 
 ## Coverage
 
 | artefact | CAR objects filled |
 | --- | --- |
-| Windows event logs (EvtxECmd **and** Plaso — same maps) | authentication, user_session, process, service, http (BITS), file/module/flow (audit + WMI + SMB), and Sysmon process/flow/file/registry/module/driver/thread |
-| Zeek | flow, http, email (content-gated), file |
+| Windows event logs (goevtx, EvtxECmd **and** Plaso — same maps) | authentication (logons, Kerberos, NTLM), user_session, process, service, http (BITS), file/module/flow (audit + WMI + SMB), and Sysmon process/flow/file/registry/module/driver/thread |
+| Zeek | flow (conn, dns, ssl), http, email (content-gated), file (files, x509) |
 | Plaso execution artefacts (prefetch/amcache/appcompatcache/userassist/bam/cron) | process (shimcache rows labelled `execution_inferred`; the amcache Link Time row is a timestamp-less file record carrying `compile_time`) |
 | Plaso filesystem + sessions (filestat/mft/usnjrnl/utmp/ssh/fsevents) | file, user_session |
-| Plaso registry, shell items, PE, OLE | registry, file |
+| Plaso registry, shell items, PE, OLE | registry, file; the Services key also as service and driver state rows |
 | Plaso browser/download (IE, Firefox, Java idx) + lnk + recycle bin | http, file |
 | RECmd (registry), SRUM | registry, flow, process |
+| gowindowlicker: Recycle Bin, ShimCache, Amcache, shortcuts | file, process |
 | memory (Anamnesis `car.db`) | passthrough — all memory objects, links preserved |
 
 Records with no canonical CAR object/action are routed to nothing **explicitly**

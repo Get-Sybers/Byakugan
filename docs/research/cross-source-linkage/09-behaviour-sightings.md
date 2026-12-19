@@ -2,7 +2,7 @@
 
 > Part of the CAR cross-source linkage & detection research arc — see [README](README.md) for the full map.
 
-**Status:** implemented (`python/get_sybers_dxdfir/stix/behaviour.py`, CLI `dxdfir stix behaviour-sightings`); demonstrated end-to-end on `ls24-sample`.
+**Status:** implemented (now `byakugan/exchange/behaviour.py`, the `stix-behaviour` sub-tool; first built as `python/get_sybers_dxdfir/stix/behaviour.py`, CLI `dxdfir stix behaviour-sightings`); demonstrated end-to-end on `ls24-sample`.
 
 ## The gap
 
