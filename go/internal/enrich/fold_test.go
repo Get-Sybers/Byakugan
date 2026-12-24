@@ -12,7 +12,12 @@ import (
 // returns for each list of events, recorded by tests/gen_go_fold_vectors.py.
 func vectors(t *testing.T) *pyjson.Object {
 	t.Helper()
-	raw, err := os.ReadFile("testdata/fold_vectors.json")
+	return loadVectors(t, "testdata/fold_vectors.json")
+}
+
+func loadVectors(t *testing.T, path string) *pyjson.Object {
+	t.Helper()
+	raw, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatalf("read vectors: %v", err)
 	}

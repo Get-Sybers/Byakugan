@@ -1,0 +1,3681 @@
+{
+ "generated_by": "python tests/gen_go_enrich_vectors.py",
+ "cases": [
+  {
+   "name": "owner by the guid the artefact carries, and inheritance fills only blanks",
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P1",
+     "_native": {},
+     "pid": 100,
+     "exe": "evil.exe",
+     "image_path": "C:\\evil.exe",
+     "command_line": "evil.exe /x",
+     "user": "CORP\\alice",
+     "sid": "S-1-5-21-1",
+     "hostname": "WS01",
+     "fqdn": "ws01.corp",
+     "ppid": 4,
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "module",
+     "car_action": "load",
+     "source_host": "H",
+     "guid": "M1",
+     "_native": {},
+     "owning_guid_native": "P1",
+     "timestamp": "2024-05-01T10:01:00Z",
+     "module_name": "x.dll"
+    },
+    {
+     "car_object": "module",
+     "car_action": "load",
+     "source_host": "H",
+     "guid": "M2",
+     "_native": {},
+     "owning_guid_native": "P1",
+     "image_path": "C:\\x.dll",
+     "hostname": ""
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F1",
+     "_native": {},
+     "owning_guid_native": "P1",
+     "timestamp": "2024-05-01T10:01:00Z",
+     "file_path": "C:\\a.txt",
+     "user": null
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F2",
+     "_native": {},
+     "owning_guid_native": "P1",
+     "user": "CORP\\bob",
+     "image_path": "kept.exe",
+     "ppid": 9
+    },
+    {
+     "car_object": "registry",
+     "car_action": "add",
+     "source_host": "H",
+     "guid": "R1",
+     "_native": {},
+     "owning_guid_native": "P1",
+     "key": "HKLM\\Run",
+     "link_confidence": "stale"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "C1",
+     "_native": {},
+     "owning_guid_native": "P1",
+     "dest_ip": "203.0.113.9",
+     "exe": ""
+    },
+    {
+     "car_object": "thread",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "T1",
+     "_native": {},
+     "owning_guid_native": "P1",
+     "src_pid": 100
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F3",
+     "_native": {},
+     "owning_guid_native": "UNKNOWN",
+     "owning_pid": 100,
+     "timestamp": "2024-05-01T10:02:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F4",
+     "_native": {},
+     "owning_guid_native": "UNKNOWN"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F5",
+     "_native": {},
+     "owning_guid_native": "",
+     "owning_pid": null
+    },
+    {
+     "car_object": "process",
+     "car_action": "access",
+     "source_host": "H",
+     "guid": "P1",
+     "_native": {},
+     "owning_guid_native": "P1",
+     "pid": 100,
+     "timestamp": "2024-05-01T10:03:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "terminate",
+     "source_host": "H",
+     "guid": "P9",
+     "_native": {},
+     "owning_pid": 100,
+     "pid": 555,
+     "timestamp": "2024-05-01T10:04:00Z"
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"P1\", \"_native\": {}, \"pid\": 100, \"exe\": \"evil.exe\", \"image_path\": \"C:\\\\evil.exe\", \"command_line\": \"evil.exe /x\", \"user\": \"CORP\\\\alice\", \"sid\": \"S-1-5-21-1\", \"hostname\": \"WS01\", \"fqdn\": \"ws01.corp\", \"ppid\": 4, \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"module\", \"car_action\": \"load\", \"source_host\": \"H\", \"guid\": \"M1\", \"_native\": {}, \"owning_guid_native\": \"P1\", \"timestamp\": \"2024-05-01T10:01:00Z\", \"module_name\": \"x.dll\", \"owning_guid\": \"P1\", \"link_confidence\": \"definitive\", \"image_path\": \"C:\\\\evil.exe\", \"fqdn\": \"ws01.corp\", \"hostname\": \"WS01\"}",
+    "{\"car_object\": \"module\", \"car_action\": \"load\", \"source_host\": \"H\", \"guid\": \"M2\", \"_native\": {}, \"owning_guid_native\": \"P1\", \"image_path\": \"C:\\\\x.dll\", \"hostname\": \"WS01\", \"owning_guid\": \"P1\", \"link_confidence\": \"definitive\", \"fqdn\": \"ws01.corp\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F1\", \"_native\": {}, \"owning_guid_native\": \"P1\", \"timestamp\": \"2024-05-01T10:01:00Z\", \"file_path\": \"C:\\\\a.txt\", \"user\": \"CORP\\\\alice\", \"owning_guid\": \"P1\", \"link_confidence\": \"definitive\", \"image_path\": \"C:\\\\evil.exe\", \"fqdn\": \"ws01.corp\", \"hostname\": \"WS01\", \"ppid\": 4}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F2\", \"_native\": {}, \"owning_guid_native\": \"P1\", \"user\": \"CORP\\\\bob\", \"image_path\": \"kept.exe\", \"ppid\": 9, \"owning_guid\": \"P1\", \"link_confidence\": \"definitive\", \"fqdn\": \"ws01.corp\", \"hostname\": \"WS01\"}",
+    "{\"car_object\": \"registry\", \"car_action\": \"add\", \"source_host\": \"H\", \"guid\": \"R1\", \"_native\": {}, \"owning_guid_native\": \"P1\", \"key\": \"HKLM\\\\Run\", \"link_confidence\": \"definitive\", \"owning_guid\": \"P1\", \"image_path\": \"C:\\\\evil.exe\", \"user\": \"CORP\\\\alice\", \"fqdn\": \"ws01.corp\", \"hostname\": \"WS01\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"C1\", \"_native\": {}, \"owning_guid_native\": \"P1\", \"dest_ip\": \"203.0.113.9\", \"exe\": \"evil.exe\", \"owning_guid\": \"P1\", \"link_confidence\": \"definitive\", \"image_path\": \"C:\\\\evil.exe\", \"user\": \"CORP\\\\alice\", \"fqdn\": \"ws01.corp\", \"hostname\": \"WS01\", \"ppid\": 4}",
+    "{\"car_object\": \"thread\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"T1\", \"_native\": {}, \"owning_guid_native\": \"P1\", \"src_pid\": 100, \"owning_guid\": \"P1\", \"link_confidence\": \"definitive\", \"user\": \"CORP\\\\alice\", \"hostname\": \"WS01\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F3\", \"_native\": {}, \"owning_guid_native\": \"UNKNOWN\", \"owning_pid\": 100, \"timestamp\": \"2024-05-01T10:02:00Z\", \"owning_guid\": \"P1\", \"link_confidence\": \"heuristic\", \"image_path\": \"C:\\\\evil.exe\", \"user\": \"CORP\\\\alice\", \"fqdn\": \"ws01.corp\", \"hostname\": \"WS01\", \"ppid\": 4}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F4\", \"_native\": {}, \"owning_guid_native\": \"UNKNOWN\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F5\", \"_native\": {}, \"owning_guid_native\": \"\", \"owning_pid\": null}",
+    "{\"car_object\": \"process\", \"car_action\": \"access\", \"source_host\": \"H\", \"guid\": \"P1\", \"_native\": {}, \"owning_guid_native\": \"P1\", \"pid\": 100, \"timestamp\": \"2024-05-01T10:03:00Z\", \"owning_guid\": \"P1\", \"link_confidence\": \"definitive\", \"exe\": \"evil.exe\", \"image_path\": \"C:\\\\evil.exe\", \"command_line\": \"evil.exe /x\", \"user\": \"CORP\\\\alice\", \"sid\": \"S-1-5-21-1\", \"fqdn\": \"ws01.corp\", \"hostname\": \"WS01\", \"ppid\": 4}",
+    "{\"car_object\": \"process\", \"car_action\": \"terminate\", \"source_host\": \"H\", \"guid\": \"P9\", \"_native\": {}, \"owning_pid\": 100, \"pid\": 555, \"timestamp\": \"2024-05-01T10:04:00Z\", \"owning_guid\": \"P1\", \"link_confidence\": \"heuristic\", \"exe\": \"evil.exe\", \"image_path\": \"C:\\\\evil.exe\", \"command_line\": \"evil.exe /x\", \"user\": \"CORP\\\\alice\", \"sid\": \"S-1-5-21-1\", \"fqdn\": \"ws01.corp\", \"hostname\": \"WS01\", \"ppid\": 4}"
+   ]
+  },
+  {
+   "name": "owner by pid and creation window, with a reused pid and exits",
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "PA",
+     "_native": {},
+     "pid": 200,
+     "exe": "a.exe",
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "PB",
+     "_native": {},
+     "pid": 200,
+     "exe": "b.exe",
+     "timestamp": "2024-05-01T10:10:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "terminate",
+     "source_host": "H",
+     "guid": "PA",
+     "_native": {},
+     "pid": 200,
+     "timestamp": "2024-05-01T10:05:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "exit",
+     "source_host": "H",
+     "guid": "PA",
+     "_native": {},
+     "pid": 200,
+     "timestamp": "2024-05-01T10:08:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "before any create",
+     "_native": {},
+     "owning_pid": 200,
+     "timestamp": "2024-05-01T09:59:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "inside the first window",
+     "_native": {},
+     "owning_pid": 200,
+     "timestamp": "2024-05-01T10:03:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "at the exit",
+     "_native": {},
+     "owning_pid": 200,
+     "timestamp": "2024-05-01T10:05:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "after the exit",
+     "_native": {},
+     "owning_pid": 200,
+     "timestamp": "2024-05-01T10:07:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "the second process",
+     "_native": {},
+     "owning_pid": 200,
+     "timestamp": "2024-05-01T10:12:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "no time, two candidates",
+     "_native": {},
+     "owning_pid": 200
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "hex pid",
+     "_native": {},
+     "owning_pid": "0xC8",
+     "timestamp": "2024-05-01T10:03:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "padded text pid",
+     "_native": {},
+     "owning_pid": " 200 ",
+     "timestamp": "2024-05-01T10:03:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "float pid",
+     "_native": {},
+     "owning_pid": 200.9,
+     "timestamp": "2024-05-01T10:03:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "not a pid",
+     "_native": {},
+     "owning_pid": "pid200",
+     "timestamp": "2024-05-01T10:03:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "hex without prefix",
+     "_native": {},
+     "owning_pid": "c8",
+     "timestamp": "2024-05-01T10:03:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "OTHER",
+     "guid": "another host",
+     "_native": {},
+     "owning_pid": 200,
+     "timestamp": "2024-05-01T10:03:00Z"
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"PA\", \"_native\": {}, \"pid\": 200, \"exe\": \"a.exe\", \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"PB\", \"_native\": {}, \"pid\": 200, \"exe\": \"b.exe\", \"timestamp\": \"2024-05-01T10:10:00Z\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"terminate\", \"source_host\": \"H\", \"guid\": \"PA\", \"_native\": {}, \"pid\": 200, \"timestamp\": \"2024-05-01T10:05:00Z\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"exit\", \"source_host\": \"H\", \"guid\": \"PA\", \"_native\": {}, \"pid\": 200, \"timestamp\": \"2024-05-01T10:08:00Z\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"before any create\", \"_native\": {}, \"owning_pid\": 200, \"timestamp\": \"2024-05-01T09:59:00Z\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"inside the first window\", \"_native\": {}, \"owning_pid\": 200, \"timestamp\": \"2024-05-01T10:03:00Z\", \"owning_guid\": \"PA\", \"link_confidence\": \"heuristic\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"at the exit\", \"_native\": {}, \"owning_pid\": 200, \"timestamp\": \"2024-05-01T10:05:00Z\", \"owning_guid\": \"PA\", \"link_confidence\": \"heuristic\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"after the exit\", \"_native\": {}, \"owning_pid\": 200, \"timestamp\": \"2024-05-01T10:07:00Z\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"the second process\", \"_native\": {}, \"owning_pid\": 200, \"timestamp\": \"2024-05-01T10:12:00Z\", \"owning_guid\": \"PB\", \"link_confidence\": \"heuristic\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"no time, two candidates\", \"_native\": {}, \"owning_pid\": 200}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"hex pid\", \"_native\": {}, \"owning_pid\": \"0xC8\", \"timestamp\": \"2024-05-01T10:03:00Z\", \"owning_guid\": \"PA\", \"link_confidence\": \"heuristic\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"padded text pid\", \"_native\": {}, \"owning_pid\": \" 200 \", \"timestamp\": \"2024-05-01T10:03:00Z\", \"owning_guid\": \"PA\", \"link_confidence\": \"heuristic\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"float pid\", \"_native\": {}, \"owning_pid\": 200.9, \"timestamp\": \"2024-05-01T10:03:00Z\", \"owning_guid\": \"PA\", \"link_confidence\": \"heuristic\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"not a pid\", \"_native\": {}, \"owning_pid\": \"pid200\", \"timestamp\": \"2024-05-01T10:03:00Z\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"hex without prefix\", \"_native\": {}, \"owning_pid\": \"c8\", \"timestamp\": \"2024-05-01T10:03:00Z\", \"owning_guid\": \"PA\", \"link_confidence\": \"heuristic\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"OTHER\", \"guid\": \"another host\", \"_native\": {}, \"owning_pid\": 200, \"timestamp\": \"2024-05-01T10:03:00Z\"}"
+   ]
+  },
+  {
+   "name": "one candidate and no timestamp, and pids that are not numbers",
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "PX",
+     "_native": {},
+     "pid": "300",
+     "exe": "x.exe"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "PY",
+     "_native": {},
+     "pid": true,
+     "exe": "one.exe"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "PZ",
+     "_native": {},
+     "pid": "zzz",
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "PN",
+     "_native": {},
+     "pid": null,
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "single candidate",
+     "_native": {},
+     "owning_pid": 300
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "text matches int",
+     "_native": {},
+     "owning_pid": "300",
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "pid one",
+     "_native": {},
+     "owning_pid": 1
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "empty time",
+     "_native": {},
+     "owning_pid": 300,
+     "timestamp": ""
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"PX\", \"_native\": {}, \"pid\": \"300\", \"exe\": \"x.exe\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"PY\", \"_native\": {}, \"pid\": true, \"exe\": \"one.exe\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"PZ\", \"_native\": {}, \"pid\": \"zzz\", \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"PN\", \"_native\": {}, \"pid\": null, \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"single candidate\", \"_native\": {}, \"owning_pid\": 300, \"owning_guid\": \"PX\", \"link_confidence\": \"heuristic\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"text matches int\", \"_native\": {}, \"owning_pid\": \"300\", \"timestamp\": \"2024-05-01T10:01:00Z\", \"owning_guid\": \"PX\", \"link_confidence\": \"heuristic\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"pid one\", \"_native\": {}, \"owning_pid\": 1, \"owning_guid\": \"PY\", \"link_confidence\": \"heuristic\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"empty time\", \"_native\": {}, \"owning_pid\": 300, \"timestamp\": \"\", \"owning_guid\": \"PX\", \"link_confidence\": \"heuristic\"}"
+   ]
+  },
+  {
+   "name": "an exit with no time, and the earliest of several",
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "PA",
+     "_native": {},
+     "pid": 400,
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "terminate",
+     "source_host": "H",
+     "guid": "PA",
+     "_native": {},
+     "pid": 400
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "exit time unknown",
+     "_native": {},
+     "owning_pid": 400,
+     "timestamp": "2024-05-01T10:09:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "PB",
+     "_native": {},
+     "pid": 401,
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "exit",
+     "source_host": "H",
+     "guid": "PB",
+     "_native": {},
+     "pid": 401,
+     "timestamp": "2024-05-01T10:06:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "terminate",
+     "source_host": "H",
+     "guid": "PB",
+     "_native": {},
+     "pid": 401,
+     "timestamp": "2024-05-01T10:02:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "terminate",
+     "source_host": "H",
+     "guid": "PB",
+     "_native": {},
+     "pid": 401,
+     "timestamp": "2024-05-01T10:04:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "after the earliest exit",
+     "_native": {},
+     "owning_pid": 401,
+     "timestamp": "2024-05-01T10:03:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "before the earliest exit",
+     "_native": {},
+     "owning_pid": 401,
+     "timestamp": "2024-05-01T10:01:00Z"
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"PA\", \"_native\": {}, \"pid\": 400, \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"terminate\", \"source_host\": \"H\", \"guid\": \"PA\", \"_native\": {}, \"pid\": 400}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"exit time unknown\", \"_native\": {}, \"owning_pid\": 400, \"timestamp\": \"2024-05-01T10:09:00Z\", \"owning_guid\": \"PA\", \"link_confidence\": \"heuristic\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"PB\", \"_native\": {}, \"pid\": 401, \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"exit\", \"source_host\": \"H\", \"guid\": \"PB\", \"_native\": {}, \"pid\": 401, \"timestamp\": \"2024-05-01T10:06:00Z\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"terminate\", \"source_host\": \"H\", \"guid\": \"PB\", \"_native\": {\"coalesced_sources\": [null], \"coalesced_conflicts\": {\"timestamp\": [{\"source_artefact\": null, \"value\": \"2024-05-01T10:04:00Z\"}]}, \"contributions\": 2, \"contributed_by\": [{\"source_artefact\": null}, {\"source_artefact\": null}]}, \"pid\": 401, \"timestamp\": \"2024-05-01T10:02:00Z\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"after the earliest exit\", \"_native\": {}, \"owning_pid\": 401, \"timestamp\": \"2024-05-01T10:03:00Z\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"before the earliest exit\", \"_native\": {}, \"owning_pid\": 401, \"timestamp\": \"2024-05-01T10:01:00Z\", \"owning_guid\": \"PB\", \"link_confidence\": \"heuristic\"}"
+   ]
+  },
+  {
+   "name": "joins never cross hosts",
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "A",
+     "guid": "P1",
+     "_native": {},
+     "pid": 100,
+     "exe": "a.exe",
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "B",
+     "guid": "P1",
+     "_native": {},
+     "pid": 100,
+     "exe": "b.exe",
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "A",
+     "guid": "FA",
+     "_native": {},
+     "owning_guid_native": "P1"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "B",
+     "guid": "FB",
+     "_native": {},
+     "owning_pid": 100,
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "C",
+     "guid": "FC",
+     "_native": {},
+     "owning_guid_native": "P1",
+     "owning_pid": 100,
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": null,
+     "guid": "FN",
+     "_native": {},
+     "owning_guid_native": "P1"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": null,
+     "guid": "P2",
+     "_native": {},
+     "pid": 7,
+     "exe": "nohost.exe",
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": null,
+     "guid": "FM",
+     "_native": {},
+     "owning_pid": 7,
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": 1,
+     "guid": "P3",
+     "_native": {},
+     "pid": 8,
+     "exe": "number host.exe",
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": 1.0,
+     "guid": "equal numbers are one host",
+     "_native": {},
+     "owning_pid": 8,
+     "timestamp": "2024-05-01T10:01:00Z"
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"A\", \"guid\": \"P1\", \"_native\": {}, \"pid\": 100, \"exe\": \"a.exe\", \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"B\", \"guid\": \"P1\", \"_native\": {}, \"pid\": 100, \"exe\": \"b.exe\", \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"A\", \"guid\": \"FA\", \"_native\": {}, \"owning_guid_native\": \"P1\", \"owning_guid\": \"P1\", \"link_confidence\": \"definitive\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"B\", \"guid\": \"FB\", \"_native\": {}, \"owning_pid\": 100, \"timestamp\": \"2024-05-01T10:01:00Z\", \"owning_guid\": \"P1\", \"link_confidence\": \"heuristic\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"C\", \"guid\": \"FC\", \"_native\": {}, \"owning_guid_native\": \"P1\", \"owning_pid\": 100, \"timestamp\": \"2024-05-01T10:01:00Z\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": null, \"guid\": \"FN\", \"_native\": {}, \"owning_guid_native\": \"P1\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": null, \"guid\": \"P2\", \"_native\": {}, \"pid\": 7, \"exe\": \"nohost.exe\", \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": null, \"guid\": \"FM\", \"_native\": {}, \"owning_pid\": 7, \"timestamp\": \"2024-05-01T10:01:00Z\", \"owning_guid\": \"P2\", \"link_confidence\": \"heuristic\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": 1, \"guid\": \"P3\", \"_native\": {}, \"pid\": 8, \"exe\": \"number host.exe\", \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": 1.0, \"guid\": \"equal numbers are one host\", \"_native\": {}, \"owning_pid\": 8, \"timestamp\": \"2024-05-01T10:01:00Z\", \"owning_guid\": \"P3\", \"link_confidence\": \"heuristic\"}"
+   ]
+  },
+  {
+   "name": "a parent by the guid the artefact carries, else by parent pid",
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P0",
+     "_native": {},
+     "pid": 4,
+     "exe": "System",
+     "image_path": "C:\\Windows\\System",
+     "command_line": "System /boot",
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "C1",
+     "_native": {
+      "ParentProcessGuid": "P0"
+     },
+     "pid": 10,
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "C2",
+     "_native": {
+      "ParentProcessGuid": "P0"
+     },
+     "pid": 11,
+     "parent_exe": "kept.exe",
+     "parent_image_path": "",
+     "parent_command_line": null,
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "C3",
+     "_native": {
+      "ParentProcessGuid": "GONE"
+     },
+     "pid": 12,
+     "parent_pid": 4,
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "C4",
+     "_native": {},
+     "pid": 13,
+     "parent_pid": "0x4",
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "C5",
+     "_native": {},
+     "pid": 14,
+     "parent_pid": "four",
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "C6",
+     "_native": {
+      "ParentProcessGuid": "GONE"
+     },
+     "pid": 15,
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "C7",
+     "_native": {},
+     "pid": 16,
+     "parent_pid": 4
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "C8",
+     "_native": {},
+     "pid": 17,
+     "parent_pid": 4,
+     "owning_pid": 4,
+     "owning_guid_native": "P0",
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "C9",
+     "_native": {
+      "ParentProcessGuid": ""
+     },
+     "pid": 18,
+     "parent_pid": 999,
+     "timestamp": "2024-05-01T10:01:00Z"
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"P0\", \"_native\": {}, \"pid\": 4, \"exe\": \"System\", \"image_path\": \"C:\\\\Windows\\\\System\", \"command_line\": \"System /boot\", \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"C1\", \"_native\": {\"ParentProcessGuid\": \"P0\"}, \"pid\": 10, \"timestamp\": \"2024-05-01T10:01:00Z\", \"parent_guid\": \"P0\", \"link_confidence\": \"definitive\", \"parent_exe\": \"System\", \"parent_image_path\": \"C:\\\\Windows\\\\System\", \"parent_command_line\": \"System /boot\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"C2\", \"_native\": {\"ParentProcessGuid\": \"P0\"}, \"pid\": 11, \"parent_exe\": \"kept.exe\", \"parent_image_path\": \"C:\\\\Windows\\\\System\", \"parent_command_line\": \"System /boot\", \"timestamp\": \"2024-05-01T10:01:00Z\", \"parent_guid\": \"P0\", \"link_confidence\": \"definitive\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"C3\", \"_native\": {\"ParentProcessGuid\": \"GONE\"}, \"pid\": 12, \"parent_pid\": 4, \"timestamp\": \"2024-05-01T10:01:00Z\", \"parent_guid\": \"P0\", \"link_confidence\": \"heuristic\", \"parent_exe\": \"System\", \"parent_image_path\": \"C:\\\\Windows\\\\System\", \"parent_command_line\": \"System /boot\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"C4\", \"_native\": {}, \"pid\": 13, \"parent_pid\": \"0x4\", \"timestamp\": \"2024-05-01T10:01:00Z\", \"parent_guid\": \"P0\", \"link_confidence\": \"heuristic\", \"parent_exe\": \"System\", \"parent_image_path\": \"C:\\\\Windows\\\\System\", \"parent_command_line\": \"System /boot\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"C5\", \"_native\": {}, \"pid\": 14, \"parent_pid\": \"four\", \"timestamp\": \"2024-05-01T10:01:00Z\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"C6\", \"_native\": {\"ParentProcessGuid\": \"GONE\"}, \"pid\": 15, \"timestamp\": \"2024-05-01T10:01:00Z\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"C7\", \"_native\": {}, \"pid\": 16, \"parent_pid\": 4, \"parent_guid\": \"P0\", \"link_confidence\": \"heuristic\", \"parent_exe\": \"System\", \"parent_image_path\": \"C:\\\\Windows\\\\System\", \"parent_command_line\": \"System /boot\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"C8\", \"_native\": {}, \"pid\": 17, \"parent_pid\": 4, \"owning_pid\": 4, \"owning_guid_native\": \"P0\", \"timestamp\": \"2024-05-01T10:01:00Z\", \"parent_guid\": \"P0\", \"link_confidence\": \"heuristic\", \"parent_exe\": \"System\", \"parent_image_path\": \"C:\\\\Windows\\\\System\", \"parent_command_line\": \"System /boot\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"C9\", \"_native\": {\"ParentProcessGuid\": \"\"}, \"pid\": 18, \"parent_pid\": 999, \"timestamp\": \"2024-05-01T10:01:00Z\"}"
+   ]
+  },
+  {
+   "name": "a process is never its own parent",
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "S1",
+     "_native": {},
+     "pid": 300,
+     "parent_pid": 300,
+     "exe": "self.exe",
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "S2",
+     "_native": {
+      "ParentProcessGuid": "S2"
+     },
+     "pid": 301,
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "S3",
+     "_native": {},
+     "pid": 302,
+     "parent_pid": 302,
+     "timestamp": "2024-05-01T10:05:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "S4",
+     "_native": {},
+     "pid": 302,
+     "exe": "earlier holder.exe",
+     "timestamp": "2024-05-01T10:01:00Z"
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"S1\", \"_native\": {}, \"pid\": 300, \"parent_pid\": 300, \"exe\": \"self.exe\", \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"S2\", \"_native\": {\"ParentProcessGuid\": \"S2\"}, \"pid\": 301, \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"S3\", \"_native\": {}, \"pid\": 302, \"parent_pid\": 302, \"timestamp\": \"2024-05-01T10:05:00Z\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"S4\", \"_native\": {}, \"pid\": 302, \"exe\": \"earlier holder.exe\", \"timestamp\": \"2024-05-01T10:01:00Z\"}"
+   ]
+  },
+  {
+   "name": "a parent that had exited is not the parent",
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "PA",
+     "_native": {},
+     "pid": 500,
+     "exe": "a.exe",
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "terminate",
+     "source_host": "H",
+     "guid": "PA",
+     "_native": {},
+     "pid": 500,
+     "timestamp": "2024-05-01T10:02:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "K1",
+     "_native": {},
+     "pid": 501,
+     "parent_pid": 500,
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "K2",
+     "_native": {},
+     "pid": 502,
+     "parent_pid": 500,
+     "timestamp": "2024-05-01T10:03:00Z"
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"PA\", \"_native\": {}, \"pid\": 500, \"exe\": \"a.exe\", \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"terminate\", \"source_host\": \"H\", \"guid\": \"PA\", \"_native\": {}, \"pid\": 500, \"timestamp\": \"2024-05-01T10:02:00Z\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"K1\", \"_native\": {}, \"pid\": 501, \"parent_pid\": 500, \"timestamp\": \"2024-05-01T10:01:00Z\", \"parent_guid\": \"PA\", \"link_confidence\": \"heuristic\", \"parent_exe\": \"a.exe\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"K2\", \"_native\": {}, \"pid\": 502, \"parent_pid\": 500, \"timestamp\": \"2024-05-01T10:03:00Z\"}"
+   ]
+  },
+  {
+   "name": "an authentication names the sessions it opened and was asked from",
+   "events": [
+    {
+     "car_object": "user_session",
+     "car_action": "login",
+     "source_host": "H",
+     "guid": "S1",
+     "_native": {},
+     "login_id": "0x1A2B"
+    },
+    {
+     "car_object": "user_session",
+     "car_action": "login",
+     "source_host": "H",
+     "guid": "S2",
+     "_native": {},
+     "login_id": "0x3E7"
+    },
+    {
+     "car_object": "user_session",
+     "car_action": "login",
+     "source_host": "H",
+     "guid": "S3",
+     "_native": {},
+     "login_id": "0x0"
+    },
+    {
+     "car_object": "user_session",
+     "car_action": "login",
+     "source_host": "OTHER",
+     "guid": "S4",
+     "_native": {},
+     "login_id": "0x9999"
+    },
+    {
+     "car_object": "authentication",
+     "car_action": "success",
+     "source_host": "H",
+     "guid": "A1",
+     "_native": {
+      "TargetLogonId": "0x1a2b",
+      "SubjectLogonId": "0x3e7"
+     },
+     "user": "alice"
+    },
+    {
+     "car_object": "authentication",
+     "car_action": "failure",
+     "source_host": "H",
+     "guid": "A2",
+     "_native": {
+      "TargetLogonId": "0x1A2B",
+      "SubjectLogonId": "0x1A2B"
+     },
+     "user": "alice"
+    },
+    {
+     "car_object": "authentication",
+     "car_action": "success",
+     "source_host": "H",
+     "guid": "A3",
+     "_native": {
+      "TargetLogonId": "0x0",
+      "SubjectLogonId": "0x0"
+     },
+     "user": "alice"
+    },
+    {
+     "car_object": "authentication",
+     "car_action": "success",
+     "source_host": "H",
+     "guid": "A4",
+     "_native": {
+      "TargetLogonId": "0x9999",
+      "SubjectLogonId": "0xdead"
+     },
+     "user": "alice"
+    },
+    {
+     "car_object": "authentication",
+     "car_action": "success",
+     "source_host": "H",
+     "guid": "A5",
+     "_native": {
+      "TargetLogonId": null,
+      "SubjectLogonId": ""
+     },
+     "user": "alice"
+    },
+    {
+     "car_object": "authentication",
+     "car_action": "success",
+     "source_host": "H",
+     "guid": "A6",
+     "_native": {
+      "TargetLogonId": 6699,
+      "SubjectLogonId": "0x3e4"
+     },
+     "user": "alice"
+    },
+    {
+     "car_object": "user_session",
+     "car_action": "logout",
+     "source_host": "H",
+     "guid": "S5",
+     "_native": {},
+     "login_id": 6699
+    },
+    {
+     "car_object": "user_session",
+     "car_action": "login",
+     "source_host": "H",
+     "guid": "S6",
+     "_native": {},
+     "login_id": "0x1a2b"
+    },
+    {
+     "car_object": "authentication",
+     "car_action": "success",
+     "source_host": "H",
+     "guid": "A7",
+     "_native": null
+    },
+    {
+     "car_object": "authentication",
+     "car_action": "success",
+     "source_host": "H",
+     "guid": "A8",
+     "_native": {}
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"user_session\", \"car_action\": \"login\", \"source_host\": \"H\", \"guid\": \"S1\", \"_native\": {}, \"login_id\": \"0x1A2B\"}",
+    "{\"car_object\": \"user_session\", \"car_action\": \"login\", \"source_host\": \"H\", \"guid\": \"S2\", \"_native\": {}, \"login_id\": \"0x3E7\"}",
+    "{\"car_object\": \"user_session\", \"car_action\": \"login\", \"source_host\": \"H\", \"guid\": \"S3\", \"_native\": {}, \"login_id\": \"0x0\"}",
+    "{\"car_object\": \"user_session\", \"car_action\": \"login\", \"source_host\": \"OTHER\", \"guid\": \"S4\", \"_native\": {}, \"login_id\": \"0x9999\"}",
+    "{\"car_object\": \"authentication\", \"car_action\": \"success\", \"source_host\": \"H\", \"guid\": \"A1\", \"_native\": {\"TargetLogonId\": \"0x1a2b\", \"SubjectLogonId\": \"0x3e7\", \"target_session_guid\": \"S6\", \"target_session_link\": \"definitive\", \"subject_session_guid\": \"S2\", \"subject_session_link\": \"heuristic\"}, \"user\": \"alice\"}",
+    "{\"car_object\": \"authentication\", \"car_action\": \"failure\", \"source_host\": \"H\", \"guid\": \"A2\", \"_native\": {\"TargetLogonId\": \"0x1A2B\", \"SubjectLogonId\": \"0x1A2B\", \"subject_session_guid\": \"S6\", \"subject_session_link\": \"definitive\"}, \"user\": \"alice\"}",
+    "{\"car_object\": \"authentication\", \"car_action\": \"success\", \"source_host\": \"H\", \"guid\": \"A3\", \"_native\": {\"TargetLogonId\": \"0x0\", \"SubjectLogonId\": \"0x0\"}, \"user\": \"alice\"}",
+    "{\"car_object\": \"authentication\", \"car_action\": \"success\", \"source_host\": \"H\", \"guid\": \"A4\", \"_native\": {\"TargetLogonId\": \"0x9999\", \"SubjectLogonId\": \"0xdead\"}, \"user\": \"alice\"}",
+    "{\"car_object\": \"authentication\", \"car_action\": \"success\", \"source_host\": \"H\", \"guid\": \"A5\", \"_native\": {\"TargetLogonId\": null, \"SubjectLogonId\": \"\"}, \"user\": \"alice\"}",
+    "{\"car_object\": \"authentication\", \"car_action\": \"success\", \"source_host\": \"H\", \"guid\": \"A6\", \"_native\": {\"TargetLogonId\": 6699, \"SubjectLogonId\": \"0x3e4\", \"target_session_guid\": \"S5\", \"target_session_link\": \"definitive\"}, \"user\": \"alice\"}",
+    "{\"car_object\": \"user_session\", \"car_action\": \"logout\", \"source_host\": \"H\", \"guid\": \"S5\", \"_native\": {}, \"login_id\": 6699}",
+    "{\"car_object\": \"user_session\", \"car_action\": \"login\", \"source_host\": \"H\", \"guid\": \"S6\", \"_native\": {}, \"login_id\": \"0x1a2b\"}",
+    "{\"car_object\": \"authentication\", \"car_action\": \"success\", \"source_host\": \"H\", \"guid\": \"A7\", \"_native\": null}",
+    "{\"car_object\": \"authentication\", \"car_action\": \"success\", \"source_host\": \"H\", \"guid\": \"A8\", \"_native\": {}}"
+   ]
+  },
+  {
+   "name": "a logout names the login it closes, by LUID or by session id",
+   "events": [
+    {
+     "car_object": "user_session",
+     "car_action": "login",
+     "source_host": "H",
+     "guid": "L1",
+     "_native": {},
+     "login_id": "0xAA",
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "user_session",
+     "car_action": "login",
+     "source_host": "H",
+     "guid": "L2",
+     "_native": {},
+     "login_id": "0xaa",
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "user_session",
+     "car_action": "reconnect",
+     "source_host": "H",
+     "guid": "L3",
+     "_native": {
+      "SessionID": "3"
+     },
+     "timestamp": "2024-05-01T10:02:00Z"
+    },
+    {
+     "car_object": "user_session",
+     "car_action": "unlock",
+     "source_host": "H",
+     "guid": "L4",
+     "_native": {
+      "SessionID": 4
+     },
+     "login_id": "0xBB"
+    },
+    {
+     "car_object": "user_session",
+     "car_action": "logout",
+     "source_host": "H",
+     "guid": "O1",
+     "_native": {},
+     "login_id": "0xaa",
+     "timestamp": "2024-05-01T10:05:00Z"
+    },
+    {
+     "car_object": "user_session",
+     "car_action": "disconnect",
+     "source_host": "H",
+     "guid": "O2",
+     "_native": {
+      "SessionID": 3
+     },
+     "timestamp": "2024-05-01T10:06:00Z"
+    },
+    {
+     "car_object": "user_session",
+     "car_action": "logout",
+     "source_host": "H",
+     "guid": "O3",
+     "_native": {
+      "SessionID": "4"
+     },
+     "login_id": "0xcc"
+    },
+    {
+     "car_object": "user_session",
+     "car_action": "logout",
+     "source_host": "H",
+     "guid": "O4",
+     "_native": {
+      "SessionID": ""
+     },
+     "login_id": "0xdd"
+    },
+    {
+     "car_object": "user_session",
+     "car_action": "logout",
+     "source_host": "H",
+     "guid": "O5",
+     "_native": {}
+    },
+    {
+     "car_object": "user_session",
+     "car_action": "lock",
+     "source_host": "H",
+     "guid": "O6",
+     "_native": {},
+     "login_id": "0xaa"
+    },
+    {
+     "car_object": "user_session",
+     "car_action": "logout",
+     "source_host": "OTHER",
+     "guid": "O7",
+     "_native": {},
+     "login_id": "0xaa"
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"user_session\", \"car_action\": \"login\", \"source_host\": \"H\", \"guid\": \"L1\", \"_native\": {\"session_logout_guid\": \"O1\", \"session_end\": \"2024-05-01T10:05:00Z\"}, \"login_id\": \"0xAA\", \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"user_session\", \"car_action\": \"login\", \"source_host\": \"H\", \"guid\": \"L2\", \"_native\": {}, \"login_id\": \"0xaa\", \"timestamp\": \"2024-05-01T10:01:00Z\"}",
+    "{\"car_object\": \"user_session\", \"car_action\": \"reconnect\", \"source_host\": \"H\", \"guid\": \"L3\", \"_native\": {\"SessionID\": \"3\", \"session_logout_guid\": \"O2\", \"session_end\": \"2024-05-01T10:06:00Z\"}, \"timestamp\": \"2024-05-01T10:02:00Z\"}",
+    "{\"car_object\": \"user_session\", \"car_action\": \"unlock\", \"source_host\": \"H\", \"guid\": \"L4\", \"_native\": {\"SessionID\": 4, \"session_logout_guid\": \"O3\", \"session_end\": null}, \"login_id\": \"0xBB\"}",
+    "{\"car_object\": \"user_session\", \"car_action\": \"logout\", \"source_host\": \"H\", \"guid\": \"O1\", \"_native\": {\"session_login_guid\": \"L1\"}, \"login_id\": \"0xaa\", \"timestamp\": \"2024-05-01T10:05:00Z\"}",
+    "{\"car_object\": \"user_session\", \"car_action\": \"disconnect\", \"source_host\": \"H\", \"guid\": \"O2\", \"_native\": {\"SessionID\": 3, \"session_login_guid\": \"L3\"}, \"timestamp\": \"2024-05-01T10:06:00Z\"}",
+    "{\"car_object\": \"user_session\", \"car_action\": \"logout\", \"source_host\": \"H\", \"guid\": \"O3\", \"_native\": {\"SessionID\": \"4\", \"session_login_guid\": \"L4\"}, \"login_id\": \"0xcc\"}",
+    "{\"car_object\": \"user_session\", \"car_action\": \"logout\", \"source_host\": \"H\", \"guid\": \"O4\", \"_native\": {\"SessionID\": \"\"}, \"login_id\": \"0xdd\"}",
+    "{\"car_object\": \"user_session\", \"car_action\": \"logout\", \"source_host\": \"H\", \"guid\": \"O5\", \"_native\": {}}",
+    "{\"car_object\": \"user_session\", \"car_action\": \"lock\", \"source_host\": \"H\", \"guid\": \"O6\", \"_native\": {}, \"login_id\": \"0xaa\"}",
+    "{\"car_object\": \"user_session\", \"car_action\": \"logout\", \"source_host\": \"OTHER\", \"guid\": \"O7\", \"_native\": {}, \"login_id\": \"0xaa\"}"
+   ]
+  },
+  {
+   "name": "a logout row with no native record gets one",
+   "events": [
+    {
+     "car_object": "user_session",
+     "car_action": "login",
+     "source_host": "H",
+     "guid": "L1",
+     "_native": {},
+     "login_id": "0x1"
+    },
+    {
+     "car_object": "user_session",
+     "car_action": "logout",
+     "source_host": "H",
+     "guid": "O1",
+     "login_id": "0x1",
+     "timestamp": "2024-05-01T10:01:00Z"
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"user_session\", \"car_action\": \"login\", \"source_host\": \"H\", \"guid\": \"L1\", \"_native\": {\"session_logout_guid\": \"O1\", \"session_end\": \"2024-05-01T10:01:00Z\"}, \"login_id\": \"0x1\"}",
+    "{\"car_object\": \"user_session\", \"car_action\": \"logout\", \"source_host\": \"H\", \"guid\": \"O1\", \"login_id\": \"0x1\", \"timestamp\": \"2024-05-01T10:01:00Z\", \"_native\": {\"session_login_guid\": \"L1\"}}"
+   ]
+  },
+  {
+   "name": "http and file rows link to their connection and inherit its context",
+   "events": [
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "C1",
+     "_native": {},
+     "source_artefact": "zeek_conn",
+     "src_ip": "10.0.0.5",
+     "src_hostname": "ws01",
+     "dest_ip": "203.0.113.9"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": null,
+     "_native": {
+      "uid": "C2"
+     },
+     "source_artefact": "zeek_conn",
+     "src_ip": "10.0.0.6",
+     "src_hostname": "ws02"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "C1",
+     "_native": {},
+     "source_artefact": "zeek_conn",
+     "src_ip": "10.9.9.9",
+     "src_hostname": "second flow of the uid"
+    },
+    {
+     "car_object": "http",
+     "car_action": "get",
+     "source_host": "H",
+     "guid": "H1",
+     "_native": {
+      "uid": "C1"
+     },
+     "url_full": "http://x/"
+    },
+    {
+     "car_object": "http",
+     "car_action": "get",
+     "source_host": "H",
+     "guid": "H2",
+     "_native": {
+      "uid": "C1"
+     },
+     "requester_ip_address": "kept",
+     "hostname": ""
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F1",
+     "_native": {
+      "uid": "C2"
+     },
+     "file_name": "a.bin"
+    },
+    {
+     "car_object": "http",
+     "car_action": "get",
+     "source_host": "H",
+     "guid": "H3",
+     "_native": {
+      "uid": "NOPE"
+     }
+    },
+    {
+     "car_object": "http",
+     "car_action": "get",
+     "source_host": "H",
+     "guid": "H4",
+     "_native": {
+      "uid": ""
+     }
+    },
+    {
+     "car_object": "http",
+     "car_action": "get",
+     "source_host": "OTHER",
+     "guid": "H5",
+     "_native": {
+      "uid": "C1"
+     }
+    },
+    {
+     "car_object": "http",
+     "car_action": "get",
+     "source_host": "H",
+     "guid": "H6",
+     "_native": {
+      "uid": 12
+     }
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": 12,
+     "_native": {},
+     "source_artefact": "zeek_conn",
+     "src_ip": "10.0.0.12"
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"C1\", \"_native\": {\"coalesced_sources\": [\"zeek_conn\"], \"coalesced_conflicts\": {\"src_ip\": [{\"source_artefact\": \"zeek_conn\", \"value\": \"10.9.9.9\"}], \"src_hostname\": [{\"source_artefact\": \"zeek_conn\", \"value\": \"second flow of the uid\"}]}, \"contributions\": 2, \"contributed_by\": [{\"source_artefact\": \"zeek_conn\"}, {\"source_artefact\": \"zeek_conn\"}]}, \"source_artefact\": \"zeek_conn\", \"src_ip\": \"10.0.0.5\", \"src_hostname\": \"ws01\", \"dest_ip\": \"203.0.113.9\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": null, \"_native\": {\"uid\": \"C2\"}, \"source_artefact\": \"zeek_conn\", \"src_ip\": \"10.0.0.6\", \"src_hostname\": \"ws02\"}",
+    "{\"car_object\": \"http\", \"car_action\": \"get\", \"source_host\": \"H\", \"guid\": \"H1\", \"_native\": {\"uid\": \"C1\", \"flow_guid\": \"C1\", \"flow_link\": \"definitive\"}, \"url_full\": \"http://x/\", \"requester_ip_address\": \"10.0.0.5\", \"hostname\": \"ws01\"}",
+    "{\"car_object\": \"http\", \"car_action\": \"get\", \"source_host\": \"H\", \"guid\": \"H2\", \"_native\": {\"uid\": \"C1\", \"flow_guid\": \"C1\", \"flow_link\": \"definitive\"}, \"requester_ip_address\": \"kept\", \"hostname\": \"ws01\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F1\", \"_native\": {\"uid\": \"C2\", \"flow_guid\": null, \"flow_link\": \"definitive\"}, \"file_name\": \"a.bin\", \"hostname\": \"ws02\"}",
+    "{\"car_object\": \"http\", \"car_action\": \"get\", \"source_host\": \"H\", \"guid\": \"H3\", \"_native\": {\"uid\": \"NOPE\"}}",
+    "{\"car_object\": \"http\", \"car_action\": \"get\", \"source_host\": \"H\", \"guid\": \"H4\", \"_native\": {\"uid\": \"\"}}",
+    "{\"car_object\": \"http\", \"car_action\": \"get\", \"source_host\": \"OTHER\", \"guid\": \"H5\", \"_native\": {\"uid\": \"C1\"}}",
+    "{\"car_object\": \"http\", \"car_action\": \"get\", \"source_host\": \"H\", \"guid\": \"H6\", \"_native\": {\"uid\": 12, \"flow_guid\": 12, \"flow_link\": \"definitive\"}, \"requester_ip_address\": \"10.0.0.12\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": 12, \"_native\": {}, \"source_artefact\": \"zeek_conn\", \"src_ip\": \"10.0.0.12\"}"
+   ]
+  },
+  {
+   "name": "dns, the server name and the certificate label a flow",
+   "events": [
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "D1",
+     "_native": {
+      "answers": [
+       "203.0.113.9",
+       "not an ip",
+       "2001:db8::1"
+      ]
+     },
+     "source_artefact": "zeek_dns",
+     "fqdn": "c2.example"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "D2",
+     "_native": {
+      "answers": [
+       "203.0.113.9",
+       "198.51.100.7"
+      ]
+     },
+     "source_artefact": "zeek_dns",
+     "fqdn": "later.example"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "D3",
+     "_native": {
+      "answers": [
+       "192.0.2.1"
+      ]
+     },
+     "source_artefact": "zeek_dns",
+     "fqdn": ""
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "D4",
+     "_native": {
+      "answers": [
+       "192.0.2.2"
+      ]
+     },
+     "source_artefact": "zeek_conn",
+     "fqdn": "conn is not dns"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "D5",
+     "_native": {
+      "answers": "192.0.2.3"
+     },
+     "source_artefact": "zeek_dns",
+     "fqdn": "text.example"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "D6",
+     "_native": {
+      "answers": {
+       "192.0.2.4": 1
+      }
+     },
+     "source_artefact": "zeek_dns",
+     "fqdn": "keys.example"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "C1",
+     "_native": {},
+     "source_artefact": "zeek_conn",
+     "dest_ip": "203.0.113.9",
+     "src_ip": "198.51.100.7"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "C2",
+     "_native": {},
+     "source_artefact": "zeek_conn",
+     "dest_ip": "203.0.113.9",
+     "dest_fqdn": "kept.example",
+     "src_fqdn": ""
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "C3",
+     "_native": {},
+     "source_artefact": "zeek_conn",
+     "dest_ip": "2001:db8::1"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "C4",
+     "_native": {},
+     "source_artefact": "zeek_conn",
+     "dest_ip": "192.0.2.1"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "C5",
+     "_native": {},
+     "source_artefact": "zeek_conn",
+     "dest_ip": "192.0.2.2"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "C6",
+     "_native": {},
+     "source_artefact": "zeek_conn",
+     "dest_ip": "192.0.2.4"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "C7",
+     "_native": {
+      "cert_chain_fps": [
+       "FP0",
+       "FP2",
+       "FP1"
+      ]
+     },
+     "source_artefact": "zeek_ssl",
+     "dest_fqdn": "sni.example",
+     "application_protocol": "tls"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "C7",
+     "_native": {},
+     "source_artefact": "zeek_conn",
+     "dest_ip": "192.0.2.50"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": null,
+     "_native": {
+      "uid": "C8"
+     },
+     "source_artefact": "zeek_conn",
+     "dest_ip": "192.0.2.51"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": null,
+     "_native": {
+      "uid": "C8"
+     },
+     "source_artefact": "zeek_ssl",
+     "dest_fqdn": "uid.example"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "C9",
+     "_native": {
+      "cert_chain_fps": [
+       "FP3"
+      ]
+     },
+     "source_artefact": "zeek_conn",
+     "application_protocol": "tls"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "C10",
+     "_native": {
+      "cert_chain_fps": "FP1"
+     },
+     "source_artefact": "zeek_conn",
+     "application_protocol": "tls"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "C11",
+     "_native": {
+      "cert_chain_fps": [
+       "FP1"
+      ]
+     },
+     "source_artefact": "zeek_conn",
+     "application_protocol": "http"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "FP1",
+     "_native": {
+      "certificate.subject": "CN=first"
+     },
+     "source_artefact": "zeek_x509"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "FP2",
+     "_native": {
+      "certificate.subject": "CN=second"
+     },
+     "source_artefact": "zeek_x509"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": null,
+     "_native": {
+      "certificate.subject": "CN=by hash"
+     },
+     "source_artefact": "zeek_x509",
+     "sha256_hash": "FP3"
+    },
+    {
+     "car_object": "file",
+     "car_action": "content",
+     "source_host": "H",
+     "guid": "FP1",
+     "_native": {
+      "certificate.subject": "CN=a later row of the same certificate"
+     },
+     "source_artefact": "zeek_x509"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "FP4",
+     "_native": {
+      "certificate.subject": ""
+     },
+     "source_artefact": "zeek_x509"
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"D1\", \"_native\": {\"answers\": [\"203.0.113.9\", \"not an ip\", \"2001:db8::1\"]}, \"source_artefact\": \"zeek_dns\", \"fqdn\": \"c2.example\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"D2\", \"_native\": {\"answers\": [\"203.0.113.9\", \"198.51.100.7\"]}, \"source_artefact\": \"zeek_dns\", \"fqdn\": \"later.example\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"D3\", \"_native\": {\"answers\": [\"192.0.2.1\"]}, \"source_artefact\": \"zeek_dns\", \"fqdn\": \"\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"D4\", \"_native\": {\"answers\": [\"192.0.2.2\"]}, \"source_artefact\": \"zeek_conn\", \"fqdn\": \"conn is not dns\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"D5\", \"_native\": {\"answers\": \"192.0.2.3\"}, \"source_artefact\": \"zeek_dns\", \"fqdn\": \"text.example\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"D6\", \"_native\": {\"answers\": {\"192.0.2.4\": 1}}, \"source_artefact\": \"zeek_dns\", \"fqdn\": \"keys.example\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"C1\", \"_native\": {}, \"source_artefact\": \"zeek_conn\", \"dest_ip\": \"203.0.113.9\", \"src_ip\": \"198.51.100.7\", \"dest_fqdn\": \"c2.example\", \"src_fqdn\": \"later.example\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"C2\", \"_native\": {}, \"source_artefact\": \"zeek_conn\", \"dest_ip\": \"203.0.113.9\", \"dest_fqdn\": \"kept.example\", \"src_fqdn\": \"\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"C3\", \"_native\": {}, \"source_artefact\": \"zeek_conn\", \"dest_ip\": \"2001:db8::1\", \"dest_fqdn\": \"c2.example\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"C4\", \"_native\": {}, \"source_artefact\": \"zeek_conn\", \"dest_ip\": \"192.0.2.1\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"C5\", \"_native\": {}, \"source_artefact\": \"zeek_conn\", \"dest_ip\": \"192.0.2.2\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"C6\", \"_native\": {}, \"source_artefact\": \"zeek_conn\", \"dest_ip\": \"192.0.2.4\", \"dest_fqdn\": \"keys.example\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"C7\", \"_native\": {\"cert_chain_fps\": [\"FP0\", \"FP2\", \"FP1\"], \"coalesced_sources\": [\"zeek_ssl\", \"zeek_conn\"], \"contributions\": 2, \"contributed_by\": [{\"source_artefact\": \"zeek_ssl\"}, {\"source_artefact\": \"zeek_conn\"}], \"server_cert_subject\": \"CN=second\"}, \"source_artefact\": \"zeek_ssl\", \"dest_fqdn\": \"sni.example\", \"application_protocol\": \"tls\", \"dest_ip\": \"192.0.2.50\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": null, \"_native\": {\"uid\": \"C8\"}, \"source_artefact\": \"zeek_conn\", \"dest_ip\": \"192.0.2.51\", \"dest_fqdn\": \"uid.example\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": null, \"_native\": {\"uid\": \"C8\"}, \"source_artefact\": \"zeek_ssl\", \"dest_fqdn\": \"uid.example\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"C9\", \"_native\": {\"cert_chain_fps\": [\"FP3\"], \"server_cert_subject\": \"CN=by hash\"}, \"source_artefact\": \"zeek_conn\", \"application_protocol\": \"tls\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"C10\", \"_native\": {\"cert_chain_fps\": \"FP1\"}, \"source_artefact\": \"zeek_conn\", \"application_protocol\": \"tls\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"C11\", \"_native\": {\"cert_chain_fps\": [\"FP1\"]}, \"source_artefact\": \"zeek_conn\", \"application_protocol\": \"http\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"FP1\", \"_native\": {\"certificate.subject\": \"CN=first\"}, \"source_artefact\": \"zeek_x509\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"FP2\", \"_native\": {\"certificate.subject\": \"CN=second\"}, \"source_artefact\": \"zeek_x509\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": null, \"_native\": {\"certificate.subject\": \"CN=by hash\"}, \"source_artefact\": \"zeek_x509\", \"sha256_hash\": \"FP3\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"content\", \"source_host\": \"H\", \"guid\": \"FP1\", \"_native\": {\"certificate.subject\": \"CN=a later row of the same certificate\"}, \"source_artefact\": \"zeek_x509\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"FP4\", \"_native\": {\"certificate.subject\": \"\"}, \"source_artefact\": \"zeek_x509\"}"
+   ]
+  },
+  {
+   "name": "addresses that are and are not IPs",
+   "events": [
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "D1",
+     "_native": {
+      "answers": [
+       "192.0.2.10",
+       "192.0.2.010",
+       "192.0.2",
+       "192.0.2.300",
+       " 192.0.2.11",
+       "::1",
+       "fe80::1%eth0",
+       "fe80::1%",
+       "::ffff:192.0.2.12",
+       "2001:DB8::A",
+       "1:2:3:4:5:6:7:8:9",
+       3232235777,
+       null,
+       ""
+      ]
+     },
+     "source_artefact": "zeek_dns",
+     "fqdn": "ips.example"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "C1",
+     "_native": {},
+     "source_artefact": "zeek_conn",
+     "dest_ip": "192.0.2.10"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "C2",
+     "_native": {},
+     "source_artefact": "zeek_conn",
+     "dest_ip": "192.0.2.010"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "C3",
+     "_native": {},
+     "source_artefact": "zeek_conn",
+     "dest_ip": "::1"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "C4",
+     "_native": {},
+     "source_artefact": "zeek_conn",
+     "dest_ip": "fe80::1%eth0"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "C5",
+     "_native": {},
+     "source_artefact": "zeek_conn",
+     "dest_ip": "::ffff:192.0.2.12"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "C6",
+     "_native": {},
+     "source_artefact": "zeek_conn",
+     "dest_ip": "2001:DB8::A"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "C7",
+     "_native": {},
+     "source_artefact": "zeek_conn",
+     "dest_ip": "2001:db8::a"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "C8",
+     "_native": {},
+     "source_artefact": "zeek_conn",
+     "dest_ip": 3232235777
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "C9",
+     "_native": {},
+     "source_artefact": "zeek_conn",
+     "dest_ip": " 192.0.2.11"
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"D1\", \"_native\": {\"answers\": [\"192.0.2.10\", \"192.0.2.010\", \"192.0.2\", \"192.0.2.300\", \" 192.0.2.11\", \"::1\", \"fe80::1%eth0\", \"fe80::1%\", \"::ffff:192.0.2.12\", \"2001:DB8::A\", \"1:2:3:4:5:6:7:8:9\", 3232235777, null, \"\"]}, \"source_artefact\": \"zeek_dns\", \"fqdn\": \"ips.example\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"C1\", \"_native\": {}, \"source_artefact\": \"zeek_conn\", \"dest_ip\": \"192.0.2.10\", \"dest_fqdn\": \"ips.example\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"C2\", \"_native\": {}, \"source_artefact\": \"zeek_conn\", \"dest_ip\": \"192.0.2.010\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"C3\", \"_native\": {}, \"source_artefact\": \"zeek_conn\", \"dest_ip\": \"::1\", \"dest_fqdn\": \"ips.example\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"C4\", \"_native\": {}, \"source_artefact\": \"zeek_conn\", \"dest_ip\": \"fe80::1%eth0\", \"dest_fqdn\": \"ips.example\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"C5\", \"_native\": {}, \"source_artefact\": \"zeek_conn\", \"dest_ip\": \"::ffff:192.0.2.12\", \"dest_fqdn\": \"ips.example\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"C6\", \"_native\": {}, \"source_artefact\": \"zeek_conn\", \"dest_ip\": \"2001:DB8::A\", \"dest_fqdn\": \"ips.example\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"C7\", \"_native\": {}, \"source_artefact\": \"zeek_conn\", \"dest_ip\": \"2001:db8::a\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"C8\", \"_native\": {}, \"source_artefact\": \"zeek_conn\", \"dest_ip\": 3232235777}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"C9\", \"_native\": {}, \"source_artefact\": \"zeek_conn\", \"dest_ip\": \" 192.0.2.11\"}"
+   ]
+  },
+  {
+   "name": "a file names the process that executed its path",
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P1",
+     "_native": {},
+     "pid": 100,
+     "image_path": "C:\\Evil.EXE",
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P2",
+     "_native": {},
+     "pid": 101,
+     "image_path": "c:\\evil.exe",
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P3",
+     "_native": {},
+     "pid": 102,
+     "exe": "only.exe",
+     "timestamp": "2024-05-01T10:02:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P4",
+     "_native": {},
+     "pid": 103,
+     "image_path": "",
+     "exe": "C:\\Fallback.exe",
+     "timestamp": "2024-05-01T10:02:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "terminate",
+     "source_host": "H",
+     "guid": "P5",
+     "_native": {},
+     "image_path": "C:\\not a create.exe"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F1",
+     "_native": {},
+     "file_path": "c:\\EVIL.exe"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F2",
+     "_native": {},
+     "file_path": "ONLY.EXE"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F3",
+     "_native": {},
+     "file_path": "C:\\fallback.exe"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F4",
+     "_native": {},
+     "file_path": "C:\\not a create.exe"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F5",
+     "_native": {},
+     "file_path": ""
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "OTHER",
+     "guid": "F6",
+     "_native": {},
+     "file_path": "c:\\evil.exe"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F7",
+     "file_path": "only.exe"
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"P1\", \"_native\": {}, \"pid\": 100, \"image_path\": \"C:\\\\Evil.EXE\", \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"P2\", \"_native\": {}, \"pid\": 101, \"image_path\": \"c:\\\\evil.exe\", \"timestamp\": \"2024-05-01T10:01:00Z\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"P3\", \"_native\": {}, \"pid\": 102, \"exe\": \"only.exe\", \"timestamp\": \"2024-05-01T10:02:00Z\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"P4\", \"_native\": {}, \"pid\": 103, \"image_path\": \"\", \"exe\": \"C:\\\\Fallback.exe\", \"timestamp\": \"2024-05-01T10:02:00Z\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"terminate\", \"source_host\": \"H\", \"guid\": \"P5\", \"_native\": {}, \"image_path\": \"C:\\\\not a create.exe\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F1\", \"_native\": {\"executed_as_process_guid\": \"P1\", \"executed_as_process_link\": \"heuristic\", \"executed_as_process_count\": 2}, \"file_path\": \"c:\\\\EVIL.exe\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F2\", \"_native\": {\"executed_as_process_guid\": \"P3\", \"executed_as_process_link\": \"heuristic\"}, \"file_path\": \"ONLY.EXE\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F3\", \"_native\": {\"executed_as_process_guid\": \"P4\", \"executed_as_process_link\": \"heuristic\"}, \"file_path\": \"C:\\\\fallback.exe\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F4\", \"_native\": {}, \"file_path\": \"C:\\\\not a create.exe\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F5\", \"_native\": {}, \"file_path\": \"\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"OTHER\", \"guid\": \"F6\", \"_native\": {}, \"file_path\": \"c:\\\\evil.exe\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F7\", \"file_path\": \"only.exe\", \"_native\": {\"executed_as_process_guid\": \"P3\", \"executed_as_process_link\": \"heuristic\"}}"
+   ]
+  },
+  {
+   "name": "a BITS stop names the start of its transfer",
+   "events": [
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "B1",
+     "_native": {
+      "EventId": 59,
+      "transferId": "{T1}"
+     },
+     "source_artefact": "evtx_bits",
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "B2",
+     "_native": {
+      "EventId": 59,
+      "transferId": "{t1}"
+     },
+     "source_artefact": "evtx_bits",
+     "timestamp": "2024-05-01T10:03:00Z"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "B3",
+     "_native": {
+      "EventId": "60",
+      "transferId": "{T1}",
+      "bytes": 10
+     },
+     "source_artefact": "evtx_bits",
+     "timestamp": "2024-05-01T10:04:00Z"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "B4",
+     "_native": {
+      "EventId": 60,
+      "transferId": "{T1}"
+     },
+     "source_artefact": "evtx_bits",
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "B5",
+     "_native": {
+      "EventId": 60,
+      "transferId": "{T2}"
+     },
+     "source_artefact": "evtx_bits",
+     "timestamp": "2024-05-01T10:04:00Z"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "B6",
+     "_native": {
+      "EventId": "0x3c",
+      "transferId": "{T1}"
+     },
+     "source_artefact": "evtx_bits",
+     "timestamp": "2024-05-01T10:02:00Z"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "B7",
+     "_native": {
+      "EventId": 59,
+      "transferId": "{T3}"
+     },
+     "source_artefact": "evtx_bits"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "B8",
+     "_native": {
+      "EventId": 59,
+      "transferId": "{T3}"
+     },
+     "source_artefact": "evtx_bits"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "B9",
+     "_native": {
+      "EventId": 60,
+      "transferId": "{T3}"
+     },
+     "source_artefact": "evtx_bits"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "B10",
+     "_native": {
+      "EventId": 59,
+      "transferId": "{T4}"
+     },
+     "source_artefact": "evtx_bits"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "B11",
+     "_native": {
+      "EventId": 60,
+      "transferId": "{T4}"
+     },
+     "source_artefact": "evtx_bits"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "B12",
+     "_native": {
+      "EventId": 60,
+      "transferId": ""
+     },
+     "source_artefact": "evtx_bits"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "B13",
+     "_native": {
+      "EventId": 61,
+      "transferId": "{T1}"
+     },
+     "source_artefact": "evtx_bits",
+     "timestamp": "2024-05-01T10:05:00Z"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "B14",
+     "_native": {
+      "EventId": "sixty",
+      "transferId": "{T1}"
+     },
+     "source_artefact": "evtx_bits",
+     "timestamp": "2024-05-01T10:05:00Z"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "B15",
+     "_native": {
+      "EventId": 60,
+      "transferId": "{T1}"
+     },
+     "source_artefact": "evtx_other",
+     "timestamp": "2024-05-01T10:05:00Z"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "OTHER",
+     "guid": "B16",
+     "_native": {
+      "EventId": 60,
+      "transferId": "{T1}"
+     },
+     "source_artefact": "evtx_bits",
+     "timestamp": "2024-05-01T10:05:00Z"
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"B1\", \"_native\": {\"EventId\": 59, \"transferId\": \"{T1}\", \"transfer_stop_guid\": \"B6\", \"transfer_end\": \"2024-05-01T10:02:00Z\", \"transfer_link\": \"definitive\"}, \"source_artefact\": \"evtx_bits\", \"timestamp\": \"2024-05-01T10:01:00Z\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"B2\", \"_native\": {\"EventId\": 59, \"transferId\": \"{t1}\", \"transfer_stop_guid\": \"B3\", \"transfer_end\": \"2024-05-01T10:04:00Z\", \"transfer_link\": \"definitive\"}, \"source_artefact\": \"evtx_bits\", \"timestamp\": \"2024-05-01T10:03:00Z\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"B3\", \"_native\": {\"EventId\": \"60\", \"transferId\": \"{T1}\", \"bytes\": 10, \"transfer_start_guid\": \"B2\", \"transfer_link\": \"definitive\"}, \"source_artefact\": \"evtx_bits\", \"timestamp\": \"2024-05-01T10:04:00Z\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"B4\", \"_native\": {\"EventId\": 60, \"transferId\": \"{T1}\"}, \"source_artefact\": \"evtx_bits\", \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"B5\", \"_native\": {\"EventId\": 60, \"transferId\": \"{T2}\"}, \"source_artefact\": \"evtx_bits\", \"timestamp\": \"2024-05-01T10:04:00Z\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"B6\", \"_native\": {\"EventId\": \"0x3c\", \"transferId\": \"{T1}\", \"transfer_start_guid\": \"B1\", \"transfer_link\": \"definitive\"}, \"source_artefact\": \"evtx_bits\", \"timestamp\": \"2024-05-01T10:02:00Z\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"B7\", \"_native\": {\"EventId\": 59, \"transferId\": \"{T3}\"}, \"source_artefact\": \"evtx_bits\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"B8\", \"_native\": {\"EventId\": 59, \"transferId\": \"{T3}\"}, \"source_artefact\": \"evtx_bits\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"B9\", \"_native\": {\"EventId\": 60, \"transferId\": \"{T3}\"}, \"source_artefact\": \"evtx_bits\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"B10\", \"_native\": {\"EventId\": 59, \"transferId\": \"{T4}\", \"transfer_stop_guid\": \"B11\", \"transfer_end\": null, \"transfer_link\": \"definitive\"}, \"source_artefact\": \"evtx_bits\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"B11\", \"_native\": {\"EventId\": 60, \"transferId\": \"{T4}\", \"transfer_start_guid\": \"B10\", \"transfer_link\": \"definitive\"}, \"source_artefact\": \"evtx_bits\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"B12\", \"_native\": {\"EventId\": 60, \"transferId\": \"\"}, \"source_artefact\": \"evtx_bits\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"B13\", \"_native\": {\"EventId\": 61, \"transferId\": \"{T1}\"}, \"source_artefact\": \"evtx_bits\", \"timestamp\": \"2024-05-01T10:05:00Z\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"B14\", \"_native\": {\"EventId\": \"sixty\", \"transferId\": \"{T1}\"}, \"source_artefact\": \"evtx_bits\", \"timestamp\": \"2024-05-01T10:05:00Z\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"B15\", \"_native\": {\"EventId\": 60, \"transferId\": \"{T1}\"}, \"source_artefact\": \"evtx_other\", \"timestamp\": \"2024-05-01T10:05:00Z\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"OTHER\", \"guid\": \"B16\", \"_native\": {\"EventId\": 60, \"transferId\": \"{T1}\"}, \"source_artefact\": \"evtx_bits\", \"timestamp\": \"2024-05-01T10:05:00Z\"}"
+   ]
+  },
+  {
+   "name": "well-known accounts get one name",
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P1",
+     "_native": {},
+     "sid": "S-1-5-18",
+     "user": ""
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P2",
+     "_native": {},
+     "sid": "S-1-5-18",
+     "user": "Local System"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P3",
+     "_native": {},
+     "sid": "S-1-5-18",
+     "user": "  NT AUTHORITY  "
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P4",
+     "_native": {},
+     "sid": "S-1-5-18",
+     "user": "CORP\\bob"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P5",
+     "_native": {},
+     "sid": "S-1-5-19",
+     "user": null
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P6",
+     "_native": {},
+     "sid": "S-1-5-20",
+     "user": "networkservice"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P7",
+     "_native": {},
+     "sid": "s-1-5-18",
+     "user": ""
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P8",
+     "_native": {},
+     "sid": "S-1-5-21-7",
+     "user": ""
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F1",
+     "_native": {},
+     "uid": "S-1-5-18",
+     "user": "SystemProfile"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F2",
+     "_native": {},
+     "sid": "",
+     "uid": "S-1-5-19"
+    },
+    {
+     "car_object": "module",
+     "car_action": "load",
+     "source_host": "H",
+     "guid": "M1",
+     "_native": {},
+     "sid": "S-1-5-18"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P9",
+     "_native": {},
+     "sid": null,
+     "uid": null,
+     "user": ""
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P10",
+     "_native": {},
+     "sid": "S-1-5-18",
+     "user": 18
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F3",
+     "_native": {},
+     "sid": "S-1-5-18",
+     "uid": "S-1-5-19",
+     "user": ""
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"P1\", \"_native\": {}, \"sid\": \"S-1-5-18\", \"user\": \"SYSTEM\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"P2\", \"_native\": {}, \"sid\": \"S-1-5-18\", \"user\": \"SYSTEM\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"P3\", \"_native\": {}, \"sid\": \"S-1-5-18\", \"user\": \"SYSTEM\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"P4\", \"_native\": {}, \"sid\": \"S-1-5-18\", \"user\": \"CORP\\\\bob\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"P5\", \"_native\": {}, \"sid\": \"S-1-5-19\", \"user\": \"LOCAL SERVICE\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"P6\", \"_native\": {}, \"sid\": \"S-1-5-20\", \"user\": \"NETWORK SERVICE\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"P7\", \"_native\": {}, \"sid\": \"s-1-5-18\", \"user\": \"\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"P8\", \"_native\": {}, \"sid\": \"S-1-5-21-7\", \"user\": \"\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F1\", \"_native\": {}, \"uid\": \"S-1-5-18\", \"user\": \"SYSTEM\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F2\", \"_native\": {}, \"sid\": \"\", \"uid\": \"S-1-5-19\", \"user\": \"LOCAL SERVICE\"}",
+    "{\"car_object\": \"module\", \"car_action\": \"load\", \"source_host\": \"H\", \"guid\": \"M1\", \"_native\": {}, \"sid\": \"S-1-5-18\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"P9\", \"_native\": {}, \"sid\": null, \"uid\": null, \"user\": \"\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"P10\", \"_native\": {}, \"sid\": \"S-1-5-18\", \"user\": 18}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F3\", \"_native\": {}, \"sid\": \"S-1-5-18\", \"uid\": \"S-1-5-19\", \"user\": \"SYSTEM\"}"
+   ]
+  },
+  {
+   "name": "the identifiers in native are lifted into their columns",
+   "events": [
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F1",
+     "_native": {
+      "p": "\\\\?\\Volume{09931F21-0000-4000-8000-0123456789ab}\\x",
+      "gw": "00-11-22-33-44-55",
+      "k": "USBSTOR\\Disk&Ven_S&Prod_E\\AA0102&0"
+     }
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F2",
+     "_native": {
+      "p": "Volume{09931f21-0000-4000-8000-0123456789ab}",
+      "gw": "00:11:22:33:44:55",
+      "k": "USBSTOR#Disk&Ven_S#BB0304&0"
+     },
+     "volume_guid": "kept",
+     "mac_address": "kept",
+     "device_serial": "kept"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F3",
+     "_native": {
+      "a": "Volume{aaaaaaaa-0000-4000-8000-000000000001}",
+      "b": "Volume{bbbbbbbb-0000-4000-8000-000000000002}",
+      "m": [
+       "0a:0b:0c:0d:0e:0f",
+       "02:00:00:00:00:01"
+      ]
+     },
+     "volume_guid": "",
+     "mac_address": null
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F4",
+     "_native": null
+    },
+    {
+     "car_object": "registry",
+     "car_action": "add",
+     "source_host": "H",
+     "guid": "R5",
+     "_native": "Volume{cccccccc-0000-4000-8000-000000000003}"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F6"
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F1\", \"_native\": {\"p\": \"\\\\\\\\?\\\\Volume{09931F21-0000-4000-8000-0123456789ab}\\\\x\", \"gw\": \"00-11-22-33-44-55\", \"k\": \"USBSTOR\\\\Disk&Ven_S&Prod_E\\\\AA0102&0\"}, \"volume_guid\": \"09931f21-0000-4000-8000-0123456789ab\", \"mac_address\": \"00:11:22:33:44:55\", \"device_serial\": \"AA0102\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F2\", \"_native\": {\"p\": \"Volume{09931f21-0000-4000-8000-0123456789ab}\", \"gw\": \"00:11:22:33:44:55\", \"k\": \"USBSTOR#Disk&Ven_S#BB0304&0\"}, \"volume_guid\": \"kept\", \"mac_address\": \"kept\", \"device_serial\": \"kept\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F3\", \"_native\": {\"a\": \"Volume{aaaaaaaa-0000-4000-8000-000000000001}\", \"b\": \"Volume{bbbbbbbb-0000-4000-8000-000000000002}\", \"m\": [\"0a:0b:0c:0d:0e:0f\", \"02:00:00:00:00:01\"]}, \"volume_guid\": \"aaaaaaaa-0000-4000-8000-000000000001\", \"mac_address\": \"0a:0b:0c:0d:0e:0f\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F4\", \"_native\": null}",
+    "{\"car_object\": \"registry\", \"car_action\": \"add\", \"source_host\": \"H\", \"guid\": \"R5\", \"_native\": \"Volume{cccccccc-0000-4000-8000-000000000003}\", \"volume_guid\": \"cccccccc-0000-4000-8000-000000000003\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F6\"}"
+   ]
+  },
+  {
+   "name": "a remote thread names the process it was injected into",
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P1",
+     "_native": {},
+     "pid": 100,
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P2",
+     "_native": {},
+     "pid": 101,
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "thread",
+     "car_action": "remote_create",
+     "source_host": "H",
+     "guid": "T1",
+     "_native": {
+      "TargetProcessGuid": "P2"
+     },
+     "owning_guid_native": "P1"
+    },
+    {
+     "car_object": "thread",
+     "car_action": "remote_create",
+     "source_host": "H",
+     "guid": "T2",
+     "_native": {
+      "TargetProcessGuid": "P1"
+     },
+     "owning_guid_native": "P1"
+    },
+    {
+     "car_object": "thread",
+     "car_action": "remote_create",
+     "source_host": "H",
+     "guid": "T3",
+     "_native": {
+      "TargetProcessGuid": "P2"
+     }
+    },
+    {
+     "car_object": "thread",
+     "car_action": "remote_create",
+     "source_host": "H",
+     "guid": "T4",
+     "_native": {
+      "TargetProcessGuid": "GONE"
+     },
+     "owning_guid_native": "P1"
+    },
+    {
+     "car_object": "thread",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "T5",
+     "_native": {
+      "TargetProcessGuid": ""
+     },
+     "owning_guid_native": "P1"
+    },
+    {
+     "car_object": "module",
+     "car_action": "load",
+     "source_host": "H",
+     "guid": "M1",
+     "_native": {
+      "TargetProcessGuid": "P2"
+     },
+     "owning_guid_native": "P1"
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"P1\", \"_native\": {}, \"pid\": 100, \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"P2\", \"_native\": {}, \"pid\": 101, \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"thread\", \"car_action\": \"remote_create\", \"source_host\": \"H\", \"guid\": \"T1\", \"_native\": {\"TargetProcessGuid\": \"P2\", \"target_process_guid\": \"P2\", \"target_process_link\": \"definitive\"}, \"owning_guid_native\": \"P1\", \"owning_guid\": \"P1\", \"link_confidence\": \"definitive\"}",
+    "{\"car_object\": \"thread\", \"car_action\": \"remote_create\", \"source_host\": \"H\", \"guid\": \"T2\", \"_native\": {\"TargetProcessGuid\": \"P1\"}, \"owning_guid_native\": \"P1\", \"owning_guid\": \"P1\", \"link_confidence\": \"definitive\"}",
+    "{\"car_object\": \"thread\", \"car_action\": \"remote_create\", \"source_host\": \"H\", \"guid\": \"T3\", \"_native\": {\"TargetProcessGuid\": \"P2\", \"target_process_guid\": \"P2\", \"target_process_link\": \"definitive\"}}",
+    "{\"car_object\": \"thread\", \"car_action\": \"remote_create\", \"source_host\": \"H\", \"guid\": \"T4\", \"_native\": {\"TargetProcessGuid\": \"GONE\"}, \"owning_guid_native\": \"P1\", \"owning_guid\": \"P1\", \"link_confidence\": \"definitive\"}",
+    "{\"car_object\": \"thread\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"T5\", \"_native\": {\"TargetProcessGuid\": \"\"}, \"owning_guid_native\": \"P1\", \"owning_guid\": \"P1\", \"link_confidence\": \"definitive\"}",
+    "{\"car_object\": \"module\", \"car_action\": \"load\", \"source_host\": \"H\", \"guid\": \"M1\", \"_native\": {\"TargetProcessGuid\": \"P2\"}, \"owning_guid_native\": \"P1\", \"owning_guid\": \"P1\", \"link_confidence\": \"definitive\"}"
+   ]
+  },
+  {
+   "name": "rows of one event are folded before anything is linked",
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P1",
+     "_native": {},
+     "pid": 100,
+     "exe": "evil.exe",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "source_artefact": "a"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P1",
+     "_native": {},
+     "pid": 100,
+     "user": "CORP\\alice",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "source_artefact": "b"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F1",
+     "_native": {},
+     "owning_guid_native": "P1"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F1",
+     "_native": {},
+     "owning_pid": 100,
+     "timestamp": "2024-05-01T10:01:00Z"
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"P1\", \"_native\": {\"coalesced_sources\": [\"a\", \"b\"], \"contributions\": 2, \"contributed_by\": [{\"source_artefact\": \"a\"}, {\"source_artefact\": \"b\"}]}, \"pid\": 100, \"exe\": \"evil.exe\", \"timestamp\": \"2024-05-01T10:00:00Z\", \"source_artefact\": \"a\", \"user\": \"CORP\\\\alice\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F1\", \"_native\": {\"coalesced_sources\": [null], \"contributions\": 2, \"contributed_by\": [{\"source_artefact\": null}, {\"source_artefact\": null}]}, \"owning_guid_native\": \"P1\", \"owning_pid\": 100, \"timestamp\": \"2024-05-01T10:01:00Z\", \"owning_guid\": \"P1\", \"link_confidence\": \"definitive\", \"user\": \"CORP\\\\alice\"}"
+   ]
+  },
+  {
+   "name": "rows with nothing to link",
+   "events": [
+    {
+     "car_object": "driver",
+     "car_action": "load",
+     "source_host": "H",
+     "guid": "D1",
+     "_native": {}
+    },
+    {
+     "car_object": "email",
+     "car_action": "delete",
+     "source_host": "H",
+     "guid": "E1",
+     "_native": {}
+    },
+    {
+     "car_object": "service",
+     "car_action": "start",
+     "source_host": "H",
+     "guid": "S1",
+     "_native": {}
+    },
+    {
+     "car_object": "socket",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "K1",
+     "_native": {}
+    },
+    {
+     "car_object": "registry",
+     "car_action": "add",
+     "source_host": "H",
+     "guid": "R1",
+     "_native": {}
+    },
+    {
+     "car_object": "module",
+     "car_action": "load",
+     "source_host": "H",
+     "guid": "M1",
+     "_native": {}
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"driver\", \"car_action\": \"load\", \"source_host\": \"H\", \"guid\": \"D1\", \"_native\": {}}",
+    "{\"car_object\": \"email\", \"car_action\": \"delete\", \"source_host\": \"H\", \"guid\": \"E1\", \"_native\": {}}",
+    "{\"car_object\": \"service\", \"car_action\": \"start\", \"source_host\": \"H\", \"guid\": \"S1\", \"_native\": {}}",
+    "{\"car_object\": \"socket\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"K1\", \"_native\": {}}",
+    "{\"car_object\": \"registry\", \"car_action\": \"add\", \"source_host\": \"H\", \"guid\": \"R1\", \"_native\": {}}",
+    "{\"car_object\": \"module\", \"car_action\": \"load\", \"source_host\": \"H\", \"guid\": \"M1\", \"_native\": {}}"
+   ]
+  },
+  {
+   "name": "no events",
+   "events": [],
+   "enriched": []
+  },
+  {
+   "name": "times that are numbers order by value, exactly",
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "PA",
+     "_native": {},
+     "pid": 600,
+     "timestamp": 5
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "PB",
+     "_native": {},
+     "pid": 600,
+     "timestamp": 7.5
+    },
+    {
+     "car_object": "process",
+     "car_action": "terminate",
+     "source_host": "H",
+     "guid": "PA",
+     "_native": {},
+     "pid": 600,
+     "timestamp": 6.5
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "between",
+     "_native": {},
+     "owning_pid": 600,
+     "timestamp": 6
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "after a numeric exit",
+     "_native": {},
+     "owning_pid": 600,
+     "timestamp": 7
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "at the float",
+     "_native": {},
+     "owning_pid": 600,
+     "timestamp": 7.5
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "true is one",
+     "_native": {},
+     "owning_pid": 600,
+     "timestamp": true
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "PC",
+     "_native": {},
+     "pid": 601,
+     "timestamp": 9007199254740993
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "one below a large create",
+     "_native": {},
+     "owning_pid": 601,
+     "timestamp": 9007199254740992
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "the float beside a large create",
+     "_native": {},
+     "owning_pid": 601,
+     "timestamp": 9007199254740992.0
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "at a large create",
+     "_native": {},
+     "owning_pid": 601,
+     "timestamp": 9007199254740993
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "an infinite time",
+     "_native": {},
+     "owning_pid": 601,
+     "timestamp": Infinity
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"PA\", \"_native\": {}, \"pid\": 600, \"timestamp\": 5}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"PB\", \"_native\": {}, \"pid\": 600, \"timestamp\": 7.5}",
+    "{\"car_object\": \"process\", \"car_action\": \"terminate\", \"source_host\": \"H\", \"guid\": \"PA\", \"_native\": {}, \"pid\": 600, \"timestamp\": 6.5}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"between\", \"_native\": {}, \"owning_pid\": 600, \"timestamp\": 6, \"owning_guid\": \"PA\", \"link_confidence\": \"heuristic\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"after a numeric exit\", \"_native\": {}, \"owning_pid\": 600, \"timestamp\": 7}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"at the float\", \"_native\": {}, \"owning_pid\": 600, \"timestamp\": 7.5, \"owning_guid\": \"PB\", \"link_confidence\": \"heuristic\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"true is one\", \"_native\": {}, \"owning_pid\": 600, \"timestamp\": true}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"PC\", \"_native\": {}, \"pid\": 601, \"timestamp\": 9007199254740993}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"one below a large create\", \"_native\": {}, \"owning_pid\": 601, \"timestamp\": 9007199254740992}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"the float beside a large create\", \"_native\": {}, \"owning_pid\": 601, \"timestamp\": 9007199254740992.0}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"at a large create\", \"_native\": {}, \"owning_pid\": 601, \"timestamp\": 9007199254740993, \"owning_guid\": \"PC\", \"link_confidence\": \"heuristic\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"an infinite time\", \"_native\": {}, \"owning_pid\": 601, \"timestamp\": Infinity, \"owning_guid\": \"PC\", \"link_confidence\": \"heuristic\"}"
+   ]
+  },
+  {
+   "name": "times that are blank in other ways are no time",
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "PA",
+     "_native": {},
+     "pid": 610,
+     "timestamp": 0
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "PB",
+     "_native": {},
+     "pid": 611,
+     "timestamp": false
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "PC",
+     "_native": {},
+     "pid": 611,
+     "timestamp": []
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "PD",
+     "_native": {},
+     "pid": 612,
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "one candidate, time zero",
+     "_native": {},
+     "owning_pid": 610,
+     "timestamp": 0
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "two candidates, no time",
+     "_native": {},
+     "owning_pid": 611,
+     "timestamp": ""
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "blank creates sort first",
+     "_native": {},
+     "owning_pid": 611,
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "a time of zero is no time",
+     "_native": {},
+     "owning_pid": 612,
+     "timestamp": 0.0
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"PA\", \"_native\": {}, \"pid\": 610, \"timestamp\": 0}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"PB\", \"_native\": {}, \"pid\": 611, \"timestamp\": false}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"PC\", \"_native\": {}, \"pid\": 611, \"timestamp\": []}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"PD\", \"_native\": {}, \"pid\": 612, \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"one candidate, time zero\", \"_native\": {}, \"owning_pid\": 610, \"timestamp\": 0, \"owning_guid\": \"PA\", \"link_confidence\": \"heuristic\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"two candidates, no time\", \"_native\": {}, \"owning_pid\": 611, \"timestamp\": \"\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"blank creates sort first\", \"_native\": {}, \"owning_pid\": 611, \"timestamp\": \"2024-05-01T10:01:00Z\", \"owning_guid\": \"PC\", \"link_confidence\": \"heuristic\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"a time of zero is no time\", \"_native\": {}, \"owning_pid\": 612, \"timestamp\": 0.0, \"owning_guid\": \"PD\", \"link_confidence\": \"heuristic\"}"
+   ]
+  },
+  {
+   "name": "values that are present are not blanks, and only blanks are filled",
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P1",
+     "_native": {},
+     "pid": 700,
+     "ppid": 0,
+     "user": false,
+     "hostname": 0,
+     "exe": "o.exe",
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F1",
+     "_native": {},
+     "owning_guid_native": "P1",
+     "ppid": null,
+     "user": "",
+     "hostname": null
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F2",
+     "_native": {},
+     "owning_guid_native": "P1",
+     "ppid": 0,
+     "user": 0,
+     "hostname": false
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P2",
+     "_native": {},
+     "pid": 701,
+     "parent_pid": 700,
+     "parent_exe": 0,
+     "timestamp": "2024-05-01T10:01:00Z"
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"P1\", \"_native\": {}, \"pid\": 700, \"ppid\": 0, \"user\": false, \"hostname\": 0, \"exe\": \"o.exe\", \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F1\", \"_native\": {}, \"owning_guid_native\": \"P1\", \"ppid\": 0, \"user\": false, \"hostname\": 0, \"owning_guid\": \"P1\", \"link_confidence\": \"definitive\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F2\", \"_native\": {}, \"owning_guid_native\": \"P1\", \"ppid\": 0, \"user\": 0, \"hostname\": false, \"owning_guid\": \"P1\", \"link_confidence\": \"definitive\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"P2\", \"_native\": {}, \"pid\": 701, \"parent_pid\": 700, \"parent_exe\": 0, \"timestamp\": \"2024-05-01T10:01:00Z\", \"parent_guid\": \"P1\", \"link_confidence\": \"heuristic\"}"
+   ]
+  },
+  {
+   "name": "guids that are not text are compared as text",
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": 12,
+     "_native": {},
+     "pid": 800,
+     "exe": "int guid.exe",
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": 1.5,
+     "_native": {},
+     "pid": 801,
+     "exe": "float guid.exe",
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": true,
+     "_native": {},
+     "pid": 802,
+     "exe": "bool guid.exe",
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": null,
+     "_native": {},
+     "pid": 803,
+     "exe": "no guid.exe",
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F1",
+     "_native": {},
+     "owning_guid_native": "12"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F2",
+     "_native": {},
+     "owning_guid_native": 12
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F3",
+     "_native": {},
+     "owning_guid_native": 1.5
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F4",
+     "_native": {},
+     "owning_guid_native": "True"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F5",
+     "_native": {},
+     "owning_guid_native": "true"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F6",
+     "_native": {},
+     "owning_guid_native": 12.0
+    },
+    {
+     "car_object": "process",
+     "car_action": "terminate",
+     "source_host": "H",
+     "guid": 12,
+     "_native": {},
+     "pid": 800,
+     "timestamp": "2024-05-01T10:03:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F7",
+     "_native": {},
+     "owning_pid": 800,
+     "timestamp": "2024-05-01T10:05:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "exit",
+     "source_host": "H",
+     "guid": "None",
+     "_native": {},
+     "pid": 803,
+     "timestamp": "2024-05-01T10:03:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F8",
+     "_native": {},
+     "owning_pid": 803,
+     "timestamp": "2024-05-01T10:05:00Z"
+    },
+    {
+     "car_object": "thread",
+     "car_action": "remote_create",
+     "source_host": "H",
+     "guid": "T1",
+     "_native": {
+      "TargetProcessGuid": 12
+     },
+     "owning_guid_native": 1.5
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": 12, \"_native\": {}, \"pid\": 800, \"exe\": \"int guid.exe\", \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": 1.5, \"_native\": {}, \"pid\": 801, \"exe\": \"float guid.exe\", \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": true, \"_native\": {}, \"pid\": 802, \"exe\": \"bool guid.exe\", \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": null, \"_native\": {}, \"pid\": 803, \"exe\": \"no guid.exe\", \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F1\", \"_native\": {}, \"owning_guid_native\": \"12\", \"owning_guid\": 12, \"link_confidence\": \"definitive\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F2\", \"_native\": {}, \"owning_guid_native\": 12, \"owning_guid\": 12, \"link_confidence\": \"definitive\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F3\", \"_native\": {}, \"owning_guid_native\": 1.5, \"owning_guid\": 1.5, \"link_confidence\": \"definitive\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F4\", \"_native\": {}, \"owning_guid_native\": \"True\", \"owning_guid\": true, \"link_confidence\": \"definitive\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F5\", \"_native\": {}, \"owning_guid_native\": \"true\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F6\", \"_native\": {}, \"owning_guid_native\": 12.0}",
+    "{\"car_object\": \"process\", \"car_action\": \"terminate\", \"source_host\": \"H\", \"guid\": 12, \"_native\": {}, \"pid\": 800, \"timestamp\": \"2024-05-01T10:03:00Z\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F7\", \"_native\": {}, \"owning_pid\": 800, \"timestamp\": \"2024-05-01T10:05:00Z\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"exit\", \"source_host\": \"H\", \"guid\": \"None\", \"_native\": {}, \"pid\": 803, \"timestamp\": \"2024-05-01T10:03:00Z\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F8\", \"_native\": {}, \"owning_pid\": 803, \"timestamp\": \"2024-05-01T10:05:00Z\"}",
+    "{\"car_object\": \"thread\", \"car_action\": \"remote_create\", \"source_host\": \"H\", \"guid\": \"T1\", \"_native\": {\"TargetProcessGuid\": 12, \"target_process_guid\": 12, \"target_process_link\": \"definitive\"}, \"owning_guid_native\": 1.5, \"owning_guid\": 1.5, \"link_confidence\": \"definitive\"}"
+   ]
+  },
+  {
+   "name": "an owner found by guid wins over the pid, and what is not found changes nothing",
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P1",
+     "_native": {},
+     "pid": 900,
+     "exe": "by guid.exe",
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P2",
+     "_native": {},
+     "pid": 901,
+     "exe": "by pid.exe",
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F1",
+     "_native": {},
+     "owning_guid_native": "P1",
+     "owning_pid": 901,
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F2",
+     "_native": {},
+     "owning_guid_native": "GONE",
+     "owning_pid": 999,
+     "timestamp": "2024-05-01T10:01:00Z",
+     "link_confidence": "stale",
+     "owning_guid": "stale"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F3",
+     "_native": {},
+     "link_confidence": "stale"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P3",
+     "_native": {},
+     "pid": 902,
+     "parent_pid": 999,
+     "parent_guid": "stale",
+     "link_confidence": "stale",
+     "timestamp": "2024-05-01T10:01:00Z"
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"P1\", \"_native\": {}, \"pid\": 900, \"exe\": \"by guid.exe\", \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"P2\", \"_native\": {}, \"pid\": 901, \"exe\": \"by pid.exe\", \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F1\", \"_native\": {}, \"owning_guid_native\": \"P1\", \"owning_pid\": 901, \"timestamp\": \"2024-05-01T10:01:00Z\", \"owning_guid\": \"P1\", \"link_confidence\": \"definitive\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F2\", \"_native\": {}, \"owning_guid_native\": \"GONE\", \"owning_pid\": 999, \"timestamp\": \"2024-05-01T10:01:00Z\", \"link_confidence\": \"stale\", \"owning_guid\": \"stale\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F3\", \"_native\": {}, \"link_confidence\": \"stale\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"P3\", \"_native\": {}, \"pid\": 902, \"parent_pid\": 999, \"parent_guid\": \"stale\", \"link_confidence\": \"stale\", \"timestamp\": \"2024-05-01T10:01:00Z\"}"
+   ]
+  },
+  {
+   "name": "rows of any object feed the dns, server name and certificate lookups",
+   "events": [
+    {
+     "car_object": "socket",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "K1",
+     "_native": {
+      "answers": [
+       "192.0.2.77"
+      ]
+     },
+     "source_artefact": "zeek_dns",
+     "fqdn": "socket.example"
+    },
+    {
+     "car_object": "http",
+     "car_action": "get",
+     "source_host": "H",
+     "guid": null,
+     "_native": {
+      "uid": "CU1"
+     },
+     "source_artefact": "zeek_ssl",
+     "dest_fqdn": "http-sni.example"
+    },
+    {
+     "car_object": "process",
+     "car_action": "access",
+     "source_host": "H",
+     "guid": "FPX",
+     "_native": {
+      "certificate.subject": "CN=process row"
+     },
+     "source_artefact": "zeek_x509"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "CU1",
+     "_native": {},
+     "dest_ip": "192.0.2.78"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "CU2",
+     "_native": {
+      "cert_chain_fps": {
+       "FPX": 1
+      }
+     },
+     "dest_ip": "192.0.2.77",
+     "application_protocol": "tls"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": null,
+     "_native": {
+      "uid": "CU1"
+     },
+     "dest_ip": "192.0.2.77"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": null,
+     "_native": {
+      "uid": "CU1"
+     },
+     "dest_ip": "192.0.2.79"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "CU5",
+     "_native": {},
+     "src_ip": "192.0.2.77",
+     "dest_ip": "192.0.2.77",
+     "dest_fqdn": "kept.example"
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"socket\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"K1\", \"_native\": {\"answers\": [\"192.0.2.77\"]}, \"source_artefact\": \"zeek_dns\", \"fqdn\": \"socket.example\"}",
+    "{\"car_object\": \"http\", \"car_action\": \"get\", \"source_host\": \"H\", \"guid\": null, \"_native\": {\"uid\": \"CU1\", \"flow_guid\": \"CU1\", \"flow_link\": \"definitive\"}, \"source_artefact\": \"zeek_ssl\", \"dest_fqdn\": \"http-sni.example\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"access\", \"source_host\": \"H\", \"guid\": \"FPX\", \"_native\": {\"certificate.subject\": \"CN=process row\"}, \"source_artefact\": \"zeek_x509\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"CU1\", \"_native\": {}, \"dest_ip\": \"192.0.2.78\", \"dest_fqdn\": \"http-sni.example\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"CU2\", \"_native\": {\"cert_chain_fps\": {\"FPX\": 1}, \"server_cert_subject\": \"CN=process row\"}, \"dest_ip\": \"192.0.2.77\", \"application_protocol\": \"tls\", \"dest_fqdn\": \"socket.example\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": null, \"_native\": {\"uid\": \"CU1\"}, \"dest_ip\": \"192.0.2.77\", \"dest_fqdn\": \"socket.example\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": null, \"_native\": {\"uid\": \"CU1\"}, \"dest_ip\": \"192.0.2.79\", \"dest_fqdn\": \"http-sni.example\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"CU5\", \"_native\": {}, \"src_ip\": \"192.0.2.77\", \"dest_ip\": \"192.0.2.77\", \"dest_fqdn\": \"kept.example\", \"src_fqdn\": \"socket.example\"}"
+   ]
+  },
+  {
+   "name": "rows that lack a native record",
+   "events": [
+    {
+     "source_host": "H",
+     "car_object": "thread",
+     "car_action": "remote_create",
+     "guid": "T1"
+    },
+    {
+     "source_host": "H",
+     "car_object": "user_session",
+     "car_action": "logout",
+     "guid": "O1"
+    },
+    {
+     "source_host": "H",
+     "car_object": "user_session",
+     "car_action": "disconnect",
+     "guid": "O2",
+     "login_id": "0x77"
+    },
+    {
+     "source_host": "H",
+     "car_object": "user_session",
+     "car_action": "login",
+     "guid": "L1",
+     "login_id": "0x78"
+    },
+    {
+     "source_host": "H",
+     "car_object": "user_session",
+     "car_action": "logout",
+     "guid": "O3",
+     "login_id": "0x78"
+    },
+    {
+     "source_host": "H",
+     "car_object": "authentication",
+     "car_action": "success",
+     "guid": "A1"
+    },
+    {
+     "source_host": "H",
+     "car_object": "flow",
+     "car_action": "flow",
+     "guid": null
+    },
+    {
+     "source_host": "H",
+     "car_object": "process",
+     "car_action": "create",
+     "guid": "P1",
+     "pid": 5
+    },
+    {
+     "source_host": "H",
+     "car_object": "http",
+     "car_action": "get",
+     "guid": "H1"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "guid": "F1"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "guid": "P2",
+     "pid": 6
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "guid": "F2",
+     "owning_pid": 6
+    }
+   ],
+   "enriched": [
+    "{\"source_host\": \"H\", \"car_object\": \"thread\", \"car_action\": \"remote_create\", \"guid\": \"T1\"}",
+    "{\"source_host\": \"H\", \"car_object\": \"user_session\", \"car_action\": \"logout\", \"guid\": \"O1\", \"_native\": {}}",
+    "{\"source_host\": \"H\", \"car_object\": \"user_session\", \"car_action\": \"disconnect\", \"guid\": \"O2\", \"login_id\": \"0x77\", \"_native\": {}}",
+    "{\"source_host\": \"H\", \"car_object\": \"user_session\", \"car_action\": \"login\", \"guid\": \"L1\", \"login_id\": \"0x78\", \"_native\": {\"session_logout_guid\": \"O3\", \"session_end\": null}}",
+    "{\"source_host\": \"H\", \"car_object\": \"user_session\", \"car_action\": \"logout\", \"guid\": \"O3\", \"login_id\": \"0x78\", \"_native\": {\"session_login_guid\": \"L1\"}}",
+    "{\"source_host\": \"H\", \"car_object\": \"authentication\", \"car_action\": \"success\", \"guid\": \"A1\"}",
+    "{\"source_host\": \"H\", \"car_object\": \"flow\", \"car_action\": \"flow\", \"guid\": null}",
+    "{\"source_host\": \"H\", \"car_object\": \"process\", \"car_action\": \"create\", \"guid\": \"P1\", \"pid\": 5}",
+    "{\"source_host\": \"H\", \"car_object\": \"http\", \"car_action\": \"get\", \"guid\": \"H1\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"guid\": \"F1\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"guid\": \"P2\", \"pid\": 6}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"guid\": \"F2\", \"owning_pid\": 6, \"owning_guid\": \"P2\", \"link_confidence\": \"heuristic\"}"
+   ]
+  },
+  {
+   "name": "pids that are not plain numbers",
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P1",
+     "_native": {},
+     "pid": 5,
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F1",
+     "_native": {},
+     "owning_pid": NaN,
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P2",
+     "_native": {},
+     "pid": NaN,
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F2",
+     "_native": {},
+     "owning_pid": 5.99,
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P3",
+     "_native": {},
+     "pid": -0.0,
+     "exe": "zero.exe",
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F3",
+     "_native": {},
+     "owning_pid": "-0",
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P4",
+     "_native": {},
+     "pid": 1000000000000000000000000000000,
+     "exe": "huge.exe",
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F4",
+     "_native": {},
+     "owning_pid": "1000000000000000000000000000000",
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P5",
+     "_native": {},
+     "pid": 10,
+     "exe": "ten.exe",
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F5",
+     "_native": {},
+     "owning_pid": "1_0",
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F6",
+     "_native": {},
+     "owning_pid": "+10",
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F7",
+     "_native": {},
+     "owning_pid": "0x_a",
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F8",
+     "_native": {},
+     "owning_pid": [
+      5
+     ],
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F9",
+     "_native": {},
+     "owning_pid": {
+      "a": 1
+     },
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F10",
+     "_native": {},
+     "owning_pid": "",
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F11",
+     "_native": {},
+     "owning_pid": false,
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F12",
+     "_native": {},
+     "owning_pid": "0X0A",
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F13",
+     "_native": {},
+     "owning_pid": "1__0",
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F14",
+     "_native": {},
+     "owning_pid": "a",
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F15",
+     "_native": {},
+     "owning_pid": "1e1",
+     "timestamp": "2024-05-01T10:01:00Z"
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"P1\", \"_native\": {}, \"pid\": 5, \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F1\", \"_native\": {}, \"owning_pid\": NaN, \"timestamp\": \"2024-05-01T10:01:00Z\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"P2\", \"_native\": {}, \"pid\": NaN, \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F2\", \"_native\": {}, \"owning_pid\": 5.99, \"timestamp\": \"2024-05-01T10:01:00Z\", \"owning_guid\": \"P1\", \"link_confidence\": \"heuristic\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"P3\", \"_native\": {}, \"pid\": -0.0, \"exe\": \"zero.exe\", \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F3\", \"_native\": {}, \"owning_pid\": \"-0\", \"timestamp\": \"2024-05-01T10:01:00Z\", \"owning_guid\": \"P3\", \"link_confidence\": \"heuristic\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"P4\", \"_native\": {}, \"pid\": 1000000000000000000000000000000, \"exe\": \"huge.exe\", \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F4\", \"_native\": {}, \"owning_pid\": \"1000000000000000000000000000000\", \"timestamp\": \"2024-05-01T10:01:00Z\", \"owning_guid\": \"P4\", \"link_confidence\": \"heuristic\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"P5\", \"_native\": {}, \"pid\": 10, \"exe\": \"ten.exe\", \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F5\", \"_native\": {}, \"owning_pid\": \"1_0\", \"timestamp\": \"2024-05-01T10:01:00Z\", \"owning_guid\": \"P5\", \"link_confidence\": \"heuristic\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F6\", \"_native\": {}, \"owning_pid\": \"+10\", \"timestamp\": \"2024-05-01T10:01:00Z\", \"owning_guid\": \"P5\", \"link_confidence\": \"heuristic\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F7\", \"_native\": {}, \"owning_pid\": \"0x_a\", \"timestamp\": \"2024-05-01T10:01:00Z\", \"owning_guid\": \"P5\", \"link_confidence\": \"heuristic\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F8\", \"_native\": {}, \"owning_pid\": [5], \"timestamp\": \"2024-05-01T10:01:00Z\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F9\", \"_native\": {}, \"owning_pid\": {\"a\": 1}, \"timestamp\": \"2024-05-01T10:01:00Z\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F10\", \"_native\": {}, \"owning_pid\": \"\", \"timestamp\": \"2024-05-01T10:01:00Z\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F11\", \"_native\": {}, \"owning_pid\": false, \"timestamp\": \"2024-05-01T10:01:00Z\", \"owning_guid\": \"P3\", \"link_confidence\": \"heuristic\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F12\", \"_native\": {}, \"owning_pid\": \"0X0A\", \"timestamp\": \"2024-05-01T10:01:00Z\", \"owning_guid\": \"P5\", \"link_confidence\": \"heuristic\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F13\", \"_native\": {}, \"owning_pid\": \"1__0\", \"timestamp\": \"2024-05-01T10:01:00Z\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F14\", \"_native\": {}, \"owning_pid\": \"a\", \"timestamp\": \"2024-05-01T10:01:00Z\", \"owning_guid\": \"P5\", \"link_confidence\": \"heuristic\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F15\", \"_native\": {}, \"owning_pid\": \"1e1\", \"timestamp\": \"2024-05-01T10:01:00Z\"}"
+   ]
+  },
+  {
+   "name": "a host that is NaN joins nothing",
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": NaN,
+     "guid": "P1",
+     "_native": {},
+     "pid": 50,
+     "exe": "nan host.exe",
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": NaN,
+     "guid": "F1",
+     "_native": {},
+     "owning_pid": 50,
+     "owning_guid_native": "P1",
+     "timestamp": "2024-05-01T10:01:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "terminate",
+     "source_host": NaN,
+     "guid": "P1",
+     "_native": {},
+     "pid": 50,
+     "timestamp": "2024-05-01T10:02:00Z"
+    },
+    {
+     "car_object": "user_session",
+     "car_action": "login",
+     "source_host": NaN,
+     "guid": "S1",
+     "_native": {},
+     "login_id": "0x1"
+    },
+    {
+     "car_object": "user_session",
+     "car_action": "logout",
+     "source_host": NaN,
+     "guid": "S2",
+     "_native": {},
+     "login_id": "0x1"
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": NaN, \"guid\": \"P1\", \"_native\": {}, \"pid\": 50, \"exe\": \"nan host.exe\", \"timestamp\": \"2024-05-01T10:00:00Z\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": NaN, \"guid\": \"F1\", \"_native\": {}, \"owning_pid\": 50, \"owning_guid_native\": \"P1\", \"timestamp\": \"2024-05-01T10:01:00Z\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"terminate\", \"source_host\": NaN, \"guid\": \"P1\", \"_native\": {}, \"pid\": 50, \"timestamp\": \"2024-05-01T10:02:00Z\"}",
+    "{\"car_object\": \"user_session\", \"car_action\": \"login\", \"source_host\": NaN, \"guid\": \"S1\", \"_native\": {}, \"login_id\": \"0x1\"}",
+    "{\"car_object\": \"user_session\", \"car_action\": \"logout\", \"source_host\": NaN, \"guid\": \"S2\", \"_native\": {}, \"login_id\": \"0x1\"}"
+   ]
+  }
+ ],
+ "error_cases": [
+  {
+   "name": "an owning pid that is infinite",
+   "events": [
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F1",
+     "_native": {},
+     "owning_pid": Infinity
+    }
+   ],
+   "raises": "OverflowError"
+  },
+  {
+   "name": "a pid that is infinite",
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P1",
+     "_native": {},
+     "pid": -Infinity,
+     "timestamp": "2024-05-01T10:00:00Z"
+    }
+   ],
+   "raises": "OverflowError"
+  },
+  {
+   "name": "a native record that is null, on a file whose path a process ran",
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P1",
+     "_native": {},
+     "pid": 100,
+     "image_path": "C:\\x.exe",
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F1",
+     "_native": null,
+     "file_path": "c:\\X.EXE"
+    }
+   ],
+   "raises": "TypeError"
+  },
+  {
+   "name": "a login whose native record is null, closed by a logout",
+   "events": [
+    {
+     "car_object": "user_session",
+     "car_action": "login",
+     "source_host": "H",
+     "guid": "L1",
+     "_native": null,
+     "login_id": "0x1"
+    },
+    {
+     "car_object": "user_session",
+     "car_action": "logout",
+     "source_host": "H",
+     "guid": "O1",
+     "_native": {},
+     "login_id": "0x1"
+    }
+   ],
+   "raises": "TypeError"
+  },
+  {
+   "name": "dns answers that are true",
+   "events": [
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "D1",
+     "_native": {
+      "answers": true
+     },
+     "source_artefact": "zeek_dns",
+     "fqdn": "x.example"
+    }
+   ],
+   "raises": "TypeError"
+  },
+  {
+   "name": "an object the model does not have",
+   "events": [
+    {
+     "car_object": "nope",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "X1",
+     "_native": {}
+    }
+   ],
+   "raises": "KeyError"
+  },
+  {
+   "name": "creation times of different kinds cannot be ordered",
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P1",
+     "_native": {},
+     "pid": 100,
+     "timestamp": "2024"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P2",
+     "_native": {},
+     "pid": 100,
+     "timestamp": 2024
+    }
+   ],
+   "raises": "TypeError"
+  },
+  {
+   "name": "a native record that is a list, on an authentication",
+   "events": [
+    {
+     "car_object": "authentication",
+     "car_action": "success",
+     "source_host": "H",
+     "guid": "A1",
+     "_native": [
+      1
+     ]
+    }
+   ],
+   "raises": "AttributeError"
+  },
+  {
+   "name": "a host that is a list",
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": [
+      "H"
+     ],
+     "guid": "P1",
+     "_native": {},
+     "pid": 100,
+     "timestamp": "2024-05-01T10:00:00Z"
+    }
+   ],
+   "raises": "TypeError"
+  },
+  {
+   "name": "a native record that is text, on a file",
+   "events": [
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F1",
+     "_native": "text"
+    }
+   ],
+   "raises": "AttributeError"
+  },
+  {
+   "name": "dns answers that cannot be iterated",
+   "events": [
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "D1",
+     "_native": {
+      "answers": 5
+     },
+     "source_artefact": "zeek_dns",
+     "fqdn": "x.example"
+    }
+   ],
+   "raises": "TypeError"
+  },
+  {
+   "name": "a certificate chain that cannot be iterated",
+   "events": [
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "FP1",
+     "_native": {
+      "certificate.subject": "CN=x"
+     },
+     "source_artefact": "zeek_x509"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "C1",
+     "_native": {
+      "cert_chain_fps": 7
+     },
+     "application_protocol": "tls"
+    }
+   ],
+   "raises": "TypeError"
+  },
+  {
+   "name": "a logout whose native record is null",
+   "events": [
+    {
+     "car_object": "user_session",
+     "car_action": "logout",
+     "source_host": "H",
+     "guid": "O1",
+     "_native": null
+    }
+   ],
+   "raises": "AttributeError"
+  },
+  {
+   "name": "an exit time that cannot be compared with the event's",
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P1",
+     "_native": {},
+     "pid": 100,
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "terminate",
+     "source_host": "H",
+     "guid": "P1",
+     "_native": {},
+     "pid": 100,
+     "timestamp": 5
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F1",
+     "_native": {},
+     "owning_pid": 100,
+     "timestamp": "2024-05-01T10:01:00Z"
+    }
+   ],
+   "raises": "TypeError"
+  }
+ ]
+}

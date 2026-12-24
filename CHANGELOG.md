@@ -27,6 +27,16 @@ All notable changes are documented here, following
   text in its native record, the second step of enrichment. A new
   subcommand, `byakugan-parse native-ids`, prints them for each event. It
   finds what the Python module finds, which the pipeline still uses.
+- The Go engine can enrich: `go/internal/enrich` now ports all of
+  `byakugan/enrich.py`. After the fold and the native identifiers it links
+  each row to the process that owns it, a process to its parent, an
+  authentication and a logout to their sessions, a Zeek http or file row to
+  its connection, a flow to the names DNS, TLS and its certificate give it, a
+  BITS stop to its start, a file to the process that ran it and a remote
+  thread to its target, and fills what a row inherits. A new subcommand,
+  `byakugan-parse enrich`, runs the stage over one source's events. It gives
+  the same events as the Python enrichment, which the pipeline still uses.
+  It refuses a time that is a NaN or a list, which Python would compare.
 - `go/anamnesis`, a Go port of the Anamnesis `car.db` reader
   (`load_anamnesis_car`), with its own command, `byakugan-anamnesis`. It is a
   sibling Go module because it needs SQLite, like `go/l1physical`; the engine

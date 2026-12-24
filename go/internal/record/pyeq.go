@@ -3,6 +3,7 @@ package record
 import (
 	"math"
 	"math/big"
+	"strings"
 
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
 )
@@ -70,6 +71,53 @@ func (n num) equal(o num) bool {
 		return n.i != nil && o.i != nil && n.i.Cmp(o.i) == 0
 	}
 	return n.f == o.f // NaN is equal to nothing, itself included
+}
+
+// order compares two numbers exactly. ok is false when either is a NaN, which
+// Python leaves unordered.
+func (n num) order(o num) (c int, ok bool) {
+	switch {
+	case n.i != nil && o.i != nil:
+		return n.i.Cmp(o.i), true
+	case math.IsNaN(n.f) || math.IsNaN(o.f):
+		return 0, false
+	case n.i != nil:
+		return -floatOrder(o.f, n.i), true
+	case o.i != nil:
+		return floatOrder(n.f, o.i), true
+	case n.f < o.f:
+		return -1, true
+	case n.f > o.f:
+		return 1, true
+	}
+	return 0, true
+}
+
+// floatOrder compares a float that is not a NaN with an integer, exactly.
+func floatOrder(f float64, i *big.Int) int {
+	if math.IsInf(f, 0) {
+		if f > 0 {
+			return 1
+		}
+		return -1
+	}
+	return new(big.Float).SetFloat64(f).Cmp(new(big.Float).SetInt(i))
+}
+
+// PyOrder orders two values the way Python's < and <= do, for the pairs they
+// order here: two strings by code point, two numbers by value. ok is false
+// for any other pair, which Python refuses, and for a NaN.
+func PyOrder(a, b pyjson.Value) (c int, ok bool) {
+	if x, isStr := a.(string); isStr {
+		y, isStr := b.(string)
+		return strings.Compare(x, y), isStr
+	}
+	x, okx := number(a)
+	y, oky := number(b)
+	if !okx || !oky {
+		return 0, false
+	}
+	return x.order(y)
 }
 
 // number reads a bool, an int or a float as a Python number. A float with an
