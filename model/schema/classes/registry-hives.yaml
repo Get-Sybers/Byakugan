@@ -22,6 +22,13 @@ references:
   coverage: leaf
 aliases: []
 evidences:
+- object: driver
+  action: metadata
+  evidence: definitive
+  time: bounded
+  basis: ir.json closure (scaffold — semantics from the family default)
+  sources:
+  - byakugan:ir.json
 - object: process
   action: create
   evidence: definitive
@@ -70,6 +77,7 @@ evidences:
   when: SYSTEM hive services enumeration
   basis: Installed service configuration as hive content — a state assertion, no event time.
   sources:
+  - byakugan:ir.json
   - dfir-toolkit#10
 - object: service
   action: modify

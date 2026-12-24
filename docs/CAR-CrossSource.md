@@ -1,9 +1,9 @@
-# Cross-source CAR correlation — the aggregate stage (deferred)
+# Cross-source CAR correlation — the aggregate stage
 
-The optional, much-later stage that correlates memory + disk + network **across**
-the per-source databases. It is deferred by design: nothing here runs until the
-per-source model is complete and an explicit investigation-scope grouping exists.
-It is documented so the analysis is not lost.
+The optional end-stage that correlates memory + disk + network **across** the
+per-source trees. The analysis below was written before any of it was built
+and still governs it; **[What is built](#what-is-built)** records where the
+code stands against it.
 
 Per-source enrichment is self-contained (one source → one materialised tree —
 its own set of `car_<object>.jsonl` files, see [CAR-Pipeline.md](CAR-Pipeline.md))
@@ -135,6 +135,49 @@ WITHIN-source property (guid) and must stay there.
 5. **Fail safe**: with no scope input, the stage does nothing rather than guess.
 6. Keep it an **opt-in end stage over the aggregate**; never mixed into a
    per-source materialised tree.
+
+## What is built
+
+`python -m byakugan.crosssource <case-dir> [--registry DB]`
+(`byakugan/crosssource.py`) converges rows of two or more sources that
+describe one entity. Each group records the tier it was joined at, its join
+key, and which source supplied each property. No per-source tree is touched.
+
+| tier | join key | scope |
+| --- | --- | --- |
+| `definitive_record` | the same spindle identity at the same version | host |
+| `definitive_content` | the same content hash (sha256, sha1, md5) | none: the same bytes anywhere |
+| `definitive_native_id` | a `Volume{GUID}`, a hardware MAC or a USB serial | none: globally unique |
+| `heuristic_image` | the same binary name | host |
+
+Against the recommended scope above:
+
+1. **Scope and host disambiguation (join A) — partly built.** The two
+   host-scoped tiers need a host that names a machine: an empty host, the
+   parsers' `-` placeholder and the `localhost` defaults join nothing. Host
+   identity is reconciled before it is compared (`HostScope`): the host id
+   the parser stamped on the record (`native.Host.MachineID`, the imaged
+   machine's MachineGuid, which gowindowlicker brands on every row), else
+   the host id the case's [L1-physical registry](L1-Physical-Registry.md)
+   records for the source's evidence asset, else the one host id the
+   registry lists the row's `source_host` under, else the label. A label
+   the registry lists under two host ids joins nothing. **Not built:** an
+   explicit case-grouping input. The case is the directory the stage is
+   pointed at, so pointing it at a tree of unrelated origins still relies on
+   each tier's own guard.
+2. **Join B (user context by scope, host and SID) — not built.**
+3. **Join C (process by host, pid and create-time window) — not built.**
+4. **D, E-instance and G — not attempted**, as recommended.
+5. **Fail safe.** A hostless source joins only on the host-independent
+   tiers.
+6. **Opt-in end stage.** It is a separate command over the materialised
+   trees.
+
+The native-id tier needs care of its own. A MAC is mined from a version-1
+GUID's node only when the GUID is one a host can have minted; a published
+constant (a COM CLSID, a GPO, the CatRoot subsystem GUID) carries a vendor
+machine's NIC and would otherwise join every host that mentions it. See
+[research/guid-sources.md](research/guid-sources.md), F1.
 
 ## Still to measure (Phase E field-coverage audit)
 

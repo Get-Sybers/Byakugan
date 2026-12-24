@@ -27,9 +27,12 @@ field — this is the engine's event identity, not a canonical property.
   boot per host, so a same-host match is **definitive** within the evidence
   window — except the well-known per-boot singletons (`0x3e7/0x3e5/0x3e4`),
   which recur every boot and are marked **heuristic** across multi-boot logs.
-  `0x0`/blank is a null session, never a key. Case-normalized (hex case differs
-  between artefacts). This join works **cross-artefact** — an evtx 4624 to a
-  memory-extracted session.
+  `0x0`/blank is a null session, never a key. A logon id is a hex-typed field
+  and each parser renders it its own way — EvtxECmd `0x3E7`, Plaso
+  `0x00000000000003e7`, goevtx the decimal `999`, memory `0x3e7` — so the maps
+  fold every rendering to the shortest lower-case `0x` form (the `hex_str`
+  marker) before anything compares them. This join works **cross-artefact** —
+  an evtx 4624 to a memory-extracted session.
 - → **process** via `Payload.ProcessId` (a **hex** string — the engine parses
   `0x…`) — the create-time-window PID join, **heuristic** (PID reuse).
 - `LogonGuid` is the designed *cross-host* correlation key (Kerberos) but is
@@ -141,10 +144,10 @@ hand is STARTTLS-encrypted — an empty `car_email` table is the honest output.
 These rules mine each per-source event collection for join keys the base
 cascade does not already exploit. Every rule is **within one source**
 (scoped per `source_host`) and grounded in a concrete key in the evidence,
-implemented in `enrich.py` + `relationships.yml` — **except R4 and R7,
-which are specified here but not yet implemented** (the relationship-model
-gap register §7 flagged the drift; they stay in the table as specs, honestly
-labelled, until built or struck). Cross-source correlation
+implemented in `enrich.py` + `relationships.yml` — **except R7, which is
+specified here but not implemented** (the relationship-model gap register §7
+flagged the drift; it stays in the table as a spec, honestly labelled, until
+built or struck). Cross-source correlation
 (memory + disk + network) is a separate stage — see
 [CAR-CrossSource.md](CAR-CrossSource.md).
 
@@ -160,8 +163,8 @@ terminated (`enrich._alive_at`), improving owner/parent link correctness.
 | R3 | **zeek uid spoke→flow** — link each http/file to its connection | `uid` (definitive within capture); `fuid` = file identity | http/file inherit `from_owning_flow` (requester_ip, hostname); `_native.flow_guid` |
 | R5 | **thread injection dual-link** — link BOTH source and target process | source + target ProcessGuid (both native, definitive) | owner = source; `_native.target_process_guid` = injected target |
 | R6 | **auth caller-process owner** — link an auth to the process that requested it | 4624/4625 Payload `ProcessId` → owning_pid (heuristic pid+window) | auth `owning_guid` (previously auth linked only to its *session* via LUID) |
-| R4 | **BITS transfer correlation** (SPEC — not yet implemented) — assemble one transfer from its events | `transferId` GUID (definitive) | final bytes/URL, completion; owner from the BITS job-created event's process |
-| R7 | **service→process by image** (SPEC — not yet implemented; weak) — link a 7045 install to a run of its binary | 7045 `ImagePath` ↔ 4688 `NewProcessName` exe+window (heuristic) | service `owning_guid` |
+| R4 | **BITS transfer pairing** — pair a stop event (60) with the start event (59) of the same transfer; a retried transfer pairs each stop with the latest start at or before it | `transferId` GUID (definitive) | `_native.transfer_start_guid` on the stop row; `transfer_stop_guid` / `transfer_end` on the start row. Not built: the owner from the BITS job-created event's process (that event is not mapped) |
+| R7 | **service→process by image** (SPEC — not implemented; weak) — link a 7045 install to a run of its binary | 7045 `ImagePath` ↔ 4688 `NewProcessName` exe+window (heuristic) | service `owning_guid`. Open questions before it can be built honestly: the window is undefined, and the services one `svchost.exe` hosts cannot be told apart by image |
 
 The declared/derived relationship model these rules feed — every emittable
 edge with its verb, typing tier and the association properties it carries —
@@ -194,7 +197,7 @@ Registry (`recmd.py`): `registry.type` ← `ValueType` (4969/4969) and
 `new_content` set for parity with the Sysmon registry map.
 
 **Honest nulls — deliberately left raw** (no CAR object in the 13-object model;
-mapping them would repeat the near-miss the codebase refuses at 7040/4648): the
+mapping them would repeat the near-miss the codebase refuses at 4648): the
 high-volume account/group **lifecycle** (4720/4726/4731…), local-group
 **enumeration** (4798 ×2789, 4799 ×630), privilege-rights grants (4717/4718),
 audit-policy (4719), system-time change (4616), and crypto-key ops. These are

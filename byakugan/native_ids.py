@@ -18,8 +18,14 @@ of each parser's native shape. Values are case-folded — real data mixes
 
 B3 adds the **MAC address**: literal `xx:xx:xx:xx:xx:xx` values and the NIC MAC
 embedded in a version-1 (time+MAC) GUID's node — the DLT birth-droid a LNK
-carries — both lifted to the `mac_address` column and converged on. Synthetic /
-RFC-random nodes (multicast bit set) and the OLE-family node are excluded.
+carries — both lifted to the `mac_address` column and converged on. A v1-shaped
+GUID is far more often a published constant than a host-minted id — a COM
+CLSID, a GPO, the CatRoot subsystem GUID — and its node is then the NIC of the
+vendor machine that minted it, identical on every Windows install. Joining on
+that fuses unrelated hosts (F1, docs/research/guid-sources.md), so a node is a
+hardware MAC only when the GUID is RFC-variant, its embedded time falls in the
+window host-minted ids can carry, and the node is not one a well-known GUID
+bears (`wellknown_guid_nodes.json`, built by model/ingest_wellknown_guids.py).
 
 B3 also adds the **USB device serial**: the iSerialNumber Windows records in a
 USBSTOR device-instance path — `USBSTOR<sep>Disk&Ven_..&Prod_..&Rev_..<sep>
@@ -38,8 +44,11 @@ lower form converge.
 """
 from __future__ import annotations
 
+import functools
 import json
+import os
 import re
+import time
 
 _GUID = r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
 _VOLUME_RE = re.compile(r"Volume\{(" + _GUID + r")\}", re.IGNORECASE)
@@ -81,25 +90,62 @@ def volume_guids(native) -> list[str]:
 # NetworkList gateway MAC, a Zeek L2 address) and — invisibly — inside the NODE
 # of a version-1 (time+MAC) GUID: the DLT birth-droid a LNK carries, and the
 # `-11e2-`/`-11e8-` volume/interface GUIDs, all embed the originating NIC's MAC
-# in their last 6 bytes. No CAR field ever carried either, so a file opened via
-# a shortcut could not be tied to the machine that created it.
+# in their last 6 bytes.
 # A literal MAC (6 hex pairs, ':' or '-' separated), folded to ':' lower-case:
 _MAC_LITERAL_RE = re.compile(r"\b([0-9a-fA-F]{2}(?:[:-][0-9a-fA-F]{2}){5})\b")
-# a version-1 GUID: the version nibble (first char of the 3rd group) is '1':
+# A version-1 GUID: the version nibble opens the third group and the RFC 4122
+# variant (10x) opens the fourth. Groups: time_low, time_mid, time_hi, node.
 _V1_GUID_RE = re.compile(
-    r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-1[0-9a-fA-F]{3}-[0-9a-fA-F]{4}-([0-9a-fA-F]{12})\b")
-# nodes that are NOT a hardware MAC: the OLE `-c000-000000000046` family node,
-# and the RFC 4122 synthetic placeholder. (A random/software node also sets the
-# multicast bit of its first octet — RFC 4122 §4.5 — so those are excluded too.)
-_NON_MAC_NODES = {"000000000046", "806e6f6e6963"}
+    r"\b([0-9a-fA-F]{8})-([0-9a-fA-F]{4})-1([0-9a-fA-F]{3})-[89abAB][0-9a-fA-F]{3}-([0-9a-fA-F]{12})\b")
+# Nodes that are never a hardware MAC whatever GUID carries them: the null
+# node, the OLE `-c000-000000000046` family node and the RFC 4122 placeholder.
+_NON_MAC_NODES = {"000000000000", "000000000046", "806e6f6e6963"}
+_NODES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                           "wellknown_guid_nodes.json")
+# The v1 clock counts 100 ns ticks from 1582-10-15; this many seconds separate
+# that epoch from the Unix one.
+_GREGORIAN_OFFSET = 12219292800
+# The window a host-minted v1 GUID's time can fall in. The Windows subsystems
+# that mint host-unique v1 ids (link tracking, the mount manager, network
+# interfaces) ship with Windows 2000, and 87% of the well-known v1 corpus —
+# the CatRoot GUID among them — predates it; nothing is minted after the
+# evidence is processed, with a year of clock-skew tolerance.
+V1_TIME_FLOOR = 946684800                       # 2000-01-01T00:00:00Z
+V1_TIME_SKEW = 366 * 86400
+
+
+@functools.cache
+def wellknown_nodes() -> frozenset[str]:
+    """The nodes well-known version-1 GUIDs bear (lower-case 12-hex)."""
+    with open(_NODES_PATH, encoding="utf-8") as fh:
+        return frozenset(json.load(fh)["nodes"])
+
+
+def v1_guid_time(guid) -> float | None:
+    """The Unix time embedded in a version-1 GUID, or None if `guid` is not an
+    RFC-variant v1 GUID. Not range-checked: a pre-standard GUID that merely
+    looks like v1 decodes to a time centuries away."""
+    m = _V1_GUID_RE.search(str(guid).strip()) if guid is not None else None
+    return _v1_time(m) if m else None
+
+
+def _v1_time(m: re.Match) -> float:
+    ticks = int(m.group(3) + m.group(2) + m.group(1), 16)
+    return ticks / 1e7 - _GREGORIAN_OFFSET
+
+
+def _host_minted(m: re.Match) -> bool:
+    """True when a v1 GUID's embedded time is one a host-minted id can carry."""
+    return V1_TIME_FLOOR <= _v1_time(m) <= time.time() + V1_TIME_SKEW
 
 
 def _node_to_mac(node: str) -> str | None:
-    """A 12-hex v1-GUID node as a hardware MAC `xx:xx:xx:xx:xx:xx` (lower), or
-    None if it is not one — a known synthetic node, or a node whose first octet
-    has the I/G (multicast) bit set, which marks an RFC-random (non-hardware) id."""
+    """A 12-hex node as a hardware MAC `xx:xx:xx:xx:xx:xx` (lower), or None if
+    it is not one: a known synthetic node, a node whose first octet has the
+    I/G (multicast) bit set — an RFC-random or group address — or a node a
+    well-known GUID bears."""
     node = node.lower()
-    if node in _NON_MAC_NODES:
+    if node in _NON_MAC_NODES or node in wellknown_nodes():
         return None
     if int(node[0:2], 16) & 0x01:               # I/G bit set -> not a real NIC MAC
         return None
@@ -108,17 +154,18 @@ def _node_to_mac(node: str) -> str | None:
 
 def mac_from_v1_guid(guid) -> str | None:
     """The originating NIC MAC embedded in a version-1 GUID's node, or None if
-    `guid` is not a v1 GUID (or its node is not a hardware MAC)."""
+    `guid` is not a host-minted v1 GUID (or its node is not a hardware MAC)."""
     if guid is None:
         return None
     m = _V1_GUID_RE.search(str(guid).strip())
-    return _node_to_mac(m.group(1)) if m else None
+    return _node_to_mac(m.group(4)) if m and _host_minted(m) else None
 
 
 def mac_addresses(native) -> list[str]:
     """Every distinct hardware MAC a row's `native` carries — literal
-    `xx:xx:xx:xx:xx:xx` values AND those embedded in a v1-GUID node — folded to
-    ':' lower-case, in first-seen order. `native` may be a dict or a str."""
+    `xx:xx:xx:xx:xx:xx` values AND those embedded in a host-minted v1-GUID
+    node — folded to ':' lower-case, in first-seen order. `native` may be a
+    dict or a str."""
     text = _as_text(native)
     out: list[str] = []
     seen: set[str] = set()
@@ -129,9 +176,10 @@ def mac_addresses(native) -> list[str]:
             out.append(mac)
 
     for m in _MAC_LITERAL_RE.finditer(text):
-        add(m.group(1).replace("-", ":").lower())
+        add(_node_to_mac(re.sub(r"[:-]", "", m.group(1))))
     for m in _V1_GUID_RE.finditer(text):
-        add(_node_to_mac(m.group(1)))
+        if _host_minted(m):
+            add(_node_to_mac(m.group(4)))
     return out
 
 
@@ -139,12 +187,15 @@ _MAC_ONLY_RE = re.compile(r"^[0-9a-fA-F]{2}(?::[0-9a-fA-F]{2}){5}$")
 
 
 def as_mac(value) -> str | None:
-    """`value` as a canonical ':'-separated lower-case MAC, or None — used to
-    VALIDATE a stored `mac_address` column before trusting it as a join key."""
+    """`value` as a canonical ':'-separated lower-case hardware MAC, or None —
+    used to VALIDATE a stored `mac_address` column before trusting it as a join
+    key. A well-formed value that is no hardware MAC (a group address, a node a
+    well-known GUID bears — a store built before the F1 gate can hold one) is
+    rejected too."""
     if value is None:
         return None
     v = str(value).strip().replace("-", ":").lower()
-    return v if _MAC_ONLY_RE.match(v) else None
+    return _node_to_mac(v.replace(":", "")) if _MAC_ONLY_RE.match(v) else None
 
 
 # --- USB device serials (B3) ----------------------------------------------- #

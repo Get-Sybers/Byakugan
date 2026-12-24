@@ -20,6 +20,7 @@ variants:
   - image_path
   - pid
   - user
+  - uid
   - hostname
   - fqdn
 - when: em_is_wmi_5857
@@ -70,6 +71,14 @@ variants:
 - when: em_is_scm_7034
   object: service
   action: stop
+  identity: null
+  fields:
+  - name
+  - hostname
+  - fqdn
+- when: em_is_scm_7040
+  object: service
+  action: modify
   identity: null
   fields:
   - name

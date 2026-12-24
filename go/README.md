@@ -13,7 +13,11 @@ enrichment, spindle, STIX) and decodes those same tables from ir.json.
 make -C go build     # -> go/bin/byakugan-parse
 make -C go test      # go vet + go test ./...
 make -C go fmt
+make -C go conform   # the gate: gofmt, vet, tidy, test, the two IR checks, the arm64 build
 ```
+
+From the repository root, `make check` runs this gate together with the
+Python drift gates and the test suite.
 
 ## Layout
 
@@ -25,8 +29,8 @@ make -C go fmt
 | `internal/ir` | embedded IR load + validation |
 | `internal/record` | the input-record type: ordered object, blank rule, Python str()/truthiness/strip/int()/float(), EvtxECmd Payload lazy parse (stripped view) + `EvtxPayloadField` (unstripped gating view) |
 | `internal/readers` | `iter_jsonl` semantics: utf-8-sig, errors='replace' maximal subparts, universal newlines, line cleaning; byte-level vectors under `testdata/` |
-| `internal/markers` | the 22-kind resolver (the Python marker DSL's `_resolve`), `parse_ts`, `_clean_ts`, epoch/isoformat rendering; vectors globbed from `testdata/marker_vectors/*.json` (`core.json` = the engine-wide set) |
-| `internal/predicates` | `Register(name, fn)` registry, one `predicates_<family>.go` per map family — all 80 IR predicates; `Check` is a HARD completeness gate (`ir-check` exits 1, `TestRegistryAgainstIR` fails). Vectors globbed from `testdata/predicate_vectors/*.json`, one file per family |
+| `internal/markers` | the 23-kind resolver (the Python marker DSL's `_resolve`), `parse_ts`, `_clean_ts`, epoch/isoformat rendering; vectors globbed from `testdata/marker_vectors/*.json` (`core.json` = the engine-wide set) |
+| `internal/predicates` | `Register(name, fn)` registry, one `predicates_<family>.go` per map family — all 98 IR predicates; `Check` is a HARD completeness gate (`ir-check` exits 1, `TestRegistryAgainstIR` fails). Vectors globbed from `testdata/predicate_vectors/*.json`, one file per family |
 | `internal/spindle` | identity resolution over the normalized event + positional fallback + spindle natives; vectors under `testdata/` |
 | `internal/normalize` | the orchestrator: variant select → action gate → exact event key order → natives → props → guid LAST |
 | `internal/adapt` | the winevt RULES table (wrapped Plaso winevt/winevtx row → EvtxECmd shape) and the jlecmd DestList flatten, ported from `byakugan/adapters/` |
@@ -133,8 +137,17 @@ The map tables live in `internal/authoring`; regenerate the embedded ir.json
 from them (byte-identical, committed) and gate drift in CI with:
 
 ```sh
-make -C go gen-ir          # rewrites internal/ir/ir.json from the authoring layer
+make -C go gen-ir          # rewrites internal/ir/ir.json from the authoring layer, then rebuilds
 make -C go gen-ir-check    # CI drift gate (byakugan-parse gen-ir --check)
+make -C go ir-check        # the embedded IR matches ir.json; every predicate has a Go port
+```
+
+`gen-ir` builds the engine twice: once to compile the authoring tables that
+write the file, once more to embed what was written. From the repository
+root, `make regen` runs it and then every generator that reads the IR.
+
+```sh
+make regen                 # gen-ir, model/generate.py, schema_gen, render_elastic, then every drift gate
 ```
 
 The Go predicate/marker replay vectors under

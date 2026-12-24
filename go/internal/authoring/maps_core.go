@@ -13,6 +13,11 @@ package authoring
 // evtx map in this package.
 func evP(field string) Src { return Payload("Payload", field) }
 
+// evLuid is a logon id (a hex-typed field) in ONE rendering whatever the
+// parser: EvtxECmd writes "0x3E7", Plaso "0x00000000000003e7" and goevtx the
+// decimal "999". The session joins and the well-known-LUID rule compare these.
+func evLuid(field string) Src { return HexStr(evP(field)) }
+
 // evU is the EvtxECmd UserData-shape field marker (normalize.userdata(key) with
 // the default field="Payload"): {"!":["userdata","Payload",<field>]}.
 func evU(field string) Src { return Userdata("Payload", field) }
@@ -36,15 +41,25 @@ func authProps() []Prop {
 	}
 }
 
+// evidenceStamp is the identity gowindowlicker brands onto every record it
+// writes (its origin package): Host.MachineID is the imaged machine's
+// MachineGuid, Origin the evidence disk, volume and image the record was
+// parsed from. A record from any other processor carries neither, and an
+// absent kept field is omitted, so listing them costs those lanes nothing.
+const (
+	stampHost   = "Host"
+	stampOrigin = "Origin"
+)
+
 var authKeep = []string{
 	"EventId", "EventRecordId", "Channel", "Computer", "Payload",
-	"SourceFile", "RemoteHost", "MapDescription",
+	"SourceFile", "RemoteHost", "MapDescription", stampHost, stampOrigin,
 }
 
 func authNative() []Prop {
 	return []Prop{
-		{"TargetLogonId", evP("TargetLogonId")},
-		{"SubjectLogonId", evP("SubjectLogonId")},
+		{"TargetLogonId", evLuid("TargetLogonId")},
+		{"SubjectLogonId", evLuid("SubjectLogonId")},
 		{"LogonType", evP("LogonType")},
 		{"IpAddress", evP("IpAddress")},
 	}
@@ -92,7 +107,7 @@ func init() {
 				Host:      HostLabel("Computer"),
 				OwningPID: evP("ProcessId"),
 				Props: append(authProps(), Prop{"decision_reason",
-					First(evP("SubStatus"), evP("Status"), evP("FailureReason"))}),
+					First(HexStr(evP("SubStatus")), HexStr(evP("Status")), evP("FailureReason"))}),
 				Keep: authKeep, NativeExtract: authNative(),
 			}},
 			{Pred: "is_sec_4672", Leaf: &Leaf{
@@ -108,7 +123,7 @@ func init() {
 				},
 				Keep: authKeep,
 				NativeExtract: []Prop{
-					{"SubjectLogonId", evP("SubjectLogonId")},
+					{"SubjectLogonId", evLuid("SubjectLogonId")},
 					{"PrivilegeList", evP("PrivilegeList")},
 				},
 			}},

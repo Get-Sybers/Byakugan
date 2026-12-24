@@ -92,16 +92,23 @@ def _evtxecmd(channel: str) -> Derivation:
                       "raw Windows Event Log (.evtx)", alt=[_WINEVT_ALT])
 
 
+def _gowl(tool: str, parser: str, evidence: str) -> Derivation:
+    return Derivation(tool, "Get-Sybers", "https://github.com/Get-Sybers/gowindowlicker",
+                      parser, evidence)
+
+
 DERIVATIONS: dict[str, Derivation] = {
     # ---- raw Windows event logs via EvtxECmd (alt: Plaso winevt adapter) -----
     "evtx_security": _evtxecmd("Security channel (4624/4625/4672)"),
-    "evtx_security_sessions": _evtxecmd("Security channel (4624/4634/4647/4778/4779)"),
+    "evtx_security_sessions": _evtxecmd(
+        "Security channel (4624/4634/4647/4778/4779/4800/4801)"),
     "evtx_process": _evtxecmd("Security channel (4688)"),
     "evtx_services": _evtxecmd("System 7045 / Security 4697"),
     "evtx_sysmon": _evtxecmd("Microsoft-Windows-Sysmon/Operational"),
     "evtx_bits": _evtxecmd("Microsoft-Windows-Bits-Client/Operational (59/60)"),
     "evtx_rdp": _evtxecmd("TerminalServices channels (21/24/25)"),
     "evtx_more": _evtxecmd("assorted channels (4907/5857/20003/30803/7001/7002/7034)"),
+    "evtx_kerberos_ntlm": _evtxecmd("Security channel (4768/4769/4771/4776)"),
     # ---- log2timeline / Plaso parsers ---------------------------------------
     "l2t_filestat": _plaso("filestat (file-system $STANDARD_INFORMATION times)",
                            "disk image / file system"),
@@ -134,6 +141,10 @@ DERIVATIONS: dict[str, Derivation] = {
                                 "disk image (Windows registry hives)"),
     "plaso_registry": _plaso("winreg (registry key/value plugins)",
                              "disk image (Windows registry hives)"),
+    "plaso_services": _plaso("winreg/windows_services (the SYSTEM hive's Services key)",
+                             "disk image (Windows registry hives)"),
+    "plaso_service_drivers": _plaso("winreg/windows_services (Services subkeys of Type 1 or 2)",
+                                    "disk image (Windows registry hives)"),
     "plaso_shellitem": _plaso("shell items (embedded, e.g. in lnk/registry)",
                               "disk image (embedded shell items)"),
     "plaso_fseventsd": _plaso("fseventsd (macOS FSEvents)",
@@ -160,6 +171,19 @@ DERIVATIONS: dict[str, Derivation] = {
                                 "https://github.com/Get-Sybers/GoDFIR-toolz",
                                 "Windows Prefetch (.pf)",
                                 "disk image (Windows Prefetch)"),
+    # The gowindowlicker sub-tools (Get-Sybers/gowindowlicker): one Windows
+    # artefact each, in the tool's own record shape.
+    "gorb": _gowl("gorb", "Recycle Bin $I records", "disk image ($Recycle.Bin)"),
+    "goappcompat": _gowl("goappcompat", "ShimCache (AppCompatCache value)",
+                         "disk image (SYSTEM registry hive)"),
+    "goamcache": _gowl("goamcache", "Amcache.hve (InventoryApplicationFile)",
+                       "disk image (Amcache.hve)"),
+    "gole_create": _gowl("gole", "Shell Link (.lnk) target creation time",
+                         "disk image (LNK shortcut files)"),
+    "gole_modify": _gowl("gole", "Shell Link (.lnk) target modification time",
+                         "disk image (LNK shortcut files)"),
+    "gole_read": _gowl("gole", "Shell Link (.lnk) target access time",
+                       "disk image (LNK shortcut files)"),
     # ---- Zeek ----------------------------------------------------------------
     "zeek_conn": Derivation("Zeek", "The Zeek Project", "https://zeek.org",
                             "conn.log", "network capture (pcap / live traffic)"),
@@ -240,7 +264,7 @@ def _leaves(entry: dict):
 # Classify how each CAR property is produced from the source record, so the
 # manifest self-documents which values are lifted verbatim vs derived/inferred.
 _DERIVE = {"basename", "ext", "lower", "domain_of", "epoch_ts", "concat",
-           "exe_path", "host_label", "hex_int", "unescape_backslashes",
+           "exe_path", "host_label", "hex_int", "hex_str", "unescape_backslashes",
            "replace", "at", "ts_before"}
 _INFER = {"regex1", "map_value"}
 

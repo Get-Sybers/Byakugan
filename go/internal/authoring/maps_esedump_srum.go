@@ -18,6 +18,7 @@ func srumSID() Src { return Regex1("UserIdName", `^(S-1-[0-9-]+)$`) }
 
 var srumKeepCommon = []string{
 	"Table", "TableAlias", "AppId", "UserId", "AppIdName", "UserIdName", "TimeStamp",
+	stampHost, stampOrigin,
 }
 
 func init() {

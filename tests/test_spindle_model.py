@@ -332,6 +332,11 @@ def test_external_forms_are_exactly_the_raw_guid_forms_the_maps_carry():
         "esedump_srum_network": "flow-102-8-1689399632855040-2024-02-20T07:50:00Z-2100-1440",
         "esedump_srum_application": "process-388-951-2024-02-20T07:50:59Z",
         "prefetch_dump_pf": "process-ADDINUTIL.EXE-0x4E6085D4",
+        # the gowindowlicker sub-tools: the records each writes for its own test artefact
+        "gorb_record": "file-/input/_Recycle.Bin/S-1-5-21-1-2-3-1001/_IQ3K5N7.docx",
+        "goappcompat_entry": "process-/input/Windows/System32/config/SYSTEM-1-0",
+        "goamcache_entry": "process-c:\\windows\\system32\\notepad.exe-2024-03-01T12:00:00Z",
+        "gole_lnk": "file-/input/Users/IEUser/Desktop/sample.lnk",
         "memory_proc_offset": "proc-1a2b", "memory_file_object": "file-1a2b",
         # the Anamnesis interchange forms (carried_by — register §5): the
         # fields form renders DECIMAL, so file_scan (file-6699) sits beside

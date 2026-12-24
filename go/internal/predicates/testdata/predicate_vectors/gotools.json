@@ -1,0 +1,774 @@
+{
+ "cases": [
+  {
+   "predicate": "gorb_is_deletion",
+   "rec": {
+    "SourceName": "/input/_Recycle.Bin/S-1-5-21-1-2-3-1001/_IQ3K5N7.docx",
+    "FileType": "$I",
+    "FileName": "C:\\Users\\analyst\\Documents\\quarterly-report.docx",
+    "FileSize": 48213,
+    "DeletedOn": "2024-03-01T12:00:00Z"
+   },
+   "result": true,
+   "rec_after": {
+    "SourceName": "/input/_Recycle.Bin/S-1-5-21-1-2-3-1001/_IQ3K5N7.docx",
+    "FileType": "$I",
+    "FileName": "C:\\Users\\analyst\\Documents\\quarterly-report.docx",
+    "FileSize": 48213,
+    "DeletedOn": "2024-03-01T12:00:00Z"
+   }
+  },
+  {
+   "predicate": "gorb_is_deletion",
+   "rec": {
+    "FileType": "$I",
+    "FileName": ""
+   },
+   "result": false,
+   "rec_after": {
+    "FileType": "$I",
+    "FileName": ""
+   }
+  },
+  {
+   "predicate": "gorb_is_deletion",
+   "rec": {
+    "FileType": "$I"
+   },
+   "result": false,
+   "rec_after": {
+    "FileType": "$I"
+   }
+  },
+  {
+   "predicate": "gorb_is_deletion",
+   "rec": {
+    "FileType": "$R",
+    "FileName": "x"
+   },
+   "result": false,
+   "rec_after": {
+    "FileType": "$R",
+    "FileName": "x"
+   }
+  },
+  {
+   "predicate": "gorb_is_deletion",
+   "rec": {
+    "FileName": "x"
+   },
+   "result": false,
+   "rec_after": {
+    "FileName": "x"
+   }
+  },
+  {
+   "predicate": "gorb_is_deletion",
+   "rec": {
+    "FileType": null,
+    "FileName": "x"
+   },
+   "result": false,
+   "rec_after": {
+    "FileType": null,
+    "FileName": "x"
+   }
+  },
+  {
+   "predicate": "gorb_is_deletion",
+   "rec": {
+    "FileType": "$I",
+    "FileName": null
+   },
+   "result": false,
+   "rec_after": {
+    "FileType": "$I",
+    "FileName": null
+   }
+  },
+  {
+   "predicate": "gorb_is_deletion",
+   "rec": {
+    "FileType": "$i",
+    "FileName": "x"
+   },
+   "result": false,
+   "rec_after": {
+    "FileType": "$i",
+    "FileName": "x"
+   }
+  },
+  {
+   "predicate": "gorb_is_deletion",
+   "rec": {},
+   "result": false,
+   "rec_after": {}
+  },
+  {
+   "predicate": "goappcompat_is_entry",
+   "rec": {
+    "ControlSet": 1,
+    "CacheEntryPosition": 0,
+    "Path": "SYSVOL\\Windows\\System32\\notepad.exe",
+    "LastModifiedTimeUTC": "2024-03-01T12:00:00Z",
+    "SourceFile": "/input/SYSTEM"
+   },
+   "result": true,
+   "rec_after": {
+    "ControlSet": 1,
+    "CacheEntryPosition": 0,
+    "Path": "SYSVOL\\Windows\\System32\\notepad.exe",
+    "LastModifiedTimeUTC": "2024-03-01T12:00:00Z",
+    "SourceFile": "/input/SYSTEM"
+   }
+  },
+  {
+   "predicate": "goappcompat_is_entry",
+   "rec": {
+    "Path": ""
+   },
+   "result": false,
+   "rec_after": {
+    "Path": ""
+   }
+  },
+  {
+   "predicate": "goappcompat_is_entry",
+   "rec": {
+    "Path": null
+   },
+   "result": false,
+   "rec_after": {
+    "Path": null
+   }
+  },
+  {
+   "predicate": "goappcompat_is_entry",
+   "rec": {},
+   "result": false,
+   "rec_after": {}
+  },
+  {
+   "predicate": "goappcompat_is_entry",
+   "rec": {
+    "Path": 0
+   },
+   "result": false,
+   "rec_after": {
+    "Path": 0
+   }
+  },
+  {
+   "predicate": "goappcompat_is_entry",
+   "rec": {
+    "Path": "x"
+   },
+   "result": true,
+   "rec_after": {
+    "Path": "x"
+   }
+  },
+  {
+   "predicate": "goamcache_is_file_entry",
+   "rec": {
+    "FileKeyLastWriteTimestamp": "2024-03-01T12:00:00Z",
+    "SHA1": "3f786850e387550fdab836ed7e6dc881de23001b",
+    "FullPath": "c:\\windows\\system32\\notepad.exe",
+    "Name": "notepad.exe",
+    "Size": 201216
+   },
+   "result": true,
+   "rec_after": {
+    "FileKeyLastWriteTimestamp": "2024-03-01T12:00:00Z",
+    "SHA1": "3f786850e387550fdab836ed7e6dc881de23001b",
+    "FullPath": "c:\\windows\\system32\\notepad.exe",
+    "Name": "notepad.exe",
+    "Size": 201216
+   }
+  },
+  {
+   "predicate": "goamcache_is_file_entry",
+   "rec": {
+    "FullPath": ""
+   },
+   "result": false,
+   "rec_after": {
+    "FullPath": ""
+   }
+  },
+  {
+   "predicate": "goamcache_is_file_entry",
+   "rec": {
+    "FullPath": null
+   },
+   "result": false,
+   "rec_after": {
+    "FullPath": null
+   }
+  },
+  {
+   "predicate": "goamcache_is_file_entry",
+   "rec": {
+    "Name": "notepad.exe",
+    "Size": 1
+   },
+   "result": false,
+   "rec_after": {
+    "Name": "notepad.exe",
+    "Size": 1
+   }
+  },
+  {
+   "predicate": "goamcache_is_file_entry",
+   "rec": {},
+   "result": false,
+   "rec_after": {}
+  },
+  {
+   "predicate": "gole_has_created",
+   "rec": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   },
+   "result": true,
+   "rec_after": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   }
+  },
+  {
+   "predicate": "gole_has_created",
+   "rec": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "1601-01-01T00:00:00Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   },
+   "result": false,
+   "rec_after": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "1601-01-01T00:00:00Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   }
+  },
+  {
+   "predicate": "gole_has_created",
+   "rec": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "0001-01-01T00:00:00Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   },
+   "result": false,
+   "rec_after": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "0001-01-01T00:00:00Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   }
+  },
+  {
+   "predicate": "gole_has_created",
+   "rec": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   },
+   "result": false,
+   "rec_after": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   }
+  },
+  {
+   "predicate": "gole_has_created",
+   "rec": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": null,
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   },
+   "result": false,
+   "rec_after": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": null,
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   }
+  },
+  {
+   "predicate": "gole_has_created",
+   "rec": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   },
+   "result": false,
+   "rec_after": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   }
+  },
+  {
+   "predicate": "gole_has_created",
+   "rec": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z"
+   },
+   "result": false,
+   "rec_after": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z"
+   }
+  },
+  {
+   "predicate": "gole_has_created",
+   "rec": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "TargetIDAbsolutePath": "My Computer\\C:\\x.exe"
+   },
+   "result": true,
+   "rec_after": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "TargetIDAbsolutePath": "My Computer\\C:\\x.exe"
+   }
+  },
+  {
+   "predicate": "gole_has_created",
+   "rec": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": ""
+   },
+   "result": false,
+   "rec_after": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": ""
+   }
+  },
+  {
+   "predicate": "gole_has_created",
+   "rec": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": 1540565920,
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   },
+   "result": false,
+   "rec_after": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": 1540565920,
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   }
+  },
+  {
+   "predicate": "gole_has_created",
+   "rec": {},
+   "result": false,
+   "rec_after": {}
+  },
+  {
+   "predicate": "gole_has_modified",
+   "rec": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   },
+   "result": true,
+   "rec_after": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   }
+  },
+  {
+   "predicate": "gole_has_modified",
+   "rec": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "1601-01-01T00:00:00Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   },
+   "result": false,
+   "rec_after": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "1601-01-01T00:00:00Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   }
+  },
+  {
+   "predicate": "gole_has_modified",
+   "rec": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "0001-01-01T00:00:00Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   },
+   "result": false,
+   "rec_after": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "0001-01-01T00:00:00Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   }
+  },
+  {
+   "predicate": "gole_has_modified",
+   "rec": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   },
+   "result": false,
+   "rec_after": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   }
+  },
+  {
+   "predicate": "gole_has_modified",
+   "rec": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": null,
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   },
+   "result": false,
+   "rec_after": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": null,
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   }
+  },
+  {
+   "predicate": "gole_has_modified",
+   "rec": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   },
+   "result": false,
+   "rec_after": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   }
+  },
+  {
+   "predicate": "gole_has_modified",
+   "rec": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z"
+   },
+   "result": false,
+   "rec_after": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z"
+   }
+  },
+  {
+   "predicate": "gole_has_modified",
+   "rec": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "TargetIDAbsolutePath": "My Computer\\C:\\x.exe"
+   },
+   "result": true,
+   "rec_after": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "TargetIDAbsolutePath": "My Computer\\C:\\x.exe"
+   }
+  },
+  {
+   "predicate": "gole_has_modified",
+   "rec": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": ""
+   },
+   "result": false,
+   "rec_after": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": ""
+   }
+  },
+  {
+   "predicate": "gole_has_modified",
+   "rec": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": 1540565920,
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   },
+   "result": false,
+   "rec_after": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": 1540565920,
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   }
+  },
+  {
+   "predicate": "gole_has_modified",
+   "rec": {},
+   "result": false,
+   "rec_after": {}
+  },
+  {
+   "predicate": "gole_has_accessed",
+   "rec": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   },
+   "result": true,
+   "rec_after": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   }
+  },
+  {
+   "predicate": "gole_has_accessed",
+   "rec": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "1601-01-01T00:00:00Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   },
+   "result": false,
+   "rec_after": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "1601-01-01T00:00:00Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   }
+  },
+  {
+   "predicate": "gole_has_accessed",
+   "rec": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "0001-01-01T00:00:00Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   },
+   "result": false,
+   "rec_after": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "0001-01-01T00:00:00Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   }
+  },
+  {
+   "predicate": "gole_has_accessed",
+   "rec": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   },
+   "result": false,
+   "rec_after": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   }
+  },
+  {
+   "predicate": "gole_has_accessed",
+   "rec": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": null,
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   },
+   "result": false,
+   "rec_after": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": null,
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   }
+  },
+  {
+   "predicate": "gole_has_accessed",
+   "rec": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   },
+   "result": false,
+   "rec_after": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   }
+  },
+  {
+   "predicate": "gole_has_accessed",
+   "rec": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z"
+   },
+   "result": false,
+   "rec_after": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z"
+   }
+  },
+  {
+   "predicate": "gole_has_accessed",
+   "rec": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "TargetIDAbsolutePath": "My Computer\\C:\\x.exe"
+   },
+   "result": true,
+   "rec_after": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "TargetIDAbsolutePath": "My Computer\\C:\\x.exe"
+   }
+  },
+  {
+   "predicate": "gole_has_accessed",
+   "rec": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": ""
+   },
+   "result": false,
+   "rec_after": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": "2018-10-17T04:30:32Z",
+    "LocalPath": ""
+   }
+  },
+  {
+   "predicate": "gole_has_accessed",
+   "rec": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": 1540565920,
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   },
+   "result": false,
+   "rec_after": {
+    "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk",
+    "TargetCreated": "2018-10-26T14:58:40.1516068Z",
+    "TargetModified": "2018-10-26T14:58:40.1516068Z",
+    "TargetAccessed": 1540565920,
+    "LocalPath": "C:\\Users\\Parsia\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+   }
+  },
+  {
+   "predicate": "gole_has_accessed",
+   "rec": {},
+   "result": false,
+   "rec_after": {}
+  }
+ ]
+}

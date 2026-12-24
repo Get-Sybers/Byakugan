@@ -8,6 +8,42 @@ All notable changes are documented here, following
 
 ### Added
 
+- `authentication` rows for the Security events a credential check leaves on
+  the machine that performed it: Kerberos 4768 (TGT request), 4769 (service
+  ticket) and 4771 (pre-authentication failed), and NTLM 4776
+  (`evtx_kerberos_ntlm`). Status 0 is a success, any other Status a failure
+  with the code as `decision_reason`. 4776 is validated on real goevtx rows;
+  no Kerberos event is in any evidence on hand, so those three are tested on
+  synthetic rows built from the documented schema.
+- `service/metadata` and `driver/metadata` rows from the SYSTEM hive's
+  Services key on the Plaso lane (`plaso_services`, `plaso_service_drivers`).
+  A dead disk used to yield no service or driver object. They are state rows
+  with no timestamp; the key's last-write time is kept in `native`.
+- `service/modify` from System 7040, and `user_session` lock and unlock from
+  Security 4800 and 4801.
+- Maps for four gowindowlicker sub-tools whose output was routed to nothing:
+  `gorb` (Recycle Bin, `file/delete`), `goappcompat` and `goamcache`
+  (`process/create`, marked as inferred execution) and `gole` (shortcuts,
+  `file` create, modify and read). gomft, gosbe and gowxt stay unmapped.
+- `file.uid` on 4907, and `email.return_address` and `email.server_relay`
+  from Zeek smtp.
+- The `hex_str` marker: one rendering for a hex-typed field (see Fixed).
+- R4: a BITS stop event is paired with the start event of the same transfer.
+- Host-identity reconciliation in `byakugan.crosssource`: host-scoped join
+  keys are scoped by host id, taken from the stamp gowindowlicker puts on
+  each record (`Host.MachineID`, now kept in `native` together with `Origin`)
+  or from the case's L1-physical registry (`--registry`, default the one in
+  the case directory). `l1physical.reconcile_hosts` had no caller before.
+- `byakugan.timeline` reports the timeline's real extent (`first`, `last`,
+  `out_of_range`) and takes `--in-range-only`.
+- `THIRD_PARTY_NOTICES.md`, and `model/ingest_wellknown_guids.py`, which
+  builds `byakugan/wellknown_guid_nodes.json`.
+- A root `Makefile`, the one entry point for proving a checkout: `make check`
+  (every drift gate, the Go gate in both modules and pytest), `make regen`
+  (every generated layer in dependency order), `make lint`, `make docs-lint`
+  and `make ci`, which covers what CI's `all_green` gates and can run on a
+  workstation. `go/Makefile` and `go/l1physical/Makefile` gain `conform`,
+  `fmt-check`, `tidy-check`, `cross`, `ir-check` and `vuln`.
 - CI is a thin caller of [BalrogsGate](https://github.com/Get-Sybers/BalrogsGate)
   v0.1.0 (`.github/workflows/ci.yml`, replacing `lint.yml`): the lint tier
   (every hook in `.github/.pre-commit-config.yaml` over every file — YAML, the
@@ -38,6 +74,30 @@ All notable changes are documented here, following
 
 ### Fixed
 
+- `make -C go gen-ir` left the built engine embedding the old `ir.json`, so
+  the next `ir-check` failed until a second build. It now rebuilds after
+  writing the file.
+- **A fake MAC mined out of a well-known GUID joined unrelated hosts.** A
+  version-1-shaped GUID is usually a published constant (a COM CLSID, a GPO,
+  the CatRoot subsystem GUID) whose node is the NIC of the vendor machine
+  that minted it. `native_ids` returned that as a hardware MAC, `enrich`
+  lifted it into `mac_address`, and `crosssource` joined every host that
+  mentioned the GUID at the `definitive_native_id` tier. A node now counts
+  only when the GUID is RFC-variant, its embedded time is one a host-minted
+  id can carry, and the node is not one a well-known GUID bears. Literal MACs
+  and a stored `mac_address` column are held to the same gate. Rebuild the
+  stores to drop a bogus `mac_address` already written.
+- **Sources with no host fused into one phantom host.** Two sources whose
+  rows carry an empty `source_host` joined on the `heuristic_image` tier by
+  binary name and on the `definitive_record` tier by any identity every
+  install shares. The host-scoped tiers now need a host that names a machine.
+- **A logon id or status code read differently on every lane.** EvtxECmd
+  writes `0x3E7`, Plaso `0x00000000000003e7` and goevtx the decimal `999`.
+  The rule that marks SYSTEM's per-boot session as a heuristic join, and the
+  null-session rule, compare against `0x3e7` and `0x0`, so on the goevtx and
+  Plaso lanes those joins were marked definitive. Logon ids, the Sysmon
+  LogonId and the 4625 status codes are now folded to the shortest lower-case
+  `0x` form. EvtxECmd rows change case only.
 - The `model/sources/car` submodule points at upstream
   `https://github.com/mitre-attack/car` (the same pinned commit):
   `Get-Sybers/car` no longer exists, so every checkout with submodules, and

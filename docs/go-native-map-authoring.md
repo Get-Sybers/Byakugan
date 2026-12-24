@@ -3,7 +3,7 @@
 Tracked under DX_DFIR #188 (all-Go migration, initiative 1). Goal: **remove the
 Python map-authoring layer** so byakugan is authored *and* run in Go. The
 runtime has been 100% Go since the parse engine landed (`go/internal/…`: the
-marker resolver, 80 predicates, the identity mint, the adapters, the splitter);
+marker resolver, 98 predicates, the identity mint, the adapters, the splitter);
 this page records where the *authoring* side stands.
 
 ## Done

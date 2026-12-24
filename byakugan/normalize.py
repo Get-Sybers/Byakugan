@@ -112,6 +112,14 @@ def hex_int(src):
     return ("hex_int", src)
 
 
+def hex_str(src):
+    """A hex-typed field (a logon id, an NTSTATUS) in ONE rendering whatever
+    the parser: EvtxECmd writes '0x3E7', Plaso '0x00000000000003e7', goevtx the
+    decimal '999' — each becomes the shortest lower-case 0x form ('0x3e7').
+    A value that is not a number is kept exactly as recorded."""
+    return ("hex_str", src)
+
+
 def unescape_backslashes(src):
     """Collapse doubled backslashes to single ('C:\\\\x' -> 'C:\\x') — some Plaso
     renderings (lnk link_target) double them; a rendering artifact, not
@@ -482,6 +490,15 @@ def _resolve(src, rec):
                 return int(str(v), 16)
             except (TypeError, ValueError):
                 return None
+    if kind == "hex_str":
+        v = _resolve(arg, rec)
+        if _blank(v):
+            return None
+        s = str(v).strip()
+        digits, base, allowed = s, 10, "0123456789"
+        if s[:2] in ("0x", "0X"):
+            digits, base, allowed = s[2:], 16, "0123456789abcdefABCDEF"
+        return s if not digits or digits.strip(allowed) else hex(int(digits, base))
     if kind == "ts_before":
         a, b = (parse_ts(_resolve(s, rec)) for s in arg)
         return None if a is None or b is None else a < b

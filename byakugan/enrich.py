@@ -528,6 +528,48 @@ def _pair_session_lifecycle(ev, by_luid, by_sid):
         lnat["session_end"] = ev.get("timestamp")
 
 
+_BITS_START, _BITS_STOP = 59, 60
+
+
+def _bits_event(ev: dict) -> int | None:
+    """The BITS-Client EventId of an evtx_bits row (59 start / 60 stop), with
+    its transferId — else None."""
+    if ev.get("source_artefact") != "evtx_bits":
+        return None
+    nat = ev.get("_native") or {}
+    eid = _to_int(nat.get("EventId"))
+    return eid if nat.get("transferId") and eid in (_BITS_START, _BITS_STOP) else None
+
+
+def _bits_starts(events):
+    """(host, lowercased transferId) -> [BITS start rows, oldest first]."""
+    idx = defaultdict(list)
+    for ev in events:
+        if _bits_event(ev) == _BITS_START:
+            idx[(ev.get("source_host"), str(ev["_native"]["transferId"]).lower())].append(ev)
+    for lst in idx.values():
+        lst.sort(key=lambda e: e.get("timestamp") or "")
+    return idx
+
+
+def _pair_bits_transfer(ev, starts):
+    """R4 — a BITS stop event closes the transfer its start event opened:
+    both carry the transfer's own GUID, so the pairing is definitive. The
+    latest start at-or-before the stop is its start (a transfer can be
+    retried). Cross-linked natively; the stop row keeps the final byte count."""
+    nat = ev["_native"]
+    key = (ev.get("source_host"), str(nat["transferId"]).lower())
+    start = _match(starts.get(key, []), ev.get("timestamp"))
+    if start is None:
+        return
+    nat["transfer_start_guid"] = start.get("guid")
+    nat["transfer_link"] = "definitive"
+    snat = start["_native"]
+    snat["transfer_stop_guid"] = ev.get("guid")
+    snat["transfer_end"] = ev.get("timestamp")
+    snat["transfer_link"] = "definitive"
+
+
 def enrich(events: list[dict]) -> list[dict]:
     """Fold, link, inherit, canonicalize. Returns the final event list."""
     model = carmodel.load()
@@ -542,6 +584,7 @@ def enrich(events: list[dict]) -> list[dict]:
     dns_res = _dns_resolution(events)
     sni_res = _sni_by_uid(events)
     cert_by_fp = _cert_by_fingerprint(events)
+    bits_starts = _bits_starts(events)
 
     for ev in events:
         obj_fields = set(model[ev["car_object"]]["fields"])
@@ -580,6 +623,10 @@ def enrich(events: list[dict]) -> list[dict]:
         # R3: zeek http/file spoke -> its connection (definitive by uid)
         if ev["car_object"] in ("http", "file"):
             _link_zeek_spoke_to_flow(ev, flows, obj_fields)
+
+        # R4: a BITS stop event -> the start event of the same transfer
+        if _bits_event(ev) == _BITS_STOP:
+            _pair_bits_transfer(ev, bits_starts)
 
         # B2: label a flow's endpoints with the domain DNS resolved to that IP
         if ev["car_object"] == "flow" and dns_res:

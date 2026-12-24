@@ -24,7 +24,7 @@ func init() {
 					{"hostname", HostLabel("Computer")},
 				},
 				Keep: []string{"EventId", "EventRecordId", "Channel", "Computer",
-					"Payload", "SourceFile", "MapDescription"},
+					"Payload", "SourceFile", "MapDescription", stampHost, stampOrigin},
 				NativeExtract: []Prop{
 					{"transferId", evP("transferId")},
 					{"name", evP("name")},
@@ -51,7 +51,7 @@ func init() {
 					{"hostname", HostLabel("Computer")},
 				},
 				Keep: []string{"EventId", "EventRecordId", "Channel", "Computer",
-					"Payload", "SourceFile", "MapDescription", "UserName"},
+					"Payload", "SourceFile", "MapDescription", "UserName", stampHost, stampOrigin},
 				NativeExtract: []Prop{
 					{"SessionID", evU("SessionID")},
 					{"Address", evU("Address")},

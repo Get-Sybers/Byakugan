@@ -19,6 +19,7 @@ parser:
 artefact_class: evtx
 lanes:
 - evtx_bits
+- evtx_kerberos_ntlm
 - evtx_more
 - evtx_process
 - evtx_rdp
@@ -43,6 +44,15 @@ fields:
 - name: CallTrace
   type: string
   binds: mapping
+- name: CertIssuerName
+  type: string
+  binds: surplus
+- name: CertSerialNumber
+  type: string
+  binds: surplus
+- name: CertThumbprint
+  type: string
+  binds: surplus
 - name: ClientAddress
   type: string
   binds: mapping
@@ -181,6 +191,9 @@ fields:
 - name: OriginalFileName
   type: string
   binds: surplus
+- name: PackageName
+  type: string
+  binds: mapping
 - name: ParentCommandLine
   type: string
   binds: mapping
@@ -197,6 +210,9 @@ fields:
   type: string
   binds: mapping
 - name: ParentUser
+  type: string
+  binds: surplus
+- name: PreAuthType
   type: string
   binds: surplus
 - name: PrimaryService
@@ -244,10 +260,16 @@ fields:
 - name: ServiceName
   type: string
   binds: mapping
+- name: ServiceSid
+  type: string
+  binds: surplus
 - name: ServiceType
   type: string
   binds: surplus
 - name: SessionID
+  type: string
+  binds: surplus
+- name: SessionId
   type: string
   binds: surplus
 - name: SessionName
@@ -337,16 +359,28 @@ fields:
 - name: TargetProcessId
   type: string
   binds: mapping
+- name: TargetSid
+  type: string
+  binds: mapping
 - name: TargetUserName
   type: string
   binds: mapping
 - name: TargetUserSid
   type: string
   binds: mapping
+- name: TicketEncryptionType
+  type: string
+  binds: surplus
+- name: TicketOptions
+  type: string
+  binds: surplus
 - name: TimeCreated
   type: timestamp
   binds: mapping
 - name: TokenElevationType
+  type: string
+  binds: surplus
+- name: TransmittedServices
   type: string
   binds: surplus
 - name: User
@@ -361,6 +395,9 @@ fields:
 - name: UtcTime
   type: string
   binds: surplus
+- name: Workstation
+  type: string
+  binds: mapping
 - name: WorkstationName
   type: string
   binds: mapping
@@ -385,6 +422,12 @@ fields:
 - name: param2
   type: string
   binds: surplus
+- name: param3
+  type: string
+  binds: surplus
+- name: param4
+  type: string
+  binds: mapping
 - name: peer
   type: string
   binds: surplus

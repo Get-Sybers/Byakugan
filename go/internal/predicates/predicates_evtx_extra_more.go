@@ -54,6 +54,9 @@ func init() {
 	Register("em_is_scm_7034", func(r *record.Record) bool {
 		return emEIDIs(r, 7034) && emChannelHas(r, "System")
 	})
+	Register("em_is_scm_7040", func(r *record.Record) bool {
+		return emEIDIs(r, 7040) && emChannelHas(r, "System")
+	})
 }
 
 // emEIDIs is evtx_more._eid(rec) == id:

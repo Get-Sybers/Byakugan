@@ -302,6 +302,24 @@ identities:
     key_path: HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\Run
     last_write: '2020-09-16T13:14:30.462820Z'
   guid: a575d9ce-94fc-5bee-b275-796a81fdda40
+- name: plaso_service_drivers
+  kind: entity
+  version: 1
+  source: synthetic
+  key:
+    _obj: driver
+    _v: 1
+    key_path: HKEY_LOCAL_MACHINE\System\ControlSet001\Services\iagpio
+  guid: 8097702b-d342-52fc-858d-b2e1c946f503
+- name: plaso_services
+  kind: entity
+  version: 1
+  source: synthetic
+  key:
+    _obj: service
+    _v: 1
+    key_path: HKEY_LOCAL_MACHINE\System\ControlSet001\Services\BITS
+  guid: 1524e30e-3fcf-537e-ac1b-b4bb62f9ee0d
 - name: plaso_shellitem
   kind: entity
   version: 1
@@ -344,6 +362,37 @@ external:
     Channel: Security
     EventRecordId: 2623
   guid: process-WIN-1M3263ACE5D-Security-2623
+- name: goamcache_entry
+  kind: entity
+  source: synthetic
+  car_object: process
+  values:
+    FullPath: c:\windows\system32\notepad.exe
+    FileKeyLastWriteTimestamp: '2024-03-01T12:00:00Z'
+  guid: process-c:\windows\system32\notepad.exe-2024-03-01T12:00:00Z
+- name: goappcompat_entry
+  kind: record
+  source: synthetic
+  car_object: process
+  values:
+    SourceFile: /input/Windows/System32/config/SYSTEM
+    ControlSet: 1
+    CacheEntryPosition: 0
+  guid: process-/input/Windows/System32/config/SYSTEM-1-0
+- name: gole_lnk
+  kind: record
+  source: real
+  car_object: file
+  values:
+    SourceFile: /input/Users/IEUser/Desktop/sample.lnk
+  guid: file-/input/Users/IEUser/Desktop/sample.lnk
+- name: gorb_record
+  kind: record
+  source: synthetic
+  car_object: file
+  values:
+    SourceName: /input/_Recycle.Bin/S-1-5-21-1-2-3-1001/_IQ3K5N7.docx
+  guid: file-/input/_Recycle.Bin/S-1-5-21-1-2-3-1001/_IQ3K5N7.docx
 - name: jlecmd_entry
   kind: record
   source: synthetic

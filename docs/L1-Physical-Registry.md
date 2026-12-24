@@ -139,6 +139,16 @@ canonicalisation byakugan already owns, not a second copy. The rules:
 R2 mints the case-scoped STIX host identity from `(case, host_id)` under
 object-ids R2; this registry supplies the stable input it reconciles over.
 
+**Where it is read today.** The cross-source stage
+(`byakugan.crosssource`, [CAR-CrossSource.md](CAR-CrossSource.md)) calls
+`reconcile_hosts` over the registry in the case directory (or `--registry`)
+and scopes its host-scoped join keys by `host_id`: the id a parser stamped on
+the record, else the id registered for the source's evidence asset (a
+flat-lane source is named `<lane>_<subtool>_<asset-id>`), else the one id the
+row's `source_host` label is listed under. Nothing else reads it yet: the
+per-source build does not stamp `host_id` onto CAR rows, and no CAR header
+column carries it.
+
 ## Relationship to the wider model
 
 - **To the spindle standard** ([Spindle-Identity.md](Spindle-Identity.md)) — the

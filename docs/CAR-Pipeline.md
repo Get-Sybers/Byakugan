@@ -2,7 +2,7 @@
 
 *Companion docs: [CAR-Relations.md](CAR-Relations.md) (per-object
 identity/join/inheritance/limit rules), [CAR-Extraction-Rules.md](CAR-Extraction-Rules.md)
-(the extraction principles), [CAR-CrossSource.md](CAR-CrossSource.md) (the deferred
+(the extraction principles), [CAR-CrossSource.md](CAR-CrossSource.md) (the
 cross-source aggregate stage) and [DataModel.md](DataModel.md) (the CAR + ATT&CK
 superset, reconstructed live from the pinned CAR + ATT&CK model).*
 
@@ -53,7 +53,7 @@ never a source.
 
 No source ever depends on another being present, and nothing is mixed.
 Cross-source ("final") enrichment is a **separate, optional end-stage** over the
-aggregate — never part of the per-source product (see §9, still to build).
+aggregate — never part of the per-source product (`byakugan.crosssource`, §9).
 
 Run it:
 
@@ -73,6 +73,8 @@ python -m byakugan --in <file-or-dir> --out <dir> [--host NAME] [--artefacts k1,
 | `../go/` (`byakugan-parse`) | the **parse engine**: raw file → pre-enrichment CAR events. Holds the line reader, the winevt adapter (Plaso winevt(x) record → EvtxECmd shape, so the evtx maps run unchanged), the jlecmd flatten, the l2t container splitter (→ per-parser wrapped tables: `SourceImage`, `RecordId`, `Timestamp`, `Parser`, `Record`), the marker resolver and the spindle identity — reading the mapping tables through the embedded `internal/ir/ir.json` (authored in `internal/authoring`, serialised by `make -C go gen-ir`) |
 | `ids.py` | the one id recipe — canonical JSON + the namespaces (`STIX_NS`, `CAR_NS`, `SPINDLE_NS`) — shared by the STIX projection and the spindle row guid |
 | `enrich.py` | the relationship + inheritance cascade (identity, joins, inheritance, dedupe, canonical accounts) |
+| `native_ids.py` | the one miner of the native join keys no CAR field carries — a `Volume{GUID}`, a hardware MAC, a USB serial — shared by `enrich` (which lifts them to header columns) and `crosssource` (which joins on them) |
+| `crosssource.py` | the optional end-stage over a whole case: converges rows of different sources that describe one entity, by tier (§9) |
 | `store.py` | the in-memory per-object `CarStore` + `export_jsonl()`/`read_object_jsonl()`/`read_events()` (the downstream ingest contract and its read-back) |
 | `superset.py` | the in-memory `SupersetStore`: the relationship-instance timeline linking the object rows, exported as `car_relationships.jsonl`/`car_inferred.jsonl` |
 | `readers.py` | `load_anamnesis_car()` — the memory passthrough (the only source that is not parsed; the one place this repo still reads a `car.db` — Anamnesis's own output format) |
@@ -102,23 +104,30 @@ holds evidence with no CAR home — never faked into a canonical column.
 
 | artefact | map(s) | CAR objects filled |
 | --- | --- | --- |
-| **Windows event logs** (EvtxECmd *and* Plaso winevtx — same maps) | `evtx_security`, `evtx_security_sessions`, `evtx_process`, `evtx_services`, `evtx_bits`, `evtx_rdp`, `evtx_sysmon` | authentication, user_session, process, service, http (BITS), module, driver, thread, registry, file, flow (Sysmon) |
-| **Zeek** | `zeek_conn`, `zeek_http`, `zeek_smtp`, `zeek_files` | flow, http, email, file |
+| **Windows event logs** (goevtx, EvtxECmd *and* Plaso winevtx — same maps) | `evtx_security`, `evtx_kerberos_ntlm`, `evtx_security_sessions`, `evtx_process`, `evtx_services`, `evtx_bits`, `evtx_rdp`, `evtx_sysmon`, `evtx_more` | authentication, user_session, process, service, http (BITS), module, driver, thread, registry, file, flow |
+| **Zeek** | `zeek_conn`, `zeek_dns`, `zeek_ssl`, `zeek_http`, `zeek_smtp`, `zeek_files`, `zeek_x509` | flow (conn, plus the DNS query and the TLS handshake as flows), http, email, file (transferred files and certificates) |
 | **Plaso execution** | `plaso_exec_prefetch/winreg/cron` | process |
 | **Plaso filesystem + Linux** | `l2t_filestat/mft/usnjrnl/utmp/utmpx/text` | file, user_session |
-| **Registry batch + SRUM + Prefetch** (gore / goese / goprefetch output) | `recmd`, `esedump_srum`, `prefetch_dump` | registry, flow, process |
+| **Plaso registry: the Services key** | `plaso_services`, `plaso_service_drivers` | service, driver (state rows: `metadata`, no timestamp) |
+| **Registry batch + SRUM + Prefetch** (gore / goese / goprefetch output) | `recmd_batch`, `esedump_srum`, `prefetch_dump` | registry, flow, process |
+| **Recycle Bin, ShimCache, Amcache, shortcuts** (gorb / goappcompat / goamcache / gole output) | `gorb`, `goappcompat`, `goamcache`, `gole_create` / `gole_modify` / `gole_read` | file, process |
 | **Memory** (Anamnesis) | passthrough | all 10 memory objects (finished CAR) |
 
-Windows event-log EventIds covered: 4624/4625/4634/4647/4672/4688 (Security),
-7045/4697 (service), BITS 59/60, TerminalServices 21/24/25, Sysmon
-1/3/5/6/7/8/11/12/13/23. **The same maps serve both EvtxECmd and log2timeline** —
+Windows event-log EventIds covered: Security 4624/4625/4634/4647/4672/4688,
+4768/4769/4771/4776 (Kerberos and NTLM credential checks), 4778/4779,
+4800/4801 (lock and unlock), 4907; System 7045/7034/7040/7001/7002/20003 and
+Security 4697 (service and session); BITS 59/60; TerminalServices 21/24/25;
+WMI-Activity 5857; SmbClient 30803; Sysmon 1/3/5/6/7/8/10/11/12/13/14/23.
+**The same maps serve goevtx, EvtxECmd and log2timeline** —
 a Plaso record is adapted to the EvtxECmd shape and run through the identical
 maps (verified: Plaso-parsed LoneWolf → byte-identical CAR to the EvtxECmd run,
 including definitive Sysmon ProcessGuid links).
 
 Honest non-coverage: `email` has no live source yet (the only smtp capture is
-STARTTLS-encrypted); Zeek dns/ssl/x509/dhcp/ntp/snmp/ocsp/weird/pe have no
-dedicated CAR object (flow-detail, routed to `[]` explicitly).
+STARTTLS-encrypted); Zeek dhcp/ntp/snmp/ocsp/weird/pe/packet_filter have no
+dedicated CAR object and are routed to `[]` explicitly, as are the Go tools
+with no map yet (gomft, gosbe, gowxt). Zeek ssh/kerberos/ntlm logs are not
+routed at all.
 
 ## 6. The mapping engine
 
@@ -127,14 +136,17 @@ objects): the CAR `object`, `action`, `ts`, the identity that becomes `guid`,
 `props` (CAR field → source), `keep`/`native_extract` (native evidence + join
 keys), and a `host` (the enrich scope). **Markers** do the small transforms and
 nest freely: `first`, `const`, `basename`, `ext`, `lower`, `regex1`,
-`domain_of`, `epoch_ts`, `map_value`, `concat`, `exe_path`, `hex_int`, `at`
-(positional), `payload`/`userdata` (EvtxECmd shapes), `host_label`, `ts_before`
-(two timestamps compared as instants — a verdict the evidence proves).
+`domain_of`, `epoch_ts`, `map_value`, `concat`, `exe_path`, `hex_int`,
+`hex_str` (one rendering for a hex-typed field: EvtxECmd writes a logon id as
+`0x3E7`, Plaso as `0x00000000000003e7`, goevtx as `999` — all become `0x3e7`),
+`at` (positional), `payload`/`userdata` (EvtxECmd shapes), `host_label`,
+`ts_before` (two timestamps compared as instants — a verdict the evidence
+proves).
 
 **Extract maximally; never fake.** Map any record that carries a valid CAR
 object/action/property; a canonical field with no honest source is left null
-(not a near-miss); a record with no valid CAR action stays raw (e.g. 7040 — the
-service object has no `modify` action). Companion events are mapped as their own
+(not a near-miss); a record with no valid CAR action stays raw (e.g. 4648 — an
+explicit-credential logon records the attempt, never its outcome). Companion events are mapped as their own
 entries (e.g. 4672 → authentication with `user_role=administrator`); the cascade
 sorts out how they relate.
 
@@ -334,10 +346,15 @@ JSON summary line (`failed` = the failed checks, named in `failures`), writes
 the report to stderr and to `<BYAKUGAN_VERIFY_OUT_DIR>/verify.txt`, and exits 0
 when the gate passed, 1 when it failed or no CAR is present, 2 on a config error.
 
-## 9. What is NOT done yet
+## 9. The cross-source stage, and what is not done yet
 
-**Cross-source final enrichment** — the optional aggregate stage that correlates
-memory + disk + network across the per-source stores — is deferred behind a
-capability-determination + data-assessment pass (see
-[CAR-CrossSource.md](CAR-CrossSource.md)). A **payload-parse cache** is a known
-performance item.
+**Cross-source convergence** — the optional aggregate stage over the
+per-source trees — is `python -m byakugan.crosssource <case-dir>`
+([CAR-CrossSource.md](CAR-CrossSource.md)). It joins rows of different
+sources at four tiers (the same record, the same content hash, a shared
+native id, the same binary on one host) and never mutates a per-source tree.
+Still open there: the user-context join by SID, and a narrow process join by
+pid and create time.
+
+The **payload-parse cache** this section once listed as a performance item
+is in the engine (`go/internal/record`, one parse per record and field).

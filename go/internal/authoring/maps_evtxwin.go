@@ -2,7 +2,7 @@ package authoring
 
 // evtx_windows — Windows event logs beyond Sysmon → user_session / service /
 // process (Go-native port of byakugan/mappings/evtx_windows.py):
-//   - evtx_security_sessions : Security 4624/4634/4647/4779/4778 → user_session
+//   - evtx_security_sessions : Security 4624/4634/4647/4779/4778/4800/4801 → user_session
 //   - evtx_services          : System 7045 / Security 4697 → service/create
 //   - evtx_process           : Security 4688 → process/create
 //
@@ -35,7 +35,7 @@ func sessionProps() []Prop {
 	return []Prop{
 		{"user", UserCanon(First(evP("TargetUserName"), evP("AccountName"), "UserName"))},
 		{"uid", evP("TargetUserSid")},
-		{"login_id", First(evP("TargetLogonId"), evP("LogonID"))},
+		{"login_id", HexStr(First(evP("TargetLogonId"), evP("LogonID")))},
 		{"login_type", MapValue(evP("LogonType"), loginTypeTable, false)},
 		{"hostname", HostLabel("Computer")},
 		{"src_ip", Regex1(First(evP("IpAddress"), evP("ClientAddress")),
@@ -46,18 +46,21 @@ func sessionProps() []Prop {
 
 var sessionKeep = []string{
 	"EventId", "EventRecordId", "Channel", "Computer", "Payload",
-	"SourceFile", "RemoteHost", "MapDescription",
+	"SourceFile", "RemoteHost", "MapDescription", stampHost, stampOrigin,
 }
 
 func sessionNative() []Prop {
 	return []Prop{
 		{"LogonType", evP("LogonType")},
-		{"SubjectLogonId", evP("SubjectLogonId")},
+		{"SubjectLogonId", evLuid("SubjectLogonId")},
 		{"WorkstationName", evP("WorkstationName")},
 		{"ClientName", evP("ClientName")},
 		{"SessionName", evP("SessionName")},
 	}
 }
+
+// lockNative: 4800/4801 carry the terminal-services session number.
+func lockNative() []Prop { return []Prop{{"SessionId", evP("SessionId")}} }
 
 // svcRaw / svcImg: 7045 ImagePath / 4697 ServiceFileName, coalesced.
 func svcRaw() Src { return First(evP("ImagePath"), evP("ServiceFileName")) }
@@ -78,14 +81,14 @@ func svcProps() []Prop {
 
 var svcKeep = []string{
 	"EventId", "EventRecordId", "Channel", "Computer", "Payload",
-	"SourceFile", "MapDescription", "UserId",
+	"SourceFile", "MapDescription", "UserId", stampHost, stampOrigin,
 }
 
 func svcNative() []Prop {
 	return []Prop{
 		{"StartType", First(evP("StartType"), evP("ServiceStartType"))},
 		{"ServiceType", evP("ServiceType")},
-		{"SubjectLogonId", evP("SubjectLogonId")},
+		{"SubjectLogonId", evLuid("SubjectLogonId")},
 	}
 }
 
@@ -124,6 +127,22 @@ func init() {
 				Props: sessionProps(),
 				Keep:  sessionKeep, NativeExtract: sessionNative(),
 			}},
+			// 4800 / 4801: the session itself was locked or unlocked. Both name
+			// it by TargetLogonId, the same key its 4624 carries.
+			{Pred: "evtxwin_is_sec_4800", Leaf: &Leaf{
+				Object: "user_session", Action: "lock", Ts: "TimeCreated",
+				Guid:  GuidFields("Computer", "Channel", "EventRecordId"),
+				Host:  HostLabel("Computer"),
+				Props: sessionProps(),
+				Keep:  sessionKeep, NativeExtract: lockNative(),
+			}},
+			{Pred: "evtxwin_is_sec_4801", Leaf: &Leaf{
+				Object: "user_session", Action: "unlock", Ts: "TimeCreated",
+				Guid:  GuidFields("Computer", "Channel", "EventRecordId"),
+				Host:  HostLabel("Computer"),
+				Props: sessionProps(),
+				Keep:  sessionKeep, NativeExtract: lockNative(),
+			}},
 		},
 	})
 
@@ -156,9 +175,9 @@ func init() {
 					{"hostname", HostLabel("Computer")},
 				},
 				Keep: []string{"EventId", "EventRecordId", "Channel", "Computer",
-					"Payload", "SourceFile", "MapDescription"},
+					"Payload", "SourceFile", "MapDescription", stampHost, stampOrigin},
 				NativeExtract: []Prop{
-					{"SubjectLogonId", evP("SubjectLogonId")},
+					{"SubjectLogonId", evLuid("SubjectLogonId")},
 					{"TokenElevationType", evP("TokenElevationType")},
 					{"MandatoryLabel", evP("MandatoryLabel")},
 					{"SubjectDomainName", evP("SubjectDomainName")},

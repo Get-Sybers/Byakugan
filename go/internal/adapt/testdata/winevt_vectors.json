@@ -2988,6 +2988,458 @@
     "Parser": "winevtx"
    },
    "out": null
+  },
+  {
+   "wrapped": {
+    "SourceImage": "DC01.E01",
+    "Timestamp": "2026-03-04T09:15:02.0Z",
+    "Parser": "winevtx",
+    "Record": {
+     "data_type": "windows:evtx:record",
+     "event_identifier": 4768,
+     "strings": [
+      "dadmin",
+      "CONTOSO.LOCAL",
+      "S-1-5-21-3457937927-2839227994-823803824-1104",
+      "krbtgt",
+      "S-1-5-21-3457937927-2839227994-823803824-502",
+      "0x40810010",
+      "0x0",
+      "0x12",
+      "15",
+      "::ffff:10.0.0.12",
+      "49273",
+      null,
+      null,
+      null
+     ],
+     "xml_string": "<Event><System><Channel>Security</Channel><Computer>DC01.contoso.local</Computer></System></Event>",
+     "source_name": "Microsoft-Windows-Security-Auditing",
+     "record_number": 9000,
+     "computer_name": "DC01.contoso.local",
+     "display_name": "NTFS:\\Windows\\System32\\winevt\\Logs\\Security.evtx"
+    }
+   },
+   "out": {
+    "EventId": 4768,
+    "Provider": "Microsoft-Windows-Security-Auditing",
+    "Channel": "Security",
+    "Computer": "DC01.contoso.local",
+    "EventRecordId": 9000,
+    "TimeCreated": "2026-03-04T09:15:02.0Z",
+    "Payload": {
+     "EventData": {
+      "Data": [
+       {
+        "@Name": "TargetUserName",
+        "#text": "dadmin"
+       },
+       {
+        "@Name": "TargetDomainName",
+        "#text": "CONTOSO.LOCAL"
+       },
+       {
+        "@Name": "TargetSid",
+        "#text": "S-1-5-21-3457937927-2839227994-823803824-1104"
+       },
+       {
+        "@Name": "ServiceName",
+        "#text": "krbtgt"
+       },
+       {
+        "@Name": "ServiceSid",
+        "#text": "S-1-5-21-3457937927-2839227994-823803824-502"
+       },
+       {
+        "@Name": "TicketOptions",
+        "#text": "0x40810010"
+       },
+       {
+        "@Name": "Status",
+        "#text": "0x0"
+       },
+       {
+        "@Name": "TicketEncryptionType",
+        "#text": "0x12"
+       },
+       {
+        "@Name": "PreAuthType",
+        "#text": "15"
+       },
+       {
+        "@Name": "IpAddress",
+        "#text": "::ffff:10.0.0.12"
+       },
+       {
+        "@Name": "IpPort",
+        "#text": "49273"
+       },
+       {
+        "@Name": "CertIssuerName",
+        "#text": null
+       },
+       {
+        "@Name": "CertSerialNumber",
+        "#text": null
+       },
+       {
+        "@Name": "CertThumbprint",
+        "#text": null
+       }
+      ]
+     }
+    },
+    "SourceFile": "NTFS:\\Windows\\System32\\winevt\\Logs\\Security.evtx",
+    "MapDescription": null
+   }
+  },
+  {
+   "wrapped": {
+    "SourceImage": "DC01.E01",
+    "Timestamp": "2026-03-04T09:15:02.0Z",
+    "Parser": "winevtx",
+    "Record": {
+     "data_type": "windows:evtx:record",
+     "event_identifier": 4769,
+     "strings": [
+      "dadmin@CONTOSO.LOCAL",
+      "CONTOSO.LOCAL",
+      "WIN2008R2$",
+      "S-1-5-21-3457937927-2839227994-823803824-2102",
+      "0x40810010",
+      "0x12",
+      "::ffff:10.0.0.12",
+      "49272",
+      "0x0",
+      "{F85C455E-C66E-205C-6B39-F6C60A7FE453}",
+      "-"
+     ],
+     "xml_string": "<Event><System><Channel>Security</Channel><Computer>DC01.contoso.local</Computer></System></Event>",
+     "source_name": "Microsoft-Windows-Security-Auditing",
+     "record_number": 9001,
+     "computer_name": "DC01.contoso.local",
+     "display_name": "NTFS:\\Windows\\System32\\winevt\\Logs\\Security.evtx"
+    }
+   },
+   "out": {
+    "EventId": 4769,
+    "Provider": "Microsoft-Windows-Security-Auditing",
+    "Channel": "Security",
+    "Computer": "DC01.contoso.local",
+    "EventRecordId": 9001,
+    "TimeCreated": "2026-03-04T09:15:02.0Z",
+    "Payload": {
+     "EventData": {
+      "Data": [
+       {
+        "@Name": "TargetUserName",
+        "#text": "dadmin@CONTOSO.LOCAL"
+       },
+       {
+        "@Name": "TargetDomainName",
+        "#text": "CONTOSO.LOCAL"
+       },
+       {
+        "@Name": "ServiceName",
+        "#text": "WIN2008R2$"
+       },
+       {
+        "@Name": "ServiceSid",
+        "#text": "S-1-5-21-3457937927-2839227994-823803824-2102"
+       },
+       {
+        "@Name": "TicketOptions",
+        "#text": "0x40810010"
+       },
+       {
+        "@Name": "TicketEncryptionType",
+        "#text": "0x12"
+       },
+       {
+        "@Name": "IpAddress",
+        "#text": "::ffff:10.0.0.12"
+       },
+       {
+        "@Name": "IpPort",
+        "#text": "49272"
+       },
+       {
+        "@Name": "Status",
+        "#text": "0x0"
+       },
+       {
+        "@Name": "LogonGuid",
+        "#text": "{F85C455E-C66E-205C-6B39-F6C60A7FE453}"
+       },
+       {
+        "@Name": "TransmittedServices",
+        "#text": "-"
+       }
+      ]
+     }
+    },
+    "SourceFile": "NTFS:\\Windows\\System32\\winevt\\Logs\\Security.evtx",
+    "MapDescription": null
+   }
+  },
+  {
+   "wrapped": {
+    "SourceImage": "DC01.E01",
+    "Timestamp": "2026-03-04T09:15:02.0Z",
+    "Parser": "winevtx",
+    "Record": {
+     "data_type": "windows:evtx:record",
+     "event_identifier": 4771,
+     "strings": [
+      "dadmin",
+      "S-1-5-21-3457937927-2839227994-823803824-1104",
+      "krbtgt/CONTOSO.LOCAL",
+      "0x40810010",
+      "0x18",
+      "2",
+      "::ffff:10.0.0.12",
+      "49254",
+      null,
+      null,
+      null
+     ],
+     "xml_string": "<Event><System><Channel>Security</Channel><Computer>DC01.contoso.local</Computer></System></Event>",
+     "source_name": "Microsoft-Windows-Security-Auditing",
+     "record_number": 9002,
+     "computer_name": "DC01.contoso.local",
+     "display_name": "NTFS:\\Windows\\System32\\winevt\\Logs\\Security.evtx"
+    }
+   },
+   "out": {
+    "EventId": 4771,
+    "Provider": "Microsoft-Windows-Security-Auditing",
+    "Channel": "Security",
+    "Computer": "DC01.contoso.local",
+    "EventRecordId": 9002,
+    "TimeCreated": "2026-03-04T09:15:02.0Z",
+    "Payload": {
+     "EventData": {
+      "Data": [
+       {
+        "@Name": "TargetUserName",
+        "#text": "dadmin"
+       },
+       {
+        "@Name": "TargetSid",
+        "#text": "S-1-5-21-3457937927-2839227994-823803824-1104"
+       },
+       {
+        "@Name": "ServiceName",
+        "#text": "krbtgt/CONTOSO.LOCAL"
+       },
+       {
+        "@Name": "TicketOptions",
+        "#text": "0x40810010"
+       },
+       {
+        "@Name": "Status",
+        "#text": "0x18"
+       },
+       {
+        "@Name": "PreAuthType",
+        "#text": "2"
+       },
+       {
+        "@Name": "IpAddress",
+        "#text": "::ffff:10.0.0.12"
+       },
+       {
+        "@Name": "IpPort",
+        "#text": "49254"
+       },
+       {
+        "@Name": "CertIssuerName",
+        "#text": null
+       },
+       {
+        "@Name": "CertSerialNumber",
+        "#text": null
+       },
+       {
+        "@Name": "CertThumbprint",
+        "#text": null
+       }
+      ]
+     }
+    },
+    "SourceFile": "NTFS:\\Windows\\System32\\winevt\\Logs\\Security.evtx",
+    "MapDescription": null
+   }
+  },
+  {
+   "wrapped": {
+    "SourceImage": "DC01.E01",
+    "Timestamp": "2026-03-04T09:15:02.0Z",
+    "Parser": "winevtx",
+    "Record": {
+     "data_type": "windows:evtx:record",
+     "event_identifier": 4776,
+     "strings": [
+      "MICROSOFT_AUTHENTICATION_PACKAGE_V1_0",
+      "user",
+      "TESTCOMPUTER",
+      "0xc000006a"
+     ],
+     "xml_string": "<Event><System><Channel>Security</Channel><Computer>DC01.contoso.local</Computer></System></Event>",
+     "source_name": "Microsoft-Windows-Security-Auditing",
+     "record_number": 9003,
+     "computer_name": "DC01.contoso.local",
+     "display_name": "NTFS:\\Windows\\System32\\winevt\\Logs\\Security.evtx"
+    }
+   },
+   "out": {
+    "EventId": 4776,
+    "Provider": "Microsoft-Windows-Security-Auditing",
+    "Channel": "Security",
+    "Computer": "DC01.contoso.local",
+    "EventRecordId": 9003,
+    "TimeCreated": "2026-03-04T09:15:02.0Z",
+    "Payload": {
+     "EventData": {
+      "Data": [
+       {
+        "@Name": "PackageName",
+        "#text": "MICROSOFT_AUTHENTICATION_PACKAGE_V1_0"
+       },
+       {
+        "@Name": "TargetUserName",
+        "#text": "user"
+       },
+       {
+        "@Name": "Workstation",
+        "#text": "TESTCOMPUTER"
+       },
+       {
+        "@Name": "Status",
+        "#text": "0xc000006a"
+       }
+      ]
+     }
+    },
+    "SourceFile": "NTFS:\\Windows\\System32\\winevt\\Logs\\Security.evtx",
+    "MapDescription": null
+   }
+  },
+  {
+   "wrapped": {
+    "SourceImage": "LoneWolf.E01",
+    "Timestamp": "2018-04-06T02:14:10.0Z",
+    "Parser": "winevtx",
+    "Record": {
+     "data_type": "windows:evtx:record",
+     "event_identifier": 4800,
+     "strings": [
+      "S-1-5-21-2734969515-1644526556-1039763013-1001",
+      "jcloudy",
+      "DESKTOP-PM6C56D",
+      "0x000000000002a5e1",
+      "1"
+     ],
+     "xml_string": "<Event><System><Channel>Security</Channel><Computer>DESKTOP-PM6C56D</Computer></System></Event>",
+     "source_name": "Microsoft-Windows-Security-Auditing",
+     "record_number": 9100,
+     "hostname": "DESKTOP-PM6C56D"
+    }
+   },
+   "out": {
+    "EventId": 4800,
+    "Provider": "Microsoft-Windows-Security-Auditing",
+    "Channel": "Security",
+    "Computer": "DESKTOP-PM6C56D",
+    "EventRecordId": 9100,
+    "TimeCreated": "2018-04-06T02:14:10.0Z",
+    "Payload": {
+     "EventData": {
+      "Data": [
+       {
+        "@Name": "TargetUserSid",
+        "#text": "S-1-5-21-2734969515-1644526556-1039763013-1001"
+       },
+       {
+        "@Name": "TargetUserName",
+        "#text": "jcloudy"
+       },
+       {
+        "@Name": "TargetDomainName",
+        "#text": "DESKTOP-PM6C56D"
+       },
+       {
+        "@Name": "TargetLogonId",
+        "#text": "0x000000000002a5e1"
+       },
+       {
+        "@Name": "SessionId",
+        "#text": "1"
+       }
+      ]
+     }
+    },
+    "SourceFile": null,
+    "MapDescription": null
+   }
+  },
+  {
+   "wrapped": {
+    "SourceImage": "LoneWolf.E01",
+    "Timestamp": "2018-04-06T02:14:10.0Z",
+    "Parser": "winevtx",
+    "Record": {
+     "data_type": "windows:evtx:record",
+     "event_identifier": 4801,
+     "strings": [
+      "S-1-5-21-2734969515-1644526556-1039763013-1001",
+      "jcloudy",
+      "DESKTOP-PM6C56D",
+      "0x000000000002a5e1",
+      "1"
+     ],
+     "xml_string": "<Event><System><Channel>Security</Channel><Computer>DESKTOP-PM6C56D</Computer></System></Event>",
+     "source_name": "Microsoft-Windows-Security-Auditing",
+     "record_number": 9101,
+     "hostname": "DESKTOP-PM6C56D"
+    }
+   },
+   "out": {
+    "EventId": 4801,
+    "Provider": "Microsoft-Windows-Security-Auditing",
+    "Channel": "Security",
+    "Computer": "DESKTOP-PM6C56D",
+    "EventRecordId": 9101,
+    "TimeCreated": "2018-04-06T02:14:10.0Z",
+    "Payload": {
+     "EventData": {
+      "Data": [
+       {
+        "@Name": "TargetUserSid",
+        "#text": "S-1-5-21-2734969515-1644526556-1039763013-1001"
+       },
+       {
+        "@Name": "TargetUserName",
+        "#text": "jcloudy"
+       },
+       {
+        "@Name": "TargetDomainName",
+        "#text": "DESKTOP-PM6C56D"
+       },
+       {
+        "@Name": "TargetLogonId",
+        "#text": "0x000000000002a5e1"
+       },
+       {
+        "@Name": "SessionId",
+        "#text": "1"
+       }
+      ]
+     }
+    },
+    "SourceFile": null,
+    "MapDescription": null
+   }
   }
  ]
 }

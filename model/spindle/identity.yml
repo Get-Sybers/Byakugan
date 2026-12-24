@@ -725,6 +725,51 @@ identities:
     - SourceImage
     - RecordId
     version: 1
+- name: plaso_service_drivers
+  map: plaso_service_drivers
+  variants:
+  - plasosvc_is_driver
+  car_object: driver
+  car_action:
+  - metadata
+  kind: entity
+  scope: intrinsic
+  version: 1
+  validated_against:
+  - plaso
+  stable_across: 'tools, runs and sources: the Services subkey that registers the driver; no stamp'
+  identity:
+  - name: key_path
+    source: native.key_path
+  fallback:
+    scope: positional
+    fields:
+    - SourceImage
+    - RecordId
+    version: 1
+- name: plaso_services
+  map: plaso_services
+  variants:
+  - plasosvc_is_service
+  car_object: service
+  car_action:
+  - metadata
+  kind: entity
+  scope: intrinsic
+  version: 1
+  validated_against:
+  - plaso
+  stable_across: 'tools, runs and sources: the Services subkey itself; no stamp, so the shadow-copy snapshots
+    of one key share the identity'
+  identity:
+  - name: key_path
+    source: native.key_path
+  fallback:
+    scope: positional
+    fields:
+    - SourceImage
+    - RecordId
+    version: 1
 - name: plaso_shellitem
   map: plaso_shellitem
   variants:
@@ -794,6 +839,7 @@ external:
     - EventRecordId
   maps:
   - evtx_bits
+  - evtx_kerberos_ntlm
   - evtx_more
   - evtx_process
   - evtx_rdp
@@ -815,6 +861,54 @@ external:
   - user_session
   stable_across: 'runs and tools over the same .evtx: the log''s own record number, per channel and host
     (EvtxECmd and the Plaso winevtx route agree)'
+- name: goamcache_entry
+  kind: entity
+  form:
+    fields:
+    - FullPath
+    - FileKeyLastWriteTimestamp
+  maps:
+  - goamcache
+  car_object:
+  - process
+  stable_across: 'one InventoryApplicationFile entry (goamcache): the program path + the key-write stamp
+    (recorded, never a run time); the record names no hive file'
+- name: goappcompat_entry
+  kind: record
+  form:
+    fields:
+    - SourceFile
+    - ControlSet
+    - CacheEntryPosition
+  maps:
+  - goappcompat
+  car_object:
+  - process
+  stable_across: 'one ShimCache entry of one SYSTEM hive file (goappcompat): the control set + the entry''s
+    position in the cache'
+- name: gole_lnk
+  kind: record
+  form:
+    fields:
+    - SourceFile
+  maps:
+  - gole_create
+  - gole_modify
+  - gole_read
+  car_object:
+  - file
+  stable_across: one shortcut file (gole); its create, modify and read events share the identity and differ
+    by action
+- name: gorb_record
+  kind: record
+  form:
+    fields:
+    - SourceName
+  maps:
+  - gorb
+  car_object:
+  - file
+  stable_across: 'one Recycle Bin $I file (gorb): one deletion'
 - name: jlecmd_entry
   kind: record
   form:

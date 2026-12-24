@@ -22,7 +22,7 @@ import os
 _MARKER_KEY = "!"
 _VARIADIC = {"first", "concat"}
 _UNARY = {"basename", "ext", "lower", "domain_of", "epoch_ts", "exe_path",
-          "host_label", "hex_int", "unescape_backslashes",
+          "host_label", "hex_int", "hex_str", "unescape_backslashes",
           "win_program_path", "win_program_name", "user_canon"}
 # True = a (recursively decoded) source; False = a verbatim literal
 _FIXED = {

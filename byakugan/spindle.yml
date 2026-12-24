@@ -90,6 +90,15 @@ identities:
     validated_against: [plaso]
     stable_across: >-
       tools, runs and sources: path + content hash; no stamp
+  plaso_service_drivers:    # golden: synthetic: a kernel driver's Services subkey, the LoneWolf iagpio row's key (tests/test_car_services.py)
+    validated_against: [plaso]
+    stable_across: >-
+      tools, runs and sources: the Services subkey that registers the driver; no stamp
+  plaso_services:    # golden: synthetic: a Services subkey in the shape the LoneWolf rows have (tests/test_car_services.py)
+    validated_against: [plaso]
+    stable_across: >-
+      tools, runs and sources: the Services subkey itself; no stamp, so the shadow-copy snapshots
+      of one key share the identity
   plaso_olecf:    # golden: synthetic: no olecf row in the corpus; an OLE document's summary-info row
     validated_against: [plaso]
     stable_across: >-
@@ -176,6 +185,21 @@ external:
     stable_across: >-
       runs and tools over the same .evtx: the log's own record number, per channel and host
       (EvtxECmd and the Plaso winevtx route agree)
+  goamcache_entry:    # golden: synthetic: the record goamcache writes for its own test hive
+    stable_across: >-
+      one InventoryApplicationFile entry (goamcache): the program path + the key-write stamp
+      (recorded, never a run time); the record names no hive file
+  goappcompat_entry:    # golden: synthetic: the record goappcompat writes for its own test hive
+    stable_across: >-
+      one ShimCache entry of one SYSTEM hive file (goappcompat): the control set + the entry's
+      position in the cache
+  gole_lnk:    # golden: real: the shortcut golnk ships as test data, as gole records it
+    stable_across: >-
+      one shortcut file (gole); its create, modify and read events share the identity and differ
+      by action
+  gorb_record:    # golden: synthetic: the record gorb writes for its own test $I file
+    stable_across: >-
+      one Recycle Bin $I file (gorb): one deletion
   jlecmd_entry:    # golden: synthetic (tests/test_car_jlecmd.py shape)
     stable_across: >-
       one DestList entry of one jump-list file (JLECmd's own numbering)

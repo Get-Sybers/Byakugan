@@ -50,4 +50,28 @@ variants:
   - hostname
   - src_ip
   - src_port
+- when: evtxwin_is_sec_4800
+  object: user_session
+  action: lock
+  identity: null
+  fields:
+  - user
+  - uid
+  - login_id
+  - login_type
+  - hostname
+  - src_ip
+  - src_port
+- when: evtxwin_is_sec_4801
+  object: user_session
+  action: unlock
+  identity: null
+  fields:
+  - user
+  - uid
+  - login_id
+  - login_type
+  - hostname
+  - src_ip
+  - src_port
 default: null

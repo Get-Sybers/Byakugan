@@ -11,6 +11,7 @@
   "ext",
   "first",
   "hex_int",
+  "hex_str",
   "host_label",
   "lower",
   "map_value",
@@ -106,6 +107,8 @@
        "AppIdName",
        "UserIdName",
        "TimeStamp",
+       "Host",
+       "Origin",
        "InterfaceLuid",
        "L2ProfileId",
        "L2ProfileFlags",
@@ -183,6 +186,8 @@
        "AppIdName",
        "UserIdName",
        "TimeStamp",
+       "Host",
+       "Origin",
        "ForegroundCycleTime",
        "BackgroundCycleTime",
        "FaceTime",
@@ -312,7 +317,9 @@
        "Computer",
        "Payload",
        "SourceFile",
-       "MapDescription"
+       "MapDescription",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -362,6 +369,1331 @@
           "payload",
           "Payload",
           "peer"
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   ],
+   "default": null
+  },
+  "evtx_kerberos_ntlm": {
+   "variants": [
+    [
+     "is_sec_4768_ok",
+     {
+      "object": "authentication",
+      "action": "success",
+      "ts": "TimeCreated",
+      "guid": {
+       "fields": [
+        "Computer",
+        "Channel",
+        "EventRecordId"
+       ]
+      },
+      "host": {
+       "!": [
+        "host_label",
+        "Computer"
+       ]
+      },
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "target_user",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetUserName"
+         ]
+        }
+       ],
+       [
+        "method",
+        {
+         "!": [
+          "const",
+          "Kerberos"
+         ]
+        }
+       ],
+       [
+        "target_uid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetSid"
+         ]
+        }
+       ],
+       [
+        "target_ad_domain",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetDomainName"
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "EventId",
+       "EventRecordId",
+       "Channel",
+       "Computer",
+       "Payload",
+       "SourceFile",
+       "RemoteHost",
+       "MapDescription",
+       "Host",
+       "Origin"
+      ],
+      "native_extract": [
+       [
+        "IpAddress",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "IpAddress"
+         ]
+        }
+       ],
+       [
+        "IpPort",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "IpPort"
+         ]
+        }
+       ],
+       [
+        "ServiceName",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "ServiceName"
+         ]
+        }
+       ],
+       [
+        "ServiceSid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "ServiceSid"
+         ]
+        }
+       ],
+       [
+        "TicketOptions",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TicketOptions"
+         ]
+        }
+       ],
+       [
+        "TicketEncryptionType",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TicketEncryptionType"
+         ]
+        }
+       ],
+       [
+        "PreAuthType",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "PreAuthType"
+         ]
+        }
+       ],
+       [
+        "Status",
+        {
+         "!": [
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "Status"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "LogonGuid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "LogonGuid"
+         ]
+        }
+       ],
+       [
+        "TransmittedServices",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TransmittedServices"
+         ]
+        }
+       ],
+       [
+        "CertIssuerName",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "CertIssuerName"
+         ]
+        }
+       ],
+       [
+        "CertSerialNumber",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "CertSerialNumber"
+         ]
+        }
+       ],
+       [
+        "CertThumbprint",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "CertThumbprint"
+         ]
+        }
+       ]
+      ]
+     }
+    ],
+    [
+     "is_sec_4768_fail",
+     {
+      "object": "authentication",
+      "action": "failure",
+      "ts": "TimeCreated",
+      "guid": {
+       "fields": [
+        "Computer",
+        "Channel",
+        "EventRecordId"
+       ]
+      },
+      "host": {
+       "!": [
+        "host_label",
+        "Computer"
+       ]
+      },
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "target_user",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetUserName"
+         ]
+        }
+       ],
+       [
+        "method",
+        {
+         "!": [
+          "const",
+          "Kerberos"
+         ]
+        }
+       ],
+       [
+        "target_uid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetSid"
+         ]
+        }
+       ],
+       [
+        "target_ad_domain",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetDomainName"
+         ]
+        }
+       ],
+       [
+        "decision_reason",
+        {
+         "!": [
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "Status"
+           ]
+          }
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "EventId",
+       "EventRecordId",
+       "Channel",
+       "Computer",
+       "Payload",
+       "SourceFile",
+       "RemoteHost",
+       "MapDescription",
+       "Host",
+       "Origin"
+      ],
+      "native_extract": [
+       [
+        "IpAddress",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "IpAddress"
+         ]
+        }
+       ],
+       [
+        "IpPort",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "IpPort"
+         ]
+        }
+       ],
+       [
+        "ServiceName",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "ServiceName"
+         ]
+        }
+       ],
+       [
+        "ServiceSid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "ServiceSid"
+         ]
+        }
+       ],
+       [
+        "TicketOptions",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TicketOptions"
+         ]
+        }
+       ],
+       [
+        "TicketEncryptionType",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TicketEncryptionType"
+         ]
+        }
+       ],
+       [
+        "PreAuthType",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "PreAuthType"
+         ]
+        }
+       ],
+       [
+        "Status",
+        {
+         "!": [
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "Status"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "LogonGuid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "LogonGuid"
+         ]
+        }
+       ],
+       [
+        "TransmittedServices",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TransmittedServices"
+         ]
+        }
+       ],
+       [
+        "CertIssuerName",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "CertIssuerName"
+         ]
+        }
+       ],
+       [
+        "CertSerialNumber",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "CertSerialNumber"
+         ]
+        }
+       ],
+       [
+        "CertThumbprint",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "CertThumbprint"
+         ]
+        }
+       ]
+      ]
+     }
+    ],
+    [
+     "is_sec_4769_ok",
+     {
+      "object": "authentication",
+      "action": "success",
+      "ts": "TimeCreated",
+      "guid": {
+       "fields": [
+        "Computer",
+        "Channel",
+        "EventRecordId"
+       ]
+      },
+      "host": {
+       "!": [
+        "host_label",
+        "Computer"
+       ]
+      },
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "target_user",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetUserName"
+         ]
+        }
+       ],
+       [
+        "method",
+        {
+         "!": [
+          "const",
+          "Kerberos"
+         ]
+        }
+       ],
+       [
+        "target_ad_domain",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetDomainName"
+         ]
+        }
+       ],
+       [
+        "auth_target",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "ServiceName"
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "EventId",
+       "EventRecordId",
+       "Channel",
+       "Computer",
+       "Payload",
+       "SourceFile",
+       "RemoteHost",
+       "MapDescription",
+       "Host",
+       "Origin"
+      ],
+      "native_extract": [
+       [
+        "IpAddress",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "IpAddress"
+         ]
+        }
+       ],
+       [
+        "IpPort",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "IpPort"
+         ]
+        }
+       ],
+       [
+        "ServiceName",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "ServiceName"
+         ]
+        }
+       ],
+       [
+        "ServiceSid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "ServiceSid"
+         ]
+        }
+       ],
+       [
+        "TicketOptions",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TicketOptions"
+         ]
+        }
+       ],
+       [
+        "TicketEncryptionType",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TicketEncryptionType"
+         ]
+        }
+       ],
+       [
+        "PreAuthType",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "PreAuthType"
+         ]
+        }
+       ],
+       [
+        "Status",
+        {
+         "!": [
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "Status"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "LogonGuid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "LogonGuid"
+         ]
+        }
+       ],
+       [
+        "TransmittedServices",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TransmittedServices"
+         ]
+        }
+       ],
+       [
+        "CertIssuerName",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "CertIssuerName"
+         ]
+        }
+       ],
+       [
+        "CertSerialNumber",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "CertSerialNumber"
+         ]
+        }
+       ],
+       [
+        "CertThumbprint",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "CertThumbprint"
+         ]
+        }
+       ]
+      ]
+     }
+    ],
+    [
+     "is_sec_4769_fail",
+     {
+      "object": "authentication",
+      "action": "failure",
+      "ts": "TimeCreated",
+      "guid": {
+       "fields": [
+        "Computer",
+        "Channel",
+        "EventRecordId"
+       ]
+      },
+      "host": {
+       "!": [
+        "host_label",
+        "Computer"
+       ]
+      },
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "target_user",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetUserName"
+         ]
+        }
+       ],
+       [
+        "method",
+        {
+         "!": [
+          "const",
+          "Kerberos"
+         ]
+        }
+       ],
+       [
+        "target_ad_domain",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetDomainName"
+         ]
+        }
+       ],
+       [
+        "auth_target",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "ServiceName"
+         ]
+        }
+       ],
+       [
+        "decision_reason",
+        {
+         "!": [
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "Status"
+           ]
+          }
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "EventId",
+       "EventRecordId",
+       "Channel",
+       "Computer",
+       "Payload",
+       "SourceFile",
+       "RemoteHost",
+       "MapDescription",
+       "Host",
+       "Origin"
+      ],
+      "native_extract": [
+       [
+        "IpAddress",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "IpAddress"
+         ]
+        }
+       ],
+       [
+        "IpPort",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "IpPort"
+         ]
+        }
+       ],
+       [
+        "ServiceName",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "ServiceName"
+         ]
+        }
+       ],
+       [
+        "ServiceSid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "ServiceSid"
+         ]
+        }
+       ],
+       [
+        "TicketOptions",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TicketOptions"
+         ]
+        }
+       ],
+       [
+        "TicketEncryptionType",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TicketEncryptionType"
+         ]
+        }
+       ],
+       [
+        "PreAuthType",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "PreAuthType"
+         ]
+        }
+       ],
+       [
+        "Status",
+        {
+         "!": [
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "Status"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "LogonGuid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "LogonGuid"
+         ]
+        }
+       ],
+       [
+        "TransmittedServices",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TransmittedServices"
+         ]
+        }
+       ],
+       [
+        "CertIssuerName",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "CertIssuerName"
+         ]
+        }
+       ],
+       [
+        "CertSerialNumber",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "CertSerialNumber"
+         ]
+        }
+       ],
+       [
+        "CertThumbprint",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "CertThumbprint"
+         ]
+        }
+       ]
+      ]
+     }
+    ],
+    [
+     "is_sec_4771",
+     {
+      "object": "authentication",
+      "action": "failure",
+      "ts": "TimeCreated",
+      "guid": {
+       "fields": [
+        "Computer",
+        "Channel",
+        "EventRecordId"
+       ]
+      },
+      "host": {
+       "!": [
+        "host_label",
+        "Computer"
+       ]
+      },
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "target_user",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetUserName"
+         ]
+        }
+       ],
+       [
+        "method",
+        {
+         "!": [
+          "const",
+          "Kerberos"
+         ]
+        }
+       ],
+       [
+        "target_uid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetSid"
+         ]
+        }
+       ],
+       [
+        "target_ad_domain",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetDomainName"
+         ]
+        }
+       ],
+       [
+        "decision_reason",
+        {
+         "!": [
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "Status"
+           ]
+          }
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "EventId",
+       "EventRecordId",
+       "Channel",
+       "Computer",
+       "Payload",
+       "SourceFile",
+       "RemoteHost",
+       "MapDescription",
+       "Host",
+       "Origin"
+      ],
+      "native_extract": [
+       [
+        "IpAddress",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "IpAddress"
+         ]
+        }
+       ],
+       [
+        "IpPort",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "IpPort"
+         ]
+        }
+       ],
+       [
+        "ServiceName",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "ServiceName"
+         ]
+        }
+       ],
+       [
+        "ServiceSid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "ServiceSid"
+         ]
+        }
+       ],
+       [
+        "TicketOptions",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TicketOptions"
+         ]
+        }
+       ],
+       [
+        "TicketEncryptionType",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TicketEncryptionType"
+         ]
+        }
+       ],
+       [
+        "PreAuthType",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "PreAuthType"
+         ]
+        }
+       ],
+       [
+        "Status",
+        {
+         "!": [
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "Status"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "LogonGuid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "LogonGuid"
+         ]
+        }
+       ],
+       [
+        "TransmittedServices",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TransmittedServices"
+         ]
+        }
+       ],
+       [
+        "CertIssuerName",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "CertIssuerName"
+         ]
+        }
+       ],
+       [
+        "CertSerialNumber",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "CertSerialNumber"
+         ]
+        }
+       ],
+       [
+        "CertThumbprint",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "CertThumbprint"
+         ]
+        }
+       ]
+      ]
+     }
+    ],
+    [
+     "is_sec_4776_ok",
+     {
+      "object": "authentication",
+      "action": "success",
+      "ts": "TimeCreated",
+      "guid": {
+       "fields": [
+        "Computer",
+        "Channel",
+        "EventRecordId"
+       ]
+      },
+      "host": {
+       "!": [
+        "host_label",
+        "Computer"
+       ]
+      },
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "target_user",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetUserName"
+         ]
+        }
+       ],
+       [
+        "hostname",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "Workstation"
+         ]
+        }
+       ],
+       [
+        "method",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "PackageName"
+         ]
+        }
+       ],
+       [
+        "auth_service",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "PackageName"
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "EventId",
+       "EventRecordId",
+       "Channel",
+       "Computer",
+       "Payload",
+       "SourceFile",
+       "RemoteHost",
+       "MapDescription",
+       "Host",
+       "Origin"
+      ],
+      "native_extract": [
+       [
+        "Status",
+        {
+         "!": [
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "Status"
+           ]
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ],
+    [
+     "is_sec_4776_fail",
+     {
+      "object": "authentication",
+      "action": "failure",
+      "ts": "TimeCreated",
+      "guid": {
+       "fields": [
+        "Computer",
+        "Channel",
+        "EventRecordId"
+       ]
+      },
+      "host": {
+       "!": [
+        "host_label",
+        "Computer"
+       ]
+      },
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "target_user",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetUserName"
+         ]
+        }
+       ],
+       [
+        "hostname",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "Workstation"
+         ]
+        }
+       ],
+       [
+        "method",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "PackageName"
+         ]
+        }
+       ],
+       [
+        "auth_service",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "PackageName"
+         ]
+        }
+       ],
+       [
+        "decision_reason",
+        {
+         "!": [
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "Status"
+           ]
+          }
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "EventId",
+       "EventRecordId",
+       "Channel",
+       "Computer",
+       "Payload",
+       "SourceFile",
+       "RemoteHost",
+       "MapDescription",
+       "Host",
+       "Origin"
+      ],
+      "native_extract": [
+       [
+        "Status",
+        {
+         "!": [
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "Status"
+           ]
+          }
          ]
         }
        ]
@@ -483,6 +1815,16 @@
         }
        ],
        [
+        "uid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "SubjectUserSid"
+         ]
+        }
+       ],
+       [
         "hostname",
         {
          "!": [
@@ -511,7 +1853,9 @@
        "Payload",
        "SourceFile",
        "MapDescription",
-       "UserName"
+       "UserName",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -558,9 +1902,14 @@
         "SubjectLogonId",
         {
          "!": [
-          "payload",
-          "Payload",
-          "SubjectLogonId"
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "SubjectLogonId"
+           ]
+          }
          ]
         }
        ]
@@ -670,7 +2019,9 @@
        "Payload",
        "SourceFile",
        "MapDescription",
-       "UserName"
+       "UserName",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -783,7 +2134,9 @@
        "Payload",
        "SourceFile",
        "MapDescription",
-       "UserName"
+       "UserName",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -885,7 +2238,9 @@
        "Payload",
        "SourceFile",
        "MapDescription",
-       "UserName"
+       "UserName",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -992,7 +2347,9 @@
        "Payload",
        "SourceFile",
        "MapDescription",
-       "UserName"
+       "UserName",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -1060,7 +2417,9 @@
        "Payload",
        "SourceFile",
        "MapDescription",
-       "UserName"
+       "UserName",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -1138,7 +2497,9 @@
        "Payload",
        "SourceFile",
        "MapDescription",
-       "UserName"
+       "UserName",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -1148,6 +2509,129 @@
           "payload",
           "Payload",
           "param2"
+         ]
+        }
+       ]
+      ]
+     }
+    ],
+    [
+     "em_is_scm_7040",
+     {
+      "object": "service",
+      "action": "modify",
+      "ts": "TimeCreated",
+      "guid": {
+       "fields": [
+        "Computer",
+        "Channel",
+        "EventRecordId"
+       ]
+      },
+      "host": {
+       "!": [
+        "host_label",
+        "Computer"
+       ]
+      },
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "name",
+        {
+         "!": [
+          "first",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "param4"
+           ]
+          },
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "param1"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "hostname",
+        {
+         "!": [
+          "host_label",
+          "Computer"
+         ]
+        }
+       ],
+       [
+        "fqdn",
+        {
+         "!": [
+          "regex1",
+          "Computer",
+          "^([^.]+\\..+)$"
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "EventId",
+       "EventRecordId",
+       "Channel",
+       "Computer",
+       "Provider",
+       "Payload",
+       "SourceFile",
+       "MapDescription",
+       "UserName",
+       "Host",
+       "Origin",
+       "UserId"
+      ],
+      "native_extract": [
+       [
+        "param1",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "param1"
+         ]
+        }
+       ],
+       [
+        "param2",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "param2"
+         ]
+        }
+       ],
+       [
+        "param3",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "param3"
+         ]
+        }
+       ],
+       [
+        "param4",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "param4"
          ]
         }
        ]
@@ -1374,16 +2858,23 @@
        "Computer",
        "Payload",
        "SourceFile",
-       "MapDescription"
+       "MapDescription",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
         "SubjectLogonId",
         {
          "!": [
-          "payload",
-          "Payload",
-          "SubjectLogonId"
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "SubjectLogonId"
+           ]
+          }
          ]
         }
        ],
@@ -1508,7 +2999,9 @@
        "Payload",
        "SourceFile",
        "MapDescription",
-       "UserName"
+       "UserName",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -1691,16 +3184,23 @@
        "Payload",
        "SourceFile",
        "RemoteHost",
-       "MapDescription"
+       "MapDescription",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
         "TargetLogonId",
         {
          "!": [
-          "payload",
-          "Payload",
-          "TargetLogonId"
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "TargetLogonId"
+           ]
+          }
          ]
         }
        ],
@@ -1708,9 +3208,14 @@
         "SubjectLogonId",
         {
          "!": [
-          "payload",
-          "Payload",
-          "SubjectLogonId"
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "SubjectLogonId"
+           ]
+          }
          ]
         }
        ],
@@ -1887,16 +3392,26 @@
           "first",
           {
            "!": [
-            "payload",
-            "Payload",
-            "SubStatus"
+            "hex_str",
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "SubStatus"
+             ]
+            }
            ]
           },
           {
            "!": [
-            "payload",
-            "Payload",
-            "Status"
+            "hex_str",
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "Status"
+             ]
+            }
            ]
           },
           {
@@ -1918,16 +3433,23 @@
        "Payload",
        "SourceFile",
        "RemoteHost",
-       "MapDescription"
+       "MapDescription",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
         "TargetLogonId",
         {
          "!": [
-          "payload",
-          "Payload",
-          "TargetLogonId"
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "TargetLogonId"
+           ]
+          }
          ]
         }
        ],
@@ -1935,9 +3457,14 @@
         "SubjectLogonId",
         {
          "!": [
-          "payload",
-          "Payload",
-          "SubjectLogonId"
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "SubjectLogonId"
+           ]
+          }
          ]
         }
        ],
@@ -2044,16 +3571,23 @@
        "Payload",
        "SourceFile",
        "RemoteHost",
-       "MapDescription"
+       "MapDescription",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
         "SubjectLogonId",
         {
          "!": [
-          "payload",
-          "Payload",
-          "SubjectLogonId"
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "SubjectLogonId"
+           ]
+          }
          ]
         }
        ],
@@ -2172,19 +3706,24 @@
         "login_id",
         {
          "!": [
-          "first",
+          "hex_str",
           {
            "!": [
-            "payload",
-            "Payload",
-            "TargetLogonId"
-           ]
-          },
-          {
-           "!": [
-            "payload",
-            "Payload",
-            "LogonID"
+            "first",
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "TargetLogonId"
+             ]
+            },
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "LogonID"
+             ]
+            }
            ]
           }
          ]
@@ -2282,7 +3821,9 @@
        "Payload",
        "SourceFile",
        "RemoteHost",
-       "MapDescription"
+       "MapDescription",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -2299,9 +3840,14 @@
         "SubjectLogonId",
         {
          "!": [
-          "payload",
-          "Payload",
-          "SubjectLogonId"
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "SubjectLogonId"
+           ]
+          }
          ]
         }
        ],
@@ -2403,19 +3949,24 @@
         "login_id",
         {
          "!": [
-          "first",
+          "hex_str",
           {
            "!": [
-            "payload",
-            "Payload",
-            "TargetLogonId"
-           ]
-          },
-          {
-           "!": [
-            "payload",
-            "Payload",
-            "LogonID"
+            "first",
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "TargetLogonId"
+             ]
+            },
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "LogonID"
+             ]
+            }
            ]
           }
          ]
@@ -2504,7 +4055,9 @@
        "Payload",
        "SourceFile",
        "RemoteHost",
-       "MapDescription"
+       "MapDescription",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -2521,9 +4074,14 @@
         "SubjectLogonId",
         {
          "!": [
-          "payload",
-          "Payload",
-          "SubjectLogonId"
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "SubjectLogonId"
+           ]
+          }
          ]
         }
        ],
@@ -2625,19 +4183,24 @@
         "login_id",
         {
          "!": [
-          "first",
+          "hex_str",
           {
            "!": [
-            "payload",
-            "Payload",
-            "TargetLogonId"
-           ]
-          },
-          {
-           "!": [
-            "payload",
-            "Payload",
-            "LogonID"
+            "first",
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "TargetLogonId"
+             ]
+            },
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "LogonID"
+             ]
+            }
            ]
           }
          ]
@@ -2726,7 +4289,9 @@
        "Payload",
        "SourceFile",
        "RemoteHost",
-       "MapDescription"
+       "MapDescription",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -2743,9 +4308,14 @@
         "SubjectLogonId",
         {
          "!": [
-          "payload",
-          "Payload",
-          "SubjectLogonId"
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "SubjectLogonId"
+           ]
+          }
          ]
         }
        ],
@@ -2776,6 +4346,384 @@
           "payload",
           "Payload",
           "SessionName"
+         ]
+        }
+       ]
+      ]
+     }
+    ],
+    [
+     "evtxwin_is_sec_4800",
+     {
+      "object": "user_session",
+      "action": "lock",
+      "ts": "TimeCreated",
+      "guid": {
+       "fields": [
+        "Computer",
+        "Channel",
+        "EventRecordId"
+       ]
+      },
+      "host": {
+       "!": [
+        "host_label",
+        "Computer"
+       ]
+      },
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "user",
+        {
+         "!": [
+          "user_canon",
+          {
+           "!": [
+            "first",
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "TargetUserName"
+             ]
+            },
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "AccountName"
+             ]
+            },
+            "UserName"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "uid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetUserSid"
+         ]
+        }
+       ],
+       [
+        "login_id",
+        {
+         "!": [
+          "hex_str",
+          {
+           "!": [
+            "first",
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "TargetLogonId"
+             ]
+            },
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "LogonID"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "login_type",
+        {
+         "!": [
+          "map_value",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "LogonType"
+           ]
+          },
+          {
+           "10": "rdp",
+           "2": "interactive",
+           "3": "remote"
+          },
+          false
+         ]
+        }
+       ],
+       [
+        "hostname",
+        {
+         "!": [
+          "host_label",
+          "Computer"
+         ]
+        }
+       ],
+       [
+        "src_ip",
+        {
+         "!": [
+          "regex1",
+          {
+           "!": [
+            "first",
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "IpAddress"
+             ]
+            },
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "ClientAddress"
+             ]
+            }
+           ]
+          },
+          "^(?!(?:::1|127\\.0\\.0\\.1|LOCAL)$)(.+)$"
+         ]
+        }
+       ],
+       [
+        "src_port",
+        {
+         "!": [
+          "regex1",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "IpPort"
+           ]
+          },
+          "^(?!0$)(\\d+)$"
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "EventId",
+       "EventRecordId",
+       "Channel",
+       "Computer",
+       "Payload",
+       "SourceFile",
+       "RemoteHost",
+       "MapDescription",
+       "Host",
+       "Origin"
+      ],
+      "native_extract": [
+       [
+        "SessionId",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "SessionId"
+         ]
+        }
+       ]
+      ]
+     }
+    ],
+    [
+     "evtxwin_is_sec_4801",
+     {
+      "object": "user_session",
+      "action": "unlock",
+      "ts": "TimeCreated",
+      "guid": {
+       "fields": [
+        "Computer",
+        "Channel",
+        "EventRecordId"
+       ]
+      },
+      "host": {
+       "!": [
+        "host_label",
+        "Computer"
+       ]
+      },
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "user",
+        {
+         "!": [
+          "user_canon",
+          {
+           "!": [
+            "first",
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "TargetUserName"
+             ]
+            },
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "AccountName"
+             ]
+            },
+            "UserName"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "uid",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "TargetUserSid"
+         ]
+        }
+       ],
+       [
+        "login_id",
+        {
+         "!": [
+          "hex_str",
+          {
+           "!": [
+            "first",
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "TargetLogonId"
+             ]
+            },
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "LogonID"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "login_type",
+        {
+         "!": [
+          "map_value",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "LogonType"
+           ]
+          },
+          {
+           "10": "rdp",
+           "2": "interactive",
+           "3": "remote"
+          },
+          false
+         ]
+        }
+       ],
+       [
+        "hostname",
+        {
+         "!": [
+          "host_label",
+          "Computer"
+         ]
+        }
+       ],
+       [
+        "src_ip",
+        {
+         "!": [
+          "regex1",
+          {
+           "!": [
+            "first",
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "IpAddress"
+             ]
+            },
+            {
+             "!": [
+              "payload",
+              "Payload",
+              "ClientAddress"
+             ]
+            }
+           ]
+          },
+          "^(?!(?:::1|127\\.0\\.0\\.1|LOCAL)$)(.+)$"
+         ]
+        }
+       ],
+       [
+        "src_port",
+        {
+         "!": [
+          "regex1",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "IpPort"
+           ]
+          },
+          "^(?!0$)(\\d+)$"
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "EventId",
+       "EventRecordId",
+       "Channel",
+       "Computer",
+       "Payload",
+       "SourceFile",
+       "RemoteHost",
+       "MapDescription",
+       "Host",
+       "Origin"
+      ],
+      "native_extract": [
+       [
+        "SessionId",
+        {
+         "!": [
+          "payload",
+          "Payload",
+          "SessionId"
          ]
         }
        ]
@@ -2957,7 +4905,9 @@
        "Payload",
        "SourceFile",
        "MapDescription",
-       "UserId"
+       "UserId",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -2996,9 +4946,14 @@
         "SubjectLogonId",
         {
          "!": [
-          "payload",
-          "Payload",
-          "SubjectLogonId"
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "SubjectLogonId"
+           ]
+          }
          ]
         }
        ]
@@ -3175,7 +5130,9 @@
        "Payload",
        "SourceFile",
        "MapDescription",
-       "UserId"
+       "UserId",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -3214,9 +5171,14 @@
         "SubjectLogonId",
         {
          "!": [
-          "payload",
-          "Payload",
-          "SubjectLogonId"
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "SubjectLogonId"
+           ]
+          }
          ]
         }
        ]
@@ -3479,7 +5441,9 @@
        "SourceFile",
        "MapDescription",
        "UserName",
-       "ExecutableInfo"
+       "ExecutableInfo",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -3506,9 +5470,14 @@
         "LogonId",
         {
          "!": [
-          "payload",
-          "Payload",
-          "LogonId"
+          "hex_str",
+          {
+           "!": [
+            "payload",
+            "Payload",
+            "LogonId"
+           ]
+          }
          ]
         }
        ],
@@ -3718,7 +5687,9 @@
        "SourceFile",
        "MapDescription",
        "UserName",
-       "ExecutableInfo"
+       "ExecutableInfo",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -3938,7 +5909,9 @@
        "SourceFile",
        "MapDescription",
        "UserName",
-       "ExecutableInfo"
+       "ExecutableInfo",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -4111,7 +6084,9 @@
        "SourceFile",
        "MapDescription",
        "UserName",
-       "ExecutableInfo"
+       "ExecutableInfo",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -4362,7 +6337,9 @@
        "SourceFile",
        "MapDescription",
        "UserName",
-       "ExecutableInfo"
+       "ExecutableInfo",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -4488,7 +6465,9 @@
        "SourceFile",
        "MapDescription",
        "UserName",
-       "ExecutableInfo"
+       "ExecutableInfo",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -4624,7 +6603,9 @@
        "SourceFile",
        "MapDescription",
        "UserName",
-       "ExecutableInfo"
+       "ExecutableInfo",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -4795,7 +6776,9 @@
        "SourceFile",
        "MapDescription",
        "UserName",
-       "ExecutableInfo"
+       "ExecutableInfo",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -4931,7 +6914,9 @@
        "SourceFile",
        "MapDescription",
        "UserName",
-       "ExecutableInfo"
+       "ExecutableInfo",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -5169,7 +7154,9 @@
        "SourceFile",
        "MapDescription",
        "UserName",
-       "ExecutableInfo"
+       "ExecutableInfo",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -5436,7 +7423,9 @@
        "SourceFile",
        "MapDescription",
        "UserName",
-       "ExecutableInfo"
+       "ExecutableInfo",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -5642,7 +7631,9 @@
        "SourceFile",
        "MapDescription",
        "UserName",
-       "ExecutableInfo"
+       "ExecutableInfo",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -5819,7 +7810,9 @@
        "SourceFile",
        "MapDescription",
        "UserName",
-       "ExecutableInfo"
+       "ExecutableInfo",
+       "Host",
+       "Origin"
       ],
       "native_extract": [
        [
@@ -5843,6 +7836,599 @@
         }
        ]
       ]
+     }
+    ]
+   ],
+   "default": null
+  },
+  "goamcache": {
+   "variants": [
+    [
+     "goamcache_is_file_entry",
+     {
+      "object": "process",
+      "action": "create",
+      "ts": "FileKeyLastWriteTimestamp",
+      "guid": {
+       "fields": [
+        "FullPath",
+        "FileKeyLastWriteTimestamp"
+       ]
+      },
+      "host": null,
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "exe",
+        {
+         "!": [
+          "win_program_name",
+          "FullPath"
+         ]
+        }
+       ],
+       [
+        "image_path",
+        {
+         "!": [
+          "win_program_path",
+          "FullPath"
+         ]
+        }
+       ],
+       [
+        "sha1_hash",
+        {
+         "!": [
+          "lower",
+          "SHA1"
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "FileKeyLastWriteTimestamp",
+       "ProgramId",
+       "FullPath",
+       "Name",
+       "FileExtension",
+       "Publisher",
+       "ProductName",
+       "Version",
+       "ProductVersion",
+       "BinFileVersion",
+       "BinaryType",
+       "LinkDate",
+       "Size",
+       "Host",
+       "Origin"
+      ],
+      "native_extract": [
+       [
+        "execution_inferred",
+        {
+         "!": [
+          "const",
+          true
+         ]
+        }
+       ],
+       [
+        "time_meaning",
+        {
+         "!": [
+          "const",
+          "amcache key write time, not run time"
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   ],
+   "default": null
+  },
+  "goappcompat": {
+   "variants": [
+    [
+     "goappcompat_is_entry",
+     {
+      "object": "process",
+      "action": "create",
+      "ts": "LastModifiedTimeUTC",
+      "guid": {
+       "fields": [
+        "SourceFile",
+        "ControlSet",
+        "CacheEntryPosition"
+       ]
+      },
+      "host": null,
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "exe",
+        {
+         "!": [
+          "win_program_name",
+          "Path"
+         ]
+        }
+       ],
+       [
+        "image_path",
+        {
+         "!": [
+          "win_program_path",
+          "Path"
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "ControlSet",
+       "CacheEntryPosition",
+       "Path",
+       "LastModifiedTimeUTC",
+       "SourceFile",
+       "Host",
+       "Origin"
+      ],
+      "native_extract": [
+       [
+        "execution_inferred",
+        {
+         "!": [
+          "const",
+          true
+         ]
+        }
+       ],
+       [
+        "time_meaning",
+        {
+         "!": [
+          "const",
+          "file mtime, not run time"
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   ],
+   "default": null
+  },
+  "gole_create": {
+   "variants": [
+    [
+     "gole_has_created",
+     {
+      "object": "file",
+      "action": "create",
+      "ts": "TargetCreated",
+      "guid": {
+       "fields": [
+        "SourceFile"
+       ]
+      },
+      "host": null,
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "file_path",
+        {
+         "!": [
+          "first",
+          "LocalPath",
+          "TargetIDAbsolutePath"
+         ]
+        }
+       ],
+       [
+        "file_name",
+        {
+         "!": [
+          "basename",
+          {
+           "!": [
+            "first",
+            "LocalPath",
+            "TargetIDAbsolutePath"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "extension",
+        {
+         "!": [
+          "ext",
+          {
+           "!": [
+            "first",
+            "LocalPath",
+            "TargetIDAbsolutePath"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "user",
+        {
+         "!": [
+          "user_canon",
+          {
+           "!": [
+            "first",
+            {
+             "!": [
+              "regex1",
+              "SourceFile",
+              "(?i)[/\\\\]Users[/\\\\]([^/\\\\]+)[/\\\\]"
+             ]
+            },
+            {
+             "!": [
+              "regex1",
+              {
+               "!": [
+                "first",
+                "LocalPath",
+                "TargetIDAbsolutePath"
+               ]
+              },
+              "(?i)[/\\\\]Users[/\\\\]([^/\\\\]+)[/\\\\]"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "SourceFile",
+       "SourceModified",
+       "SourceAccessed",
+       "TargetCreated",
+       "TargetModified",
+       "TargetAccessed",
+       "FileSize",
+       "Name",
+       "RelativePath",
+       "WorkingDirectory",
+       "Arguments",
+       "IconLocation",
+       "CommonPath",
+       "HeaderFlags",
+       "FileAttributes",
+       "Host",
+       "Origin"
+      ],
+      "native_extract": []
+     }
+    ]
+   ],
+   "default": null
+  },
+  "gole_modify": {
+   "variants": [
+    [
+     "gole_has_modified",
+     {
+      "object": "file",
+      "action": "modify",
+      "ts": "TargetModified",
+      "guid": {
+       "fields": [
+        "SourceFile"
+       ]
+      },
+      "host": null,
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "file_path",
+        {
+         "!": [
+          "first",
+          "LocalPath",
+          "TargetIDAbsolutePath"
+         ]
+        }
+       ],
+       [
+        "file_name",
+        {
+         "!": [
+          "basename",
+          {
+           "!": [
+            "first",
+            "LocalPath",
+            "TargetIDAbsolutePath"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "extension",
+        {
+         "!": [
+          "ext",
+          {
+           "!": [
+            "first",
+            "LocalPath",
+            "TargetIDAbsolutePath"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "user",
+        {
+         "!": [
+          "user_canon",
+          {
+           "!": [
+            "first",
+            {
+             "!": [
+              "regex1",
+              "SourceFile",
+              "(?i)[/\\\\]Users[/\\\\]([^/\\\\]+)[/\\\\]"
+             ]
+            },
+            {
+             "!": [
+              "regex1",
+              {
+               "!": [
+                "first",
+                "LocalPath",
+                "TargetIDAbsolutePath"
+               ]
+              },
+              "(?i)[/\\\\]Users[/\\\\]([^/\\\\]+)[/\\\\]"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "SourceFile",
+       "SourceModified",
+       "SourceAccessed",
+       "TargetCreated",
+       "TargetModified",
+       "TargetAccessed",
+       "FileSize",
+       "Name",
+       "RelativePath",
+       "WorkingDirectory",
+       "Arguments",
+       "IconLocation",
+       "CommonPath",
+       "HeaderFlags",
+       "FileAttributes",
+       "Host",
+       "Origin"
+      ],
+      "native_extract": []
+     }
+    ]
+   ],
+   "default": null
+  },
+  "gole_read": {
+   "variants": [
+    [
+     "gole_has_accessed",
+     {
+      "object": "file",
+      "action": "read",
+      "ts": "TargetAccessed",
+      "guid": {
+       "fields": [
+        "SourceFile"
+       ]
+      },
+      "host": null,
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "file_path",
+        {
+         "!": [
+          "first",
+          "LocalPath",
+          "TargetIDAbsolutePath"
+         ]
+        }
+       ],
+       [
+        "file_name",
+        {
+         "!": [
+          "basename",
+          {
+           "!": [
+            "first",
+            "LocalPath",
+            "TargetIDAbsolutePath"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "extension",
+        {
+         "!": [
+          "ext",
+          {
+           "!": [
+            "first",
+            "LocalPath",
+            "TargetIDAbsolutePath"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "user",
+        {
+         "!": [
+          "user_canon",
+          {
+           "!": [
+            "first",
+            {
+             "!": [
+              "regex1",
+              "SourceFile",
+              "(?i)[/\\\\]Users[/\\\\]([^/\\\\]+)[/\\\\]"
+             ]
+            },
+            {
+             "!": [
+              "regex1",
+              {
+               "!": [
+                "first",
+                "LocalPath",
+                "TargetIDAbsolutePath"
+               ]
+              },
+              "(?i)[/\\\\]Users[/\\\\]([^/\\\\]+)[/\\\\]"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "SourceFile",
+       "SourceModified",
+       "SourceAccessed",
+       "TargetCreated",
+       "TargetModified",
+       "TargetAccessed",
+       "FileSize",
+       "Name",
+       "RelativePath",
+       "WorkingDirectory",
+       "Arguments",
+       "IconLocation",
+       "CommonPath",
+       "HeaderFlags",
+       "FileAttributes",
+       "Host",
+       "Origin"
+      ],
+      "native_extract": []
+     }
+    ]
+   ],
+   "default": null
+  },
+  "gorb": {
+   "variants": [
+    [
+     "gorb_is_deletion",
+     {
+      "object": "file",
+      "action": "delete",
+      "ts": "DeletedOn",
+      "guid": {
+       "fields": [
+        "SourceName"
+       ]
+      },
+      "host": null,
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "file_path",
+        "FileName"
+       ],
+       [
+        "file_name",
+        {
+         "!": [
+          "basename",
+          "FileName"
+         ]
+        }
+       ],
+       [
+        "extension",
+        {
+         "!": [
+          "ext",
+          "FileName"
+         ]
+        }
+       ],
+       [
+        "user",
+        {
+         "!": [
+          "user_canon",
+          {
+           "!": [
+            "regex1",
+            "FileName",
+            "(?i)[/\\\\]Users[/\\\\]([^/\\\\]+)[/\\\\]"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "uid",
+        {
+         "!": [
+          "regex1",
+          "SourceName",
+          "(?i)[$_]Recycle\\.Bin[/\\\\](S-1-[0-9-]+)"
+         ]
+        }
+       ]
+      ],
+      "keep": [
+       "SourceName",
+       "FileType",
+       "FileSize",
+       "DeletedOn",
+       "Host",
+       "Origin"
+      ],
+      "native_extract": []
      }
     ]
    ],
@@ -16061,6 +18647,388 @@
    ],
    "default": null
   },
+  "plaso_service_drivers": {
+   "variants": [
+    [
+     "plasosvc_is_driver",
+     {
+      "object": "driver",
+      "action": "metadata",
+      "ts": null,
+      "guid": {
+       "spindle": "plaso_service_drivers"
+      },
+      "host": {
+       "!": [
+        "host_label",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "image_hostname"
+         ]
+        }
+       ]
+      },
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "image_path",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "image_path"
+         ]
+        }
+       ],
+       [
+        "module_name",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "name"
+         ]
+        }
+       ],
+       [
+        "hostname",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "image_hostname"
+         ]
+        }
+       ],
+       [
+        "fqdn",
+        {
+         "!": [
+          "regex1",
+          {
+           "!": [
+            "payload",
+            "Record",
+            "image_hostname"
+           ]
+          },
+          "^([^.]+\\..+)$"
+         ]
+        }
+       ]
+      ],
+      "keep": [],
+      "native_extract": [
+       [
+        "data_type",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "data_type"
+         ]
+        }
+       ],
+       [
+        "key_path",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "key_path"
+         ]
+        }
+       ],
+       [
+        "last_write",
+        "Timestamp"
+       ],
+       [
+        "service_dll",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "service_dll"
+         ]
+        }
+       ],
+       [
+        "service_type",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "service_type"
+         ]
+        }
+       ],
+       [
+        "start_type",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "start_type"
+         ]
+        }
+       ],
+       [
+        "error_control",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "error_control"
+         ]
+        }
+       ],
+       [
+        "object_name",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "object_name"
+         ]
+        }
+       ],
+       [
+        "artefact_file",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "display_name"
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   ],
+   "default": null
+  },
+  "plaso_services": {
+   "variants": [
+    [
+     "plasosvc_is_service",
+     {
+      "object": "service",
+      "action": "metadata",
+      "ts": null,
+      "guid": {
+       "spindle": "plaso_services"
+      },
+      "host": {
+       "!": [
+        "host_label",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "image_hostname"
+         ]
+        }
+       ]
+      },
+      "owning_pid": null,
+      "owning_guid": null,
+      "parent_pid": null,
+      "props": [
+       [
+        "name",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "name"
+         ]
+        }
+       ],
+       [
+        "image_path",
+        {
+         "!": [
+          "exe_path",
+          {
+           "!": [
+            "payload",
+            "Record",
+            "image_path"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "exe",
+        {
+         "!": [
+          "basename",
+          {
+           "!": [
+            "exe_path",
+            {
+             "!": [
+              "payload",
+              "Record",
+              "image_path"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "command_line",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "image_path"
+         ]
+        }
+       ],
+       [
+        "user",
+        {
+         "!": [
+          "user_canon",
+          {
+           "!": [
+            "payload",
+            "Record",
+            "object_name"
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        "hostname",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "image_hostname"
+         ]
+        }
+       ],
+       [
+        "fqdn",
+        {
+         "!": [
+          "regex1",
+          {
+           "!": [
+            "payload",
+            "Record",
+            "image_hostname"
+           ]
+          },
+          "^([^.]+\\..+)$"
+         ]
+        }
+       ]
+      ],
+      "keep": [],
+      "native_extract": [
+       [
+        "data_type",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "data_type"
+         ]
+        }
+       ],
+       [
+        "key_path",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "key_path"
+         ]
+        }
+       ],
+       [
+        "last_write",
+        "Timestamp"
+       ],
+       [
+        "service_dll",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "service_dll"
+         ]
+        }
+       ],
+       [
+        "service_type",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "service_type"
+         ]
+        }
+       ],
+       [
+        "start_type",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "start_type"
+         ]
+        }
+       ],
+       [
+        "error_control",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "error_control"
+         ]
+        }
+       ],
+       [
+        "object_name",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "object_name"
+         ]
+        }
+       ],
+       [
+        "artefact_file",
+        {
+         "!": [
+          "payload",
+          "Record",
+          "display_name"
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   ],
+   "default": null
+  },
   "plaso_shellitem": {
    "variants": [
     [
@@ -17175,7 +20143,9 @@
        "RunCount",
        "LastRun",
        "PreviousRuns",
-       "FilesAccessed"
+       "FilesAccessed",
+       "Host",
+       "Origin"
       ],
       "native_extract": []
      }
@@ -17272,7 +20242,9 @@
        "Comment",
        "ValueType",
        "Deleted",
-       "Recursive"
+       "Recursive",
+       "Host",
+       "Origin"
       ],
       "native_extract": []
      }
@@ -17872,6 +20844,14 @@
        [
         "date",
         "date"
+       ],
+       [
+        "return_address",
+        "reply_to"
+       ],
+       [
+        "server_relay",
+        "path"
        ]
       ],
       "keep": [
@@ -18061,7 +21041,8 @@
     "evtx_sysmon",
     "evtx_bits",
     "evtx_rdp",
-    "evtx_more"
+    "evtx_more",
+    "evtx_kerberos_ntlm"
    ]
   ],
   [
@@ -18074,7 +21055,8 @@
     "evtx_sysmon",
     "evtx_bits",
     "evtx_rdp",
-    "evtx_more"
+    "evtx_more",
+    "evtx_kerberos_ntlm"
    ]
   ],
   [
@@ -18158,7 +21140,9 @@
    [
     "plaso_exec_winreg",
     "plaso_registry",
-    "plaso_shellitem"
+    "plaso_shellitem",
+    "plaso_services",
+    "plaso_service_drivers"
    ]
   ],
   [
@@ -18342,27 +21326,37 @@
    []
   ],
   [
+   "gole.jsonl",
+   [
+    "gole_create",
+    "gole_modify",
+    "gole_read"
+   ]
+  ],
+  [
+   "gorb.jsonl",
+   [
+    "gorb"
+   ]
+  ],
+  [
+   "goamcache.jsonl",
+   [
+    "goamcache"
+   ]
+  ],
+  [
+   "goappcompat.jsonl",
+   [
+    "goappcompat"
+   ]
+  ],
+  [
    "gomft.jsonl",
    []
   ],
   [
-   "gole.jsonl",
-   []
-  ],
-  [
-   "gorb.jsonl",
-   []
-  ],
-  [
    "gosbe.jsonl",
-   []
-  ],
-  [
-   "goamcache.jsonl",
-   []
-  ],
-  [
-   "goappcompat.jsonl",
    []
   ],
   [
@@ -18396,7 +21390,8 @@
   "evtx_sysmon",
   "evtx_bits",
   "evtx_rdp",
-  "evtx_more"
+  "evtx_more",
+  "evtx_kerberos_ntlm"
  ],
  "adapters": {
   "jlecmd_dest": {
@@ -18415,7 +21410,8 @@
     "evtx_sysmon",
     "evtx_bits",
     "evtx_rdp",
-    "evtx_more"
+    "evtx_more",
+    "evtx_kerberos_ntlm"
    ]
   }
  },
@@ -18975,6 +21971,32 @@
      ]
     ]
    },
+   "plaso_service_drivers": {
+    "object": "driver",
+    "kind": "entity",
+    "scope": "intrinsic",
+    "version": 1,
+    "identity": [
+     [
+      "key_path",
+      "native.key_path",
+      null
+     ]
+    ]
+   },
+   "plaso_services": {
+    "object": "service",
+    "kind": "entity",
+    "scope": "intrinsic",
+    "version": 1,
+    "identity": [
+     [
+      "key_path",
+      "native.key_path",
+      null
+     ]
+    ]
+   },
    "plaso_shellitem": {
     "object": "file",
     "kind": "entity",
@@ -19030,6 +22052,41 @@
       "Computer",
       "Channel",
       "EventRecordId"
+     ]
+    }
+   },
+   "goamcache_entry": {
+    "object": "process",
+    "form": {
+     "fields": [
+      "FullPath",
+      "FileKeyLastWriteTimestamp"
+     ]
+    }
+   },
+   "goappcompat_entry": {
+    "object": "process",
+    "form": {
+     "fields": [
+      "SourceFile",
+      "ControlSet",
+      "CacheEntryPosition"
+     ]
+    }
+   },
+   "gole_lnk": {
+    "object": "file",
+    "form": {
+     "fields": [
+      "SourceFile"
+     ]
+    }
+   },
+   "gorb_record": {
+    "object": "file",
+    "form": {
+     "fields": [
+      "SourceName"
      ]
     }
    },
@@ -19157,6 +22214,7 @@
   "em_is_4907_file",
   "em_is_pnp_20003",
   "em_is_scm_7034",
+  "em_is_scm_7040",
   "em_is_smb_30803",
   "em_is_winlogon_7001",
   "em_is_winlogon_7002",
@@ -19167,16 +22225,31 @@
   "evtxwin_is_sec_4688",
   "evtxwin_is_sec_4697",
   "evtxwin_is_sec_4778",
+  "evtxwin_is_sec_4800",
+  "evtxwin_is_sec_4801",
   "evtxwin_is_sec_logoff",
   "evtxwin_is_sys_7045",
   "evtxx_is_bits_transfer",
   "evtxx_is_ts_session",
   "fse_is_record",
+  "goamcache_is_file_entry",
+  "goappcompat_is_entry",
+  "gole_has_accessed",
+  "gole_has_created",
+  "gole_has_modified",
+  "gorb_is_deletion",
   "is_http_origin",
   "is_http_tunnel",
   "is_sec_4624",
   "is_sec_4625",
   "is_sec_4672",
+  "is_sec_4768_fail",
+  "is_sec_4768_ok",
+  "is_sec_4769_fail",
+  "is_sec_4769_ok",
+  "is_sec_4771",
+  "is_sec_4776_fail",
+  "is_sec_4776_ok",
   "jl_is_dest_entry",
   "l2t_td_create",
   "l2t_td_delete",
@@ -19207,6 +22280,8 @@
   "plasoshell_create",
   "plasoshell_modify",
   "plasoshell_read",
+  "plasosvc_is_driver",
+  "plasosvc_is_service",
   "plasoweb_is_ff_cache",
   "plasoweb_is_ff_visit",
   "plasoweb_is_ie_visit",
@@ -19613,6 +22688,30 @@
     "guid": "a575d9ce-94fc-5bee-b275-796a81fdda40"
    },
    {
+    "name": "plaso_service_drivers",
+    "kind": "entity",
+    "version": 1,
+    "source": "synthetic",
+    "key": {
+     "_obj": "driver",
+     "_v": 1,
+     "key_path": "HKEY_LOCAL_MACHINE\\System\\ControlSet001\\Services\\iagpio"
+    },
+    "guid": "8097702b-d342-52fc-858d-b2e1c946f503"
+   },
+   {
+    "name": "plaso_services",
+    "kind": "entity",
+    "version": 1,
+    "source": "synthetic",
+    "key": {
+     "_obj": "service",
+     "_v": 1,
+     "key_path": "HKEY_LOCAL_MACHINE\\System\\ControlSet001\\Services\\BITS"
+    },
+    "guid": "1524e30e-3fcf-537e-ac1b-b4bb62f9ee0d"
+   },
+   {
     "name": "plaso_shellitem",
     "kind": "entity",
     "version": 1,
@@ -19666,6 +22765,49 @@
      "EventRecordId": 2623
     },
     "guid": "process-WIN-1M3263ACE5D-Security-2623"
+   },
+   {
+    "name": "goamcache_entry",
+    "kind": "entity",
+    "source": "synthetic",
+    "car_object": "process",
+    "values": {
+     "FullPath": "c:\\windows\\system32\\notepad.exe",
+     "FileKeyLastWriteTimestamp": "2024-03-01T12:00:00Z"
+    },
+    "guid": "process-c:\\windows\\system32\\notepad.exe-2024-03-01T12:00:00Z"
+   },
+   {
+    "name": "goappcompat_entry",
+    "kind": "record",
+    "source": "synthetic",
+    "car_object": "process",
+    "values": {
+     "SourceFile": "/input/Windows/System32/config/SYSTEM",
+     "ControlSet": 1,
+     "CacheEntryPosition": 0
+    },
+    "guid": "process-/input/Windows/System32/config/SYSTEM-1-0"
+   },
+   {
+    "name": "gole_lnk",
+    "kind": "record",
+    "source": "real",
+    "car_object": "file",
+    "values": {
+     "SourceFile": "/input/Users/IEUser/Desktop/sample.lnk"
+    },
+    "guid": "file-/input/Users/IEUser/Desktop/sample.lnk"
+   },
+   {
+    "name": "gorb_record",
+    "kind": "record",
+    "source": "synthetic",
+    "car_object": "file",
+    "values": {
+     "SourceName": "/input/_Recycle.Bin/S-1-5-21-1-2-3-1001/_IQ3K5N7.docx"
+    },
+    "guid": "file-/input/_Recycle.Bin/S-1-5-21-1-2-3-1001/_IQ3K5N7.docx"
    },
    {
     "name": "jlecmd_entry",

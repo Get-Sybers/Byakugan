@@ -20,6 +20,8 @@ artefact_class: registry-hives
 lanes:
 - plaso_exec_winreg
 - plaso_registry
+- plaso_service_drivers
+- plaso_services
 transport: jsonl
 fields:
 - name: Timestamp
@@ -97,18 +99,21 @@ fields:
 - name: key_path
   type: string
   binds: identity
+- name: last_write
+  type: string
+  binds: surplus
 - name: login_count
   type: string
   binds: surplus
 - name: name
   type: string
-  binds: surplus
+  binds: mapping
 - name: number_of_executions
   type: string
   binds: surplus
 - name: object_name
   type: string
-  binds: surplus
+  binds: mapping
 - name: owner
   type: string
   binds: surplus
