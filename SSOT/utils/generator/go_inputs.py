@@ -12,11 +12,17 @@ A JSON file is copied as it is.
     SSOT/model/relationships/relationships.yml         -> go/internal/rules/relationships.json
     SSOT/model/relationships/cascade_relationships.yml -> go/internal/rules/cascade_relationships.json
     byakugan/wellknown_guid_nodes.json                 -> go/internal/nativeids/wellknown_guid_nodes.json
+    SSOT/model/sources/car/analytics/*.yaml            -> go/internal/analytics/car_analytics.json
+
+The last is the pinned MITRE CAR analytics, one entry a file, each cut down
+to what the behaviour layer reads: the id, the title, the ATT&CK coverage and
+the implementations' type and code.
 
 This script stands alone (pyyaml only): it imports nothing from the engine.
 """
 from __future__ import annotations
 
+import glob
 import json
 import os
 import sys
@@ -49,6 +55,33 @@ def _check_keys(node, where: str) -> None:
             _check_keys(v, f"{where}[{i}]")
 
 
+ANALYTICS = (os.path.join("SSOT", "model", "sources", "car", "analytics"),
+             os.path.join("go", "internal", "analytics", "car_analytics.json"))
+
+
+def render_analytics(source: str) -> str:
+    """The pinned CAR analytics as the Go engine embeds them."""
+    files = sorted(glob.glob(os.path.join(ROOT, source, "*.yaml")))
+    if not files:
+        raise SystemExit("car analytics submodule not checked out — run: "
+                         "git submodule update --init --recursive SSOT/model/sources/car")
+    entries = []
+    for path in files:
+        with open(path, encoding="utf-8") as fh:
+            doc = yaml.safe_load(fh)
+        if isinstance(doc, dict):
+            _check_keys(doc, os.path.basename(path))
+            kept = {k: doc[k] for k in ("id", "title", "coverage") if k in doc}
+            if "implementations" in doc:
+                kept["implementations"] = [
+                    {k: impl[k] for k in ("type", "code") if k in impl} if isinstance(impl, dict) else impl
+                    for impl in doc["implementations"] or []]
+            doc = kept
+        entries.append({"file": os.path.basename(path), "doc": doc})
+    return json.dumps({"generated_by": "python SSOT/utils/generator/go_inputs.py", "analytics": entries},
+                      indent=1, default=str) + "\n"
+
+
 def render(source: str) -> str:
     """What the Go engine embeds for one source."""
     with open(os.path.join(ROOT, source), encoding="utf-8") as fh:
@@ -63,8 +96,8 @@ def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     check = "--check" in argv
     drifted = False
-    for source, target in INPUTS:
-        text = render(source)
+    for source, target in [*INPUTS, ANALYTICS]:
+        text = render_analytics(source) if (source, target) == ANALYTICS else render(source)
         path = os.path.join(ROOT, target)
         if check:
             try:

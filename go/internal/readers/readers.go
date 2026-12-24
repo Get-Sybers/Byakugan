@@ -84,6 +84,29 @@ func FirstRecordLine(path string) (line string, ok bool, err error) {
 	return "", false, sc.Err()
 }
 
+// Lines streams the lines of path as Python reads a text file opened with
+// encoding="utf-8", errors="replace": a line ends at \n, \r\n or a lone \r,
+// which is not part of it, each maximal ill-formed subpart is one U+FFFD, and
+// a leading BOM stays on the first line. fn's error ends the stream and is
+// returned.
+func Lines(path string, fn func(line string) error) error {
+	f, err := os.Open(path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+
+	sc := bufio.NewScanner(f)
+	sc.Buffer(make([]byte, 64*1024), 256*1024*1024)
+	sc.Split(scanUniversalLines)
+	for sc.Scan() {
+		if err := fn(decodeReplace(sc.Bytes())); err != nil {
+			return err
+		}
+	}
+	return sc.Err()
+}
+
 // scanUniversalLines is a bufio.SplitFunc for Python's universal newlines:
 // a line ends at \n, \r\n or a lone \r. Byte-level splitting is safe — 0x0A
 // and 0x0D never appear inside a (well- or ill-formed) multi-byte sequence.

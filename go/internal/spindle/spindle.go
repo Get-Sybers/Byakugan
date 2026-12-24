@@ -35,12 +35,14 @@ type identityField struct {
 
 type entry struct {
 	object   string
+	kind     string
 	version  int
 	identity []identityField
 }
 
 type registry struct {
 	identities map[string]*entry
+	names      []string // the identities' names, in registry order
 	posFields  []string
 	posVersion int
 }
@@ -94,6 +96,9 @@ func load() (*registry, error) {
 			if s, ok := ir.Get(eo, "object").(string); ok {
 				e.object = s
 			}
+			if s, ok := ir.Get(eo, "kind").(string); ok {
+				e.kind = s
+			}
 			if n, ok := ir.Get(eo, "version").(*big.Int); ok {
 				e.version = int(n.Int64())
 			} else {
@@ -120,6 +125,7 @@ func load() (*registry, error) {
 				e.identity = append(e.identity, f)
 			}
 			r.identities[name] = e
+			r.names = append(r.names, name)
 		}
 		reg = r
 	})

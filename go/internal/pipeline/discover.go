@@ -1,12 +1,12 @@
 package pipeline
 
 import (
-	"io/fs"
 	"os"
 	"sort"
 	"strings"
 
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
+	"github.com/Get-Sybers/Byakugan/go/internal/pypath"
 )
 
 // Source is one input the engine builds on its own: a file or a directory of
@@ -22,31 +22,9 @@ type Source struct {
 // parse, never their output. It is not walked.
 func staging(name string) bool { return strings.HasPrefix(name, "_") }
 
-// isDir is os.path.isdir: true for a directory, and for a link to one.
-func isDir(path string) bool {
-	st, err := os.Stat(path)
-	return err == nil && st.IsDir()
-}
-
-// list reads a directory the way os.walk does: its sub-directories and its
-// files, each in name order. A link to a directory is neither: os.walk lists
-// it with the directories and never enters it.
-func list(path string) (dirs, files []string) {
-	entries, err := os.ReadDir(path)
-	if err != nil {
-		return nil, nil
-	}
-	for _, e := range entries {
-		switch {
-		case e.IsDir():
-			dirs = append(dirs, e.Name())
-		case e.Type()&fs.ModeSymlink != 0 && isDir(join(path, e.Name())):
-		default:
-			files = append(files, e.Name())
-		}
-	}
-	return dirs, files
-}
+// isDir is os.path.isdir, and list reads a directory the way os.walk does.
+func isDir(path string) bool                  { return pypath.IsDir(path) }
+func list(path string) (dirs, files []string) { return pypath.List(path) }
 
 // walk visits root and every directory under it, parents first and siblings
 // in name order, passing over staging directories. parts is the directory's

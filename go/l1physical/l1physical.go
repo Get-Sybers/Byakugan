@@ -240,6 +240,54 @@ func (d *DB) Lookup(caseID, assetID string) (Spindle, bool, error) {
 	return s, true, nil
 }
 
+// A Row is one row of the registry as it is stored: its columns in table
+// order, each with the value SQLite holds (nil for NULL). The rows are kept
+// as-is so that whoever reads them reconciles them; nothing is canonicalised
+// here.
+type Row struct {
+	Columns []string
+	Values  []any
+}
+
+// Rows returns every row of the registry, or only those of one case when
+// caseID is not nil, ordered by case and asset: the read byakugan's own
+// cross-source stage makes.
+func (d *DB) Rows(caseID *string) (out []Row, err error) {
+	query, args := "SELECT * FROM spindle", []any{}
+	if caseID != nil {
+		query += " WHERE case_id = ?"
+		args = append(args, *caseID)
+	}
+	rows, err := d.db.Query(query+" ORDER BY case_id, asset_id", args...)
+	if err != nil {
+		return nil, fmt.Errorf("l1physical: read rows: %w", err)
+	}
+	defer func() {
+		if cerr := rows.Close(); cerr != nil && err == nil {
+			err = fmt.Errorf("l1physical: read rows: %w", cerr)
+		}
+	}()
+	columns, err := rows.Columns()
+	if err != nil {
+		return nil, fmt.Errorf("l1physical: read rows: %w", err)
+	}
+	for rows.Next() {
+		values := make([]any, len(columns))
+		targets := make([]any, len(columns))
+		for i := range values {
+			targets[i] = &values[i]
+		}
+		if err := rows.Scan(targets...); err != nil {
+			return nil, fmt.Errorf("l1physical: read rows: %w", err)
+		}
+		out = append(out, Row{Columns: columns, Values: values})
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("l1physical: read rows: %w", err)
+	}
+	return out, nil
+}
+
 // Get is Lookup by a spindle's own case + asset-id (convenience for a caller
 // that already holds the Spindle it registered).
 func (d *DB) Get(s Spindle) (Spindle, bool, error) {

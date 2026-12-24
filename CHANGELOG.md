@@ -54,6 +54,26 @@ All notable changes are documented here, following
   log2timeline container. Both answer as the Python pipeline does, which
   still runs. The sub-directories of a source are read in name order, where
   Python read them in the order the file system listed them.
+- The Go engine can flag behaviour: `byakugan-parse analytics` compiles the
+  pinned MITRE CAR analytics as `python -m byakugan.analytics` does (the same
+  43 of 102 run) and scores the same hits over a tree, and
+  `byakugan-parse sigma` compiles and runs Sigma rules with the report of
+  `python -m byakugan.sigma`. Sigma rules are YAML, which the engine does not
+  read: `SSOT/utils/import/detections_sigma/rules.py` reads a rules directory
+  into JSON lines for it. Not what runs yet.
+- The Go engine can converge a case: `byakugan-parse crosssource` writes the
+  `crosssource.jsonl` `python -m byakugan.crosssource` writes, byte for byte,
+  with the same summary. A case's L1-physical registry is read through a new
+  binary of the registry's own module, `byakugan-l1physical`
+  (`make -C go/l1physical build`), found by `$BYAKUGAN_L1PHYSICAL_BIN`,
+  beside `byakugan-parse` or on `PATH`. Not what runs yet.
+- The Go engine can check and order a written tree: `byakugan-parse verify`
+  is the run-through `python -m byakugan.verify` does, with the same report
+  and exit code, and `byakugan-parse timeline` writes the `timeline.jsonl`
+  `python -m byakugan.timeline` writes, byte for byte, with the same summary
+  and filters. The Elasticsearch source of the timeline stays with the
+  Python loader; `--entries` takes entries made elsewhere. Neither is what
+  runs yet.
 - The Go engine can build: `byakugan-parse build` takes the arguments
   `python -m byakugan` takes and runs every stage in one process, a source
   in and its tree out (`--in`/`--out`), or every source under a processed
@@ -180,6 +200,13 @@ All notable changes are documented here, following
 
 ### Fixed
 
+- The Go regex adapter reads two more Python forms: `\uXXXX` and the repeat
+  `{,n}`.
+- The Go engine reads a number as Python's `int()` does in two more cases:
+  a decimal digit of any script counts as the digit it is, and a base-10
+  number of more than 4,300 digits is refused.
+- The Go row reader takes a directory named like a tree file for a missing
+  file, as the Python reader does, where it failed.
 - `byakugan-parse` no longer dies on JSON nested millions of levels deep.
   The Go decoder had no limit on nesting, so a line of a few million opening
   brackets overflowed the stack and took the process down. It now refuses a

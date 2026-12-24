@@ -7,8 +7,9 @@ GOLANGCI_CONFIG := ../../.github/.golangci.yml
 
 .PHONY: build test vet fmt fmt-check tidy tidy-check ddl-check cross conform lint vuln
 
-build:
+build: ## the module, and the registry reader's binary beside the engine's
 	$(GO) build ./...
+	$(GO) build -o ../bin/byakugan-l1physical ./cmd/byakugan-l1physical
 
 test: ## go vet, then the tests
 	$(GO) vet ./...

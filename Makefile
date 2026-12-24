@@ -18,9 +18,10 @@ setup: ## the CAR submodule, the dev install and the parse engine
 	$(PYTHON) -m pip install -e '.[dev]'
 	$(MAKE) build
 
-build: ## the Go engine and the car.db reader (go/bin/)
+build: ## the Go engine and its two SQLite readers (go/bin/)
 	$(MAKE) -C go build
 	$(MAKE) -C go/anamnesis build
+	$(MAKE) -C go/l1physical build
 
 # SSOT/model/generate.py comes before schema_gen: schema_gen reads the SSOT/model/car,
 # SSOT/model/superset and SSOT/model/relationships snapshots it writes.
@@ -29,6 +30,7 @@ regen: ## regenerate every generated layer, in dependency order, then run drift
 	$(PYTHON) -m byakugan.gen_sources --write-go
 	$(PYTHON) SSOT/utils/generator/go_inputs.py
 	$(MAKE) -C go gen-ir
+	$(PYTHON) SSOT/utils/generator/sigma_fields.py
 	$(PYTHON) tests/gen_go_store_vectors.py
 	$(PYTHON) tests/gen_go_anamnesis_vectors.py
 	$(PYTHON) tests/gen_go_fold_vectors.py
@@ -37,6 +39,11 @@ regen: ## regenerate every generated layer, in dependency order, then run drift
 	$(PYTHON) tests/gen_go_superset_vectors.py
 	$(PYTHON) tests/gen_go_derive_vectors.py
 	$(PYTHON) tests/gen_go_pipeline_vectors.py
+	$(PYTHON) tests/gen_go_verify_vectors.py
+	$(PYTHON) tests/gen_go_timeline_vectors.py
+	$(PYTHON) tests/gen_go_crosssource_vectors.py
+	$(PYTHON) tests/gen_go_analytics_vectors.py
+	$(PYTHON) tests/gen_go_sigma_vectors.py
 	$(PYTHON) SSOT/model/generate.py
 	$(PYTHON) -m byakugan.schema_gen
 	$(PYTHON) SSOT/model/projection/render_elastic.py
@@ -48,6 +55,7 @@ drift: ## every drift gate and validator: the generated layers match their sourc
 	$(PYTHON) -m byakugan.build_data_model --check-go-model
 	$(PYTHON) -m byakugan.gen_sources --check-go
 	$(PYTHON) SSOT/utils/generator/go_inputs.py --check
+	$(PYTHON) SSOT/utils/generator/sigma_fields.py --check
 	$(PYTHON) tests/gen_go_store_vectors.py --check
 	$(PYTHON) tests/gen_go_anamnesis_vectors.py --check
 	$(PYTHON) tests/gen_go_fold_vectors.py --check
@@ -56,6 +64,11 @@ drift: ## every drift gate and validator: the generated layers match their sourc
 	$(PYTHON) tests/gen_go_superset_vectors.py --check
 	$(PYTHON) tests/gen_go_derive_vectors.py --check
 	$(PYTHON) tests/gen_go_pipeline_vectors.py --check
+	$(PYTHON) tests/gen_go_verify_vectors.py --check
+	$(PYTHON) tests/gen_go_timeline_vectors.py --check
+	$(PYTHON) tests/gen_go_crosssource_vectors.py --check
+	$(PYTHON) tests/gen_go_analytics_vectors.py --check
+	$(PYTHON) tests/gen_go_sigma_vectors.py --check
 	$(PYTHON) -m byakugan.spindle --check
 	$(PYTHON) SSOT/model/generate.py --check
 	$(PYTHON) -m byakugan.schema_gen --check

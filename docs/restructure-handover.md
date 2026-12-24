@@ -1,7 +1,7 @@
 # Restructure handover: what to do with `byakugan/`
 
 Written 2026-12-24, in the working session that reviewed `main` and the first
-`SSOT` attempt and landed the first ten pull requests into `SSOT`. It is
+`SSOT` attempt and landed the first eleven pull requests into `SSOT`. It is
 meant to be read cold: by the owner, or by a new session that has none of
 that context.
 
@@ -24,7 +24,7 @@ Decisions the owner has made:
   files do not live under `SSOT/`.
 
 `main` is at `e6ed2b6`: the working product, untouched. `SSOT` is `main` plus
-ten pull requests:
+eleven pull requests:
 
 | pull request | what it did |
 | --- | --- |
@@ -38,6 +38,7 @@ ten pull requests:
 | 153 | the last step of enrichment in Go (the links and inheritance, and the `enrich` command), then the relationship timeline in Go (the declared edges and the derived pass, and the `relationships` and `derive` commands) |
 | 154 | the pipeline's first step in Go: finding sources and routing their files, and the `discover` and `route` commands |
 | 155 | the build in Go: `byakugan-parse build` runs every stage in one process, for one source or a batch |
+| 156 | reading written trees in Go: `byakugan-parse verify`, `timeline`, `crosssource`, `analytics` and `sigma`, the registry reader `byakugan-l1physical`, and the Sigma rule reader |
 
 [Issue 152](https://github.com/Get-Sybers/Byakugan/issues/152) tracks the
 port: each step, each engine module, what still imports it and what each
@@ -228,10 +229,11 @@ it replaces before that Python is deleted:
 | 3 | `superset` and `derive`: declared and derived relationships, inferred nodes | ported in 153 (`go/internal/superset`, `go/internal/derive`); `byakugan-parse relationships` and `derive` run them |
 | 4a | `pipeline`: which sources a processed tree holds, which files make one, which maps each is routed to | ported in 154 (`go/internal/pipeline`); `byakugan-parse discover` and `route` |
 | 4b | `pipeline`: the build of one source and batch mode (`process_file`, `run_batch`) | ported in 155; `byakugan-parse build` |
-| 4c | switching `byakugan build` to the Go build | the owner's call: see below |
-| 5 | `verify`, then `timeline` | |
-| 6 | `crosssource`, the read side of `l1physical` | |
-| 7 | `analytics` and `sigma` | |
+| 5 | `verify` and `timeline` | ported in 156 (`go/internal/verify`, `go/internal/timeline`, on `go/internal/pypath`); `byakugan-parse verify` and `timeline` |
+| 6 | `crosssource`, the read side of `l1physical` | ported in 156 (`go/internal/crosssource`; `go/l1physical` reads its own rows); `byakugan-parse crosssource` |
+| 7 | `analytics` and `sigma` | ported in 156 (`go/internal/analytics`, `go/internal/sigma`); `byakugan-parse analytics` and `sigma`; the Sigma rule reader stays Python |
+| 8 | the command line (`cli.py`, `__main__.py`), and with it the switch: the Go build becomes what runs | |
+| 9 | cut the Python tools and the tests loose from the engine, then delete it | |
 
 How a stage is ported, as stage 1 did it:
 
@@ -365,11 +367,22 @@ What stage 4 found and settled:
   (which already parses in Go): JSON encoding and garbage collection are
   what is left, untuned.
 
-What is left of stage 4 is the switch, and it is the owner's call:
+The order was settled on 24 December: the owner asked to port the rest and
+then remove the Python, so the switch comes with the command line (stage 8)
+and nothing is deleted before the ports are done. Deleting earlier would
+free very little: the modules still to port import the ported ones (`verify`
+imports `enrich` and `superset`, `timeline` imports `store`, and so on), and
+they stay as the reference their Go ports are checked against. Issue 152
+lists which module waits on what.
 
-- **The image ships one Go binary and would need two.** `byakugan build`
-  running the Go build means GoDFIR-toolz builds `byakugan-anamnesis` as
-  well, and sets nothing else: the build finds it beside `byakugan-parse`.
+What the switch touches:
+
+- **The image ships one Go binary and would need three.** The engine reads
+  SQLite through two small binaries of the sibling modules:
+  `byakugan-anamnesis` (a memory image's `car.db`) and
+  `byakugan-l1physical` (a case's registry, for the cross-source stage).
+  GoDFIR-toolz builds them with `make build` and sets nothing else: the
+  engine finds them beside `byakugan-parse`.
 - **`--stix` stays Python.** The batch's optional STIX step calls the Python
   export, so whatever runs a Go build still calls Python for it.
 - **An error's text is the language's.** A failed source is reported as
@@ -377,6 +390,79 @@ What is left of stage 4 is the switch, and it is the owner's call:
   `KeyError`. Agree what a consumer may rely on there before the switch.
 - **Row order in a nested source.** The Go build reads sub-directories in
   name order; Python read them as the file system listed them.
+
+What stage 5 found and settled:
+
+- **The timeline's second source stays Python.** `timeline.py` can read its
+  entries back from Elasticsearch through the loader's inverse projection.
+  That is Elastic tooling, so it is not ported: the Go timeline takes
+  entries made elsewhere with `--entries`, and filters, orders and writes
+  them as it does a tree's. Stage 8 has to give the Python fetch a home in
+  `elastic/loader/` and have the command line run it.
+- **A written tree is found by Python's rules**, which differ between the
+  two: the run-through walks (`os.walk`: no links to directories, hidden
+  directories included), the timeline globs (links followed, hidden
+  directories passed over, and a link back up the tree read again each
+  time round until the system refuses the path). `go/internal/pypath` holds
+  those rules, and `os.path.realpath`, as a direct port.
+- **Entries that differ only in the order of their keys** tie to the last
+  in the timeline's ordering and are written in the order they were read,
+  in Python as in Go. For such a pair the file depends on where the entries
+  came from. Not changed: it would change the Python's output.
+- **Two fixes to shared Go helpers** came out of the vectors: the integer
+  parser now reads a decimal digit of any script and stops at 4,300 digits,
+  as `int()` does, and the row reader takes a directory named like a tree
+  file for a missing file.
+
+What stage 6 found and settled:
+
+- **The registry is read by its own module.** `crosssource` learns which
+  machine a source belongs to from the case's L1-physical registry, a
+  SQLite file. `go/l1physical` already owned its schema and its writes, so
+  it now reads its rows too and prints them (`byakugan-l1physical spindles`);
+  the engine reconciles them. That is a third binary. The alternative, one
+  binary for both SQLite readers, would have meant renaming `go/anamnesis`
+  or making `go/l1physical` depend on the engine module, which its outside
+  users (the GoDFIR-toolz tools) would then have to resolve.
+- **`l1physical.py` is two things.** Its reader is ported. Its other half
+  renders the registry's DDL into `go/l1physical/schema.sql`, which is a
+  generator: it stays until stage 9, and then either moves to
+  `SSOT/utils/generator/` or the Go module keeps its own schema.
+- **The rule for "the same record in two sources"** was in the Python
+  spindle module only. It is `spindle.EquatableAcrossSources` in Go now,
+  over the identities the IR already carries.
+- **Host names are matched by Go's lower-casing.** Python uses `casefold`,
+  which differs for a few letters beyond ASCII. A full case-folding table
+  for host names did not seem worth carrying; the difference is pinned by a
+  test and listed in `go/README.md`.
+
+What stage 7 found and settled:
+
+- **Sigma rules are YAML, and stay read by Python.** The engine reads no
+  YAML. The MITRE analytics are pinned, so a generator renders them to an
+  embedded JSON file. Sigma rules come from outside at run time, so reading
+  them is an import: `SSOT/utils/import/detections_sigma/rules.py` writes
+  them as JSON lines and `byakugan-parse sigma --rules-json` takes those.
+  Stage 8's command line has to run the reader in front of the engine.
+- **The Sigma field map is generated from the Python for now.**
+  `SSOT/utils/generator/sigma_fields.py` imports `byakugan.sigma` to derive
+  it from the maps. Stage 9 has to make it read `ir.json` itself.
+- **Python-only regular expressions do not run in Go.** A lookaround, a
+  backreference, an atomic group, a possessive repeat or verbose mode in a
+  rule's `|re` value: the test never holds, and the command says how many.
+- **Hits have a wire form now.** `analytics --car-dir` and `sigma --hits`
+  print hits as JSON lines, with the fields of the Python `BehaviourHit`.
+  That is what the STIX export will read once it stops importing
+  `analytics` (stage 9).
+- **Two rules about text became shared helpers**: `record.PyLower` is
+  Python's `str.lower()` (the dotted capital I and the final sigma), and a
+  case-blind pattern takes the dotted and the dotless i for an i, as
+  Python's `re.IGNORECASE` does.
+- **A lookup quirk kept as it is**: a dotted field name whose first part is
+  not on the row is not looked for in the native record, so the pinned flow
+  analytics over `proto_info.*` only see a top-level `proto_info`.
+- **One pinned analytic cannot fire** in either engine: CAR-2014-11-003's
+  pattern begins with `$`.
 
 The parse stage was ported this way before: the Go code was proven
 byte-identical to the Python path, the vectors were committed under

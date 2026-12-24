@@ -10,6 +10,8 @@ import (
 	"math/big"
 	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
 )
@@ -66,6 +68,12 @@ func pyRepr(v pyjson.Value) string {
 		return s
 	}
 }
+
+// PyRepr is Python repr(v) for a JSON value: how a message shows one.
+func PyRepr(v pyjson.Value) string { return pyRepr(v) }
+
+// StrRepr is Python repr(s) for a string: how a message quotes a value.
+func StrRepr(s string) string { return strRepr(s) }
 
 // strRepr is Python repr(str): single quotes unless the string contains a
 // single quote and no double quote; \\, the quote, \n, \r, \t and other
@@ -132,6 +140,10 @@ func isPySpace(r rune) bool {
 	}
 	return r >= 0x2000 && r <= 0x200A
 }
+
+// IsSpace reports whether r is white space to Python: what str.isspace()
+// says of it and what \s matches in a pattern over text.
+func IsSpace(r rune) bool { return isPySpace(r) }
 
 // Strip is Python str.strip() — Unicode whitespace, both ends.
 func Strip(s string) string {
@@ -240,11 +252,17 @@ func PyInt(v pyjson.Value) (*big.Int, bool) {
 	}
 }
 
+// maxStrDigits is the most digits Python's int() reads in base 10 (its
+// default sys.int_info.default_max_str_digits); a longer number is refused.
+// A base that is a power of two has no limit.
+const maxStrDigits = 4300
+
 // PyIntParse is Python int(s, base) for bases 10 and 16: whitespace
 // stripped, one optional sign, an optional 0x/0X prefix for base 16, digits
-// with single underscores between them (or right after the prefix).
+// with single underscores between them (or right after the prefix). A decimal
+// digit of any script counts as the digit it is.
 func PyIntParse(s string, base int) (*big.Int, bool) {
-	t := Strip(s)
+	t := asciiDigits(Strip(s))
 	neg := false
 	if strings.HasPrefix(t, "+") || strings.HasPrefix(t, "-") {
 		neg = t[0] == '-'
@@ -255,11 +273,11 @@ func PyIntParse(s string, base int) (*big.Int, bool) {
 		t = strings.TrimPrefix(t, "_") // int("0x_10", 16) is legal
 	}
 	clean, ok := stripUnderscores(t)
-	if !ok || clean == "" {
+	if !ok || clean == "" || (base == 10 && len(clean) > maxStrDigits) {
 		return nil, false
 	}
-	for _, c := range clean {
-		if !isBaseDigit(byte(c), base) {
+	for i := 0; i < len(clean); i++ {
+		if !isBaseDigit(clean[i], base) {
 			return nil, false
 		}
 	}
@@ -271,6 +289,33 @@ func PyIntParse(s string, base int) (*big.Int, bool) {
 		n.Neg(n)
 	}
 	return n, true
+}
+
+// asciiDigits is s with every decimal digit beyond ASCII replaced by its
+// ASCII digit, which is what int() does to a string before it parses it.
+func asciiDigits(s string) string {
+	plain := true
+	for i := 0; i < len(s) && plain; i++ {
+		plain = s[i] < utf8.RuneSelf
+	}
+	if plain {
+		return s
+	}
+	var b strings.Builder
+	for _, r := range s {
+		if r >= utf8.RuneSelf && unicode.IsDigit(r) {
+			// The digits of a script are ten code points in a row, zero
+			// first, and where sets of them follow each other each starts
+			// ten after the last.
+			zero := r
+			for unicode.IsDigit(zero - 1) {
+				zero--
+			}
+			r = '0' + (r-zero)%10
+		}
+		b.WriteRune(r)
+	}
+	return b.String()
 }
 
 func isBaseDigit(c byte, base int) bool {

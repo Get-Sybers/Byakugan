@@ -250,3 +250,48 @@ func TestPathAndFileName(t *testing.T) {
 		t.Fatalf("Path = %q", got)
 	}
 }
+
+// Rows hands the registry over as it is stored, for whoever reconciles it:
+// every column in table order, NULL as nil, the rows by case and asset.
+func TestRowsAreReadAsStoredInKeyOrder(t *testing.T) {
+	db := openTemp(t)
+	for _, sp := range []Spindle{
+		{CaseID: "case-b", HostID: "guid-2", HostLabel: "HOST-B", VolumeGUID: "vol-9"},
+		{CaseID: "case-a", HostID: "guid-1", HostLabel: "HOST-A", DiskSerial: "SER-2"},
+		{CaseID: "case-a", DiskSerial: "SER-1"},
+	} {
+		if err := db.Register(sp); err != nil {
+			t.Fatalf("Register: %v", err)
+		}
+	}
+	rows, err := db.Rows(nil)
+	if err != nil || len(rows) != 3 {
+		t.Fatalf("Rows: %d rows, %v", len(rows), err)
+	}
+	want := []string{"case_id", "asset_id", "host_id", "host_label", "disk_serial", "volume_guid", "image_sha256", "name", "registered_at", "updated_at"}
+	if got := rows[0].Columns; strings.Join(got, ",") != strings.Join(want, ",") {
+		t.Errorf("columns = %v", got)
+	}
+	var keys []string
+	for _, r := range rows {
+		keys = append(keys, r.Values[0].(string)+"/"+r.Values[1].(string))
+	}
+	if got := strings.Join(keys, " "); got != "case-a/SER-1 case-a/SER-2 case-b/vol-9" {
+		t.Errorf("rows came as %s", got)
+	}
+	if rows[0].Values[2] != nil || rows[0].Values[3] != nil {
+		t.Errorf("a host that was not recorded reads as %v, %v: NULL is nil", rows[0].Values[2], rows[0].Values[3])
+	}
+	if rows[1].Values[2] != "guid-1" || rows[1].Values[3] != "HOST-A" {
+		t.Errorf("the second row's host is %v, %v", rows[1].Values[2], rows[1].Values[3])
+	}
+	only := "case-b"
+	one, err := db.Rows(&only)
+	if err != nil || len(one) != 1 || one[0].Values[1] != "vol-9" {
+		t.Errorf("Rows of one case: %v, %v", one, err)
+	}
+	none := "no-such-case"
+	if empty, err := db.Rows(&none); err != nil || len(empty) != 0 {
+		t.Errorf("Rows of a case that is not there: %v, %v", empty, err)
+	}
+}

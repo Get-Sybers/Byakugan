@@ -17,38 +17,17 @@ import (
 
 	"github.com/Get-Sybers/Byakugan/go/internal/ir"
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
+	"github.com/Get-Sybers/Byakugan/go/internal/pypath"
 	"github.com/Get-Sybers/Byakugan/go/internal/readers"
 )
 
 // The paths are POSIX paths, joined and split as Python's os.path does on the
 // systems the engine runs on.
 
-// join is os.path.join(a, b).
-func join(a, b string) string {
-	switch {
-	case strings.HasPrefix(b, "/"):
-		return b
-	case a == "" || strings.HasSuffix(a, "/"):
-		return a + b
-	}
-	return a + "/" + b
-}
-
-// basename is os.path.basename: what follows the last slash, which is nothing
-// for a path that ends in one.
-func basename(path string) string {
-	return path[strings.LastIndexByte(path, '/')+1:]
-}
-
-// dirname is os.path.dirname: what precedes the last slash, without the
-// slashes that end it unless it is nothing but slashes.
-func dirname(path string) string {
-	head := path[:strings.LastIndexByte(path, '/')+1]
-	if trimmed := strings.TrimRight(head, "/"); trimmed != "" {
-		return trimmed
-	}
-	return head
-}
+// join, basename and dirname are os.path's.
+func join(a, b string) string     { return pypath.Join(a, b) }
+func basename(path string) string { return pypath.Basename(path) }
+func dirname(path string) string  { return pypath.Dirname(path) }
 
 // A route sends the files whose name holds pattern to the maps named by keys.
 // A pattern routed to no map is a file the engine knows and leaves unmapped.

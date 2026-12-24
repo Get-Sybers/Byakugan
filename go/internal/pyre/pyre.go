@@ -16,10 +16,11 @@
 // last form puts inline flags before the anchor and plain letters, digits or
 // underscores between the anchor and the lookahead: they match one span
 // only, so the lookahead is still tried at one position.
-// Every other pattern compiles directly, with two Python-isms rewritten:
-// \Z -> \z, and a FINAL unanchored-consuming $ -> (?:\n)?\z (Python's $
+// Every other pattern compiles directly, with four Python-isms rewritten:
+// \Z -> \z; a FINAL unanchored-consuming $ -> (?:\n)?\z (Python's $
 // also matches just before one trailing newline; nothing captures past it,
-// so consuming the newline is group-equivalent). Everything else is already
+// so consuming the newline is group-equivalent); \uXXXX and \UXXXXXXXX ->
+// \x{...}; and the repeat {,n} -> {0,n}, outside a class. Everything else is already
 // re.search-equal in RE2: leftmost-first submatches, `.` excluding \n,
 // inline (?i) (the tables only use it pattern-initial, where Python's
 // whole-pattern scope and RE2's from-here scope coincide).
@@ -109,25 +110,65 @@ func (r *Regexp) Group1(s string) (string, bool) {
 // stay literal).
 func rewrite(pat string) string {
 	var b strings.Builder
+	inClass, classStart := false, 0
 	for i := 0; i < len(pat); i++ {
 		c := pat[i]
 		if c == '\\' && i+1 < len(pat) {
-			if pat[i+1] == 'Z' {
+			next := pat[i+1]
+			switch digits := map[byte]int{'u': 4, 'U': 8}[next]; {
+			case next == 'Z' && !inClass:
 				b.WriteString(`\z`)
-			} else {
+			case digits > 0 && i+2+digits <= len(pat) && isHex(pat[i+2:i+2+digits]):
+				// Python's \uXXXX and \UXXXXXXXX are RE2's \x{...}
+				b.WriteString(`\x{` + pat[i+2:i+2+digits] + `}`)
+				i += digits
+			default:
 				b.WriteByte(c)
-				b.WriteByte(pat[i+1])
+				b.WriteByte(next)
 			}
 			i++
 			continue
 		}
-		if c == '$' && i == len(pat)-1 {
+		switch {
+		case inClass:
+			// a ] that opens the class, alone or after ^, is a member of it
+			if c == ']' && i > classStart+1 && !(i == classStart+2 && pat[classStart+1] == '^') {
+				inClass = false
+			}
+		case c == '[':
+			inClass, classStart = true, i
+		case c == '$' && i == len(pat)-1:
 			b.WriteString(`(?:\n)?\z`)
 			continue
+		case c == '{' && strings.HasPrefix(pat[i:], "{,"):
+			// Python's {,n} is {0,n}; RE2 reads it as the text
+			if j := strings.IndexByte(pat[i:], '}'); j > 2 && isDigits(pat[i+2:i+j]) {
+				b.WriteString("{0,")
+				i++
+				continue
+			}
 		}
 		b.WriteByte(c)
 	}
 	return b.String()
+}
+
+func isHex(s string) bool {
+	for i := 0; i < len(s); i++ {
+		if c := s[i]; !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f' || c >= 'A' && c <= 'F') {
+			return false
+		}
+	}
+	return true
+}
+
+func isDigits(s string) bool {
+	for i := 0; i < len(s); i++ {
+		if s[i] < '0' || s[i] > '9' {
+			return false
+		}
+	}
+	return s != ""
 }
 
 // head is what may stand before the lookahead: inline flags, the anchor, and

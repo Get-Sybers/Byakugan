@@ -1,16 +1,15 @@
 package pipeline
 
 import (
-	"bytes"
 	"fmt"
 	"math/big"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 
 	"github.com/Get-Sybers/Byakugan/go/internal/derive"
 	"github.com/Get-Sybers/Byakugan/go/internal/enrich"
+	"github.com/Get-Sybers/Byakugan/go/internal/helper"
 	"github.com/Get-Sybers/Byakugan/go/internal/parse"
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
 	"github.com/Get-Sybers/Byakugan/go/internal/record"
@@ -36,63 +35,18 @@ type Options struct {
 // binary or on PATH.
 const AnamnesisBinEnv = "BYAKUGAN_ANAMNESIS_BIN"
 
-const anamnesisBin = "byakugan-anamnesis"
-
-func executable(path string) bool {
-	st, err := os.Stat(path)
-	return err == nil && st.Mode().IsRegular() && st.Mode()&0o111 != 0
-}
-
-// anamnesisBinary finds the car.db reader: $BYAKUGAN_ANAMNESIS_BIN, else the
-// one beside this binary, else one on PATH. It is another module's binary,
-// because it needs SQLite and this module has no dependencies.
-func anamnesisBinary() (string, error) {
-	if env := os.Getenv(AnamnesisBinEnv); env != "" {
-		if executable(env) {
-			return env, nil
-		}
-		return "", fmt.Errorf("%s=%q is not an executable file: build the reader with make -C go/anamnesis build, "+
-			"or unset %s to use the one beside this binary or on PATH", AnamnesisBinEnv, env, AnamnesisBinEnv)
-	}
-	if self, err := os.Executable(); err == nil {
-		if beside := filepath.Join(filepath.Dir(self), anamnesisBin); executable(beside) {
-			return beside, nil
-		}
-	}
-	if found, err := exec.LookPath(anamnesisBin); err == nil {
-		return found, nil
-	}
-	return "", fmt.Errorf("%s (the car.db reader) not found: a memory image is read by it. Build it with "+
-		"make -C go/anamnesis build, or set %s to an existing binary", anamnesisBin, AnamnesisBinEnv)
+// anamnesis is the car.db reader. It is another module's binary, because it
+// needs SQLite and this module has no dependencies.
+var anamnesis = helper.Program{
+	Name: "byakugan-anamnesis", Env: AnamnesisBinEnv,
+	What: "the car.db reader", Needs: "a memory image is read by it",
+	Build: "make -C go/anamnesis build",
 }
 
 // memoryImage is the events of an Anamnesis car.db, which is finished CAR
 // already: they are read, not mapped.
 func memoryImage(carDB string) ([]*pyjson.Object, error) {
-	bin, err := anamnesisBinary()
-	if err != nil {
-		return nil, err
-	}
-	var stderr bytes.Buffer
-	cmd := exec.Command(bin, "--in", carDB)
-	cmd.Stderr = &stderr
-	out, err := cmd.Output()
-	if err != nil {
-		return nil, fmt.Errorf("%s --in %s: %w: %s", anamnesisBin, carDB, err, strings.TrimSpace(stderr.String()))
-	}
-	events := []*pyjson.Object{}
-	for n, line := range bytes.Split(out, []byte("\n")) {
-		if len(bytes.TrimSpace(line)) == 0 {
-			continue
-		}
-		v, err := pyjson.Decode(line)
-		ev, isObject := v.(*pyjson.Object)
-		if err != nil || !isObject {
-			return nil, fmt.Errorf("%s --in %s: line %d is not an event", anamnesisBin, carDB, n+1)
-		}
-		events = append(events, ev)
-	}
-	return events, nil
+	return anamnesis.Objects("--in", carDB)
 }
 
 // collector gathers a source's events as its files are parsed, and the maps
