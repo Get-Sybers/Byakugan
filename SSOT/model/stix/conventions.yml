@@ -171,7 +171,7 @@ identity_conventions:
     map renders (<object>-<host>-<channel>-<record number> for an EVTX record; the JLECmd /
     RECmd field forms), a memory-object offset (Anamnesis's proc-<hex>), or the spindle uuid5 a
     disk-image row is MINTED with — uuid5(SPINDLE_NS, canonical_json(native.spindle_key)), the
-    registry byakugan/spindle.yml (snapshot SSOT/model/spindle/): native.spindle_key is the
+    registry SSOT/model/spindle/spindle.yml (snapshot SSOT/model/spindle/): native.spindle_key is the
     readable key (_obj, _v = the entry's identity-key version, the identity names),
     native.spindle_scope is intrinsic | positional, native.spindle_ref is where the record came
     from (outside the key). The forms are the registry's `external:` section and its entries.

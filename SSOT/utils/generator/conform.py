@@ -248,7 +248,7 @@ def _class_structure() -> Iterator[Finding]:
                               message="row cites no source (row-grounding MUST)")
 
 
-_REGISTRY_ID = "byakugan.spindle.rules() (ir.json spindle + golden, with the byakugan/spindle.yml notes)"
+_REGISTRY_ID = "byakugan.spindle.rules() (ir.json spindle + golden, with the SSOT/model/spindle/spindle.yml notes)"
 
 
 @rule("identity-registry")

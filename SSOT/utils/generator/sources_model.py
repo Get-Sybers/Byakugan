@@ -33,7 +33,7 @@ extended (car_source_schema.yaml) with the end-to-end provenance —
 source's guid carries (``identity``: the spindle registry entries a Plaso map
 mints from, or the external form(s) any other source carries verbatim —
 the spindle registry: the IR's spindle section, plus the passthrough forms
-byakugan/spindle.yml declares).
+SSOT/model/spindle/spindle.yml declares).
 """
 from __future__ import annotations
 

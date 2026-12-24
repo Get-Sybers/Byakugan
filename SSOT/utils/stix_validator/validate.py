@@ -3,7 +3,7 @@
 
 Asserts that SSOT/model/stix/{conventions,objects}.yml stay in step with the
 materialized CAR model (SSOT/model/car/objects) and with the rules the engine
-declares (byakugan/relationships.yml, enrich.py, derive.py):
+declares (SSOT/model/relationships/relationships.yml, enrich.py, derive.py):
 
 - objects.yml covers the 13 CAR objects exactly, no orphan;
 - every object_field has exactly one projection entry, no entry names a field
@@ -31,7 +31,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 STIX_DIR = os.path.join(ROOT, "SSOT", "model", "stix")
 CAR_OBJECTS = os.path.join(ROOT, "SSOT", "model", "car", "objects")
-RULES = os.path.join(ROOT, "byakugan", "relationships.yml")
+RULES = os.path.join(ROOT, "SSOT", "model", "relationships", "relationships.yml")
 ENGINES = [os.path.join(ROOT, "byakugan", "enrich.py"),
            os.path.join(ROOT, "byakugan", "derive.py"),
            os.path.join(ROOT, "byakugan", "normalize.py"),

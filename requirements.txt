@@ -33,7 +33,7 @@
 # 3.11, and on 3.12 in CI.
 
 # YAML: the source manifests (sources/), the spindle identity registry
-# (byakugan/spindle.yml), the cascade rules and the CAR source schema are all
+# (SSOT/model/spindle/spindle.yml), the cascade rules and the CAR source schema are all
 # YAML data files loaded at run time.  Proven: PyYAML 6.0.1.
 pyyaml>=6
 

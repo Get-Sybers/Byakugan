@@ -59,8 +59,8 @@ one contract every consumer reads: downstream ingestion, `byakugan.verify`,
 | `go/internal/authoring/` → `go/internal/ir/ir.json` | the declarative per-artefact maps, authored in Go (one `maps_<family>.go` per family, predicates in `go/internal/predicates/`) and serialised to the IR the engine embeds; `byakugan/mappings/` decodes the same tables from `ir.json` for the Python introspection consumers |
 | `byakugan/normalize.py` | the marker DSL constructors and value normalisers — the introspection substrate for `sources_model`, `spindle` and `sigma`; the resolver that runs the markers at parse time is `go/internal/markers` |
 | `go/` | the **parse engine** (`go/bin/byakugan-parse`, `make -C go build`): line reading, the format adapters (Plaso winevt(x) → EvtxECmd shape; jump lists), l2t container splitting, the marker resolver and the spindle identity — proven byte-identical to the Python path it replaced before that path was retired; the committed Go vectors are the spec now |
-| `byakugan/relationships.yml` | the within-source cascade & inheritance rules, as data |
-| `byakugan/cascade_relationships.yml` | the CAR-action → ATT&CK-verb bridge for relationship instances |
+| `SSOT/model/relationships/relationships.yml` | the within-source cascade & inheritance rules, as data |
+| `SSOT/model/relationships/cascade_relationships.yml` | the CAR-action → ATT&CK-verb bridge for relationship instances |
 | `byakugan/enrich.py` | the cascade: identity, two-tier owner/parent links, LUID auth↔session join, file→process, null-only inheritance, dedupe |
 | `byakugan/superset.py` | the in-memory `SupersetStore`: materialises relationship instances, exports `car_relationships.jsonl`/`car_inferred.jsonl` |
 | `SSOT/utils/generator/sources_model.py` + `gen_sources.py` | generates the per-source manifests (objects/actions/properties + provenance) from the maps |

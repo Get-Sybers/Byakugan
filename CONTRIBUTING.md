@@ -82,8 +82,8 @@ each directory is):
 | --- | --- | --- |
 | a map (the object / action / props / guid of an artefact family), or one of its predicates | `go/internal/authoring/maps_<family>.go`, `go/internal/predicates/predicates_<family>.go` | `make -C go gen-ir` → `python -m byakugan.schema_gen` |
 | which file names route to which maps | `irRoutes` / `irEvtxMaps` in `go/internal/authoring/ir_sections.go` (the pipeline reads them back from the IR) | as above |
-| a row identity (the fields a disk-image row's guid is minted from) | the `spindle` and `golden` sections of `go/internal/authoring/ir_sections.go` (+ the entry's note in `byakugan/spindle.yml`) | `make -C go gen-ir` → `python SSOT/model/generate.py` (→ `SSOT/model/spindle/`) → `python -m byakugan.schema_gen` |
-| the cascade rules, the relationship-verb bridge | `byakugan/relationships.yml`, `byakugan/cascade_relationships.yml` | `python SSOT/model/generate.py` (→ `SSOT/model/relationships/`) |
+| a row identity (the fields a disk-image row's guid is minted from) | the `spindle` and `golden` sections of `go/internal/authoring/ir_sections.go` (+ the entry's note in `SSOT/model/spindle/spindle.yml`) | `make -C go gen-ir` → `python SSOT/model/generate.py` (→ `SSOT/model/spindle/`) → `python -m byakugan.schema_gen` |
+| the cascade rules, the relationship-verb bridge | `SSOT/model/relationships/relationships.yml`, `SSOT/model/relationships/cascade_relationships.yml` | `python SSOT/model/generate.py` (→ `SSOT/model/relationships/`) |
 | the Artefact Class / Parser Profile seeds | `SSOT/model/schema/classes-seed.yaml`, `SSOT/model/schema/profiles-seed.yaml` | `python -m byakugan.schema_gen` |
 | a source's provenance (tool, parser, URL, what it is derived from) | `DERIVATIONS` in `SSOT/utils/generator/sources_model.py` | nothing — the manifests are built from the maps on demand (every build writes its `sources.yaml`; `python -m byakugan.gen_sources --out DIR` exports the set for reading) |
 | the CAR → ECS projection | `SSOT/model/projection/*.yml` (hand-authored) | `python SSOT/model/projection/validate.py`, then `python SSOT/model/projection/render_elastic.py` (→ the repo-root `elastic/` tree: `templates/`, `dashboards/byakugan/`) |
@@ -204,7 +204,7 @@ of its own; the container is GoDFIR-toolz's `get-sybers/byakugan`.
    pin its golden vector in the `golden` section (the sample's rendered key and
    the guid the recipe mints for it: `python -m byakugan.spindle --check`
    refuses a stale pin and prints the right one) and add its note to
-   `byakugan/spindle.yml` (`validated_against: [plaso]`, `stable_across`);
+   `SSOT/model/spindle/spindle.yml` (`validated_against: [plaso]`, `stable_across`);
    reference it from the map with `Guid: GuidSpindle("<entry>")`. Any other
    map's raw guid form must be one of the IR's `external` forms. **The P7 rule:** a leaf that emits
    no timestamp (`Ts: nil` — a PE's compile stamp, an amcache Link Time) MUST

@@ -24,13 +24,13 @@ runs — nothing here re-implements the schema:
                                      the owner-edge verb per action (typing-tiered against the
                                      pinned ATT&CK catalogue), the special edges, and the
                                      association properties each edge carries — rendered from
-                                     byakugan/cascade_relationships.yml
+                                     SSOT/model/relationships/cascade_relationships.yml
     SSOT/model/relationships/derived.yml  the DERIVED relationship model, readable: the strong
                                      identities, 1:1 links and reconstruction rules — rendered
-                                     from byakugan/relationships.yml `derived:`
+                                     from SSOT/model/relationships/relationships.yml `derived:`
 
 The sources of truth are the pinned submodules (and, for SSOT/model/spindle/, the
-registry — the IR's spindle section + the byakugan/spindle.yml notes — and the maps); a model refresh
+registry — the IR's spindle section + the SSOT/model/spindle/spindle.yml notes — and the maps); a model refresh
 is a submodule pin bump — or a registry / map change — after which re-running
 this script re-materializes SSOT/model/ deterministically.
 
@@ -385,7 +385,7 @@ def gen_relationships() -> tuple[int, int]:
                "The DECLARED relationship model (class=declared), readable: per CAR object the\n"
                "# owner-edge verb per action, the special edges, and the association properties\n"
                "# each edge carries (facts OF the relationship — the #108 pattern). Rendered from\n"
-               "# byakugan/cascade_relationships.yml; the engine is byakugan/superset.py."),
+               "# SSOT/model/relationships/cascade_relationships.yml; the engine is byakugan/superset.py."),
            _yaml({"declared_relationships": {
                "default_spoke_verb": default,
                "spoke_owner": per_object,
@@ -447,7 +447,7 @@ def gen_relationships() -> tuple[int, int]:
            _relationships_header(
                "The DERIVED relationship model (class=derived), readable: the strong identities,\n"
                "# the both-ends-observed 1:1 links, and the reconstruction rules whose missing end\n"
-               "# becomes a flagged inferred_node. Rendered from byakugan/relationships.yml\n"
+               "# becomes a flagged inferred_node. Rendered from SSOT/model/relationships/relationships.yml\n"
                "# `derived:`; the engine is byakugan/derive.py."),
            _yaml({"derived_relationships": {
                "identities": identities, "links": links, "actors": actors,

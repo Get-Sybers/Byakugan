@@ -135,7 +135,7 @@ definition.
 
 `--out` (or config `out`) writes the bundle; without either it goes to stdout
 and the summary to stderr. `--push` uploads the same bundle through
-[`opencti.py`](../byakugan/exchange/opencti.py): endpoint and token come from
+[`opencti.py`](../SSOT/utils/import/cti_stix/opencti.py): endpoint and token come from
 `BYAKUGAN_OPENCTI_URL` / `BYAKUGAN_OPENCTI_TOKEN` (or `opencti.url` /
 `opencti.token` in a `--config` JSON/YAML file that is **not committed**).
 There is deliberately no `--token` flag. The transport is an interface
@@ -182,17 +182,17 @@ byakugan cti-sightings --alerts alerts.json --case CASE-17 --push
    indicators (with the creator identities and the non-spec markings they
    reference; the spec's TLP instances are referenced, never shipped) into
    one bundle; `--since` makes it incremental (`modified` after the watermark).
-2. **Copy** — [`cti/indicators.py`](../byakugan/exchange/cti/indicators.py)
+2. **Copy** — [`cti/indicators.py`](../SSOT/utils/import/cti_stix/indicators.py)
    breaks every pattern into its `=` comparisons and lands each value under
    the ECS `threat.indicator.*` field that
-   [`cti/pattern-mapping.yml`](../byakugan/exchange/cti/pattern-mapping.yml)
+   [`cti/pattern-mapping.yml`](../SSOT/utils/import/cti_stix/pattern-mapping.yml)
    names (`[ipv4-addr:value = '…']` -> `threat.indicator.ip`,
    `file:hashes.'SHA-256'` -> `threat.indicator.file.hash.sha256`, …), plus
    `threat.indicator.{id,type,name,confidence,provider,marking.tlp,…}`,
    `stix.{pattern,valid_from,valid_until,revoked,…}` and
    `opencti.{id,score,detection}`. Out come `_bulk` lines keyed on the STIX id
    (`_id`, so a re-pull upserts) for the `cti-*` index that
-   [`cti/cti.index-template.json`](../byakugan/exchange/cti/cti.index-template.json)
+   [`cti/cti.index-template.json`](../SSOT/utils/import/cti_stix/cti.index-template.json)
    describes (`PUT _index_template/cti`; strict mapping — the copy refuses to
    emit a field the template does not map). YARA/Sigma patterns, CIDRs and
    unmapped observables are skipped and counted. `--from-bundle` normalises an

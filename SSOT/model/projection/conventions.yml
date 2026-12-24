@@ -38,7 +38,7 @@ data_stream:
     # field; the loader derives it. Recommended (non-normative) recipe:
     recipe: sha1(source_host | <object> | guid | car_action | timestamp | target_guid | access_level)
     note: >-
-      mirrors the pipeline same-event key (byakugan/relationships.yml dedupe.key); the
+      mirrors the pipeline same-event key (SSOT/model/relationships/relationships.yml dedupe.key); the
       pipeline folds same-key rows into one (dedupe.fold, additive by default), so one document
       per key is what the stores hold.
 
@@ -143,7 +143,7 @@ common_header:
       (<object>-<host>-<channel>-<record number> for an EVTX record; the JLECmd / RECmd field
       forms), a memory-object offset (Anamnesis's proc-<hex>), or the spindle uuid5 a disk-image
       row is MINTED with — uuid5(SPINDLE_NS, canonical_json(car.native.spindle_key)), the
-      registry byakugan/spindle.yml (snapshot SSOT/model/spindle/): car.native.spindle_key is the
+      registry SSOT/model/spindle/spindle.yml (snapshot SSOT/model/spindle/): car.native.spindle_key is the
       readable key (_obj, _v = the entry's identity-key version, the identity names),
       car.native.spindle_scope is intrinsic | positional (positional = valid inside this source
       only), car.native.spindle_ref is where the record came from (outside the key). This is the

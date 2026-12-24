@@ -6,7 +6,7 @@ shares). Like `relationships.yml`, the registry is **data**: *which* fields
 identify a row is a rule declared there; the engine only implements the
 mechanics. The rules are authored with the maps, in Go — the `spindle` and
 `golden` sections of `go/internal/authoring/ir_sections.go`, serialised into
-`go/internal/ir/ir.json` — and `byakugan/spindle.yml` carries the notes the
+`go/internal/ir/ir.json` — and `SSOT/model/spindle/spindle.yml` carries the notes the
 engine does not need: what each key holds across and what it was validated
 against, the scope/kind vocabulary, the cross-source equality rule, and the
 external forms the Anamnesis passthrough brings in. `byakugan.spindle` reads
