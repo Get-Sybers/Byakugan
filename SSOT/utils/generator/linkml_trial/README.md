@@ -35,7 +35,7 @@ python SSOT/utils/generator/linkml_trial/split_modules.py /tmp/byakugan_car.yaml
 
 | script | what it does |
 | --- | --- |
-| `convert.py` | reads `model/car/objects/`, `model/projection/` and `model/stix/objects.yml`, and writes one LinkML schema: a `CarRow` header class, one class per CAR object, one action enum per object, and every ECS and STIX decision as an annotation on its field |
+| `convert.py` | reads `SSOT/model/car/objects/`, `SSOT/model/projection/` and `SSOT/model/stix/objects.yml`, and writes one LinkML schema: a `CarRow` header class, one class per CAR object, one action enum per object, and every ECS and STIX decision as an annotation on its field |
 | `emit_es.py` | renders the `logs-car@<object>` component templates from the schema alone and compares their mappings with the committed ones |
 | `split_modules.py` | splits the schema into `car/header.yaml`, `car/objects/<object>.yaml` and a root that imports them, and tags each class and field with its layer as a LinkML subset |
 
@@ -56,7 +56,7 @@ fields until it becomes the source.
   Elasticsearch mapping. Against 300 real engine events, 54 failed the typed
   JSON Schema: process IDs and ports arrive as strings, one boolean is mapped
   as a keyword, and `email.server_relay` is a list.
-- **STIX.** The STIX homes are copied as prose from `model/stix/objects.yml`.
+- **STIX.** The STIX homes are copied as prose from `SSOT/model/stix/objects.yml`.
   They need a structured form before anything can be generated from them.
 - **Generator limits.** The Go output drops the per-object action enum, and
   the SQL output makes a table for the abstract `CarRow` class.

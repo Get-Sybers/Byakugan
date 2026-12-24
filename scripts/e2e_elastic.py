@@ -24,13 +24,13 @@ Six steps, run in order against one namespace:
      `car-timeline-dashboard` saved object was imported INTO that space.
   C. Prove the CAR-name field ALIASES are live: a term query on
      `car.process.command_line` (an Elasticsearch field alias onto
-     `process.command_line` — see `model/projection/render_elastic.py`)
+     `process.command_line` — see `SSOT/model/projection/render_elastic.py`)
      finds the one process row seeded with it; a `logs-car.rel-*` document
      carries `car.rel.relationship`.
   C2. The native relationship JOIN, live: `FROM logs-car.process-<ns> | LOOKUP
      JOIN car-relationships-<ns> ON event.id` stamps process rows with their
      edges (car.related.*) — the layer the car-relationships lookup index
-     (model/projection/rel_lookup.yml) adds ON TOP of the logs-car.rel-* edge
+     (SSOT/model/projection/rel_lookup.yml) adds ON TOP of the logs-car.rel-* edge
      stream and `byakugan timeline`, never replacing them.
   D. Re-push the SAME tree, `--force`, authenticated as `byakugan_loader`
      (role `logs_car_writer`: create_doc/create_index/read/view_index_metadata
@@ -257,7 +257,7 @@ def step_b_first_load(args, car_dir: str, out_dir: str) -> dict:
     # car_content.jsonl populates logs-car.content-* since the D5 stream landed).
     # car-relationships-<ns> = the relationship LOOKUP index (NOT a logs-car.*
     # data stream): the native-Elastic join layer the edges also fan out to
-    # (model/projection/rel_lookup.yml) — in addition to logs-car.rel-*.
+    # (SSOT/model/projection/rel_lookup.yml) — in addition to logs-car.rel-*.
     expected_streams = {f"logs-car.{o}-{args.namespace}" for o in (*STREAM_OBJECTS, "rel", "content")}
     expected_streams.add(f"car-relationships-{args.namespace}")
     got_streams = set(summary["streams"])
@@ -339,7 +339,7 @@ def step_c_alias_and_field_proof(args, info: dict) -> None:
 
 # --------------------------------------------------------------------------- #
 # Step C2: the native-Elastic relationship join, live — the one claim the
-# car-relationships LOOKUP index exists to make (model/projection/rel_lookup.yml).
+# car-relationships LOOKUP index exists to make (SSOT/model/projection/rel_lookup.yml).
 # --------------------------------------------------------------------------- #
 def step_c2_lookup_join_proof(args) -> None:
     """ES|QL `FROM logs-car.process-<ns> | LOOKUP JOIN car-relationships-<ns> ON

@@ -24,7 +24,7 @@ Python drift gates and the test suite.
 | package | what |
 | --- | --- |
 | `internal/pyjson` | Python-faithful value model + JSON codec (`Dumps`, `Canonical`, `Str`) — byte-identical to CPython `json` / `str()`; vectors under `testdata/` |
-| `internal/ids` | the identity recipe of `byakugan/ids.py`: uuid5 chain, `Mint`, `GuidOf`, `Render`, `FieldsGuid` — pinned to `model/spindle/golden.yml` via the IR |
+| `internal/ids` | the identity recipe of `byakugan/ids.py`: uuid5 chain, `Mint`, `GuidOf`, `Render`, `FieldsGuid` — pinned to `SSOT/model/spindle/golden.yml` via the IR |
 | `internal/pyre` | Python-regex adapter: RE2 compile + the start-anchored negative-lookahead idiom as {deny, accept} pairs; vectors under `testdata/` |
 | `internal/ir` | embedded IR load + validation |
 | `internal/record` | the input-record type: ordered object, blank rule, Python str()/truthiness/strip/int()/float(), EvtxECmd Payload lazy parse (stripped view) + `EvtxPayloadField` (unstripped gating view) |
@@ -147,7 +147,7 @@ write the file, once more to embed what was written. From the repository
 root, `make regen` runs it and then every generator that reads the IR.
 
 ```sh
-make regen                 # gen-ir, model/generate.py, schema_gen, render_elastic, then every drift gate
+make regen                 # gen-ir, SSOT/model/generate.py, schema_gen, render_elastic, then every drift gate
 ```
 
 The Go predicate/marker replay vectors under

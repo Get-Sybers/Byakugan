@@ -43,7 +43,7 @@ ignores:
   - "**/testdata/**"
   - "**/vendor/**"
   - "CHANGELOG.rst"
-  - "model/sources/**" # upstream CAR and ForensicArtifacts submodules
+  - "SSOT/model/sources/**" # upstream CAR and ForensicArtifacts submodules
   - "docs/standards/**" # vendored OASIS STIX specification, kept as published
 
 gitignore: true

@@ -1,5 +1,5 @@
 """The CAR->ECS forward projector (elastic/loader/projection.py), driven by
-the model/projection/ contract (epic #99 phase 2)."""
+the SSOT/model/projection/ contract (epic #99 phase 2)."""
 import hashlib
 
 from byakugan.elastic import projection as pj

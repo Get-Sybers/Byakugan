@@ -9,7 +9,7 @@
 // the physical-identity fields stamped on every record, superseding the
 // per-lane host string that docs/CAR-CrossSource.md calls the master blocker
 // ("host identity fragmented across lanes"). The knowledge-registry brief and
-// byakugan#136 scope it; model/generate.py emits the DDL (schema.sql), which
+// byakugan#136 scope it; SSOT/model/generate.py emits the DDL (schema.sql), which
 // this package embeds, so the Go and Python consumers share one schema.
 //
 // The mechanics mirror DX_DFIR's collection .registry.db: the pure-Go
@@ -38,7 +38,7 @@ import (
 	_ "modernc.org/sqlite" // pure-Go SQLite driver (no cgo)
 )
 
-// schemaDDL is the registry DDL byakugan owns, emitted by model/generate.py
+// schemaDDL is the registry DDL byakugan owns, emitted by SSOT/model/generate.py
 // (byakugan/l1physical.py:render_ddl) and embedded verbatim — the one schema the
 // Python reader and this writer share.
 //

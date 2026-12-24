@@ -15,7 +15,7 @@ _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def test_schema_dir_resolution_order(tmp_path, monkeypatch):
     # repo checkout wins by default
-    assert schemadata.schema_dir() == os.path.join(_ROOT, "model", "schema")
+    assert schemadata.schema_dir() == os.path.join(_ROOT, "SSOT", "model", "schema")
     # explicit override wins over everything
     fake = tmp_path / "pinned"
     (fake / "wire").mkdir(parents=True)
@@ -32,7 +32,7 @@ def test_packaged_schema_symlink_and_package_data():
     link = os.path.join(_ROOT, "byakugan", "_schema")
     assert os.path.islink(link)
     assert os.path.realpath(link) == os.path.realpath(
-        os.path.join(_ROOT, "model", "schema"))
+        os.path.join(_ROOT, "SSOT", "model", "schema"))
     pyproject = open(os.path.join(_ROOT, "pyproject.toml"), encoding="utf-8").read()
     assert '"_schema/wire/*.json"' in pyproject
 
@@ -65,9 +65,9 @@ def test_load_gate_tallies_nonconforming_rows(tmp_path):
 
 
 def test_conformance_table_is_generated_and_complete():
-    table = json.load(open(os.path.join(_ROOT, "model", "schema",
+    table = json.load(open(os.path.join(_ROOT, "SSOT", "model", "schema",
                                         "conformance.json"), encoding="utf-8"))
-    committed = open(os.path.join(_ROOT, "model", "schema", "conformance.json"),
+    committed = open(os.path.join(_ROOT, "SSOT", "model", "schema", "conformance.json"),
                      encoding="utf-8").read()
     assert committed == c.render_conformance()
     names = {e["name"] for e in table["checks"]}

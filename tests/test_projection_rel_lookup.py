@@ -1,4 +1,4 @@
-"""model/projection/rel_lookup.yml — the `car-relationships-<ns>` LOOKUP index:
+"""SSOT/model/projection/rel_lookup.yml — the `car-relationships-<ns>` LOOKUP index:
 a native-Elastic join layer over the same declared+derived edges logs-car.rel-*
 holds (in ADDITION to that stream and to `byakugan timeline`, never replacing
 them). byakugan.elastic.projection.project_relationship_lookup fans one edge out
@@ -19,7 +19,7 @@ from byakugan.elastic import projection as pj
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 REL_LOOKUP = yaml.safe_load(
-    (REPO_ROOT / "model" / "projection" / "rel_lookup.yml").read_text(encoding="utf-8"))
+    (REPO_ROOT / "SSOT" / "model" / "projection" / "rel_lookup.yml").read_text(encoding="utf-8"))
 
 
 def _edge(**over):

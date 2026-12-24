@@ -3,10 +3,10 @@
 Nothing is committed — the models are always the pinned upstream source:
 
 - build_car() -> the 13 CAR objects (name / actions / scalar fields), from
-  model/sources/car/data_model/*.yaml. CAR is the only source of scalar fields.
+  SSOT/model/sources/car/data_model/*.yaml. CAR is the only source of scalar fields.
 - build_superset() -> the CAR + ATT&CK-data-sources superset: the 13 CAR objects
   plus the objects ATT&CK adds (user_account, group, volume, …), from
-  the vendored attack-datasources file (model/sources/attack-datasources/). ATT&CK has NO scalar fields — it describes an
+  the vendored attack-datasources file (SSOT/model/sources/attack-datasources/). ATT&CK has NO scalar fields — it describes an
   object as RELATIONSHIPS to other objects; component names give the actions, and
   the (source, relationship, target) edges are the cascade vocabulary. Overlap
   objects keep CAR's scalar fields and gain any ATT&CK-derived actions.
@@ -28,9 +28,9 @@ _ROOT = os.path.dirname(_HERE)
 # from it, not validated against ourselves). The ATT&CK data-source objects
 # are a vendored FROZEN file: upstream (attack-datasources) is archived, the
 # one consumed file is immutable, and its pin rides in the file's own
-# envelope header (model/sources/attack-datasources/).
-_CAR_DM = os.path.join(_ROOT, "model", "sources", "car", "data_model")
-_ADS = os.path.join(_ROOT, "model", "sources", "attack-datasources",
+# envelope header (SSOT/model/sources/attack-datasources/).
+_CAR_DM = os.path.join(_ROOT, "SSOT", "model", "sources", "car", "data_model")
+_ADS = os.path.join(_ROOT, "SSOT", "model", "sources", "attack-datasources",
                     "attack_data_sources_objects.yaml")
 # Nothing is committed: the CAR model (13), the CAR+ATT&CK superset (~38) and the
 # relationship catalogue are all reconstructed live from the pinned submodules
@@ -44,7 +44,7 @@ def _load_car_base() -> dict:
     files = sorted(glob.glob(os.path.join(_CAR_DM, "*.yaml")))
     if not files:
         raise SystemExit("car submodule not checked out — run: "
-                         "git submodule update --init model/sources/car")
+                         "git submodule update --init SSOT/model/sources/car")
     objects = []
     for path in files:
         with open(path, encoding="utf-8") as fh:
@@ -103,7 +103,7 @@ def build_superset() -> tuple[dict, list[dict]]:
     base = _load_car_base()
     if not os.path.exists(_ADS):
         raise SystemExit("vendored attack-datasources file missing: "
-                         "model/sources/attack-datasources/attack_data_sources_objects.yaml")
+                         "SSOT/model/sources/attack-datasources/attack_data_sources_objects.yaml")
     with open(_ADS, encoding="utf-8") as fh:
         ads = yaml.safe_load(fh)
 

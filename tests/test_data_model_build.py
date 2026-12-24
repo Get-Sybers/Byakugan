@@ -1,8 +1,8 @@
 """The data-model generator (epic #12).
 
 Reconstructs, from the pinned submodules: car_data_model.json = the 13 canonical
-CAR objects (from model/sources/car), and superset_data_model.json = CAR 13 + ATT&CK
-data-source objects (from the vendored model/sources/attack-datasources file), plus the ATT&CK
+CAR objects (from SSOT/model/sources/car), and superset_data_model.json = CAR 13 + ATT&CK
+data-source objects (from the vendored SSOT/model/sources/attack-datasources file), plus the ATT&CK
 relationship edge catalogue. These tests keep that derivation honest.
 """
 from byakugan import build_data_model

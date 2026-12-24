@@ -28,7 +28,7 @@ Issues = "https://github.com/Get-Sybers/Byakugan/issues"
 byakugan = "byakugan.cli:main"
 
 [tool.pytest.ini_options]
-# every test lives under tests/; the vendored model/sources/ is never walked
+# every test lives under tests/; the vendored SSOT/model/sources/ is never walked
 testpaths = ["tests"]
 # shared helpers in tests/ are imported as top-level modules (`from go_engine
 # import ...`), whatever pytest's import mode or working directory
@@ -40,10 +40,10 @@ norecursedirs = [".*", "build", "dist", "*.egg", "node_modules", "venv", "_darcs
 
 [tool.setuptools]
 # byakugan.elastic is the Elastic runtime; the projection contract
-# (model/projection/) and the rendered elastic/ tree are read from the
+# (SSOT/model/projection/) and the rendered elastic/ tree are read from the
 # checkout, like the CAR model, not packaged. Its files live in
 # elastic/loader/: byakugan/elastic is a link to that folder (as
-# byakugan/_schema is to model/schema), and the build copies the resolved
+# byakugan/_schema is to SSOT/model/schema), and the build copies the resolved
 # files. The generators and checks work the same way: schema_gen, conform,
 # gen_sources, sources_model, build_data_model and schemadata live in
 # SSOT/utils/generator/, and byakugan/<name>.py is a link to each, so they
@@ -57,10 +57,10 @@ packages = ["byakugan", "byakugan.mappings", "byakugan.elastic",
 byakugan = ["cascade_relationships.yml", "relationships.yml", "spindle.yml",
             "car_source_schema.yaml",
             # the node set of the well-known v1 GUIDs (native_ids' MAC gate),
-            # written by model/ingest_wellknown_guids.py
+            # written by SSOT/model/ingest_wellknown_guids.py
             "wellknown_guid_nodes.json",
-            # model/schema — the schema authority, shipped as package data
-            # (byakugan/_schema is a symlink into model/schema; the build
+            # SSOT/model/schema — the schema authority, shipped as package data
+            # (byakugan/_schema is a symlink into SSOT/model/schema; the build
             # copies the resolved files). byakugan.schemadata resolves the
             # live dir: env override -> repo checkout -> this packaged copy.
             "_schema/*.json", "_schema/*.yaml",

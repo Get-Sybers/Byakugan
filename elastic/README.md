@@ -1,8 +1,8 @@
 # `elastic/` — Byakugan's Elastic config tree
 
 **Generated. Committed. Drift-gated.** Rendered from the hand-authored CAR → ECS
-boundary contract in [`model/projection/`](../model/projection/README.md) by
-`python model/projection/render_elastic.py`; never edited here. It is laid out
+boundary contract in [`SSOT/model/projection/`](../SSOT/model/projection/README.md) by
+`python SSOT/model/projection/render_elastic.py`; never edited here. It is laid out
 the way DX_DFIR's own `elastic/` tree is — *configuration as data*: templates by
 kind, a Kibana space as a directory — so the same walk deploys either.
 
@@ -55,7 +55,7 @@ The relationships Byakugan derives reach Elastic two ways, and the second is
   export-timeline union reads.
 - **`car-relationships-<namespace>`** — a native-Elastic **lookup index**
   (`templates/lookup/car-relationships.json`, rendered from
-  [`model/projection/rel_lookup.yml`](../model/projection/README.md)): one row
+  [`SSOT/model/projection/rel_lookup.yml`](../SSOT/model/projection/README.md)): one row
   per **(edge, endpoint)**, so an object can be resolved to its relationships
   *inline, at query time* — the one thing a flat edge stream cannot do itself.
   `index.mode: lookup` (single shard, enforced by Elasticsearch) is what makes
@@ -148,13 +148,13 @@ DX_DFIR checkout; the image imports it.
 ## Regenerating
 
 ```sh
-python model/projection/validate.py                  # the contract is in step with the CAR model
-python model/projection/render_elastic.py            # rewrite templates/ and dashboards/
-python model/projection/render_elastic.py --check    # CI: byte-compare against a fresh render
+python SSOT/model/projection/validate.py                  # the contract is in step with the CAR model
+python SSOT/model/projection/render_elastic.py            # rewrite templates/ and dashboards/
+python SSOT/model/projection/render_elastic.py --check    # CI: byte-compare against a fresh render
 pytest -q tests/test_projection_contract.py tests/test_kibana_assets.py
 ```
 
-A projection decision changes in `model/projection/` (see its README); this
+A projection decision changes in `SSOT/model/projection/` (see its README); this
 tree is re-rendered and committed with it. `--check` refuses a missing,
 drifted or orphan file under `templates/` and `dashboards/` (this README is the
 one hand-written file here). The live proof — real templates, the real space,

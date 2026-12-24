@@ -13,7 +13,7 @@ from byakugan import conform as c
 from byakugan import schema_gen
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PROFILES = os.path.join(_ROOT, "model", "schema", "profiles")
+PROFILES = os.path.join(_ROOT, "SSOT", "model", "schema", "profiles")
 
 
 def _load(name):
@@ -22,13 +22,13 @@ def _load(name):
 
 def test_profiles_regenerate_byte_identical():
     for rel, want in schema_gen.render_profiles().items():
-        have = open(os.path.join(_ROOT, "model", "schema", *rel.split("/")),
+        have = open(os.path.join(_ROOT, "SSOT", "model", "schema", *rel.split("/")),
                     encoding="utf-8").read()
         assert have == want, rel
 
 
 def test_every_laned_family_has_a_profile():
-    seed = yaml.safe_load(open(os.path.join(_ROOT, "model", "schema",
+    seed = yaml.safe_load(open(os.path.join(_ROOT, "SSOT", "model", "schema",
                                             "classes-seed.yaml")))["families"]
     covered = {(_load(n) or {}).get("artefact_class")
                for n in os.listdir(PROFILES) if n.endswith(".yaml")}
@@ -124,7 +124,7 @@ def test_profile_coverage_is_a_real_gate(tmp_path, monkeypatch):
     a finding — the design's subset gate, exercised."""
     import shutil
     fake = tmp_path / "schema"
-    shutil.copytree(os.path.join(_ROOT, "model", "schema"), fake)
+    shutil.copytree(os.path.join(_ROOT, "SSOT", "model", "schema"), fake)
     p = fake / "profiles" / "plaso--mft.yaml"
     doc = yaml.safe_load(open(p))
     doc["lanes"].append("l2t_usnjrnl")            # another class's lane

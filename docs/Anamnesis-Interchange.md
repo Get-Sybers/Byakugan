@@ -215,7 +215,7 @@ What actually happens, precisely (verified by
 Two tests hold this contract to the evidence, not to memory of it:
 
 - `tests/test_anamnesis_interchange.py::test_car_model_matches_the_anamnesis_fixture_exactly`
-  — **Byakugan owns the CAR model** (`model/car/objects` — the CAR + ATT&CK
+  — **Byakugan owns the CAR model** (`SSOT/model/car/objects` — the CAR + ATT&CK
   superset; `byakugan.carmodel.load()` reconstructs it live from the pinned
   submodules). Anamnesis is a producer that **conforms** to it, embedding a
   copy in `internal/carmodel/car_data_model.json`. This test holds the

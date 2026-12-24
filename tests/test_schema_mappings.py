@@ -13,7 +13,7 @@ from byakugan import conform as c
 from byakugan import schema_gen
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MAPPINGS = os.path.join(_ROOT, "model", "schema", "mappings")
+MAPPINGS = os.path.join(_ROOT, "SSOT", "model", "schema", "mappings")
 
 
 def _load(name):
@@ -35,7 +35,7 @@ def test_every_ir_lane_has_a_declaration_and_vice_versa():
 def test_declarations_regenerate_byte_identical():
     files = schema_gen.render_mappings()
     for rel, want in files.items():
-        have = open(os.path.join(_ROOT, "model", "schema", *rel.split("/")),
+        have = open(os.path.join(_ROOT, "SSOT", "model", "schema", *rel.split("/")),
                     encoding="utf-8").read()
         assert have == want, rel
 
@@ -91,7 +91,7 @@ def test_mapping_structure_is_a_real_gate(tmp_path, monkeypatch):
     finding, not a silent pass."""
     import shutil
     fake = tmp_path / "schema"
-    shutil.copytree(os.path.join(_ROOT, "model", "schema"), fake)
+    shutil.copytree(os.path.join(_ROOT, "SSOT", "model", "schema"), fake)
     doc = yaml.safe_load(open(fake / "mappings" / "l2t_mft.yaml"))
     doc["variants"][0].pop("fields")
     doc["variants"][0]["when"] = "no_such_predicate"

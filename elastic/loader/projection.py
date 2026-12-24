@@ -1,6 +1,6 @@
 """The CAR->ECS forward projector: a `car_<object>.jsonl` / `car_relationships.jsonl`
 / `car_inferred.jsonl` row -> its Elasticsearch document, per the hand-authored
-contract in `model/projection/` (conventions.yml + objects/<object>.yml (13) +
+contract in `SSOT/model/projection/` (conventions.yml + objects/<object>.yml (13) +
 relationships.yml + inferred.yml + ecs_types.yml — read those first; this
 module is deliberately silent on WHY a field lands where it does, since the
 contract already says so at length).
@@ -8,8 +8,8 @@ contract already says so at length).
 Pure and import-light (stdlib + pyyaml only, like the contract's own
 validate.py/render_elastic.py) so `byakugan.elastic.load` — and any other
 consumer — can import it without pulling in sqlite3, argparse or the rest of
-the engine. `load_contract()` resolves `model/projection/` relative to the
-package the way `byakugan.build_data_model` resolves `model/sources/` (its
+the engine. `load_contract()` resolves `SSOT/model/projection/` relative to the
+package the way `byakugan.build_data_model` resolves `SSOT/model/sources/` (its
 `_HERE`/`_ROOT`): two levels up from this file to the repo root — the same
 depth from `elastic/loader/`, where the file lives, and from
 `byakugan/elastic`, the link it is imported through — not an installed data
@@ -89,8 +89,8 @@ from ..normalize import parse_ts
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(os.path.dirname(_HERE))
-MODEL_DIR = os.path.join(_ROOT, "model", "projection")
-# the rendered config tree (model/projection/render_elastic.py -> elastic/):
+MODEL_DIR = os.path.join(_ROOT, "SSOT", "model", "projection")
+# the rendered config tree (SSOT/model/projection/render_elastic.py -> elastic/):
 # what `byakugan load --setup` PUTs / imports
 ELASTIC_DIR = os.path.join(_ROOT, "elastic")
 CONVENTIONS_PATH = os.path.join(MODEL_DIR, "conventions.yml")
@@ -707,7 +707,7 @@ def project_relationship_lookup(row: dict, namespace: str) -> list[tuple[str, st
     (SKIP_NO_TIMESTAMP — the SAME gate project_relationship uses, so the lookup
     mirrors exactly the edges the logs-car.rel stream holds).
 
-    The native-Elastic join layer (model/projection/rel_lookup.yml): for an edge
+    The native-Elastic join layer (SSOT/model/projection/rel_lookup.yml): for an edge
     source --relationship--> target, the `out` row is keyed on the source's guid
     (related = target) and the `in` row on the target's guid (related = source),
     so `LOOKUP JOIN car-relationships-<ns> ON event.id` finds an object's edges

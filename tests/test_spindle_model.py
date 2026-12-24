@@ -3,8 +3,8 @@
 The IR's spindle + golden sections (go/internal/authoring/ir_sections.go), joined
 with the notes in byakugan/spindle.yml, are the single source of the per-artefact identity
 rules the engine mints disk-image guids from (the relationships.yml discipline:
-rules are data, the engine is mechanics); model/spindle/ holds its deterministic
-snapshot plus the spindle record's shape, generated like model/generate.py
+rules are data, the engine is mechanics); SSOT/model/spindle/ holds its deterministic
+snapshot plus the spindle record's shape, generated like SSOT/model/generate.py
 generates the CAR objects. These tests hold the three — registry, maps/engine,
 committed snapshot — in step, the way test_car_sources holds sources/ to the maps.
 """
@@ -23,7 +23,7 @@ from byakugan import enrich, ids, mappings, pipeline, sources_model, spindle, st
 from go_engine import go_normalize
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MODEL_SPINDLE = ROOT / "model" / "spindle"
+MODEL_SPINDLE = ROOT / "SSOT" / "model" / "spindle"
 _TS = "2020-09-16T13:14:30.462820Z"
 
 
@@ -542,13 +542,13 @@ def test_every_minted_row_of_a_full_pipeline_run_remints_from_its_own_key(tmp_pa
 
 
 # --------------------------------------------------------------------------- #
-# the generator wiring: the CLI --check (CI) and model/generate.py
+# the generator wiring: the CLI --check (CI) and SSOT/model/generate.py
 # --------------------------------------------------------------------------- #
 def test_check_cli_passes_and_model_generate_wires_the_same_writer():
     r = subprocess.run([sys.executable, "-m", "byakugan.spindle", "--check"],
                        capture_output=True, text=True, check=False, cwd=str(ROOT))
     assert r.returncode == 0 and "OK" in r.stdout, r.stdout + r.stderr
-    src = (ROOT / "model" / "generate.py").read_text(encoding="utf-8")
+    src = (ROOT / "SSOT" / "model" / "generate.py").read_text(encoding="utf-8")
     assert "spindle.write_snapshot" in src and "spindle.verify_registry" in src
     # the committed snapshot is exactly the CLI's rendering (the --check contract)
     assert json.dumps(yaml.safe_load(spindle.render("identity.yml")), sort_keys=True) == \

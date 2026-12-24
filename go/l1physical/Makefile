@@ -29,7 +29,7 @@ tidy:
 tidy-check: ## fail if go.mod or go.sum is not tidy
 	$(GO) mod tidy -diff
 
-# The embedded schema.sql is written by `python model/generate.py`; the
+# The embedded schema.sql is written by `python SSOT/model/generate.py`; the
 # Python side owns the DDL.
 ddl-check: ## fail if schema.sql has drifted from byakugan.l1physical
 	cd ../.. && $(PYTHON) -m byakugan.l1physical --check

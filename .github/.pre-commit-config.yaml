@@ -42,7 +42,7 @@ repos:
       - id: detect-private-key
       - id: end-of-file-fixer
       - id: fix-byte-order-marker
-      # Not forbid-submodules: model/sources/ pins the CAR and ForensicArtifacts
+      # Not forbid-submodules: SSOT/model/sources/ pins the CAR and ForensicArtifacts
       # sources as submodules by design (README "Sources").
       - id: mixed-line-ending
         args: [--fix=lf]

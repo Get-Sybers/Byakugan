@@ -1,8 +1,9 @@
 # Restructure handover: what to do with `byakugan/`
 
-Written 2026-12-24, at the end of the working session that reviewed `main`
-and the first `SSOT` attempt and landed the first move. It is meant to be read
-cold: by the owner, or by a new session that has none of that context.
+Written 2026-12-24, in the working session that reviewed `main` and the first
+`SSOT` attempt and landed the first three pull requests into `SSOT`. It is
+meant to be read cold: by the owner, or by a new session that has none of
+that context.
 
 ## 1. Where things stand
 
@@ -20,12 +21,14 @@ Decisions the owner has made:
 - **Folder names are lowercase** (`SSOT/model`, `SSOT/utils`), and generated
   files do not live under `SSOT/`.
 
-Branches on 2026-12-24:
+`main` is at `e6ed2b6`: the working product, untouched. `SSOT` is `main` plus
+three pull requests:
 
-| branch | commit | what it is |
-| --- | --- | --- |
-| `main` | `e6ed2b6` | the working product, untouched |
-| `SSOT` | `99bc066` | `main` plus pull request 145, nothing else |
+| pull request | what it did |
+| --- | --- |
+| 145 | moved the Elastic runtime to `elastic/loader/` and the generators to `SSOT/utils/generator/` |
+| 146 | made CI run for `SSOT`, and added this brief and the LinkML trial |
+| 147 | moved `model/` to `SSOT/model/` and the STIX validators to `SSOT/utils/stix_validator/` |
 
 The first `SSOT` attempt (commit `aedad6c`) was discarded on the owner's
 instruction. It moved `model/` to `SSOT/Model` without updating any
@@ -58,7 +61,7 @@ On `main` the folder held 49 Python files and 18,154 lines, more than the
 | group | files | lines | destination | state |
 | --- | --- | --- | --- | --- |
 | Engine: finds and routes input, enriches rows, builds relationships, mints identities, timeline, verify, analytics, the command line | 23 | 7,925 | Go | not started |
-| STIX and CTI: projects rows to STIX, exports, OpenCTI pull and push, bundle validation | 15 | 5,382 | split, see section 4 | not started |
+| STIX and CTI: projects rows to STIX, exports, OpenCTI pull and push, bundle validation | 15 | 5,382 | split, see section 4 | bundle validation moved |
 | Generators and checks | 6 | 2,876 | `SSOT/utils/generator/` | moved |
 | Elastic runtime | 5 | 1,971 | `elastic/loader/` | moved |
 
@@ -67,8 +70,9 @@ The engine files are `__init__`, `__main__`, `analytics`, `carmodel`, `cli`,
 files), `native_ids`, `normalize`, `pipeline`, `readers`, `sigma`, `spindle`,
 `store`, `superset`, `timeline` and `verify`.
 
-The STIX and CTI files are `stix.py`, `wirecheck.py` and the `exchange/`
-package (thirteen files, including `cti/` and `opencti.py`).
+The STIX and CTI files are `stix.py`, `wirecheck.py` (since moved, section 3)
+and the `exchange/` package (thirteen files, including `cti/` and
+`opencti.py`).
 
 The folder also holds hand-written data that belongs in the model, not in an
 engine: `relationships.yml`, `cascade_relationships.yml`, `spindle.yml`,
@@ -88,17 +92,21 @@ Timeline, verify, the Elastic load and the STIX export are Python too.
 
 ## 3. What has moved, and how the links work
 
-[Pull request 145](https://github.com/Get-Sybers/Byakugan/pull/145), merged
-into `SSOT`:
+| moved | from | to | pull request |
+| --- | --- | --- | --- |
+| `projection`, `inverse_projection`, `load`, `_http` | `byakugan/elastic/` | `elastic/loader/` | 145 |
+| `schema_gen`, `conform`, `gen_sources`, `sources_model`, `build_data_model`, `schemadata` | `byakugan/` | `SSOT/utils/generator/` | 145 |
+| the whole model tree and both submodules | `model/` | `SSOT/model/` | 147 |
+| `wirecheck`, the STIX bundle validator | `byakugan/` | `SSOT/utils/stix_validator/` | 147 |
+| `validate.py`, the STIX contract drift check | `model/stix/` | `SSOT/utils/stix_validator/` | 147 |
 
-| moved | from | to |
-| --- | --- | --- |
-| `projection`, `inverse_projection`, `load`, `_http` | `byakugan/elastic/` | `elastic/loader/` |
-| `schema_gen`, `conform`, `gen_sources`, `sources_model`, `build_data_model`, `schemadata` | `byakugan/` | `SSOT/utils/generator/` |
-
-The old paths are now links: `byakugan/elastic` points at `elastic/loader`,
-and each `byakugan/<name>.py` points at `SSOT/utils/generator/<name>.py`. This
-is the technique `byakugan/_schema` already used for `model/schema`.
+The importable Python kept its old paths as links: `byakugan/elastic` points
+at `elastic/loader`, each `byakugan/<name>.py` points at
+`SSOT/utils/generator/<name>.py`, and `byakugan/wirecheck.py` points at
+`SSOT/utils/stix_validator/wirecheck.py`. This is the technique
+`byakugan/_schema` already used for the schema directory, which it now finds
+at `SSOT/model/schema`. `model/` itself left no link behind: everything that
+named it was updated (section 7).
 
 The links are needed for three reasons, all checked:
 
@@ -128,14 +136,11 @@ Rules while the links exist:
 
 ## 4. What is left, in a workable order
 
-1. **Get CI green.** It starts again now (section 6); fix whatever its first
-   real runs report before relying on it.
-2. **STIX validator.** `byakugan/wirecheck.py` and `model/stix/validate.py`
-   go to `SSOT/utils/stix_validator/`. `wirecheck` can move with a link, the
-   same way as the generators. `validate.py` is run by path, so its move
-   changes the command in the `Makefile`, `CONTRIBUTING.md`, both
-   requirements files and `tests/test_stix.py`.
-3. **STIX import.** `exchange/cti/indicators.py` (489 lines) and
+Done so far: the Elastic runtime, the generators, the model tree and the STIX
+validators have moved (section 3), and CI runs and passes on `SSOT`
+(section 6).
+
+1. **STIX import.** `exchange/cti/indicators.py` (489 lines) and
    `exchange/opencti.py` (387 lines) go to `SSOT/utils/import/`, with their
    two data files. They are not a clean cut: `indicators.py` imports
    `exchange.config`, `export`, `hits` and `objects`, and `opencti.py` is the
@@ -144,19 +149,21 @@ Rules while the links exist:
    lookup tables move into the model) or a refresh that commits model data.
    There is no YARA importer yet. `import` is a Python keyword, so the folder
    cannot be imported under that name.
-4. **STIX export has no home yet.** `stix.py` (1,308 lines) and the rest of
+2. **STIX export has no home yet.** `stix.py` (1,308 lines) and the rest of
    `exchange/` turn CAR rows into STIX. They import `enrich`, `derive`,
    `superset`, `analytics`, `ids`, `normalize` and `store`. Either they are
    ported to Go with the engine, or they become a Python tool that reads only
    the JSONL tree. That is an owner decision.
-5. **Move `model/` to `SSOT/model/`** (section 7). The scripts under `model/`
-   (`generate.py`, `projection/render_elastic.py`, the two `validate.py`, the
-   two `ingest_*.py`) then go to `SSOT/utils/`, and `scripts/e2e_elastic.py`
-   needs a home (`elastic/` or `SSOT/utils/`).
-6. **Move the hand-written data out of `byakugan/`** into the model as each
+3. **The scripts still inside `SSOT/model/`** (`generate.py`,
+   `projection/render_elastic.py`, `projection/validate.py` and the two
+   `ingest_*.py`) go to `SSOT/utils/`, so that the model tree holds only model
+   files. They are run by path, so each move changes commands, and the files
+   they generate name the generator's path in their headers.
+   `scripts/e2e_elastic.py` also needs a home (`elastic/` or `SSOT/utils/`).
+4. **Move the hand-written data out of `byakugan/`** into the model as each
    layer becomes the source (relationships, identity, source schema).
-7. **Port the engine to Go** (section 5).
-8. **Delete the links, then `byakugan/`.**
+5. **Port the engine to Go** (section 5).
+6. **Delete the links, then `byakugan/`.**
 
 ## 5. Porting the engine to Go
 
@@ -171,7 +178,7 @@ What must not change for anyone running Byakugan:
 - The materialised tree: `car_<object>.jsonl`, `car_relationships.jsonl`,
   `car_inferred.jsonl`, byte for byte.
 - Every minted identifier (`ids.py`, `spindle.py`, the five uuid5 namespaces
-  in `model/schema/constants.yaml`). These are wire format.
+  in `SSOT/model/schema/constants.yaml`). These are wire format.
 
 A workable order, one pipeline stage at a time, each proven identical to the
 Python it replaces before that Python is deleted:
@@ -231,67 +238,58 @@ Two changes fixed it:
    replaces `main`. `main`'s copy of the workflow names the same tag, so it
    needs no change.
 
-Before the first real run, the gates were reproduced locally on the tree of
-pull request 146, with the tool versions BalrogsGate pins. These passed: the
-must-have file check, every hook over every file (prek 0.5.5), the gitleaks
-scan of every commit, the comment budget (9.3% comments overall against a
-25% limit, and no file over 40%), the pull request title rule, Markdown
-style, offline links, spelling, and in both Go modules gofmt, `go vet`,
-`go mod tidy -diff`, golangci-lint, the build and the shuffled tests. Not
-reproducible in that session: zizmor's online audits, `govulncheck`, the
-arm64 runner, and Python 3.12 (the tests were run on 3.13).
+The first real run, on pull request 146, passed all 20 jobs, and the run on
+`SSOT` after the merge passed too. `main` has not run since the fix.
 
-## 7. Moving `model/` under `SSOT/`: the recipe that worked
+Most gates can be reproduced locally with the tool versions BalrogsGate pins:
+the must-have file check, every hook over every file (prek 0.5.5), the
+gitleaks scan of every commit, the comment budget (a 25% limit overall and
+40% per file), the pull request title rule, Markdown style, offline links,
+spelling, and in both Go modules gofmt, `go vet`, `go mod tidy -diff`,
+golangci-lint, the build and the shuffled tests. Four things need the real
+run: zizmor's online audits, `govulncheck`, the arm64 runner, and Python
+3.12.
 
-This was done once on a scratch branch and passed every check and all 640
-tests. It was not pushed, because the old `SSOT` branch it was built on was
-discarded. The two helper scripts it used are kept in
-`SSOT/utils/restructure/`. The steps, on top of `SSOT`:
+## 7. The `model/` move: what it changed and what it left alone
 
-1. `git mv model SSOT/model`, including the two submodules. `git mv` updates
-   the paths in `.gitmodules`. Leave the submodule names alone: they are
-   identifiers.
-2. Scripts that are now one level deeper must look one level further up for
-   the repository root: `generate.py`, `ingest_forensicartifacts.py`,
-   `ingest_wellknown_guids.py`, `projection/render_elastic.py`,
-   `projection/validate.py` and `stix/validate.py`.
-3. Insert `"SSOT"` before `"model"` wherever a path is built from parts
-   (`os.path.join(root, "model", ...)`, `root / "model" / ...`): 41 places in
-   21 Python and Go files, including `go/internal/conform/conform_test.go`.
-4. Rewrite the text references `model/<known folder>` to `SSOT/model/...` in
-   code, config and living docs. Rewrite only a reference that starts a path.
-5. **Do not touch the published addresses.** Leave every schema `$id`, the
-   two `_GITHUB_RAW` constants, and `EVIDENCE_EXTENSION_SCHEMA_URL` and
-   `EVIDENCE_EXTENSION_DOC_URL` in `byakugan/exchange/objects.py` (the first
-   is one URL split over two string literals). Leave
-   `model/schema/extensions/dxdfir-evidence.schema.json` byte-identical. These
-   name `.../main/model/...` and are written into exported STIX bundles.
-6. Point `byakugan/_schema` at `../SSOT/model/schema`.
-7. Regenerate in the `Makefile` order: `make -C go gen-ir`, `generate.py`,
-   `python -m byakugan.schema_gen`, `render_elastic.py`, then
-   `python -m byakugan.conform --write-constants` and `--write-table`. Of 178
-   generated files, 119 changed only by the path and one was re-wrapped.
-8. Repair relative Markdown links, including the ones inside the moved
-   READMEs, which need one more `../`. 27 links needed it.
-9. Update `.github/_typos.toml`, `.github/lychee.toml`,
-   `.github/.markdownlint-cli2.yaml`, `.github/.ansible-lint` and the paths
-   in `.github/workflows/elastic-e2e.yml`.
+`model/` moved to `SSOT/model/` in pull request 147, with every reference
+updated. What is worth knowing afterwards:
 
-Dated records (`docs/research/`, `docs/car-provenance/`, the STIX changelogs,
-`go/DESIGN.md`, old `CHANGELOG.md` entries) keep the paths they were written
-with.
-
-When `SSOT` finally replaces `main`, the published addresses in step 5 stop
-resolving. That needs a contract version bump or a stable address, decided
-before the swap.
+- **The published addresses still say `main/model/`.** Every schema `$id`,
+  the two `_GITHUB_RAW` constants, and `EVIDENCE_EXTENSION_SCHEMA_URL` and
+  `EVIDENCE_EXTENSION_DOC_URL` in `byakugan/exchange/objects.py` were left
+  untouched on purpose, and the published extension schema
+  (`schema/extensions/dxdfir-evidence.schema.json`) is byte-identical. These
+  addresses are written into exported STIX bundles and resolve against
+  `main`, where the files still are. When `SSOT` replaces `main` they stop
+  resolving: that needs a contract version bump or a stable address, decided
+  before the swap.
+- **The scripts in the tree are run from the new path**:
+  `python SSOT/model/generate.py`, `python SSOT/model/projection/validate.py`
+  and `python SSOT/model/projection/render_elastic.py`. `make regen`,
+  `make drift` and `make check` hide the paths.
+- **Paths built from parts gained an `"SSOT"` part**
+  (`os.path.join(root, "SSOT", "model", ...)`), in Python and in
+  `go/internal/conform/conform_test.go`.
+- **The submodules moved, their names did not.** They are at
+  `SSOT/model/sources/car` and `SSOT/model/sources/forensicartifacts`. The
+  names in `.gitmodules` are identifiers and stay as they were.
+- **Generated files changed only by the path they name.** They were
+  regenerated in the `Makefile` order, not edited.
+- **Dated records keep the paths they were written with**: `docs/research/`,
+  `docs/car-provenance/`, the STIX changelogs, `go/DESIGN.md` and old
+  `CHANGELOG.md` entries still say `model/`.
+- **Not moved:** `scripts/e2e_elastic.py`, and the scripts inside the tree
+  (section 4, step 3).
 
 ## 8. Findings to keep in mind
 
 - **A check that cannot fail.** `make drift` runs
-  `python model/generate.py --check`, but the script has no check mode: it
-  rewrites its outputs and exits 0. Hand edits to the 18 files under
-  `model/car/`, `model/superset/` and `model/relationships/` pass every
-  check and the whole test suite. Give the script a real `--check`.
+  `python SSOT/model/generate.py --check`, but the script has no check mode:
+  it rewrites its outputs and exits 0. Hand edits to the 18 files under
+  `SSOT/model/car/`, `SSOT/model/superset/` and `SSOT/model/relationships/`
+  pass every check and the whole test suite. Give the script a real
+  `--check`.
 - **Truth flows from code into the schema today.** `constants.yaml` is
   generated from `ids.py`, the `x_car_*` list is collected by a regex over
   `stix.py`, and the mapping files are generated from about 4,400 lines of Go
@@ -299,7 +297,7 @@ before the swap.
 - **The LinkML trial worked for the object layer.** Its scripts are in
   `SSOT/utils/generator/linkml_trial/`. The 13 CAR objects, the
   11-column header and the per-field ECS and STIX decisions fit in one
-  2,412-line schema, or split as `model/car/objects/<object>.yaml`. JSON
+  2,412-line schema, or split as `car/objects/<object>.yaml`. JSON
   Schema, Pydantic, Go and SQL generated cleanly, and a 71-line emitter
   reproduced the mappings of all 13 Elastic object templates exactly.
 - **Types are undecided.** MITRE's model has none. Of 300 real engine events,
@@ -308,7 +306,7 @@ before the swap.
 - **The plan's STIX emitter does not fit yet.** It makes one custom object
   per class with the `stix2` library. Byakugan maps one row to several
   standard objects and does not use `stix2`. The STIX homes in
-  `model/stix/objects.yml` are prose and need a structured form first.
+  `SSOT/model/stix/objects.yml` are prose and need a structured form first.
 - **Documentation restates facts in many places.** The regeneration commands
   appear in about 15 documents and the repository layout in about 10. Three
   places still say the row header has eight columns; it has eleven.
@@ -336,7 +334,7 @@ make check
 ```
 
 `make check` runs every drift check, the Go checks in both modules and the
-test suite. On `SSOT` at `99bc066` it passes with 640 tests.
+test suite. On `SSOT` it passes with 640 tests.
 
 To reproduce the image's import check, install only the two runtime
 dependencies, then run from outside the checkout with the repository on

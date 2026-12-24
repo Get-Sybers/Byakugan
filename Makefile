@@ -13,32 +13,32 @@ help: ## list the targets
 	@awk -F':.*## ' '/^[a-z-]+:.*## /{printf "  %-10s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 setup: ## the CAR submodule, the dev install and the parse engine
-	git submodule update --init model/sources/car
+	git submodule update --init SSOT/model/sources/car
 	$(PYTHON) -m pip install -e '.[dev]'
 	$(MAKE) build
 
 build: ## the Go parse engine (go/bin/byakugan-parse)
 	$(MAKE) -C go build
 
-# model/generate.py comes before schema_gen: schema_gen reads the model/car,
-# model/superset and model/relationships snapshots it writes.
+# SSOT/model/generate.py comes before schema_gen: schema_gen reads the SSOT/model/car,
+# SSOT/model/superset and SSOT/model/relationships snapshots it writes.
 regen: ## regenerate every generated layer, in dependency order, then run drift
 	$(MAKE) -C go gen-ir
-	$(PYTHON) model/generate.py
+	$(PYTHON) SSOT/model/generate.py
 	$(PYTHON) -m byakugan.schema_gen
-	$(PYTHON) model/projection/render_elastic.py
+	$(PYTHON) SSOT/model/projection/render_elastic.py
 	$(MAKE) drift
 
 drift: ## every drift gate and validator: the generated layers match their sources
 	$(MAKE) -C go gen-ir-check ir-check
 	$(MAKE) -C go/l1physical ddl-check
 	$(PYTHON) -m byakugan.spindle --check
-	$(PYTHON) model/generate.py --check
+	$(PYTHON) SSOT/model/generate.py --check
 	$(PYTHON) -m byakugan.schema_gen --check
 	$(PYTHON) -m byakugan.conform --strict
-	$(PYTHON) model/projection/validate.py
-	$(PYTHON) model/projection/render_elastic.py --check
-	$(PYTHON) model/stix/validate.py
+	$(PYTHON) SSOT/model/projection/validate.py
+	$(PYTHON) SSOT/model/projection/render_elastic.py --check
+	$(PYTHON) SSOT/utils/stix_validator/validate.py
 	$(PYTHON) rules/validate.py > /dev/null
 
 test-py: build ## the pytest suite (the CAR map tests drive the built engine)

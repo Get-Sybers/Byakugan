@@ -7,7 +7,7 @@ The one finding shape both engines emit (mirrored by go/internal/conform):
 Policy (docs/design/schema-layers.md): every object validates, every failure
 tallies into a neutral finding — nothing is dropped for being unfamiliar —
 and strict mode fails on a nonzero tally. Rules register here per layer as
-the epic phases land; phase 1 ships the foundation rules over model/schema/
+the epic phases land; phase 1 ships the foundation rules over SSOT/model/schema/
 itself.
 
     python -m byakugan.conform            # run, print findings + tally
@@ -87,7 +87,7 @@ def render_constants() -> str:
                                    EVIDENCE_EXTENSION_VERSION, EXTENSION_ID)
     from .ids import CAR_NS, SPINDLE_NS, STIX_NS
     from .stix import CATALOGUE_NS
-    return f"""# model/schema/constants.yaml — the wire-format constants, stated once.
+    return f"""# SSOT/model/schema/constants.yaml — the wire-format constants, stated once.
 # GENERATED VALUES: every uuid below is computed from the seeds recorded next
 # to it; regenerating from byakugan.ids / byakugan.exchange.objects must
 # reproduce this file byte-identically (tests/test_schema_foundations.py).
@@ -114,7 +114,7 @@ _CONSTANTS = os.path.join(SCHEMA_DIR, "constants.yaml")
 
 @rule("schema-json")
 def _schema_files_parse() -> Iterator[Finding]:
-    """Every JSON file under model/schema/ parses."""
+    """Every JSON file under SSOT/model/schema/ parses."""
     for base, _dirs, files in os.walk(SCHEMA_DIR):
         for name in sorted(files):
             if not name.endswith(".json"):
@@ -148,20 +148,20 @@ def _version_lockstep() -> Iterator[Finding]:
     import yaml
     doc = yaml.safe_load(open(_CONSTANTS, encoding="utf-8"))
     if doc.get("schema_version") != EVIDENCE_EXTENSION_VERSION:
-        yield Finding(object_id="model/schema/constants.yaml", rule="schema-version-lockstep",
+        yield Finding(object_id="SSOT/model/schema/constants.yaml", rule="schema-version-lockstep",
                       path="schema_version",
                       message=f"{doc.get('schema_version')!r} != EVIDENCE_EXTENSION_VERSION")
     ext = json.load(open(os.path.join(SCHEMA_DIR, "extensions",
                                       "dxdfir-evidence.schema.json"), encoding="utf-8"))
     if ext.get("version") != EVIDENCE_EXTENSION_VERSION:
-        yield Finding(object_id="model/schema/extensions/dxdfir-evidence.schema.json",
+        yield Finding(object_id="SSOT/model/schema/extensions/dxdfir-evidence.schema.json",
                       rule="schema-version-lockstep", path="version",
                       message=f"{ext.get('version')!r} != EVIDENCE_EXTENSION_VERSION")
     for rel in ("identity/object-ids.yaml", "enrichment/rules.yaml"):
         doc2 = yaml.safe_load(open(os.path.join(SCHEMA_DIR, *rel.split("/")),
                                    encoding="utf-8"))
         if str(doc2.get("schema_version")) != EVIDENCE_EXTENSION_VERSION:
-            yield Finding(object_id=f"model/schema/{rel}", rule="schema-version-lockstep",
+            yield Finding(object_id=f"SSOT/model/schema/{rel}", rule="schema-version-lockstep",
                           path="schema_version",
                           message=f"{doc2.get('schema_version')!r} != EVIDENCE_EXTENSION_VERSION")
 
@@ -180,7 +180,7 @@ def _namespace_values() -> Iterator[Finding]:
     for key, want in expected.items():
         have = ns.get(key)
         if str(have) != str(want):
-            yield Finding(object_id="model/schema/constants.yaml",
+            yield Finding(object_id="SSOT/model/schema/constants.yaml",
                           rule="schema-namespace-values", path=f"namespaces.{key}",
                           message=f"{have!r} != {want}")
     # derivations hold: SPINDLE and CATALOGUE are CAR_NS children
@@ -199,7 +199,7 @@ def _classes_in_sync() -> Iterator[Finding]:
     from . import schema_gen
     for problem in schema_gen.check():
         rel, _, msg = problem.partition(": ")
-        yield Finding(object_id=f"model/schema/{rel}", rule="class-regen", message=msg or problem)
+        yield Finding(object_id=f"SSOT/model/schema/{rel}", rule="class-regen", message=msg or problem)
 
 
 @rule("class-structure")
@@ -218,7 +218,7 @@ def _class_structure() -> Iterator[Finding]:
     for name in sorted(os.listdir(classes_dir)):
         if not name.endswith(".yaml"):
             continue
-        rel = f"model/schema/classes/{name}"
+        rel = f"SSOT/model/schema/classes/{name}"
         doc = yaml.safe_load(open(os.path.join(classes_dir, name), encoding="utf-8"))
         for facet in ("schema_version", "source", "family", "platform", "domain",
                       "references", "aliases", "evidences"):
@@ -312,7 +312,7 @@ def _identity_object_ids() -> Iterator[Finding]:
     """identity/object-ids.yaml (the R1-R5 scope table) names exactly the five
     scopes and only namespaces that constants.yaml declares."""
     import yaml
-    rel = "model/schema/identity/object-ids.yaml"
+    rel = "SSOT/model/schema/identity/object-ids.yaml"
     doc = yaml.safe_load(open(os.path.join(SCHEMA_DIR, "identity", "object-ids.yaml"),
                               encoding="utf-8"))
     scopes = doc.get("scopes") or {}
@@ -337,7 +337,7 @@ def _enrichment_structure() -> Iterator[Finding]:
     (class-regen) gates drift, this gates SHAPE: a generator bug that emitted
     a schema-invalid declaration is a finding, not a silent pass."""
     import yaml
-    rel = "model/schema/enrichment/rules.yaml"
+    rel = "SSOT/model/schema/enrichment/rules.yaml"
     doc = yaml.safe_load(open(os.path.join(SCHEMA_DIR, "enrichment", "rules.yaml"),
                               encoding="utf-8"))
     rules_ = doc.get("rules")
@@ -401,7 +401,7 @@ def _wire_schemas() -> Iterator[Finding]:
 
     for name in ("relationship.schema.json", "objects.schema.json",
                  "bundle.schema.json"):
-        rel = f"model/schema/wire/{name}"
+        rel = f"SSOT/model/schema/wire/{name}"
         doc = json.load(open(os.path.join(SCHEMA_DIR, "wire", name), encoding="utf-8"))
         try:
             jsonschema.Draft202012Validator.check_schema(doc)
@@ -448,7 +448,7 @@ def _x_property_registry() -> Iterator[Finding]:
     overlay = {k for k in wire["$defs"]["overlay"]["properties"]
                if k.startswith("x_car_")}
     if overlay != harvested:
-        yield Finding(object_id="model/schema/wire/objects.schema.json",
+        yield Finding(object_id="SSOT/model/schema/wire/objects.schema.json",
                       rule="x-property-registry", path="$defs.overlay",
                       message="overlay list != harvested list — regenerate")
 
@@ -473,7 +473,7 @@ def _mapping_structure() -> Iterator[Finding]:
             registry=registry)
         doc = yaml.safe_load(open(os.path.join(mappings_dir, name), encoding="utf-8"))
         for err in validator.iter_errors(doc):
-            yield Finding(object_id=f"model/schema/mappings/{name}",
+            yield Finding(object_id=f"SSOT/model/schema/mappings/{name}",
                           rule="mapping-structure",
                           path="/".join(str(p) for p in err.absolute_path),
                           message=err.message[:200])
@@ -499,7 +499,7 @@ def _mapping_coverage() -> Iterator[Finding]:
     for name in sorted(os.listdir(mappings_dir)):
         if not name.endswith(".yaml") or name == "routes.yaml":
             continue
-        rel = f"model/schema/mappings/{name}"
+        rel = f"SSOT/model/schema/mappings/{name}"
         doc = yaml.safe_load(open(os.path.join(mappings_dir, name), encoding="utf-8"))
         declared_lanes.add(doc.get("lane"))
         leaves = list(doc.get("variants") or [])
@@ -522,17 +522,17 @@ def _mapping_coverage() -> Iterator[Finding]:
                               message=f"{recipe!r} is not a spindle recipe")
     ir_lanes = set(ir["mappings"])
     for lane in sorted(ir_lanes - declared_lanes):
-        yield Finding(object_id="model/schema/mappings", rule="mapping-coverage",
+        yield Finding(object_id="SSOT/model/schema/mappings", rule="mapping-coverage",
                       path=lane, message="ir lane with no declaration — regenerate")
     for lane in sorted(declared_lanes - ir_lanes):
-        yield Finding(object_id="model/schema/mappings", rule="mapping-coverage",
+        yield Finding(object_id="SSOT/model/schema/mappings", rule="mapping-coverage",
                       path=str(lane), message="declaration with no ir lane — remove")
     registered = set(ir["predicate_names"])
     for name in sorted(whens - registered):
-        yield Finding(object_id="model/schema/mappings", rule="mapping-coverage",
+        yield Finding(object_id="SSOT/model/schema/mappings", rule="mapping-coverage",
                       path=name, message="declared predicate not in ir.predicate_names")
     for name in sorted(registered - whens):
-        yield Finding(object_id="model/schema/mappings", rule="mapping-coverage",
+        yield Finding(object_id="SSOT/model/schema/mappings", rule="mapping-coverage",
                       path=name, message="registered predicate no declaration uses")
 
 
@@ -552,7 +552,7 @@ def _profile_structure() -> Iterator[Finding]:
             continue
         doc = yaml.safe_load(open(os.path.join(profiles_dir, name), encoding="utf-8"))
         for err in validator.iter_errors(doc):
-            yield Finding(object_id=f"model/schema/profiles/{name}",
+            yield Finding(object_id=f"SSOT/model/schema/profiles/{name}",
                           rule="profile-structure",
                           path="/".join(str(p) for p in err.absolute_path),
                           message=err.message[:200])
@@ -602,7 +602,7 @@ def _profile_coverage() -> Iterator[Finding]:
     for name in sorted(os.listdir(profiles_dir)):
         if not name.endswith(".yaml"):
             continue
-        rel = f"model/schema/profiles/{name}"
+        rel = f"SSOT/model/schema/profiles/{name}"
         doc = yaml.safe_load(open(os.path.join(profiles_dir, name), encoding="utf-8"))
         fam = doc.get("artefact_class")
         if fam is None:
@@ -632,7 +632,7 @@ def _profile_coverage() -> Iterator[Finding]:
         if spec.get("held") or not (spec.get("lanes") or []):
             continue
         if fam not in covered:
-            yield Finding(object_id="model/schema/profiles", rule="profile-coverage",
+            yield Finding(object_id="SSOT/model/schema/profiles", rule="profile-coverage",
                           path=fam, message="family has lanes but no Parser Profile")
 
 
@@ -643,7 +643,7 @@ def _row_gate() -> Iterator[Finding]:
     as vocab/car-actions.schema.json — one vocabulary, two carriers, held
     equal here."""
     import jsonschema
-    rel = "model/schema/wire/row.schema.json"
+    rel = "SSOT/model/schema/wire/row.schema.json"
     try:
         doc = json.load(open(os.path.join(SCHEMA_DIR, "wire", "row.schema.json"),
                              encoding="utf-8"))
@@ -676,26 +676,26 @@ def _row_gate() -> Iterator[Finding]:
 @rule("elastic-contract")
 def _elastic_contract() -> Iterator[Finding]:
     """The ECS projection contract validates against the CAR model
-    (model/projection/validate.py) — the Object Model side of the served
+    (SSOT/model/projection/validate.py) — the Object Model side of the served
     store, run as a conform rule so ONE command proves the whole authority."""
     import subprocess
     proc = subprocess.run([sys.executable,
-                           os.path.join(_ROOT, "model", "projection", "validate.py")],
+                           os.path.join(_ROOT, "SSOT", "model", "projection", "validate.py")],
                           capture_output=True, text=True)
     if proc.returncode != 0:
-        yield Finding(object_id="model/projection", rule="elastic-contract",
+        yield Finding(object_id="SSOT/model/projection", rule="elastic-contract",
                       message=(proc.stderr or proc.stdout).strip()[-200:])
 
 
 @rule("elastic-rendered")
 def _elastic_rendered() -> Iterator[Finding]:
     """The rendered elastic/ tree byte-matches a regeneration from the contract
-    (model/projection/render_elastic.py --check: the component/index templates
+    (SSOT/model/projection/render_elastic.py --check: the component/index templates
     and the Byakugan Kibana space) — the wire-format rule applied to the
     served-store artifacts."""
     import subprocess
     proc = subprocess.run([sys.executable,
-                           os.path.join(_ROOT, "model", "projection",
+                           os.path.join(_ROOT, "SSOT", "model", "projection",
                                         "render_elastic.py"), "--check"],
                           capture_output=True, text=True)
     if proc.returncode != 0:
@@ -723,7 +723,7 @@ EXTERNAL_GATES = [
      "proves": "the Go Finding record serialises byte-compatibly with Python's"},
     {"name": "schema-gen-check", "engine": "python",
      "command": "python -m byakugan.schema_gen --check",
-     "proves": "every generated model/schema file byte-matches regeneration"},
+     "proves": "every generated SSOT/model/schema file byte-matches regeneration"},
     {"name": "row-load-gate", "engine": "python",
      "command": "byakugan load (tallies `nonconforming` per source)",
      "proves": "graph-engine input rows validate against wire/row.schema.json "
@@ -749,10 +749,10 @@ def render_conformance() -> str:
 
 @rule("conformance-table")
 def _conformance_table() -> Iterator[Finding]:
-    """model/schema/conformance.json byte-matches regeneration — the table
+    """SSOT/model/schema/conformance.json byte-matches regeneration — the table
     names every registered rule and every external gate; a rule cannot land
     unlisted and the table cannot claim a rule that does not run."""
-    rel = "model/schema/conformance.json"
+    rel = "SSOT/model/schema/conformance.json"
     try:
         have = open(os.path.join(SCHEMA_DIR, "conformance.json"),
                     encoding="utf-8").read()
@@ -770,9 +770,9 @@ def main(argv: list[str] | None = None) -> int:
                                  description="count-and-carry conformance: run the registered rules")
     ap.add_argument("--strict", action="store_true", help="exit 1 on any finding")
     ap.add_argument("--write-constants", action="store_true",
-                    help="regenerate model/schema/constants.yaml from the code constants")
+                    help="regenerate SSOT/model/schema/constants.yaml from the code constants")
     ap.add_argument("--write-table", action="store_true",
-                    help="regenerate model/schema/conformance.json (the named check-pass table)")
+                    help="regenerate SSOT/model/schema/conformance.json (the named check-pass table)")
     args = ap.parse_args(argv)
     if args.write_constants:
         with open(_CONSTANTS, "w", encoding="utf-8") as fh:

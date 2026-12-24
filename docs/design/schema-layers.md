@@ -11,7 +11,7 @@ library** (see [the alignment study](../research/attack-data-model-alignment.md)
 
 The object/relationship model lives in three places that agree only by
 discipline: the Go IR (authored as Go literals, `ir.json` generated FROM
-code), the CAR model (reconstructed at runtime from the `model/sources/car`
+code), the CAR model (reconstructed at runtime from the `SSOT/model/sources/car`
 submodule), and per-consumer copies (anamnesis embeds its own
 `car_data_model.json`, enrich data and normalize mappings; the elastic
 projection commits its own rendered artifacts). Nothing gates the engines
@@ -20,7 +20,7 @@ builds to GitHub.
 
 ## Goal
 
-One versioned JSON Schema set at **`model/schema/`** is the single source
+One versioned JSON Schema set at **`SSOT/model/schema/`** is the single source
 of truth. The Go modules and the Python graph engine (byakugan's own
 Elasticsearch deployment) consume the same schema files — Go via
 `go:embed`, Python as package data — and each carries a conformance gate
@@ -89,7 +89,7 @@ One declaration per artefact class:
   tier vocabulary; `time` is `event-time | bounded | none`; `when` selects
   over the class's OWN `dfir_fields` keys, never parser field names. The
   canonical set per family is the ir.json bootstrap closure UNION the
-  source-grounded overlay (`model/schema/matched-evidences.yaml`,
+  source-grounded overlay (`SSOT/model/schema/matched-evidences.yaml`,
   whose `constraints:` block is the normative layer — backbones, the
   MAY class with absence-not-evidence, tier ceilings, pair bans, and the
   SRO derivation rules). Emitted pairs outside the declared set are
@@ -160,13 +160,13 @@ anamnesis's `internal/normalize/mappings.yaml` resolver grammar
   with `relationship_type` itself closed by a generated enum so
   undeclared types cannot pass vacuously; STIX ids carry their type
   prefix, so each leg stays a pattern check
-  (`model/superset/relationship-types.yml`, 243 edges, plus
-  `model/relationships/`). Same-type rules (ATT&CK's `revoked-by`,
+  (`SSOT/model/superset/relationship-types.yml`, 243 edges, plus
+  `SSOT/model/relationships/`). Same-type rules (ATT&CK's `revoked-by`,
   handled today in `exchange/attack_index.py`) stay code checks.
 - The OASIS JSON schemas for the core types are vendored under
-  `model/schema/vendor/oasis/` (informative per STIX §1.2.12); our
+  `SSOT/model/schema/vendor/oasis/` (informative per STIX §1.2.12); our
   schemas compose them, never fork them.
-- The CAR upstream (`model/sources/car`) becomes a REFRESH-TIME input: a
+- The CAR upstream (`SSOT/model/sources/car`) becomes a REFRESH-TIME input: a
   maintenance task regenerates Object Model declarations from it, humans
   review the diff, and the committed files are canonical. Engines and
   tests never read the submodule again. Staleness is gated, not trusted:
@@ -231,7 +231,7 @@ with loader-surfaced counts; removals ride the schema version.
 ## Layout
 
 ```text
-model/schema/
+SSOT/model/schema/
   envelope.schema.json               the version/provenance envelope
   defs.schema.json                   shared $defs property library
   artefact-class.schema.json         + classes/*.yaml
@@ -258,7 +258,7 @@ All meta-schemas are JSON Schema **2020-12**; closed shapes use
 - Python: package the same dir; `jsonschema` validation of graph-engine
   input/output; the ES index templates and ECS projection are drift-gated
   against the Object Model — regeneration must reproduce the committed
-  rendered artifacts (`model/projection/` → `elastic/`), and changing the projection
+  rendered artifacts (`SSOT/model/projection/` → `elastic/`), and changing the projection
   output stays a separate, explicit decision (wire format rule).
 - Validation policy is **count-and-carry**: every object validates, every
   failure tallies into a neutral finding record
@@ -297,15 +297,15 @@ All meta-schemas are JSON Schema **2020-12**; closed shapes use
    trees.
 2. Generate instances (generators extend `go/internal/authoring` and the
    model tooling) from what already exists as data: Model Mapping
-   from `ir.json`; Object Model from `model/car` + `model/superset` +
-   `model/relationships`; Identity Rules from `spindle.yml` + `ids.py`;
+   from `ir.json`; Object Model from `SSOT/model/car` + `SSOT/model/superset` +
+   `SSOT/model/relationships`; Identity Rules from `spindle.yml` + `ids.py`;
    Enrichment Rules from `relationships.yml` + `canon_user`; Artefact
    Class from gomount's sets. Parser Profiles authored fresh from the Go
    record structs.
 3. Gates on: both engines validate against the schema dir; `gen-ir`
    flips from owner to consumer behind its drift check; count-and-carry
    findings wired into `--check`.
-4. Only then: retire runtime submodule use; `model/sources/` stays for the
+4. Only then: retire runtime submodule use; `SSOT/model/sources/` stays for the
    refresh task alone.
 
 ## Non-goals (this mission)

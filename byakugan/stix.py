@@ -68,7 +68,7 @@ is minted with, so an observation keys off a guid built like its own ids are.
 The identity conventions mirror the CAR->ECS projection: guid <-> event.id,
 owning_guid -> process.entity_id (the acting process; on a process row the guid
 itself unless owning_guid is set), parent_guid -> the parent, native ->
-car.native (here x_car_native). The contract is model/stix/.
+car.native (here x_car_native). The contract is SSOT/model/stix/.
 
     python -m byakugan.stix export <car-dir> [--out FILE] [--case ID]
 """
@@ -110,7 +110,7 @@ PRODUCER = {"type": "identity", "spec_version": SPEC,
             "contact_information": "https://github.com/Get-Sybers/Byakugan",
             "description": "the materialised MITRE CAR tree, projected to STIX 2.1 at export"}
 
-# The pinned CAR corpus (model/sources/car): the catalogue objects' `modified`
+# The pinned CAR corpus (SSOT/model/sources/car): the catalogue objects' `modified`
 # derives from the pin so a corpus update always moves `modified` (BP §3.1 —
 # never two contents under one id+modified). Bump both with the submodule pin.
 CAR_CORPUS = {"commit": "1b922fe1527d956e222a99473472e594f10f610b",
@@ -136,7 +136,7 @@ _NODE_PREFIX_BY_ALGO = {a: p for p, a in _ALGO_BY_NODE_PREFIX.items()}
 # the pipeline confidence vocabulary -> STIX `confidence` (0-100) on an SRO
 CONFIDENCE = {"definitive": 100, "heuristic": 50, "inferred": 20}
 
-# The projection contract per CAR object — model/stix/objects.yml mirrors this
+# The projection contract per CAR object — SSOT/model/stix/objects.yml mirrors this
 # table and tests/test_stix.py holds the two in step.
 #   sco           the SCO type the row's ENTITY projects to
 #   sro_end       what a relationship end on this object resolves to: the entity
