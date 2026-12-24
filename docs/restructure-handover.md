@@ -1,7 +1,7 @@
 # Restructure handover: what to do with `byakugan/`
 
 Written 2026-12-24, in the working session that reviewed `main` and the first
-`SSOT` attempt and landed the first six pull requests into `SSOT`. It is
+`SSOT` attempt and landed the first seven pull requests into `SSOT`. It is
 meant to be read cold: by the owner, or by a new session that has none of
 that context.
 
@@ -24,7 +24,7 @@ Decisions the owner has made:
   files do not live under `SSOT/`.
 
 `main` is at `e6ed2b6`: the working product, untouched. `SSOT` is `main` plus
-six pull requests:
+seven pull requests:
 
 | pull request | what it did |
 | --- | --- |
@@ -34,6 +34,7 @@ six pull requests:
 | 148 | moved the hand-written rule files to `SSOT/model/` and the OpenCTI import to `SSOT/utils/import/cti_stix/` |
 | 149 | started the Go port of the engine: the row store and the Anamnesis `car.db` reader |
 | 150 | the first step of enrichment in Go: the fold of same-event rows; and the STIX export moved to `SSOT/utils/stix_export/` |
+| 151 | the second step of enrichment in Go: the native identifiers |
 
 The first `SSOT` attempt (commit `aedad6c`) was discarded on the owner's
 instruction. It moved `model/` to `SSOT/Model` without updating any
@@ -215,8 +216,8 @@ it replaces before that Python is deleted:
 | 1 | `store`: hold rows, write and read the JSONL tree | ported in 149 (`go/internal/store`) |
 | 1 | `readers`: read an Anamnesis `car.db` | ported in 149 (`go/anamnesis`, its own module) |
 | 2a | `enrich.fold`: the rows of one event become one row | ported in 150 (`go/internal/enrich`) |
-| 2b | `native_ids`: the volume GUID, MAC address and device serial that enrichment lifts out of `native` | next |
-| 2c | the rest of `enrich`: owner and parent links, the LUID and session joins, the Zeek and DNS stamps, inheritance, canonical accounts | |
+| 2b | `native_ids`: the volume GUID, MAC address and device serial that enrichment lifts out of `native` | ported in 151 (`go/internal/nativeids`), the whole module |
+| 2c | the rest of `enrich`: owner and parent links, the LUID and session joins, the Zeek and DNS stamps, inheritance, canonical accounts | next |
 | 3 | `superset` and `derive`: declared and derived relationships, inferred nodes | |
 | 4 | `pipeline` and the `build` sub-tool: discovery, routing, batch mode | |
 | 5 | `verify`, then `timeline` | |
@@ -293,7 +294,11 @@ must come from generated files instead:
   (`go/internal/rules/relationships.json`, written by
   `python SSOT/utils/generator/go_inputs.py`, which is where the next rule
   file is added); `cascade_relationships.yml` is needed by stage 3;
-- the schema directory (`schemadata`).
+- the schema directory (`schemadata`);
+- generated data the engine reads at run time: `wellknown_guid_nodes.json`
+  is copied beside the Go code by the same `go_inputs.py` (151). When the
+  Python engine goes, `SSOT/model/ingest_wellknown_guids.py` should write
+  the Go copy directly.
 
 That is the point where the LinkML generator and the Go port meet.
 

@@ -38,8 +38,9 @@ Python drift gates and the test suite.
 | `internal/carmodel` | the CAR object model the store lays rows out by (objects in model order, their fields and actions), embedded from the generated `car_model.json` |
 | `internal/rules` | the relationship and inheritance rules (`SSOT/model/relationships/relationships.yml`), embedded from the generated `relationships.json` |
 | `internal/enrich` | the relationship and inheritance stage, being ported from `byakugan/enrich.py`: so far the fold of same-event rows; vectors under `testdata/` |
+| `internal/nativeids` | the volume GUID, MAC address and USB device serial a row carries only as text in its native record, ported from `byakugan/native_ids.py`; vectors under `testdata/` |
 | `internal/store` | the row store, ported from `byakugan/store.py`: events in, the `car_<object>.jsonl` tree out, and the readers of a written tree; vectors under `testdata/` |
-| `cmd/byakugan-parse` | CLI: `parse` (adapters `none`/`winevt`/`jlecmd`, adapter-route-key fan-out) emits PyDumps event lines in input order; `split-l2t` writes the per-parser table files + a JSON summary; `ir-check` validates the embedded IR, byte-compares `--in`, and FAILS on any unported IR predicate; `store-export` and `store-read` write and read the row tree; `fold` folds the rows of one event into one |
+| `cmd/byakugan-parse` | CLI: `parse` (adapters `none`/`winevt`/`jlecmd`, adapter-route-key fan-out) emits PyDumps event lines in input order; `split-l2t` writes the per-parser table files + a JSON summary; `ir-check` validates the embedded IR, byte-compares `--in`, and FAILS on any unported IR predicate; `store-export` and `store-read` write and read the row tree; `fold` folds the rows of one event into one; `native-ids` prints the identifiers each row's native record carries |
 
 ## How the pipeline uses it
 
@@ -100,14 +101,25 @@ the Python store. `make regen` runs both, `make drift` checks both, and
 ## Enrichment, step by step
 
 `internal/enrich` is the port of `byakugan/enrich.py`, the largest stage, in
-three steps. The first is in: the fold, which makes one row of the rows that
-are the same event (same host, object, guid, action, target and access
-level), filling what the first row lacks and keeping what disagrees in
-`native`.
+three steps. Two are in.
+
+The fold makes one row of the rows that are the same event (same host,
+object, guid, action, target and access level), filling what the first row
+lacks and keeping what disagrees in `native`. `internal/nativeids` finds the
+identifiers enrichment lifts into columns of their own: the volume GUID
+inside a `Volume{...}` token, a hardware MAC (written out, or embedded in a
+host-minted version-1 GUID) and the serial in a USBSTOR device path.
 
 ```sh
 byakugan-parse fold --in EVENTS.jsonl [--mode additive|most_populated]
+byakugan-parse native-ids --in EVENTS.jsonl
 ```
+
+`native-ids` prints, for each event, what its native record carries. The
+nodes that well-known GUIDs bear, which are never a host's MAC, come from
+`byakugan/wellknown_guid_nodes.json`; `go_inputs.py` copies that file beside
+the Go code. `python tests/gen_go_nativeids_vectors.py` records the vectors
+and `tests/test_go_nativeids.py` compares both on whole builds.
 
 The rules it folds by are data, in
 `SSOT/model/relationships/relationships.yml`. This module has no YAML
@@ -255,5 +267,9 @@ the two that bite most often:
 - `pyre`: Go's `\d`/`\w`/`\b` are ASCII-only where Python 3's are
   Unicode-aware. No mapping pattern relies on non-ASCII digits/words; the
   recorded vectors would catch a regression.
+- `nativeids` inherits both points above and one more: it lower-cases and
+  upper-cases with Go's rules, where Python's map a few letters to more than
+  one (`ß` to `SS`). A native record reaches it as JSON text, which is ASCII,
+  so this can only differ for a raw string that holds such letters.
 - `pyjson` stores a decoded lone surrogate as WTF-8 so it re-encodes
   identically; the parity vectors are lone-surrogate-free by design.

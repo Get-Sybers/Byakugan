@@ -7,6 +7,7 @@ import (
 	"os"
 
 	"github.com/Get-Sybers/Byakugan/go/internal/enrich"
+	"github.com/Get-Sybers/Byakugan/go/internal/nativeids"
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
 )
 
@@ -30,6 +31,50 @@ func cmdFold(args []string) int {
 		return 1
 	}
 	return writeEvents("fold", events)
+}
+
+// cmdNativeIDs reads one event per line and prints, for each, the identifiers
+// its native record carries: {"volume_guids", "mac_addresses",
+// "device_serials"}, each a list in first-seen order.
+func cmdNativeIDs(args []string) int {
+	fs := flag.NewFlagSet("native-ids", flag.ExitOnError)
+	in := fs.String("in", "", "events file, one JSON object per line; - reads stdin (required)")
+	_ = fs.Parse(args)
+	if *in == "" {
+		fmt.Fprintln(os.Stderr, "byakugan-parse native-ids: --in is required")
+		return 2
+	}
+	events, err := readEvents(*in)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "byakugan-parse native-ids: %v\n", err)
+		return 1
+	}
+	found := make([]*pyjson.Object, 0, len(events))
+	for i, ev := range events {
+		native, _ := ev.Get("_native")
+		row := pyjson.NewObject()
+		for _, kind := range []struct {
+			name string
+			find func(pyjson.Value) ([]string, error)
+		}{
+			{"volume_guids", nativeids.VolumeGUIDs},
+			{"mac_addresses", nativeids.MACAddresses},
+			{"device_serials", nativeids.DeviceSerials},
+		} {
+			list, err := kind.find(native)
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "byakugan-parse native-ids: event %d: %v\n", i, err)
+				return 1
+			}
+			values := make([]pyjson.Value, len(list))
+			for n, s := range list {
+				values[n] = s
+			}
+			row.Set(kind.name, values)
+		}
+		found = append(found, row)
+	}
+	return writeEvents("native-ids", found)
 }
 
 // writeEvents prints one event per stdout line, as every stage command does.

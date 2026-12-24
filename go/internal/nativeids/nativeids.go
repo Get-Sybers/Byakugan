@@ -1,0 +1,309 @@
+// Package nativeids finds the identifiers a row carries only as text inside
+// its native record: the volume GUID, the hardware MAC address and the USB
+// device serial. They are the cross-source join keys MITRE CAR has no field
+// for. It is the Go port of byakugan/native_ids.py, and the vectors under
+// testdata/ were recorded from that module.
+//
+// Precision comes before recall throughout: a false key would join rows that
+// have nothing to do with each other, which is worse than no key.
+package nativeids
+
+import (
+	_ "embed"
+	"fmt"
+	"regexp"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
+	"github.com/Get-Sybers/Byakugan/go/internal/record"
+)
+
+const guidPattern = `[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}`
+
+var (
+	// Only a GUID inside a Volume{...} token is a volume GUID: a bare GUID is
+	// far more often a COM class id, which links nothing.
+	volumeRE    = regexp.MustCompile(`(?i)Volume\{(` + guidPattern + `)\}`)
+	canonicalRE = regexp.MustCompile(`^\{?(` + guidPattern + `)\}?$`)
+	// Six hex pairs separated by ':' or '-'.
+	macLiteralRE = regexp.MustCompile(`\b([0-9a-fA-F]{2}(?:[:-][0-9a-fA-F]{2}){5})\b`)
+	macOnlyRE    = regexp.MustCompile(`^[0-9a-fA-F]{2}(?::[0-9a-fA-F]{2}){5}$`)
+	// A version-1 GUID of the RFC 4122 variant. Groups: time_low, time_mid,
+	// time_hi, node.
+	v1GUIDRE = regexp.MustCompile(
+		`\b([0-9a-fA-F]{8})-([0-9a-fA-F]{4})-1([0-9a-fA-F]{3})-[89abAB][0-9a-fA-F]{3}-([0-9a-fA-F]{12})\b`)
+	// USBSTOR<sep>...Ven_...<sep><serial>&0. The Python pattern ends in a
+	// lookahead, which this engine's regexp has not: nextSerial checks it.
+	usbstorRE    = regexp.MustCompile(`(?i)USBSTOR[\\#/]+[^\\#/]*Ven_[^\\#/]*[\\#/]+([0-9A-Za-z]{4,})&0`)
+	serialOnlyRE = regexp.MustCompile(`^[0-9A-Za-z]{4,}$`)
+)
+
+// nonMACNodes are never a hardware MAC whatever GUID carries them: the null
+// node, the OLE family node and the RFC 4122 placeholder.
+var nonMACNodes = map[string]bool{"000000000000": true, "000000000046": true, "806e6f6e6963": true}
+
+const (
+	gregorianOffset = 12219292800 // seconds from 1582-10-15 to the Unix epoch
+	// V1TimeFloor and V1TimeSkew bound the time a host-minted version-1 GUID
+	// can carry: not before Windows 2000, and not more than a year after now.
+	V1TimeFloor = 946684800
+	V1TimeSkew  = 366 * 86400
+)
+
+// now is the clock hostMinted reads; a test replaces it.
+var now = time.Now
+
+//go:embed wellknown_guid_nodes.json
+var rawNodes []byte
+
+var (
+	nodesOnce sync.Once
+	nodes     map[string]bool
+	errNodes  error
+)
+
+// wellKnownNodes is the nodes that well-known version-1 GUIDs bear. Such a
+// node is the NIC of the vendor machine that minted a published constant, the
+// same on every install, so it is never an evidence host's MAC.
+func wellKnownNodes() (map[string]bool, error) {
+	nodesOnce.Do(func() {
+		v, err := pyjson.Decode(rawNodes)
+		if err != nil {
+			errNodes = fmt.Errorf("nativeids: %w", err)
+			return
+		}
+		doc, _ := v.(*pyjson.Object)
+		var listed pyjson.Value
+		if doc != nil {
+			listed, _ = doc.Get("nodes")
+		}
+		list, ok := listed.([]pyjson.Value)
+		if !ok {
+			errNodes = fmt.Errorf("nativeids: wellknown_guid_nodes.json has no nodes list")
+			return
+		}
+		nodes = make(map[string]bool, len(list))
+		for _, n := range list {
+			if s, ok := n.(string); ok {
+				nodes[s] = true
+			}
+		}
+	})
+	return nodes, errNodes
+}
+
+// asText is the text the extractors scan: a string as it is, nothing for
+// null, and anything else as the JSON the Python module dumps it to.
+func asText(native pyjson.Value) (string, error) {
+	switch x := native.(type) {
+	case nil:
+		return "", nil
+	case string:
+		return x, nil
+	}
+	s, err := pyjson.Dumps(native)
+	if err != nil {
+		return "", fmt.Errorf("nativeids: %w", err)
+	}
+	return s, nil
+}
+
+// stripped is Python's str(value).strip().
+func stripped(value pyjson.Value) string {
+	return record.Strip(record.PyStr(value))
+}
+
+// distinct appends v to out unless seen already holds it.
+func distinct(out []string, seen map[string]bool, v string) []string {
+	if seen[v] {
+		return out
+	}
+	seen[v] = true
+	return append(out, v)
+}
+
+// Canonical returns value as a lower-case 8-4-4-4-12 GUID, with or without
+// braces around it, and false when it is not one. Use it to check a stored
+// volume_guid before trusting it as a join key.
+func Canonical(value pyjson.Value) (string, bool) {
+	if value == nil {
+		return "", false
+	}
+	m := canonicalRE.FindStringSubmatch(stripped(value))
+	if m == nil {
+		return "", false
+	}
+	return strings.ToLower(m[1]), true
+}
+
+// VolumeGUIDs returns every distinct volume GUID native carries, lower-case,
+// in first-seen order.
+func VolumeGUIDs(native pyjson.Value) ([]string, error) {
+	text, err := asText(native)
+	if err != nil {
+		return nil, err
+	}
+	var out []string
+	seen := map[string]bool{}
+	for _, m := range volumeRE.FindAllStringSubmatch(text, -1) {
+		out = distinct(out, seen, strings.ToLower(m[1]))
+	}
+	return out, nil
+}
+
+// v1Time is the Unix time a matched version-1 GUID embeds.
+func v1Time(m []string) float64 {
+	ticks, _ := strconv.ParseUint(m[3]+m[2]+m[1], 16, 64)
+	return float64(ticks)/1e7 - gregorianOffset
+}
+
+// hostMinted reports whether a version-1 GUID's time is one a host-minted id
+// can carry.
+func hostMinted(m []string) bool {
+	t := v1Time(m)
+	return V1TimeFloor <= t && t <= float64(now().UnixNano())/1e9+V1TimeSkew
+}
+
+// V1GUIDTime returns the Unix time embedded in a version-1 GUID, and false
+// when guid is not one. It is not range-checked.
+func V1GUIDTime(guid pyjson.Value) (float64, bool) {
+	if guid == nil {
+		return 0, false
+	}
+	m := v1GUIDRE.FindStringSubmatch(stripped(guid))
+	if m == nil {
+		return 0, false
+	}
+	return v1Time(m), true
+}
+
+// nodeToMAC returns a 12-hex node as a hardware MAC, xx:xx:xx:xx:xx:xx in
+// lower case, and false when it is not one: a synthetic node, a node a
+// well-known GUID bears, or one whose first octet has the multicast bit set.
+func nodeToMAC(node string) (string, bool, error) {
+	node = strings.ToLower(node)
+	known, err := wellKnownNodes()
+	if err != nil {
+		return "", false, err
+	}
+	if nonMACNodes[node] || known[node] {
+		return "", false, nil
+	}
+	first, err := strconv.ParseUint(node[0:2], 16, 8)
+	if err != nil || first&1 == 1 {
+		return "", false, nil
+	}
+	pairs := make([]string, 0, 6)
+	for i := 0; i < 12; i += 2 {
+		pairs = append(pairs, node[i:i+2])
+	}
+	return strings.Join(pairs, ":"), true, nil
+}
+
+// MACFromV1GUID returns the NIC MAC embedded in a host-minted version-1 GUID,
+// and false when guid is not one or its node is not a hardware MAC.
+func MACFromV1GUID(guid pyjson.Value) (string, bool, error) {
+	if guid == nil {
+		return "", false, nil
+	}
+	m := v1GUIDRE.FindStringSubmatch(stripped(guid))
+	if m == nil || !hostMinted(m) {
+		return "", false, nil
+	}
+	return nodeToMAC(m[4])
+}
+
+// MACAddresses returns every distinct hardware MAC native carries, lower-case
+// with ':' between the pairs: the literal ones first, then those embedded in a
+// host-minted version-1 GUID, each group in first-seen order.
+func MACAddresses(native pyjson.Value) ([]string, error) {
+	text, err := asText(native)
+	if err != nil {
+		return nil, err
+	}
+	var out []string
+	seen := map[string]bool{}
+	add := func(node string) error {
+		mac, ok, err := nodeToMAC(node)
+		if err == nil && ok {
+			out = distinct(out, seen, mac)
+		}
+		return err
+	}
+	for _, m := range macLiteralRE.FindAllStringSubmatch(text, -1) {
+		if err := add(strings.NewReplacer(":", "", "-", "").Replace(m[1])); err != nil {
+			return nil, err
+		}
+	}
+	for _, m := range v1GUIDRE.FindAllStringSubmatch(text, -1) {
+		if !hostMinted(m) {
+			continue
+		}
+		if err := add(m[4]); err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
+}
+
+// AsMAC returns value as a hardware MAC in the canonical form, and false when
+// it is not one. Use it to check a stored mac_address before trusting it as a
+// join key.
+func AsMAC(value pyjson.Value) (string, bool, error) {
+	if value == nil {
+		return "", false, nil
+	}
+	v := strings.ToLower(strings.ReplaceAll(stripped(value), "-", ":"))
+	if !macOnlyRE.MatchString(v) {
+		return "", false, nil
+	}
+	return nodeToMAC(strings.ReplaceAll(v, ":", ""))
+}
+
+// isSerialChar reports whether c can follow the &0 suffix of a minted
+// instance id (7&1e8dc766&0&0), which is not a hardware serial.
+func isSerialChar(c byte) bool {
+	return c == '&' || '0' <= c && c <= '9' || 'a' <= c && c <= 'z' || 'A' <= c && c <= 'Z'
+}
+
+// DeviceSerials returns every distinct USB device serial native carries: the
+// instance id of a USBSTOR device path, upper-case, in first-seen order.
+func DeviceSerials(native pyjson.Value) ([]string, error) {
+	text, err := asText(native)
+	if err != nil {
+		return nil, err
+	}
+	var out []string
+	seen := map[string]bool{}
+	for pos := 0; pos < len(text); {
+		m := usbstorRE.FindStringSubmatchIndex(text[pos:])
+		if m == nil {
+			break
+		}
+		start, end := pos+m[0], pos+m[1]
+		if end < len(text) && isSerialChar(text[end]) {
+			pos = start + 1 // the lookahead fails here: try the next start
+			continue
+		}
+		out = distinct(out, seen, strings.ToUpper(text[pos+m[2]:pos+m[3]]))
+		pos = end
+	}
+	return out, nil
+}
+
+// AsSerial returns value as a bare upper-case device serial, and false when
+// it carries anything else, such as a separator. Use it to check a stored
+// device_serial before trusting it as a join key.
+func AsSerial(value pyjson.Value) (string, bool) {
+	if value == nil {
+		return "", false
+	}
+	v := strings.ToUpper(stripped(value))
+	if !serialOnlyRE.MatchString(v) {
+		return "", false
+	}
+	return v, true
+}

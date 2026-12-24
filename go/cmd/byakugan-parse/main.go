@@ -6,6 +6,7 @@
 //	byakugan-parse store-export --in EVENTS.jsonl --out-dir DIR
 //	byakugan-parse store-read --car-dir DIR [--objects o1,o2]
 //	byakugan-parse fold --in EVENTS.jsonl [--mode additive|most_populated]
+//	byakugan-parse native-ids --in EVENTS.jsonl
 //
 // `parse` emits one PyDumps-encoded CAR event per stdout line, in input order,
 // byte-identical to the Python reference — optionally reshaping each record
@@ -13,7 +14,8 @@
 // log2timeline json_line container into its per-parser table files.
 // `store-export` stores events and writes the car_<object>.jsonl tree;
 // `store-read` reads a written tree back as events. `fold` folds the rows
-// that are the same event into one.
+// that are the same event into one. `native-ids` prints the volume GUIDs, MAC
+// addresses and device serials each event's native record carries.
 package main
 
 import (
@@ -47,6 +49,7 @@ func usage() {
   byakugan-parse store-export --in EVENTS.jsonl|- --out-dir DIR
   byakugan-parse store-read --car-dir DIR [--objects o1,o2]
   byakugan-parse fold --in EVENTS.jsonl|- [--mode additive|most_populated]
+  byakugan-parse native-ids --in EVENTS.jsonl|-
 `)
 }
 
@@ -70,6 +73,8 @@ func run(args []string) int {
 		return cmdStoreRead(args[1:])
 	case "fold":
 		return cmdFold(args[1:])
+	case "native-ids":
+		return cmdNativeIDs(args[1:])
 	case "-h", "--help", "help":
 		usage()
 		return 0
