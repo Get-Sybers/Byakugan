@@ -60,7 +60,7 @@ func TestEnrichRefusesWhatThePythonEnrichmentRefuses(t *testing.T) {
 	}
 }
 
-func event(pairs ...any) *pyjson.Object {
+func newEvent(pairs ...any) *pyjson.Object {
 	ev := pyjson.NewObject()
 	for i := 0; i < len(pairs); i += 2 {
 		ev.Set(pairs[i].(string), pairs[i+1])
@@ -77,9 +77,9 @@ func TestEnrichRefusesATimeItCannotOrder(t *testing.T) {
 		"a list": []pyjson.Value{big.NewInt(1)},
 	} {
 		t.Run(name, func(t *testing.T) {
-			process := event("car_object", "process", "car_action", "create", "source_host", "H",
+			process := newEvent("car_object", "process", "car_action", "create", "source_host", "H",
 				"guid", "P1", "pid", big.NewInt(100), "timestamp", when)
-			file := event("car_object", "file", "car_action", "create", "source_host", "H",
+			file := newEvent("car_object", "file", "car_action", "create", "source_host", "H",
 				"guid", "F1", "owning_pid", big.NewInt(100), "timestamp", when)
 			if _, err := Enrich([]*pyjson.Object{process, file}); err == nil {
 				t.Fatal("Enrich ordered a time that has no order")
@@ -91,9 +91,9 @@ func TestEnrichRefusesATimeItCannotOrder(t *testing.T) {
 // Enrich changes the events it is given and returns them: a row a later row
 // links to is the same row the caller holds.
 func TestEnrichReturnsTheEventsItWasGiven(t *testing.T) {
-	process := event("car_object", "process", "car_action", "create", "source_host", "H",
+	process := newEvent("car_object", "process", "car_action", "create", "source_host", "H",
 		"guid", "P1", "pid", big.NewInt(100), "exe", "evil.exe")
-	file := event("car_object", "file", "car_action", "create", "source_host", "H",
+	file := newEvent("car_object", "file", "car_action", "create", "source_host", "H",
 		"guid", "F1", "owning_guid_native", "P1")
 	out, err := Enrich([]*pyjson.Object{process, file})
 	if err != nil {

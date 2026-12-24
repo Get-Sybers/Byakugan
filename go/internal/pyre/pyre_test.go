@@ -80,6 +80,7 @@ func TestNegLookaheadTranslation(t *testing.T) {
 		`^(?!(?:::1|127\.0\.0\.1|LOCAL)$)(.+)$`,
 		`^(?!0$)(\d+)$`,
 		`^(?!S-1-0-0$)(S-.+)$`,
+		`(?i)^0x(?!0$|3e4$|3e5$|3e7$)[0-9a-f]+$`,
 	} {
 		re, err := Compile(pat)
 		if err != nil {
@@ -97,9 +98,75 @@ func TestNegLookaheadTranslation(t *testing.T) {
 func TestUnsupportedLookaround(t *testing.T) {
 	for _, pat := range []string{
 		`x(?!y)`, `(?=x)`, `(?<=x)y`, `(?<!x)y`, `^(?!a$)(?!b$)(.+)$`,
+		`^a+(?!b)c`, `^a.(?!b)c`, `(?i)x^(?!a)b`, `^(a)(?!b)c`, `(?:i)^(?!a)b`,
 	} {
 		if _, err := Compile(pat); err == nil {
 			t.Errorf("Compile(%q): expected error", pat)
+		}
+	}
+}
+
+// A lookahead after flags and a literal prefix: the gate the derived rules use
+// for a logon id that names a real session.
+func TestNegLookaheadAfterALiteral(t *testing.T) {
+	re, err := Compile(`(?i)^0x(?!0$|3e4$|3e5$|3e7$)[0-9a-f]+$`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for in, want := range map[string]bool{
+		"0x18846": true, "0X1A2B": true, "0x3e70": true, "0x03e7": true, "0x00": true,
+		"0x0": false, "0x3e7": false, "0x3E7": false, "0X3e4": false, "0x3e5": false,
+		"0x": false, "18846": false, "0x18846 ": false, " 0x18846": false, "0xg": false, "": false,
+		// Python's $ also matches before one trailing newline, in the lookahead too
+		"0x0\n": false, "0x1\n": true, "0x3e7\n": false, "0x3e4\n": false, "0x3e70\n": true,
+		"0x1\n\n": false, "0x0\nx": false,
+	} {
+		if got := re.Matches(in); got != want {
+			t.Errorf("Matches(%q) = %v, want %v", in, got, want)
+		}
+		if got := re.MatchesAtStart(in); got != want {
+			t.Errorf("MatchesAtStart(%q) = %v, want %v", in, got, want)
+		}
+	}
+}
+
+func TestMatchesAtStart(t *testing.T) {
+	re := MustCompile(`[0-9A-Fa-f]{4}$`)
+	for in, want := range map[string]bool{"abcd": true, "xabcd": false, "abcde": false, "": false} {
+		if got := re.MatchesAtStart(in); got != want {
+			t.Errorf("MatchesAtStart(%q) = %v, want %v", in, got, want)
+		}
+	}
+	if !re.Matches("xabcd") {
+		t.Error("Matches finds a match anywhere")
+	}
+}
+
+// An end anchor inside the lookahead anchors its own alternative only
+// (verdicts from Python's re.search).
+func TestNegLookaheadAnchorsEachAlternative(t *testing.T) {
+	re, err := Compile(`^(?!a|b$)(.+)$`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for in, want := range map[string]bool{"a": false, "ab": false, "b": false, "bc": true, "c": true, "b\n": false} {
+		if got := re.Matches(in); got != want {
+			t.Errorf("Matches(%q) = %v, want %v", in, got, want)
+		}
+	}
+	for pat, want := range map[string][]string{
+		`a|b`: {"a", "b"}, `a\|b`: {`a\|b`}, `(a|b)|c`: {"(a|b)", "c"}, `[|]|c`: {"[|]", "c"},
+		`[]|]|c`: {"[]|]", "c"}, `[^]|]|c`: {"[^]|]", "c"}, `a`: {"a"}, ``: {""}, `a|`: {"a", ""},
+	} {
+		got := alternatives(pat)
+		if len(got) != len(want) {
+			t.Errorf("alternatives(%q) = %q, want %q", pat, got, want)
+			continue
+		}
+		for i := range got {
+			if got[i] != want[i] {
+				t.Errorf("alternatives(%q) = %q, want %q", pat, got, want)
+			}
 		}
 	}
 }

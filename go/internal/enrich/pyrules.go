@@ -6,10 +6,10 @@ import (
 	"math"
 	"math/big"
 	"net/netip"
-	"sort"
 	"strconv"
 	"strings"
 
+	"github.com/Get-Sybers/Byakugan/go/internal/event"
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
 	"github.com/Get-Sybers/Byakugan/go/internal/record"
 )
@@ -59,33 +59,16 @@ func toInt(v pyjson.Value) (n *big.Int, ok bool, err error) {
 // compare orders two timestamps the way Python orders them: two strings by
 // code point, two numbers by value. Python raises for a pair of unlike kinds.
 // A NaN, which Python leaves unordered, is refused here too.
-func compare(a, b pyjson.Value) (int, error) {
-	c, ok := record.PyOrder(a, b)
-	if !ok {
-		return 0, fmt.Errorf("timestamps %s and %s cannot be ordered", record.PyStr(a), record.PyStr(b))
-	}
-	return c, nil
-}
+func compare(a, b pyjson.Value) (int, error) { return event.Order(a, b) }
 
 // timestampOrEmpty is Python's `ev.get("timestamp") or ""`.
 func timestampOrEmpty(ev *pyjson.Object) pyjson.Value {
-	if ts := get(ev, "timestamp"); record.Truthy(ts) {
-		return ts
-	}
-	return ""
+	return event.OrEmpty(get(ev, "timestamp"))
 }
 
 // sortByTimestamp is Python's stable list.sort on `timestamp or ""`.
 func sortByTimestamp(rows []*pyjson.Object) error {
-	var failed error
-	sort.SliceStable(rows, func(i, j int) bool {
-		c, err := compare(timestampOrEmpty(rows[i]), timestampOrEmpty(rows[j]))
-		if err != nil && failed == nil {
-			failed = err
-		}
-		return c < 0
-	})
-	return failed
+	return event.SortStable(rows, timestampOrEmpty)
 }
 
 // each is Python's `for x in v or []`: the items of a list, the characters of

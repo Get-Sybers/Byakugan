@@ -37,6 +37,16 @@ All notable changes are documented here, following
   `byakugan-parse enrich`, runs the stage over one source's events. It gives
   the same events as the Python enrichment, which the pipeline still uses.
   It refuses a time that is a NaN or a list, which Python would compare.
+- The Go engine can build the relationship timeline: `go/internal/superset`
+  and `go/internal/derive` port `byakugan/superset.py` and
+  `byakugan/derive.py`. A new subcommand, `byakugan-parse relationships`,
+  writes `car_relationships.jsonl` from one source's enriched events: the
+  declared edges, and with `--derive` the links on a shared identity, the
+  actor edges, the inferred nodes (`car_inferred.jsonl`) and the content
+  nodes (`car_content.jsonl`). `byakugan-parse derive` does the same again
+  over a written tree. Both write what the Python modules write, which the
+  pipeline still uses. The verbs reach Go as
+  `go/internal/rules/cascade_relationships.json`, written by `go_inputs.py`.
 - `go/anamnesis`, a Go port of the Anamnesis `car.db` reader
   (`load_anamnesis_car`), with its own command, `byakugan-anamnesis`. It is a
   sibling Go module because it needs SQLite, like `go/l1physical`; the engine
@@ -148,6 +158,11 @@ All notable changes are documented here, following
 
 ### Fixed
 
+- `byakugan-parse` no longer dies on JSON nested millions of levels deep.
+  The Go decoder had no limit on nesting, so a line of a few million opening
+  brackets overflowed the stack and took the process down. It now refuses a
+  document nested deeper than 9,998 levels, as CPython 3.13 does, with an
+  error: a reader skips such a line as it skips any line it cannot decode.
 - The Go JSON decoder reads a number too large for a float as infinity and one
   too small as `0.0`, as Python's `json.loads` does. It used to reject the
   line.
@@ -158,11 +173,6 @@ All notable changes are documented here, following
   version-1-shaped GUID is usually a published constant (a COM CLSID, a GPO,
   the CatRoot subsystem GUID) whose node is the NIC of the vendor machine
   that minted it. `native_ids` returned that as a hardware MAC, `enrich`
-- `byakugan-parse` no longer dies on JSON nested millions of levels deep.
-  The Go decoder had no limit on nesting, so a line of a few million opening
-  brackets overflowed the stack and took the process down. It now refuses a
-  document nested deeper than 9,998 levels, as CPython 3.13 does, with an
-  error: a reader skips such a line as it skips any line it cannot decode.
   lifted it into `mac_address`, and `crosssource` joined every host that
   mentioned the GUID at the `definitive_native_id` tier. A node now counts
   only when the GUID is RFC-variant, its embedded time is one a host-minted

@@ -8,6 +8,8 @@
 //	byakugan-parse fold --in EVENTS.jsonl [--mode additive|most_populated]
 //	byakugan-parse native-ids --in EVENTS.jsonl
 //	byakugan-parse enrich --in EVENTS.jsonl
+//	byakugan-parse relationships --in EVENTS.jsonl --out-dir DIR [--derive]
+//	byakugan-parse derive --car-dir DIR
 //
 // `parse` emits one PyDumps-encoded CAR event per stdout line, in input order,
 // byte-identical to the Python reference — optionally reshaping each record
@@ -18,6 +20,9 @@
 // that are the same event into one. `native-ids` prints the volume GUIDs, MAC
 // addresses and device serials each event's native record carries. `enrich`
 // is the whole enrichment stage: it folds, links and fills what a row inherits.
+// `relationships` writes the edges between a source's enriched events, and
+// with --derive the edges, inferred nodes and content nodes the data implies;
+// `derive` does both again over a written tree.
 package main
 
 import (
@@ -53,6 +58,8 @@ func usage() {
   byakugan-parse fold --in EVENTS.jsonl|- [--mode additive|most_populated]
   byakugan-parse native-ids --in EVENTS.jsonl|-
   byakugan-parse enrich --in EVENTS.jsonl|-
+  byakugan-parse relationships --in EVENTS.jsonl|- --out-dir DIR [--derive]
+  byakugan-parse derive --car-dir DIR
 `)
 }
 
@@ -80,6 +87,10 @@ func run(args []string) int {
 		return cmdNativeIDs(args[1:])
 	case "enrich":
 		return cmdEnrich(args[1:])
+	case "relationships":
+		return cmdRelationships(args[1:])
+	case "derive":
+		return cmdDerive(args[1:])
 	case "-h", "--help", "help":
 		usage()
 		return 0
