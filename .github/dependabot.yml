@@ -2,7 +2,7 @@
 # grouped pull requests, a seven-day cooldown after every upstream release.
 # Three pin sets live here: the action SHA pins and the BalrogsGate release tag
 # in .github/workflows/*.yml (raise .github/ci-deployment/requirements.yml to the
-# same tag in that PR), the Go modules in go/ and go/l1physical/, and the pinned
+# same tag in that PR), the Go modules in go/, go/l1physical/ and go/anamnesis/, and the pinned
 # Python inventory. Nothing lands unless all_green passes and the owner approves.
 version: 2
 updates:
@@ -17,7 +17,7 @@ updates:
         patterns: ["*"]
 
   - package-ecosystem: gomod
-    directories: ["/go", "/go/l1physical"]
+    directories: ["/go", "/go/l1physical", "/go/anamnesis"]
     schedule:
       interval: weekly
     cooldown:

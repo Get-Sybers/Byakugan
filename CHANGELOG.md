@@ -15,6 +15,13 @@ All notable changes are documented here, following
   Python store. The Go store lays rows out by
   `go/internal/carmodel/car_model.json`, generated from the pinned CAR sources
   (`python -m byakugan.build_data_model --write-go-model`).
+- `go/anamnesis`, a Go port of the Anamnesis `car.db` reader
+  (`load_anamnesis_car`), with its own command, `byakugan-anamnesis`. It is a
+  sibling Go module because it needs SQLite, like `go/l1physical`; the engine
+  module still has no dependencies. It returns the same events as the Python
+  reader, which the pipeline still uses. It refuses a BLOB column and a
+  missing file, where the Python reader would pass bytes on or create the
+  file.
 - `authentication` rows for the Security events a credential check leaves on
   the machine that performed it: Kerberos 4768 (TGT request), 4769 (service
   ticket) and 4771 (pre-authentication failed), and NTLM 4776

@@ -63,7 +63,8 @@ for a raw log2timeline container, into a tempdir under the source's output dir.
 Routing (`pipeline.ROUTES`, read back from the IR's `routes`), the decoded map tables
 (`byakugan.mappings`, read back from `ir.json`), normalize's marker constructors
 (the introspection substrate for sigma/sources_model/spindle) and the Anamnesis
-`car.db` passthrough stay in Python.
+`car.db` passthrough stay in Python. The passthrough has a Go port the pipeline
+does not call yet: see [The `car.db` reader](#the-cardb-reader) below.
 
 ## The row store
 
@@ -92,9 +93,32 @@ python tests/gen_go_store_vectors.py
 
 The second command records `internal/store/testdata/store_vectors.json` from
 the Python store. `make regen` runs both, `make drift` checks both, and
-`tests/test_go_store.py` compares the two stores on whole builds. Reading an
-Anamnesis `car.db` is not ported: it needs SQLite, and this module has no
-dependencies.
+`tests/test_go_store.py` compares the two stores on whole builds.
+
+## The `car.db` reader
+
+Reading an Anamnesis `car.db` needs SQLite, and this module has no
+dependencies. So the reader is a sibling module, `go/anamnesis`, with the
+same pure-Go driver `go/l1physical` uses (`modernc.org/sqlite`, no cgo). It
+is the Go port of `load_anamnesis_car` in `byakugan/readers.py` and imports
+this module's `internal/` packages, so its events are encoded by the same
+`pyjson`.
+
+```sh
+make -C go/anamnesis build      # writes go/bin/byakugan-anamnesis
+byakugan-anamnesis --in car.db [--image NAME]
+```
+
+It prints one event per line, which `byakugan-parse store-export --in -`
+takes as they are. `python tests/gen_go_anamnesis_vectors.py` records
+`go/anamnesis/testdata/anamnesis_vectors.json` from the Python reader
+(`make regen` runs it, `make drift` checks it), and
+`tests/test_go_anamnesis.py` compares the two readers.
+
+Two deliberate differences from the Python reader, both refusals: a BLOB
+column is an error (Python would hand the bytes on), and a missing file is
+an error (Python would create an empty database). The file is opened
+read-only.
 
 ## Tests
 
@@ -163,6 +187,12 @@ version from it; update the prerequisite in CONTRIBUTING.md), then re-running
 moment a third-party module or a `go.sum` appears, so this paragraph cannot go
 stale. The Python side's inventories are `requirements.txt` and
 `requirements-dev.txt` at the repo root.
+
+Code that needs a third-party module lives in a sibling module with its own
+`go.mod` and `go.sum`: `go/l1physical` and `go/anamnesis`, both for SQLite.
+This module also stays clear of `encoding/json`: it decodes with its own
+`pyjson`, and the vulnerability scan fails if a flawed standard-library
+function becomes reachable.
 
 ## Regenerating the IR
 
