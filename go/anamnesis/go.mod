@@ -1,6 +1,6 @@
 module github.com/Get-Sybers/Byakugan/go/anamnesis
 
-go 1.27.1
+go 1.27.5
 
 require (
 	github.com/Get-Sybers/Byakugan/go v0.0.0

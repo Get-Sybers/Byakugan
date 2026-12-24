@@ -83,6 +83,11 @@ All notable changes are documented here, following
 
 ### Changed
 
+- Go 1.27.5 is now the minimum, up from 1.27.1, in all three Go modules. CI
+  installs the version `go.mod` names, and 1.27.1 carries standard-library
+  advisories, one of which (GO-2026-7038, in `encoding/json`) failed the
+  vulnerability scan. An image build needs a `golang:1.27` base at 1.27.5 or
+  later.
 - The Elastic runtime (`byakugan.elastic`) moved to `elastic/loader/`, and the
   generators and checks (`schema_gen`, `conform`, `gen_sources`,
   `sources_model`, `build_data_model`, `schemadata`) moved to

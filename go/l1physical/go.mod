@@ -1,6 +1,6 @@
 module github.com/Get-Sybers/Byakugan/go/l1physical
 
-go 1.27.1
+go 1.27.5
 
 require modernc.org/sqlite v1.64.0
 

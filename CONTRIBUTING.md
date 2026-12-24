@@ -40,7 +40,7 @@ The model sources, and when each is read:
   run time, CI does not need it, and only
   `SSOT/model/ingest_forensicartifacts.py` wants it checked out.
 
-**Go >= 1.27 is a prerequisite.** The parse stage (raw file → pre-enrichment CAR
+**Go >= 1.27.5 is a prerequisite.** The parse stage (raw file → pre-enrichment CAR
 events) is the Go engine in `go/`; `python -m byakugan` shells out to
 `go/bin/byakugan-parse` for every file source and fails with a build hint if it
 is absent. Point `$BYAKUGAN_PARSE_BIN` at a binary to use one from elsewhere.

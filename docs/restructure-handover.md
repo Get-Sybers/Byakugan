@@ -241,13 +241,14 @@ What stage 1 left open or found:
   `replace` to `../`, and builds its own binary, `byakugan-anamnesis`. When
   the build path is ported, the engine has to run that binary or be linked
   with it from a module that may depend on both.
-- **The engine module must stay clear of `encoding/json`.** CI installs the Go
-  version `go/go.mod` names, 1.27.1, whose `encoding/json` has a known flaw
-  (GO-2026-7038, fixed in 1.27.5). The vulnerability scan fails the moment
-  that code is reachable, which the first version of `carmodel` made it.
-  Decode with `pyjson`. Raising the Go version in the three `go.mod` files
-  would clear this and 18 other standard-library advisories that are not
-  reachable today; that is an owner decision.
+- **CI installs the Go version `go.mod` names, and scans it.** That was
+  1.27.1, whose `encoding/json` has a known flaw (GO-2026-7038, fixed in
+  1.27.5). The vulnerability scan failed the moment the first version of
+  `carmodel` made that code reachable. Two things changed in 149: `carmodel`
+  decodes with `pyjson`, so the engine module still does not use
+  `encoding/json`, and the owner had the three `go.mod` files raised to
+  1.27.5. When the scan fails on a standard-library advisory, look at the Go
+  version first.
 - **The Go reader refuses two things the Python reader lets through**: a BLOB
   column, and a `car.db` that does not exist (Python creates an empty one).
 - **The vectors found a real difference in the existing Go decoder.** Python
