@@ -220,8 +220,13 @@ Two changes are needed:
 
 1. **In BalrogsGate: publish the `v0.1.0` release tag.** Its `main` is at
    commit `30d683b` ("read caller tool configuration from .github/"), which
-   is what Byakugan's caller expects. This is the owner's repository and
-   release process; it cannot be done from a Byakugan session without access.
+   is what Byakugan's caller expects. The owner has to do this: a session
+   that was given push access to BalrogsGate still had its tag push refused.
+   Checked before trying: BalrogsGate has no tags, releases or rulesets; its
+   own CI passed on the pull request that produced `30d683b`; the four
+   reusable workflows accept the inputs Byakugan passes and ask only for
+   `contents: read`. BalrogsGate's `docs/secure-release.md` says to enable
+   Release immutability in its settings before the first release.
 2. **In Byakugan: let the workflow run for `SSOT`.** Done in the pull request
    that added this brief (146): `ci.yml` used to trigger only for `main`, and
    now also triggers for pull requests into `SSOT` and pushes to it, as does
