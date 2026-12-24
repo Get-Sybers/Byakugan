@@ -58,10 +58,19 @@ All notable changes are documented here, following
   `byakugan/cli.py`, the container contract. `build`, `timeline`, `verify`
   and `car-vocab` run in Go from end to end, with the summary line, the
   logs and the exit codes of the Python command. `load` and the four
-  exchange sub-tools stay Python tools, which the command starts
-  (`python -m byakugan <sub-tool>`, by `$BYAKUGAN_PYTHON`, `python3` or
-  `python`). `make build` builds it into `go/bin/`. The image still runs the
-  Python command.
+  exchange sub-tools drive tools that stay Python: the contract is the Go
+  command's for them too, and it starts each tool's own command line
+  (`python -m byakugan.elastic.load`, `python -m byakugan.exchange`, by
+  `$BYAKUGAN_PYTHON`, `python3` or `python`). `make build` builds it into
+  `go/bin/`. The image still runs the Python command.
+- `python -m byakugan.elastic.entries` prints the timeline entries of the
+  `logs-car.*` data streams, one JSON object a line. It is the timeline's
+  Elasticsearch source, moved out of the engine to the loader, and what the
+  Go `timeline --elastic` reads. `BYAKUGAN_ES_PAGE_SIZE` sets its page size.
+- The Elastic loader takes its API key and password from
+  `BYAKUGAN_LOAD_ES_API_KEY` and `BYAKUGAN_LOAD_ES_PASSWORD` when no flag
+  gives them, so the command that starts it never puts a secret on a
+  command line.
 - The Go engine can flag behaviour: `byakugan-parse analytics` compiles the
   pinned MITRE CAR analytics as `python -m byakugan.analytics` does (the same
   43 of 102 run) and scores the same hits over a tree, and

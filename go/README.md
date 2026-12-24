@@ -51,8 +51,8 @@ Python drift gates and the test suite.
 | `internal/crosssource` | the stage over a whole case, ported from `byakugan/crosssource.py` and the read side of `byakugan/l1physical.py`: the machine a row belongs to, the four tiers a row is joined on, the merged view; vectors under `testdata/` |
 | `internal/analytics` | the behaviour layer, ported from `byakugan/analytics.py`: the pinned MITRE CAR analytics (embedded `car_analytics.json`), the compiler from their pseudocode to a test of a row, the hits and the coverage report; vectors under `testdata/` |
 | `internal/sigma` | Sigma rules over CAR rows, ported from `byakugan/sigma.py`: selections, modifiers and the condition grammar, compiled to the analytics' shape; the field map (embedded `sigma_fields.json`); vectors under `testdata/` |
-| `internal/commands` | the engine's own commands, with their output injectable: the build (and its STIX step), the timeline, the run-through. Both binaries run them |
-| `internal/contract` | the container contract, ported from `byakugan/cli.py`: a sub-tool's variables, its one summary line and its exit code; the sub-tools that are Python tools are started from here |
+| `internal/commands` | the engine's own commands, with their output injectable: the build (and its STIX step), the timeline (and its Elasticsearch source), the run-through. Both binaries run them. It is also the one place a Python tool is started from |
+| `internal/contract` | the container contract, ported from `byakugan/cli.py`: a sub-tool's variables, its one summary line and its exit code, for the Go sub-tools and for the ones that drive a Python tool |
 | `internal/helper` | finds and runs the binaries of the sibling modules that read SQLite for the engine: `byakugan-anamnesis` and `byakugan-l1physical` |
 | `internal/store` | the row store, ported from `byakugan/store.py`: events in, the `car_<object>.jsonl` tree out, and the readers of a written tree; vectors under `testdata/` |
 | `cmd/byakugan` | the command the container runs: see [The command](#the-command-byakugan) |
@@ -81,15 +81,28 @@ sub-tool followed by arguments is the engine's own command, with its own
 output: `byakugan timeline <car_dir> [flags]`, `byakugan verify [car_dir]`,
 `byakugan [build] --batch DIR ...`.
 
-Those four sub-tools are Go from end to end, over the packages below. The
-other five are tools that stay Python, and the command starts them as
-`python -m byakugan <sub-tool>`, with its own arguments, streams and exit
-code: `load` (the Elastic loader) and `stix-export`, `stix-behaviour`,
-`cti-pull`, `cti-sightings` (the STIX exchange). So are two steps inside the
-Go sub-tools: the `--stix` step of a build (`python -m byakugan.stix export`
-on each tree) and a timeline read from Elasticsearch (`--elastic`). The
-interpreter is the one `$BYAKUGAN_PYTHON` names, else `python3` or `python`
-on `PATH`.
+Those four sub-tools are Go from end to end, over the packages below.
+
+The other five drive tools that stay Python: `load` (the Elastic loader)
+and `stix-export`, `stix-behaviour`, `cti-pull`, `cti-sightings` (the STIX
+exchange). The contract is the Go command's for them too. It reads their
+variables, starts the tool's own command line with the arguments they come
+to, and makes the summary line from what the tool prints:
+
+| What | Python tool it starts |
+| --- | --- |
+| `byakugan load` | `python -m byakugan.elastic.load` |
+| the four exchange sub-tools | `python -m byakugan.exchange <verb>` |
+| `byakugan timeline --elastic URL` | `python -m byakugan.elastic.entries`, which prints the entries; Go filters, orders and writes them |
+| `byakugan build --stix` | `python -m byakugan.stix export`, on each finished tree |
+
+The interpreter is the one `$BYAKUGAN_PYTHON` names, else `python3` or
+`python` on `PATH`. A Python sub-tool followed by arguments is the tool's
+own command line, with the command's streams and the tool's exit code.
+
+The loader's two secrets (`BYAKUGAN_LOAD_ES_API_KEY`,
+`BYAKUGAN_LOAD_ES_PASSWORD`) reach it by its environment and are never put
+on its command line, where any process on the machine could read them.
 
 `make -C go build` builds it beside `byakugan-parse`, stamped with the
 package's version, which `--version` prints where `BYAKUGAN_VERSION` does
@@ -100,17 +113,25 @@ variables and the same input the two print the same summary (but for when
 it started and how long it took), write the same files, log the same lines
 and exit the same way, in every outcome of `build`, `timeline` and `verify`
 (done, skipped, forced, nothing to do, partly done, a check failed, a bad
-variable or mount), for the small commands, and for a sub-tool with
-arguments. `internal/contract`'s own tests hold the same without Python.
+variable or mount), in each outcome of `load` and of the exchange verbs, for
+a timeline from a stand-in Elasticsearch, for the small commands, and for a
+sub-tool with arguments. `internal/contract`'s own tests hold the same
+without Python, against a stand-in interpreter.
 
-One deliberate difference: a switch a sub-tool reads after it has started
-(`BYAKUGAN_BUILD_DERIVE=perhaps`) is a config error with a summary and exit
-2, as the contract says. The Python command stops on a traceback there.
+Two deliberate differences from the Python command:
+
+- A switch a sub-tool reads after it has started
+  (`BYAKUGAN_BUILD_DERIVE=perhaps`) is a config error with a summary and
+  exit 2, as the contract says. The Python command stops on a traceback.
+- At the debug log level the Python command logs the loader's arguments
+  with the API key and the password in them. The Go command never has them
+  in the arguments, so they are not logged.
 
 The Python command is still the one the image runs. Running this one
 instead is a change to the image (GoDFIR-toolz): build the three binaries
 of `go/bin/` and make `byakugan` the entry point, with Python kept for the
-five sub-tools above.
+tools in the table above. Nothing the Go command starts goes through
+`byakugan/cli.py` any more.
 
 ## How the pipeline uses it
 

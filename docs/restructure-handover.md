@@ -471,13 +471,20 @@ What stage 8 found and settled:
   and `byakugan-parse` (the stages, one sub-command each) share the
   commands in `go/internal/commands`. The contract layer runs them with
   their output caught, as `cli.py` ran the Python mains.
-- **Five sub-tools are Python tools, started by the Go command**: `load`
-  and the four exchange sub-tools, as `python -m byakugan <sub-tool>`, on
-  the owner's word (24 December). So are the `--stix` step of a build and a
-  timeline read from Elasticsearch. Until stage 9 that reaches `cli.py`
-  itself, which still holds their half of the contract (about 250 lines:
-  `_load`, `_exchange` and the variables they read). Stage 9 has to give
-  that half a home with the tools it starts.
+- **Five sub-tools drive Python tools, and the contract is Go for them
+  too**: `load` and the four exchange sub-tools. The Go command reads their
+  variables, starts the tool's own command line (`byakugan.elastic.load`,
+  `byakugan.exchange`) and makes the summary from what the tool prints. So
+  nothing the Go command starts goes through `cli.py`. The `--stix` step of
+  a build starts `byakugan.stix export` the same way.
+- **The timeline's Elasticsearch source moved to the loader**, as
+  `elastic/loader/entries.py`: it prints entries, and the Go timeline
+  filters, orders and writes them. `timeline.py` imports it until it is
+  deleted.
+- **The loader's secrets go by the environment.** A Python tool started as
+  a process would otherwise carry the API key and the password on its
+  command line. The loader reads `BYAKUGAN_LOAD_ES_API_KEY` and
+  `BYAKUGAN_LOAD_ES_PASSWORD` when no flag gives them.
 - **The switch is not in this repository.** Here the Go command exists, is
   built by `make build` and is proven against `cli.py`. What runs is
   decided by the GoDFIR-toolz image: its Dockerfile builds one Go binary
@@ -487,6 +494,9 @@ What stage 8 found and settled:
 - **One place where `cli.py` breaks its own contract**: a switch read after
   a sub-tool has started (`BYAKUGAN_BUILD_DERIVE=perhaps`) raises past the
   handler and ends on a traceback. The Go command reports a config error.
+- **The module names are in one place**, `go/internal/commands`
+  (`LoaderModule`, `EntriesModule`, `ExchangeModule`, `StixModule`). They
+  change there when the tools get an import path of their own.
 
 The parse stage was ported this way before: the Go code was proven
 byte-identical to the Python path, the vectors were committed under
