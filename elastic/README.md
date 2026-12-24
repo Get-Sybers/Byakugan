@@ -6,8 +6,14 @@ boundary contract in [`model/projection/`](../model/projection/README.md) by
 the way DX_DFIR's own `elastic/` tree is — *configuration as data*: templates by
 kind, a Kibana space as a directory — so the same walk deploys either.
 
+One folder here is not generated: [`loader/`](loader/__init__.py) is the hand-written
+Python that projects CAR rows to ECS and loads them (`byakugan load`). It is
+imported as `byakugan.elastic`, through the `byakugan/elastic` link.
+
 ```text
 elastic/
+├── loader/                    # hand-written, not generated: the Elastic runtime (byakugan.elastic):
+│                              #   projection.py, inverse_projection.py, load.py, _http.py
 ├── templates/
 │   ├── component/             # component templates, one logs-car@<model> each:
 │   │                          #   logs-car@header (the common header every stream composes first),
