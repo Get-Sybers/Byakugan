@@ -209,6 +209,9 @@ func (c *Checker) objectRows(obj string) []*pyjson.Object {
 	return rows
 }
 
+// RowCount is how many rows the run-through read: those of every object.
+func (c *Checker) RowCount() int { return len(c.objectRows(all)) }
+
 func (c *Checker) count(obj string, p pred) (int, error) {
 	n := 0
 	for _, row := range c.objectRows(obj) {

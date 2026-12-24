@@ -3,13 +3,17 @@
 # these; ../.github/.pre-commit-config.yaml pins the golangci-lint version.
 GO ?= go
 BINARY := bin/byakugan-parse
+COMMAND := bin/byakugan
+# what `byakugan --version` says where BYAKUGAN_VERSION does not: the package's version
+VERSION := $(shell sed -n 's/^version *= *"\(.*\)"/\1/p' ../pyproject.toml)
 IR := internal/ir/ir.json
 GOLANGCI_CONFIG := ../.github/.golangci.yml
 
 .PHONY: build test vet fmt fmt-check tidy tidy-check generate gen-ir gen-ir-check ir-check cross conform lint vuln clean
 
-build: ## the engine, with the committed ir.json embedded
+build: ## the engine's stage binary and its container command, with the committed ir.json embedded
 	$(GO) build -o $(BINARY) ./cmd/byakugan-parse
+	$(GO) build -ldflags "-X github.com/Get-Sybers/Byakugan/go/internal/contract.Version=$(VERSION)" -o $(COMMAND) ./cmd/byakugan
 
 test: ## go vet, then the tests
 	$(GO) vet ./...

@@ -1,0 +1,314 @@
+package contract
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
+)
+
+// invoke runs the command with the given variables and returns how it
+// exited, what it printed and what it logged.
+func invoke(t *testing.T, env map[string]string, argv ...string) (code int, stdout, stderr string) {
+	t.Helper()
+	var out, errs bytes.Buffer
+	code = Main(argv, IO{Env: func(k string) string { return env[k] }, Stdout: &out, Stderr: &errs})
+	return code, out.String(), errs.String()
+}
+
+// summary reads the one summary line a sub-tool prints.
+func summary(t *testing.T, stdout string) *pyjson.Object {
+	t.Helper()
+	lines := strings.Split(strings.TrimSpace(stdout), "\n")
+	if len(lines) != 1 {
+		t.Fatalf("printed %d lines, want the one summary line:\n%s", len(lines), stdout)
+	}
+	v, err := pyjson.DecodeString(lines[0])
+	if err != nil {
+		t.Fatalf("the summary is not JSON: %v\n%s", err, lines[0])
+	}
+	return v.(*pyjson.Object)
+}
+
+func field(t *testing.T, s *pyjson.Object, key string) string {
+	t.Helper()
+	text, err := pyjson.Dumps(get(s, key))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return text
+}
+
+func write(t *testing.T, path, text string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0o777); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(text), 0o666); err != nil {
+		t.Fatal(err)
+	}
+}
+
+const process = `{"car_object": "process", "car_action": "create", "source_artefact": "evtx_sysmon", "source_host": "H", ` +
+	`"timestamp": "2020-01-01T00:00:0%dZ", "guid": "p-%d", "command_line": "a.exe", "pid": "4", "sid": "S-1-5-18"}` + "\n"
+
+// tree writes a small built tree: three process rows, and an edge.
+func tree(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	rows := ""
+	for i := 1; i <= 3; i++ {
+		rows += fmt.Sprintf(process, i, i)
+	}
+	write(t, dir+"/src/car_process.jsonl", rows)
+	write(t, dir+"/src/car_relationships.jsonl", `{"timestamp": "2020-01-01T00:00:01Z", "source_guid": "p-1", "target_guid": "p-2", "relationship": "created", "class": "declared", "confidence": "definitive"}`+"\n")
+	return dir
+}
+
+func TestTheSummaryLineHasEveryFieldInOrder(t *testing.T) {
+	code, out, errs := invoke(t, map[string]string{"BYAKUGAN_VERSION": "1.2.3", "BYAKUGAN_REF": "abc"})
+	if code != exitConfig || !strings.HasPrefix(errs, "usage: byakugan ") {
+		t.Fatalf("no sub-tool: exit %d, stderr %q", code, errs)
+	}
+	s := summary(t, out)
+	want := "tool subtool version engine_ref status inputs processed skipped failed records outputs exit started duration_s error"
+	if got := strings.Join(s.Keys(), " "); got != want {
+		t.Errorf("the summary's fields are %q, want %q", got, want)
+	}
+	for key, value := range map[string]string{
+		"tool": `"byakugan"`, "subtool": `""`, "version": `"1.2.3"`, "engine_ref": `"abc"`, "status": `"config_error"`, "exit": "2",
+		"outputs": "[]", "error": `"no sub-tool named (build|timeline|verify|car-vocab|load|stix-export|stix-behaviour|cti-pull|cti-sightings)"`,
+	} {
+		if got := field(t, s, key); got != value {
+			t.Errorf("%s = %s, want %s", key, got, value)
+		}
+	}
+	if !strings.Contains(out, `"exit":2,"started":"20`) {
+		t.Errorf("the summary is not written with nothing between its parts: %s", out)
+	}
+}
+
+func TestVersionVocabularyAndContract(t *testing.T) {
+	for _, arg := range []string{"--version", "version", "-version"} {
+		if code, out, _ := invoke(t, map[string]string{"BYAKUGAN_VERSION": "1.2.3"}, arg); code != 0 || out != "byakugan 1.2.3 (unpinned)\n" {
+			t.Errorf("%s: exit %d, %q", arg, code, out)
+		}
+	}
+	if _, out, _ := invoke(t, nil, "--version"); out != "byakugan "+Version+" (unpinned)\n" {
+		t.Errorf("with no version in the environment: %q", out)
+	}
+	code, out, _ := invoke(t, nil, "car-vocab")
+	if code != 0 || !strings.HasPrefix(out, `{"authentication": ["error", "failure", "success"], "driver": [`) || strings.Count(out, "\n") != 1 {
+		t.Errorf("car-vocab: exit %d, %.120q", code, out)
+	}
+	if code, _, errs := invoke(t, nil, "car-vocab", "extra"); code != exitConfig || !strings.HasPrefix(errs, "usage:") {
+		t.Errorf("car-vocab with an argument: exit %d, %q", code, errs)
+	}
+	contract := t.TempDir() + "/contract.yml"
+	write(t, contract, "tool: byakugan\n")
+	if code, out, _ := invoke(t, map[string]string{contractEnv: contract}, "--print-contract"); code != 0 || out != "tool: byakugan\n" {
+		t.Errorf("--print-contract: exit %d, %q", code, out)
+	}
+	code, _, errs := invoke(t, map[string]string{contractEnv: contract + ".absent"}, "print-contract")
+	if want := "byakugan: no contract at " + contract + ".absent (No such file or directory); set BYAKUGAN_CONTRACT\n"; code != exitConfig || errs != want {
+		t.Errorf("a contract that is not there: exit %d, %q, want %q", code, errs, want)
+	}
+}
+
+func TestBadVariablesAndMountsAreConfigErrors(t *testing.T) {
+	in := t.TempDir()
+	file := in + "/a-file"
+	write(t, file, "in the way")
+	for name, c := range map[string]struct {
+		env  map[string]string
+		want string
+	}{
+		"a log level":      {map[string]string{"BYAKUGAN_BUILD_LOG_LEVEL": "Loud"}, "BYAKUGAN_BUILD_LOG_LEVEL: 'loud' is not one of error|warn|info|debug"},
+		"a switch":         {map[string]string{"BYAKUGAN_BUILD_FORCE": " Maybe "}, "BYAKUGAN_BUILD_FORCE: 'maybe' is not a boolean (1/true/yes/on or 0/false/no/off)"},
+		"a later switch":   {map[string]string{"BYAKUGAN_BUILD_DERIVE": "perhaps"}, "BYAKUGAN_BUILD_DERIVE: 'perhaps' is not a boolean (1/true/yes/on or 0/false/no/off)"},
+		"no input":         {map[string]string{"BYAKUGAN_BUILD_INPUT_DIR": in + "/absent"}, "BYAKUGAN_BUILD_INPUT_DIR " + in + "/absent: not a readable directory"},
+		"output is a file": {map[string]string{"BYAKUGAN_BUILD_OUT_DIR": file}, "BYAKUGAN_BUILD_OUT_DIR " + file + ": not writable: [Errno 17] File exists: '" + file + "'"},
+		"output below one": {map[string]string{"BYAKUGAN_BUILD_OUT_DIR": file + "/below"}, "BYAKUGAN_BUILD_OUT_DIR " + file + "/below: not writable: [Errno 20] Not a directory: '" + file + "/below'"},
+		"an argument":      {map[string]string{"BYAKUGAN_BUILD_ARGS": "--no-such-flag x"}, "engine exited 2 (rejected arguments: --batch " + in + " --out " + in + "/car --no-such-flag x)"},
+	} {
+		env := map[string]string{"BYAKUGAN_BUILD_INPUT_DIR": in, "BYAKUGAN_BUILD_OUT_DIR": in + "/car"}
+		for k, v := range c.env {
+			env[k] = v
+		}
+		code, out, _ := invoke(t, env, "build")
+		s := summary(t, out)
+		if got := field(t, s, "error"); code != exitConfig || field(t, s, "status") != `"config_error"` || got != fmt.Sprintf("%q", c.want) {
+			t.Errorf("%s: exit %d, error %s, want %q", name, code, got, c.want)
+		}
+	}
+}
+
+func TestSwitchesReadAsPythonReadsThem(t *testing.T) {
+	c := &Config{Prefix: "P", io: IO{Env: func(k string) string {
+		return map[string]string{"P_A": " YES ", "P_B": "Off", "P_C": "on", "P_D": "0", "P_E": "2"}[k]
+	}}}
+	for suffix, want := range map[string]bool{"A": true, "B": false, "C": true, "D": false, "UNSET": false} {
+		if got, err := c.boolean(suffix, "0"); err != nil || got != want {
+			t.Errorf("%s = %v, %v", suffix, got, err)
+		}
+	}
+	if on, err := c.boolean("UNSET", "1"); err != nil || !on {
+		t.Errorf("an unset switch does not take its default: %v, %v", on, err)
+	}
+	if _, err := c.boolean("E", "0"); err == nil {
+		t.Error("2 was read as a switch")
+	}
+}
+
+func TestVerifyFromItsVariables(t *testing.T) {
+	dir := tree(t)
+	out := t.TempDir()
+	code, printed, logged := invoke(t, map[string]string{"BYAKUGAN_VERIFY_INPUT_DIR": dir, "BYAKUGAN_VERIFY_OUT_DIR": out}, "verify")
+	s := summary(t, printed)
+	if code != exitOK || field(t, s, "status") != `"ok"` || field(t, s, "records") != "3" || field(t, s, "inputs") != "1" {
+		t.Fatalf("exit %d: %s\n%s", code, printed, logged)
+	}
+	report, err := os.ReadFile(out + "/verify.txt")
+	if err != nil || !strings.Contains(logged, string(report)) || !strings.Contains(string(report), "CAR run-through passed") {
+		t.Errorf("the report is not in verify.txt and on stderr alike: %v", err)
+	}
+	if !strings.HasSuffix(logged, "byakugan verify: 1 source(s), 3 rows: "+strings.Trim(field(t, get(s, "engine").(*pyjson.Object), "passed"), `"`)+" passed, 0 failed, 12 not exercised\n") {
+		t.Errorf("the last log line is %q", logged[strings.LastIndex(strings.TrimSpace(logged), "\n")+1:])
+	}
+
+	write(t, dir+"/src/car_process.jsonl", `{"car_action": "exploded", "source_artefact": "x", "pid": "four"}`+"\n")
+	code, printed, _ = invoke(t, map[string]string{"BYAKUGAN_VERIFY_INPUT_DIR": dir, "BYAKUGAN_VERIFY_OUT_DIR": out, "BYAKUGAN_VERIFY_LOG_LEVEL": "error"}, "verify")
+	s = summary(t, printed)
+	failures, _ := get(s, "failures").([]pyjson.Value)
+	if code != exitNothing || field(t, s, "status") != `"failed"` || len(failures) < 2 || field(t, s, "failed") != fmt.Sprint(len(failures)) {
+		t.Errorf("a failed gate: exit %d, %s", code, printed)
+	}
+
+	code, printed, logged = invoke(t, map[string]string{"BYAKUGAN_VERIFY_INPUT_DIR": t.TempDir(), "BYAKUGAN_VERIFY_OUT_DIR": out}, "verify")
+	if s = summary(t, printed); code != exitNothing || field(t, s, "status") != `"nothing"` || !strings.Contains(logged, "no materialised CAR under") {
+		t.Errorf("no tree: exit %d, %s, %q", code, printed, logged)
+	}
+}
+
+func TestTimelineFromItsVariables(t *testing.T) {
+	dir, out := tree(t), t.TempDir()
+	env := map[string]string{"BYAKUGAN_TIMELINE_INPUT_DIR": dir, "BYAKUGAN_TIMELINE_OUT_DIR": out, "BYAKUGAN_TIMELINE_LOG_LEVEL": "debug"}
+	code, printed, logged := invoke(t, env, "timeline")
+	s := summary(t, printed)
+	if code != exitOK || field(t, s, "records") != "4" || field(t, s, "processed") != "1" || field(t, s, "outputs") != fmt.Sprintf("[%q]", out) {
+		t.Fatalf("exit %d: %s\n%s", code, printed, logged)
+	}
+	want := "byakugan timeline: engine argv: " + dir + " --out " + out + "/timeline.jsonl\nbyakugan timeline: timeline " + out + "/timeline.jsonl: 4 entries\n"
+	if logged != want {
+		t.Errorf("logged %q, want %q", logged, want)
+	}
+	code, printed, logged = invoke(t, env, "timeline")
+	if s = summary(t, printed); code != exitOK || field(t, s, "skipped") != "1" || !strings.Contains(logged, "(output exists: ") {
+		t.Errorf("a timeline that is there already: exit %d, %s", code, printed)
+	}
+	env["BYAKUGAN_TIMELINE_FORCE"], env["BYAKUGAN_TIMELINE_ARGS"], env["BYAKUGAN_TIMELINE_HOST"] = "1", "--edges-only", "nobody"
+	code, printed, _ = invoke(t, env, "timeline")
+	if s = summary(t, printed); code != exitNothing || field(t, s, "status") != `"nothing"` || field(t, s, "records") != "0" {
+		t.Errorf("a timeline with no entries: exit %d, %s", code, printed)
+	}
+	env["BYAKUGAN_TIMELINE_AFTER"] = "soon"
+	code, printed, _ = invoke(t, env, "timeline")
+	if s = summary(t, printed); code != exitConfig || field(t, s, "error") != `"--after: not an ISO-8601 timestamp: 'soon'"` {
+		t.Errorf("a bad bound: exit %d, %s", code, printed)
+	}
+	code, printed, _ = invoke(t, map[string]string{"BYAKUGAN_TIMELINE_INPUT_DIR": t.TempDir(), "BYAKUGAN_TIMELINE_OUT_DIR": out + "/new"}, "timeline")
+	if s = summary(t, printed); code != exitNothing || !strings.HasPrefix(field(t, s, "error"), `"no materialised CAR under '`) {
+		t.Errorf("no tree: exit %d, %s", code, printed)
+	}
+}
+
+// A sub-tool followed by arguments is the engine's own command: its own
+// output, its own exit code, and nothing of the contract's.
+func TestASubtoolWithArgumentsIsTheEnginesOwnCommand(t *testing.T) {
+	dir := tree(t)
+	code, out, errs := invoke(t, nil, "timeline", dir+"/src", "--out", dir+"/t.jsonl")
+	if code != 0 || !strings.HasPrefix(out, `{"car_dir": "`+dir+`/src", "timeline": "`+dir+`/t.jsonl", "entries": 4, "objects": 3, "relationships": 1, `) || errs != "" {
+		t.Errorf("timeline: exit %d, %q, %q", code, out, errs)
+	}
+	absent := dir + "/absent"
+	if code, out, errs := invoke(t, nil, "timeline", absent); code != 1 || out != "" || !strings.HasPrefix(errs, "no materialised CAR under '"+absent+"'") || strings.Count(errs, "\n") != 1 {
+		t.Errorf("a timeline of no tree: exit %d, %q, %q", code, out, errs)
+	}
+	if code, out, _ := invoke(t, nil, "verify", dir+"/src"); code != 0 || !strings.Contains(out, "CAR run-through passed") {
+		t.Errorf("verify: exit %d, %q", code, out)
+	}
+	if code, _, errs := invoke(t, nil, "verify", absent); code != 2 || !strings.HasPrefix(errs, "no materialised CAR under "+absent) {
+		t.Errorf("verify of no tree: exit %d, %q", code, errs)
+	}
+	for _, argv := range [][]string{{"build", "--batch", dir + "/none"}, {"--batch", dir + "/none"}} {
+		if code, out, errs := invoke(t, nil, argv...); code != 1 || out != "[]\n" || errs != "" {
+			t.Errorf("%v: exit %d, %q, %q", argv, code, out, errs)
+		}
+	}
+	for argv, want := range map[string]int{"--help": 0, "build --help": 0, "timeline -h": 0, "verify --help": 0, "nonsense": 2, "build --in x": 2, "timeline a b": 2, "--no-such-flag": 2} {
+		if code, out, errs := invoke(t, nil, strings.Fields(argv)...); code != want || out != "" || errs == "" {
+			t.Errorf("%s: exit %d (want %d), stdout %q, stderr %q", argv, code, want, out, errs)
+		}
+	}
+}
+
+// What a command stopped on is logged once, in the contract's words.
+func TestAStoppedEngineIsLoggedOnce(t *testing.T) {
+	out := t.TempDir()
+	code, printed, logged := invoke(t, map[string]string{"BYAKUGAN_TIMELINE_INPUT_DIR": t.TempDir(), "BYAKUGAN_TIMELINE_OUT_DIR": out}, "timeline")
+	s := summary(t, printed)
+	if code != exitNothing || strings.Count(logged, "no materialised CAR") != 1 || !strings.HasPrefix(logged, "byakugan timeline: engine: no materialised CAR under '") {
+		t.Errorf("exit %d, %s, logged %q", code, field(t, s, "error"), logged)
+	}
+	code, _, logged = invoke(t, map[string]string{"BYAKUGAN_TIMELINE_INPUT_DIR": t.TempDir(), "BYAKUGAN_TIMELINE_OUT_DIR": out, "BYAKUGAN_TIMELINE_ARGS": "--no-such-flag"}, "timeline")
+	if code != exitConfig || !strings.Contains(logged, "flag provided but not defined: -no-such-flag") || !strings.Contains(logged, "byakugan timeline: engine: engine exited 2 (rejected arguments: ") {
+		t.Errorf("a refused argument: exit %d, logged %q", code, logged)
+	}
+}
+
+func TestBuildFromItsVariablesWithNothingToBuild(t *testing.T) {
+	in, out := t.TempDir(), t.TempDir()+"/car"
+	code, printed, logged := invoke(t, map[string]string{"BYAKUGAN_BUILD_INPUT_DIR": in, "BYAKUGAN_BUILD_OUT_DIR": out}, "build")
+	s := summary(t, printed)
+	if code != exitNothing || field(t, s, "status") != `"nothing"` || field(t, s, "engine") != "[]" || field(t, s, "outputs") != fmt.Sprintf("[%q]", out) {
+		t.Errorf("exit %d: %s", code, printed)
+	}
+	if logged != "byakugan build: 0 sources: 0 processed, 0 skipped, 0 failed\n" {
+		t.Errorf("logged %q", logged)
+	}
+	if _, err := os.Stat(out); err != nil {
+		t.Errorf("the output directory was not made: %v", err)
+	}
+}
+
+// The sub-tools that are Python tools are started, not run here: with this
+// command's arguments, its streams and its exit code.
+func TestPythonSubtoolsAreStarted(t *testing.T) {
+	fake := t.TempDir() + "/python"
+	write(t, fake, "#!/bin/sh\necho \"ran: $*\"\nexit 3\n")
+	if err := os.Chmod(fake, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("BYAKUGAN_PYTHON", fake)
+	for _, argv := range [][]string{{"load"}, {"stix-export"}, {"cti-pull", "--since", "x"}, {"load", "dir", "--force"}, {"timeline", "dir", "--elastic", "http://es"}} {
+		code, out, _ := invoke(t, nil, argv...)
+		if want := "ran: -m byakugan " + strings.Join(argv, " ") + "\n"; code != 3 || out != want {
+			t.Errorf("%v: exit %d, %q, want exit 3 and %q", argv, code, out, want)
+		}
+	}
+	if code, out, _ := invoke(t, map[string]string{"BYAKUGAN_TIMELINE_ARGS": "--namespace x --elastic=http://es"}, "timeline"); code != 3 || out != "ran: -m byakugan timeline\n" {
+		t.Errorf("a timeline from Elasticsearch, from its variables: exit %d, %q", code, out)
+	}
+	t.Setenv("BYAKUGAN_PYTHON", fake+".absent")
+	code, out, errs := invoke(t, nil, "load")
+	if s := summary(t, out); code != exitConfig || field(t, s, "status") != `"config_error"` || !strings.Contains(errs, "could not be started") {
+		t.Errorf("with no interpreter: exit %d, %s, %q", code, out, errs)
+	}
+	if code, out, _ := invoke(t, nil, "load", "dir"); code != exitConfig || out != "" {
+		t.Errorf("with no interpreter, and arguments: exit %d, %q", code, out)
+	}
+}
