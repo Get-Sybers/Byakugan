@@ -54,6 +54,17 @@ All notable changes are documented here, following
   log2timeline container. Both answer as the Python pipeline does, which
   still runs. The sub-directories of a source are read in name order, where
   Python read them in the order the file system listed them.
+- The Go engine can build: `byakugan-parse build` takes the arguments
+  `python -m byakugan` takes and runs every stage in one process, a source
+  in and its tree out (`--in`/`--out`), or every source under a processed
+  tree (`--batch`). It writes the tree the Python pipeline writes, file for
+  file and byte for byte, with `sources.yaml` and the relationship files,
+  prints the same summary and exits with the same code. The pipeline still
+  builds in Python. For a memory image the build runs `byakugan-anamnesis`,
+  found by `$BYAKUGAN_ANAMNESIS_BIN`, beside `byakugan-parse` or on `PATH`.
+  It has no `--stix`: the STIX export is Python. The manifests it writes
+  reach Go as `go/internal/pipeline/source_manifests.json`
+  (`python -m byakugan.gen_sources --write-go`).
 - `go/anamnesis`, a Go port of the Anamnesis `car.db` reader
   (`load_anamnesis_car`), with its own command, `byakugan-anamnesis`. It is a
   sibling Go module because it needs SQLite, like `go/l1physical`; the engine
@@ -122,6 +133,10 @@ All notable changes are documented here, following
 
 ### Changed
 
+- The Go enrichment renders a row's native record once for its three
+  identifier lifts, and runs each pattern only on text that could match it.
+  The results are the same; enrichment of a large source takes about half
+  the time.
 - Go 1.27.5 is now the minimum, up from 1.27.1, in all three Go modules. CI
   installs the version `go.mod` names, and 1.27.1 carries standard-library
   advisories, one of which (GO-2026-7038, in `encoding/json`) failed the
@@ -133,10 +148,6 @@ All notable changes are documented here, following
   `SSOT/utils/generator/`. Import names and commands are unchanged:
   `byakugan/elastic` and `byakugan/<name>.py` are links to the moved files, as
   `byakugan/_schema` already is to the schema directory.
-- The Go enrichment renders a row's native record once for its three
-  identifier lifts, and runs each pattern only on text that could match it.
-  The results are the same; enrichment of a large source takes about half
-  the time.
 - `model/` moved to `SSOT/model/`. Its scripts are now run from there
   (`python SSOT/model/generate.py`, `python SSOT/model/projection/validate.py`,
   `python SSOT/model/projection/render_elastic.py`); `make regen`,

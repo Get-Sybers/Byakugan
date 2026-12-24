@@ -26,6 +26,7 @@ build: ## the Go engine and the car.db reader (go/bin/)
 # SSOT/model/superset and SSOT/model/relationships snapshots it writes.
 regen: ## regenerate every generated layer, in dependency order, then run drift
 	$(PYTHON) -m byakugan.build_data_model --write-go-model
+	$(PYTHON) -m byakugan.gen_sources --write-go
 	$(PYTHON) SSOT/utils/generator/go_inputs.py
 	$(MAKE) -C go gen-ir
 	$(PYTHON) tests/gen_go_store_vectors.py
@@ -45,6 +46,7 @@ drift: ## every drift gate and validator: the generated layers match their sourc
 	$(MAKE) -C go gen-ir-check ir-check
 	$(MAKE) -C go/l1physical ddl-check
 	$(PYTHON) -m byakugan.build_data_model --check-go-model
+	$(PYTHON) -m byakugan.gen_sources --check-go
 	$(PYTHON) SSOT/utils/generator/go_inputs.py --check
 	$(PYTHON) tests/gen_go_store_vectors.py --check
 	$(PYTHON) tests/gen_go_anamnesis_vectors.py --check

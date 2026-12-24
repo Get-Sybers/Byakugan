@@ -86,6 +86,34 @@ func (o *Object) sortedKeys() []string {
 // Int builds an int Value from an int64.
 func Int(i int64) Value { return big.NewInt(i) }
 
+// Clone returns a copy of v that shares no object and no list with it: what a
+// value becomes when it is written as JSON and read back. Numbers and strings
+// are never changed in place, so they are shared.
+func Clone(v Value) Value {
+	switch x := v.(type) {
+	case *Object:
+		if x == nil {
+			return v
+		}
+		o := &Object{keys: make([]string, len(x.keys)), m: make(map[string]Value, len(x.keys))}
+		copy(o.keys, x.keys)
+		for k, val := range x.m {
+			o.m[k] = Clone(val)
+		}
+		return o
+	case []Value:
+		if x == nil {
+			return v
+		}
+		out := make([]Value, len(x))
+		for i, val := range x {
+			out[i] = Clone(val)
+		}
+		return out
+	}
+	return v
+}
+
 // Str renders a SCALAR value the way Python str() does — the fields-guid
 // join and RENDER_STR rendering (containers go through Canonical instead;
 // see the ids package's Render).

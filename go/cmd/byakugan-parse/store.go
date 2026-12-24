@@ -8,7 +8,6 @@ import (
 	"os"
 
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
-	"github.com/Get-Sybers/Byakugan/go/internal/record"
 	"github.com/Get-Sybers/Byakugan/go/internal/store"
 )
 
@@ -98,13 +97,7 @@ func cmdStoreRead(args []string) int {
 		fmt.Fprintln(os.Stderr, "byakugan-parse store-read: --car-dir is required")
 		return 2
 	}
-	var names []string
-	for _, o := range splitComma(*objects) {
-		if s := record.Strip(o); s != "" {
-			names = append(names, s)
-		}
-	}
-	events, err := store.ReadEvents(*carDir, names)
+	events, err := store.ReadEvents(*carDir, splitNames(*objects))
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "byakugan-parse store-read: %v\n", err)
 		return 1
