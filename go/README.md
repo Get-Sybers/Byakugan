@@ -23,7 +23,7 @@ Python drift gates and the test suite.
 
 | package | what |
 | --- | --- |
-| `internal/pyjson` | Python-faithful value model + JSON codec (`Dumps`, `Canonical`, `Str`) — byte-identical to CPython `json` / `str()`; vectors under `testdata/` |
+| `internal/pyjson` | Python-faithful value model + JSON codec (`Dumps`, `Canonical`, `Str`, `Clone`) — byte-identical to CPython `json` / `str()`; vectors under `testdata/` |
 | `internal/ids` | the identity recipe of `byakugan/ids.py`: uuid5 chain, `Mint`, `GuidOf`, `Render`, `FieldsGuid` — pinned to `SSOT/model/spindle/golden.yml` via the IR |
 | `internal/pyre` | Python-regex adapter: RE2 compile + the start-anchored negative-lookahead idiom as {deny, accept} pairs, `re.search` and `re.match`; vectors under `testdata/` |
 | `internal/ir` | embedded IR load + validation |
@@ -42,9 +42,10 @@ Python drift gates and the test suite.
 | `internal/nativeids` | the volume GUID, MAC address and USB device serial a row carries only as text in its native record, ported from `byakugan/native_ids.py`; vectors under `testdata/` |
 | `internal/superset` | one source's relationship timeline, ported from `byakugan/superset.py`: the declared edges between its events, and the store that writes `car_relationships.jsonl`, `car_inferred.jsonl` and `car_content.jsonl`; vectors under `testdata/` |
 | `internal/derive` | the derived pass, ported from `byakugan/derive.py`: links on a shared identity, actor edges, inferred nodes and content nodes; vectors under `testdata/` |
-| `internal/pipeline` | how the engine finds its inputs, being ported from `byakugan/pipeline.py`: so far which maps a file is routed to, which files make one source and which sources a processed tree holds; vectors under `testdata/` |
+| `internal/parse` | one file through the maps it is routed to: what `parse` prints and what a build feeds to enrichment |
+| `internal/pipeline` | the build, ported from `byakugan/pipeline.py`: which sources a processed tree holds, which files make one and which maps each is routed to, then one source through every stage into its tree, and a batch of them; vectors under `testdata/` |
 | `internal/store` | the row store, ported from `byakugan/store.py`: events in, the `car_<object>.jsonl` tree out, and the readers of a written tree; vectors under `testdata/` |
-| `cmd/byakugan-parse` | CLI: `parse` (adapters `none`/`winevt`/`jlecmd`, adapter-route-key fan-out) emits PyDumps event lines in input order; `split-l2t` writes the per-parser table files + a JSON summary; `ir-check` validates the embedded IR, byte-compares `--in`, and FAILS on any unported IR predicate; `store-export` and `store-read` write and read the row tree; `enrich` runs the whole enrichment stage over one source's events; `fold` folds the rows of one event into one; `native-ids` prints the identifiers each row's native record carries; `relationships` writes a source's relationship timeline, and `derive` works it out again over a written tree; `discover` lists the sources of a processed tree and `route` says how one source's files are read |
+| `cmd/byakugan-parse` | CLI: `parse` (adapters `none`/`winevt`/`jlecmd`, adapter-route-key fan-out) emits PyDumps event lines in input order; `split-l2t` writes the per-parser table files + a JSON summary; `ir-check` validates the embedded IR, byte-compares `--in`, and FAILS on any unported IR predicate; `store-export` and `store-read` write and read the row tree; `enrich` runs the whole enrichment stage over one source's events; `fold` folds the rows of one event into one; `native-ids` prints the identifiers each row's native record carries; `relationships` writes a source's relationship timeline, and `derive` works it out again over a written tree; `discover` lists the sources of a processed tree and `route` says how one source's files are read; `build` is every stage in one process, a source in and its tree out |
 
 ## How the pipeline uses it
 
@@ -228,17 +229,35 @@ reaches. A gate's `\d` is an ASCII digit (the `pyre` delta below), so a SID
 written with other digits is not a real one here. And a time that is a NaN
 or a list is refused, as in enrichment.
 
-## Finding and routing sources
+## The build: one source in, its tree out
 
-`internal/pipeline` is the port of `byakugan/pipeline.py`, the stage that
-decides what the others run on. Its first step is in: finding sources and
-routing their files. The build itself (parse, enrich, store, relationships,
-in one process) is the next step, and the pipeline still does both in Python.
+`internal/pipeline` is the port of `byakugan/pipeline.py`: it decides what
+the other stages run on, and runs them. The pipeline does not call it yet;
+`python -m byakugan` still builds in Python, with this binary as its parser.
 
 ```sh
+byakugan-parse build --in FILE|DIR --out DIR [--artefacts k1,k2] [--host H] [--derive]
+byakugan-parse build --batch DIR [--out ROOT] [--force] [--derive]
 byakugan-parse discover --processed DIR
 byakugan-parse route --in FILE|DIR
 ```
+
+`build` takes the arguments `python -m byakugan` takes and does the whole
+build in one process: it parses the source's files with the maps they are
+routed to (or reads a memory image's `car.db`), enriches the events against
+each other and no others, and writes the tree:
+
+- a `car_<object>.jsonl` for each object that has rows;
+- `sources.yaml`, the manifests of the sources that contributed;
+- `car_relationships.jsonl`, and with `--derive` the derived edges in it,
+  `car_inferred.jsonl` and `car_content.jsonl`.
+
+Stdout gets one line of JSON, the summary the Python pipeline prints, and
+the exit code is the same: 0 when something was built, 1 when nothing was.
+`--batch` builds every source under a processed tree into
+`<out>/<source name>`, one after another. A source that is built already
+(its `car_relationships.jsonl` exists) is passed over unless `--force` is
+given, and a source that fails does not stop the rest.
 
 `discover` prints the sources under a processed tree, one line each
 (`[name, path, host]`), in the order they are built. A source is found by
@@ -254,18 +273,49 @@ file name, first match wins, from the `routes` table of the embedded IR; a
 `.jsonl` file whose own name matches nothing is routed by its parent
 directory, which in the flat layout names the tool.
 
-`python tests/gen_go_pipeline_vectors.py` records the vectors from the
-Python module: 316 file names, 26 files that are or are not raw containers,
-and trees written from a list of their files, directories and links.
-`tests/test_go_pipeline.py` compares the two on the trees the discovery
-tests write.
+Three things the build needs that are not Go code of this module:
 
-One deliberate difference: the sub-directories of a source are read in name
-order. Python reads them in whatever order the file system lists them, so
-the order of a nested source's rows could differ from one machine to
-another; a directory's own files were always in name order. And a host
-directory's name is upper-cased by Go's rules (delta 9 in
-[DESIGN.md](DESIGN.md)).
+- **The manifests.** A manifest says how a source's rows were derived, and
+  depends only on the maps. `python -m byakugan.gen_sources --write-go`
+  renders each as the YAML document the Python pipeline writes, into
+  `internal/pipeline/source_manifests.json`, which is embedded; `make regen`
+  runs it and `make drift` checks it. The engine has no YAML writer.
+- **The `car.db` reader.** It is another module's binary, because it needs
+  SQLite. The build runs `byakugan-anamnesis`: the one `$BYAKUGAN_ANAMNESIS_BIN`
+  names, else the one beside `byakugan-parse`, else one on `PATH`.
+- **The STIX export.** It is Python and stays Python, so `build` has no
+  `--stix`: whatever runs a build calls `python -m byakugan.stix export`
+  after it.
+
+How it is held to the Python pipeline:
+
+- `python tests/gen_go_pipeline_vectors.py` records what the Python module
+  answers for 316 file names, 26 files that are or are not raw containers,
+  and trees written from a list of their files, directories and links;
+  `tests/test_go_pipeline.py` compares discovery and routing on the trees
+  the discovery tests write.
+- `tests/test_go_build.py` builds every source of `tests/port_sources.py`
+  with both, with and without `--derive`, and compares the trees file for
+  file and byte for byte, the summaries and the exit codes; then the same
+  for a batch, for maps and hosts named by the caller, and for three sources
+  of about 3,000 events each, written at random from a seed so that many
+  rows share a time, a pid, a hash or an account.
+
+Deliberate differences from the Python pipeline:
+
+- The sub-directories of a source are read in name order. Python reads them
+  in whatever order the file system lists them, so the order of a nested
+  source's rows could differ from one machine to another; a directory's own
+  files were always in name order.
+- A failed source's error is Go's text. Python's is `<ExceptionName>:
+  <message>`.
+- A host directory's name is upper-cased by Go's rules (delta 9 in
+  [DESIGN.md](DESIGN.md)).
+
+On a source of 40,000 records (42,000 events, 51,000 relationships) the
+build takes about 9 seconds here, against 12 to 17 for the Python pipeline
+with this binary as its parser. Most of what is left is JSON encoding and
+garbage collection; none of it has been tuned.
 
 ## The `car.db` reader
 

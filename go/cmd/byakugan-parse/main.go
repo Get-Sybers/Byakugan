@@ -12,6 +12,8 @@
 //	byakugan-parse derive --car-dir DIR
 //	byakugan-parse discover --processed DIR
 //	byakugan-parse route --in FILE|DIR
+//	byakugan-parse build --in FILE|DIR --out DIR [--artefacts k1,k2] [--host H] [--derive]
+//	byakugan-parse build --batch DIR [--out ROOT] [--force] [--derive]
 //
 // `parse` emits one PyDumps-encoded CAR event per stdout line, in input order,
 // byte-identical to the Python reference — optionally reshaping each record
@@ -26,6 +28,7 @@
 // with --derive the edges, inferred nodes and content nodes the data implies;
 // `derive` does both again over a written tree. `discover` lists the sources
 // a processed tree holds, and `route` says how one source's files are read.
+// `build` is all of it in one process: a source in, its tree out.
 package main
 
 import (
@@ -36,12 +39,10 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/Get-Sybers/Byakugan/go/internal/adapt"
 	"github.com/Get-Sybers/Byakugan/go/internal/ir"
-	"github.com/Get-Sybers/Byakugan/go/internal/normalize"
+	"github.com/Get-Sybers/Byakugan/go/internal/parse"
 	"github.com/Get-Sybers/Byakugan/go/internal/predicates"
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
-	"github.com/Get-Sybers/Byakugan/go/internal/readers"
 	"github.com/Get-Sybers/Byakugan/go/internal/record"
 	"github.com/Get-Sybers/Byakugan/go/internal/split"
 )
@@ -65,6 +66,8 @@ func usage() {
   byakugan-parse derive --car-dir DIR
   byakugan-parse discover --processed DIR
   byakugan-parse route --in FILE|DIR
+  byakugan-parse build --in FILE|DIR --out DIR [--artefacts k1,k2] [--host H] [--derive]
+  byakugan-parse build --batch DIR [--out ROOT] [--force] [--derive]
 `)
 }
 
@@ -100,6 +103,8 @@ func run(args []string) int {
 		return cmdDiscover(args[1:])
 	case "route":
 		return cmdRoute(args[1:])
+	case "build":
+		return cmdBuild(args[1:])
 	case "-h", "--help", "help":
 		usage()
 		return 0
@@ -115,156 +120,49 @@ func cmdParse(args []string) int {
 	in := fs.String("in", "", "input file (required)")
 	artefacts := fs.String("artefacts", "", "comma-separated artefact map keys (required)")
 	host := fs.String("host", "", "source_host fallback where the map derives none")
-	adapter := fs.String("adapter", "none", "input adapter: none | winevt | jlecmd")
+	adapter := fs.String("adapter", parse.None, "input adapter: none | winevt | jlecmd")
 	_ = fs.Parse(args)
 	if *in == "" || *artefacts == "" {
 		fmt.Fprintln(os.Stderr, "byakugan-parse parse: --in and --artefacts are required")
 		return 2
 	}
-	switch *adapter {
-	case "none", "winevt", "jlecmd":
-	default:
+	if !parse.ValidAdapter(*adapter) {
 		fmt.Fprintf(os.Stderr, "byakugan-parse parse: unknown adapter %q\n", *adapter)
 		return 2
 	}
-	// [a.strip() for a in artefacts.split(",") if a.strip()]
-	var arts []string
-	for _, a := range splitComma(*artefacts) {
-		if s := record.Strip(a); s != "" {
-			arts = append(arts, s)
-		}
-	}
-	// pipeline._consume's adapter fan-out, carried by the IR's `adapters`
-	// section: a lone ADAPTER ROUTE KEY expands to the maps it feeds
-	// (l2t_winevt → every evtx map; jlecmd_dest → itself). A caller that
-	// names the maps outright (the parity harness does) is left alone.
-	if *adapter != "none" && len(arts) == 1 {
-		if maps, err := adapterMaps(arts[0], *adapter); err != nil {
-			fmt.Fprintf(os.Stderr, "byakugan-parse parse: %v\n", err)
-			return 1
-		} else if maps != nil {
-			arts = maps
-		}
-	}
-
 	out := bufio.NewWriterSize(os.Stdout, 1<<20)
-	// emit runs every artefact map over ONE (already reshaped) record.
-	emit := func(obj *pyjson.Object) error {
-		rec := record.New(obj)
-		for _, art := range arts {
-			ev, err := normalize.Normalize(art, rec)
-			if err != nil {
-				return err
-			}
-			if ev == nil {
-				continue
-			}
-			// pipeline fills the caller-supplied default AFTER normalize:
-			// `if not ev.get("source_host"): ev["source_host"] = default_host`
-			if sh, _ := ev.Get("source_host"); !record.Truthy(sh) {
-				if *host != "" {
-					ev.Set("source_host", *host)
-				} else {
-					ev.Set("source_host", nil)
-				}
-			}
-			s, err := pyjson.Dumps(ev)
-			if err != nil {
-				return err
-			}
-			_, _ = out.WriteString(s)
-			_ = out.WriteByte('\n')
+	err := parse.File(*in, splitNames(*artefacts), *adapter, *host, func(ev *pyjson.Object) error {
+		s, err := pyjson.Dumps(ev)
+		if err != nil {
+			return err
 		}
-		return nil
-	}
-	err := readers.ForEach(*in, func(v pyjson.Value) error {
-		obj, ok := v.(*pyjson.Object)
-		if !ok {
-			// Python's engine would crash on a non-object record too — the
-			// live JSONL lanes only ever carry objects.
-			return fmt.Errorf("record is not a JSON object")
-		}
-		switch *adapter {
-		case "winevt":
-			// one wrapped Plaso row → at most one EvtxECmd-shaped record;
-			// an unmapped (channel, EventId) leaves the row raw (dropped).
-			shaped, err := adapt.Winevt(obj)
-			if err != nil {
-				return err
-			}
-			if shaped == nil {
-				return nil
-			}
-			return emit(shaped)
-		case "jlecmd":
-			// one jump-list record → one flat record per DestListEntry.
-			flats, err := adapt.Jlecmd(obj)
-			if err != nil {
-				return err
-			}
-			for _, flat := range flats {
-				if err := emit(flat); err != nil {
-					return err
-				}
-			}
-			return nil
-		default:
-			return emit(obj)
-		}
+		_, _ = out.WriteString(s)
+		return out.WriteByte('\n')
 	})
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "byakugan-parse parse: %v\n", err)
-		return 1
+	if err == nil {
+		err = out.Flush()
 	}
-	if err := out.Flush(); err != nil {
+	if err != nil {
 		fmt.Fprintf(os.Stderr, "byakugan-parse parse: %v\n", err)
 		return 1
 	}
 	return 0
 }
 
-// splitComma splits on "," (strings.Split, kept tiny and dependency-free
-// beside record.Strip's Python whitespace rule).
-func splitComma(s string) []string {
+// splitNames is Python's [a.strip() for a in s.split(",") if a.strip()]: the
+// names in a comma-separated flag.
+func splitNames(s string) []string {
 	var out []string
 	start := 0
 	for i := 0; i <= len(s); i++ {
 		if i == len(s) || s[i] == ',' {
-			out = append(out, s[start:i])
+			if a := record.Strip(s[start:i]); a != "" {
+				out = append(out, a)
+			}
 			start = i + 1
 		}
 	}
 	return out
-}
-
-// adapterMaps resolves an ADAPTER ROUTE KEY (ir.adapters) to the map keys it
-// fans out to, when that entry is driven by `adapter`. nil means `key` is not
-// such a route key — the caller keeps what it was given.
-func adapterMaps(key, adapter string) ([]string, error) {
-	doc, err := ir.Load()
-	if err != nil {
-		return nil, err
-	}
-	entry := ir.Get(doc, "adapters", key)
-	if entry == nil {
-		return nil, nil
-	}
-	if name, _ := ir.Get(entry, "adapter").(string); name != adapter {
-		return nil, nil
-	}
-	lst, ok := ir.Get(entry, "maps").([]pyjson.Value)
-	if !ok {
-		return nil, fmt.Errorf("ir: adapters.%s has no maps list", key)
-	}
-	maps := make([]string, 0, len(lst))
-	for _, m := range lst {
-		s, ok := m.(string)
-		if !ok {
-			return nil, fmt.Errorf("ir: adapters.%s.maps holds a non-string", key)
-		}
-		maps = append(maps, s)
-	}
-	return maps, nil
 }
 
 func cmdSplitL2t(args []string) int {

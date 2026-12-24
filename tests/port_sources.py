@@ -181,6 +181,101 @@ def memory_source(root) -> str:
     return car_db
 
 
+def bulk_source(root, seed: int, records: int = 3000) -> str:
+    """One host's event log, written at random from a seed: a few dozen
+    processes whose pids are reused, each with a parent that may or may not be
+    in the log, and files, modules, connections, registry values, opened
+    processes, injected threads, logons and logoffs spread over a few seconds,
+    so that many rows share a time, a pid, a hash or an account. What the
+    small sources cannot show is whether two engines break ties alike."""
+    import random
+    rng = random.Random(seed)
+    src = root / f"bulk-{seed}"
+    src.mkdir()
+    procs: list[dict] = []
+    hashes = ["SHA256=" + f"{i:064x}" + ",MD5=" + f"{i:032x}" for i in range(1, 9)]
+    sids = ["S-1-5-18", "S-1-5-19"] + [f"S-1-5-21-1-2-3-{1000 + i}" for i in range(6)]
+
+    def when() -> tuple[str, str]:
+        second, milli = rng.randrange(0, 40), rng.choice([0, 0, 0, 250, 500])
+        return (f"2020-01-01 00:00:{second:02d}.{milli:03d}", f"2020-01-01T00:00:{second:02d}Z")
+
+    def proc(gone: bool = False) -> dict:
+        """A process of the log; now and then one whose creation is not in it
+        (it may still end in it); and, where `gone` allows, one that is never
+        a row itself, with a pid no process has."""
+        roll = rng.random()
+        if procs and roll < 0.88:
+            return rng.choice(procs)
+        if gone and roll > 0.96:
+            n = rng.randrange(4)
+            return {"ProcessGuid": "{GONE-%d}" % n, "ProcessId": str(900 + n), "Image": r"C:\gone%d.exe" % n}
+        n = rng.randrange(5)
+        return {"ProcessGuid": "{LOST-%d}" % n, "ProcessId": str(rng.randrange(100, 140)), "Image": r"C:\lost%d.exe" % n}
+
+    out = []
+    for rid in range(1, records + 1):
+        utc, iso = when()
+        kind = rng.choices(["create", "file", "module", "flow", "registry", "access", "thread", "end",
+                            "delete", "logon", "logoff", "new"], [8, 14, 10, 8, 8, 4, 4, 3, 4, 5, 4, 3])[0]
+        if kind == "create" or not procs:
+            p = {"ProcessGuid": "{P-%d}" % len(procs), "ProcessId": str(rng.randrange(100, 140)),
+                 "Image": r"C:\bin\tool%d.exe" % rng.randrange(12)}
+            parent = proc(gone=True)
+            data = {**p, "UtcTime": utc, "CommandLine": f"tool /{rid}", "User": rf"CORP\user{rng.randrange(4)}",
+                    "ParentProcessGuid": parent["ProcessGuid"], "ParentProcessId": parent["ProcessId"],
+                    "ParentImage": parent["Image"]}
+            if rng.random() < 0.6:
+                data["Hashes"] = rng.choice(hashes)
+            procs.append(p)
+            out.append(_sysmon(1, rid, data))
+        elif kind == "file":
+            out.append(_sysmon(11, rid, {**proc(gone=True), "UtcTime": utc, "TargetFilename": rng.choice(
+                [r"C:\bin\TOOL%d.exe" % rng.randrange(12), r"C:\Users\u\f%d.txt" % rng.randrange(30)])}))
+        elif kind == "delete":
+            out.append(_sysmon(23, rid, {**proc(), "UtcTime": utc, "Hashes": rng.choice(hashes),
+                                         "TargetFilename": r"C:\bin\tool%d.exe" % rng.randrange(12)}))
+        elif kind == "module":
+            out.append(_sysmon(7, rid, {**proc(gone=True), "UtcTime": utc, "ImageLoaded": r"C:\lib%d.dll" % rng.randrange(9),
+                                        "Hashes": rng.choice(hashes)}))
+        elif kind == "flow":
+            out.append(_sysmon(3, rid, {**proc(), "UtcTime": utc, "Protocol": "tcp", "SourceIp": "10.0.0.5",
+                                        "SourcePort": str(rng.randrange(49152, 49160)),
+                                        "DestinationIp": f"203.0.113.{rng.randrange(1, 9)}", "DestinationPort": "443"}))
+        elif kind == "registry":
+            out.append(_sysmon(13, rid, {**proc(), "UtcTime": utc, "EventType": "SetValue",
+                                         "TargetObject": r"HKLM\Software\Run\v%d" % rng.randrange(9),
+                                         "Details": f"value {rid}"}))
+        elif kind == "end":
+            out.append(_sysmon(5, rid, {**proc(), "UtcTime": utc}))
+        elif kind in ("access", "thread"):
+            a, b = proc(), proc(gone=True)
+            if kind == "access":
+                out.append(_sysmon(10, rid, {
+                    "UtcTime": utc, "SourceProcessGUID": a["ProcessGuid"], "SourceProcessId": a["ProcessId"],
+                    "SourceImage": a["Image"], "TargetProcessGUID": b["ProcessGuid"],
+                    "TargetProcessId": b["ProcessId"], "TargetImage": b["Image"], "GrantedAccess": "0x1010"}))
+            else:
+                out.append(_sysmon(8, rid, {
+                    "UtcTime": utc, "SourceProcessGuid": a["ProcessGuid"], "SourceProcessId": a["ProcessId"],
+                    "SourceImage": a["Image"], "TargetProcessGuid": b["ProcessGuid"],
+                    "TargetProcessId": b["ProcessId"], "TargetImage": b["Image"],
+                    "NewThreadId": str(rid), "StartAddress": "0x%X" % rng.randrange(1 << 20)}))
+        elif kind == "new":
+            out.append(evtx(4688, rid, "Security", {
+                "SubjectUserSid": rng.choice(sids), "SubjectUserName": "u", "SubjectLogonId": "0x%x" % rng.randrange(1, 12),
+                "NewProcessId": hex(rng.randrange(100, 140)), "ProcessId": hex(rng.randrange(100, 140)),
+                "NewProcessName": r"C:\bin\tool%d.exe" % rng.randrange(12), "TargetUserSid": "S-1-0-0",
+                "TargetUserName": "-"}, iso))
+        else:
+            luid = rng.choice(["0x3e7", "0x0"] + ["0x%x" % n for n in range(1, 12)])
+            data = {"SubjectUserSid": rng.choice(sids), "SubjectUserName": "u", "SubjectLogonId": rng.choice(["0x3E7", "0x5"]),
+                    "TargetUserSid": rng.choice(sids), "TargetUserName": "t", "TargetLogonId": luid, "LogonType": "2"}
+            out.append(evtx(4624 if kind == "logon" else 4634, rid, "Security", data, iso))
+    (src / "Bulk_EvtxECmd_Output.json").write_text("\n".join(json.dumps(r) for r in out) + "\n", encoding="utf-8")
+    return str(src)
+
+
 def sources(root) -> list[tuple[str, str, str | None]]:
     """The shared real sources, then the three written here."""
     return _real_sources(root) + [("links-host", host_source(root), None),

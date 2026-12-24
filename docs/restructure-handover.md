@@ -1,7 +1,7 @@
 # Restructure handover: what to do with `byakugan/`
 
 Written 2026-12-24, in the working session that reviewed `main` and the first
-`SSOT` attempt and landed the first nine pull requests into `SSOT`. It is
+`SSOT` attempt and landed the first ten pull requests into `SSOT`. It is
 meant to be read cold: by the owner, or by a new session that has none of
 that context.
 
@@ -24,7 +24,7 @@ Decisions the owner has made:
   files do not live under `SSOT/`.
 
 `main` is at `e6ed2b6`: the working product, untouched. `SSOT` is `main` plus
-nine pull requests:
+ten pull requests:
 
 | pull request | what it did |
 | --- | --- |
@@ -37,6 +37,7 @@ nine pull requests:
 | 151 | the second step of enrichment in Go: the native identifiers |
 | 153 | the last step of enrichment in Go (the links and inheritance, and the `enrich` command), then the relationship timeline in Go (the declared edges and the derived pass, and the `relationships` and `derive` commands) |
 | 154 | the pipeline's first step in Go: finding sources and routing their files, and the `discover` and `route` commands |
+| 155 | the build in Go: `byakugan-parse build` runs every stage in one process, for one source or a batch |
 
 [Issue 152](https://github.com/Get-Sybers/Byakugan/issues/152) tracks the
 port: each step, each engine module, what still imports it and what each
@@ -226,7 +227,8 @@ it replaces before that Python is deleted:
 | 2c | the rest of `enrich`: owner and parent links, the LUID and session joins, the Zeek and DNS stamps, inheritance, canonical accounts | ported in 153 (`go/internal/enrich`); `byakugan-parse enrich` runs the whole stage |
 | 3 | `superset` and `derive`: declared and derived relationships, inferred nodes | ported in 153 (`go/internal/superset`, `go/internal/derive`); `byakugan-parse relationships` and `derive` run them |
 | 4a | `pipeline`: which sources a processed tree holds, which files make one, which maps each is routed to | ported in 154 (`go/internal/pipeline`); `byakugan-parse discover` and `route` |
-| 4b | `pipeline`: the build of one source and batch mode (`process_file`, `run_batch`), then the switch to it | next |
+| 4b | `pipeline`: the build of one source and batch mode (`process_file`, `run_batch`) | ported in 155; `byakugan-parse build` |
+| 4c | switching `byakugan build` to the Go build | the owner's call: see below |
 | 5 | `verify`, then `timeline` | |
 | 6 | `crosssource`, the read side of `l1physical` | |
 | 7 | `analytics` and `sigma` | |
@@ -242,8 +244,9 @@ How a stage is ported, as stage 1 did it:
    rows without Python, and `byakugan-parse relationships --derive` over the
    same enriched events writes the three relationship files
    (`tests/test_go_derive.py` holds the whole tree against the Python
-   pipeline). What is missing is what decides which maps a file gets and
-   writes the source manifests: the pipeline itself (stage 4).
+   pipeline). Since 155 `byakugan-parse build` does all of it in one
+   process, files to tree, and the subcommands remain as the seams the
+   parity tests use.
 3. Record vectors from the Python module with a recorder that has a `--check`
    mode (`tests/gen_go_store_vectors.py`), commit them under the package's
    `testdata/`, and replay them with `go test`.
@@ -331,28 +334,49 @@ What stage 3 found:
   is not a string, so an unquoted `on:` (which YAML reads as `true`) fails
   the drift check instead of voiding a rule's scope.
 
-What stage 4b has to settle (4a, finding and routing, needed none of it):
+What stage 4 found and settled:
 
 - **`sources.yaml`.** Each build writes the manifests of the maps that
   contributed, as YAML, from `sources_model.build_source_doc`, a Python
-  generator. A manifest depends only on the maps, so it can be rendered when
-  the maps change and embedded in Go, like the rules: no YAML writer in the
-  engine, and the file stays byte for byte.
-- **The `car.db` reader is another module's binary.** The build either runs
-  `byakugan-anamnesis`, as Python runs `byakugan-parse` today, or is linked
-  with it from a module that may depend on both. Running it keeps the engine
-  module free of dependencies.
-- **The parse loop lives in the command.** `cmd/byakugan-parse` reads a
-  file, adapts and normalises it inline; the build needs that as a function.
+  generator. A manifest depends only on the maps, so
+  `python -m byakugan.gen_sources --write-go` renders them when the maps
+  change and the build embeds them, like the rules: no YAML writer in the
+  engine, and the file stays byte for byte. The `sensor_version` in them is
+  the package version at generation time.
+- **The `car.db` reader is another module's binary.** The build runs
+  `byakugan-anamnesis` (`$BYAKUGAN_ANAMNESIS_BIN`, else beside
+  `byakugan-parse`, else on `PATH`), as Python runs `byakugan-parse` today.
+  That keeps the engine module free of dependencies.
+- **The parse loop is a package now** (`go/internal/parse`): the `parse`
+  command and the build both call it.
+- **Events are copied where JSON used to separate them.** The Python
+  pipeline read each event from the parser as JSON, so no two shared
+  anything. In one process they could share what their record held, and
+  enrichment changes events in place: the build clones each event as it
+  leaves the parser (`pyjson.Clone`).
+- **Small sources cannot show ties.** Whether two engines break ties alike
+  only shows on many rows that share a time, a pid or a hash.
+  `port_sources.bulk_source` writes such a source at random from a seed;
+  the two builds agree on every one tried, up to 42,000 events.
+- **The first whole build showed the lifts were slow.** Enrichment rendered
+  each native record three times and ran every pattern over it. It now
+  renders once and tests cheaply for what a pattern cannot match without.
+  The build is still only about half again as fast as the Python pipeline
+  (which already parses in Go): JSON encoding and garbage collection are
+  what is left, untuned.
+
+What is left of stage 4 is the switch, and it is the owner's call:
+
+- **The image ships one Go binary and would need two.** `byakugan build`
+  running the Go build means GoDFIR-toolz builds `byakugan-anamnesis` as
+  well, and sets nothing else: the build finds it beside `byakugan-parse`.
 - **`--stix` stays Python.** The batch's optional STIX step calls the Python
   export, so whatever runs a Go build still calls Python for it.
-- **The switch is the owner's call.** Making `byakugan build` run the Go
-  build changes what runs in the image, which today ships one Go binary and
-  would need two. The Go build can land and be proven identical first, with
-  the pipeline still Python.
 - **An error's text is the language's.** A failed source is reported as
-  `"<ExceptionName>: <message>"`; a Go build cannot say `KeyError`. Agree
-  what a consumer may rely on there before the switch.
+  `"<ExceptionName>: <message>"` by Python; the Go build cannot say
+  `KeyError`. Agree what a consumer may rely on there before the switch.
+- **Row order in a nested source.** The Go build reads sub-directories in
+  name order; Python read them as the file system listed them.
 
 The parse stage was ported this way before: the Go code was proven
 byte-identical to the Python path, the vectors were committed under

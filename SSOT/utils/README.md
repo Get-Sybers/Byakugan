@@ -9,7 +9,7 @@ assembled. This folder holds the tools that work on it.
 | --- | --- | --- |
 | `schema_gen.py` | writes the generated files under `SSOT/model/schema/` | `python -m byakugan.schema_gen` (`--check` verifies without writing) |
 | `conform.py` | the conformance rules over `SSOT/model/schema/` and the files generated from it | `python -m byakugan.conform --strict` |
-| `gen_sources.py` | exports the per-source manifests for reading | `python -m byakugan.gen_sources --out DIR` |
+| `gen_sources.py` | exports the per-source manifests for reading, and writes them as the Go build embeds them (`go/internal/pipeline/source_manifests.json`) | `python -m byakugan.gen_sources --out DIR`; `--write-go` (`--check-go` verifies without writing) |
 | `sources_model.py` | builds the per-source manifests from the maps, and holds `DERIVATIONS`, the hand-written provenance of each source | imported |
 | `build_data_model.py` | rebuilds the CAR model and the CAR + ATT&CK superset from `SSOT/model/sources/` | imported by the engine on every run; `python -m byakugan.build_data_model --write DIR` exports it, and `--write-go-model` writes the copy the Go engine embeds (`go/internal/carmodel/car_model.json`) |
 | `schemadata.py` | finds the `SSOT/model/schema/` directory at run time | imported |
