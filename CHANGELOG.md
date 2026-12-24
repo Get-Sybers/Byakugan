@@ -69,6 +69,12 @@ All notable changes are documented here, following
 
 ### Changed
 
+- The Elastic runtime (`byakugan.elastic`) moved to `elastic/loader/`, and the
+  generators and checks (`schema_gen`, `conform`, `gen_sources`,
+  `sources_model`, `build_data_model`, `schemadata`) moved to
+  `SSOT/utils/generator/`. Import names and commands are unchanged:
+  `byakugan/elastic` and `byakugan/<name>.py` are links to the moved files, as
+  `byakugan/_schema` already is to `model/schema`.
 - The workflows run with a read-only token that is never persisted in the
   checkout, and superseded runs of the same ref are cancelled.
 

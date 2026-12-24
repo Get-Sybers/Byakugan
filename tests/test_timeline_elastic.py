@@ -1,7 +1,7 @@
 """`byakugan timeline --elastic`: the SAME timeline.jsonl, byte-for-byte,
 whether it is built from car.db/superset.db or from the logs-car.* data
 streams `byakugan load` populated (epic #99 phase 5) — the correctness
-anchor for byakugan/elastic/inverse_projection.py + timeline.py's Elastic
+anchor for elastic/loader/inverse_projection.py + timeline.py's Elastic
 source.
 
 A: the LOCAL timeline (build_timeline + write_jsonl) over a synthetic
@@ -36,7 +36,7 @@ NAMESPACE = "default"
 # given in a form that round-trips byte-exactly through ECS coercion/
 # normalisation (native Python types for typed fields, canonical-form
 # strings for the rules.verbatim normalisations) — see
-# byakugan/elastic/inverse_projection.py's own docstring for exactly which cases
+# elastic/loader/inverse_projection.py's own docstring for exactly which cases
 # that sidesteps and why they are not phase-5's to fix.
 # --------------------------------------------------------------------------- #
 def _events(host: str, prefix: str) -> list[dict]:

@@ -201,7 +201,7 @@ re-implementing anything:
 
 - [`byakugan/carmodel.py`](../byakugan/carmodel.py) — loads the 13
   CAR objects (fields + actions) from the pinned car submodule.
-- [`byakugan/build_data_model.py`](../byakugan/build_data_model.py) —
+- [`SSOT/utils/generator/build_data_model.py`](../SSOT/utils/generator/build_data_model.py) —
   builds the CAR + ATT&CK superset (objects) and the relationship catalogue.
 - [`byakugan/store.py`](../byakugan/store.py) — the `CarStore`
   header (`HEADER`, common to every CAR object).

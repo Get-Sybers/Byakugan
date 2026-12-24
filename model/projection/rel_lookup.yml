@@ -23,7 +23,7 @@
 # endpoint finds the edge. This is NOT a straight column -> field projection like
 # relationships.yml: the per-endpoint fan-out, the direction, the conditional
 # process.entity_id key and the inferred-endpoint flag are the TRANSFORM, which
-# lives in byakugan/elastic/projection.py (`project_relationship_lookup`) — the
+# lives in elastic/loader/projection.py (`project_relationship_lookup`) — the
 # mapping is data, the transform is code (docs/design/schema-layers.md). This file
 # declares the OUTPUT shape (the lookup index's mappings, its join keys, its
 # deterministic _id) — the single source the renderer and the projector agree on,

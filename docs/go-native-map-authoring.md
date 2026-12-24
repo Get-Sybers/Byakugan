@@ -37,9 +37,9 @@ this page records where the *authoring* side stands.
 
 | what | where | status |
 | --- | --- | --- |
-| the source manifests | `byakugan/sources_model.py` (`DERIVATIONS` — tool / parser / URL provenance; `gen_sources.py` exports what it builds) | provenance the IR does not carry. Nothing is committed: every build writes its own `sources.yaml` and `byakugan.schema_gen` reads the manifests in memory. |
+| the source manifests | `SSOT/utils/generator/sources_model.py` (`DERIVATIONS` — tool / parser / URL provenance; `gen_sources.py` exports what it builds) | provenance the IR does not carry. Nothing is committed: every build writes its own `sources.yaml` and `byakugan.schema_gen` reads the manifests in memory. |
 | the marker DSL constructors + value normalisers | `byakugan/normalize.py` | the introspection substrate for `sources_model`, `spindle` and `sigma`; the resolver that runs the markers is `go/internal/markers`. |
-| the schema generators and gates | `byakugan/schema_gen.py`, `conform.py`, `wirecheck.py` | Python owns the JSON Schema side by decision (the Go engine stays stdlib-only). |
+| the schema generators and gates | `SSOT/utils/generator/schema_gen.py`, `conform.py`; `byakugan/wirecheck.py` | Python owns the JSON Schema side by decision (the Go engine stays stdlib-only). |
 
 What remains in Python is by decision: provenance the IR has no reason to
 carry, and the JSON Schema side.

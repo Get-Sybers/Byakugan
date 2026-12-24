@@ -1,5 +1,5 @@
 # Artefact Class SEED TABLE — the curated decisions the class generator
-# scaffolds from (byakugan/schema_gen.py). Family assignment is a human
+# scaffolds from (SSOT/utils/generator/schema_gen.py). Family assignment is a human
 # decision (car-vocabulary-ruling / forensicartifacts-crosswalk); the
 # generator only scaffolds. Facets:
 #   platform  array over the closed enum (windows|linux|macos); [] = agnostic

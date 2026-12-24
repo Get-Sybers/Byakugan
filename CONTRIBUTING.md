@@ -85,7 +85,7 @@ each directory is):
 | a row identity (the fields a disk-image row's guid is minted from) | the `spindle` and `golden` sections of `go/internal/authoring/ir_sections.go` (+ the entry's note in `byakugan/spindle.yml`) | `make -C go gen-ir` → `python model/generate.py` (→ `model/spindle/`) → `python -m byakugan.schema_gen` |
 | the cascade rules, the relationship-verb bridge | `byakugan/relationships.yml`, `byakugan/cascade_relationships.yml` | `python model/generate.py` (→ `model/relationships/`) |
 | the Artefact Class / Parser Profile seeds | `model/schema/classes-seed.yaml`, `model/schema/profiles-seed.yaml` | `python -m byakugan.schema_gen` |
-| a source's provenance (tool, parser, URL, what it is derived from) | `DERIVATIONS` in `byakugan/sources_model.py` | nothing — the manifests are built from the maps on demand (every build writes its `sources.yaml`; `python -m byakugan.gen_sources --out DIR` exports the set for reading) |
+| a source's provenance (tool, parser, URL, what it is derived from) | `DERIVATIONS` in `SSOT/utils/generator/sources_model.py` | nothing — the manifests are built from the maps on demand (every build writes its `sources.yaml`; `python -m byakugan.gen_sources --out DIR` exports the set for reading) |
 | the CAR → ECS projection | `model/projection/*.yml` (hand-authored) | `python model/projection/validate.py`, then `python model/projection/render_elastic.py` (→ the repo-root `elastic/` tree: `templates/`, `dashboards/byakugan/`) |
 | the CAR → STIX projection | `model/stix/*.yml` (hand-authored) | `python model/stix/validate.py` |
 | a detection rule | `rules/<id>.yml` (+ `PINNED_IDS` in `rules/validate.py`) | `python rules/validate.py` |
@@ -210,7 +210,7 @@ of its own; the container is GoDFIR-toolz's `get-sybers/byakugan`.
    no timestamp (`Ts: nil` — a PE's compile stamp, an amcache Link Time) MUST
    name a time-free `kind: entity` entry; `spindle --check` refuses a Plaso leaf
    without an entry and a timed identity on an untimed leaf.
-4. Add the source's provenance (`DERIVATIONS` in `byakugan/sources_model.py`)
+4. Add the source's provenance (`DERIVATIONS` in `SSOT/utils/generator/sources_model.py`)
    and, for a new artefact class, its seed rows in
    `model/schema/classes-seed.yaml` / `profiles-seed.yaml`.
 5. Regenerate and commit the outputs: `make regen`. It runs

@@ -1,4 +1,4 @@
-"""The CAR->ECS forward projector (byakugan/elastic/projection.py), driven by
+"""The CAR->ECS forward projector (elastic/loader/projection.py), driven by
 the model/projection/ contract (epic #99 phase 2)."""
 import hashlib
 

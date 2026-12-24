@@ -1,6 +1,13 @@
 """Byakugan's Elastic runtime: the CAR->ECS projection engine and the
 load/timeline Elastic transport.
 
+These files live in `elastic/loader/`, beside the tree they load. They are
+still the `byakugan.elastic` package: `byakugan/elastic` is a link to this
+folder, so `import byakugan.elastic.load`, `python -m byakugan.elastic.load`
+and the relative imports of the engine modules below keep working, from a
+checkout, an editable install or a built wheel. The link goes when the engine
+these modules import is ported to Go.
+
 `projection.py` is the forward CAR->ECS projector and `inverse_projection.py`
 its companion inverse (ECS->CAR, `byakugan timeline --elastic`); `load.py` is
 `byakugan load` — a materialised CAR tree projected into an Elastic stack's

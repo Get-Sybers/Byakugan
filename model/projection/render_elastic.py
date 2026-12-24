@@ -226,7 +226,7 @@ def object_targets(name: str, doc: dict, ecs_types: dict,
             continue
         primary = e["ecs"]
         if primary == "event.outcome":
-            # excluded from the primary ECS mapping (byakugan/elastic/projection.py
+            # excluded from the primary ECS mapping (elastic/loader/projection.py
             # _compile_object: event.outcome is DERIVED from event_defaults,
             # never a plain field copy — rules.event_action), but the raw
             # value that DRIVES the derivation (event_defaults.
