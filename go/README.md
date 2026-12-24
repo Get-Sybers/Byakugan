@@ -44,8 +44,12 @@ Python drift gates and the test suite.
 | `internal/derive` | the derived pass, ported from `byakugan/derive.py`: links on a shared identity, actor edges, inferred nodes and content nodes; vectors under `testdata/` |
 | `internal/parse` | one file through the maps it is routed to: what `parse` prints and what a build feeds to enrichment |
 | `internal/pipeline` | the build, ported from `byakugan/pipeline.py`: which sources a processed tree holds, which files make one and which maps each is routed to, then one source through every stage into its tree, and a batch of them; vectors under `testdata/` |
+| `internal/pypath` | the part of `os.path`, `os.walk` and `glob` the Python engine was written against: joins, real paths through links, the walk and the two globs a written tree is found by |
+| `internal/verify` | the run-through over a written tree, ported from `byakugan/verify.py`: every object's key fields, the sanity of its values, the edges; the report and the exit code; vectors under `testdata/` |
+| `internal/timeline` | one time-ordered timeline from a written tree, ported from `byakugan/timeline.py`: objects and edges, the filters, the order, the extent; vectors under `testdata/` |
+| `internal/treetest` | writes the trees the vectors describe, for the tests that replay them |
 | `internal/store` | the row store, ported from `byakugan/store.py`: events in, the `car_<object>.jsonl` tree out, and the readers of a written tree; vectors under `testdata/` |
-| `cmd/byakugan-parse` | CLI: `parse` (adapters `none`/`winevt`/`jlecmd`, adapter-route-key fan-out) emits PyDumps event lines in input order; `split-l2t` writes the per-parser table files + a JSON summary; `ir-check` validates the embedded IR, byte-compares `--in`, and FAILS on any unported IR predicate; `store-export` and `store-read` write and read the row tree; `enrich` runs the whole enrichment stage over one source's events; `fold` folds the rows of one event into one; `native-ids` prints the identifiers each row's native record carries; `relationships` writes a source's relationship timeline, and `derive` works it out again over a written tree; `discover` lists the sources of a processed tree and `route` says how one source's files are read; `build` is every stage in one process, a source in and its tree out |
+| `cmd/byakugan-parse` | CLI: `parse` (adapters `none`/`winevt`/`jlecmd`, adapter-route-key fan-out) emits PyDumps event lines in input order; `split-l2t` writes the per-parser table files + a JSON summary; `ir-check` validates the embedded IR, byte-compares `--in`, and FAILS on any unported IR predicate; `store-export` and `store-read` write and read the row tree; `enrich` runs the whole enrichment stage over one source's events; `fold` folds the rows of one event into one; `native-ids` prints the identifiers each row's native record carries; `relationships` writes a source's relationship timeline, and `derive` works it out again over a written tree; `discover` lists the sources of a processed tree and `route` says how one source's files are read; `build` is every stage in one process, a source in and its tree out; `verify` and `timeline` read a written tree |
 
 ## How the pipeline uses it
 
@@ -317,6 +321,83 @@ build takes about 9 seconds here, against 12 to 17 for the Python pipeline
 with this binary as its parser. Most of what is left is JSON encoding and
 garbage collection; none of it has been tuned.
 
+## Reading a written tree: verify and timeline
+
+Two stages read what a build wrote and change nothing in it. Both are
+ports, `internal/verify` of `byakugan/verify.py` and `internal/timeline` of
+`byakugan/timeline.py`, and the pipeline does not call them yet.
+
+```sh
+byakugan-parse verify [CAR_DIR]
+byakugan-parse timeline CAR_DIR [--out FILE] [--host H] [--after ISO] [--before ISO]
+                        [--objects-only | --edges-only] [--in-range-only]
+```
+
+`verify` is the run-through over a tree, or over every tree under a
+directory: each object that has rows has its key fields filled and its
+values sane (an IP is an IP, a port a port, a SID a SID, an action one the
+model gives the object), every row names the one artefact it came from, and
+every edge names both ends and a verb the rules declare. It prints the
+report the Python module prints, line for line, and exits the same way: 0
+when every check passed, 1 when one failed, 2 when the directory holds no
+tree.
+
+`timeline` joins the object events and the relationship edges of a tree, or
+of every tree under a directory, into one stream in time order, writes it
+as `timeline.jsonl` and prints a one-line summary: how many entries, the
+first and the last timestamp an event can really carry, and how many
+entries carry one it cannot (before 1980, or after the run). It exits 0
+when the timeline has entries and 1 when it has none. The order depends on
+the entries alone: the instant a timestamp names, however it is written; an
+object before its edges; then the entry's own JSON with its keys in order.
+
+The Python timeline has a second source, Elasticsearch, read back through
+the loader's inverse projection. That part belongs to the Elastic loader
+and stays Python. `--entries FILE|-` is where its entries come in: entries
+made elsewhere are filtered, ordered and written exactly as a tree's are.
+
+Both lean on `internal/pypath`, which holds the part of `os.path`,
+`os.walk` and `glob` the Python engine was written against, so a path one
+prints is the path the other prints, and a tree is found the same way: by
+real path, through links to directories for the timeline and not through
+them for the run-through, never into a hidden directory for the timeline.
+
+How they are held to the Python modules:
+
+- `python tests/gen_go_verify_vectors.py` records what the run-through
+  answers for 492 values of every kind a row can hold, for 3,900 strings
+  that are or are not IP addresses (well-formed ones, and the same with a
+  character dropped, doubled or changed), and for 19 trees written from a
+  list of their files: every check passing, every check failing, lines that
+  are not rows, bytes that are not UTF-8, links, and the four it raises on.
+- `python tests/gen_go_timeline_vectors.py` records the lines the timeline
+  writes for 13 trees under up to 17 sets of filters each, the order it
+  puts 23 lists of entries in (or that it cannot order them), and which
+  timestamps are in range.
+- `tests/test_go_verify.py` and `tests/test_go_timeline.py` put the
+  recorded trees through the binary, then every source of
+  `tests/port_sources.py` built by the Python pipeline through both, tree by
+  tree and all of them as one: the same report, the same file byte for
+  byte, the same summary, the same exit code.
+
+Deliberate differences from the Python modules:
+
+- A directory whose path holds `[`, `*` or `?` is read as it is named. The
+  Python timeline hands the path to `glob`, which reads those as a pattern
+  and finds nothing.
+- Two timestamps that cannot be read as an instant are ordered as text, or
+  as numbers; the timeline refuses a pair that is a list or a NaN, which
+  Python orders somehow (the same rule as enrichment).
+- A line nested deeper than the decoder reads is passed over by `verify`,
+  where the Python module stops (the `pyjson` point below).
+- `--objects-only` with `--edges-only` is refused with exit code 2, in
+  Go's words.
+
+One thing the port found, in the Python as in the Go: two entries that hold
+the same content with their keys in another order tie to the last, so they
+are written in the order they were read. For such a pair the file depends
+on where the entries came from, which the ordering otherwise rules out.
+
 ## The `car.db` reader
 
 Reading an Anamnesis `car.db` needs SQLite, and this module has no
@@ -463,3 +544,8 @@ the ones that bite most often:
   [Enrichment, step by step](#enrichment-step-by-step).
 - `superset` and `derive` refuse the same times, and `derive` inherits the
   `pyre` point for the digits of a SID: see [Relationships](#relationships).
+- `pyjson` reads an integer of any length. CPython refuses one of more
+  than 4,300 digits, so a line that holds one stops the Python readers and
+  not these.
+- `verify` and `timeline`: see
+  [Reading a written tree](#reading-a-written-tree-verify-and-timeline).
