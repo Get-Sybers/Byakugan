@@ -42,8 +42,9 @@ Python drift gates and the test suite.
 | `internal/nativeids` | the volume GUID, MAC address and USB device serial a row carries only as text in its native record, ported from `byakugan/native_ids.py`; vectors under `testdata/` |
 | `internal/superset` | one source's relationship timeline, ported from `byakugan/superset.py`: the declared edges between its events, and the store that writes `car_relationships.jsonl`, `car_inferred.jsonl` and `car_content.jsonl`; vectors under `testdata/` |
 | `internal/derive` | the derived pass, ported from `byakugan/derive.py`: links on a shared identity, actor edges, inferred nodes and content nodes; vectors under `testdata/` |
+| `internal/pipeline` | how the engine finds its inputs, being ported from `byakugan/pipeline.py`: so far which maps a file is routed to, which files make one source and which sources a processed tree holds; vectors under `testdata/` |
 | `internal/store` | the row store, ported from `byakugan/store.py`: events in, the `car_<object>.jsonl` tree out, and the readers of a written tree; vectors under `testdata/` |
-| `cmd/byakugan-parse` | CLI: `parse` (adapters `none`/`winevt`/`jlecmd`, adapter-route-key fan-out) emits PyDumps event lines in input order; `split-l2t` writes the per-parser table files + a JSON summary; `ir-check` validates the embedded IR, byte-compares `--in`, and FAILS on any unported IR predicate; `store-export` and `store-read` write and read the row tree; `enrich` runs the whole enrichment stage over one source's events; `fold` folds the rows of one event into one; `native-ids` prints the identifiers each row's native record carries; `relationships` writes a source's relationship timeline, and `derive` works it out again over a written tree |
+| `cmd/byakugan-parse` | CLI: `parse` (adapters `none`/`winevt`/`jlecmd`, adapter-route-key fan-out) emits PyDumps event lines in input order; `split-l2t` writes the per-parser table files + a JSON summary; `ir-check` validates the embedded IR, byte-compares `--in`, and FAILS on any unported IR predicate; `store-export` and `store-read` write and read the row tree; `enrich` runs the whole enrichment stage over one source's events; `fold` folds the rows of one event into one; `native-ids` prints the identifiers each row's native record carries; `relationships` writes a source's relationship timeline, and `derive` works it out again over a written tree; `discover` lists the sources of a processed tree and `route` says how one source's files are read |
 
 ## How the pipeline uses it
 
@@ -226,6 +227,45 @@ Both stages differ from the Python in two ways, neither of which a real row
 reaches. A gate's `\d` is an ASCII digit (the `pyre` delta below), so a SID
 written with other digits is not a real one here. And a time that is a NaN
 or a list is refused, as in enrichment.
+
+## Finding and routing sources
+
+`internal/pipeline` is the port of `byakugan/pipeline.py`, the stage that
+decides what the others run on. Its first step is in: finding sources and
+routing their files. The build itself (parse, enrich, store, relationships,
+in one process) is the next step, and the pipeline still does both in Python.
+
+```sh
+byakugan-parse discover --processed DIR
+byakugan-parse route --in FILE|DIR
+```
+
+`discover` prints the sources under a processed tree, one line each
+(`[name, path, host]`), in the order they are built. A source is found by
+the files each tool writes, at any depth, so older layouts keep building
+beside current ones: a directory of event-log output, a Zeek capture, a
+Plaso item or raw container, a Go tool's item or flat asset file, a memory
+image's `car.db`. A `_`-prefixed staging directory is never walked, and a
+name is used once.
+
+`route` prints the files that make up one source and, for each, the maps it
+is routed to and whether it is a raw log2timeline container. Routing is by
+file name, first match wins, from the `routes` table of the embedded IR; a
+`.jsonl` file whose own name matches nothing is routed by its parent
+directory, which in the flat layout names the tool.
+
+`python tests/gen_go_pipeline_vectors.py` records the vectors from the
+Python module: 316 file names, 26 files that are or are not raw containers,
+and trees written from a list of their files, directories and links.
+`tests/test_go_pipeline.py` compares the two on the trees the discovery
+tests write.
+
+One deliberate difference: the sub-directories of a source are read in name
+order. Python reads them in whatever order the file system lists them, so
+the order of a nested source's rows could differ from one machine to
+another; a directory's own files were always in name order. And a host
+directory's name is upper-cased by Go's rules (delta 9 in
+[DESIGN.md](DESIGN.md)).
 
 ## The `car.db` reader
 

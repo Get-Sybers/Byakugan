@@ -47,6 +47,13 @@ All notable changes are documented here, following
   over a written tree. Both write what the Python modules write, which the
   pipeline still uses. The verbs reach Go as
   `go/internal/rules/cascade_relationships.json`, written by `go_inputs.py`.
+- The Go engine can find its inputs: `go/internal/pipeline` ports the first
+  part of `byakugan/pipeline.py`. `byakugan-parse discover` lists the
+  sources under a processed tree, and `byakugan-parse route` says which files
+  make up a source, which maps each is routed to and whether it is a raw
+  log2timeline container. Both answer as the Python pipeline does, which
+  still runs. The sub-directories of a source are read in name order, where
+  Python read them in the order the file system listed them.
 - `go/anamnesis`, a Go port of the Anamnesis `car.db` reader
   (`load_anamnesis_car`), with its own command, `byakugan-anamnesis`. It is a
   sibling Go module because it needs SQLite, like `go/l1physical`; the engine

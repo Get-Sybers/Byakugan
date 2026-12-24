@@ -10,6 +10,8 @@
 //	byakugan-parse enrich --in EVENTS.jsonl
 //	byakugan-parse relationships --in EVENTS.jsonl --out-dir DIR [--derive]
 //	byakugan-parse derive --car-dir DIR
+//	byakugan-parse discover --processed DIR
+//	byakugan-parse route --in FILE|DIR
 //
 // `parse` emits one PyDumps-encoded CAR event per stdout line, in input order,
 // byte-identical to the Python reference — optionally reshaping each record
@@ -22,7 +24,8 @@
 // is the whole enrichment stage: it folds, links and fills what a row inherits.
 // `relationships` writes the edges between a source's enriched events, and
 // with --derive the edges, inferred nodes and content nodes the data implies;
-// `derive` does both again over a written tree.
+// `derive` does both again over a written tree. `discover` lists the sources
+// a processed tree holds, and `route` says how one source's files are read.
 package main
 
 import (
@@ -60,6 +63,8 @@ func usage() {
   byakugan-parse enrich --in EVENTS.jsonl|-
   byakugan-parse relationships --in EVENTS.jsonl|- --out-dir DIR [--derive]
   byakugan-parse derive --car-dir DIR
+  byakugan-parse discover --processed DIR
+  byakugan-parse route --in FILE|DIR
 `)
 }
 
@@ -91,6 +96,10 @@ func run(args []string) int {
 		return cmdRelationships(args[1:])
 	case "derive":
 		return cmdDerive(args[1:])
+	case "discover":
+		return cmdDiscover(args[1:])
+	case "route":
+		return cmdRoute(args[1:])
 	case "-h", "--help", "help":
 		usage()
 		return 0
