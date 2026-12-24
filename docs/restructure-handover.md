@@ -222,10 +222,12 @@ Two changes are needed:
    commit `30d683b` ("read caller tool configuration from .github/"), which
    is what Byakugan's caller expects. This is the owner's repository and
    release process; it cannot be done from a Byakugan session without access.
-2. **In Byakugan: let the workflow run for `SSOT`.** `ci.yml` triggers only
-   for pull requests into `main` and pushes to `main`. Add `SSOT` to both
-   lists, and to the push list in `elastic-e2e.yml`, with a note to remove it
-   when `SSOT` replaces `main`.
+2. **In Byakugan: let the workflow run for `SSOT`.** Done in the pull request
+   that added this brief (146): `ci.yml` used to trigger only for `main`, and
+   now also triggers for pull requests into `SSOT` and pushes to it, as does
+   the push list in `elastic-e2e.yml`. With that change a pull request into
+   `SSOT` does start the workflow, which then fails on the missing tag.
+   Remove `SSOT` from those lists when it replaces `main`.
 
 Expect follow-up work once the workflow starts for the first time: its lint,
 docs, Go and Python jobs have never run here. Checked locally on this tree:
