@@ -1,7 +1,7 @@
 # Restructure handover: what to do with `byakugan/`
 
 Written 2026-12-24, in the working session that reviewed `main` and the first
-`SSOT` attempt and landed the first eight pull requests into `SSOT`. It is
+`SSOT` attempt and landed the first nine pull requests into `SSOT`. It is
 meant to be read cold: by the owner, or by a new session that has none of
 that context.
 
@@ -24,7 +24,7 @@ Decisions the owner has made:
   files do not live under `SSOT/`.
 
 `main` is at `e6ed2b6`: the working product, untouched. `SSOT` is `main` plus
-eight pull requests:
+nine pull requests:
 
 | pull request | what it did |
 | --- | --- |
@@ -36,6 +36,7 @@ eight pull requests:
 | 150 | the first step of enrichment in Go: the fold of same-event rows; and the STIX export moved to `SSOT/utils/stix_export/` |
 | 151 | the second step of enrichment in Go: the native identifiers |
 | 153 | the last step of enrichment in Go (the links and inheritance, and the `enrich` command), then the relationship timeline in Go (the declared edges and the derived pass, and the `relationships` and `derive` commands) |
+| 154 | the pipeline's first step in Go: finding sources and routing their files, and the `discover` and `route` commands |
 
 [Issue 152](https://github.com/Get-Sybers/Byakugan/issues/152) tracks the
 port: each step, each engine module, what still imports it and what each
@@ -224,7 +225,8 @@ it replaces before that Python is deleted:
 | 2b | `native_ids`: the volume GUID, MAC address and device serial that enrichment lifts out of `native` | ported in 151 (`go/internal/nativeids`), the whole module |
 | 2c | the rest of `enrich`: owner and parent links, the LUID and session joins, the Zeek and DNS stamps, inheritance, canonical accounts | ported in 153 (`go/internal/enrich`); `byakugan-parse enrich` runs the whole stage |
 | 3 | `superset` and `derive`: declared and derived relationships, inferred nodes | ported in 153 (`go/internal/superset`, `go/internal/derive`); `byakugan-parse relationships` and `derive` run them |
-| 4 | `pipeline` and the `build` sub-tool: discovery, routing, batch mode | next |
+| 4a | `pipeline`: which sources a processed tree holds, which files make one, which maps each is routed to | ported in 154 (`go/internal/pipeline`); `byakugan-parse discover` and `route` |
+| 4b | `pipeline`: the build of one source and batch mode (`process_file`, `run_batch`), then the switch to it | next |
 | 5 | `verify`, then `timeline` | |
 | 6 | `crosssource`, the read side of `l1physical` | |
 | 7 | `analytics` and `sigma` | |
@@ -328,6 +330,29 @@ What stage 3 found:
 - **The rule files reach Go quoted.** `go_inputs.py` refuses a YAML key that
   is not a string, so an unquoted `on:` (which YAML reads as `true`) fails
   the drift check instead of voiding a rule's scope.
+
+What stage 4b has to settle (4a, finding and routing, needed none of it):
+
+- **`sources.yaml`.** Each build writes the manifests of the maps that
+  contributed, as YAML, from `sources_model.build_source_doc`, a Python
+  generator. A manifest depends only on the maps, so it can be rendered when
+  the maps change and embedded in Go, like the rules: no YAML writer in the
+  engine, and the file stays byte for byte.
+- **The `car.db` reader is another module's binary.** The build either runs
+  `byakugan-anamnesis`, as Python runs `byakugan-parse` today, or is linked
+  with it from a module that may depend on both. Running it keeps the engine
+  module free of dependencies.
+- **The parse loop lives in the command.** `cmd/byakugan-parse` reads a
+  file, adapts and normalises it inline; the build needs that as a function.
+- **`--stix` stays Python.** The batch's optional STIX step calls the Python
+  export, so whatever runs a Go build still calls Python for it.
+- **The switch is the owner's call.** Making `byakugan build` run the Go
+  build changes what runs in the image, which today ships one Go binary and
+  would need two. The Go build can land and be proven identical first, with
+  the pipeline still Python.
+- **An error's text is the language's.** A failed source is reported as
+  `"<ExceptionName>: <message>"`; a Go build cannot say `KeyError`. Agree
+  what a consumer may rely on there before the switch.
 
 The parse stage was ported this way before: the Go code was proven
 byte-identical to the Python path, the vectors were committed under

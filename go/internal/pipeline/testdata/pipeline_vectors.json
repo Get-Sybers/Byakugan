@@ -1,0 +1,2752 @@
+{
+ "generated_by": "python tests/gen_go_pipeline_vectors.py",
+ "evtx_maps": [
+  "evtx_security",
+  "evtx_security_sessions",
+  "evtx_process",
+  "evtx_services",
+  "evtx_sysmon",
+  "evtx_bits",
+  "evtx_rdp",
+  "evtx_more",
+  "evtx_kerberos_ntlm"
+ ],
+ "routes": [
+  {
+   "path": "_EvtxECmd_Output",
+   "artefacts": [
+    "evtx_security",
+    "evtx_security_sessions",
+    "evtx_process",
+    "evtx_services",
+    "evtx_sysmon",
+    "evtx_bits",
+    "evtx_rdp",
+    "evtx_more",
+    "evtx_kerberos_ntlm"
+   ]
+  },
+  {
+   "path": "HOST__EvtxECmd_Output",
+   "artefacts": [
+    "evtx_security",
+    "evtx_security_sessions",
+    "evtx_process",
+    "evtx_services",
+    "evtx_sysmon",
+    "evtx_bits",
+    "evtx_rdp",
+    "evtx_more",
+    "evtx_kerberos_ntlm"
+   ]
+  },
+  {
+   "path": "/data/processed/x/_EvtxECmd_Output",
+   "artefacts": [
+    "evtx_security",
+    "evtx_security_sessions",
+    "evtx_process",
+    "evtx_services",
+    "evtx_sysmon",
+    "evtx_bits",
+    "evtx_rdp",
+    "evtx_more",
+    "evtx_kerberos_ntlm"
+   ]
+  },
+  {
+   "path": "_EvtxECmd_Output.bak",
+   "artefacts": [
+    "evtx_security",
+    "evtx_security_sessions",
+    "evtx_process",
+    "evtx_services",
+    "evtx_sysmon",
+    "evtx_bits",
+    "evtx_rdp",
+    "evtx_more",
+    "evtx_kerberos_ntlm"
+   ]
+  },
+  {
+   "path": "goevtx.jsonl",
+   "artefacts": [
+    "evtx_security",
+    "evtx_security_sessions",
+    "evtx_process",
+    "evtx_services",
+    "evtx_sysmon",
+    "evtx_bits",
+    "evtx_rdp",
+    "evtx_more",
+    "evtx_kerberos_ntlm"
+   ]
+  },
+  {
+   "path": "HOST_goevtx.jsonl",
+   "artefacts": [
+    "evtx_security",
+    "evtx_security_sessions",
+    "evtx_process",
+    "evtx_services",
+    "evtx_sysmon",
+    "evtx_bits",
+    "evtx_rdp",
+    "evtx_more",
+    "evtx_kerberos_ntlm"
+   ]
+  },
+  {
+   "path": "/data/processed/x/goevtx.jsonl",
+   "artefacts": [
+    "evtx_security",
+    "evtx_security_sessions",
+    "evtx_process",
+    "evtx_services",
+    "evtx_sysmon",
+    "evtx_bits",
+    "evtx_rdp",
+    "evtx_more",
+    "evtx_kerberos_ntlm"
+   ]
+  },
+  {
+   "path": "goevtx.jsonl.bak",
+   "artefacts": [
+    "evtx_security",
+    "evtx_security_sessions",
+    "evtx_process",
+    "evtx_services",
+    "evtx_sysmon",
+    "evtx_bits",
+    "evtx_rdp",
+    "evtx_more",
+    "evtx_kerberos_ntlm"
+   ]
+  },
+  {
+   "path": "goevtx/asset-1.jsonl",
+   "artefacts": [
+    "evtx_security",
+    "evtx_security_sessions",
+    "evtx_process",
+    "evtx_services",
+    "evtx_sysmon",
+    "evtx_bits",
+    "evtx_rdp",
+    "evtx_more",
+    "evtx_kerberos_ntlm"
+   ]
+  },
+  {
+   "path": "/p/goevtx/img_C.jsonl",
+   "artefacts": [
+    "evtx_security",
+    "evtx_security_sessions",
+    "evtx_process",
+    "evtx_services",
+    "evtx_sysmon",
+    "evtx_bits",
+    "evtx_rdp",
+    "evtx_more",
+    "evtx_kerberos_ntlm"
+   ]
+  },
+  {
+   "path": "goevtx/sub/asset.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "goevtx/asset.json",
+   "artefacts": []
+  },
+  {
+   "path": "xgoevtx/asset.jsonl",
+   "artefacts": [
+    "evtx_security",
+    "evtx_security_sessions",
+    "evtx_process",
+    "evtx_services",
+    "evtx_sysmon",
+    "evtx_bits",
+    "evtx_rdp",
+    "evtx_more",
+    "evtx_kerberos_ntlm"
+   ]
+  },
+  {
+   "path": "conn.json",
+   "artefacts": [
+    "zeek_conn"
+   ]
+  },
+  {
+   "path": "HOST_conn.json",
+   "artefacts": [
+    "zeek_conn"
+   ]
+  },
+  {
+   "path": "/data/processed/x/conn.json",
+   "artefacts": [
+    "zeek_conn"
+   ]
+  },
+  {
+   "path": "conn.json.bak",
+   "artefacts": [
+    "zeek_conn"
+   ]
+  },
+  {
+   "path": "dns.json",
+   "artefacts": [
+    "zeek_dns"
+   ]
+  },
+  {
+   "path": "HOST_dns.json",
+   "artefacts": [
+    "zeek_dns"
+   ]
+  },
+  {
+   "path": "/data/processed/x/dns.json",
+   "artefacts": [
+    "zeek_dns"
+   ]
+  },
+  {
+   "path": "dns.json.bak",
+   "artefacts": [
+    "zeek_dns"
+   ]
+  },
+  {
+   "path": "http.json",
+   "artefacts": [
+    "zeek_http"
+   ]
+  },
+  {
+   "path": "HOST_http.json",
+   "artefacts": [
+    "zeek_http"
+   ]
+  },
+  {
+   "path": "/data/processed/x/http.json",
+   "artefacts": [
+    "zeek_http"
+   ]
+  },
+  {
+   "path": "http.json.bak",
+   "artefacts": [
+    "zeek_http"
+   ]
+  },
+  {
+   "path": "smtp.json",
+   "artefacts": [
+    "zeek_smtp"
+   ]
+  },
+  {
+   "path": "HOST_smtp.json",
+   "artefacts": [
+    "zeek_smtp"
+   ]
+  },
+  {
+   "path": "/data/processed/x/smtp.json",
+   "artefacts": [
+    "zeek_smtp"
+   ]
+  },
+  {
+   "path": "smtp.json.bak",
+   "artefacts": [
+    "zeek_smtp"
+   ]
+  },
+  {
+   "path": "files.json",
+   "artefacts": [
+    "zeek_files"
+   ]
+  },
+  {
+   "path": "HOST_files.json",
+   "artefacts": [
+    "zeek_files"
+   ]
+  },
+  {
+   "path": "/data/processed/x/files.json",
+   "artefacts": [
+    "zeek_files"
+   ]
+  },
+  {
+   "path": "files.json.bak",
+   "artefacts": [
+    "zeek_files"
+   ]
+  },
+  {
+   "path": "ssl.json",
+   "artefacts": [
+    "zeek_ssl"
+   ]
+  },
+  {
+   "path": "HOST_ssl.json",
+   "artefacts": [
+    "zeek_ssl"
+   ]
+  },
+  {
+   "path": "/data/processed/x/ssl.json",
+   "artefacts": [
+    "zeek_ssl"
+   ]
+  },
+  {
+   "path": "ssl.json.bak",
+   "artefacts": [
+    "zeek_ssl"
+   ]
+  },
+  {
+   "path": "x509.json",
+   "artefacts": [
+    "zeek_x509"
+   ]
+  },
+  {
+   "path": "HOST_x509.json",
+   "artefacts": [
+    "zeek_x509"
+   ]
+  },
+  {
+   "path": "/data/processed/x/x509.json",
+   "artefacts": [
+    "zeek_x509"
+   ]
+  },
+  {
+   "path": "x509.json.bak",
+   "artefacts": [
+    "zeek_x509"
+   ]
+  },
+  {
+   "path": "dhcp.json",
+   "artefacts": []
+  },
+  {
+   "path": "HOST_dhcp.json",
+   "artefacts": []
+  },
+  {
+   "path": "/data/processed/x/dhcp.json",
+   "artefacts": []
+  },
+  {
+   "path": "dhcp.json.bak",
+   "artefacts": []
+  },
+  {
+   "path": "ntp.json",
+   "artefacts": []
+  },
+  {
+   "path": "HOST_ntp.json",
+   "artefacts": []
+  },
+  {
+   "path": "/data/processed/x/ntp.json",
+   "artefacts": []
+  },
+  {
+   "path": "ntp.json.bak",
+   "artefacts": []
+  },
+  {
+   "path": "snmp.json",
+   "artefacts": []
+  },
+  {
+   "path": "HOST_snmp.json",
+   "artefacts": []
+  },
+  {
+   "path": "/data/processed/x/snmp.json",
+   "artefacts": []
+  },
+  {
+   "path": "snmp.json.bak",
+   "artefacts": []
+  },
+  {
+   "path": "ocsp.json",
+   "artefacts": []
+  },
+  {
+   "path": "HOST_ocsp.json",
+   "artefacts": []
+  },
+  {
+   "path": "/data/processed/x/ocsp.json",
+   "artefacts": []
+  },
+  {
+   "path": "ocsp.json.bak",
+   "artefacts": []
+  },
+  {
+   "path": "weird.json",
+   "artefacts": []
+  },
+  {
+   "path": "HOST_weird.json",
+   "artefacts": []
+  },
+  {
+   "path": "/data/processed/x/weird.json",
+   "artefacts": []
+  },
+  {
+   "path": "weird.json.bak",
+   "artefacts": []
+  },
+  {
+   "path": "pe.json",
+   "artefacts": []
+  },
+  {
+   "path": "HOST_pe.json",
+   "artefacts": []
+  },
+  {
+   "path": "/data/processed/x/pe.json",
+   "artefacts": []
+  },
+  {
+   "path": "pe.json.bak",
+   "artefacts": []
+  },
+  {
+   "path": "packet_filter.json",
+   "artefacts": []
+  },
+  {
+   "path": "HOST_packet_filter.json",
+   "artefacts": []
+  },
+  {
+   "path": "/data/processed/x/packet_filter.json",
+   "artefacts": []
+  },
+  {
+   "path": "packet_filter.json.bak",
+   "artefacts": []
+  },
+  {
+   "path": ".L2tPrefetch",
+   "artefacts": [
+    "plaso_exec_prefetch"
+   ]
+  },
+  {
+   "path": "HOST_.L2tPrefetch",
+   "artefacts": [
+    "plaso_exec_prefetch"
+   ]
+  },
+  {
+   "path": "/data/processed/x/.L2tPrefetch",
+   "artefacts": [
+    "plaso_exec_prefetch"
+   ]
+  },
+  {
+   "path": ".L2tPrefetch.bak",
+   "artefacts": [
+    "plaso_exec_prefetch"
+   ]
+  },
+  {
+   "path": ".L2tWinreg",
+   "artefacts": [
+    "plaso_exec_winreg",
+    "plaso_registry",
+    "plaso_shellitem",
+    "plaso_services",
+    "plaso_service_drivers"
+   ]
+  },
+  {
+   "path": "HOST_.L2tWinreg",
+   "artefacts": [
+    "plaso_exec_winreg",
+    "plaso_registry",
+    "plaso_shellitem",
+    "plaso_services",
+    "plaso_service_drivers"
+   ]
+  },
+  {
+   "path": "/data/processed/x/.L2tWinreg",
+   "artefacts": [
+    "plaso_exec_winreg",
+    "plaso_registry",
+    "plaso_shellitem",
+    "plaso_services",
+    "plaso_service_drivers"
+   ]
+  },
+  {
+   "path": ".L2tWinreg.bak",
+   "artefacts": [
+    "plaso_exec_winreg",
+    "plaso_registry",
+    "plaso_shellitem",
+    "plaso_services",
+    "plaso_service_drivers"
+   ]
+  },
+  {
+   "path": ".L2tSyslog",
+   "artefacts": [
+    "plaso_exec_cron",
+    "l2t_text"
+   ]
+  },
+  {
+   "path": "HOST_.L2tSyslog",
+   "artefacts": [
+    "plaso_exec_cron",
+    "l2t_text"
+   ]
+  },
+  {
+   "path": "/data/processed/x/.L2tSyslog",
+   "artefacts": [
+    "plaso_exec_cron",
+    "l2t_text"
+   ]
+  },
+  {
+   "path": ".L2tSyslog.bak",
+   "artefacts": [
+    "plaso_exec_cron",
+    "l2t_text"
+   ]
+  },
+  {
+   "path": ".L2tCron",
+   "artefacts": [
+    "plaso_exec_cron"
+   ]
+  },
+  {
+   "path": "HOST_.L2tCron",
+   "artefacts": [
+    "plaso_exec_cron"
+   ]
+  },
+  {
+   "path": "/data/processed/x/.L2tCron",
+   "artefacts": [
+    "plaso_exec_cron"
+   ]
+  },
+  {
+   "path": ".L2tCron.bak",
+   "artefacts": [
+    "plaso_exec_cron"
+   ]
+  },
+  {
+   "path": ".L2tFilestat",
+   "artefacts": [
+    "l2t_filestat"
+   ]
+  },
+  {
+   "path": "HOST_.L2tFilestat",
+   "artefacts": [
+    "l2t_filestat"
+   ]
+  },
+  {
+   "path": "/data/processed/x/.L2tFilestat",
+   "artefacts": [
+    "l2t_filestat"
+   ]
+  },
+  {
+   "path": ".L2tFilestat.bak",
+   "artefacts": [
+    "l2t_filestat"
+   ]
+  },
+  {
+   "path": ".L2tMft",
+   "artefacts": [
+    "l2t_mft"
+   ]
+  },
+  {
+   "path": "HOST_.L2tMft",
+   "artefacts": [
+    "l2t_mft"
+   ]
+  },
+  {
+   "path": "/data/processed/x/.L2tMft",
+   "artefacts": [
+    "l2t_mft"
+   ]
+  },
+  {
+   "path": ".L2tMft.bak",
+   "artefacts": [
+    "l2t_mft"
+   ]
+  },
+  {
+   "path": ".L2tUsnjrnl",
+   "artefacts": [
+    "l2t_usnjrnl"
+   ]
+  },
+  {
+   "path": "HOST_.L2tUsnjrnl",
+   "artefacts": [
+    "l2t_usnjrnl"
+   ]
+  },
+  {
+   "path": "/data/processed/x/.L2tUsnjrnl",
+   "artefacts": [
+    "l2t_usnjrnl"
+   ]
+  },
+  {
+   "path": ".L2tUsnjrnl.bak",
+   "artefacts": [
+    "l2t_usnjrnl"
+   ]
+  },
+  {
+   "path": ".L2tWinevt",
+   "artefacts": [
+    "l2t_winevt"
+   ]
+  },
+  {
+   "path": "HOST_.L2tWinevt",
+   "artefacts": [
+    "l2t_winevt"
+   ]
+  },
+  {
+   "path": "/data/processed/x/.L2tWinevt",
+   "artefacts": [
+    "l2t_winevt"
+   ]
+  },
+  {
+   "path": ".L2tWinevt.bak",
+   "artefacts": [
+    "l2t_winevt"
+   ]
+  },
+  {
+   "path": ".L2tWinevtx",
+   "artefacts": [
+    "l2t_winevt"
+   ]
+  },
+  {
+   "path": "HOST_.L2tWinevtx",
+   "artefacts": [
+    "l2t_winevt"
+   ]
+  },
+  {
+   "path": "/data/processed/x/.L2tWinevtx",
+   "artefacts": [
+    "l2t_winevt"
+   ]
+  },
+  {
+   "path": ".L2tWinevtx.bak",
+   "artefacts": [
+    "l2t_winevt"
+   ]
+  },
+  {
+   "path": ".L2tMsiecf",
+   "artefacts": [
+    "l2t_msiecf"
+   ]
+  },
+  {
+   "path": "HOST_.L2tMsiecf",
+   "artefacts": [
+    "l2t_msiecf"
+   ]
+  },
+  {
+   "path": "/data/processed/x/.L2tMsiecf",
+   "artefacts": [
+    "l2t_msiecf"
+   ]
+  },
+  {
+   "path": ".L2tMsiecf.bak",
+   "artefacts": [
+    "l2t_msiecf"
+   ]
+  },
+  {
+   "path": ".L2tFirefoxCache",
+   "artefacts": [
+    "l2t_firefox_cache"
+   ]
+  },
+  {
+   "path": "HOST_.L2tFirefoxCache",
+   "artefacts": [
+    "l2t_firefox_cache"
+   ]
+  },
+  {
+   "path": "/data/processed/x/.L2tFirefoxCache",
+   "artefacts": [
+    "l2t_firefox_cache"
+   ]
+  },
+  {
+   "path": ".L2tFirefoxCache.bak",
+   "artefacts": [
+    "l2t_firefox_cache"
+   ]
+  },
+  {
+   "path": ".L2tSqlite",
+   "artefacts": [
+    "l2t_firefox_places"
+   ]
+  },
+  {
+   "path": "HOST_.L2tSqlite",
+   "artefacts": [
+    "l2t_firefox_places"
+   ]
+  },
+  {
+   "path": "/data/processed/x/.L2tSqlite",
+   "artefacts": [
+    "l2t_firefox_places"
+   ]
+  },
+  {
+   "path": ".L2tSqlite.bak",
+   "artefacts": [
+    "l2t_firefox_places"
+   ]
+  },
+  {
+   "path": ".L2tJavaIdx",
+   "artefacts": [
+    "l2t_javaidx"
+   ]
+  },
+  {
+   "path": "HOST_.L2tJavaIdx",
+   "artefacts": [
+    "l2t_javaidx"
+   ]
+  },
+  {
+   "path": "/data/processed/x/.L2tJavaIdx",
+   "artefacts": [
+    "l2t_javaidx"
+   ]
+  },
+  {
+   "path": ".L2tJavaIdx.bak",
+   "artefacts": [
+    "l2t_javaidx"
+   ]
+  },
+  {
+   "path": ".L2tLnk",
+   "artefacts": [
+    "l2t_lnk",
+    "plaso_shellitem"
+   ]
+  },
+  {
+   "path": "HOST_.L2tLnk",
+   "artefacts": [
+    "l2t_lnk",
+    "plaso_shellitem"
+   ]
+  },
+  {
+   "path": "/data/processed/x/.L2tLnk",
+   "artefacts": [
+    "l2t_lnk",
+    "plaso_shellitem"
+   ]
+  },
+  {
+   "path": ".L2tLnk.bak",
+   "artefacts": [
+    "l2t_lnk",
+    "plaso_shellitem"
+   ]
+  },
+  {
+   "path": ".L2tRecycleBinInfo2",
+   "artefacts": [
+    "l2t_recyclebin"
+   ]
+  },
+  {
+   "path": "HOST_.L2tRecycleBinInfo2",
+   "artefacts": [
+    "l2t_recyclebin"
+   ]
+  },
+  {
+   "path": "/data/processed/x/.L2tRecycleBinInfo2",
+   "artefacts": [
+    "l2t_recyclebin"
+   ]
+  },
+  {
+   "path": ".L2tRecycleBinInfo2.bak",
+   "artefacts": [
+    "l2t_recyclebin"
+   ]
+  },
+  {
+   "path": ".L2tRecycleBin",
+   "artefacts": [
+    "l2t_recyclebin"
+   ]
+  },
+  {
+   "path": "HOST_.L2tRecycleBin",
+   "artefacts": [
+    "l2t_recyclebin"
+   ]
+  },
+  {
+   "path": "/data/processed/x/.L2tRecycleBin",
+   "artefacts": [
+    "l2t_recyclebin"
+   ]
+  },
+  {
+   "path": ".L2tRecycleBin.bak",
+   "artefacts": [
+    "l2t_recyclebin"
+   ]
+  },
+  {
+   "path": ".L2tPe",
+   "artefacts": [
+    "plaso_pecoff"
+   ]
+  },
+  {
+   "path": "HOST_.L2tPe",
+   "artefacts": [
+    "plaso_pecoff"
+   ]
+  },
+  {
+   "path": "/data/processed/x/.L2tPe",
+   "artefacts": [
+    "plaso_pecoff"
+   ]
+  },
+  {
+   "path": ".L2tPe.bak",
+   "artefacts": [
+    "plaso_pecoff"
+   ]
+  },
+  {
+   "path": ".L2tOlecf",
+   "artefacts": [
+    "plaso_olecf"
+   ]
+  },
+  {
+   "path": "HOST_.L2tOlecf",
+   "artefacts": [
+    "plaso_olecf"
+   ]
+  },
+  {
+   "path": "/data/processed/x/.L2tOlecf",
+   "artefacts": [
+    "plaso_olecf"
+   ]
+  },
+  {
+   "path": ".L2tOlecf.bak",
+   "artefacts": [
+    "plaso_olecf"
+   ]
+  },
+  {
+   "path": ".L2tRplog",
+   "artefacts": []
+  },
+  {
+   "path": "HOST_.L2tRplog",
+   "artefacts": []
+  },
+  {
+   "path": "/data/processed/x/.L2tRplog",
+   "artefacts": []
+  },
+  {
+   "path": ".L2tRplog.bak",
+   "artefacts": []
+  },
+  {
+   "path": ".L2tFseventsd",
+   "artefacts": [
+    "plaso_fseventsd"
+   ]
+  },
+  {
+   "path": "HOST_.L2tFseventsd",
+   "artefacts": [
+    "plaso_fseventsd"
+   ]
+  },
+  {
+   "path": "/data/processed/x/.L2tFseventsd",
+   "artefacts": [
+    "plaso_fseventsd"
+   ]
+  },
+  {
+   "path": ".L2tFseventsd.bak",
+   "artefacts": [
+    "plaso_fseventsd"
+   ]
+  },
+  {
+   "path": ".L2tEsedb",
+   "artefacts": [
+    "l2t_srum"
+   ]
+  },
+  {
+   "path": "HOST_.L2tEsedb",
+   "artefacts": [
+    "l2t_srum"
+   ]
+  },
+  {
+   "path": "/data/processed/x/.L2tEsedb",
+   "artefacts": [
+    "l2t_srum"
+   ]
+  },
+  {
+   "path": ".L2tEsedb.bak",
+   "artefacts": [
+    "l2t_srum"
+   ]
+  },
+  {
+   "path": "_RECmd_Batch_",
+   "artefacts": [
+    "recmd_batch"
+   ]
+  },
+  {
+   "path": "HOST__RECmd_Batch_",
+   "artefacts": [
+    "recmd_batch"
+   ]
+  },
+  {
+   "path": "/data/processed/x/_RECmd_Batch_",
+   "artefacts": [
+    "recmd_batch"
+   ]
+  },
+  {
+   "path": "_RECmd_Batch_.bak",
+   "artefacts": [
+    "recmd_batch"
+   ]
+  },
+  {
+   "path": "jlecmd_AutomaticDestinations",
+   "artefacts": [
+    "jlecmd_dest"
+   ]
+  },
+  {
+   "path": "HOST_jlecmd_AutomaticDestinations",
+   "artefacts": [
+    "jlecmd_dest"
+   ]
+  },
+  {
+   "path": "/data/processed/x/jlecmd_AutomaticDestinations",
+   "artefacts": [
+    "jlecmd_dest"
+   ]
+  },
+  {
+   "path": "jlecmd_AutomaticDestinations.bak",
+   "artefacts": [
+    "jlecmd_dest"
+   ]
+  },
+  {
+   "path": "jlecmd_CustomDestinations",
+   "artefacts": []
+  },
+  {
+   "path": "HOST_jlecmd_CustomDestinations",
+   "artefacts": []
+  },
+  {
+   "path": "/data/processed/x/jlecmd_CustomDestinations",
+   "artefacts": []
+  },
+  {
+   "path": "jlecmd_CustomDestinations.bak",
+   "artefacts": []
+  },
+  {
+   "path": "_LECmd_Output",
+   "artefacts": []
+  },
+  {
+   "path": "HOST__LECmd_Output",
+   "artefacts": []
+  },
+  {
+   "path": "/data/processed/x/_LECmd_Output",
+   "artefacts": []
+  },
+  {
+   "path": "_LECmd_Output.bak",
+   "artefacts": []
+  },
+  {
+   "path": "recmd_batch.json",
+   "artefacts": [
+    "recmd_batch"
+   ]
+  },
+  {
+   "path": "HOST_recmd_batch.json",
+   "artefacts": [
+    "recmd_batch"
+   ]
+  },
+  {
+   "path": "/data/processed/x/recmd_batch.json",
+   "artefacts": [
+    "recmd_batch"
+   ]
+  },
+  {
+   "path": "recmd_batch.json.bak",
+   "artefacts": [
+    "recmd_batch"
+   ]
+  },
+  {
+   "path": "NetworkDataUsage",
+   "artefacts": [
+    "esedump_srum"
+   ]
+  },
+  {
+   "path": "HOST_NetworkDataUsage",
+   "artefacts": [
+    "esedump_srum"
+   ]
+  },
+  {
+   "path": "/data/processed/x/NetworkDataUsage",
+   "artefacts": [
+    "esedump_srum"
+   ]
+  },
+  {
+   "path": "NetworkDataUsage.bak",
+   "artefacts": [
+    "esedump_srum"
+   ]
+  },
+  {
+   "path": "ApplicationResourceUsage",
+   "artefacts": [
+    "esedump_srum"
+   ]
+  },
+  {
+   "path": "HOST_ApplicationResourceUsage",
+   "artefacts": [
+    "esedump_srum"
+   ]
+  },
+  {
+   "path": "/data/processed/x/ApplicationResourceUsage",
+   "artefacts": [
+    "esedump_srum"
+   ]
+  },
+  {
+   "path": "ApplicationResourceUsage.bak",
+   "artefacts": [
+    "esedump_srum"
+   ]
+  },
+  {
+   "path": "PrefetchDump_Output",
+   "artefacts": [
+    "prefetch_dump"
+   ]
+  },
+  {
+   "path": "HOST_PrefetchDump_Output",
+   "artefacts": [
+    "prefetch_dump"
+   ]
+  },
+  {
+   "path": "/data/processed/x/PrefetchDump_Output",
+   "artefacts": [
+    "prefetch_dump"
+   ]
+  },
+  {
+   "path": "PrefetchDump_Output.bak",
+   "artefacts": [
+    "prefetch_dump"
+   ]
+  },
+  {
+   "path": "gore.jsonl",
+   "artefacts": [
+    "recmd_batch"
+   ]
+  },
+  {
+   "path": "HOST_gore.jsonl",
+   "artefacts": [
+    "recmd_batch"
+   ]
+  },
+  {
+   "path": "/data/processed/x/gore.jsonl",
+   "artefacts": [
+    "recmd_batch"
+   ]
+  },
+  {
+   "path": "gore.jsonl.bak",
+   "artefacts": [
+    "recmd_batch"
+   ]
+  },
+  {
+   "path": "gore/asset-1.jsonl",
+   "artefacts": [
+    "recmd_batch"
+   ]
+  },
+  {
+   "path": "/p/gore/img_C.jsonl",
+   "artefacts": [
+    "recmd_batch"
+   ]
+  },
+  {
+   "path": "gore/sub/asset.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "gore/asset.json",
+   "artefacts": []
+  },
+  {
+   "path": "xgore/asset.jsonl",
+   "artefacts": [
+    "recmd_batch"
+   ]
+  },
+  {
+   "path": "goprefetch.jsonl",
+   "artefacts": [
+    "prefetch_dump"
+   ]
+  },
+  {
+   "path": "HOST_goprefetch.jsonl",
+   "artefacts": [
+    "prefetch_dump"
+   ]
+  },
+  {
+   "path": "/data/processed/x/goprefetch.jsonl",
+   "artefacts": [
+    "prefetch_dump"
+   ]
+  },
+  {
+   "path": "goprefetch.jsonl.bak",
+   "artefacts": [
+    "prefetch_dump"
+   ]
+  },
+  {
+   "path": "goprefetch/asset-1.jsonl",
+   "artefacts": [
+    "prefetch_dump"
+   ]
+  },
+  {
+   "path": "/p/goprefetch/img_C.jsonl",
+   "artefacts": [
+    "prefetch_dump"
+   ]
+  },
+  {
+   "path": "goprefetch/sub/asset.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "goprefetch/asset.json",
+   "artefacts": []
+  },
+  {
+   "path": "xgoprefetch/asset.jsonl",
+   "artefacts": [
+    "prefetch_dump"
+   ]
+  },
+  {
+   "path": "gojle.jsonl",
+   "artefacts": [
+    "jlecmd_dest"
+   ]
+  },
+  {
+   "path": "HOST_gojle.jsonl",
+   "artefacts": [
+    "jlecmd_dest"
+   ]
+  },
+  {
+   "path": "/data/processed/x/gojle.jsonl",
+   "artefacts": [
+    "jlecmd_dest"
+   ]
+  },
+  {
+   "path": "gojle.jsonl.bak",
+   "artefacts": [
+    "jlecmd_dest"
+   ]
+  },
+  {
+   "path": "gojle/asset-1.jsonl",
+   "artefacts": [
+    "jlecmd_dest"
+   ]
+  },
+  {
+   "path": "/p/gojle/img_C.jsonl",
+   "artefacts": [
+    "jlecmd_dest"
+   ]
+  },
+  {
+   "path": "gojle/sub/asset.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "gojle/asset.json",
+   "artefacts": []
+  },
+  {
+   "path": "xgojle/asset.jsonl",
+   "artefacts": [
+    "jlecmd_dest"
+   ]
+  },
+  {
+   "path": "goese.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "HOST_goese.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "/data/processed/x/goese.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "goese.jsonl.bak",
+   "artefacts": []
+  },
+  {
+   "path": "goese/asset-1.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "/p/goese/img_C.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "goese/sub/asset.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "goese/asset.json",
+   "artefacts": []
+  },
+  {
+   "path": "xgoese/asset.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "gole.jsonl",
+   "artefacts": [
+    "gole_create",
+    "gole_modify",
+    "gole_read"
+   ]
+  },
+  {
+   "path": "HOST_gole.jsonl",
+   "artefacts": [
+    "gole_create",
+    "gole_modify",
+    "gole_read"
+   ]
+  },
+  {
+   "path": "/data/processed/x/gole.jsonl",
+   "artefacts": [
+    "gole_create",
+    "gole_modify",
+    "gole_read"
+   ]
+  },
+  {
+   "path": "gole.jsonl.bak",
+   "artefacts": [
+    "gole_create",
+    "gole_modify",
+    "gole_read"
+   ]
+  },
+  {
+   "path": "gole/asset-1.jsonl",
+   "artefacts": [
+    "gole_create",
+    "gole_modify",
+    "gole_read"
+   ]
+  },
+  {
+   "path": "/p/gole/img_C.jsonl",
+   "artefacts": [
+    "gole_create",
+    "gole_modify",
+    "gole_read"
+   ]
+  },
+  {
+   "path": "gole/sub/asset.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "gole/asset.json",
+   "artefacts": []
+  },
+  {
+   "path": "xgole/asset.jsonl",
+   "artefacts": [
+    "gole_create",
+    "gole_modify",
+    "gole_read"
+   ]
+  },
+  {
+   "path": "gorb.jsonl",
+   "artefacts": [
+    "gorb"
+   ]
+  },
+  {
+   "path": "HOST_gorb.jsonl",
+   "artefacts": [
+    "gorb"
+   ]
+  },
+  {
+   "path": "/data/processed/x/gorb.jsonl",
+   "artefacts": [
+    "gorb"
+   ]
+  },
+  {
+   "path": "gorb.jsonl.bak",
+   "artefacts": [
+    "gorb"
+   ]
+  },
+  {
+   "path": "gorb/asset-1.jsonl",
+   "artefacts": [
+    "gorb"
+   ]
+  },
+  {
+   "path": "/p/gorb/img_C.jsonl",
+   "artefacts": [
+    "gorb"
+   ]
+  },
+  {
+   "path": "gorb/sub/asset.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "gorb/asset.json",
+   "artefacts": []
+  },
+  {
+   "path": "xgorb/asset.jsonl",
+   "artefacts": [
+    "gorb"
+   ]
+  },
+  {
+   "path": "goamcache.jsonl",
+   "artefacts": [
+    "goamcache"
+   ]
+  },
+  {
+   "path": "HOST_goamcache.jsonl",
+   "artefacts": [
+    "goamcache"
+   ]
+  },
+  {
+   "path": "/data/processed/x/goamcache.jsonl",
+   "artefacts": [
+    "goamcache"
+   ]
+  },
+  {
+   "path": "goamcache.jsonl.bak",
+   "artefacts": [
+    "goamcache"
+   ]
+  },
+  {
+   "path": "goamcache/asset-1.jsonl",
+   "artefacts": [
+    "goamcache"
+   ]
+  },
+  {
+   "path": "/p/goamcache/img_C.jsonl",
+   "artefacts": [
+    "goamcache"
+   ]
+  },
+  {
+   "path": "goamcache/sub/asset.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "goamcache/asset.json",
+   "artefacts": []
+  },
+  {
+   "path": "xgoamcache/asset.jsonl",
+   "artefacts": [
+    "goamcache"
+   ]
+  },
+  {
+   "path": "goappcompat.jsonl",
+   "artefacts": [
+    "goappcompat"
+   ]
+  },
+  {
+   "path": "HOST_goappcompat.jsonl",
+   "artefacts": [
+    "goappcompat"
+   ]
+  },
+  {
+   "path": "/data/processed/x/goappcompat.jsonl",
+   "artefacts": [
+    "goappcompat"
+   ]
+  },
+  {
+   "path": "goappcompat.jsonl.bak",
+   "artefacts": [
+    "goappcompat"
+   ]
+  },
+  {
+   "path": "goappcompat/asset-1.jsonl",
+   "artefacts": [
+    "goappcompat"
+   ]
+  },
+  {
+   "path": "/p/goappcompat/img_C.jsonl",
+   "artefacts": [
+    "goappcompat"
+   ]
+  },
+  {
+   "path": "goappcompat/sub/asset.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "goappcompat/asset.json",
+   "artefacts": []
+  },
+  {
+   "path": "xgoappcompat/asset.jsonl",
+   "artefacts": [
+    "goappcompat"
+   ]
+  },
+  {
+   "path": "gomft.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "HOST_gomft.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "/data/processed/x/gomft.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "gomft.jsonl.bak",
+   "artefacts": []
+  },
+  {
+   "path": "gomft/asset-1.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "/p/gomft/img_C.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "gomft/sub/asset.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "gomft/asset.json",
+   "artefacts": []
+  },
+  {
+   "path": "xgomft/asset.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "gosbe.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "HOST_gosbe.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "/data/processed/x/gosbe.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "gosbe.jsonl.bak",
+   "artefacts": []
+  },
+  {
+   "path": "gosbe/asset-1.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "/p/gosbe/img_C.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "gosbe/sub/asset.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "gosbe/asset.json",
+   "artefacts": []
+  },
+  {
+   "path": "xgosbe/asset.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "gowxt.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "HOST_gowxt.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "/data/processed/x/gowxt.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "gowxt.jsonl.bak",
+   "artefacts": []
+  },
+  {
+   "path": "gowxt/asset-1.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "/p/gowxt/img_C.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "gowxt/sub/asset.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "gowxt/asset.json",
+   "artefacts": []
+  },
+  {
+   "path": "xgowxt/asset.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": ".L2tUtmp",
+   "artefacts": [
+    "l2t_utmp"
+   ]
+  },
+  {
+   "path": "HOST_.L2tUtmp",
+   "artefacts": [
+    "l2t_utmp"
+   ]
+  },
+  {
+   "path": "/data/processed/x/.L2tUtmp",
+   "artefacts": [
+    "l2t_utmp"
+   ]
+  },
+  {
+   "path": ".L2tUtmp.bak",
+   "artefacts": [
+    "l2t_utmp"
+   ]
+  },
+  {
+   "path": ".L2tUtmpx",
+   "artefacts": [
+    "l2t_utmp"
+   ]
+  },
+  {
+   "path": "HOST_.L2tUtmpx",
+   "artefacts": [
+    "l2t_utmp"
+   ]
+  },
+  {
+   "path": "/data/processed/x/.L2tUtmpx",
+   "artefacts": [
+    "l2t_utmp"
+   ]
+  },
+  {
+   "path": ".L2tUtmpx.bak",
+   "artefacts": [
+    "l2t_utmp"
+   ]
+  },
+  {
+   "path": ".L2tText",
+   "artefacts": [
+    "l2t_text"
+   ]
+  },
+  {
+   "path": "HOST_.L2tText",
+   "artefacts": [
+    "l2t_text"
+   ]
+  },
+  {
+   "path": "/data/processed/x/.L2tText",
+   "artefacts": [
+    "l2t_text"
+   ]
+  },
+  {
+   "path": ".L2tText.bak",
+   "artefacts": [
+    "l2t_text"
+   ]
+  },
+  {
+   "path": "",
+   "artefacts": []
+  },
+  {
+   "path": "/",
+   "artefacts": []
+  },
+  {
+   "path": "nothing.txt",
+   "artefacts": []
+  },
+  {
+   "path": "unknown.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "dir/",
+   "artefacts": []
+  },
+  {
+   "path": "gore/",
+   "artefacts": []
+  },
+  {
+   "path": "gore/x.jsonl/",
+   "artefacts": []
+  },
+  {
+   "path": "a/b/c.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "CONN.JSON",
+   "artefacts": []
+  },
+  {
+   "path": "x_conn.json.gz",
+   "artefacts": [
+    "zeek_conn"
+   ]
+  },
+  {
+   "path": "Security_EvtxECmd_Output.json",
+   "artefacts": [
+    "evtx_security",
+    "evtx_security_sessions",
+    "evtx_process",
+    "evtx_services",
+    "evtx_sysmon",
+    "evtx_bits",
+    "evtx_rdp",
+    "evtx_more",
+    "evtx_kerberos_ntlm"
+   ]
+  },
+  {
+   "path": "sub/goevtx.jsonl",
+   "artefacts": [
+    "evtx_security",
+    "evtx_security_sessions",
+    "evtx_process",
+    "evtx_services",
+    "evtx_sysmon",
+    "evtx_bits",
+    "evtx_rdp",
+    "evtx_more",
+    "evtx_kerberos_ntlm"
+   ]
+  },
+  {
+   "path": "timeline.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "car.db",
+   "artefacts": []
+  },
+  {
+   "path": ".jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "x/.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "//x.jsonl",
+   "artefacts": []
+  },
+  {
+   "path": "gore//asset.jsonl",
+   "artefacts": [
+    "recmd_batch"
+   ]
+  },
+  {
+   "path": "caf\u00e9/gore.jsonl",
+   "artefacts": [
+    "recmd_batch"
+   ]
+  },
+  {
+   "path": "gore/caf\u00e9.jsonl",
+   "artefacts": [
+    "recmd_batch"
+   ]
+  }
+ ],
+ "raw_l2t": [
+  {
+   "name": "a bare Plaso event",
+   "file": "image.jsonl",
+   "bytes": "7b22646174615f74797065223a202277696e646f77733a70726566657463683a657865637574696f6e222c2022706172736572223a20227072656665746368222c202274696d657374616d70223a20317d0a",
+   "raw": true
+  },
+  {
+   "name": "a wrapped table row",
+   "file": "table.jsonl",
+   "bytes": "7b225265636f7264223a207b22646174615f74797065223a202277696e646f77733a70726566657463683a657865637574696f6e222c2022706172736572223a20227072656665746368222c202274696d657374616d70223a20317d2c20225265636f72644964223a20312c2022646174615f74797065223a202278227d0a",
+   "raw": false
+  },
+  {
+   "name": "a record with no data_type",
+   "file": "x.jsonl",
+   "bytes": "7b22706172736572223a20227072656665746368227d0a",
+   "raw": false
+  },
+  {
+   "name": "not a .jsonl name",
+   "file": "image.json",
+   "bytes": "7b22646174615f74797065223a202277696e646f77733a70726566657463683a657865637574696f6e222c2022706172736572223a20227072656665746368222c202274696d657374616d70223a20317d0a",
+   "raw": false
+  },
+  {
+   "name": "an upper-case extension",
+   "file": "image.JSONL",
+   "bytes": "7b22646174615f74797065223a202277696e646f77733a70726566657463683a657865637574696f6e222c2022706172736572223a20227072656665746368222c202274696d657374616d70223a20317d0a",
+   "raw": false
+  },
+  {
+   "name": "an empty file",
+   "file": "empty.jsonl",
+   "bytes": "",
+   "raw": false
+  },
+  {
+   "name": "only blank lines and brackets",
+   "file": "blank.jsonl",
+   "bytes": "0a20200a5b0a5d0a2c0a",
+   "raw": false
+  },
+  {
+   "name": "brackets and blanks before the record",
+   "file": "array.jsonl",
+   "bytes": "5b0a0a20207b22646174615f74797065223a202277696e646f77733a70726566657463683a657865637574696f6e222c2022706172736572223a20227072656665746368222c202274696d657374616d70223a20317d2c0a5d0a",
+   "raw": true
+  },
+  {
+   "name": "a trailing comma on the record",
+   "file": "comma.jsonl",
+   "bytes": "7b22646174615f74797065223a202277696e646f77733a70726566657463683a657865637574696f6e222c2022706172736572223a20227072656665746368222c202274696d657374616d70223a20317d2c2c2c0a",
+   "raw": true
+  },
+  {
+   "name": "only the first record decides",
+   "file": "first.jsonl",
+   "bytes": "7b225265636f7264223a207b22646174615f74797065223a202277696e646f77733a70726566657463683a657865637574696f6e222c2022706172736572223a20227072656665746368222c202274696d657374616d70223a20317d2c20225265636f72644964223a20312c2022646174615f74797065223a202278227d0a7b22646174615f74797065223a202277696e646f77733a70726566657463683a657865637574696f6e222c2022706172736572223a20227072656665746368222c202274696d657374616d70223a20317d0a",
+   "raw": false
+  },
+  {
+   "name": "the first record is not JSON",
+   "file": "bad.jsonl",
+   "bytes": "6e6f74206a736f6e0a7b22646174615f74797065223a202277696e646f77733a70726566657463683a657865637574696f6e222c2022706172736572223a20227072656665746368222c202274696d657374616d70223a20317d0a",
+   "raw": false
+  },
+  {
+   "name": "the first record is a list",
+   "file": "list.jsonl",
+   "bytes": "5b312c20325d0a7b22646174615f74797065223a202277696e646f77733a70726566657463683a657865637574696f6e222c2022706172736572223a20227072656665746368222c202274696d657374616d70223a20317d0a",
+   "raw": false
+  },
+  {
+   "name": "the first record is a string",
+   "file": "text.jsonl",
+   "bytes": "22646174615f74797065220a",
+   "raw": false
+  },
+  {
+   "name": "carriage returns end lines",
+   "file": "cr.jsonl",
+   "bytes": "0d0d7b22646174615f74797065223a202277696e646f77733a70726566657463683a657865637574696f6e222c2022706172736572223a20227072656665746368222c202274696d657374616d70223a20317d0d7b225265636f7264223a207b22646174615f74797065223a202277696e646f77733a70726566657463683a657865637574696f6e222c2022706172736572223a20227072656665746368222c202274696d657374616d70223a20317d2c20225265636f72644964223a20312c2022646174615f74797065223a202278227d0d",
+   "raw": true
+  },
+  {
+   "name": "a byte order mark is not stripped",
+   "file": "bom.jsonl",
+   "bytes": "efbbbf7b22646174615f74797065223a202277696e646f77733a70726566657463683a657865637574696f6e222c2022706172736572223a20227072656665746368222c202274696d657374616d70223a20317d0a",
+   "raw": false
+  },
+  {
+   "name": "a byte order mark after a blank line",
+   "file": "bom2.jsonl",
+   "bytes": "0aefbbbf7b22646174615f74797065223a202277696e646f77733a70726566657463683a657865637574696f6e222c2022706172736572223a20227072656665746368222c202274696d657374616d70223a20317d0a",
+   "raw": false
+  },
+  {
+   "name": "no newline at the end",
+   "file": "nonl.jsonl",
+   "bytes": "7b22646174615f74797065223a202277696e646f77733a70726566657463683a657865637574696f6e222c2022706172736572223a20227072656665746368222c202274696d657374616d70223a20317d",
+   "raw": true
+  },
+  {
+   "name": "whitespace of other kinds around the record",
+   "file": "ws.jsonl",
+   "bytes": "1cc2a0e280837b22646174615f74797065223a202277696e646f77733a70726566657463683a657865637574696f6e222c2022706172736572223a20227072656665746368222c202274696d657374616d70223a20317de380801f0a",
+   "raw": true
+  },
+  {
+   "name": "a data_type that is null",
+   "file": "null.jsonl",
+   "bytes": "7b22646174615f74797065223a206e756c6c7d0a",
+   "raw": true
+  },
+  {
+   "name": "a Record key that is null",
+   "file": "nullrec.jsonl",
+   "bytes": "7b22646174615f74797065223a202278222c20225265636f7264223a206e756c6c7d0a",
+   "raw": false
+  },
+  {
+   "name": "keys in another case",
+   "file": "case.jsonl",
+   "bytes": "7b22446174615f54797065223a202278227d0a",
+   "raw": false
+  },
+  {
+   "name": "a truncated record",
+   "file": "cut.jsonl",
+   "bytes": "7b22646174615f74797065223a20227822",
+   "raw": false
+  },
+  {
+   "name": "NaN is JSON here",
+   "file": "nan.jsonl",
+   "bytes": "7b22646174615f74797065223a204e614e7d0a",
+   "raw": true
+  },
+  {
+   "name": "bytes that are not UTF-8 before the record",
+   "file": "latin.jsonl",
+   "bytes": "fffe0a7b22646174615f74797065223a202277696e646f77733a70726566657463683a657865637574696f6e222c2022706172736572223a20227072656665746368222c202274696d657374616d70223a20317d",
+   "raw": false
+  },
+  {
+   "name": "bytes that are not UTF-8 inside the record",
+   "file": "inside.jsonl",
+   "bytes": "7b22646174615f74797065223a2022636166e9227d0a",
+   "raw": true
+  },
+  {
+   "name": "a file that does not exist",
+   "file": "absent.jsonl",
+   "bytes": null,
+   "raw": false
+  }
+ ],
+ "trees": [
+  {
+   "name": "every lane, in its current layouts",
+   "entries": [
+    {
+     "file": "windowlicker/goevtx/HOST01_Security.evtx/goevtx.jsonl"
+    },
+    {
+     "file": "windowlicker/case-7/gore/HOST01/img_SOFTWARE/gore.jsonl"
+    },
+    {
+     "file": "windowlicker/gomft/asset-1.jsonl"
+    },
+    {
+     "file": "windowlicker/gomft/asset-2.jsonl"
+    },
+    {
+     "file": "windowlicker/gomft/asset-3.jsonl.part"
+    },
+    {
+     "file": "windowlicker/gomft/notes.txt"
+    },
+    {
+     "file": "windowlicker/case-7/goprefetch/asset-9.jsonl"
+    },
+    {
+     "file": "windowlicker/hostA/Security_EvtxECmd_Output.json"
+    },
+    {
+     "file": "windowlicker/hostA/System_EvtxECmd_Output.json"
+    },
+    {
+     "file": "daemonhunter/newtool/item-1/newtool.jsonl"
+    },
+    {
+     "file": "daemonhunter/newtool/item-2/other.jsonl"
+    },
+    {
+     "file": "daemonhunter/odd/item/gore.jsonl"
+    },
+    {
+     "file": "zeek/cap1/conn.json"
+    },
+    {
+     "file": "zeek/cap1/dns.json"
+    },
+    {
+     "file": "zeek/case-7/cap2/zeek.jsonl"
+    },
+    {
+     "file": "zeek/empty/readme.txt"
+    },
+    {
+     "file": "zeek/conn.json"
+    },
+    {
+     "file": "log2timeline/HOSTX/timeline.jsonl"
+    },
+    {
+     "file": "log2timeline/HOSTX/psort.jsonl"
+    },
+    {
+     "file": "log2timeline/HOSTX/image_export.jsonl"
+    },
+    {
+     "file": "log2timeline/case-7/HOSTY/timeline.jsonl"
+    },
+    {
+     "file": "log2timeline/image1.jsonl"
+    },
+    {
+     "file": "log2timeline/case-7/image2.jsonl"
+    },
+    {
+     "file": "log2timeline/timeline.jsonl"
+    },
+    {
+     "file": "anamnesis/IMG-1/car.db"
+    },
+    {
+     "file": "anamnesis/case-7/IMG-2/car.db"
+    },
+    {
+     "file": "anamnesis/car.db"
+    },
+    {
+     "file": "anamnesis/IMG-3/car.db.part"
+    },
+    {
+     "file": "byakugan/zeek_cap1/car_flow.jsonl"
+    },
+    {
+     "file": "byakugan-load/x/goevtx.jsonl"
+    },
+    {
+     "file": "exchange/x/conn.json"
+    },
+    {
+     "file": "detections/sigma/x.jsonl"
+    }
+   ],
+   "root_suffix": "",
+   "sources": [
+    [
+     "windowlicker_goevtx_HOST01_Security.evtx",
+     "ROOT/windowlicker/goevtx/HOST01_Security.evtx",
+     null
+    ],
+    [
+     "windowlicker_hostA",
+     "ROOT/windowlicker/hostA",
+     null
+    ],
+    [
+     "zeek_cap1",
+     "ROOT/zeek/cap1",
+     "cap1"
+    ],
+    [
+     "zeek_case-7_cap2",
+     "ROOT/zeek/case-7/cap2",
+     "cap2"
+    ],
+    [
+     "l2t_image1",
+     "ROOT/log2timeline/image1.jsonl",
+     null
+    ],
+    [
+     "l2t_HOSTX",
+     "ROOT/log2timeline/HOSTX/timeline.jsonl",
+     null
+    ],
+    [
+     "l2t_case-7_image2",
+     "ROOT/log2timeline/case-7/image2.jsonl",
+     null
+    ],
+    [
+     "l2t_case-7_HOSTY",
+     "ROOT/log2timeline/case-7/HOSTY/timeline.jsonl",
+     null
+    ],
+    [
+     "windowlicker_case-7_goprefetch_asset-9",
+     "ROOT/windowlicker/case-7/goprefetch/asset-9.jsonl",
+     null
+    ],
+    [
+     "windowlicker_case-7_gore_HOST01_img_SOFTWARE",
+     "ROOT/windowlicker/case-7/gore/HOST01/img_SOFTWARE",
+     null
+    ],
+    [
+     "windowlicker_gomft_asset-1",
+     "ROOT/windowlicker/gomft/asset-1.jsonl",
+     null
+    ],
+    [
+     "windowlicker_gomft_asset-2",
+     "ROOT/windowlicker/gomft/asset-2.jsonl",
+     null
+    ],
+    [
+     "daemonhunter_newtool_item-1",
+     "ROOT/daemonhunter/newtool/item-1",
+     null
+    ],
+    [
+     "daemonhunter_odd_item",
+     "ROOT/daemonhunter/odd/item",
+     null
+    ],
+    [
+     "anamnesis_IMG-1",
+     "ROOT/anamnesis/IMG-1/car.db",
+     null
+    ],
+    [
+     "anamnesis_case-7_IMG-2",
+     "ROOT/anamnesis/case-7/IMG-2/car.db",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "the older layouts, beside staging directories",
+   "entries": [
+    {
+     "file": "windows_logs/HOST01_Security.evtx/goevtx.jsonl"
+    },
+    {
+     "file": "windows_logs/hostA/Security_EvtxECmd_Output.json"
+    },
+    {
+     "file": "windows_logs/_extracted_evtx/img/export/x_EvtxECmd_Output.json"
+    },
+    {
+     "file": "log2timeline/jsonl/M57-JO.E01/timeline.jsonl"
+    },
+    {
+     "file": "log2timeline/storage/M57-JO.E01/extra.jsonl"
+    },
+    {
+     "file": "log2timeline/jsonl/top.jsonl"
+    },
+    {
+     "file": "log2timeline/_extracted/img/image.jsonl"
+    },
+    {
+     "file": "jsonl/SRC/timeline.jsonl"
+    },
+    {
+     "file": "jsonl/raw.jsonl"
+    },
+    {
+     "file": "jsonl/storage/kept/timeline.jsonl"
+    },
+    {
+     "file": "godfir-toolz/gore/img_SOFTWARE/gore.jsonl"
+    },
+    {
+     "file": "godfir-toolz/gore/img_SYSTEM/gore.jsonl"
+    },
+    {
+     "file": "godfir-toolz/goese/item/NetworkDataUsage.jsonl"
+    },
+    {
+     "file": "godfir-toolz/goese/item/goese.jsonl"
+    },
+    {
+     "file": "godfir-toolz/HOSTB/PrefetchDump_Output.json"
+    },
+    {
+     "file": "godfir-toolz/hostc/readme.txt"
+    },
+    {
+     "file": "godfir-toolz/newtool/item/newtool.jsonl.part"
+    },
+    {
+     "file": "godfir-toolz/othertool/item/othertool.jsonl"
+    },
+    {
+     "file": "godfir-toolz/gowxt/readme.txt"
+    },
+    {
+     "file": "godfir-toolz/_extracted/img/gore.jsonl"
+    },
+    {
+     "file": "godfir-toolz/stray.jsonl"
+    },
+    {
+     "file": "memory/OLD/car.db"
+    },
+    {
+     "file": "memory/_staging/IMG/car.db"
+    }
+   ],
+   "root_suffix": "",
+   "sources": [
+    [
+     "windows_logs_HOST01_Security.evtx",
+     "ROOT/windows_logs/HOST01_Security.evtx",
+     null
+    ],
+    [
+     "windows_logs_hostA",
+     "ROOT/windows_logs/hostA",
+     null
+    ],
+    [
+     "l2t_top",
+     "ROOT/log2timeline/jsonl/top.jsonl",
+     null
+    ],
+    [
+     "l2t_M57-JO.E01",
+     "ROOT/log2timeline/jsonl/M57-JO.E01/timeline.jsonl",
+     null
+    ],
+    [
+     "l2t_M57-JO.E01_extra",
+     "ROOT/log2timeline/storage/M57-JO.E01/extra.jsonl",
+     null
+    ],
+    [
+     "l2t_raw",
+     "ROOT/jsonl/raw.jsonl",
+     null
+    ],
+    [
+     "l2t_SRC",
+     "ROOT/jsonl/SRC/timeline.jsonl",
+     null
+    ],
+    [
+     "l2t_storage_kept",
+     "ROOT/jsonl/storage/kept/timeline.jsonl",
+     null
+    ],
+    [
+     "godfir_toolz_goese_item",
+     "ROOT/godfir-toolz/goese/item",
+     null
+    ],
+    [
+     "godfir_toolz_gore_img_SOFTWARE",
+     "ROOT/godfir-toolz/gore/img_SOFTWARE",
+     null
+    ],
+    [
+     "godfir_toolz_gore_img_SYSTEM",
+     "ROOT/godfir-toolz/gore/img_SYSTEM",
+     null
+    ],
+    [
+     "godfir_toolz_othertool_item",
+     "ROOT/godfir-toolz/othertool/item",
+     null
+    ],
+    [
+     "godfir_toolz_HOSTB",
+     "ROOT/godfir-toolz/HOSTB",
+     "HOSTB"
+    ],
+    [
+     "godfir_toolz_hostc",
+     "ROOT/godfir-toolz/hostc",
+     "HOSTC"
+    ],
+    [
+     "memory_OLD",
+     "ROOT/memory/OLD/car.db",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "event logs at the lane root, and names that fold to one",
+   "entries": [
+    {
+     "file": "windows_logs/top_EvtxECmd_Output.json"
+    },
+    {
+     "file": "windows_logs/a_b/x_EvtxECmd_Output.json"
+    },
+    {
+     "file": "windows_logs/a/b/y_EvtxECmd_Output.json"
+    },
+    {
+     "file": "windows_logs/a/b_c/goevtx.jsonl"
+    },
+    {
+     "file": "windows_logs/a_b/c/goevtx.jsonl"
+    },
+    {
+     "file": "zeek/a_b/conn.json"
+    },
+    {
+     "file": "zeek/a/b/conn.json"
+    },
+    {
+     "file": "anamnesis/a_b/car.db"
+    },
+    {
+     "file": "anamnesis/a/b/car.db"
+    }
+   ],
+   "root_suffix": "",
+   "sources": [
+    [
+     "windows_logs_.",
+     "ROOT/windows_logs",
+     null
+    ],
+    [
+     "windows_logs_a_b",
+     "ROOT/windows_logs/a/b",
+     null
+    ],
+    [
+     "windows_logs_a_b_c",
+     "ROOT/windows_logs/a/b_c",
+     null
+    ],
+    [
+     "zeek_a_b",
+     "ROOT/zeek/a/b",
+     "b"
+    ],
+    [
+     "anamnesis_a_b",
+     "ROOT/anamnesis/a/b/car.db",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "links: one to a directory is never entered, one to a file is a file",
+   "entries": [
+    {
+     "file": "zeek/cap1/conn.json"
+    },
+    {
+     "file": "godfir-toolz/HOSTB/x.json"
+    },
+    {
+     "link": "zeek/linked",
+     "to": "cap1"
+    },
+    {
+     "link": "zeek/cap3/conn.json",
+     "to": "../cap1/conn.json"
+    },
+    {
+     "dir": "zeek/cap3"
+    },
+    {
+     "link": "zeek/cap4/broken.json",
+     "to": "nowhere"
+    },
+    {
+     "dir": "zeek/cap4"
+    },
+    {
+     "link": "godfir-toolz/HOSTLINK",
+     "to": "HOSTB"
+    },
+    {
+     "link": "anamnesis",
+     "to": "zeek"
+    },
+    {
+     "link": "memory/IMG/car.db",
+     "to": "/dev/null"
+    },
+    {
+     "dir": "memory/IMG"
+    }
+   ],
+   "root_suffix": "",
+   "sources": [
+    [
+     "zeek_cap1",
+     "ROOT/zeek/cap1",
+     "cap1"
+    ],
+    [
+     "zeek_cap3",
+     "ROOT/zeek/cap3",
+     "cap3"
+    ],
+    [
+     "zeek_cap4",
+     "ROOT/zeek/cap4",
+     "cap4"
+    ],
+    [
+     "godfir_toolz_HOSTB",
+     "ROOT/godfir-toolz/HOSTB",
+     "HOSTB"
+    ],
+    [
+     "godfir_toolz_HOSTLINK",
+     "ROOT/godfir-toolz/HOSTLINK",
+     "HOSTLINK"
+    ],
+    [
+     "memory_IMG",
+     "ROOT/memory/IMG/car.db",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "tool directories by shape, and hosts in other scripts",
+   "entries": [
+    {
+     "file": "godfir-toolz/gore/readme.txt"
+    },
+    {
+     "file": "godfir-toolz/custom/item/custom.jsonl"
+    },
+    {
+     "file": "godfir-toolz/half/item/half.jsonl.part"
+    },
+    {
+     "file": "godfir-toolz/host-\u00e9/x.json"
+    },
+    {
+     "file": "godfir-toolz/host/item/other.jsonl"
+    },
+    {
+     "file": "godfir-toolz/deep/a/b/deep.jsonl"
+    },
+    {
+     "file": "godfir-toolz/gojle/a/b/c/gojle.jsonl"
+    },
+    {
+     "file": "godfir-toolz/x/gomft.jsonl"
+    },
+    {
+     "file": "godfir-toolz/gomft/x/y.jsonl"
+    },
+    {
+     "dir": "godfir-toolz/emptyhost"
+    },
+    {
+     "dir": "godfir-toolz/_staged"
+    }
+   ],
+   "root_suffix": "",
+   "sources": [
+    [
+     "godfir_toolz_custom_item",
+     "ROOT/godfir-toolz/custom/item",
+     null
+    ],
+    [
+     "godfir_toolz_deep_a_b",
+     "ROOT/godfir-toolz/deep/a/b",
+     null
+    ],
+    [
+     "godfir_toolz_gojle_a_b_c",
+     "ROOT/godfir-toolz/gojle/a/b/c",
+     null
+    ],
+    [
+     "godfir_toolz_x",
+     "ROOT/godfir-toolz/x",
+     null
+    ],
+    [
+     "godfir_toolz_emptyhost",
+     "ROOT/godfir-toolz/emptyhost",
+     "EMPTYHOST"
+    ],
+    [
+     "godfir_toolz_host",
+     "ROOT/godfir-toolz/host",
+     "HOST"
+    ],
+    [
+     "godfir_toolz_host-\u00e9",
+     "ROOT/godfir-toolz/host-\u00e9",
+     "HOST-\u00c9"
+    ]
+   ]
+  },
+  {
+   "name": "the root named with a slash at its end",
+   "entries": [
+    {
+     "file": "zeek/cap1/conn.json"
+    },
+    {
+     "file": "anamnesis/IMG-1/car.db"
+    },
+    {
+     "file": "windows_logs/h/goevtx.jsonl"
+    },
+    {
+     "file": "log2timeline/h/timeline.jsonl"
+    },
+    {
+     "file": "godfir-toolz/gore/i/gore.jsonl"
+    },
+    {
+     "file": "godfir-toolz/HOST/x.json"
+    }
+   ],
+   "root_suffix": "/",
+   "sources": [
+    [
+     "windows_logs_h",
+     "ROOT/windows_logs/h",
+     null
+    ],
+    [
+     "zeek_cap1",
+     "ROOT/zeek/cap1",
+     "cap1"
+    ],
+    [
+     "l2t_h",
+     "ROOT/log2timeline/h/timeline.jsonl",
+     null
+    ],
+    [
+     "godfir_toolz_gore_i",
+     "ROOT/godfir-toolz/gore/i",
+     null
+    ],
+    [
+     "godfir_toolz_HOST",
+     "ROOT/godfir-toolz/HOST",
+     "HOST"
+    ],
+    [
+     "anamnesis_IMG-1",
+     "ROOT/anamnesis/IMG-1/car.db",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "lanes that are files, and lanes that are empty",
+   "entries": [
+    {
+     "file": "zeek"
+    },
+    {
+     "file": "windowlicker"
+    },
+    {
+     "file": "log2timeline"
+    },
+    {
+     "dir": "anamnesis"
+    },
+    {
+     "dir": "godfir-toolz"
+    },
+    {
+     "dir": "windows_logs/empty"
+    }
+   ],
+   "root_suffix": "",
+   "sources": []
+  },
+  {
+   "name": "an empty tree",
+   "entries": [],
+   "root_suffix": "",
+   "sources": []
+  },
+  {
+   "name": "a tree that does not exist",
+   "entries": null,
+   "root_suffix": "",
+   "sources": []
+  }
+ ],
+ "files": [
+  {
+   "name": "a directory's files, in name order",
+   "entries": [
+    {
+     "file": "src/b.json"
+    },
+    {
+     "file": "src/a.json"
+    },
+    {
+     "file": "src/C.json"
+    },
+    {
+     "file": "src/_x.json"
+    },
+    {
+     "file": "src/10.json"
+    },
+    {
+     "file": "src/9.json"
+    }
+   ],
+   "path": "src",
+   "source_files": [
+    "ROOT/src/10.json",
+    "ROOT/src/9.json",
+    "ROOT/src/C.json",
+    "ROOT/src/_x.json",
+    "ROOT/src/a.json",
+    "ROOT/src/b.json"
+   ]
+  },
+  {
+   "name": "a file is a source of one",
+   "entries": [
+    {
+     "file": "src/a.json"
+    }
+   ],
+   "path": "src/a.json",
+   "source_files": [
+    "ROOT/src/a.json"
+   ]
+  },
+  {
+   "name": "a path that does not exist is handed on as it is",
+   "entries": [],
+   "path": "absent/x.json",
+   "source_files": [
+    "ROOT/absent/x.json"
+   ]
+  },
+  {
+   "name": "an empty directory",
+   "entries": [
+    {
+     "dir": "src"
+    }
+   ],
+   "path": "src",
+   "source_files": []
+  },
+  {
+   "name": "one level of sub-directory",
+   "entries": [
+    {
+     "file": "src/z.json"
+    },
+    {
+     "file": "src/sub/b.json"
+    },
+    {
+     "file": "src/sub/a.json"
+    }
+   ],
+   "path": "src",
+   "source_files": [
+    "ROOT/src/z.json",
+    "ROOT/src/sub/a.json",
+    "ROOT/src/sub/b.json"
+   ]
+  },
+  {
+   "name": "a link to a file is a file; a link to a directory is not entered",
+   "entries": [
+    {
+     "file": "src/a.json"
+    },
+    {
+     "file": "elsewhere/inner.json"
+    },
+    {
+     "link": "src/l.json",
+     "to": "a.json"
+    },
+    {
+     "link": "src/d",
+     "to": "../elsewhere"
+    }
+   ],
+   "path": "src",
+   "source_files": [
+    "ROOT/src/a.json",
+    "ROOT/src/l.json"
+   ]
+  }
+ ]
+}

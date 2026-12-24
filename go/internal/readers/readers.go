@@ -59,6 +59,31 @@ func ForEach(path string, fn func(pyjson.Value) error) error {
 	return sc.Err()
 }
 
+// FirstRecordLine returns the first line of path that could hold a record:
+// one that, cleaned as ForEach cleans a line (str.strip(), then every trailing
+// comma), is not blank and not a bare "[" or "]". The file is read as utf-8
+// with errors='replace' and universal newlines, but not as utf-8-sig: a
+// leading BOM stays on the line. ok is false for a file with no such line.
+func FirstRecordLine(path string) (line string, ok bool, err error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return "", false, err
+	}
+	defer f.Close()
+
+	sc := bufio.NewScanner(f)
+	sc.Buffer(make([]byte, 64*1024), 256*1024*1024)
+	sc.Split(scanUniversalLines)
+	for sc.Scan() {
+		s := strings.TrimRight(record.Strip(decodeReplace(sc.Bytes())), ",")
+		if s == "" || s == "[" || s == "]" {
+			continue
+		}
+		return s, true, nil
+	}
+	return "", false, sc.Err()
+}
+
 // scanUniversalLines is a bufio.SplitFunc for Python's universal newlines:
 // a line ends at \n, \r\n or a lone \r. Byte-level splitting is safe — 0x0A
 // and 0x0D never appear inside a (well- or ill-formed) multi-byte sequence.
