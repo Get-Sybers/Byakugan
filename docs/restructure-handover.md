@@ -1,7 +1,7 @@
 # Restructure handover: what to do with `byakugan/`
 
 Written 2026-12-24, in the working session that reviewed `main` and the first
-`SSOT` attempt and landed the first seven pull requests into `SSOT`. It is
+`SSOT` attempt and landed the first eight pull requests into `SSOT`. It is
 meant to be read cold: by the owner, or by a new session that has none of
 that context.
 
@@ -24,7 +24,7 @@ Decisions the owner has made:
   files do not live under `SSOT/`.
 
 `main` is at `e6ed2b6`: the working product, untouched. `SSOT` is `main` plus
-seven pull requests:
+eight pull requests:
 
 | pull request | what it did |
 | --- | --- |
@@ -35,6 +35,11 @@ seven pull requests:
 | 149 | started the Go port of the engine: the row store and the Anamnesis `car.db` reader |
 | 150 | the first step of enrichment in Go: the fold of same-event rows; and the STIX export moved to `SSOT/utils/stix_export/` |
 | 151 | the second step of enrichment in Go: the native identifiers |
+| 153 | the last step of enrichment in Go (the links and inheritance, and the `enrich` command), then the relationship timeline in Go (the declared edges and the derived pass, and the `relationships` and `derive` commands) |
+
+[Issue 152](https://github.com/Get-Sybers/Byakugan/issues/152) tracks the
+port: each step, each engine module, what still imports it and what each
+step lets us delete. Update it when a port pull request merges.
 
 The first `SSOT` attempt (commit `aedad6c`) was discarded on the owner's
 instruction. It moved `model/` to `SSOT/Model` without updating any
@@ -217,9 +222,9 @@ it replaces before that Python is deleted:
 | 1 | `readers`: read an Anamnesis `car.db` | ported in 149 (`go/anamnesis`, its own module) |
 | 2a | `enrich.fold`: the rows of one event become one row | ported in 150 (`go/internal/enrich`) |
 | 2b | `native_ids`: the volume GUID, MAC address and device serial that enrichment lifts out of `native` | ported in 151 (`go/internal/nativeids`), the whole module |
-| 2c | the rest of `enrich`: owner and parent links, the LUID and session joins, the Zeek and DNS stamps, inheritance, canonical accounts | next |
-| 3 | `superset` and `derive`: declared and derived relationships, inferred nodes | |
-| 4 | `pipeline` and the `build` sub-tool: discovery, routing, batch mode | |
+| 2c | the rest of `enrich`: owner and parent links, the LUID and session joins, the Zeek and DNS stamps, inheritance, canonical accounts | ported in 153 (`go/internal/enrich`); `byakugan-parse enrich` runs the whole stage |
+| 3 | `superset` and `derive`: declared and derived relationships, inferred nodes | ported in 153 (`go/internal/superset`, `go/internal/derive`); `byakugan-parse relationships` and `derive` run them |
+| 4 | `pipeline` and the `build` sub-tool: discovery, routing, batch mode | next |
 | 5 | `verify`, then `timeline` | |
 | 6 | `crosssource`, the read side of `l1physical` | |
 | 7 | `analytics` and `sigma` | |
@@ -230,9 +235,13 @@ How a stage is ported, as stage 1 did it:
 2. Give `byakugan-parse` a subcommand that runs the stage over JSONL, one
    event per line (`store-export`, `store-read`). That is the seam between
    stages while both languages are in play: `byakugan-anamnesis --in car.db`
-   piped into `byakugan-parse store-export --in -` already takes a memory
-   image to a row tree without Python, with only enrichment (stage 2)
-   missing in between.
+   piped into `byakugan-parse enrich --in -` and then into
+   `byakugan-parse store-export --in -` takes a memory image to its object
+   rows without Python, and `byakugan-parse relationships --derive` over the
+   same enriched events writes the three relationship files
+   (`tests/test_go_derive.py` holds the whole tree against the Python
+   pipeline). What is missing is what decides which maps a file gets and
+   writes the source manifests: the pipeline itself (stage 4).
 3. Record vectors from the Python module with a recorder that has a `--check`
    mode (`tests/gen_go_store_vectors.py`), commit them under the package's
    `testdata/`, and replay them with `go test`.
@@ -280,6 +289,46 @@ What stage 1 left open or found:
   (`default=str`). A stage that hands events to Go has to serialise them the
   same way.
 
+What stage 2 found:
+
+- **A whole build proves a link only if the build makes it.** The shared test
+  sources make four of the fourteen things enrichment writes. So
+  `tests/test_go_enrich.py` writes two sources through the real maps, an
+  event-log host and a Zeek capture, and fails if any link went unwritten.
+  Do the same for stage 3: check what the builds exercise before trusting
+  that they agree.
+- **Enrichment changes events in place**, and a row is changed again when a
+  later row links to it (a logout writes into its login). The Go stage reads
+  JSON, so it never shares a row with Python; compare what each returns.
+- **Ordering is Python's too.** Times are compared as text or as numbers,
+  never across the two; `record.PyOrder` does it exactly.
+- **Three deliberate differences**, none reachable from a real row: a time
+  that is a NaN or a list is refused; a row whose host is a NaN joins
+  nothing; text is lower-cased by Go's rules. `go/README.md` has the detail.
+
+What stage 3 found:
+
+- **The test sources are shared now.** `tests/port_sources.py` writes an
+  event-log host, a Zeek capture and a memory image through the real maps,
+  and builds every source with the Python pipeline, keeping what each stage
+  was handed. A later stage's test starts from there and adds what it needs
+  the builds to make.
+- **Two rules no real source makes**, so only the vectors hold them: the
+  process-modify edge (no map names a modifier) and the session an
+  authentication opened but no row shows (the logon that opens a session
+  writes its row too). A third, the http row to the file it carried, cannot
+  fire at all: see section 8.
+- **`internal/event` holds what the stages share** when they read an event
+  as Python does (the blank test, the native record, a tuple as a dict key,
+  an ordering). Stage 4 onwards should use it, not write those again.
+- **The decoder had no nesting limit.** The derived pass reads a join value
+  written as JSON text, which is the first time the engine decodes text a
+  record's field carries. A few million brackets overflowed the stack. The
+  decoder now stops at 9,998 levels, where CPython 3.13 raises.
+- **The rule files reach Go quoted.** `go_inputs.py` refuses a YAML key that
+  is not a string, so an unquoted `on:` (which YAML reads as `true`) fails
+  the drift check instead of voiding a rule's scope.
+
 The parse stage was ported this way before: the Go code was proven
 byte-identical to the Python path, the vectors were committed under
 `go/internal/*/testdata/`, and only then was the Python deleted.
@@ -290,10 +339,10 @@ must come from generated files instead:
 - the CAR object model: done in 149. `go/internal/carmodel/car_model.json` is
   generated by `python -m byakugan.build_data_model --write-go-model` and
   checked by `make drift`;
-- the rules: `relationships.yml` is done in 150
-  (`go/internal/rules/relationships.json`, written by
+- the rules: `relationships.yml` is done in 150 and
+  `cascade_relationships.yml` in 153 (`go/internal/rules/*.json`, written by
   `python SSOT/utils/generator/go_inputs.py`, which is where the next rule
-  file is added); `cascade_relationships.yml` is needed by stage 3;
+  file is added);
 - the schema directory (`schemadata`);
 - generated data the engine reads at run time: `wellknown_guid_nodes.json`
   is copied beside the Go code by the same `go_inputs.py` (151). When the
@@ -390,6 +439,13 @@ updated. What is worth knowing afterwards:
   `SSOT/model/car/`, `SSOT/model/superset/` and `SSOT/model/relationships/`
   pass every check and the whole test suite. Give the script a real
   `--check`.
+- **A derived link that cannot fire.** `http_file_transfer` joins an http
+  row's `native.resp_fuids` to a file row's `guid`. The Zeek files map mints
+  that guid as `file-<fuid>`, so `FdEQ` never equals `file-FdEQ`, and a real
+  capture gets no such edge. `tests/test_derive.py` passes because it builds
+  the rows by hand with bare fuids as guids. Joining on `native.fuid` would
+  fix it; it is a rule change, not part of the port, and both engines agree
+  on today's behaviour.
 - **Truth flows from code into the schema today.** `constants.yaml` is
   generated from `ids.py`, the `x_car_*` list is collected by a regex over
   `stix.py`, and the mapping files are generated from about 4,400 lines of Go

@@ -125,14 +125,15 @@ func (s *Store) ExportJSONL(outDir string) ([]Count, error) {
 	}
 	counts := s.Counts()
 	for _, c := range counts {
-		if err := writeRows(filepath.Join(outDir, "car_"+c.Object+".jsonl"), s.rows[c.Object]); err != nil {
+		if err := WriteJSONL(filepath.Join(outDir, "car_"+c.Object+".jsonl"), s.rows[c.Object]); err != nil {
 			return nil, err
 		}
 	}
 	return counts, nil
 }
 
-func writeRows(path string, rows []*pyjson.Object) (err error) {
+// WriteJSONL writes rows to path, one json.dumps line each, replacing the file.
+func WriteJSONL(path string, rows []*pyjson.Object) (err error) {
 	f, err := os.Create(path)
 	if err != nil {
 		return fmt.Errorf("store: %w", err)

@@ -1,8 +1,12 @@
-// Package rules is the relationship and inheritance rules the engine applies:
-// what folds, what a row inherits, which accounts are well known. They are
-// data, declared in SSOT/model/relationships/relationships.yml.
+// Package rules is the relationship and inheritance rules the engine applies.
+// They are data, declared in two files under SSOT/model/relationships/:
 //
-// relationships.json is that file as JSON, written by
+//   - relationships.yml: what folds, what a row inherits, which accounts are
+//     well known, and the derived links;
+//   - cascade_relationships.yml: the verb each declared edge takes, and the
+//     properties an edge carries.
+//
+// The .json files here are those files as JSON, written by
 // `python SSOT/utils/generator/go_inputs.py` and held in step by `make drift`:
 // the engine module has no YAML reader.
 package rules
@@ -16,31 +20,47 @@ import (
 )
 
 //go:embed relationships.json
-var raw []byte
+var rawRelationships []byte
 
-var (
-	loadOnce sync.Once
-	loadDoc  *pyjson.Object
-	errLoad  error
-)
+//go:embed cascade_relationships.json
+var rawCascade []byte
 
-// Load decodes (once) the embedded rules.
-func Load() (*pyjson.Object, error) {
-	loadOnce.Do(func() {
-		v, err := pyjson.Decode(raw)
+// document is one embedded rule file, decoded on first use.
+type document struct {
+	name string
+	raw  []byte
+	once sync.Once
+	doc  *pyjson.Object
+	err  error
+}
+
+func (d *document) load() (*pyjson.Object, error) {
+	d.once.Do(func() {
+		v, err := pyjson.Decode(d.raw)
 		if err != nil {
-			errLoad = fmt.Errorf("rules: %w", err)
+			d.err = fmt.Errorf("rules: %s: %w", d.name, err)
 			return
 		}
 		doc, ok := v.(*pyjson.Object)
 		if !ok {
-			errLoad = fmt.Errorf("rules: the document is not an object")
+			d.err = fmt.Errorf("rules: %s is not an object", d.name)
 			return
 		}
-		loadDoc = doc
+		d.doc = doc
 	})
-	return loadDoc, errLoad
+	return d.doc, d.err
 }
+
+var (
+	relationships = &document{name: "relationships.json", raw: rawRelationships}
+	cascade       = &document{name: "cascade_relationships.json", raw: rawCascade}
+)
+
+// Load decodes (once) the embedded relationships.yml.
+func Load() (*pyjson.Object, error) { return relationships.load() }
+
+// Cascade decodes (once) the embedded cascade_relationships.yml.
+func Cascade() (*pyjson.Object, error) { return cascade.load() }
 
 // Get walks path through nested objects and returns what it finds, or nil
 // where a step is absent or is not an object.

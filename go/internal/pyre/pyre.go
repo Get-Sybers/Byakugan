@@ -9,9 +9,13 @@
 //	^(?!(?:X)$)(REST)$        deny ^X$    accept ^(REST)$
 //	\A(?!(?:X)\Z)(REST)\Z     deny \AX\z  accept \A(REST)\z
 //	^(?!PFX)(REST)$           deny ^PFX   accept ^(REST)$   (bare prefix guard)
+//	(?i)^LIT(?!X$)REST$       deny (?i)^LITX$  accept (?i)^LITREST$
 //
 // Because the pattern is start-anchored, re.search can only match at
-// position 0, so "the lookahead fails at 0" is exactly "deny matches".
+// position 0, so "the lookahead fails at 0" is exactly "deny matches". The
+// last form puts inline flags before the anchor and plain letters, digits or
+// underscores between the anchor and the lookahead: they match one span
+// only, so the lookahead is still tried at one position.
 // Every other pattern compiles directly, with two Python-isms rewritten:
 // \Z -> \z, and a FINAL unanchored-consuming $ -> (?:\n)?\z (Python's $
 // also matches just before one trailing newline; nothing captures past it,
@@ -79,6 +83,14 @@ func (r *Regexp) search(s string) []int {
 // Matches reports whether re.search(pattern, s) would find a match.
 func (r *Regexp) Matches(s string) bool { return r.search(s) != nil }
 
+// MatchesAtStart reports whether re.match(pattern, s) would find a match: one
+// that begins at the start of s. The leftmost match begins there whenever any
+// match does.
+func (r *Regexp) MatchesAtStart(s string) bool {
+	idx := r.search(s)
+	return idx != nil && idx[0] == 0
+}
+
 // Group1 is the regex1 marker's semantics: m = re.search(...); m and
 // m.group(1). ok is false when there is no match, the pattern has no group,
 // or group 1 did not participate (Python's m.group(1) is None).
@@ -118,20 +130,22 @@ func rewrite(pat string) string {
 	return b.String()
 }
 
+// head is what may stand before the lookahead: inline flags, the anchor, and
+// a run of plain letters, digits or underscores.
+var head = regexp.MustCompile(`^((?:\(\?[aiLmsux]+\))?)(\^|\\A)([A-Za-z0-9_]*)$`)
+
 // splitNegLookahead recognises the start-anchored negative-lookahead idiom
-// `<^|\A>(?!NEG)REST` and returns the translated (deny, accept) patterns.
-// A lookahead anywhere else is an error (never used by the tables; refusing
-// is safer than silently mis-matching).
+// `<flags><^|\A><literal>(?!NEG)REST` and returns the translated (deny,
+// accept) patterns. A lookahead anywhere else is an error (never used by the
+// tables; refusing is safer than silently mis-matching).
 func splitNegLookahead(pat string) (deny, accept string, ok bool, err error) {
-	var anchor, rest string
-	switch {
-	case strings.HasPrefix(pat, "^(?!"):
-		anchor, rest = "^", pat[len("^(?!"):]
-	case strings.HasPrefix(pat, `\A(?!`):
-		anchor, rest = `\A`, pat[len(`\A(?!`):]
-	default:
-		if i := strings.Index(pat, "(?!"); i >= 0 || strings.Contains(pat, "(?=") ||
-			strings.Contains(pat, "(?<") {
+	at := strings.Index(pat, "(?!")
+	var prefix, rest string
+	if at >= 0 && head.MatchString(pat[:at]) {
+		prefix, rest = pat[:at], pat[at+len("(?!"):]
+	}
+	if prefix == "" {
+		if at >= 0 || strings.Contains(pat, "(?=") || strings.Contains(pat, "(?<") {
 			return "", "", false, fmt.Errorf("pyre: unsupported lookaround in %q "+
 				"(only the start-anchored ^(?!...) idiom is translated)", pat)
 		}
@@ -162,16 +176,65 @@ func splitNegLookahead(pat string) (deny, accept string, ok bool, err error) {
 	if strings.Contains(neg, "(?!") || strings.Contains(tail, "(?!") {
 		return "", "", false, fmt.Errorf("pyre: multiple lookaheads in %q", pat)
 	}
-	deny = rewrite(anchor + "(?:" + neg + ")")
-	// an end-anchor INSIDE the lookahead body anchors the deny; rewrite()
-	// already turned a final $ / \Z of the body into the Go equivalent, but
-	// the body sits inside (?:...) so handle its OWN trailing anchor here.
-	switch {
-	case strings.HasSuffix(neg, `\Z`):
-		deny = rewrite(anchor+"(?:"+strings.TrimSuffix(neg, `\Z`)+")") + `\z`
-	case strings.HasSuffix(neg, "$") && !strings.HasSuffix(neg, `\$`):
-		deny = rewrite(anchor+"(?:"+strings.TrimSuffix(neg, "$")+")") + `(?:\n)?\z`
+	// An end anchor that closes an alternative of the lookahead body anchors
+	// that alternative of the deny, and only that one.
+	alts := alternatives(neg)
+	for i, alt := range alts {
+		switch {
+		case endsWith(alt, `\Z`):
+			alts[i] = rewrite(alt[:len(alt)-2]) + `\z`
+		case endsWith(alt, "$"):
+			alts[i] = rewrite(alt[:len(alt)-1]) + `(?:\n)?\z`
+		default:
+			alts[i] = rewrite(alt)
+		}
 	}
-	accept = rewrite(anchor + tail)
+	deny = rewrite(prefix) + "(?:" + strings.Join(alts, "|") + ")"
+	accept = rewrite(prefix + tail)
 	return deny, accept, true, nil
+}
+
+// alternatives splits a pattern at its top-level `|`: one that is not
+// escaped, not inside a group and not inside a character class.
+func alternatives(pat string) []string {
+	var out []string
+	depth, class, start := 0, false, 0
+	for i := 0; i < len(pat); i++ {
+		switch c := pat[i]; {
+		case c == '\\':
+			i++
+		case class:
+			class = c != ']'
+		case c == '[':
+			class = true
+			if i+1 < len(pat) && pat[i+1] == '^' {
+				i++
+			}
+			if i+1 < len(pat) && pat[i+1] == ']' {
+				i++ // a ] that opens a class is a member of it
+			}
+		case c == '(':
+			depth++
+		case c == ')':
+			depth--
+		case c == '|' && depth == 0:
+			out = append(out, pat[start:i])
+			start = i + 1
+		}
+	}
+	return append(out, pat[start:])
+}
+
+// endsWith reports whether pat ends with the assertion a ($ or \Z), not with
+// those characters escaped.
+func endsWith(pat, a string) bool {
+	if !strings.HasSuffix(pat, a) {
+		return false
+	}
+	body := pat[:len(pat)-1] // up to the assertion's last character
+	slashes := len(body) - len(strings.TrimRight(body, `\`))
+	if a == "$" {
+		return slashes%2 == 0
+	}
+	return slashes%2 == 1
 }

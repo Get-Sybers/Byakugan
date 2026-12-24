@@ -91,3 +91,51 @@ func TestPyKeyPart(t *testing.T) {
 		}
 	}
 }
+
+func TestPyOrder(t *testing.T) {
+	one, two := big.NewInt(1), big.NewInt(2)
+	big53 := new(big.Int).Lsh(big.NewInt(1), 53)
+	above := new(big.Int).Add(big53, big.NewInt(1))
+	huge := new(big.Int).Exp(big.NewInt(10), big.NewInt(400), nil)
+	cases := []struct {
+		name string
+		a, b pyjson.Value
+		want int
+		ok   bool
+	}{
+		{"text by code point", "2024-05-01T10:00:00Z", "2024-05-01T10:00:01Z", -1, true},
+		{"equal text", "a", "a", 0, true},
+		{"a longer text is later", "ab", "a", 1, true},
+		{"upper case sorts before lower", "Z", "a", -1, true},
+		{"beyond ASCII, by code point", "\u00e9", "z", 1, true},
+		{"ints", one, two, -1, true},
+		{"int and float", two, 1.5, 1, true},
+		{"float and int", 1.5, two, -1, true},
+		{"equal int and float", one, 1.0, 0, true},
+		{"bool is a number", true, two, -1, true},
+		{"false is zero", false, 0.0, 0, true},
+		{"a large int against the float just below it", above, float64(1 << 53), 1, true},
+		{"the float against a large int", float64(1 << 53), above, -1, true},
+		{"large ints one apart", big53, above, -1, true},
+		{"an int no float can hold", huge, math.MaxFloat64, 1, true},
+		{"infinity is above any int", math.Inf(1), huge, 1, true},
+		{"minus infinity is below any int", huge, math.Inf(-1), 1, true},
+		{"floats", 1.25, 1.5, -1, true},
+		{"infinities", math.Inf(-1), math.Inf(1), -1, true},
+		{"NaN is unordered", math.NaN(), 1.0, 0, false},
+		{"NaN against an int", one, math.NaN(), 0, false},
+		{"NaN against itself", math.NaN(), math.NaN(), 0, false},
+		{"text and number", "1", one, 0, false},
+		{"number and text", one, "1", 0, false},
+		{"None", nil, nil, 0, false},
+		{"None and text", nil, "", 0, false},
+		{"lists", []pyjson.Value{one}, []pyjson.Value{two}, 0, false},
+		{"objects", obj("a", one), obj("a", two), 0, false},
+	}
+	for _, c := range cases {
+		got, ok := PyOrder(c.a, c.b)
+		if ok != c.ok || (ok && got != c.want) {
+			t.Errorf("%s: PyOrder = %d, %v; want %d, %v", c.name, got, ok, c.want, c.ok)
+		}
+	}
+}

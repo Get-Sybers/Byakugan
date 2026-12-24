@@ -27,6 +27,26 @@ All notable changes are documented here, following
   text in its native record, the second step of enrichment. A new
   subcommand, `byakugan-parse native-ids`, prints them for each event. It
   finds what the Python module finds, which the pipeline still uses.
+- The Go engine can enrich: `go/internal/enrich` now ports all of
+  `byakugan/enrich.py`. After the fold and the native identifiers it links
+  each row to the process that owns it, a process to its parent, an
+  authentication and a logout to their sessions, a Zeek http or file row to
+  its connection, a flow to the names DNS, TLS and its certificate give it, a
+  BITS stop to its start, a file to the process that ran it and a remote
+  thread to its target, and fills what a row inherits. A new subcommand,
+  `byakugan-parse enrich`, runs the stage over one source's events. It gives
+  the same events as the Python enrichment, which the pipeline still uses.
+  It refuses a time that is a NaN or a list, which Python would compare.
+- The Go engine can build the relationship timeline: `go/internal/superset`
+  and `go/internal/derive` port `byakugan/superset.py` and
+  `byakugan/derive.py`. A new subcommand, `byakugan-parse relationships`,
+  writes `car_relationships.jsonl` from one source's enriched events: the
+  declared edges, and with `--derive` the links on a shared identity, the
+  actor edges, the inferred nodes (`car_inferred.jsonl`) and the content
+  nodes (`car_content.jsonl`). `byakugan-parse derive` does the same again
+  over a written tree. Both write what the Python modules write, which the
+  pipeline still uses. The verbs reach Go as
+  `go/internal/rules/cascade_relationships.json`, written by `go_inputs.py`.
 - `go/anamnesis`, a Go port of the Anamnesis `car.db` reader
   (`load_anamnesis_car`), with its own command, `byakugan-anamnesis`. It is a
   sibling Go module because it needs SQLite, like `go/l1physical`; the engine
@@ -138,6 +158,11 @@ All notable changes are documented here, following
 
 ### Fixed
 
+- `byakugan-parse` no longer dies on JSON nested millions of levels deep.
+  The Go decoder had no limit on nesting, so a line of a few million opening
+  brackets overflowed the stack and took the process down. It now refuses a
+  document nested deeper than 9,998 levels, as CPython 3.13 does, with an
+  error: a reader skips such a line as it skips any line it cannot decode.
 - The Go JSON decoder reads a number too large for a float as infinity and one
   too small as `0.0`, as Python's `json.loads` does. It used to reject the
   line.

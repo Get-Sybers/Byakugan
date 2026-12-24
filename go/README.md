@@ -25,7 +25,7 @@ Python drift gates and the test suite.
 | --- | --- |
 | `internal/pyjson` | Python-faithful value model + JSON codec (`Dumps`, `Canonical`, `Str`) — byte-identical to CPython `json` / `str()`; vectors under `testdata/` |
 | `internal/ids` | the identity recipe of `byakugan/ids.py`: uuid5 chain, `Mint`, `GuidOf`, `Render`, `FieldsGuid` — pinned to `SSOT/model/spindle/golden.yml` via the IR |
-| `internal/pyre` | Python-regex adapter: RE2 compile + the start-anchored negative-lookahead idiom as {deny, accept} pairs; vectors under `testdata/` |
+| `internal/pyre` | Python-regex adapter: RE2 compile + the start-anchored negative-lookahead idiom as {deny, accept} pairs, `re.search` and `re.match`; vectors under `testdata/` |
 | `internal/ir` | embedded IR load + validation |
 | `internal/record` | the input-record type: ordered object, blank rule, Python str()/truthiness/strip/int()/float(), EvtxECmd Payload lazy parse (stripped view) + `EvtxPayloadField` (unstripped gating view) |
 | `internal/readers` | `iter_jsonl` semantics: utf-8-sig, errors='replace' maximal subparts, universal newlines, line cleaning; byte-level vectors under `testdata/` |
@@ -36,11 +36,14 @@ Python drift gates and the test suite.
 | `internal/adapt` | the winevt RULES table (wrapped Plaso winevt/winevtx row → EvtxECmd shape) and the jlecmd DestList flatten, ported from `byakugan/adapters/` |
 | `internal/split` | the raw-l2t container splitter (`byakugan/adapters/l2t_split.py`): physical-line `RecordId`, `L2t<Camel>` table names, plaso-µs `Timestamp` |
 | `internal/carmodel` | the CAR object model the store lays rows out by (objects in model order, their fields and actions), embedded from the generated `car_model.json` |
-| `internal/rules` | the relationship and inheritance rules (`SSOT/model/relationships/relationships.yml`), embedded from the generated `relationships.json` |
-| `internal/enrich` | the relationship and inheritance stage, being ported from `byakugan/enrich.py`: so far the fold of same-event rows; vectors under `testdata/` |
+| `internal/rules` | the relationship rules (`relationships.yml` and `cascade_relationships.yml` under `SSOT/model/relationships/`), embedded from the generated `.json` copies |
+| `internal/event` | what the stages after parsing share when they read an event as Python does: a dict lookup, the blank test, the native record, a tuple as a dict key, an ordering |
+| `internal/enrich` | the enrichment stage, ported from `byakugan/enrich.py`: the fold of same-event rows, then the links between rows and what a row inherits; vectors under `testdata/` |
 | `internal/nativeids` | the volume GUID, MAC address and USB device serial a row carries only as text in its native record, ported from `byakugan/native_ids.py`; vectors under `testdata/` |
+| `internal/superset` | one source's relationship timeline, ported from `byakugan/superset.py`: the declared edges between its events, and the store that writes `car_relationships.jsonl`, `car_inferred.jsonl` and `car_content.jsonl`; vectors under `testdata/` |
+| `internal/derive` | the derived pass, ported from `byakugan/derive.py`: links on a shared identity, actor edges, inferred nodes and content nodes; vectors under `testdata/` |
 | `internal/store` | the row store, ported from `byakugan/store.py`: events in, the `car_<object>.jsonl` tree out, and the readers of a written tree; vectors under `testdata/` |
-| `cmd/byakugan-parse` | CLI: `parse` (adapters `none`/`winevt`/`jlecmd`, adapter-route-key fan-out) emits PyDumps event lines in input order; `split-l2t` writes the per-parser table files + a JSON summary; `ir-check` validates the embedded IR, byte-compares `--in`, and FAILS on any unported IR predicate; `store-export` and `store-read` write and read the row tree; `fold` folds the rows of one event into one; `native-ids` prints the identifiers each row's native record carries |
+| `cmd/byakugan-parse` | CLI: `parse` (adapters `none`/`winevt`/`jlecmd`, adapter-route-key fan-out) emits PyDumps event lines in input order; `split-l2t` writes the per-parser table files + a JSON summary; `ir-check` validates the embedded IR, byte-compares `--in`, and FAILS on any unported IR predicate; `store-export` and `store-read` write and read the row tree; `enrich` runs the whole enrichment stage over one source's events; `fold` folds the rows of one event into one; `native-ids` prints the identifiers each row's native record carries; `relationships` writes a source's relationship timeline, and `derive` works it out again over a written tree |
 
 ## How the pipeline uses it
 
@@ -100,20 +103,47 @@ the Python store. `make regen` runs both, `make drift` checks both, and
 
 ## Enrichment, step by step
 
-`internal/enrich` is the port of `byakugan/enrich.py`, the largest stage, in
-three steps. Two are in.
-
-The fold makes one row of the rows that are the same event (same host,
-object, guid, action, target and access level), filling what the first row
-lacks and keeping what disagrees in `native`. `internal/nativeids` finds the
-identifiers enrichment lifts into columns of their own: the volume GUID
-inside a `Volume{...}` token, a hardware MAC (written out, or embedded in a
-host-minted version-1 GUID) and the serial in a USBSTOR device path.
+`internal/enrich` is the port of `byakugan/enrich.py`, the largest stage. It
+went in as three steps, and each keeps a command of its own.
 
 ```sh
+byakugan-parse enrich --in EVENTS.jsonl
 byakugan-parse fold --in EVENTS.jsonl [--mode additive|most_populated]
 byakugan-parse native-ids --in EVENTS.jsonl
 ```
+
+`enrich` is the whole stage: it reads one source's events, one per line, and
+prints them enriched. The pipeline does not call it yet; `byakugan/enrich.py`
+still runs. It does three things, in this order.
+
+It folds. The fold makes one row of the rows that are the same event (same
+host, object, guid, action, target and access level), filling what the first
+row lacks and keeping what disagrees in `native`.
+
+It lifts. `internal/nativeids` finds the identifiers that get columns of
+their own: the volume GUID inside a `Volume{...}` token, a hardware MAC
+(written out, or embedded in a host-minted version-1 GUID) and the serial in
+a USBSTOR device path. Each fills only an empty column.
+
+It links, and fills what a row inherits. Every join stays inside one
+evidence host:
+
+| link | how it is found | where it is written |
+| --- | --- | --- |
+| a row to the process that owns it | the owner's guid if the artefact carries it (`definitive`), else the owning pid among the processes created before the row and still alive (`heuristic`) | `owning_guid`, `link_confidence`, and the owner's context in the fields the row has and lacks |
+| a process to its parent | the parent's guid, else the parent pid in the same way | `parent_guid`, `link_confidence`, and the parent's image and command line |
+| an authentication to its sessions | the target LUID if it succeeded, and the subject LUID | `native` |
+| a logout to its login | the LUID, else the session id | `native`, on both rows |
+| a Zeek http or file row to its connection | the connection uid | `native`, and the requester's address and host name |
+| a flow to its names | the domain DNS resolved to its address, else the TLS server name; the subject of its certificate | `dest_fqdn`, `src_fqdn`; `native` |
+| a BITS stop to its start | the transfer id | `native`, on both rows |
+| a file to the process that ran it | the same path, case ignored (`heuristic`) | `native` |
+| a remote thread to its target | the target's guid | `native` |
+
+A well-known account (`S-1-5-18` and its like) also gets one name everywhere.
+`python tests/gen_go_enrich_vectors.py` records the vectors from the Python
+enrichment, and `tests/test_go_enrich.py` compares the two on whole builds,
+two of which are written to make every link in the table.
 
 `native-ids` prints, for each event, what its native record carries. The
 nodes that well-known GUIDs bear, which are never a host's MAC, come from
@@ -132,7 +162,70 @@ two on whole builds.
 Python's own rules decide what folds and what counts as a disagreement:
 `1`, `1.0` and `True` are one key, and two values disagree only if they
 print differently. `internal/record` has those rules as `PyEq`, `PyIn`,
-`PyKeyPart` and `PyStr`.
+`PyKeyPart`, `PyOrder` and `PyStr`.
+
+The links differ from the Python in three ways, none of which a real row
+reaches. A time that is a NaN or a list is refused, where Python leaves a NaN
+unordered and orders lists. A row whose `source_host` is a NaN joins nothing,
+where in Python it can still match itself. And text is lower-cased by Go's
+rules (delta 9 in [DESIGN.md](DESIGN.md)), so two paths that differ only by
+`İ` against `i`, or by a capital sigma against a final one, join differently.
+
+## Relationships
+
+The object rows say what happened to each thing. The relationship timeline
+says what one thing did to another: each edge is timed, has a verb, and
+points at both rows by guid. `internal/superset` and `internal/derive` port
+the two Python modules that build it, `byakugan/superset.py` and
+`byakugan/derive.py`. The pipeline does not call them yet.
+
+```sh
+byakugan-parse relationships --in EVENTS.jsonl --out-dir DIR [--derive]
+byakugan-parse derive --car-dir DIR
+```
+
+`relationships` reads one source's enriched events (what `enrich` prints) and
+writes `car_relationships.jsonl`, oldest edge first. The file is written even
+when it is empty: it marks the source as built. Stdout gets one line of JSON
+counts. `derive` does the same work over a tree that is already written,
+reading its rows back, as `python -m byakugan.derive` does.
+
+Edges come in two classes.
+
+**Declared** edges are read off the links enrichment resolved: a process to a
+row it owns, by the verb `cascade_relationships.yml` gives that row's object
+and action; a parent to its child; a process to one it opened or injected a
+thread into; a connection to the http and file rows it carried; a process to
+the file it ran; an authentication to its sessions. An edge also carries the
+facts that belong to the relationship and to neither end, such as the access
+mask a process was opened with.
+
+**Derived** edges, added by `--derive`, are inferred from the data
+(`relationships.yml`, `derived`). Each names the identity it stands on, how
+it was found and the rows that corroborate it:
+
+| what | how | where it is written |
+| --- | --- | --- |
+| a link between two observed rows | they carry the same strong identity on one host: a content hash, or a guid the artefact wrote. Several candidates are narrowed by a preferred pair of fields; still several is no link | an edge |
+| an actor edge | a row's account field holds a real SID (a well-known one names nobody) | an edge from the account's content node |
+| an inferred node | a row refers to a process or session that no row is: an owner by guid or by place in memory, a parent, an injection target | `car_inferred.jsonl`, and an edge that says which end is inferred |
+| a content node | a hash or a real SID any row carries, with the context those rows give it | `car_content.jsonl`, and one reference for each row and node |
+
+An inferred node is never written as a row of an object: it is a
+reconstruction, not evidence.
+
+`python tests/gen_go_superset_vectors.py` and
+`python tests/gen_go_derive_vectors.py` record the vectors from the Python
+modules. `tests/test_go_superset.py` and `tests/test_go_derive.py` compare
+whole builds, and chain the Go stages: `enrich`, then `store-export` and
+`relationships --derive`, write the tree the Python pipeline writes.
+`tests/port_sources.py` holds the sources those builds use, which between
+them make every edge and node a real map can lead to.
+
+Both stages differ from the Python in two ways, neither of which a real row
+reaches. A gate's `\d` is an ASCII digit (the `pyre` delta below), so a SID
+written with other digits is not a real one here. And a time that is a NaN
+or a list is refused, as in enrichment.
 
 ## The `car.db` reader
 
@@ -262,14 +355,21 @@ behaviour is exercised end to end by the Python map tests, which now drive
 ## Known, deliberate deltas from Python
 
 The complete, numbered list is in [DESIGN.md](DESIGN.md) ("Stage A/B adjustments");
-the two that bite most often:
+the ones that bite most often:
 
 - `pyre`: Go's `\d`/`\w`/`\b` are ASCII-only where Python 3's are
   Unicode-aware. No mapping pattern relies on non-ASCII digits/words; the
   recorded vectors would catch a regression.
-- `nativeids` inherits both points above and one more: it lower-cases and
+- `pyjson` stores a decoded lone surrogate as WTF-8 so it re-encodes
+  identically; the parity vectors are lone-surrogate-free by design.
+- `pyjson` reads lists and objects nested 9,998 deep and refuses deeper
+  ones with `ErrTooDeep`. That is where CPython 3.13's `json.loads` raises
+  `RecursionError`; other Python versions draw the line elsewhere.
+- `nativeids` inherits the `pyre` point and one more: it lower-cases and
   upper-cases with Go's rules, where Python's map a few letters to more than
   one (`ß` to `SS`). A native record reaches it as JSON text, which is ASCII,
   so this can only differ for a raw string that holds such letters.
-- `pyjson` stores a decoded lone surrogate as WTF-8 so it re-encodes
-  identically; the parity vectors are lone-surrogate-free by design.
+- `enrich` lower-cases the same way and refuses a time it cannot order: see
+  [Enrichment, step by step](#enrichment-step-by-step).
+- `superset` and `derive` refuse the same times, and `derive` inherits the
+  `pyre` point for the digits of a SID: see [Relationships](#relationships).

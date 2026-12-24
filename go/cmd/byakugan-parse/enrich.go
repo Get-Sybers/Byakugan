@@ -33,6 +33,28 @@ func cmdFold(args []string) int {
 	return writeEvents("fold", events)
 }
 
+// cmdEnrich reads one source's events, one per line, and prints them
+// enriched: folded, linked to their owning and parent processes, sessions
+// and connections, and filled with what they inherit.
+func cmdEnrich(args []string) int {
+	fs := flag.NewFlagSet("enrich", flag.ExitOnError)
+	in := fs.String("in", "", "events file, one JSON object per line; - reads stdin (required)")
+	_ = fs.Parse(args)
+	if *in == "" {
+		fmt.Fprintln(os.Stderr, "byakugan-parse enrich: --in is required")
+		return 2
+	}
+	events, err := readEvents(*in)
+	if err == nil {
+		events, err = enrich.Enrich(events)
+	}
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "byakugan-parse enrich: %v\n", err)
+		return 1
+	}
+	return writeEvents("enrich", events)
+}
+
 // cmdNativeIDs reads one event per line and prints, for each, the identifiers
 // its native record carries: {"volume_guids", "mac_addresses",
 // "device_serials"}, each a list in first-seen order.

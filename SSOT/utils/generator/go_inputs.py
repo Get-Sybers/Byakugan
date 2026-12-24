@@ -9,8 +9,9 @@ that reads it. The module has no dependencies, so it has no YAML reader: a
 YAML file is written as JSON with the same content and the same key order.
 A JSON file is copied as it is.
 
-    SSOT/model/relationships/relationships.yml -> go/internal/rules/relationships.json
-    byakugan/wellknown_guid_nodes.json         -> go/internal/nativeids/wellknown_guid_nodes.json
+    SSOT/model/relationships/relationships.yml         -> go/internal/rules/relationships.json
+    SSOT/model/relationships/cascade_relationships.yml -> go/internal/rules/cascade_relationships.json
+    byakugan/wellknown_guid_nodes.json                 -> go/internal/nativeids/wellknown_guid_nodes.json
 
 This script stands alone (pyyaml only): it imports nothing from the engine.
 """
@@ -28,6 +29,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.a
 INPUTS = [
     (os.path.join("SSOT", "model", "relationships", "relationships.yml"),
      os.path.join("go", "internal", "rules", "relationships.json")),
+    (os.path.join("SSOT", "model", "relationships", "cascade_relationships.yml"),
+     os.path.join("go", "internal", "rules", "cascade_relationships.json")),
     (os.path.join("byakugan", "wellknown_guid_nodes.json"),
      os.path.join("go", "internal", "nativeids", "wellknown_guid_nodes.json")),
 ]

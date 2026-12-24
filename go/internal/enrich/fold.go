@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/Get-Sybers/Byakugan/go/internal/event"
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
 	"github.com/Get-Sybers/Byakugan/go/internal/record"
 	"github.com/Get-Sybers/Byakugan/go/internal/rules"
@@ -34,44 +35,15 @@ var foldNative = map[string]bool{
 	"contributed_by": true, nativeRef: true,
 }
 
-// missing is Python's `v in (None, "")`.
-func missing(v pyjson.Value) bool {
-	return v == nil || v == ""
-}
+// The Python behaviours of reading an event are shared with the later stages
+// (internal/event); these are their short names here.
+func missing(v pyjson.Value) bool { return event.Missing(v) }
 
-func get(o *pyjson.Object, key string) pyjson.Value {
-	v, _ := o.Get(key)
-	return v
-}
+func get(o *pyjson.Object, key string) pyjson.Value { return event.Get(o, key) }
 
-// nativeOrEmpty is Python's `ev.get("_native") or {}` followed by a dict
-// method: a falsy value reads as empty, and anything else must be an object.
-func nativeOrEmpty(ev *pyjson.Object) (*pyjson.Object, error) {
-	v := get(ev, "_native")
-	if !record.Truthy(v) {
-		return pyjson.NewObject(), nil
-	}
-	if o, ok := v.(*pyjson.Object); ok {
-		return o, nil
-	}
-	return nil, errors.New("_native is not an object")
-}
+func nativeOrEmpty(ev *pyjson.Object) (*pyjson.Object, error) { return event.Native(ev) }
 
-// setdefaultNative is Python's `ev.setdefault("_native", {})` followed by a
-// dict method: an absent key gets an empty object, and a present one must
-// hold an object.
-func setdefaultNative(ev *pyjson.Object) (*pyjson.Object, error) {
-	v, ok := ev.Get("_native")
-	if !ok {
-		o := pyjson.NewObject()
-		ev.Set("_native", o)
-		return o, nil
-	}
-	if o, isObj := v.(*pyjson.Object); isObj {
-		return o, nil
-	}
-	return nil, errors.New("_native is not an object")
-}
+func setdefaultNative(ev *pyjson.Object) (*pyjson.Object, error) { return event.SetdefaultNative(ev) }
 
 // Fold returns the events with every group of same-event rows folded into one,
 // in first-seen order. The key is relationships.yml dedupe.key, and a row with

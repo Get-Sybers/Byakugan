@@ -1,0 +1,182 @@
+{
+ "spoke_owner": {
+  "file": {
+   "access": "accessed",
+   "create": "created",
+   "read": "accessed",
+   "write": "modified",
+   "modify": "modified",
+   "delete": "deleted",
+   "acl_modify": "modified",
+   "timestomp": "modified",
+   "content": "retrieved information about",
+   "metadata": "retrieved information about"
+  },
+  "registry": {
+   "add": "created",
+   "remove": "deleted",
+   "value_edit": "modified",
+   "key_edit": "modified",
+   "access": "accessed",
+   "create": "created",
+   "delete": "deleted",
+   "modify": "modified"
+  },
+  "module": {
+   "load": "loaded",
+   "unload": "unloaded",
+   "content": "retrieved information about",
+   "metadata": "retrieved information about"
+  },
+  "driver": {
+   "load": "loaded",
+   "unload": "unloaded",
+   "metadata": "retrieved information about"
+  },
+  "flow": {
+   "start": "connected to",
+   "message": "connected to",
+   "end": "connected to",
+   "create": "connected to",
+   "content": "connected to",
+   "flow": "connected to"
+  },
+  "service": {
+   "create": "created",
+   "stop": "stopped",
+   "start": "started",
+   "delete": "deleted",
+   "modify": "modified",
+   "enumerate": "listed",
+   "metadata": "retrieved information about",
+   "access": "accessed",
+   "pause": "modified"
+  },
+  "thread": {
+   "remote_create": "created",
+   "create": "created",
+   "terminate": "terminated",
+   "suspend": "accessed"
+  },
+  "http": {
+   "get": "created",
+   "post": "created",
+   "put": "created",
+   "tunnel": "connected to"
+  },
+  "socket": {
+   "bind": "bound to",
+   "listen": "listened on",
+   "close": "terminated"
+  },
+  "user_session": {
+   "login": "created",
+   "reconnect": "created",
+   "logout": "terminated",
+   "unlock": "unlocked",
+   "lock": "locked",
+   "create": "created",
+   "terminate": "terminated",
+   "metadata": "retrieved information about"
+  },
+  "authentication": {
+   "success": "requested",
+   "failure": "requested",
+   "error": "requested"
+  },
+  "email": {
+   "deliver": "created",
+   "block": "stopped",
+   "redirect": "modified",
+   "quarantine": "locked",
+   "delete": "deleted"
+  }
+ },
+ "default_spoke_verb": "accessed",
+ "edges": {
+  "parent_process": "created",
+  "process_access": "accessed",
+  "thread_injection": "accessed",
+  "file_executed": "executed",
+  "auth_session": "created",
+  "flow_contains": "contained",
+  "process_modify": "modified"
+ },
+ "association_properties": {
+  "file/access": {
+   "access_level": [
+    "native.GrantedAccess"
+   ],
+   "handle_value": [
+    "native.HandleValue"
+   ]
+  },
+  "file/timestomp": {
+   "previous_creation_time": [
+    "previous_creation_time"
+   ]
+  },
+  "file/acl_modify": {
+   "previous_acl": [
+    "native.OldSd"
+   ],
+   "new_acl": [
+    "native.NewSd"
+   ]
+  },
+  "registry/value_edit": {
+   "new_content": [
+    "new_content"
+   ]
+  },
+  "registry/key_edit": {
+   "new_content": [
+    "new_content"
+   ]
+  },
+  "module/load": {
+   "base_address": [
+    "base_address"
+   ],
+   "tid": [
+    "tid"
+   ]
+  },
+  "driver/load": {
+   "base_address": [
+    "base_address"
+   ]
+  },
+  "edge:process_access": {
+   "access_level": [
+    "access_level",
+    "native.GrantedAccess"
+   ],
+   "call_trace": [
+    "call_trace",
+    "native.CallTrace"
+   ],
+   "target_address": [
+    "target_address"
+   ]
+  },
+  "edge:thread_injection": {
+   "start_address": [
+    "start_address",
+    "native.StartAddress"
+   ],
+   "start_function": [
+    "start_function",
+    "native.StartFunction"
+   ],
+   "start_module": [
+    "start_module",
+    "native.StartModule"
+   ],
+   "new_thread_id": [
+    "tgt_tid",
+    "native.NewThreadId"
+   ]
+  }
+ }
+}

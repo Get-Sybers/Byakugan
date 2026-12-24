@@ -8,11 +8,23 @@ import (
 	"strings"
 )
 
+// MaxDepth is how deep lists and objects may nest: as deep as CPython 3.13's
+// json.loads reads before it raises RecursionError. Without a limit a document
+// of a few million brackets overflows the goroutine stack, which no caller
+// can recover from.
+const MaxDepth = 9998
+
+// ErrTooDeep is the error of a document nested deeper than MaxDepth. Python
+// raises RecursionError for it, which is not the ValueError of a malformed
+// document, so a caller that mirrors an `except ValueError` must tell them
+// apart.
+var ErrTooDeep = errors.New("pyjson: nested too deep")
+
 // Decode parses one JSON document exactly the way Python json.loads does:
 // NaN / Infinity / -Infinity accepted, int-vs-float decided by the token
 // shape (no '.', 'e' or 'E' → unbounded int), dict order preserved, strict
-// about raw control characters in strings, and no bytes allowed after the
-// document (only whitespace).
+// about raw control characters in strings, no bytes allowed after the
+// document (only whitespace), and nesting no deeper than MaxDepth.
 func Decode(data []byte) (Value, error) {
 	d := &decoder{s: string(data)}
 	d.ws()
@@ -31,8 +43,9 @@ func Decode(data []byte) (Value, error) {
 func DecodeString(s string) (Value, error) { return Decode([]byte(s)) }
 
 type decoder struct {
-	s string
-	i int
+	s     string
+	i     int
+	depth int // lists and objects open around the value being read
 }
 
 func (d *decoder) ws() {
@@ -59,10 +72,20 @@ func (d *decoder) value() (Value, error) {
 		return nil, fmt.Errorf("pyjson: unexpected end of input")
 	}
 	switch c := d.s[d.i]; {
-	case c == '{':
-		return d.object()
-	case c == '[':
-		return d.array()
+	case c == '{' || c == '[':
+		if d.depth >= MaxDepth {
+			return nil, fmt.Errorf("%w at offset %d", ErrTooDeep, d.i)
+		}
+		d.depth++
+		var v Value
+		var err error
+		if c == '{' {
+			v, err = d.object()
+		} else {
+			v, err = d.array()
+		}
+		d.depth--
+		return v, err
 	case c == '"':
 		return d.string_()
 	case c == 't':

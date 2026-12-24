@@ -1,0 +1,2577 @@
+{
+ "generated_by": "python tests/gen_go_superset_vectors.py",
+ "rel_columns": [
+  "timestamp",
+  "source_host",
+  "relationship",
+  "source_object",
+  "source_guid",
+  "target_object",
+  "target_guid",
+  "confidence",
+  "method",
+  "class",
+  "identity_key",
+  "inferred_end",
+  "corroborated_by",
+  "properties"
+ ],
+ "inferred_columns": [
+  "node_id",
+  "source_host",
+  "object",
+  "identity_key",
+  "identity_value",
+  "reason",
+  "method",
+  "corroborated_by",
+  "properties",
+  "first_seen",
+  "last_seen"
+ ],
+ "content_columns": [
+  "node_id",
+  "kind",
+  "identity_key",
+  "identity_value",
+  "ref_count",
+  "properties",
+  "first_seen",
+  "last_seen"
+ ],
+ "cases": [
+  {
+   "name": "a process owns its rows, by the verb of their object and action",
+   "events": [
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "file",
+     "car_action": "write",
+     "source_host": "H",
+     "guid": "F2",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "file",
+     "car_action": "delete",
+     "source_host": "H",
+     "guid": "F3",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "file",
+     "car_action": "content",
+     "source_host": "H",
+     "guid": "F4",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "registry",
+     "car_action": "add",
+     "source_host": "H",
+     "guid": "R1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "registry",
+     "car_action": "value_edit",
+     "source_host": "H",
+     "guid": "R2",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "module",
+     "car_action": "load",
+     "source_host": "H",
+     "guid": "M1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "module",
+     "car_action": "unload",
+     "source_host": "H",
+     "guid": "M2",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "driver",
+     "car_action": "load",
+     "source_host": "H",
+     "guid": "D1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "start",
+     "source_host": "H",
+     "guid": "C1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "service",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "S1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "thread",
+     "car_action": "remote_create",
+     "source_host": "H",
+     "guid": "T1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "user_session",
+     "car_action": "login",
+     "source_host": "H",
+     "guid": "U1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "authentication",
+     "car_action": "success",
+     "source_host": "H",
+     "guid": "A1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "http",
+     "car_action": "get",
+     "source_host": "H",
+     "guid": "H1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "socket",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "K1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "email",
+     "car_action": "delete",
+     "source_host": "H",
+     "guid": "E1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    }
+   ],
+   "edges": [
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"modified\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F2\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"deleted\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F3\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"retrieved information about\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F4\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"registry\", \"target_guid\": \"R1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"modified\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"registry\", \"target_guid\": \"R2\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"loaded\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"module\", \"target_guid\": \"M1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"unloaded\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"module\", \"target_guid\": \"M2\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"loaded\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"driver\", \"target_guid\": \"D1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"connected to\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"flow\", \"target_guid\": \"C1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"service\", \"target_guid\": \"S1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"thread\", \"target_guid\": \"T1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"user_session\", \"target_guid\": \"U1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"requested\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"authentication\", \"target_guid\": \"A1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"http\", \"target_guid\": \"H1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"socket\", \"target_guid\": \"K1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"deleted\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"email\", \"target_guid\": \"E1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}"
+   ],
+   "exported": "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"modified\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F2\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"deleted\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F3\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"retrieved information about\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F4\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"registry\", \"target_guid\": \"R1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"modified\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"registry\", \"target_guid\": \"R2\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"loaded\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"module\", \"target_guid\": \"M1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"unloaded\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"module\", \"target_guid\": \"M2\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"loaded\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"driver\", \"target_guid\": \"D1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"connected to\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"flow\", \"target_guid\": \"C1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"service\", \"target_guid\": \"S1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"thread\", \"target_guid\": \"T1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"user_session\", \"target_guid\": \"U1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"requested\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"authentication\", \"target_guid\": \"A1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"http\", \"target_guid\": \"H1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"socket\", \"target_guid\": \"K1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"deleted\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"email\", \"target_guid\": \"E1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n",
+   "relationships": 17
+  },
+  {
+   "name": "an action or object the rules do not name takes the default verb",
+   "events": [
+    {
+     "car_object": "file",
+     "car_action": "unheard_of",
+     "source_host": "H",
+     "guid": "F1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "unheard_of",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "X1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "file",
+     "car_action": null,
+     "source_host": "H",
+     "guid": "F2",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "file",
+     "car_action": "",
+     "source_host": "H",
+     "guid": "F3",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "file",
+     "car_action": 5,
+     "source_host": "H",
+     "guid": "F4",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": 5,
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "X2",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": null,
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "X3",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "X4",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": true,
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "X5",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "File",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F5",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    }
+   ],
+   "edges": [
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"unheard_of\", \"target_guid\": \"X1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F2\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F3\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F4\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": 5, \"target_guid\": \"X2\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": null, \"target_guid\": \"X3\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"\", \"target_guid\": \"X4\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": true, \"target_guid\": \"X5\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"File\", \"target_guid\": \"F5\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}"
+   ],
+   "exported": "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"unheard_of\", \"target_guid\": \"X1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F2\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F3\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F4\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": 5, \"target_guid\": \"X2\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": null, \"target_guid\": \"X3\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"\", \"target_guid\": \"X4\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": true, \"target_guid\": \"X5\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"File\", \"target_guid\": \"F5\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n",
+   "relationships": 10
+  },
+  {
+   "name": "how the link was found becomes the method",
+   "events": [
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F2",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "heuristic"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F3",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "inferred"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F4",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": null
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F5",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": ""
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F6",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": 1
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F7",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "Definitive"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F8",
+     "owning_guid": "P1"
+    }
+   ],
+   "edges": [
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F2\", \"confidence\": \"heuristic\", \"method\": \"pid_window\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F3\", \"confidence\": \"inferred\", \"method\": null, \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F4\", \"confidence\": null, \"method\": null, \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F5\", \"confidence\": \"\", \"method\": null, \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F6\", \"confidence\": 1, \"method\": null, \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F7\", \"confidence\": \"Definitive\", \"method\": null, \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": null, \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F8\", \"confidence\": null, \"method\": null, \"class\": \"declared\", \"properties\": null}"
+   ],
+   "exported": "{\"timestamp\": null, \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F8\", \"confidence\": null, \"method\": null, \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F2\", \"confidence\": \"heuristic\", \"method\": \"pid_window\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F3\", \"confidence\": \"inferred\", \"method\": null, \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F4\", \"confidence\": null, \"method\": null, \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F5\", \"confidence\": \"\", \"method\": null, \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F6\", \"confidence\": 1, \"method\": null, \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F7\", \"confidence\": \"Definitive\", \"method\": null, \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n",
+   "relationships": 8
+  },
+  {
+   "name": "no edge without an owner, a guid, or two different ends",
+   "events": [
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F1",
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F2",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": null,
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F3",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": null,
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": 0,
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": 1,
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": true,
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": 1.0,
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": 1,
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": 1,
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "process",
+     "car_action": "terminate",
+     "source_host": "H",
+     "guid": "P2",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F4",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": 0,
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F5",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": [],
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F6",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": {},
+     "link_confidence": "definitive"
+    }
+   ],
+   "edges": [
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": 1, \"target_object\": \"file\", \"target_guid\": \"1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}"
+   ],
+   "exported": "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": 1, \"target_object\": \"file\", \"target_guid\": \"1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n",
+   "relationships": 1
+  },
+  {
+   "name": "the facts an edge carries",
+   "events": [
+    {
+     "car_object": "file",
+     "car_action": "access",
+     "source_host": "H",
+     "guid": "F1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive",
+     "_native": {
+      "GrantedAccess": "0x120089",
+      "HandleValue": "0x1a4"
+     }
+    },
+    {
+     "car_object": "file",
+     "car_action": "access",
+     "source_host": "H",
+     "guid": "F2",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive",
+     "_native": {
+      "GrantedAccess": "",
+      "HandleValue": null
+     }
+    },
+    {
+     "car_object": "file",
+     "car_action": "access",
+     "source_host": "H",
+     "guid": "F3",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive",
+     "_native": {
+      "HandleValue": 0
+     }
+    },
+    {
+     "car_object": "file",
+     "car_action": "access",
+     "source_host": "H",
+     "guid": "F4",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "file",
+     "car_action": "timestomp",
+     "source_host": "H",
+     "guid": "F5",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive",
+     "previous_creation_time": "2020-01-01T00:00:00Z"
+    },
+    {
+     "car_object": "file",
+     "car_action": "timestomp",
+     "source_host": "H",
+     "guid": "F6",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive",
+     "previous_creation_time": ""
+    },
+    {
+     "car_object": "file",
+     "car_action": "acl_modify",
+     "source_host": "H",
+     "guid": "F7",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive",
+     "_native": {
+      "OldSd": "D:(A;;FA;;;SY)",
+      "NewSd": "D:(A;;FA;;;WD)"
+     }
+    },
+    {
+     "car_object": "registry",
+     "car_action": "value_edit",
+     "source_host": "H",
+     "guid": "R1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive",
+     "new_content": "C:\\evil.exe"
+    },
+    {
+     "car_object": "registry",
+     "car_action": "key_edit",
+     "source_host": "H",
+     "guid": "R2",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive",
+     "new_content": false
+    },
+    {
+     "car_object": "registry",
+     "car_action": "add",
+     "source_host": "H",
+     "guid": "R3",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive",
+     "new_content": "not carried for an add"
+    },
+    {
+     "car_object": "module",
+     "car_action": "load",
+     "source_host": "H",
+     "guid": "M1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive",
+     "base_address": "0x7ff6a0000000",
+     "tid": 4242
+    },
+    {
+     "car_object": "module",
+     "car_action": "load",
+     "source_host": "H",
+     "guid": "M2",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive",
+     "base_address": null,
+     "tid": 0
+    },
+    {
+     "car_object": "driver",
+     "car_action": "load",
+     "source_host": "H",
+     "guid": "D1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive",
+     "base_address": "0xfffff80000000000"
+    },
+    {
+     "car_object": "file",
+     "car_action": "access",
+     "source_host": "H",
+     "guid": "F8",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive",
+     "access_level": "a field of another name",
+     "_native": {
+      "access_level": "nor this",
+      "GrantedAccess": [
+       "a",
+       "list"
+      ]
+     }
+    }
+   ],
+   "edges": [
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": {\"access_level\": \"0x120089\", \"handle_value\": \"0x1a4\"}}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F2\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F3\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": {\"handle_value\": 0}}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F4\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"modified\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F5\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": {\"previous_creation_time\": \"2020-01-01T00:00:00Z\"}}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"modified\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F6\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"modified\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F7\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": {\"previous_acl\": \"D:(A;;FA;;;SY)\", \"new_acl\": \"D:(A;;FA;;;WD)\"}}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"modified\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"registry\", \"target_guid\": \"R1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": {\"new_content\": \"C:\\\\evil.exe\"}}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"modified\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"registry\", \"target_guid\": \"R2\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": {\"new_content\": false}}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"registry\", \"target_guid\": \"R3\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"loaded\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"module\", \"target_guid\": \"M1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": {\"base_address\": \"0x7ff6a0000000\", \"tid\": 4242}}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"loaded\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"module\", \"target_guid\": \"M2\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": {\"tid\": 0}}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"loaded\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"driver\", \"target_guid\": \"D1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": {\"base_address\": \"0xfffff80000000000\"}}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F8\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": {\"access_level\": [\"a\", \"list\"]}}"
+   ],
+   "exported": "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": {\"access_level\": \"0x120089\", \"handle_value\": \"0x1a4\"}}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F2\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F3\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": {\"handle_value\": 0}}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F4\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"modified\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F5\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": {\"previous_creation_time\": \"2020-01-01T00:00:00Z\"}}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"modified\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F6\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"modified\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F7\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": {\"previous_acl\": \"D:(A;;FA;;;SY)\", \"new_acl\": \"D:(A;;FA;;;WD)\"}}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"modified\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"registry\", \"target_guid\": \"R1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": {\"new_content\": \"C:\\\\evil.exe\"}}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"modified\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"registry\", \"target_guid\": \"R2\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": {\"new_content\": false}}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"registry\", \"target_guid\": \"R3\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"loaded\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"module\", \"target_guid\": \"M1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": {\"base_address\": \"0x7ff6a0000000\", \"tid\": 4242}}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"loaded\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"module\", \"target_guid\": \"M2\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": {\"tid\": 0}}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"loaded\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"driver\", \"target_guid\": \"D1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": {\"base_address\": \"0xfffff80000000000\"}}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F8\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": {\"access_level\": [\"a\", \"list\"]}}\n",
+   "relationships": 14
+  },
+  {
+   "name": "a process and its parent",
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "C1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "parent_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "C2",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "parent_guid": "P1",
+     "link_confidence": "heuristic"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "C3",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "parent_guid": "P1"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "C4",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "parent_guid": "C4"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "C5",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "parent_guid": ""
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "C6",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "parent_guid": null
+    },
+    {
+     "car_object": "process",
+     "car_action": "terminate",
+     "source_host": "H",
+     "guid": "C7",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "parent_guid": "P1"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": null,
+     "timestamp": "2024-05-01T10:00:00Z",
+     "parent_guid": "P1"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "C8",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "parent_guid": "P1",
+     "owning_guid": "P1"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": 1,
+     "timestamp": "2024-05-01T10:00:00Z",
+     "parent_guid": true
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "C9",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "parent_guid": 0
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "parent_guid": "P1"
+    }
+   ],
+   "edges": [
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"process\", \"target_guid\": \"C1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"process\", \"target_guid\": \"C2\", \"confidence\": \"heuristic\", \"method\": \"pid_window\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"process\", \"target_guid\": \"C3\", \"confidence\": null, \"method\": null, \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"process\", \"target_guid\": null, \"confidence\": null, \"method\": null, \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"process\", \"target_guid\": \"C8\", \"confidence\": null, \"method\": null, \"class\": \"declared\", \"properties\": null}"
+   ],
+   "exported": "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"process\", \"target_guid\": \"C1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"process\", \"target_guid\": \"C2\", \"confidence\": \"heuristic\", \"method\": \"pid_window\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"process\", \"target_guid\": \"C3\", \"confidence\": null, \"method\": null, \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"process\", \"target_guid\": null, \"confidence\": null, \"method\": null, \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"process\", \"target_guid\": \"C8\", \"confidence\": null, \"method\": null, \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n",
+   "relationships": 5
+  },
+  {
+   "name": "a process that opens another",
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "access",
+     "source_host": "H",
+     "guid": "A1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "target_guid": "P2",
+     "link_confidence": "definitive",
+     "access_level": "0x1010",
+     "call_trace": "ntdll.dll+a|kernel32.dll+b",
+     "target_address": "0x1"
+    },
+    {
+     "car_object": "process",
+     "car_action": "access",
+     "source_host": "H",
+     "guid": "A2",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "target_guid": "P2",
+     "link_confidence": "heuristic",
+     "_native": {
+      "GrantedAccess": "0x1fffff",
+      "CallTrace": "from native"
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "access",
+     "source_host": "H",
+     "guid": "A3",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "target_guid": "P2",
+     "access_level": "",
+     "_native": {
+      "GrantedAccess": "0x40"
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "access",
+     "source_host": "H",
+     "guid": "A4",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "target_guid": "P1"
+    },
+    {
+     "car_object": "process",
+     "car_action": "access",
+     "source_host": "H",
+     "guid": "A5",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": null,
+     "target_guid": "P2"
+    },
+    {
+     "car_object": "process",
+     "car_action": "access",
+     "source_host": "H",
+     "guid": "A6",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "target_guid": ""
+    },
+    {
+     "car_object": "process",
+     "car_action": "access",
+     "source_host": "H",
+     "guid": "A7",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "A8",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "target_guid": "P2"
+    },
+    {
+     "car_object": "file",
+     "car_action": "access",
+     "source_host": "H",
+     "guid": "F1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "target_guid": "P2",
+     "link_confidence": "definitive"
+    }
+   ],
+   "edges": [
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"process\", \"target_guid\": \"P2\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": {\"access_level\": \"0x1010\", \"call_trace\": \"ntdll.dll+a|kernel32.dll+b\", \"target_address\": \"0x1\"}}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"process\", \"target_guid\": \"P2\", \"confidence\": \"heuristic\", \"method\": \"pid_window\", \"class\": \"declared\", \"properties\": {\"access_level\": \"0x1fffff\", \"call_trace\": \"from native\"}}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"process\", \"target_guid\": \"P2\", \"confidence\": null, \"method\": null, \"class\": \"declared\", \"properties\": {\"access_level\": \"0x40\"}}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}"
+   ],
+   "exported": "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"process\", \"target_guid\": \"P2\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": {\"access_level\": \"0x1010\", \"call_trace\": \"ntdll.dll+a|kernel32.dll+b\", \"target_address\": \"0x1\"}}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"process\", \"target_guid\": \"P2\", \"confidence\": \"heuristic\", \"method\": \"pid_window\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": {\"access_level\": \"0x1fffff\", \"call_trace\": \"from native\"}}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"process\", \"target_guid\": \"P2\", \"confidence\": null, \"method\": null, \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": {\"access_level\": \"0x40\"}}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n",
+   "relationships": 4
+  },
+  {
+   "name": "a process another one modified",
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "modify",
+     "source_host": "H",
+     "guid": "M1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "modifier_process_guid": "P9",
+      "modifier_process_link": "definitive"
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "modify",
+     "source_host": "H",
+     "guid": "M2",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "modifier_process_guid": "P9"
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "modify",
+     "source_host": "H",
+     "guid": "M3",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "modifier_process_guid": "M3"
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "modify",
+     "source_host": "H",
+     "guid": "M4",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "modifier_process_guid": ""
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "modify",
+     "source_host": "H",
+     "guid": null,
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "modifier_process_guid": "P9"
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "modify",
+     "source_host": "H",
+     "guid": "M5",
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "M6",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "modifier_process_guid": "P9"
+     }
+    },
+    {
+     "car_object": "file",
+     "car_action": "modify",
+     "source_host": "H",
+     "guid": "F1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "modifier_process_guid": "P9"
+     }
+    }
+   ],
+   "edges": [
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"modified\", \"source_object\": \"process\", \"source_guid\": \"P9\", \"target_object\": \"process\", \"target_guid\": \"M1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"modified\", \"source_object\": \"process\", \"source_guid\": \"P9\", \"target_object\": \"process\", \"target_guid\": \"M2\", \"confidence\": null, \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}"
+   ],
+   "exported": "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"modified\", \"source_object\": \"process\", \"source_guid\": \"P9\", \"target_object\": \"process\", \"target_guid\": \"M1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"modified\", \"source_object\": \"process\", \"source_guid\": \"P9\", \"target_object\": \"process\", \"target_guid\": \"M2\", \"confidence\": null, \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n",
+   "relationships": 2
+  },
+  {
+   "name": "a row that rides a connection",
+   "events": [
+    {
+     "car_object": "http",
+     "car_action": "get",
+     "source_host": "H",
+     "guid": "H1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "flow_guid": "C1",
+      "flow_link": "definitive"
+     }
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "flow_guid": "C1"
+     }
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "C2",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "flow_guid": "C1",
+      "flow_link": "definitive"
+     }
+    },
+    {
+     "car_object": "http",
+     "car_action": "get",
+     "source_host": "H",
+     "guid": "C1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "flow_guid": "C1"
+     }
+    },
+    {
+     "car_object": "http",
+     "car_action": "get",
+     "source_host": "H",
+     "guid": null,
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "flow_guid": "C1"
+     }
+    },
+    {
+     "car_object": "http",
+     "car_action": "get",
+     "source_host": "H",
+     "guid": "H2",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "flow_guid": ""
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "flow_guid": "C1",
+      "flow_link": "heuristic"
+     }
+    }
+   ],
+   "edges": [
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"contained\", \"source_object\": \"flow\", \"source_guid\": \"C1\", \"target_object\": \"http\", \"target_guid\": \"H1\", \"confidence\": \"definitive\", \"method\": \"capture_uid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"contained\", \"source_object\": \"flow\", \"source_guid\": \"C1\", \"target_object\": \"file\", \"target_guid\": \"F1\", \"confidence\": null, \"method\": \"capture_uid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"contained\", \"source_object\": \"flow\", \"source_guid\": \"C1\", \"target_object\": \"process\", \"target_guid\": \"P1\", \"confidence\": \"heuristic\", \"method\": \"capture_uid\", \"class\": \"declared\", \"properties\": null}"
+   ],
+   "exported": "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"contained\", \"source_object\": \"flow\", \"source_guid\": \"C1\", \"target_object\": \"http\", \"target_guid\": \"H1\", \"confidence\": \"definitive\", \"method\": \"capture_uid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"contained\", \"source_object\": \"flow\", \"source_guid\": \"C1\", \"target_object\": \"file\", \"target_guid\": \"F1\", \"confidence\": null, \"method\": \"capture_uid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"contained\", \"source_object\": \"flow\", \"source_guid\": \"C1\", \"target_object\": \"process\", \"target_guid\": \"P1\", \"confidence\": \"heuristic\", \"method\": \"capture_uid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n",
+   "relationships": 3
+  },
+  {
+   "name": "a file a process ran",
+   "events": [
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "executed_as_process_guid": "P1",
+      "executed_as_process_link": "heuristic",
+      "executed_as_process_count": 2
+     }
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F2",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "executed_as_process_guid": "P1"
+     }
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "executed_as_process_guid": "P1"
+     }
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": null,
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "executed_as_process_guid": "P1"
+     }
+    },
+    {
+     "car_object": "module",
+     "car_action": "load",
+     "source_host": "H",
+     "guid": "M1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "executed_as_process_guid": "P1"
+     }
+    }
+   ],
+   "edges": [
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"executed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F1\", \"confidence\": \"heuristic\", \"method\": \"image_path\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"executed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F2\", \"confidence\": null, \"method\": \"image_path\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"executed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"M1\", \"confidence\": null, \"method\": \"image_path\", \"class\": \"declared\", \"properties\": null}"
+   ],
+   "exported": "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"executed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F1\", \"confidence\": \"heuristic\", \"method\": \"image_path\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"executed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F2\", \"confidence\": null, \"method\": \"image_path\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"executed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"M1\", \"confidence\": null, \"method\": \"image_path\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n",
+   "relationships": 3
+  },
+  {
+   "name": "a thread injected into another process",
+   "events": [
+    {
+     "car_object": "thread",
+     "car_action": "remote_create",
+     "source_host": "H",
+     "guid": "T1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive",
+     "start_address": "0x7ff6a0000000",
+     "tgt_tid": 4242,
+     "_native": {
+      "target_process_guid": "P2",
+      "target_process_link": "definitive",
+      "StartModule": "C:\\Windows\\System32\\ntdll.dll",
+      "StartFunction": "LdrLoadDll",
+      "NewThreadId": "from native"
+     }
+    },
+    {
+     "car_object": "thread",
+     "car_action": "remote_create",
+     "source_host": "H",
+     "guid": "T2",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive",
+     "_native": {
+      "target_process_guid": "P2",
+      "StartAddress": "0x1",
+      "NewThreadId": "7"
+     }
+    },
+    {
+     "car_object": "thread",
+     "car_action": "remote_create",
+     "source_host": "H",
+     "guid": "T3",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive",
+     "_native": {
+      "target_process_guid": "P1"
+     }
+    },
+    {
+     "car_object": "thread",
+     "car_action": "remote_create",
+     "source_host": "H",
+     "guid": "T4",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "target_process_guid": "P2"
+     }
+    },
+    {
+     "car_object": "thread",
+     "car_action": "remote_create",
+     "source_host": "H",
+     "guid": null,
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive",
+     "_native": {
+      "target_process_guid": "P2"
+     }
+    },
+    {
+     "car_object": "module",
+     "car_action": "load",
+     "source_host": "H",
+     "guid": "M1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive",
+     "_native": {
+      "target_process_guid": "P2"
+     }
+    }
+   ],
+   "edges": [
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"thread\", \"target_guid\": \"T1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"process\", \"target_guid\": \"P2\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": {\"start_address\": \"0x7ff6a0000000\", \"start_function\": \"LdrLoadDll\", \"start_module\": \"C:\\\\Windows\\\\System32\\\\ntdll.dll\", \"new_thread_id\": 4242}}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"thread\", \"target_guid\": \"T2\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"process\", \"target_guid\": \"P2\", \"confidence\": null, \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": {\"start_address\": \"0x1\", \"new_thread_id\": \"7\"}}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"thread\", \"target_guid\": \"T3\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"process\", \"target_guid\": \"P2\", \"confidence\": null, \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"loaded\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"module\", \"target_guid\": \"M1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"process\", \"target_guid\": \"P2\", \"confidence\": null, \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}"
+   ],
+   "exported": "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"thread\", \"target_guid\": \"T1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"process\", \"target_guid\": \"P2\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": {\"start_address\": \"0x7ff6a0000000\", \"start_function\": \"LdrLoadDll\", \"start_module\": \"C:\\\\Windows\\\\System32\\\\ntdll.dll\", \"new_thread_id\": 4242}}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"thread\", \"target_guid\": \"T2\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"process\", \"target_guid\": \"P2\", \"confidence\": null, \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": {\"start_address\": \"0x1\", \"new_thread_id\": \"7\"}}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"thread\", \"target_guid\": \"T3\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"process\", \"target_guid\": \"P2\", \"confidence\": null, \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"loaded\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"module\", \"target_guid\": \"M1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"process\", \"target_guid\": \"P2\", \"confidence\": null, \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n",
+   "relationships": 8
+  },
+  {
+   "name": "an authentication and its sessions",
+   "events": [
+    {
+     "car_object": "authentication",
+     "car_action": "success",
+     "source_host": "H",
+     "guid": "A1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "target_session_guid": "S1",
+      "target_session_link": "definitive",
+      "subject_session_guid": "S2",
+      "subject_session_link": "heuristic"
+     }
+    },
+    {
+     "car_object": "authentication",
+     "car_action": "failure",
+     "source_host": "H",
+     "guid": "A2",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "subject_session_guid": "S2"
+     }
+    },
+    {
+     "car_object": "authentication",
+     "car_action": "success",
+     "source_host": "H",
+     "guid": "A3",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "target_session_guid": "A3",
+      "subject_session_guid": ""
+     }
+    },
+    {
+     "car_object": "authentication",
+     "car_action": "success",
+     "source_host": "H",
+     "guid": null,
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "target_session_guid": "S1"
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "target_session_guid": "S1",
+      "target_session_link": "definitive"
+     }
+    }
+   ],
+   "edges": [
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"authentication\", \"source_guid\": \"A1\", \"target_object\": \"user_session\", \"target_guid\": \"S1\", \"confidence\": \"definitive\", \"method\": \"luid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"authentication\", \"source_guid\": \"A1\", \"target_object\": \"user_session\", \"target_guid\": \"S2\", \"confidence\": \"heuristic\", \"method\": \"luid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"authentication\", \"source_guid\": \"A2\", \"target_object\": \"user_session\", \"target_guid\": \"S2\", \"confidence\": null, \"method\": \"luid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"user_session\", \"target_guid\": \"S1\", \"confidence\": \"definitive\", \"method\": \"luid\", \"class\": \"declared\", \"properties\": null}"
+   ],
+   "exported": "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"authentication\", \"source_guid\": \"A1\", \"target_object\": \"user_session\", \"target_guid\": \"S1\", \"confidence\": \"definitive\", \"method\": \"luid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"authentication\", \"source_guid\": \"A1\", \"target_object\": \"user_session\", \"target_guid\": \"S2\", \"confidence\": \"heuristic\", \"method\": \"luid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"authentication\", \"source_guid\": \"A2\", \"target_object\": \"user_session\", \"target_guid\": \"S2\", \"confidence\": null, \"method\": \"luid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"user_session\", \"target_guid\": \"S1\", \"confidence\": \"definitive\", \"method\": \"luid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n",
+   "relationships": 4
+  },
+  {
+   "name": "one row, several edges, in the order they are found",
+   "events": [
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive",
+     "_native": {
+      "flow_guid": "C1",
+      "flow_link": "definitive",
+      "executed_as_process_guid": "P2",
+      "executed_as_process_link": "heuristic",
+      "target_process_guid": "P3",
+      "target_session_guid": "S1",
+      "subject_session_guid": "S2"
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P5",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "parent_guid": "P1",
+     "owning_guid": "P1",
+     "link_confidence": "heuristic",
+     "_native": {
+      "flow_guid": "C1",
+      "executed_as_process_guid": "P2",
+      "target_process_guid": "P3",
+      "modifier_process_guid": "P9"
+     }
+    }
+   ],
+   "edges": [
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"contained\", \"source_object\": \"flow\", \"source_guid\": \"C1\", \"target_object\": \"file\", \"target_guid\": \"F1\", \"confidence\": \"definitive\", \"method\": \"capture_uid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"executed\", \"source_object\": \"process\", \"source_guid\": \"P2\", \"target_object\": \"file\", \"target_guid\": \"F1\", \"confidence\": \"heuristic\", \"method\": \"image_path\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"process\", \"target_guid\": \"P3\", \"confidence\": null, \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"file\", \"source_guid\": \"F1\", \"target_object\": \"user_session\", \"target_guid\": \"S1\", \"confidence\": null, \"method\": \"luid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"file\", \"source_guid\": \"F1\", \"target_object\": \"user_session\", \"target_guid\": \"S2\", \"confidence\": null, \"method\": \"luid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"process\", \"target_guid\": \"P5\", \"confidence\": \"heuristic\", \"method\": \"pid_window\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"contained\", \"source_object\": \"flow\", \"source_guid\": \"C1\", \"target_object\": \"process\", \"target_guid\": \"P5\", \"confidence\": null, \"method\": \"capture_uid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"executed\", \"source_object\": \"process\", \"source_guid\": \"P2\", \"target_object\": \"file\", \"target_guid\": \"P5\", \"confidence\": null, \"method\": \"image_path\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"process\", \"target_guid\": \"P3\", \"confidence\": null, \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}"
+   ],
+   "exported": "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"contained\", \"source_object\": \"flow\", \"source_guid\": \"C1\", \"target_object\": \"file\", \"target_guid\": \"F1\", \"confidence\": \"definitive\", \"method\": \"capture_uid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"executed\", \"source_object\": \"process\", \"source_guid\": \"P2\", \"target_object\": \"file\", \"target_guid\": \"F1\", \"confidence\": \"heuristic\", \"method\": \"image_path\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"process\", \"target_guid\": \"P3\", \"confidence\": null, \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"file\", \"source_guid\": \"F1\", \"target_object\": \"user_session\", \"target_guid\": \"S1\", \"confidence\": null, \"method\": \"luid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"file\", \"source_guid\": \"F1\", \"target_object\": \"user_session\", \"target_guid\": \"S2\", \"confidence\": null, \"method\": \"luid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"process\", \"target_guid\": \"P5\", \"confidence\": \"heuristic\", \"method\": \"pid_window\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"contained\", \"source_object\": \"flow\", \"source_guid\": \"C1\", \"target_object\": \"process\", \"target_guid\": \"P5\", \"confidence\": null, \"method\": \"capture_uid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"executed\", \"source_object\": \"process\", \"source_guid\": \"P2\", \"target_object\": \"file\", \"target_guid\": \"P5\", \"confidence\": null, \"method\": \"image_path\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"accessed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"process\", \"target_guid\": \"P3\", \"confidence\": null, \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n",
+   "relationships": 10
+  },
+  {
+   "name": "the file is ordered by time, and rows of one time keep their order",
+   "events": [
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "third",
+     "timestamp": "2024-05-01T10:00:30Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "first",
+     "timestamp": "2024-05-01T10:00:10Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "no time",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "second a",
+     "timestamp": "2024-05-01T10:00:20Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "second b",
+     "timestamp": "2024-05-01T10:00:20Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "blank time",
+     "owning_guid": "P1",
+     "link_confidence": "definitive",
+     "timestamp": ""
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "zero time",
+     "owning_guid": "P1",
+     "link_confidence": "definitive",
+     "timestamp": 0
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "OTHER",
+     "guid": "another host",
+     "timestamp": "2024-05-01T10:00:05Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": null,
+     "guid": "no host",
+     "timestamp": "2024-05-01T10:00:06Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    }
+   ],
+   "edges": [
+    "{\"timestamp\": \"2024-05-01T10:00:30Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"third\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:10Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"first\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": null, \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"no time\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:20Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"second a\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:20Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"second b\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"blank time\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": 0, \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"zero time\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:05Z\", \"source_host\": \"OTHER\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"another host\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:06Z\", \"source_host\": null, \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"no host\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}"
+   ],
+   "exported": "{\"timestamp\": null, \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"no time\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"blank time\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": 0, \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"zero time\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:05Z\", \"source_host\": \"OTHER\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"another host\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:06Z\", \"source_host\": null, \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"no host\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:10Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"first\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:20Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"second a\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:20Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"second b\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:30Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"third\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n",
+   "relationships": 9
+  },
+  {
+   "name": "times that are numbers",
+   "events": [
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F3",
+     "owning_guid": "P1",
+     "link_confidence": "definitive",
+     "timestamp": 30
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F1",
+     "owning_guid": "P1",
+     "link_confidence": "definitive",
+     "timestamp": 1.5
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F2",
+     "owning_guid": "P1",
+     "link_confidence": "definitive",
+     "timestamp": 9007199254740993
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F0",
+     "owning_guid": "P1",
+     "link_confidence": "definitive",
+     "timestamp": true
+    }
+   ],
+   "edges": [
+    "{\"timestamp\": 30, \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F3\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": 1.5, \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": 9007199254740993, \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F2\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": true, \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F0\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}"
+   ],
+   "exported": "{\"timestamp\": true, \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F0\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": 1.5, \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": 30, \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F3\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": 9007199254740993, \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F2\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n",
+   "relationships": 4
+  },
+  {
+   "name": "rows with no native record, or an empty one",
+   "events": [
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F2",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive",
+     "_native": null
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F3",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive",
+     "_native": {}
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F4",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive",
+     "_native": ""
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F5",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive",
+     "_native": 0
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F6",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive",
+     "_native": []
+    }
+   ],
+   "edges": [
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F2\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F3\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F4\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F5\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F6\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}"
+   ],
+   "exported": "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F1\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F2\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F3\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F4\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F5\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F6\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n",
+   "relationships": 6
+  },
+  {
+   "name": "values beyond ASCII and values JSON carries oddly",
+   "events": [
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "caf\u00e9-\u65e5\u672c-\ud83d\ude00",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "\u00d6wner",
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": 1180591620717411303424,
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": -1,
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": 1.5,
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": Infinity,
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "nan owner",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": NaN,
+     "link_confidence": "definitive"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": NaN,
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": NaN,
+     "link_confidence": "definitive"
+    }
+   ],
+   "edges": [
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"\\u00d6wner\", \"target_object\": \"file\", \"target_guid\": \"caf\\u00e9-\\u65e5\\u672c-\\ud83d\\ude00\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": -1, \"target_object\": \"file\", \"target_guid\": 1180591620717411303424, \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": Infinity, \"target_object\": \"file\", \"target_guid\": 1.5, \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": NaN, \"target_object\": \"file\", \"target_guid\": \"nan owner\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}",
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": NaN, \"target_object\": \"file\", \"target_guid\": NaN, \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"properties\": null}"
+   ],
+   "exported": "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": \"\\u00d6wner\", \"target_object\": \"file\", \"target_guid\": \"caf\\u00e9-\\u65e5\\u672c-\\ud83d\\ude00\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": -1, \"target_object\": \"file\", \"target_guid\": 1180591620717411303424, \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": Infinity, \"target_object\": \"file\", \"target_guid\": 1.5, \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": NaN, \"target_object\": \"file\", \"target_guid\": \"nan owner\", \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:00Z\", \"source_host\": \"H\", \"relationship\": \"created\", \"source_object\": \"process\", \"source_guid\": NaN, \"target_object\": \"file\", \"target_guid\": NaN, \"confidence\": \"definitive\", \"method\": \"native_guid\", \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n",
+   "relationships": 5
+  },
+  {
+   "name": "rows that imply nothing",
+   "events": [
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F1",
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P1",
+     "timestamp": "2024-05-01T10:00:00Z"
+    },
+    {
+     "car_object": "driver",
+     "car_action": "load",
+     "source_host": "H",
+     "guid": "D1",
+     "timestamp": "2024-05-01T10:00:00Z"
+    }
+   ],
+   "edges": [],
+   "exported": "",
+   "relationships": 0
+  },
+  {
+   "name": "no events",
+   "events": [],
+   "edges": [],
+   "exported": "",
+   "relationships": 0
+  }
+ ],
+ "error_cases": [
+  {
+   "name": "an event with no car_object",
+   "events": [
+    {
+     "car_action": "create",
+     "guid": "F1"
+    }
+   ],
+   "raises": "KeyError"
+  },
+  {
+   "name": "a native record that is a list",
+   "events": [
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": [
+      1
+     ]
+    }
+   ],
+   "raises": "AttributeError"
+  },
+  {
+   "name": "a native record that is text",
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "P1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": "text"
+    }
+   ],
+   "raises": "AttributeError"
+  },
+  {
+   "name": "a confidence that is a list, on an owned row",
+   "events": [
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": [
+      "x"
+     ]
+    }
+   ],
+   "raises": "TypeError"
+  },
+  {
+   "name": "a confidence that is an object, on a process with a parent",
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "C1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "parent_guid": "P1",
+     "link_confidence": {
+      "a": 1
+     }
+    }
+   ],
+   "raises": "TypeError"
+  },
+  {
+   "name": "an action that is a list, on an owned row",
+   "events": [
+    {
+     "car_object": "file",
+     "car_action": [
+      "create"
+     ],
+     "source_host": "H",
+     "guid": "F1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    }
+   ],
+   "raises": "TypeError"
+  },
+  {
+   "name": "an object that is a list, on an owned row",
+   "events": [
+    {
+     "car_object": [
+      "file"
+     ],
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F1",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    }
+   ],
+   "raises": "TypeError"
+  },
+  {
+   "name": "times of unlike kinds cannot be put in order",
+   "events": [
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F1",
+     "owning_guid": "P1",
+     "link_confidence": "definitive",
+     "timestamp": 5
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "F2",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "owning_guid": "P1",
+     "link_confidence": "definitive"
+    }
+   ],
+   "raises": "TypeError"
+  }
+ ],
+ "store_cases": [
+  {
+   "name": "edges of both classes, and keys the store does not keep",
+   "edges": [
+    {
+     "timestamp": "2024-05-01T10:00:05Z",
+     "source_host": "H",
+     "relationship": "executed",
+     "source_object": "process",
+     "source_guid": "P1",
+     "target_object": "file",
+     "target_guid": "F1",
+     "confidence": "definitive",
+     "method": "shared_hash",
+     "class": "derived",
+     "identity_key": "sha256_hash",
+     "inferred_end": null,
+     "corroborated_by": [
+      "P1",
+      "F1"
+     ]
+    },
+    {
+     "timestamp": "2024-05-01T10:00:01Z",
+     "source_host": "H",
+     "relationship": "executed",
+     "source_object": "process",
+     "source_guid": "P1",
+     "target_object": "file",
+     "target_guid": "F1",
+     "confidence": "definitive",
+     "method": "shared_hash",
+     "class": null,
+     "identity_key": "sha256_hash",
+     "inferred_end": null,
+     "corroborated_by": [
+      "P1",
+      "F1"
+     ],
+     "not a column": 1
+    },
+    {
+     "relationship": "created"
+    },
+    {
+     "timestamp": "2024-05-01T10:00:03Z",
+     "source_host": "H",
+     "relationship": "executed",
+     "source_object": "process",
+     "source_guid": "P1",
+     "target_object": "file",
+     "target_guid": "F1",
+     "confidence": "definitive",
+     "method": "shared_hash",
+     "class": "declared",
+     "identity_key": "sha256_hash",
+     "inferred_end": null,
+     "corroborated_by": [
+      "P1",
+      "F1"
+     ],
+     "properties": {
+      "access_level": "0x1"
+     }
+    },
+    {
+     "timestamp": "2024-05-01T10:00:03Z",
+     "source_host": "H",
+     "relationship": "executed",
+     "source_object": "process",
+     "source_guid": "P1",
+     "target_object": "file",
+     "target_guid": "F1",
+     "confidence": "definitive",
+     "method": "shared_hash",
+     "class": "something else",
+     "identity_key": "sha256_hash",
+     "inferred_end": "source",
+     "corroborated_by": [
+      "P1",
+      "F1"
+     ]
+    },
+    {}
+   ],
+   "inferred": [],
+   "content": [],
+   "refs": [],
+   "returned": {
+    "edges": 6,
+    "inferred": 0,
+    "content": 0,
+    "refs": 0
+   },
+   "counts": {
+    "relationships": 6,
+    "derived": 1,
+    "inferred_nodes": 0,
+    "content_nodes": 0,
+    "entity_refs": 0
+   },
+   "exported": {
+    "relationships": 6,
+    "inferred": 0,
+    "content": 0
+   },
+   "files": {
+    "car_relationships.jsonl": "{\"timestamp\": null, \"source_host\": null, \"relationship\": \"created\", \"source_object\": null, \"source_guid\": null, \"target_object\": null, \"target_guid\": null, \"confidence\": null, \"method\": null, \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": null, \"source_host\": null, \"relationship\": null, \"source_object\": null, \"source_guid\": null, \"target_object\": null, \"target_guid\": null, \"confidence\": null, \"method\": null, \"class\": \"declared\", \"identity_key\": null, \"inferred_end\": null, \"corroborated_by\": null, \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:01Z\", \"source_host\": \"H\", \"relationship\": \"executed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F1\", \"confidence\": \"definitive\", \"method\": \"shared_hash\", \"class\": \"declared\", \"identity_key\": \"sha256_hash\", \"inferred_end\": null, \"corroborated_by\": [\"P1\", \"F1\"], \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:03Z\", \"source_host\": \"H\", \"relationship\": \"executed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F1\", \"confidence\": \"definitive\", \"method\": \"shared_hash\", \"class\": \"declared\", \"identity_key\": \"sha256_hash\", \"inferred_end\": null, \"corroborated_by\": [\"P1\", \"F1\"], \"properties\": {\"access_level\": \"0x1\"}}\n{\"timestamp\": \"2024-05-01T10:00:03Z\", \"source_host\": \"H\", \"relationship\": \"executed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F1\", \"confidence\": \"definitive\", \"method\": \"shared_hash\", \"class\": \"something else\", \"identity_key\": \"sha256_hash\", \"inferred_end\": \"source\", \"corroborated_by\": [\"P1\", \"F1\"], \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:05Z\", \"source_host\": \"H\", \"relationship\": \"executed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F1\", \"confidence\": \"definitive\", \"method\": \"shared_hash\", \"class\": \"derived\", \"identity_key\": \"sha256_hash\", \"inferred_end\": null, \"corroborated_by\": [\"P1\", \"F1\"], \"properties\": null}\n",
+    "car_inferred.jsonl": "",
+    "car_content.jsonl": ""
+   },
+   "entity_refs": []
+  },
+  {
+   "name": "inferred nodes: the last with an id is kept, where the first stood",
+   "edges": [],
+   "inferred": [
+    {
+     "node_id": "proc-1",
+     "first_seen": "2024-05-01T10:00:09Z",
+     "source_host": "H",
+     "object": "process",
+     "reason": "first"
+    },
+    {
+     "node_id": "proc-2",
+     "first_seen": "2024-05-01T10:00:03Z",
+     "source_host": "H",
+     "object": "process",
+     "extra": "not a column"
+    },
+    {
+     "node_id": "proc-1",
+     "first_seen": "2024-05-01T10:00:01Z",
+     "source_host": "OTHER",
+     "object": "process",
+     "reason": "replaces the first"
+    },
+    {
+     "node_id": "proc-3",
+     "first_seen": null
+    },
+    {
+     "node_id": "proc-4",
+     "first_seen": ""
+    },
+    {
+     "node_id": "proc-5"
+    },
+    {},
+    {
+     "node_id": null,
+     "first_seen": "2024-05-01T10:00:02Z"
+    },
+    {
+     "node_id": 7,
+     "first_seen": "2024-05-01T10:00:04Z"
+    },
+    {
+     "node_id": 7.0,
+     "first_seen": "2024-05-01T10:00:06Z",
+     "reason": "seven again"
+    },
+    {
+     "node_id": NaN,
+     "first_seen": "2024-05-01T10:00:07Z"
+    },
+    {
+     "node_id": NaN,
+     "first_seen": "2024-05-01T10:00:08Z"
+    }
+   ],
+   "content": [],
+   "refs": [],
+   "returned": {
+    "edges": 0,
+    "inferred": 12,
+    "content": 0,
+    "refs": 0
+   },
+   "counts": {
+    "relationships": 0,
+    "derived": 0,
+    "inferred_nodes": 9,
+    "content_nodes": 0,
+    "entity_refs": 0
+   },
+   "exported": {
+    "relationships": 0,
+    "inferred": 9,
+    "content": 0
+   },
+   "files": {
+    "car_relationships.jsonl": "",
+    "car_inferred.jsonl": "{\"node_id\": \"proc-3\", \"source_host\": null, \"object\": null, \"identity_key\": null, \"identity_value\": null, \"reason\": null, \"method\": null, \"corroborated_by\": null, \"properties\": null, \"first_seen\": null, \"last_seen\": null}\n{\"node_id\": \"proc-4\", \"source_host\": null, \"object\": null, \"identity_key\": null, \"identity_value\": null, \"reason\": null, \"method\": null, \"corroborated_by\": null, \"properties\": null, \"first_seen\": \"\", \"last_seen\": null}\n{\"node_id\": \"proc-5\", \"source_host\": null, \"object\": null, \"identity_key\": null, \"identity_value\": null, \"reason\": null, \"method\": null, \"corroborated_by\": null, \"properties\": null, \"first_seen\": null, \"last_seen\": null}\n{\"node_id\": \"proc-1\", \"source_host\": \"OTHER\", \"object\": \"process\", \"identity_key\": null, \"identity_value\": null, \"reason\": \"replaces the first\", \"method\": null, \"corroborated_by\": null, \"properties\": null, \"first_seen\": \"2024-05-01T10:00:01Z\", \"last_seen\": null}\n{\"node_id\": null, \"source_host\": null, \"object\": null, \"identity_key\": null, \"identity_value\": null, \"reason\": null, \"method\": null, \"corroborated_by\": null, \"properties\": null, \"first_seen\": \"2024-05-01T10:00:02Z\", \"last_seen\": null}\n{\"node_id\": \"proc-2\", \"source_host\": \"H\", \"object\": \"process\", \"identity_key\": null, \"identity_value\": null, \"reason\": null, \"method\": null, \"corroborated_by\": null, \"properties\": null, \"first_seen\": \"2024-05-01T10:00:03Z\", \"last_seen\": null}\n{\"node_id\": 7.0, \"source_host\": null, \"object\": null, \"identity_key\": null, \"identity_value\": null, \"reason\": \"seven again\", \"method\": null, \"corroborated_by\": null, \"properties\": null, \"first_seen\": \"2024-05-01T10:00:06Z\", \"last_seen\": null}\n{\"node_id\": NaN, \"source_host\": null, \"object\": null, \"identity_key\": null, \"identity_value\": null, \"reason\": null, \"method\": null, \"corroborated_by\": null, \"properties\": null, \"first_seen\": \"2024-05-01T10:00:07Z\", \"last_seen\": null}\n{\"node_id\": NaN, \"source_host\": null, \"object\": null, \"identity_key\": null, \"identity_value\": null, \"reason\": null, \"method\": null, \"corroborated_by\": null, \"properties\": null, \"first_seen\": \"2024-05-01T10:00:08Z\", \"last_seen\": null}\n",
+    "car_content.jsonl": ""
+   },
+   "entity_refs": []
+  },
+  {
+   "name": "content nodes: by id, written in id order with only their columns",
+   "edges": [],
+   "inferred": [],
+   "content": [
+    {
+     "node_id": "sha256:bb",
+     "first_seen": "2024-05-01T10:00:02Z",
+     "kind": "file_content",
+     "identity_key": "sha256_hash",
+     "identity_value": "bb",
+     "ref_count": 2,
+     "properties": {
+      "file_path": [
+       "a",
+       "b"
+      ]
+     },
+     "last_seen": "2024-05-01T10:00:04Z"
+    },
+    {
+     "node_id": "sha256:aa",
+     "first_seen": null,
+     "kind": "file_content",
+     "ref_count": 1,
+     "extra": "dropped on export"
+    },
+    {
+     "node_id": "sid:S-1-5-21-1",
+     "first_seen": "2024-05-01T10:00:01Z",
+     "kind": "user_account"
+    },
+    {
+     "node_id": "sha256:bb",
+     "first_seen": "2024-05-01T10:00:09Z",
+     "kind": "replaced",
+     "ref_count": 5
+    },
+    {
+     "node_id": "md5:cc",
+     "first_seen": null
+    },
+    {
+     "node_id": "Sha256:AA"
+    }
+   ],
+   "refs": [],
+   "returned": {
+    "edges": 0,
+    "inferred": 0,
+    "content": 6,
+    "refs": 0
+   },
+   "counts": {
+    "relationships": 0,
+    "derived": 0,
+    "inferred_nodes": 0,
+    "content_nodes": 5,
+    "entity_refs": 0
+   },
+   "exported": {
+    "relationships": 0,
+    "inferred": 0,
+    "content": 5
+   },
+   "files": {
+    "car_relationships.jsonl": "",
+    "car_inferred.jsonl": "",
+    "car_content.jsonl": "{\"node_id\": \"Sha256:AA\", \"kind\": null, \"identity_key\": null, \"identity_value\": null, \"ref_count\": null, \"properties\": null, \"first_seen\": null, \"last_seen\": null}\n{\"node_id\": \"md5:cc\", \"kind\": null, \"identity_key\": null, \"identity_value\": null, \"ref_count\": null, \"properties\": null, \"first_seen\": null, \"last_seen\": null}\n{\"node_id\": \"sha256:aa\", \"kind\": \"file_content\", \"identity_key\": null, \"identity_value\": null, \"ref_count\": 1, \"properties\": null, \"first_seen\": null, \"last_seen\": null}\n{\"node_id\": \"sha256:bb\", \"kind\": \"replaced\", \"identity_key\": null, \"identity_value\": null, \"ref_count\": 5, \"properties\": null, \"first_seen\": \"2024-05-01T10:00:09Z\", \"last_seen\": null}\n{\"node_id\": \"sid:S-1-5-21-1\", \"kind\": \"user_account\", \"identity_key\": null, \"identity_value\": null, \"ref_count\": null, \"properties\": null, \"first_seen\": \"2024-05-01T10:00:01Z\", \"last_seen\": null}\n"
+   },
+   "entity_refs": []
+  },
+  {
+   "name": "entity references: each one once",
+   "edges": [],
+   "inferred": [],
+   "content": [],
+   "refs": [
+    {
+     "source_host": "H",
+     "object": "file",
+     "guid": "F1",
+     "node_id": "sha256:aa",
+     "identity_key": "sha256_hash",
+     "timestamp": "2024-05-01T10:00:01Z"
+    },
+    {
+     "source_host": "H",
+     "object": "file",
+     "guid": "F1",
+     "node_id": "sha256:aa",
+     "identity_key": "sha256_hash",
+     "timestamp": "2024-05-01T10:00:02Z"
+    },
+    {
+     "source_host": "H",
+     "object": "file",
+     "guid": "F2",
+     "node_id": "sha256:aa",
+     "identity_key": "sha256_hash"
+    },
+    {
+     "source_host": "OTHER",
+     "object": "file",
+     "guid": "F1",
+     "node_id": "sha256:aa",
+     "identity_key": "sha256_hash"
+    },
+    {
+     "source_host": "H",
+     "object": "process",
+     "guid": "F1",
+     "node_id": "sha256:aa",
+     "identity_key": "sha256_hash"
+    },
+    {
+     "source_host": "H",
+     "object": "file",
+     "guid": "F1",
+     "node_id": "sha256:aa",
+     "identity_key": "sha1_hash"
+    },
+    {
+     "source_host": "H",
+     "object": "file",
+     "guid": "F1",
+     "node_id": "sha1:bb",
+     "identity_key": "sha256_hash"
+    },
+    {
+     "source_host": "H",
+     "object": "file",
+     "guid": 1,
+     "node_id": "sha256:aa",
+     "identity_key": "sha256_hash"
+    },
+    {
+     "source_host": "H",
+     "object": "file",
+     "guid": true,
+     "node_id": "sha256:aa",
+     "identity_key": "sha256_hash"
+    },
+    {
+     "source_host": "H",
+     "object": "file",
+     "guid": 1.0,
+     "node_id": "sha256:aa",
+     "identity_key": "sha256_hash"
+    },
+    {
+     "source_host": "H",
+     "object": "file",
+     "guid": "1",
+     "node_id": "sha256:aa",
+     "identity_key": "sha256_hash"
+    },
+    {
+     "object": "file",
+     "guid": "F9",
+     "node_id": "sha256:aa"
+    },
+    {
+     "object": "file",
+     "guid": "F9",
+     "node_id": "sha256:aa",
+     "source_host": null,
+     "identity_key": null
+    },
+    {
+     "source_host": "H",
+     "object": "file",
+     "guid": NaN,
+     "node_id": "sha256:aa",
+     "identity_key": "sha256_hash"
+    },
+    {
+     "source_host": "H",
+     "object": "file",
+     "guid": NaN,
+     "node_id": "sha256:aa",
+     "identity_key": "sha256_hash"
+    }
+   ],
+   "returned": {
+    "edges": 0,
+    "inferred": 0,
+    "content": 0,
+    "refs": 11
+   },
+   "counts": {
+    "relationships": 0,
+    "derived": 0,
+    "inferred_nodes": 0,
+    "content_nodes": 0,
+    "entity_refs": 11
+   },
+   "exported": {
+    "relationships": 0,
+    "inferred": 0,
+    "content": 0
+   },
+   "files": {
+    "car_relationships.jsonl": "",
+    "car_inferred.jsonl": "",
+    "car_content.jsonl": ""
+   },
+   "entity_refs": [
+    "{\"source_host\": \"H\", \"object\": \"file\", \"guid\": \"F1\", \"node_id\": \"sha256:aa\", \"identity_key\": \"sha256_hash\", \"timestamp\": \"2024-05-01T10:00:01Z\"}",
+    "{\"source_host\": \"H\", \"object\": \"file\", \"guid\": \"F2\", \"node_id\": \"sha256:aa\", \"identity_key\": \"sha256_hash\"}",
+    "{\"source_host\": \"OTHER\", \"object\": \"file\", \"guid\": \"F1\", \"node_id\": \"sha256:aa\", \"identity_key\": \"sha256_hash\"}",
+    "{\"source_host\": \"H\", \"object\": \"process\", \"guid\": \"F1\", \"node_id\": \"sha256:aa\", \"identity_key\": \"sha256_hash\"}",
+    "{\"source_host\": \"H\", \"object\": \"file\", \"guid\": \"F1\", \"node_id\": \"sha256:aa\", \"identity_key\": \"sha1_hash\"}",
+    "{\"source_host\": \"H\", \"object\": \"file\", \"guid\": \"F1\", \"node_id\": \"sha1:bb\", \"identity_key\": \"sha256_hash\"}",
+    "{\"source_host\": \"H\", \"object\": \"file\", \"guid\": 1, \"node_id\": \"sha256:aa\", \"identity_key\": \"sha256_hash\"}",
+    "{\"source_host\": \"H\", \"object\": \"file\", \"guid\": \"1\", \"node_id\": \"sha256:aa\", \"identity_key\": \"sha256_hash\"}",
+    "{\"object\": \"file\", \"guid\": \"F9\", \"node_id\": \"sha256:aa\"}",
+    "{\"source_host\": \"H\", \"object\": \"file\", \"guid\": NaN, \"node_id\": \"sha256:aa\", \"identity_key\": \"sha256_hash\"}",
+    "{\"source_host\": \"H\", \"object\": \"file\", \"guid\": NaN, \"node_id\": \"sha256:aa\", \"identity_key\": \"sha256_hash\"}"
+   ]
+  },
+  {
+   "name": "everything together",
+   "edges": [
+    {
+     "timestamp": "2024-05-01T10:00:05Z",
+     "source_host": "H",
+     "relationship": "executed",
+     "source_object": "process",
+     "source_guid": "P1",
+     "target_object": "file",
+     "target_guid": "F1",
+     "confidence": "definitive",
+     "method": "shared_hash",
+     "class": "derived",
+     "identity_key": "sha256_hash",
+     "inferred_end": null,
+     "corroborated_by": [
+      "P1",
+      "F1"
+     ]
+    },
+    {
+     "timestamp": null,
+     "source_host": "H",
+     "relationship": "executed",
+     "source_object": "process",
+     "source_guid": "P1",
+     "target_object": "file",
+     "target_guid": "F1",
+     "confidence": "definitive",
+     "method": "shared_hash",
+     "class": "declared",
+     "identity_key": "sha256_hash",
+     "inferred_end": null,
+     "corroborated_by": [
+      "P1",
+      "F1"
+     ]
+    }
+   ],
+   "inferred": [
+    {
+     "node_id": "proc-1",
+     "first_seen": "2024-05-01T10:00:01Z",
+     "source_host": "H",
+     "object": "process",
+     "identity_key": "guid",
+     "identity_value": "{P-1}",
+     "reason": "r",
+     "method": "native_guid",
+     "corroborated_by": [
+      "F1"
+     ],
+     "properties": {
+      "pid": 4
+     },
+     "last_seen": "2024-05-01T10:00:02Z"
+    }
+   ],
+   "content": [
+    {
+     "node_id": "sha256:aa",
+     "first_seen": "2024-05-01T10:00:01Z",
+     "kind": "file_content",
+     "identity_key": "sha256_hash",
+     "identity_value": "aa",
+     "ref_count": 1,
+     "properties": {},
+     "last_seen": "2024-05-01T10:00:01Z"
+    }
+   ],
+   "refs": [
+    {
+     "source_host": "H",
+     "object": "file",
+     "guid": "F1",
+     "node_id": "sha256:aa",
+     "identity_key": "sha256_hash"
+    }
+   ],
+   "returned": {
+    "edges": 2,
+    "inferred": 1,
+    "content": 1,
+    "refs": 1
+   },
+   "counts": {
+    "relationships": 2,
+    "derived": 1,
+    "inferred_nodes": 1,
+    "content_nodes": 1,
+    "entity_refs": 1
+   },
+   "exported": {
+    "relationships": 2,
+    "inferred": 1,
+    "content": 1
+   },
+   "files": {
+    "car_relationships.jsonl": "{\"timestamp\": null, \"source_host\": \"H\", \"relationship\": \"executed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F1\", \"confidence\": \"definitive\", \"method\": \"shared_hash\", \"class\": \"declared\", \"identity_key\": \"sha256_hash\", \"inferred_end\": null, \"corroborated_by\": [\"P1\", \"F1\"], \"properties\": null}\n{\"timestamp\": \"2024-05-01T10:00:05Z\", \"source_host\": \"H\", \"relationship\": \"executed\", \"source_object\": \"process\", \"source_guid\": \"P1\", \"target_object\": \"file\", \"target_guid\": \"F1\", \"confidence\": \"definitive\", \"method\": \"shared_hash\", \"class\": \"derived\", \"identity_key\": \"sha256_hash\", \"inferred_end\": null, \"corroborated_by\": [\"P1\", \"F1\"], \"properties\": null}\n",
+    "car_inferred.jsonl": "{\"node_id\": \"proc-1\", \"source_host\": \"H\", \"object\": \"process\", \"identity_key\": \"guid\", \"identity_value\": \"{P-1}\", \"reason\": \"r\", \"method\": \"native_guid\", \"corroborated_by\": [\"F1\"], \"properties\": {\"pid\": 4}, \"first_seen\": \"2024-05-01T10:00:01Z\", \"last_seen\": \"2024-05-01T10:00:02Z\"}\n",
+    "car_content.jsonl": "{\"node_id\": \"sha256:aa\", \"kind\": \"file_content\", \"identity_key\": \"sha256_hash\", \"identity_value\": \"aa\", \"ref_count\": 1, \"properties\": {}, \"first_seen\": \"2024-05-01T10:00:01Z\", \"last_seen\": \"2024-05-01T10:00:01Z\"}\n"
+   },
+   "entity_refs": [
+    "{\"source_host\": \"H\", \"object\": \"file\", \"guid\": \"F1\", \"node_id\": \"sha256:aa\", \"identity_key\": \"sha256_hash\"}"
+   ]
+  },
+  {
+   "name": "an empty store",
+   "edges": [],
+   "inferred": [],
+   "content": [],
+   "refs": [],
+   "returned": {
+    "edges": 0,
+    "inferred": 0,
+    "content": 0,
+    "refs": 0
+   },
+   "counts": {
+    "relationships": 0,
+    "derived": 0,
+    "inferred_nodes": 0,
+    "content_nodes": 0,
+    "entity_refs": 0
+   },
+   "exported": {
+    "relationships": 0,
+    "inferred": 0,
+    "content": 0
+   },
+   "files": {
+    "car_relationships.jsonl": "",
+    "car_inferred.jsonl": "",
+    "car_content.jsonl": ""
+   },
+   "entity_refs": []
+  }
+ ],
+ "store_error_cases": [
+  {
+   "edges": [],
+   "inferred": [],
+   "content": [
+    {
+     "kind": "file_content"
+    }
+   ],
+   "refs": [],
+   "name": "a content node with no id",
+   "raises": "KeyError"
+  },
+  {
+   "edges": [],
+   "inferred": [
+    {
+     "node_id": [
+      "proc-1"
+     ],
+     "first_seen": null
+    }
+   ],
+   "content": [],
+   "refs": [],
+   "name": "an inferred node whose id is a list",
+   "raises": "TypeError"
+  },
+  {
+   "edges": [],
+   "inferred": [],
+   "content": [
+    {
+     "node_id": {
+      "a": 1
+     },
+     "first_seen": null
+    }
+   ],
+   "refs": [],
+   "name": "a content node whose id is an object",
+   "raises": "TypeError"
+  },
+  {
+   "edges": [],
+   "inferred": [],
+   "content": [],
+   "refs": [
+    {
+     "object": "file",
+     "node_id": "n"
+    }
+   ],
+   "name": "an entity reference with no guid",
+   "raises": "KeyError"
+  },
+  {
+   "edges": [],
+   "inferred": [],
+   "content": [],
+   "refs": [
+    {
+     "guid": "F1",
+     "node_id": "n"
+    }
+   ],
+   "name": "an entity reference with no object",
+   "raises": "KeyError"
+  },
+  {
+   "edges": [],
+   "inferred": [],
+   "content": [],
+   "refs": [
+    {
+     "object": "file",
+     "guid": "F1"
+    }
+   ],
+   "name": "an entity reference with no node",
+   "raises": "KeyError"
+  },
+  {
+   "edges": [],
+   "inferred": [],
+   "content": [],
+   "refs": [
+    {
+     "source_host": "H",
+     "object": "file",
+     "guid": [
+      "F1"
+     ],
+     "node_id": "n",
+     "identity_key": "sha256_hash"
+    }
+   ],
+   "name": "an entity reference whose guid is a list",
+   "raises": "TypeError"
+  },
+  {
+   "edges": [
+    {
+     "timestamp": 5
+    },
+    {
+     "timestamp": "2024"
+    }
+   ],
+   "inferred": [],
+   "content": [],
+   "refs": [],
+   "name": "edges whose times are of unlike kinds",
+   "raises": "TypeError"
+  },
+  {
+   "edges": [],
+   "inferred": [
+    {
+     "node_id": "a",
+     "first_seen": 5
+    },
+    {
+     "node_id": "b",
+     "first_seen": "2024"
+    }
+   ],
+   "content": [],
+   "refs": [],
+   "name": "inferred nodes first seen at unlike kinds of time",
+   "raises": "TypeError"
+  },
+  {
+   "edges": [],
+   "inferred": [],
+   "content": [
+    {
+     "node_id": "a",
+     "first_seen": null
+    },
+    {
+     "node_id": 5,
+     "first_seen": null
+    }
+   ],
+   "refs": [],
+   "name": "content nodes whose ids are of unlike kinds",
+   "raises": "TypeError"
+  }
+ ]
+}
