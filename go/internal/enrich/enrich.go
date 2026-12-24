@@ -68,6 +68,10 @@ func loadRules() (*ruleSet, error) {
 type linker struct {
 	rules *ruleSet
 	ix    *indexes
+	// exits is when each process that has been asked about exited (nil for
+	// one with no exit on record): a process is asked about once for every
+	// row that names its pid, and neither its host nor its guid changes.
+	exits map[*pyjson.Object]pyjson.Value
 }
 
 // fieldSets is, for each CAR object, the set of fields it has: a row inherits
@@ -101,7 +105,7 @@ func Enrich(events []*pyjson.Object) ([]*pyjson.Object, error) {
 	if err != nil {
 		return nil, fmt.Errorf("enrich: %w", err)
 	}
-	l := &linker{rules: rs, ix: ix}
+	l := &linker{rules: rs, ix: ix, exits: map[*pyjson.Object]pyjson.Value{}}
 	sets := fieldSets(model)
 	for i, ev := range events {
 		name, _ := get(ev, "car_object").(string)
@@ -188,20 +192,22 @@ func (l *linker) stampFlow(ev *pyjson.Object) error {
 // liftNativeIDs lifts the volume GUID, the hardware MAC and the USB device
 // serial out of native into their own columns: the cross-source keys MITRE CAR
 // has no field for. Each fills only an empty column, with the first found.
+// The record is rendered once for the three of them.
 func liftNativeIDs(ev *pyjson.Object) error {
-	native := get(ev, "_native")
-	for _, lift := range []struct {
-		column string
-		find   func(pyjson.Value) ([]string, error)
-	}{
-		{"volume_guid", nativeids.VolumeGUIDs},
-		{"mac_address", nativeids.MACAddresses},
-		{"device_serial", nativeids.DeviceSerials},
-	} {
+	var text string
+	rendered := false
+	for _, lift := range lifts {
 		if record.Truthy(get(ev, lift.column)) {
 			continue
 		}
-		found, err := lift.find(native)
+		if !rendered {
+			var err error
+			if text, err = nativeids.Text(get(ev, "_native")); err != nil {
+				return err
+			}
+			rendered = true
+		}
+		found, err := lift.find(text)
 		if err != nil {
 			return err
 		}
@@ -210,6 +216,17 @@ func liftNativeIDs(ev *pyjson.Object) error {
 		}
 	}
 	return nil
+}
+
+// lifts are the identifiers a row carries only as text, and the column each
+// is lifted into.
+var lifts = []struct {
+	column string
+	find   func(text string) ([]string, error)
+}{
+	{"volume_guid", func(text string) ([]string, error) { return nativeids.VolumeGUIDsIn(text), nil }},
+	{"mac_address", nativeids.MACAddressesIn},
+	{"device_serial", func(text string) ([]string, error) { return nativeids.DeviceSerialsIn(text), nil }},
 }
 
 // linkAuthSessions names, on an authentication, the session it opened
@@ -491,9 +508,16 @@ func (l *linker) match(candidates []*pyjson.Object, ts pyjson.Value, boundByExit
 
 // aliveAt is false only when owner had terminated strictly before ts.
 func (l *linker) aliveAt(owner *pyjson.Object, ts pyjson.Value) (bool, error) {
-	exit, _, err := find(l.ix.exits, get(owner, "source_host"), record.PyStr(get(owner, "guid")))
-	if err != nil || !record.Truthy(exit) {
-		return true, err
+	exit, known := l.exits[owner]
+	if !known {
+		var err error
+		if exit, _, err = find(l.ix.exits, get(owner, "source_host"), record.PyStr(get(owner, "guid"))); err != nil {
+			return true, err
+		}
+		l.exits[owner] = exit
+	}
+	if !record.Truthy(exit) {
+		return true, nil
 	}
 	order, err := compare(exit, ts)
 	return order >= 0, err

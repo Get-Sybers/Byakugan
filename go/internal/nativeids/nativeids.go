@@ -95,9 +95,11 @@ func wellKnownNodes() (map[string]bool, error) {
 	return nodes, errNodes
 }
 
-// asText is the text the extractors scan: a string as it is, nothing for
-// null, and anything else as the JSON the Python module dumps it to.
-func asText(native pyjson.Value) (string, error) {
+// Text is the text the extractors scan: a string as it is, nothing for null,
+// and anything else as the JSON the Python module dumps it to. A caller that
+// wants more than one kind of identifier renders a record once and uses the
+// ...In forms.
+func Text(native pyjson.Value) (string, error) {
 	switch x := native.(type) {
 	case nil:
 		return "", nil
@@ -109,6 +111,83 @@ func asText(native pyjson.Value) (string, error) {
 		return "", fmt.Errorf("nativeids: %w", err)
 	}
 	return s, nil
+}
+
+// The patterns are slow to run over every record, and most records hold none
+// of what they look for. Each has a cheap test of something it cannot match
+// without, tried first. The tests read bytes, so text that holds anything
+// beyond ASCII is not tested: a pattern that ignores case can match letters
+// outside it (a long s for an s).
+
+func ascii(text string) bool {
+	for i := 0; i < len(text); i++ {
+		if text[i] >= 0x80 {
+			return false
+		}
+	}
+	return true
+}
+
+// holds reports whether ASCII text holds needle, which is lower-case, in any
+// mix of cases.
+func holds(text, needle string) bool {
+	last := len(text) - len(needle)
+	for i := 0; i <= last; i++ {
+		j := 0
+		for j < len(needle) {
+			c := text[i+j]
+			if c >= 'A' && c <= 'Z' {
+				c += 'a' - 'A'
+			}
+			if c != needle[j] {
+				break
+			}
+			j++
+		}
+		if j == len(needle) {
+			return true
+		}
+	}
+	return false
+}
+
+func hexDigit(c byte) bool {
+	return c >= '0' && c <= '9' || c >= 'a' && c <= 'f' || c >= 'A' && c <= 'F'
+}
+
+// macShaped reports whether text holds six pairs of hex digits with a colon
+// or a hyphen between each: what a written-out MAC is, before its edges are
+// looked at.
+func macShaped(text string) bool {
+	const length = 6*2 + 5
+	for i := 0; i+length <= len(text); i++ {
+		k := 0
+		for ; k < length; k++ {
+			c := text[i+k]
+			if k%3 == 2 {
+				if c != ':' && c != '-' {
+					break
+				}
+			} else if !hexDigit(c) {
+				break
+			}
+		}
+		if k == length {
+			return true
+		}
+	}
+	return false
+}
+
+// v1Shaped reports whether text holds the hyphens of a GUID with a 1 opening
+// its third group: where a version-1 GUID could be.
+func v1Shaped(text string) bool {
+	for i := 8; i+27 < len(text); i++ {
+		if text[i] == '-' && text[i+5] == '-' && text[i+6] == '1' && text[i+10] == '-' && text[i+15] == '-' {
+			return true
+		}
+	}
+	return false
 }
 
 // stripped is Python's str(value).strip().
@@ -142,16 +221,24 @@ func Canonical(value pyjson.Value) (string, bool) {
 // VolumeGUIDs returns every distinct volume GUID native carries, lower-case,
 // in first-seen order.
 func VolumeGUIDs(native pyjson.Value) ([]string, error) {
-	text, err := asText(native)
+	text, err := Text(native)
 	if err != nil {
 		return nil, err
+	}
+	return VolumeGUIDsIn(text), nil
+}
+
+// VolumeGUIDsIn is VolumeGUIDs over a record rendered by Text.
+func VolumeGUIDsIn(text string) []string {
+	if ascii(text) && !holds(text, "volume{") {
+		return nil
 	}
 	var out []string
 	seen := map[string]bool{}
 	for _, m := range volumeRE.FindAllStringSubmatch(text, -1) {
 		out = distinct(out, seen, strings.ToLower(m[1]))
 	}
-	return out, nil
+	return out
 }
 
 // v1Time is the Unix time a matched version-1 GUID embeds.
@@ -220,9 +307,18 @@ func MACFromV1GUID(guid pyjson.Value) (string, bool, error) {
 // with ':' between the pairs: the literal ones first, then those embedded in a
 // host-minted version-1 GUID, each group in first-seen order.
 func MACAddresses(native pyjson.Value) ([]string, error) {
-	text, err := asText(native)
+	text, err := Text(native)
 	if err != nil {
 		return nil, err
+	}
+	return MACAddressesIn(text)
+}
+
+// MACAddressesIn is MACAddresses over a record rendered by Text.
+func MACAddressesIn(text string) ([]string, error) {
+	literal, embedded := macShaped(text), v1Shaped(text)
+	if !literal && !embedded {
+		return nil, nil
 	}
 	var out []string
 	seen := map[string]bool{}
@@ -233,12 +329,12 @@ func MACAddresses(native pyjson.Value) ([]string, error) {
 		}
 		return err
 	}
-	for _, m := range macLiteralRE.FindAllStringSubmatch(text, -1) {
+	for _, m := range matches(macLiteralRE, text, literal) {
 		if err := add(strings.NewReplacer(":", "", "-", "").Replace(m[1])); err != nil {
 			return nil, err
 		}
 	}
-	for _, m := range v1GUIDRE.FindAllStringSubmatch(text, -1) {
+	for _, m := range matches(v1GUIDRE, text, embedded) {
 		if !hostMinted(m) {
 			continue
 		}
@@ -272,9 +368,17 @@ func isSerialChar(c byte) bool {
 // DeviceSerials returns every distinct USB device serial native carries: the
 // instance id of a USBSTOR device path, upper-case, in first-seen order.
 func DeviceSerials(native pyjson.Value) ([]string, error) {
-	text, err := asText(native)
+	text, err := Text(native)
 	if err != nil {
 		return nil, err
+	}
+	return DeviceSerialsIn(text), nil
+}
+
+// DeviceSerialsIn is DeviceSerials over a record rendered by Text.
+func DeviceSerialsIn(text string) []string {
+	if ascii(text) && !(holds(text, "usbstor") && holds(text, "ven_")) {
+		return nil
 	}
 	var out []string
 	seen := map[string]bool{}
@@ -291,7 +395,16 @@ func DeviceSerials(native pyjson.Value) ([]string, error) {
 		out = distinct(out, seen, strings.ToUpper(text[pos+m[2]:pos+m[3]]))
 		pos = end
 	}
-	return out, nil
+	return out
+}
+
+// matches is every match of re in text, or none when a cheaper test has
+// already shown there can be none.
+func matches(re *regexp.Regexp, text string, possible bool) [][]string {
+	if !possible {
+		return nil
+	}
+	return re.FindAllStringSubmatch(text, -1)
 }
 
 // AsSerial returns value as a bare upper-case device serial, and false when

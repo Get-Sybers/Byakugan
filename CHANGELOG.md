@@ -133,6 +133,10 @@ All notable changes are documented here, following
   `SSOT/utils/generator/`. Import names and commands are unchanged:
   `byakugan/elastic` and `byakugan/<name>.py` are links to the moved files, as
   `byakugan/_schema` already is to the schema directory.
+- The Go enrichment renders a row's native record once for its three
+  identifier lifts, and runs each pattern only on text that could match it.
+  The results are the same; enrichment of a large source takes about half
+  the time.
 - `model/` moved to `SSOT/model/`. Its scripts are now run from there
   (`python SSOT/model/generate.py`, `python SSOT/model/projection/validate.py`,
   `python SSOT/model/projection/render_elastic.py`); `make regen`,
