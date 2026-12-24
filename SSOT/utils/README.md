@@ -17,11 +17,6 @@ assembled. This folder holds the tools that work on it.
 `generator/linkml_trial/` is a trial of the LinkML schema that is to replace
 these generators; see its README.
 
-## `restructure/`
-
-Two one-off helpers for moving `model/` under `SSOT/`. Delete the folder once
-that move is done.
-
 ## Why the commands still say `byakugan`
 
 These modules import the Python engine (`byakugan.spindle`, `byakugan.pipeline`
