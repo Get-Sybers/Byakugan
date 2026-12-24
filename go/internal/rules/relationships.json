@@ -1,0 +1,338 @@
+{
+ "inheritance": {
+  "from_owning_process": [
+   "exe",
+   "image_path",
+   "command_line",
+   "user",
+   "sid",
+   "fqdn",
+   "hostname",
+   "ppid"
+  ],
+  "from_parent_process": {
+   "exe": "parent_exe",
+   "image_path": "parent_image_path",
+   "command_line": "parent_command_line"
+  },
+  "from_owning_flow": {
+   "requester_ip_address": "src_ip",
+   "hostname": "src_hostname"
+  }
+ },
+ "dedupe": {
+  "key": [
+   "source_host",
+   "car_object",
+   "guid",
+   "car_action",
+   "target_guid",
+   "access_level"
+  ],
+  "fold": "additive"
+ },
+ "identity": {
+  "well_known_sids": {
+   "S-1-5-18": "SYSTEM",
+   "S-1-5-19": "LOCAL SERVICE",
+   "S-1-5-20": "NETWORK SERVICE"
+  },
+  "canonical_aliases": [
+   "system",
+   "local system",
+   "localsystem",
+   "systemprofile",
+   "nt authority",
+   "local service",
+   "localservice",
+   "network service",
+   "networkservice"
+  ]
+ },
+ "joins": {
+  "auth_session_luid": {
+   "well_known_luids": [
+    "0x3e4",
+    "0x3e5",
+    "0x3e7"
+   ],
+   "null_luids": [
+    "0x0"
+   ]
+  }
+ },
+ "derived": {
+  "identities": {
+   "guid": {
+    "kind": "instance"
+   },
+   "offset": {
+    "kind": "instance",
+    "guid_form": "proc-{hex}"
+   },
+   "file_offset": {
+    "kind": "instance",
+    "guid_form": "file-{hex}"
+   },
+   "luid": {
+    "kind": "instance",
+    "guid_form": "user_session-{value}",
+    "normalize": "lower",
+    "accept": [
+     "(?i)^0x(?!0$|3e4$|3e5$|3e7$)[0-9a-f]+$"
+    ],
+    "sources": [
+     {
+      "authority": "LSA logon-session table",
+      "class": "observed",
+      "carries": "the live LUIDs (memory windows.anamnesis.sessions)"
+     },
+     {
+      "authority": "Security event log",
+      "class": "recorded",
+      "carries": "TargetLogonId / SubjectLogonId (4624/4634/4647/4672)"
+     }
+    ]
+   },
+   "hash": {
+    "kind": "content",
+    "node": "file_content",
+    "fields": [
+     "sha256_hash",
+     "sha1_hash",
+     "md5_hash"
+    ],
+    "accept": [
+     "^[0-9A-Fa-f]{64}$",
+     "^[0-9A-Fa-f]{40}$",
+     "^[0-9A-Fa-f]{32}$"
+    ],
+    "normalize": "lower",
+    "properties": [
+     "file_path",
+     "image_path",
+     "module_path",
+     "file_name",
+     "signer"
+    ],
+    "sources": [
+     {
+      "authority": "the bytes themselves",
+      "class": "computed",
+      "carries": "hashes computed from content (disk image / zeek files.log)"
+     },
+     {
+      "authority": "sensor at event time",
+      "class": "recorded",
+      "carries": "Sysmon-computed hashes (EID 1/6/7/11/15/23)"
+     },
+     {
+      "authority": "Amcache / PE metadata",
+      "class": "recorded",
+      "carries": "recorded SHA-1 / header hashes \u2014 may lag the bytes"
+     }
+    ]
+   },
+   "sid": {
+    "kind": "content",
+    "node": "user_account",
+    "fields": [
+     "sid",
+     "uid",
+     "owner_uid",
+     "target_uid"
+    ],
+    "accept": [
+     "^S-1-5-21-\\d+-\\d+-\\d+-\\d+$",
+     "^S-1-12-1-\\d+-\\d+-\\d+-\\d+$"
+    ],
+    "normalize": "upper",
+    "properties": [
+     "user",
+     "hostname"
+    ],
+    "sources": [
+     {
+      "authority": "Active Directory (ntds.dit)",
+      "class": "issuer",
+      "carries": "domain account SIDs"
+     },
+     {
+      "authority": "SAM hive",
+      "class": "issuer",
+      "carries": "local account SIDs (machine SID + RID)"
+     },
+     {
+      "authority": "Security event log",
+      "class": "recorded",
+      "carries": "Subject/Target SIDs (4624/4688/4907/4720-family)"
+     },
+     {
+      "authority": "process token",
+      "class": "observed",
+      "carries": "the token's user and group SIDs (memory)"
+     },
+     {
+      "authority": "NTFS $Secure / owner",
+      "class": "recorded",
+      "carries": "owner SIDs (file owner_uid)"
+     },
+     {
+      "authority": "registry ProfileList",
+      "class": "mapping",
+      "carries": "SID -> profile path (SOFTWARE hive)"
+     }
+    ]
+   }
+  },
+  "actors": [
+   {
+    "name": "user_created_process",
+    "identity": "sid",
+    "source": [
+     "sid",
+     "uid"
+    ],
+    "on": "process/create",
+    "relationship": "created",
+    "method": "actor_sid",
+    "confidence": "definitive"
+   },
+   {
+    "name": "user_created_session",
+    "identity": "sid",
+    "source": [
+     "uid"
+    ],
+    "on": "user_session/login",
+    "relationship": "created",
+    "method": "actor_sid",
+    "confidence": "definitive"
+   },
+   {
+    "name": "auth_subject_target",
+    "identity": "sid",
+    "source": [
+     "uid"
+    ],
+    "target_source": [
+     "target_uid"
+    ],
+    "on": "authentication",
+    "relationship": "attempted to authenticate",
+    "method": "actor_sid",
+    "confidence": "definitive"
+   }
+  ],
+  "links": [
+   {
+    "name": "process_image_content",
+    "identity": "hash",
+    "source": "process",
+    "target": "file",
+    "relationship": "executed",
+    "method": "shared_hash",
+    "confidence": "definitive",
+    "prefer": {
+     "source": "image_path",
+     "target": "file_path"
+    }
+   },
+   {
+    "name": "http_file_transfer",
+    "identity": "guid",
+    "source": "http",
+    "target": "file",
+    "relationship": "contained",
+    "method": "shared_fuid",
+    "confidence": "definitive",
+    "join": {
+     "source": "native.resp_fuids",
+     "target": "guid"
+    }
+   }
+  ],
+  "reconstruct": [
+   {
+    "name": "owning_process",
+    "identity": "guid",
+    "reference": "owning_guid_native",
+    "unless_linked": "owning_guid",
+    "on": "spokes",
+    "node": "process",
+    "end": "source",
+    "relationship": "spoke_owner",
+    "method": "native_guid",
+    "properties": {
+     "pid": "owning_pid",
+     "image_path": "image_path"
+    }
+   },
+   {
+    "name": "owning_process_memory",
+    "identity": "offset",
+    "reference": "owning_offset",
+    "unless_linked": "owning_guid",
+    "on": "spokes",
+    "node": "process",
+    "end": "source",
+    "relationship": "spoke_owner",
+    "method": "memory_offset",
+    "properties": {
+     "pid": "owning_pid"
+    }
+   },
+   {
+    "name": "parent_process",
+    "identity": "guid",
+    "reference": "native.ParentProcessGuid",
+    "unless_linked": "parent_guid",
+    "on": "process/create",
+    "node": "process",
+    "end": "source",
+    "relationship": "created",
+    "method": "native_guid",
+    "properties": {
+     "pid": "ppid",
+     "image_path": "parent_image_path",
+     "exe": "parent_exe",
+     "command_line": "parent_command_line"
+    }
+   },
+   {
+    "name": "injection_target",
+    "identity": "guid",
+    "reference": "native.TargetProcessGuid",
+    "unless_linked": "native.target_process_guid",
+    "on": "thread",
+    "node": "process",
+    "end": "target",
+    "observed": {
+     "field": "owning_guid",
+     "object": "process"
+    },
+    "relationship": "accessed",
+    "method": "native_guid",
+    "properties": {
+     "pid": "tgt_pid"
+    }
+   },
+   {
+    "name": "auth_session_target",
+    "identity": "luid",
+    "reference": "native.TargetLogonId",
+    "unless_linked": "native.target_session_guid",
+    "on": "authentication/success",
+    "node": "user_session",
+    "end": "target",
+    "relationship": "created",
+    "method": "luid",
+    "properties": {
+     "login_id": "native.TargetLogonId",
+     "user": "target_user",
+     "uid": "target_uid"
+    }
+   }
+  ]
+ }
+}

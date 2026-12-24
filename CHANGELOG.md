@@ -15,6 +15,13 @@ All notable changes are documented here, following
   Python store. The Go store lays rows out by
   `go/internal/carmodel/car_model.json`, generated from the pinned CAR sources
   (`python -m byakugan.build_data_model --write-go-model`).
+- The Go engine can fold: `go/internal/enrich` ports the first step of
+  enrichment, which makes one row of the rows that are the same event, behind
+  a new subcommand, `byakugan-parse fold`. It gives the same rows as the
+  Python fold, which the pipeline still uses. The rules it folds by reach Go
+  as `go/internal/rules/relationships.json`, written from
+  `SSOT/model/relationships/relationships.yml` by
+  `python SSOT/utils/generator/go_inputs.py`.
 - `go/anamnesis`, a Go port of the Anamnesis `car.db` reader
   (`load_anamnesis_car`), with its own command, `byakugan-anamnesis`. It is a
   sibling Go module because it needs SQLite, like `go/l1physical`; the engine

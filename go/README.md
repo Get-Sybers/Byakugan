@@ -36,8 +36,10 @@ Python drift gates and the test suite.
 | `internal/adapt` | the winevt RULES table (wrapped Plaso winevt/winevtx row → EvtxECmd shape) and the jlecmd DestList flatten, ported from `byakugan/adapters/` |
 | `internal/split` | the raw-l2t container splitter (`byakugan/adapters/l2t_split.py`): physical-line `RecordId`, `L2t<Camel>` table names, plaso-µs `Timestamp` |
 | `internal/carmodel` | the CAR object model the store lays rows out by (objects in model order, their fields and actions), embedded from the generated `car_model.json` |
+| `internal/rules` | the relationship and inheritance rules (`SSOT/model/relationships/relationships.yml`), embedded from the generated `relationships.json` |
+| `internal/enrich` | the relationship and inheritance stage, being ported from `byakugan/enrich.py`: so far the fold of same-event rows; vectors under `testdata/` |
 | `internal/store` | the row store, ported from `byakugan/store.py`: events in, the `car_<object>.jsonl` tree out, and the readers of a written tree; vectors under `testdata/` |
-| `cmd/byakugan-parse` | CLI: `parse` (adapters `none`/`winevt`/`jlecmd`, adapter-route-key fan-out) emits PyDumps event lines in input order; `split-l2t` writes the per-parser table files + a JSON summary; `ir-check` validates the embedded IR, byte-compares `--in`, and FAILS on any unported IR predicate; `store-export` and `store-read` write and read the row tree |
+| `cmd/byakugan-parse` | CLI: `parse` (adapters `none`/`winevt`/`jlecmd`, adapter-route-key fan-out) emits PyDumps event lines in input order; `split-l2t` writes the per-parser table files + a JSON summary; `ir-check` validates the embedded IR, byte-compares `--in`, and FAILS on any unported IR predicate; `store-export` and `store-read` write and read the row tree; `fold` folds the rows of one event into one |
 
 ## How the pipeline uses it
 
@@ -94,6 +96,31 @@ python tests/gen_go_store_vectors.py
 The second command records `internal/store/testdata/store_vectors.json` from
 the Python store. `make regen` runs both, `make drift` checks both, and
 `tests/test_go_store.py` compares the two stores on whole builds.
+
+## Enrichment, step by step
+
+`internal/enrich` is the port of `byakugan/enrich.py`, the largest stage, in
+three steps. The first is in: the fold, which makes one row of the rows that
+are the same event (same host, object, guid, action, target and access
+level), filling what the first row lacks and keeping what disagrees in
+`native`.
+
+```sh
+byakugan-parse fold --in EVENTS.jsonl [--mode additive|most_populated]
+```
+
+The rules it folds by are data, in
+`SSOT/model/relationships/relationships.yml`. This module has no YAML
+reader, so `python SSOT/utils/generator/go_inputs.py` writes that file as
+`internal/rules/relationships.json`, which is embedded. `make regen` runs it
+and `make drift` checks it. `python tests/gen_go_fold_vectors.py` records
+the vectors from the Python fold, and `tests/test_go_fold.py` compares the
+two on whole builds.
+
+Python's own rules decide what folds and what counts as a disagreement:
+`1`, `1.0` and `True` are one key, and two values disagree only if they
+print differently. `internal/record` has those rules as `PyEq`, `PyIn`,
+`PyKeyPart` and `PyStr`.
 
 ## The `car.db` reader
 

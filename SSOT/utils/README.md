@@ -13,6 +13,7 @@ assembled. This folder holds the tools that work on it.
 | `sources_model.py` | builds the per-source manifests from the maps, and holds `DERIVATIONS`, the hand-written provenance of each source | imported |
 | `build_data_model.py` | rebuilds the CAR model and the CAR + ATT&CK superset from `SSOT/model/sources/` | imported by the engine on every run; `python -m byakugan.build_data_model --write DIR` exports it, and `--write-go-model` writes the copy the Go engine embeds (`go/internal/carmodel/car_model.json`) |
 | `schemadata.py` | finds the `SSOT/model/schema/` directory at run time | imported |
+| `go_inputs.py` | writes the hand-written rule files the Go engine embeds as JSON beside the Go code (`go/internal/rules/relationships.json`): the engine module has no YAML reader | `python SSOT/utils/generator/go_inputs.py` (`--check` verifies without writing); it stands alone and has no link in `byakugan/` |
 
 `generator/linkml_trial/` is a trial of the LinkML schema that is to replace
 these generators; see its README.
