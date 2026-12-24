@@ -1,0 +1,3274 @@
+{
+ "generated_by": "python tests/gen_go_crosssource_vectors.py",
+ "cases": [
+  {
+   "name": "one binary in a log, in memory and on disk: a lead, with who gave each property",
+   "entries": [
+    {
+     "file": "disk/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"pf-1\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"WIN10\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": \"powershell  -enc  other\", \"exe\": \"POWERSHELL.EXE\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": \"4242\", \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    },
+    {
+     "file": "evtx/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"log-1\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"WIN10\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": \"powershell -enc SQBFAFgA\", \"exe\": \"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\", \"image_path\": \"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\", \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": \"ABC123\", \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": \"WIN10\\\\jdh\", \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    },
+    {
+     "file": "memory/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"mem-1\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"WIN10\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": \"powershell -enc SQBFAFgA\", \"exe\": \"powershell.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": 4242, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    }
+   ],
+   "registry": null,
+   "lines": [
+    "{\"car_object\": \"process\", \"car_objects\": [\"process\"], \"tier\": \"heuristic_image\", \"join_key\": [\"WIN10\", \"process\", \"powershell.exe\"], \"sources\": [\"disk\", \"evtx\", \"memory\"], \"members\": {\"disk\": [\"pf-1\"], \"evtx\": [\"log-1\"], \"memory\": [\"mem-1\"]}, \"properties\": {\"timestamp\": {\"value\": \"2026-01-01T00:00:00Z\", \"from\": [\"disk\", \"evtx\", \"memory\"]}, \"car_action\": {\"value\": \"create\", \"from\": [\"disk\", \"evtx\", \"memory\"]}, \"guid\": {\"value\": \"pf-1\", \"from\": [\"disk\"]}, \"source_host\": {\"value\": \"WIN10\", \"from\": [\"disk\", \"evtx\", \"memory\"]}, \"command_line\": {\"value\": \"powershell  -enc  other\", \"from\": [\"disk\"]}, \"exe\": {\"value\": \"POWERSHELL.EXE\", \"from\": [\"disk\"]}, \"pid\": {\"value\": \"4242\", \"from\": [\"disk\", \"memory\"]}, \"image_path\": {\"value\": \"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\", \"from\": [\"evtx\"]}, \"sha256_hash\": {\"value\": \"ABC123\", \"from\": [\"evtx\"]}, \"user\": {\"value\": \"WIN10\\\\jdh\", \"from\": [\"evtx\"]}}, \"conflicts\": {\"guid\": [{\"value\": \"pf-1\", \"from\": [\"disk\"]}, {\"value\": \"log-1\", \"from\": [\"evtx\"]}, {\"value\": \"mem-1\", \"from\": [\"memory\"]}], \"command_line\": [{\"value\": \"powershell  -enc  other\", \"from\": [\"disk\"]}, {\"value\": \"powershell -enc SQBFAFgA\", \"from\": [\"evtx\"]}, {\"value\": \"powershell -enc SQBFAFgA\", \"from\": [\"memory\"]}], \"exe\": [{\"value\": \"POWERSHELL.EXE\", \"from\": [\"disk\"]}, {\"value\": \"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\", \"from\": [\"evtx\"]}, {\"value\": \"powershell.exe\", \"from\": [\"memory\"]}]}, \"property_sources\": {\"timestamp\": [\"disk\", \"evtx\", \"memory\"], \"car_action\": [\"disk\", \"evtx\", \"memory\"], \"guid\": [\"disk\"], \"source_host\": [\"disk\", \"evtx\", \"memory\"], \"command_line\": [\"disk\"], \"exe\": [\"disk\"], \"pid\": [\"disk\", \"memory\"], \"image_path\": [\"evtx\"], \"sha256_hash\": [\"evtx\"], \"user\": [\"evtx\"]}}"
+   ],
+   "summary": {
+    "convergences": 1,
+    "by_tier": {
+     "heuristic_image": 1
+    },
+    "by_object": {
+     "process": 1
+    }
+   }
+  },
+  {
+   "name": "the same bytes, whatever object they came in on",
+   "entries": [
+    {
+     "file": "amcache/car_file.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"pe-2\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"\", \"native\": {}, \"creation_time\": null, \"file_name\": null, \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": \"m1\", \"sha1_hash\": \"S1\", \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": \"C:\\\\x\\\\evil.dll\", \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\"}\n"
+    },
+    {
+     "file": "amcache/car_service.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"svc\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"HOST-A\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"user\": null, \"command_line\": null, \"exe\": null, \"image_path\": null, \"name\": null, \"pid\": null, \"ppid\": null, \"uid\": null, \"car_object\": \"service\"}\n"
+    },
+    {
+     "file": "disk/car_file.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"pe-1\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"\", \"native\": {}, \"creation_time\": null, \"file_name\": null, \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": \"m1\", \"sha1_hash\": null, \"sha256_hash\": \"AA11\", \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": \"C:\\\\x\\\\evil.dll\", \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\"}\n"
+    },
+    {
+     "file": "log/car_driver.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"load\", \"guid\": \"d-1\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"HOST-B\", \"native\": {\"sha256_hash\": \"AA11\"}, \"fqdn\": null, \"hostname\": null, \"base_address\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"module_name\": null, \"signer\": null, \"pid\": null, \"signature_valid\": null, \"car_object\": \"driver\"}\n"
+    },
+    {
+     "file": "log/car_module.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"load\", \"guid\": \"m-1\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"HOST-A\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"base_address\": null, \"image_path\": \"C:\\\\y\\\\evil.dll\", \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": \"aa11\", \"module_path\": null, \"module_name\": null, \"pid\": null, \"signer\": null, \"tid\": null, \"signature_valid\": null, \"car_object\": \"module\"}\n"
+    },
+    {
+     "file": "mem/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"p-1\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"HOST-C\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": null, \"image_path\": null, \"md5_hash\": \"M1\", \"sha1_hash\": \"s1\", \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"p-2\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"HOST-C\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": null, \"image_path\": null, \"md5_hash\": \"M1\", \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    }
+   ],
+   "registry": null,
+   "lines": [
+    "{\"car_object\": \"file\", \"car_objects\": [\"file\", \"process\"], \"tier\": \"definitive_content\", \"join_key\": [\"file\", \"sha1_hash\", \"s1\"], \"sources\": [\"amcache\", \"mem\"], \"members\": {\"amcache\": [\"pe-2\"], \"mem\": [\"p-1\"]}, \"properties\": {\"timestamp\": {\"value\": \"2026-01-01T00:00:00Z\", \"from\": [\"amcache\", \"mem\"]}, \"car_action\": {\"value\": \"create\", \"from\": [\"amcache\", \"mem\"]}, \"guid\": {\"value\": \"pe-2\", \"from\": [\"amcache\"]}, \"md5_hash\": {\"value\": \"m1\", \"from\": [\"amcache\"]}, \"sha1_hash\": {\"value\": \"S1\", \"from\": [\"amcache\"]}, \"file_path\": {\"value\": \"C:\\\\x\\\\evil.dll\", \"from\": [\"amcache\"]}, \"source_host\": {\"value\": \"HOST-C\", \"from\": [\"mem\"]}}, \"conflicts\": {\"guid\": [{\"value\": \"pe-2\", \"from\": [\"amcache\"]}, {\"value\": \"p-1\", \"from\": [\"mem\"]}], \"md5_hash\": [{\"value\": \"m1\", \"from\": [\"amcache\"]}, {\"value\": \"M1\", \"from\": [\"mem\"]}], \"sha1_hash\": [{\"value\": \"S1\", \"from\": [\"amcache\"]}, {\"value\": \"s1\", \"from\": [\"mem\"]}]}, \"property_sources\": {\"timestamp\": [\"amcache\", \"mem\"], \"car_action\": [\"amcache\", \"mem\"], \"guid\": [\"amcache\"], \"md5_hash\": [\"amcache\"], \"sha1_hash\": [\"amcache\"], \"file_path\": [\"amcache\"], \"source_host\": [\"mem\"]}}",
+    "{\"car_object\": \"file\", \"car_objects\": [\"driver\", \"file\", \"module\"], \"tier\": \"definitive_content\", \"join_key\": [\"file\", \"sha256_hash\", \"aa11\"], \"sources\": [\"disk\", \"log\"], \"members\": {\"disk\": [\"pe-1\"], \"log\": [\"d-1\", \"m-1\"]}, \"properties\": {\"timestamp\": {\"value\": \"2026-01-01T00:00:00Z\", \"from\": [\"disk\", \"log\"]}, \"car_action\": {\"value\": \"create\", \"from\": [\"disk\"]}, \"guid\": {\"value\": \"pe-1\", \"from\": [\"disk\"]}, \"md5_hash\": {\"value\": \"m1\", \"from\": [\"disk\"]}, \"sha256_hash\": {\"value\": \"AA11\", \"from\": [\"disk\"]}, \"file_path\": {\"value\": \"C:\\\\x\\\\evil.dll\", \"from\": [\"disk\"]}, \"source_host\": {\"value\": \"HOST-B\", \"from\": [\"log\"]}, \"image_path\": {\"value\": \"C:\\\\y\\\\evil.dll\", \"from\": [\"log\"]}}, \"conflicts\": {\"car_action\": [{\"value\": \"create\", \"from\": [\"disk\"]}, {\"value\": \"load\", \"from\": [\"log\"]}, {\"value\": \"load\", \"from\": [\"log\"]}], \"guid\": [{\"value\": \"pe-1\", \"from\": [\"disk\"]}, {\"value\": \"d-1\", \"from\": [\"log\"]}, {\"value\": \"m-1\", \"from\": [\"log\"]}], \"source_host\": [{\"value\": \"HOST-B\", \"from\": [\"log\"]}, {\"value\": \"HOST-A\", \"from\": [\"log\"]}], \"sha256_hash\": [{\"value\": \"AA11\", \"from\": [\"disk\"]}, {\"value\": \"aa11\", \"from\": [\"log\"]}]}, \"property_sources\": {\"timestamp\": [\"disk\", \"log\"], \"car_action\": [\"disk\"], \"guid\": [\"disk\"], \"md5_hash\": [\"disk\"], \"sha256_hash\": [\"disk\"], \"file_path\": [\"disk\"], \"source_host\": [\"log\"], \"image_path\": [\"log\"]}}"
+   ],
+   "summary": {
+    "convergences": 2,
+    "by_tier": {
+     "definitive_content": 2
+    },
+    "by_object": {
+     "file": 2
+    }
+   }
+  },
+  {
+   "name": "a volume, a NIC and a USB stick found in the native records",
+   "entries": [
+    {
+     "file": "columns/car_file.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"c-1\", \"owning_guid\": null, \"volume_guid\": \"{09931F21-7FAF-44A9-81D8-1E73C14B9EAF}\", \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"\", \"native\": {}, \"creation_time\": null, \"file_name\": null, \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": null, \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\"}\n{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"c-2\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": \"00:1b:21:3c:9d:f8\", \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"\", \"native\": {}, \"creation_time\": null, \"file_name\": null, \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": null, \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\"}\n{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"c-3\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": \"4c530001230302117183\", \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"\", \"native\": {}, \"creation_time\": null, \"file_name\": null, \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": null, \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\"}\n{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"c-4\", \"owning_guid\": null, \"volume_guid\": \"not a guid\", \"mac_address\": \"00:00:00:00:00:00\", \"device_serial\": \"has spaces\", \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"\", \"native\": {}, \"creation_time\": null, \"file_name\": null, \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": null, \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\"}\n"
+    },
+    {
+     "file": "registry/car_registry.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"value_edit\", \"guid\": \"r-1\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"PM6C56D\", \"native\": {\"data\": \"\\\\??\\\\Volume{09931f21-7faf-44a9-81d8-1e73c14b9eaf}\"}, \"fqdn\": null, \"hostname\": null, \"key\": null, \"value\": null, \"data\": null, \"type\": null, \"hive\": null, \"image_path\": null, \"pid\": null, \"user\": null, \"new_content\": null, \"car_object\": \"registry\"}\n{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"value_edit\", \"guid\": \"r-2\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"PM6C56D\", \"native\": {\"k\": \"USBSTOR\\\\Disk&Ven_SanDisk&Prod_Cruzer\\\\4C530001230302117183&0\"}, \"fqdn\": null, \"hostname\": null, \"key\": null, \"value\": null, \"data\": null, \"type\": null, \"hive\": null, \"image_path\": null, \"pid\": null, \"user\": null, \"new_content\": null, \"car_object\": \"registry\"}\n{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"value_edit\", \"guid\": \"r-3\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"PM6C56D\", \"native\": {\"gw\": \"00-1B-21-3C-9D-F8\"}, \"fqdn\": null, \"hostname\": null, \"key\": null, \"value\": null, \"data\": null, \"type\": null, \"hive\": null, \"image_path\": null, \"pid\": null, \"user\": null, \"new_content\": null, \"car_object\": \"registry\"}\n"
+    },
+    {
+     "file": "usn/car_file.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"f-1\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"PM6C56D\", \"native\": {\"path\": \"\\\\\\\\?\\\\Volume{09931F21-7FAF-44A9-81D8-1E73C14B9EAF}\\\\x\"}, \"creation_time\": null, \"file_name\": null, \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": null, \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\"}\n{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"f-2\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"OTHER\", \"native\": {\"droid\": \"{5f3ce2b0-9d4a-11e5-8c1b-001b213c9df8}\"}, \"creation_time\": null, \"file_name\": null, \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": null, \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\"}\n{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"f-3\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"OTHER\", \"native\": {\"k\": \"usbstor#disk&ven_sandisk&prod_cruzer\\\\4c530001230302117183&0\"}, \"creation_time\": null, \"file_name\": null, \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": null, \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\"}\n"
+    }
+   ],
+   "registry": null,
+   "lines": [
+    "{\"car_object\": \"file\", \"car_objects\": [\"file\", \"registry\"], \"tier\": \"definitive_native_id\", \"join_key\": [\"volume\", \"09931f21-7faf-44a9-81d8-1e73c14b9eaf\"], \"sources\": [\"columns\", \"registry\", \"usn\"], \"members\": {\"columns\": [\"c-1\"], \"registry\": [\"r-1\"], \"usn\": [\"f-1\"]}, \"properties\": {\"timestamp\": {\"value\": \"2026-01-01T00:00:00Z\", \"from\": [\"columns\", \"registry\", \"usn\"]}, \"car_action\": {\"value\": \"create\", \"from\": [\"columns\", \"usn\"]}, \"guid\": {\"value\": \"c-1\", \"from\": [\"columns\"]}, \"volume_guid\": {\"value\": \"{09931F21-7FAF-44A9-81D8-1E73C14B9EAF}\", \"from\": [\"columns\"]}, \"source_host\": {\"value\": \"PM6C56D\", \"from\": [\"registry\", \"usn\"]}}, \"conflicts\": {\"car_action\": [{\"value\": \"create\", \"from\": [\"columns\"]}, {\"value\": \"value_edit\", \"from\": [\"registry\"]}], \"guid\": [{\"value\": \"c-1\", \"from\": [\"columns\"]}, {\"value\": \"r-1\", \"from\": [\"registry\"]}, {\"value\": \"f-1\", \"from\": [\"usn\"]}]}, \"property_sources\": {\"timestamp\": [\"columns\", \"registry\", \"usn\"], \"car_action\": [\"columns\", \"usn\"], \"guid\": [\"columns\"], \"volume_guid\": [\"columns\"], \"source_host\": [\"registry\", \"usn\"]}}",
+    "{\"car_object\": \"file\", \"car_objects\": [\"file\", \"registry\"], \"tier\": \"definitive_native_id\", \"join_key\": [\"mac\", \"00:1b:21:3c:9d:f8\"], \"sources\": [\"columns\", \"registry\", \"usn\"], \"members\": {\"columns\": [\"c-2\"], \"registry\": [\"r-3\"], \"usn\": [\"f-2\"]}, \"properties\": {\"timestamp\": {\"value\": \"2026-01-01T00:00:00Z\", \"from\": [\"columns\", \"registry\", \"usn\"]}, \"car_action\": {\"value\": \"create\", \"from\": [\"columns\", \"usn\"]}, \"guid\": {\"value\": \"c-2\", \"from\": [\"columns\"]}, \"mac_address\": {\"value\": \"00:1b:21:3c:9d:f8\", \"from\": [\"columns\"]}, \"source_host\": {\"value\": \"PM6C56D\", \"from\": [\"registry\"]}}, \"conflicts\": {\"car_action\": [{\"value\": \"create\", \"from\": [\"columns\"]}, {\"value\": \"value_edit\", \"from\": [\"registry\"]}], \"guid\": [{\"value\": \"c-2\", \"from\": [\"columns\"]}, {\"value\": \"r-3\", \"from\": [\"registry\"]}, {\"value\": \"f-2\", \"from\": [\"usn\"]}], \"source_host\": [{\"value\": \"PM6C56D\", \"from\": [\"registry\"]}, {\"value\": \"OTHER\", \"from\": [\"usn\"]}]}, \"property_sources\": {\"timestamp\": [\"columns\", \"registry\", \"usn\"], \"car_action\": [\"columns\", \"usn\"], \"guid\": [\"columns\"], \"mac_address\": [\"columns\"], \"source_host\": [\"registry\"]}}",
+    "{\"car_object\": \"file\", \"car_objects\": [\"file\", \"registry\"], \"tier\": \"definitive_native_id\", \"join_key\": [\"serial\", \"4C530001230302117183\"], \"sources\": [\"columns\", \"registry\", \"usn\"], \"members\": {\"columns\": [\"c-3\"], \"registry\": [\"r-2\"], \"usn\": [\"f-3\"]}, \"properties\": {\"timestamp\": {\"value\": \"2026-01-01T00:00:00Z\", \"from\": [\"columns\", \"registry\", \"usn\"]}, \"car_action\": {\"value\": \"create\", \"from\": [\"columns\", \"usn\"]}, \"guid\": {\"value\": \"c-3\", \"from\": [\"columns\"]}, \"device_serial\": {\"value\": \"4c530001230302117183\", \"from\": [\"columns\"]}, \"source_host\": {\"value\": \"PM6C56D\", \"from\": [\"registry\"]}}, \"conflicts\": {\"car_action\": [{\"value\": \"create\", \"from\": [\"columns\"]}, {\"value\": \"value_edit\", \"from\": [\"registry\"]}], \"guid\": [{\"value\": \"c-3\", \"from\": [\"columns\"]}, {\"value\": \"r-2\", \"from\": [\"registry\"]}, {\"value\": \"f-3\", \"from\": [\"usn\"]}], \"source_host\": [{\"value\": \"PM6C56D\", \"from\": [\"registry\"]}, {\"value\": \"OTHER\", \"from\": [\"usn\"]}]}, \"property_sources\": {\"timestamp\": [\"columns\", \"registry\", \"usn\"], \"car_action\": [\"columns\", \"usn\"], \"guid\": [\"columns\"], \"device_serial\": [\"columns\"], \"source_host\": [\"registry\"]}}"
+   ],
+   "summary": {
+    "convergences": 3,
+    "by_tier": {
+     "definitive_native_id": 3
+    },
+    "by_object": {
+     "file": 3
+    }
+   }
+  },
+  {
+   "name": "identities that are noise, and one source alone",
+   "entries": [
+    {
+     "file": "a/car_file.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"a-3\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"HOST-A\", \"native\": {\"v\": \"Volume{09931f21-7faf-44a9-81d8-1e73c14b9eaf}\"}, \"creation_time\": null, \"file_name\": null, \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": null, \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\"}\n{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"a-4\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"HOST-A\", \"native\": {\"v\": \"Volume{09931f21-7faf-44a9-81d8-1e73c14b9eaf}\"}, \"creation_time\": null, \"file_name\": null, \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": null, \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\"}\n"
+    },
+    {
+     "file": "a/car_registry.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"key_edit\", \"guid\": \"a-1\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"HOST-A\", \"native\": {\"key\": \"CLSID\\\\{20D04FE0-3AEA-1069-A2D8-08002B30309D}\"}, \"fqdn\": null, \"hostname\": null, \"key\": null, \"value\": null, \"data\": null, \"type\": null, \"hive\": null, \"image_path\": null, \"pid\": null, \"user\": null, \"new_content\": null, \"car_object\": \"registry\"}\n{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"key_edit\", \"guid\": \"a-2\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"HOST-A\", \"native\": {\"key\": \"CLSID\\\\{0002DF01-0000-0000-C000-000000000046}\"}, \"fqdn\": null, \"hostname\": null, \"key\": null, \"value\": null, \"data\": null, \"type\": null, \"hive\": null, \"image_path\": null, \"pid\": null, \"user\": null, \"new_content\": null, \"car_object\": \"registry\"}\n"
+    },
+    {
+     "file": "b/car_registry.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"key_edit\", \"guid\": \"b-1\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"HOST-B\", \"native\": {\"key\": \"CLSID\\\\{20D04FE0-3AEA-1069-A2D8-08002B30309D}\\\\x\"}, \"fqdn\": null, \"hostname\": null, \"key\": null, \"value\": null, \"data\": null, \"type\": null, \"hive\": null, \"image_path\": null, \"pid\": null, \"user\": null, \"new_content\": null, \"car_object\": \"registry\"}\n{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"key_edit\", \"guid\": \"b-2\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"HOST-B\", \"native\": {\"key\": \"CLSID\\\\{0002DF01-0000-0000-C000-000000000046}\"}, \"fqdn\": null, \"hostname\": null, \"key\": null, \"value\": null, \"data\": null, \"type\": null, \"hive\": null, \"image_path\": null, \"pid\": null, \"user\": null, \"new_content\": null, \"car_object\": \"registry\"}\n"
+    }
+   ],
+   "registry": null,
+   "lines": [],
+   "summary": {
+    "convergences": 0,
+    "by_tier": {},
+    "by_object": {}
+   }
+  },
+  {
+   "name": "a lead never crosses machines, and a host that names none joins nothing",
+   "entries": [
+    {
+     "file": "a/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"a-1\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"HOST-A\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"cmd.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"a-2\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"tool.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"a-3\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"-\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"tool.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"a-4\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"localhost\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"tool.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"a-5\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"HOST-C\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"C:/dir/\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"a-6\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"HOST-C\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"x.exe\", \"image_path\": \"\", \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    },
+    {
+     "file": "b/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"b-1\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"HOST-B\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"cmd.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"b-2\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"tool.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"b-3\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"  \", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"tool.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"b-4\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"LOCALHOST.localdomain\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"tool.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"b-5\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"HOST-C\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"D:\\\\other\\\\\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"b-6\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"host-c\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"X.EXE\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"b-7\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"HOST-C\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": null, \"image_path\": \"/bin/x.exe\", \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    }
+   ],
+   "registry": null,
+   "lines": [
+    "{\"car_object\": \"process\", \"car_objects\": [\"process\"], \"tier\": \"heuristic_image\", \"join_key\": [\"HOST-C\", \"process\", \"x.exe\"], \"sources\": [\"a\", \"b\"], \"members\": {\"a\": [\"a-6\"], \"b\": [\"b-7\"]}, \"properties\": {\"timestamp\": {\"value\": \"2026-01-01T00:00:00Z\", \"from\": [\"a\", \"b\"]}, \"car_action\": {\"value\": \"create\", \"from\": [\"a\", \"b\"]}, \"guid\": {\"value\": \"a-6\", \"from\": [\"a\"]}, \"source_host\": {\"value\": \"HOST-C\", \"from\": [\"a\", \"b\"]}, \"exe\": {\"value\": \"x.exe\", \"from\": [\"a\"]}, \"image_path\": {\"value\": \"/bin/x.exe\", \"from\": [\"b\"]}}, \"conflicts\": {\"guid\": [{\"value\": \"a-6\", \"from\": [\"a\"]}, {\"value\": \"b-7\", \"from\": [\"b\"]}]}, \"property_sources\": {\"timestamp\": [\"a\", \"b\"], \"car_action\": [\"a\", \"b\"], \"guid\": [\"a\"], \"source_host\": [\"a\", \"b\"], \"exe\": [\"a\"], \"image_path\": [\"b\"]}}"
+   ],
+   "summary": {
+    "convergences": 1,
+    "by_tier": {
+     "heuristic_image": 1
+    },
+    "by_object": {
+     "process": 1
+    }
+   }
+  },
+  {
+   "name": "the same record parsed by two tools, on a machine that is named",
+   "entries": [
+    {
+     "file": "plaso/car_file.jsonl",
+     "text": "{\"timestamp\": \"2019-02-28T15:30:31+00:00\", \"car_action\": \"modify\", \"guid\": \"c735cbff-eaef-545a-a904-7e5b340882b3\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": \"l2t_filestat\", \"source_host\": \"WEB01\", \"native\": {\"spindle_key\": {\"_obj\": \"file\", \"_v\": 1, \"file_path\": \"/usr/bin/ls\", \"event_time\": \"2019-02-28T15:30:31+00:00\"}, \"spindle_scope\": \"intrinsic\"}, \"creation_time\": null, \"file_name\": null, \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": \"/usr/bin/ls\", \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\"}\n{\"timestamp\": \"2019-02-28T15:30:31+00:00\", \"car_action\": \"modify\", \"guid\": \"c735cbff-eaef-545a-a904-7e5b340882b3\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": \"l2t_filestat\", \"source_host\": \"\", \"native\": {\"spindle_key\": {\"_obj\": \"file\", \"_v\": 1, \"file_path\": \"/usr/bin/ls\", \"event_time\": \"2019-02-28T15:30:31+00:00\"}, \"spindle_scope\": \"intrinsic\"}, \"creation_time\": null, \"file_name\": null, \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": \"/usr/bin/ls\", \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\"}\n"
+    },
+    {
+     "file": "second-tool/car_file.jsonl",
+     "text": "{\"timestamp\": \"2019-02-28T15:30:31+00:00\", \"car_action\": \"modify\", \"guid\": \"c735cbff-eaef-545a-a904-7e5b340882b3\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": \"l2t_filestat\", \"source_host\": \"WEB01\", \"native\": {\"spindle_key\": {\"_obj\": \"file\", \"_v\": 1, \"file_path\": \"/usr/bin/ls\", \"event_time\": \"2019-02-28T15:30:31+00:00\"}, \"spindle_scope\": \"intrinsic\"}, \"creation_time\": null, \"file_name\": null, \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": \"/usr/bin/ls\", \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\"}\n{\"timestamp\": \"2019-02-28T15:30:31+00:00\", \"car_action\": \"modify\", \"guid\": \"c735cbff-eaef-545a-a904-7e5b340882b3\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": \"l2t_filestat\", \"source_host\": \"-\", \"native\": {\"spindle_key\": {\"_obj\": \"file\", \"_v\": 1, \"file_path\": \"/usr/bin/ls\", \"event_time\": \"2019-02-28T15:30:31+00:00\"}, \"spindle_scope\": \"intrinsic\"}, \"creation_time\": null, \"file_name\": null, \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": \"/usr/bin/ls\", \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\"}\n"
+    },
+    {
+     "file": "sensor/car_flow.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"start\", \"guid\": \"CxT1\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"WEB01\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"content\": null, \"dest_ip\": null, \"dest_port\": null, \"src_ip\": null, \"src_port\": null, \"start_time\": null, \"end_time\": null, \"exe\": null, \"image_path\": null, \"packet_count\": null, \"pid\": null, \"ppid\": null, \"proto_info\": null, \"user\": null, \"src_fqdn\": null, \"src_hostname\": null, \"dest_fqdn\": null, \"dest_hostname\": null, \"application_protocol\": null, \"in_bytes\": null, \"out_bytes\": null, \"network_direction\": null, \"tcp_flags\": null, \"transport_protocol\": null, \"uid\": null, \"car_object\": \"flow\"}\n{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"start\", \"guid\": \"CxT2\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"WEB01\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"content\": null, \"dest_ip\": null, \"dest_port\": null, \"src_ip\": null, \"src_port\": null, \"start_time\": null, \"end_time\": null, \"exe\": null, \"image_path\": null, \"packet_count\": null, \"pid\": null, \"ppid\": null, \"proto_info\": null, \"user\": null, \"src_fqdn\": null, \"src_hostname\": null, \"dest_fqdn\": null, \"dest_hostname\": null, \"application_protocol\": null, \"in_bytes\": null, \"out_bytes\": null, \"network_direction\": null, \"tcp_flags\": null, \"transport_protocol\": null, \"uid\": null, \"car_object\": \"flow\"}\n{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"start\", \"guid\": \"\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"WEB01\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"content\": null, \"dest_ip\": null, \"dest_port\": null, \"src_ip\": null, \"src_port\": null, \"start_time\": null, \"end_time\": null, \"exe\": null, \"image_path\": null, \"packet_count\": null, \"pid\": null, \"ppid\": null, \"proto_info\": null, \"user\": null, \"src_fqdn\": null, \"src_hostname\": null, \"dest_fqdn\": null, \"dest_hostname\": null, \"application_protocol\": null, \"in_bytes\": null, \"out_bytes\": null, \"network_direction\": null, \"tcp_flags\": null, \"transport_protocol\": null, \"uid\": null, \"car_object\": \"flow\"}\n"
+    },
+    {
+     "file": "sensor-again/car_flow.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"start\", \"guid\": \"CxT1\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"WEB01\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"content\": null, \"dest_ip\": null, \"dest_port\": null, \"src_ip\": null, \"src_port\": null, \"start_time\": null, \"end_time\": null, \"exe\": null, \"image_path\": null, \"packet_count\": null, \"pid\": null, \"ppid\": null, \"proto_info\": null, \"user\": null, \"src_fqdn\": null, \"src_hostname\": null, \"dest_fqdn\": null, \"dest_hostname\": null, \"application_protocol\": null, \"in_bytes\": null, \"out_bytes\": null, \"network_direction\": null, \"tcp_flags\": null, \"transport_protocol\": null, \"uid\": null, \"car_object\": \"flow\"}\n{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"start\", \"guid\": \"CxT2\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"web01\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"content\": null, \"dest_ip\": null, \"dest_port\": null, \"src_ip\": null, \"src_port\": null, \"start_time\": null, \"end_time\": null, \"exe\": null, \"image_path\": null, \"packet_count\": null, \"pid\": null, \"ppid\": null, \"proto_info\": null, \"user\": null, \"src_fqdn\": null, \"src_hostname\": null, \"dest_fqdn\": null, \"dest_hostname\": null, \"application_protocol\": null, \"in_bytes\": null, \"out_bytes\": null, \"network_direction\": null, \"tcp_flags\": null, \"transport_protocol\": null, \"uid\": null, \"car_object\": \"flow\"}\n{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"start\", \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"WEB01\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"content\": null, \"dest_ip\": null, \"dest_port\": null, \"src_ip\": null, \"src_port\": null, \"start_time\": null, \"end_time\": null, \"exe\": null, \"image_path\": null, \"packet_count\": null, \"pid\": null, \"ppid\": null, \"proto_info\": null, \"user\": null, \"src_fqdn\": null, \"src_hostname\": null, \"dest_fqdn\": null, \"dest_hostname\": null, \"application_protocol\": null, \"in_bytes\": null, \"out_bytes\": null, \"network_direction\": null, \"tcp_flags\": null, \"transport_protocol\": null, \"uid\": null, \"car_object\": \"flow\"}\n"
+    },
+    {
+     "file": "third/car_file.jsonl",
+     "text": "{\"timestamp\": \"2019-02-28T15:30:31+00:00\", \"car_action\": \"modify\", \"guid\": \"c735cbff-eaef-545a-a904-7e5b340882b3\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": \"l2t_filestat\", \"source_host\": \"WEB02\", \"native\": {\"spindle_key\": {\"_obj\": \"file\", \"_v\": 1, \"file_path\": \"/usr/bin/ls\", \"event_time\": \"2019-02-28T15:30:31+00:00\"}, \"spindle_scope\": \"intrinsic\"}, \"creation_time\": null, \"file_name\": null, \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": \"/usr/bin/ls\", \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\"}\n{\"timestamp\": \"2019-02-28T15:30:31+00:00\", \"car_action\": \"modify\", \"guid\": \"another\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": \"l2t_filestat\", \"source_host\": \"WEB01\", \"native\": {\"spindle_key\": {\"_obj\": \"file\", \"_v\": 1, \"file_path\": \"/usr/bin/ls\", \"event_time\": \"2019-02-28T15:30:31+00:00\"}, \"spindle_scope\": \"intrinsic\"}, \"creation_time\": null, \"file_name\": null, \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": \"/usr/bin/ls\", \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\"}\n"
+    }
+   ],
+   "registry": null,
+   "lines": [
+    "{\"car_object\": \"file\", \"car_objects\": [\"file\"], \"tier\": \"definitive_record\", \"join_key\": [\"WEB01\", \"file\", \"c735cbff-eaef-545a-a904-7e5b340882b3\", 1], \"sources\": [\"plaso\", \"second-tool\"], \"members\": {\"plaso\": [\"c735cbff-eaef-545a-a904-7e5b340882b3\"], \"second-tool\": [\"c735cbff-eaef-545a-a904-7e5b340882b3\"]}, \"properties\": {\"timestamp\": {\"value\": \"2019-02-28T15:30:31+00:00\", \"from\": [\"plaso\", \"second-tool\"]}, \"car_action\": {\"value\": \"modify\", \"from\": [\"plaso\", \"second-tool\"]}, \"guid\": {\"value\": \"c735cbff-eaef-545a-a904-7e5b340882b3\", \"from\": [\"plaso\", \"second-tool\"]}, \"source_host\": {\"value\": \"WEB01\", \"from\": [\"plaso\", \"second-tool\"]}, \"file_path\": {\"value\": \"/usr/bin/ls\", \"from\": [\"plaso\", \"second-tool\"]}}, \"conflicts\": {}, \"property_sources\": {\"timestamp\": [\"plaso\", \"second-tool\"], \"car_action\": [\"plaso\", \"second-tool\"], \"guid\": [\"plaso\", \"second-tool\"], \"source_host\": [\"plaso\", \"second-tool\"], \"file_path\": [\"plaso\", \"second-tool\"]}}",
+    "{\"car_object\": \"flow\", \"car_objects\": [\"flow\"], \"tier\": \"definitive_record\", \"join_key\": [\"WEB01\", \"flow\", \"CxT1\", null], \"sources\": [\"sensor\", \"sensor-again\"], \"members\": {\"sensor\": [\"CxT1\"], \"sensor-again\": [\"CxT1\"]}, \"properties\": {\"timestamp\": {\"value\": \"2026-01-01T00:00:00Z\", \"from\": [\"sensor\", \"sensor-again\"]}, \"car_action\": {\"value\": \"start\", \"from\": [\"sensor\", \"sensor-again\"]}, \"guid\": {\"value\": \"CxT1\", \"from\": [\"sensor\", \"sensor-again\"]}, \"source_host\": {\"value\": \"WEB01\", \"from\": [\"sensor\", \"sensor-again\"]}}, \"conflicts\": {}, \"property_sources\": {\"timestamp\": [\"sensor\", \"sensor-again\"], \"car_action\": [\"sensor\", \"sensor-again\"], \"guid\": [\"sensor\", \"sensor-again\"], \"source_host\": [\"sensor\", \"sensor-again\"]}}"
+   ],
+   "summary": {
+    "convergences": 2,
+    "by_tier": {
+     "definitive_record": 2
+    },
+    "by_object": {
+     "file": 1,
+     "flow": 1
+    }
+   }
+  },
+  {
+   "name": "one group joined at two tiers is kept at the stronger",
+   "entries": [
+    {
+     "file": "a/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"p\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"H\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"x.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": \"F00D\", \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    },
+    {
+     "file": "b/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"p\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"H\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"X.EXE\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": \"f00d\", \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    },
+    {
+     "file": "c/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"q\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"H\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"x.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    }
+   ],
+   "registry": null,
+   "lines": [
+    "{\"car_object\": \"process\", \"car_objects\": [\"process\"], \"tier\": \"definitive_record\", \"join_key\": [\"H\", \"process\", \"p\", null], \"sources\": [\"a\", \"b\"], \"members\": {\"a\": [\"p\"], \"b\": [\"p\"]}, \"properties\": {\"timestamp\": {\"value\": \"2026-01-01T00:00:00Z\", \"from\": [\"a\", \"b\"]}, \"car_action\": {\"value\": \"create\", \"from\": [\"a\", \"b\"]}, \"guid\": {\"value\": \"p\", \"from\": [\"a\", \"b\"]}, \"source_host\": {\"value\": \"H\", \"from\": [\"a\", \"b\"]}, \"exe\": {\"value\": \"x.exe\", \"from\": [\"a\"]}, \"sha256_hash\": {\"value\": \"F00D\", \"from\": [\"a\"]}}, \"conflicts\": {\"exe\": [{\"value\": \"x.exe\", \"from\": [\"a\"]}, {\"value\": \"X.EXE\", \"from\": [\"b\"]}], \"sha256_hash\": [{\"value\": \"F00D\", \"from\": [\"a\"]}, {\"value\": \"f00d\", \"from\": [\"b\"]}]}, \"property_sources\": {\"timestamp\": [\"a\", \"b\"], \"car_action\": [\"a\", \"b\"], \"guid\": [\"a\", \"b\"], \"source_host\": [\"a\", \"b\"], \"exe\": [\"a\"], \"sha256_hash\": [\"a\"]}}",
+    "{\"car_object\": \"process\", \"car_objects\": [\"process\"], \"tier\": \"heuristic_image\", \"join_key\": [\"H\", \"process\", \"x.exe\"], \"sources\": [\"a\", \"b\", \"c\"], \"members\": {\"a\": [\"p\"], \"b\": [\"p\"], \"c\": [\"q\"]}, \"properties\": {\"timestamp\": {\"value\": \"2026-01-01T00:00:00Z\", \"from\": [\"a\", \"b\", \"c\"]}, \"car_action\": {\"value\": \"create\", \"from\": [\"a\", \"b\", \"c\"]}, \"guid\": {\"value\": \"p\", \"from\": [\"a\", \"b\"]}, \"source_host\": {\"value\": \"H\", \"from\": [\"a\", \"b\", \"c\"]}, \"exe\": {\"value\": \"x.exe\", \"from\": [\"a\", \"c\"]}, \"sha256_hash\": {\"value\": \"F00D\", \"from\": [\"a\"]}}, \"conflicts\": {\"exe\": [{\"value\": \"x.exe\", \"from\": [\"a\"]}, {\"value\": \"X.EXE\", \"from\": [\"b\"]}], \"sha256_hash\": [{\"value\": \"F00D\", \"from\": [\"a\"]}, {\"value\": \"f00d\", \"from\": [\"b\"]}], \"guid\": [{\"value\": \"p\", \"from\": [\"a\", \"b\"]}, {\"value\": \"q\", \"from\": [\"c\"]}]}, \"property_sources\": {\"timestamp\": [\"a\", \"b\", \"c\"], \"car_action\": [\"a\", \"b\", \"c\"], \"guid\": [\"a\", \"b\"], \"source_host\": [\"a\", \"b\", \"c\"], \"exe\": [\"a\", \"c\"], \"sha256_hash\": [\"a\"]}}"
+   ],
+   "summary": {
+    "convergences": 2,
+    "by_tier": {
+     "definitive_record": 1,
+     "heuristic_image": 1
+    },
+    "by_object": {
+     "process": 2
+    }
+   }
+  },
+  {
+   "name": "sources that disagree keep every value",
+   "entries": [
+    {
+     "file": "a/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"p\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"H\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"x.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": 1, \"ppid\": \"7\", \"sid\": null, \"signer\": null, \"user\": \"alice\", \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    },
+    {
+     "file": "b/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"p\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"H\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"x.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": \"1\", \"ppid\": 7, \"sid\": null, \"signer\": null, \"user\": \"bob\", \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    },
+    {
+     "file": "c/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"p\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"H\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": \"x.exe /s\", \"exe\": \"x.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": 2, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": \"alice\", \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    },
+    {
+     "file": "d/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"p\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"H\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": \"x.exe /s\", \"exe\": \"x.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": 2, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": \"carol\", \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    }
+   ],
+   "registry": null,
+   "lines": [
+    "{\"car_object\": \"process\", \"car_objects\": [\"process\"], \"tier\": \"definitive_record\", \"join_key\": [\"H\", \"process\", \"p\", null], \"sources\": [\"a\", \"b\", \"c\", \"d\"], \"members\": {\"a\": [\"p\"], \"b\": [\"p\"], \"c\": [\"p\"], \"d\": [\"p\"]}, \"properties\": {\"timestamp\": {\"value\": \"2026-01-01T00:00:00Z\", \"from\": [\"a\", \"b\", \"c\", \"d\"]}, \"car_action\": {\"value\": \"create\", \"from\": [\"a\", \"b\", \"c\", \"d\"]}, \"guid\": {\"value\": \"p\", \"from\": [\"a\", \"b\", \"c\", \"d\"]}, \"source_host\": {\"value\": \"H\", \"from\": [\"a\", \"b\", \"c\", \"d\"]}, \"exe\": {\"value\": \"x.exe\", \"from\": [\"a\", \"b\", \"c\", \"d\"]}, \"pid\": {\"value\": 1, \"from\": [\"a\", \"b\"]}, \"ppid\": {\"value\": \"7\", \"from\": [\"a\", \"b\"]}, \"user\": {\"value\": \"alice\", \"from\": [\"a\", \"c\"]}, \"command_line\": {\"value\": \"x.exe /s\", \"from\": [\"c\", \"d\"]}}, \"conflicts\": {\"user\": [{\"value\": \"alice\", \"from\": [\"a\"]}, {\"value\": \"bob\", \"from\": [\"b\"]}, {\"value\": \"carol\", \"from\": [\"d\"]}], \"pid\": [{\"value\": 1, \"from\": [\"a\", \"b\"]}, {\"value\": 2, \"from\": [\"c\"]}, {\"value\": 2, \"from\": [\"d\"]}]}, \"property_sources\": {\"timestamp\": [\"a\", \"b\", \"c\", \"d\"], \"car_action\": [\"a\", \"b\", \"c\", \"d\"], \"guid\": [\"a\", \"b\", \"c\", \"d\"], \"source_host\": [\"a\", \"b\", \"c\", \"d\"], \"exe\": [\"a\", \"b\", \"c\", \"d\"], \"pid\": [\"a\", \"b\"], \"ppid\": [\"a\", \"b\"], \"user\": [\"a\", \"c\"], \"command_line\": [\"c\", \"d\"]}}"
+   ],
+   "summary": {
+    "convergences": 1,
+    "by_tier": {
+     "definitive_record": 1
+    },
+    "by_object": {
+     "process": 1
+    }
+   }
+  },
+  {
+   "name": "three names of one machine, and no registry",
+   "entries": [
+    {
+     "file": "godfir_toolz_lonewolf/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"srum-1\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"LONEWOLF\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"cmd.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    },
+    {
+     "file": "l2t_DESKTOP-PM6C56D/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"pf-1\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"DESKTOP-PM6C56D\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"CMD.EXE\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    },
+    {
+     "file": "windowlicker_goevtx_WD-WX41A/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"log-1\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"WIN-1M3263ACE5D\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"cmd.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    }
+   ],
+   "registry": null,
+   "lines": [],
+   "summary": {
+    "convergences": 0,
+    "by_tier": {},
+    "by_object": {}
+   }
+  },
+  {
+   "name": "the registry reconciles the names of one machine",
+   "entries": [
+    {
+     "file": "godfir_toolz_lonewolf/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"srum-1\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"LONEWOLF\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"cmd.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    },
+    {
+     "file": "l2t_DESKTOP-PM6C56D/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"pf-1\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"DESKTOP-PM6C56D\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"CMD.EXE\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    },
+    {
+     "file": "windowlicker_goevtx_WD-WX41A/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"log-1\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"WIN-1M3263ACE5D\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"cmd.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    }
+   ],
+   "registry": [
+    {
+     "case_id": "lonewolf",
+     "asset_id": "WD-WX41A",
+     "host_id": "8b9b9f31-6016-4b10-83ef-324b62a37898",
+     "host_label": "WIN-1M3263ACE5D",
+     "disk_serial": null,
+     "volume_guid": null,
+     "image_sha256": null,
+     "name": null,
+     "registered_at": "2026-10-21T00:00:00Z",
+     "updated_at": "2026-10-21T00:00:00Z"
+    },
+    {
+     "case_id": "lonewolf",
+     "asset_id": "hive-1",
+     "host_id": "8b9b9f31-6016-4b10-83ef-324b62a37898",
+     "host_label": "lonewolf",
+     "disk_serial": null,
+     "volume_guid": null,
+     "image_sha256": null,
+     "name": null,
+     "registered_at": "2026-10-21T00:00:00Z",
+     "updated_at": "2026-10-21T00:00:00Z"
+    },
+    {
+     "case_id": "lonewolf",
+     "asset_id": "vol-1",
+     "host_id": "8b9b9f31-6016-4b10-83ef-324b62a37898",
+     "host_label": "DESKTOP-PM6C56D",
+     "disk_serial": null,
+     "volume_guid": null,
+     "image_sha256": null,
+     "name": null,
+     "registered_at": "2026-10-21T00:00:00Z",
+     "updated_at": "2026-10-21T00:00:00Z"
+    }
+   ],
+   "lines": [
+    "{\"car_object\": \"process\", \"car_objects\": [\"process\"], \"tier\": \"heuristic_image\", \"join_key\": [\"8b9b9f31-6016-4b10-83ef-324b62a37898\", \"process\", \"cmd.exe\"], \"sources\": [\"godfir_toolz_lonewolf\", \"l2t_DESKTOP-PM6C56D\", \"windowlicker_goevtx_WD-WX41A\"], \"members\": {\"godfir_toolz_lonewolf\": [\"srum-1\"], \"l2t_DESKTOP-PM6C56D\": [\"pf-1\"], \"windowlicker_goevtx_WD-WX41A\": [\"log-1\"]}, \"properties\": {\"timestamp\": {\"value\": \"2026-01-01T00:00:00Z\", \"from\": [\"godfir_toolz_lonewolf\", \"l2t_DESKTOP-PM6C56D\", \"windowlicker_goevtx_WD-WX41A\"]}, \"car_action\": {\"value\": \"create\", \"from\": [\"godfir_toolz_lonewolf\", \"l2t_DESKTOP-PM6C56D\", \"windowlicker_goevtx_WD-WX41A\"]}, \"guid\": {\"value\": \"srum-1\", \"from\": [\"godfir_toolz_lonewolf\"]}, \"source_host\": {\"value\": \"LONEWOLF\", \"from\": [\"godfir_toolz_lonewolf\"]}, \"exe\": {\"value\": \"cmd.exe\", \"from\": [\"godfir_toolz_lonewolf\", \"windowlicker_goevtx_WD-WX41A\"]}}, \"conflicts\": {\"guid\": [{\"value\": \"srum-1\", \"from\": [\"godfir_toolz_lonewolf\"]}, {\"value\": \"pf-1\", \"from\": [\"l2t_DESKTOP-PM6C56D\"]}, {\"value\": \"log-1\", \"from\": [\"windowlicker_goevtx_WD-WX41A\"]}], \"source_host\": [{\"value\": \"LONEWOLF\", \"from\": [\"godfir_toolz_lonewolf\"]}, {\"value\": \"DESKTOP-PM6C56D\", \"from\": [\"l2t_DESKTOP-PM6C56D\"]}, {\"value\": \"WIN-1M3263ACE5D\", \"from\": [\"windowlicker_goevtx_WD-WX41A\"]}], \"exe\": [{\"value\": \"cmd.exe\", \"from\": [\"godfir_toolz_lonewolf\"]}, {\"value\": \"CMD.EXE\", \"from\": [\"l2t_DESKTOP-PM6C56D\"]}]}, \"property_sources\": {\"timestamp\": [\"godfir_toolz_lonewolf\", \"l2t_DESKTOP-PM6C56D\", \"windowlicker_goevtx_WD-WX41A\"], \"car_action\": [\"godfir_toolz_lonewolf\", \"l2t_DESKTOP-PM6C56D\", \"windowlicker_goevtx_WD-WX41A\"], \"guid\": [\"godfir_toolz_lonewolf\"], \"source_host\": [\"godfir_toolz_lonewolf\"], \"exe\": [\"godfir_toolz_lonewolf\", \"windowlicker_goevtx_WD-WX41A\"]}}"
+   ],
+   "summary": {
+    "convergences": 1,
+    "by_tier": {
+     "heuristic_image": 1
+    },
+    "by_object": {
+     "process": 1
+    }
+   }
+  },
+  {
+   "name": "a source is tied to its machine by the asset it is named after",
+   "entries": [
+    {
+     "file": "WX41A/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"am-3\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"tool.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    },
+    {
+     "file": "goamcache_X_WD-WX41A/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"am-4\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"tool.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    },
+    {
+     "file": "windowlicker_goamcache_OTHER-DISK/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"am-2\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"tool.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    },
+    {
+     "file": "windowlicker_goamcache_WD-WX41A/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"am-1\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"tool.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    },
+    {
+     "file": "windowlicker_goappcompat_WD-WX41A/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"shim-1\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"tool.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    }
+   ],
+   "registry": [
+    {
+     "case_id": "lonewolf",
+     "asset_id": "OTHER-DISK",
+     "host_id": "11111111-2222-4333-8444-555555555555",
+     "host_label": null,
+     "disk_serial": null,
+     "volume_guid": null,
+     "image_sha256": null,
+     "name": null,
+     "registered_at": "2026-10-21T00:00:00Z",
+     "updated_at": "2026-10-21T00:00:00Z"
+    },
+    {
+     "case_id": "lonewolf",
+     "asset_id": "WD-WX41A",
+     "host_id": "8b9b9f31-6016-4b10-83ef-324b62a37898",
+     "host_label": null,
+     "disk_serial": null,
+     "volume_guid": null,
+     "image_sha256": null,
+     "name": null,
+     "registered_at": "2026-10-21T00:00:00Z",
+     "updated_at": "2026-10-21T00:00:00Z"
+    },
+    {
+     "case_id": "lonewolf",
+     "asset_id": "WX41A",
+     "host_id": "third-machine",
+     "host_label": null,
+     "disk_serial": null,
+     "volume_guid": null,
+     "image_sha256": null,
+     "name": null,
+     "registered_at": "2026-10-21T00:00:00Z",
+     "updated_at": "2026-10-21T00:00:00Z"
+    },
+    {
+     "case_id": "lonewolf",
+     "asset_id": "X_WD-WX41A",
+     "host_id": "fourth-machine",
+     "host_label": null,
+     "disk_serial": null,
+     "volume_guid": null,
+     "image_sha256": null,
+     "name": null,
+     "registered_at": "2026-10-21T00:00:00Z",
+     "updated_at": "2026-10-21T00:00:00Z"
+    }
+   ],
+   "lines": [
+    "{\"car_object\": \"process\", \"car_objects\": [\"process\"], \"tier\": \"heuristic_image\", \"join_key\": [\"8b9b9f31-6016-4b10-83ef-324b62a37898\", \"process\", \"tool.exe\"], \"sources\": [\"windowlicker_goamcache_WD-WX41A\", \"windowlicker_goappcompat_WD-WX41A\"], \"members\": {\"windowlicker_goamcache_WD-WX41A\": [\"am-1\"], \"windowlicker_goappcompat_WD-WX41A\": [\"shim-1\"]}, \"properties\": {\"timestamp\": {\"value\": \"2026-01-01T00:00:00Z\", \"from\": [\"windowlicker_goamcache_WD-WX41A\", \"windowlicker_goappcompat_WD-WX41A\"]}, \"car_action\": {\"value\": \"create\", \"from\": [\"windowlicker_goamcache_WD-WX41A\", \"windowlicker_goappcompat_WD-WX41A\"]}, \"guid\": {\"value\": \"am-1\", \"from\": [\"windowlicker_goamcache_WD-WX41A\"]}, \"exe\": {\"value\": \"tool.exe\", \"from\": [\"windowlicker_goamcache_WD-WX41A\", \"windowlicker_goappcompat_WD-WX41A\"]}}, \"conflicts\": {\"guid\": [{\"value\": \"am-1\", \"from\": [\"windowlicker_goamcache_WD-WX41A\"]}, {\"value\": \"shim-1\", \"from\": [\"windowlicker_goappcompat_WD-WX41A\"]}]}, \"property_sources\": {\"timestamp\": [\"windowlicker_goamcache_WD-WX41A\", \"windowlicker_goappcompat_WD-WX41A\"], \"car_action\": [\"windowlicker_goamcache_WD-WX41A\", \"windowlicker_goappcompat_WD-WX41A\"], \"guid\": [\"windowlicker_goamcache_WD-WX41A\"], \"exe\": [\"windowlicker_goamcache_WD-WX41A\", \"windowlicker_goappcompat_WD-WX41A\"]}}"
+   ],
+   "summary": {
+    "convergences": 1,
+    "by_tier": {
+     "heuristic_image": 1
+    },
+    "by_object": {
+     "process": 1
+    }
+   }
+  },
+  {
+   "name": "the stamp a parser put on the record needs no registry",
+   "entries": [
+    {
+     "file": "a/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"a-1\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"WIN-1M3263ACE5D\", \"native\": {\"Host\": {\"MachineID\": \"8B9B9F31-6016-4B10-83EF-324B62A37898\"}}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"cmd.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    },
+    {
+     "file": "b/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"b-1\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"\", \"native\": {\"Host\": {\"MachineID\": \"  8b9b9f31-6016-4b10-83ef-324b62a37898 \"}}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"cmd.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    },
+    {
+     "file": "c/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"c-1\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"X\", \"native\": {\"Host\": {\"MachineID\": \"\"}}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"cmd.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    },
+    {
+     "file": "d/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"d-1\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"X\", \"native\": {\"Host\": \"not a record\"}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"cmd.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    }
+   ],
+   "registry": null,
+   "lines": [
+    "{\"car_object\": \"process\", \"car_objects\": [\"process\"], \"tier\": \"heuristic_image\", \"join_key\": [\"8b9b9f31-6016-4b10-83ef-324b62a37898\", \"process\", \"cmd.exe\"], \"sources\": [\"a\", \"b\"], \"members\": {\"a\": [\"a-1\"], \"b\": [\"b-1\"]}, \"properties\": {\"timestamp\": {\"value\": \"2026-01-01T00:00:00Z\", \"from\": [\"a\", \"b\"]}, \"car_action\": {\"value\": \"create\", \"from\": [\"a\", \"b\"]}, \"guid\": {\"value\": \"a-1\", \"from\": [\"a\"]}, \"source_host\": {\"value\": \"WIN-1M3263ACE5D\", \"from\": [\"a\"]}, \"exe\": {\"value\": \"cmd.exe\", \"from\": [\"a\", \"b\"]}}, \"conflicts\": {\"guid\": [{\"value\": \"a-1\", \"from\": [\"a\"]}, {\"value\": \"b-1\", \"from\": [\"b\"]}]}, \"property_sources\": {\"timestamp\": [\"a\", \"b\"], \"car_action\": [\"a\", \"b\"], \"guid\": [\"a\"], \"source_host\": [\"a\"], \"exe\": [\"a\", \"b\"]}}",
+    "{\"car_object\": \"process\", \"car_objects\": [\"process\"], \"tier\": \"heuristic_image\", \"join_key\": [\"X\", \"process\", \"cmd.exe\"], \"sources\": [\"c\", \"d\"], \"members\": {\"c\": [\"c-1\"], \"d\": [\"d-1\"]}, \"properties\": {\"timestamp\": {\"value\": \"2026-01-01T00:00:00Z\", \"from\": [\"c\", \"d\"]}, \"car_action\": {\"value\": \"create\", \"from\": [\"c\", \"d\"]}, \"guid\": {\"value\": \"c-1\", \"from\": [\"c\"]}, \"source_host\": {\"value\": \"X\", \"from\": [\"c\", \"d\"]}, \"exe\": {\"value\": \"cmd.exe\", \"from\": [\"c\", \"d\"]}}, \"conflicts\": {\"guid\": [{\"value\": \"c-1\", \"from\": [\"c\"]}, {\"value\": \"d-1\", \"from\": [\"d\"]}]}, \"property_sources\": {\"timestamp\": [\"c\", \"d\"], \"car_action\": [\"c\", \"d\"], \"guid\": [\"c\"], \"source_host\": [\"c\", \"d\"], \"exe\": [\"c\", \"d\"]}}"
+   ],
+   "summary": {
+    "convergences": 2,
+    "by_tier": {
+     "heuristic_image": 2
+    },
+    "by_object": {
+     "process": 2
+    }
+   }
+  },
+  {
+   "name": "a name two machines share names neither",
+   "entries": [
+    {
+     "file": "s1/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"x\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"DESKTOP-ABC\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"cmd.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    },
+    {
+     "file": "s2/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"y\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"desktop-abc\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"cmd.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    }
+   ],
+   "registry": [
+    {
+     "case_id": "lonewolf",
+     "asset_id": "disk-1",
+     "host_id": "aaaa",
+     "host_label": "DESKTOP-ABC",
+     "disk_serial": null,
+     "volume_guid": null,
+     "image_sha256": null,
+     "name": null,
+     "registered_at": "2026-10-21T00:00:00Z",
+     "updated_at": "2026-10-21T00:00:00Z"
+    },
+    {
+     "case_id": "lonewolf",
+     "asset_id": "disk-2",
+     "host_id": "bbbb",
+     "host_label": "DESKTOP-ABC",
+     "disk_serial": null,
+     "volume_guid": null,
+     "image_sha256": null,
+     "name": null,
+     "registered_at": "2026-10-21T00:00:00Z",
+     "updated_at": "2026-10-21T00:00:00Z"
+    }
+   ],
+   "lines": [],
+   "summary": {
+    "convergences": 0,
+    "by_tier": {},
+    "by_object": {}
+   }
+  },
+  {
+   "name": "registry rows with no host id reconcile nothing",
+   "entries": [
+    {
+     "file": "godfir_toolz_lonewolf/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"srum-1\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"LONEWOLF\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"cmd.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    },
+    {
+     "file": "l2t_DESKTOP-PM6C56D/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"pf-1\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"DESKTOP-PM6C56D\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"CMD.EXE\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    },
+    {
+     "file": "windowlicker_goevtx_WD-WX41A/car_process.jsonl",
+     "text": "{\"timestamp\": \"2026-01-01T00:00:00Z\", \"car_action\": \"create\", \"guid\": \"log-1\", \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"WIN-1M3263ACE5D\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": \"cmd.exe\", \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+    }
+   ],
+   "registry": [
+    {
+     "case_id": "lonewolf",
+     "asset_id": "WD-WX41A",
+     "host_id": null,
+     "host_label": "WIN-1M3263ACE5D",
+     "disk_serial": null,
+     "volume_guid": null,
+     "image_sha256": null,
+     "name": null,
+     "registered_at": "2026-10-21T00:00:00Z",
+     "updated_at": "2026-10-21T00:00:00Z"
+    },
+    {
+     "case_id": "lonewolf",
+     "asset_id": "vol-1",
+     "host_id": "",
+     "host_label": "DESKTOP-PM6C56D",
+     "disk_serial": null,
+     "volume_guid": null,
+     "image_sha256": null,
+     "name": null,
+     "registered_at": "2026-10-21T00:00:00Z",
+     "updated_at": "2026-10-21T00:00:00Z"
+    },
+    {
+     "case_id": "lonewolf",
+     "asset_id": "x",
+     "host_id": "  ",
+     "host_label": "LONEWOLF",
+     "disk_serial": null,
+     "volume_guid": null,
+     "image_sha256": null,
+     "name": null,
+     "registered_at": "2026-10-21T00:00:00Z",
+     "updated_at": "2026-10-21T00:00:00Z"
+    }
+   ],
+   "lines": [],
+   "summary": {
+    "convergences": 0,
+    "by_tier": {},
+    "by_object": {}
+   }
+  },
+  {
+   "name": "a case that is one source",
+   "entries": [
+    {
+     "file": "car_process.jsonl",
+     "text": "{\"car_object\": \"process\", \"car_action\": \"create\", \"guid\": \"p\", \"source_host\": \"WIN10\", \"timestamp\": \"2026-01-01T00:00:00Z\", \"exe\": \"x.exe\"}\n{\"car_object\": \"process\", \"car_action\": \"create\", \"guid\": \"q\", \"source_host\": \"WIN10\", \"timestamp\": \"2026-01-01T00:00:00Z\", \"exe\": \"x.exe\"}\n"
+    }
+   ],
+   "registry": null,
+   "lines": [],
+   "summary": {
+    "convergences": 0,
+    "by_tier": {},
+    "by_object": {}
+   }
+  },
+  {
+   "name": "sources at several depths, and two of the same name",
+   "entries": [
+    {
+     "file": "a/src/car_process.jsonl",
+     "text": "{\"car_object\": \"process\", \"car_action\": \"create\", \"guid\": \"p-1\", \"source_host\": \"H\", \"timestamp\": \"2026-01-01T00:00:00Z\", \"exe\": \"x.exe\", \"n\": \"a/src\"}\n"
+    },
+    {
+     "file": "b/src/car_process.jsonl",
+     "text": "{\"car_object\": \"process\", \"car_action\": \"create\", \"guid\": \"p-2\", \"source_host\": \"H\", \"timestamp\": \"2026-01-01T00:00:00Z\", \"exe\": \"x.exe\", \"n\": \"b/src\"}\n"
+    },
+    {
+     "file": "b/deep/er/other/car_process.jsonl",
+     "text": "{\"car_object\": \"process\", \"car_action\": \"create\", \"guid\": \"p-3\", \"source_host\": \"H\", \"timestamp\": \"2026-01-01T00:00:00Z\", \"exe\": \"x.exe\", \"n\": \"b/deep/er/other\"}\n"
+    },
+    {
+     "file": ".hidden/h/car_process.jsonl",
+     "text": "{\"car_object\": \"process\", \"car_action\": \"create\", \"guid\": \"p-4\", \"source_host\": \"H\", \"timestamp\": \"2026-01-01T00:00:00Z\", \"exe\": \"x.exe\", \"n\": \".hidden/h\"}\n"
+    }
+   ],
+   "registry": null,
+   "lines": [
+    "{\"car_object\": \"process\", \"car_objects\": [\"process\"], \"tier\": \"heuristic_image\", \"join_key\": [\"H\", \"process\", \"x.exe\"], \"sources\": [\"other\", \"src\"], \"members\": {\"src\": [\"p-2\"], \"other\": [\"p-3\"]}, \"properties\": {\"car_action\": {\"value\": \"create\", \"from\": [\"src\", \"other\"]}, \"guid\": {\"value\": \"p-2\", \"from\": [\"src\"]}, \"source_host\": {\"value\": \"H\", \"from\": [\"src\", \"other\"]}, \"timestamp\": {\"value\": \"2026-01-01T00:00:00Z\", \"from\": [\"src\", \"other\"]}, \"exe\": {\"value\": \"x.exe\", \"from\": [\"src\", \"other\"]}, \"n\": {\"value\": \"b/src\", \"from\": [\"src\"]}}, \"conflicts\": {\"guid\": [{\"value\": \"p-2\", \"from\": [\"src\"]}, {\"value\": \"p-3\", \"from\": [\"other\"]}], \"n\": [{\"value\": \"b/src\", \"from\": [\"src\"]}, {\"value\": \"b/deep/er/other\", \"from\": [\"other\"]}]}, \"property_sources\": {\"car_action\": [\"src\", \"other\"], \"guid\": [\"src\"], \"source_host\": [\"src\", \"other\"], \"timestamp\": [\"src\", \"other\"], \"exe\": [\"src\", \"other\"], \"n\": [\"src\"]}}"
+   ],
+   "summary": {
+    "convergences": 1,
+    "by_tier": {
+     "heuristic_image": 1
+    },
+    "by_object": {
+     "process": 1
+    }
+   }
+  },
+  {
+   "name": "rows in shapes the store does not write",
+   "entries": [
+    {
+     "file": "a/car_process.jsonl",
+     "text": "{\"guid\": \"no car_object\", \"source_host\": \"H\", \"exe\": \"x.exe\"}\n{\"car_object\": \"file\", \"guid\": \"another object's row\", \"source_host\": \"H\", \"sha256_hash\": \"AB\"}\n{\"car_object\": \"process\", \"guid\": \"p\", \"source_host\": 7, \"exe\": \"y.exe\", \"native\": \"text\"}\n{\"car_object\": \"process\", \"guid\": \"nan\", \"source_host\": \"H\", \"exe\": \"z.exe\", \"native\": {\"spindle_key\": [1]}}\n"
+    },
+    {
+     "file": "b/car_process.jsonl",
+     "text": "{\"guid\": \"b-1\", \"source_host\": \"H\", \"exe\": \"X.EXE\", \"_source\": \"mine\", \"_row_index\": 99}\n{\"car_object\": \"process\", \"guid\": \"p\", \"source_host\": 7.0, \"exe\": \"Y.EXE\"}\n{\"car_object\": \"process\", \"guid\": \"q\", \"source_host\": true, \"exe\": \"Y.EXE\"}\n"
+    },
+    {
+     "file": "b/car_file.jsonl",
+     "text": "{\"guid\": \"f\", \"source_host\": \"\", \"sha256_hash\": \"ab\", \"native\": {\"md5_hash\": \"zz\"}}\n"
+    },
+    {
+     "file": "c/car_process.jsonl",
+     "text": "\nnot json\n[1]\n{\"guid\": \"c-1\", \"source_host\": \"h\", \"exe\": \"x.exe\"}\n"
+    },
+    {
+     "dir": "empty"
+    },
+    {
+     "file": "notes/readme.txt",
+     "text": "not a tree"
+    }
+   ],
+   "registry": null,
+   "lines": [
+    "{\"car_object\": \"process\", \"car_objects\": [\"process\"], \"tier\": \"definitive_record\", \"join_key\": [7, \"process\", \"p\", null], \"sources\": [\"a\", \"b\"], \"members\": {\"a\": [\"p\"], \"b\": [\"p\"]}, \"properties\": {\"guid\": {\"value\": \"p\", \"from\": [\"a\", \"b\"]}, \"source_host\": {\"value\": 7, \"from\": [\"a\"]}, \"exe\": {\"value\": \"y.exe\", \"from\": [\"a\"]}}, \"conflicts\": {\"source_host\": [{\"value\": 7, \"from\": [\"a\"]}, {\"value\": 7.0, \"from\": [\"b\"]}], \"exe\": [{\"value\": \"y.exe\", \"from\": [\"a\"]}, {\"value\": \"Y.EXE\", \"from\": [\"b\"]}]}, \"property_sources\": {\"guid\": [\"a\", \"b\"], \"source_host\": [\"a\"], \"exe\": [\"a\"]}}",
+    "{\"car_object\": \"file\", \"car_objects\": [\"file\"], \"tier\": \"definitive_content\", \"join_key\": [\"file\", \"sha256_hash\", \"ab\"], \"sources\": [\"a\", \"b\"], \"members\": {\"a\": [\"another object's row\"], \"b\": [\"f\"]}, \"properties\": {\"guid\": {\"value\": \"another object's row\", \"from\": [\"a\"]}, \"source_host\": {\"value\": \"H\", \"from\": [\"a\"]}, \"sha256_hash\": {\"value\": \"AB\", \"from\": [\"a\"]}}, \"conflicts\": {\"guid\": [{\"value\": \"another object's row\", \"from\": [\"a\"]}, {\"value\": \"f\", \"from\": [\"b\"]}], \"sha256_hash\": [{\"value\": \"AB\", \"from\": [\"a\"]}, {\"value\": \"ab\", \"from\": [\"b\"]}]}, \"property_sources\": {\"guid\": [\"a\"], \"source_host\": [\"a\"], \"sha256_hash\": [\"a\"]}}",
+    "{\"car_object\": \"process\", \"car_objects\": [\"process\"], \"tier\": \"heuristic_image\", \"join_key\": [\"H\", \"process\", \"x.exe\"], \"sources\": [\"a\", \"b\"], \"members\": {\"a\": [\"no car_object\"], \"b\": [\"b-1\"]}, \"properties\": {\"guid\": {\"value\": \"no car_object\", \"from\": [\"a\"]}, \"source_host\": {\"value\": \"H\", \"from\": [\"a\", \"b\"]}, \"exe\": {\"value\": \"x.exe\", \"from\": [\"a\"]}}, \"conflicts\": {\"guid\": [{\"value\": \"no car_object\", \"from\": [\"a\"]}, {\"value\": \"b-1\", \"from\": [\"b\"]}], \"exe\": [{\"value\": \"x.exe\", \"from\": [\"a\"]}, {\"value\": \"X.EXE\", \"from\": [\"b\"]}]}, \"property_sources\": {\"guid\": [\"a\"], \"source_host\": [\"a\", \"b\"], \"exe\": [\"a\"]}}"
+   ],
+   "summary": {
+    "convergences": 3,
+    "by_tier": {
+     "definitive_record": 1,
+     "definitive_content": 1,
+     "heuristic_image": 1
+    },
+    "by_object": {
+     "process": 2,
+     "file": 1
+    }
+   }
+  },
+  {
+   "name": "nothing to converge",
+   "entries": [
+    {
+     "dir": "empty"
+    }
+   ],
+   "registry": null,
+   "lines": [],
+   "summary": {
+    "convergences": 0,
+    "by_tier": {},
+    "by_object": {}
+   }
+  }
+ ],
+ "error_cases": [
+  {
+   "name": "an object that is a list",
+   "entries": [
+    {
+     "file": "a/car_process.jsonl",
+     "text": "{\"car_object\": [\"process\"], \"guid\": \"p\", \"source_host\": \"H\"}\n"
+    },
+    {
+     "file": "b/car_process.jsonl",
+     "text": "{\"car_object\": \"process\", \"car_action\": \"create\", \"guid\": \"q\", \"source_host\": \"WIN10\", \"timestamp\": \"2026-01-01T00:00:00Z\"}\n"
+    }
+   ],
+   "raises": "TypeError"
+  },
+  {
+   "name": "an object that is a record",
+   "entries": [
+    {
+     "file": "a/car_process.jsonl",
+     "text": "{\"car_object\": {\"a\": 1}, \"guid\": \"p\", \"source_host\": \"\"}\n"
+    },
+    {
+     "file": "b/car_process.jsonl",
+     "text": "{\"car_object\": \"process\", \"car_action\": \"create\", \"guid\": \"q\", \"source_host\": \"WIN10\", \"timestamp\": \"2026-01-01T00:00:00Z\"}\n"
+    }
+   ],
+   "raises": "TypeError"
+  },
+  {
+   "name": "a host that is a list",
+   "entries": [
+    {
+     "file": "a/car_process.jsonl",
+     "text": "{\"guid\": \"p\", \"source_host\": [\"H\"], \"exe\": \"x.exe\"}\n"
+    },
+    {
+     "file": "b/car_process.jsonl",
+     "text": "{\"car_object\": \"process\", \"car_action\": \"create\", \"guid\": \"q\", \"source_host\": \"WIN10\", \"timestamp\": \"2026-01-01T00:00:00Z\", \"exe\": \"x.exe\"}\n"
+    }
+   ],
+   "raises": "TypeError"
+  },
+  {
+   "name": "objects of unlike kinds in one group",
+   "entries": [
+    {
+     "file": "a/car_process.jsonl",
+     "text": "{\"car_object\": \"file\", \"guid\": \"p\", \"source_host\": \"\", \"native\": {\"v\": \"Volume{09931f21-7faf-44a9-81d8-1e73c14b9eaf}\"}}\n"
+    },
+    {
+     "file": "b/car_process.jsonl",
+     "text": "{\"car_object\": 5, \"guid\": \"q\", \"source_host\": \"\", \"native\": {\"v\": \"Volume{09931f21-7faf-44a9-81d8-1e73c14b9eaf}\"}}\n"
+    }
+   ],
+   "raises": "TypeError"
+  },
+  {
+   "name": "a file that is not UTF-8",
+   "entries": [
+    {
+     "file": "a/car_process.jsonl",
+     "hex": "7b2267756964223a2022ff227d0a"
+    }
+   ],
+   "raises": "UnicodeDecodeError"
+  }
+ ],
+ "equatable": [
+  {
+   "row": {
+    "car_object": "file",
+    "car_action": "modify",
+    "guid": "c735cbff-eaef-545a-a904-7e5b340882b3",
+    "source_host": "H",
+    "timestamp": "2019-02-28T15:30:31+00:00",
+    "file_path": "/usr/bin/ls",
+    "source_artefact": "l2t_filestat",
+    "_native": {
+     "spindle_key": {
+      "_obj": "file",
+      "_v": 1,
+      "file_path": "/usr/bin/ls",
+      "event_time": "2019-02-28T15:30:31+00:00"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "file",
+    "car_action": "modify",
+    "guid": null,
+    "source_host": "H",
+    "timestamp": "2019-02-28T15:30:31+00:00",
+    "file_path": "/usr/bin/ls",
+    "source_artefact": "l2t_filestat",
+    "_native": {
+     "spindle_key": {
+      "_obj": "file",
+      "_v": 1,
+      "file_path": "/usr/bin/ls",
+      "event_time": "2019-02-28T15:30:31+00:00"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": "file",
+    "car_action": "modify",
+    "guid": "",
+    "source_host": "H",
+    "timestamp": "2019-02-28T15:30:31+00:00",
+    "file_path": "/usr/bin/ls",
+    "source_artefact": "l2t_filestat",
+    "_native": {
+     "spindle_key": {
+      "_obj": "file",
+      "_v": 1,
+      "file_path": "/usr/bin/ls",
+      "event_time": "2019-02-28T15:30:31+00:00"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": "file",
+    "car_action": "modify",
+    "guid": 0,
+    "source_host": "H",
+    "timestamp": "2019-02-28T15:30:31+00:00",
+    "file_path": "/usr/bin/ls",
+    "source_artefact": "l2t_filestat",
+    "_native": {
+     "spindle_key": {
+      "_obj": "file",
+      "_v": 1,
+      "file_path": "/usr/bin/ls",
+      "event_time": "2019-02-28T15:30:31+00:00"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "guid": "g"
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "guid": "g",
+    "_native": {}
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "guid": "g",
+    "native": {
+     "x": 1
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "guid": "g",
+    "_native": "text"
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "guid": "g",
+    "_native": {
+     "spindle_scope": "positional"
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "guid": "g",
+    "_native": {
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "guid": "g",
+    "_native": {
+     "spindle_key": "text",
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "guid": "g",
+    "_native": {},
+    "native": {
+     "spindle_scope": "positional"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "guid": "g",
+    "native": {
+     "spindle_scope": "positional"
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": "file",
+    "guid": "g",
+    "source_artefact": "l2t_filestat",
+    "_native": {
+     "spindle_key": {
+      "_obj": "file",
+      "_v": 1,
+      "file_path": "x",
+      "event_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "file",
+    "guid": "g",
+    "source_artefact": "l2t_filestat",
+    "_native": {
+     "spindle_key": {
+      "_obj": "file",
+      "_v": 1,
+      "file_path": "x",
+      "event_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "file",
+    "guid": "g",
+    "source_artefact": "l2t_filestatx",
+    "_native": {
+     "spindle_key": {
+      "_obj": "file",
+      "_v": 1,
+      "file_path": "x",
+      "event_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": "file",
+    "guid": "g",
+    "source_artefact": null,
+    "_native": {
+     "spindle_key": {
+      "_obj": "file",
+      "_v": 1,
+      "file_path": "x",
+      "event_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": "nothing",
+    "guid": "g",
+    "source_artefact": "l2t_filestat",
+    "_native": {
+     "spindle_key": {
+      "_obj": "file",
+      "_v": 1,
+      "file_path": "x",
+      "event_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": null,
+    "guid": "g",
+    "source_artefact": "l2t_filestat",
+    "_native": {
+     "spindle_key": {
+      "_obj": "file",
+      "_v": 1,
+      "file_path": "x",
+      "event_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": "file",
+    "guid": "g",
+    "source_artefact": "l2t_filestat",
+    "_native": {
+     "spindle_key": {
+      "_obj": "file",
+      "_v": 2,
+      "file_path": "x",
+      "event_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": "file",
+    "guid": "g",
+    "source_artefact": "l2t_filestat",
+    "_native": {
+     "spindle_key": {
+      "_obj": "file",
+      "_v": 1.0,
+      "file_path": "x",
+      "event_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "file",
+    "guid": "g",
+    "source_artefact": "l2t_filestat",
+    "_native": {
+     "spindle_key": {
+      "_obj": "file",
+      "_v": "1",
+      "file_path": "x",
+      "event_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": "file",
+    "guid": "g",
+    "source_artefact": "l2t_filestat",
+    "_native": {
+     "spindle_key": {
+      "_obj": "file",
+      "_v": null,
+      "file_path": "x",
+      "event_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": "file",
+    "guid": "g",
+    "source_artefact": "l2t_filestat",
+    "_native": {
+     "spindle_key": {
+      "_obj": "file",
+      "file_path": "x",
+      "event_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": "file",
+    "guid": "g",
+    "source_artefact": "l2t_filestat",
+    "_native": {
+     "spindle_key": {
+      "_obj": "file",
+      "_v": 1,
+      "file_path": "x",
+      "event_time": "x",
+      "extra": 1
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": "file",
+    "guid": "g",
+    "source_artefact": "l2t_filestat",
+    "_native": {
+     "spindle_key": {
+      "_obj": "file",
+      "_v": 1,
+      "event_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": "file",
+    "guid": "g",
+    "source_artefact": "l2t_filestat",
+    "_native": {
+     "spindle_key": {
+      "_v": 1,
+      "file_path": "x",
+      "event_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "file",
+    "guid": "g",
+    "source_artefact": "l2t_filestat",
+    "_native": {
+     "spindle_key": {
+      "_obj": "other",
+      "_v": 1,
+      "file_path": "x",
+      "event_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "file",
+    "guid": "g",
+    "source_artefact": "l2t_filestat",
+    "_native": {
+     "spindle_key": {
+      "_obj": "file",
+      "_v": 1,
+      "file_path": "x",
+      "event_time": "x"
+     },
+     "spindle_scope": "positional"
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": "file",
+    "guid": "g",
+    "source_artefact": "l2t_filestat",
+    "_native": {
+     "spindle_key": {
+      "_obj": "file",
+      "_v": 1,
+      "file_path": "x",
+      "event_time": "x"
+     },
+     "spindle_scope": "Intrinsic"
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": "file",
+    "guid": "g",
+    "source_artefact": "l2t_filestat",
+    "_native": {
+     "spindle_key": {
+      "_obj": "file",
+      "_v": 1,
+      "file_path": "x",
+      "event_time": "x"
+     },
+     "spindle_scope": null
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": "file",
+    "guid": "g",
+    "source_artefact": "l2t_filestat",
+    "_native": {
+     "spindle_key": {
+      "_obj": "file",
+      "_v": 1,
+      "file_path": "x",
+      "event_time": "x"
+     },
+     "spindle_scope": 1
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": "file",
+    "guid": "g",
+    "source_artefact": "l2t_filestat",
+    "_native": {
+     "spindle_key": {
+      "_obj": "file",
+      "_v": 1,
+      "file_path": "x",
+      "event_time": "x"
+     }
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": "file",
+    "guid": "g",
+    "source_artefact": "l2t_filestat",
+    "native": {
+     "spindle_key": {
+      "_obj": "file",
+      "_v": 1,
+      "file_path": "x",
+      "event_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "http",
+    "guid": "g",
+    "source_artefact": "l2t_firefox_cache",
+    "_native": {
+     "spindle_key": {
+      "_obj": "http",
+      "_v": 1,
+      "db_path": "x",
+      "url": "x",
+      "visit_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "http",
+    "guid": "g",
+    "source_artefact": "l2t_firefox_places",
+    "_native": {
+     "spindle_key": {
+      "_obj": "http",
+      "_v": 1,
+      "db_path": "x",
+      "url": "x",
+      "visit_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "http",
+    "guid": "g",
+    "source_artefact": "l2t_javaidx",
+    "_native": {
+     "spindle_key": {
+      "_obj": "http",
+      "_v": 1,
+      "db_path": "x",
+      "url": "x",
+      "visit_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "file",
+    "guid": "g",
+    "source_artefact": "l2t_lnk",
+    "_native": {
+     "spindle_key": {
+      "_obj": "file",
+      "_v": 1,
+      "lnk_file": "x",
+      "file_path": "x",
+      "event_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "file",
+    "guid": "g",
+    "source_artefact": "l2t_mft",
+    "_native": {
+     "spindle_key": {
+      "_obj": "file",
+      "_v": 1,
+      "file_reference": "x",
+      "event_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "http",
+    "guid": "g",
+    "source_artefact": "l2t_msiecf",
+    "_native": {
+     "spindle_key": {
+      "_obj": "http",
+      "_v": 1,
+      "db_path": "x",
+      "url": "x",
+      "visit_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "file",
+    "guid": "g",
+    "source_artefact": "l2t_recyclebin",
+    "_native": {
+     "spindle_key": {
+      "_obj": "file",
+      "_v": 1,
+      "artefact_file": "x",
+      "file_path": "x",
+      "event_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "process",
+    "guid": "g",
+    "source_artefact": "l2t_srum",
+    "_native": {
+     "spindle_key": {
+      "_obj": "process",
+      "_v": 1,
+      "application": "x",
+      "user_identifier": "x",
+      "recorded_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "flow",
+    "guid": "g",
+    "source_artefact": "l2t_srum",
+    "_native": {
+     "spindle_key": {
+      "_obj": "flow",
+      "_v": 1,
+      "application": "x",
+      "user_identifier": "x",
+      "interface_luid": "x",
+      "recorded_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "user_session",
+    "guid": "g",
+    "source_artefact": "l2t_text",
+    "_native": {
+     "spindle_key": {
+      "_obj": "user_session",
+      "_v": 1,
+      "pid": "x",
+      "user": "x",
+      "event_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "file",
+    "guid": "g",
+    "source_artefact": "l2t_usnjrnl",
+    "_native": {
+     "spindle_key": {
+      "_obj": "file",
+      "_v": 1,
+      "usn": "x",
+      "file_reference": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "user_session",
+    "guid": "g",
+    "source_artefact": "l2t_utmp",
+    "_native": {
+     "spindle_key": {
+      "_obj": "user_session",
+      "_v": 1,
+      "pid": "x",
+      "terminal": "x",
+      "event_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "user_session",
+    "guid": "g",
+    "source_artefact": "l2t_utmpx",
+    "_native": {
+     "spindle_key": {
+      "_obj": "user_session",
+      "_v": 1,
+      "pid": "x",
+      "terminal": "x",
+      "event_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "process",
+    "guid": "g",
+    "source_artefact": "plaso_exec_cron",
+    "_native": {
+     "spindle_key": {
+      "_obj": "process",
+      "_v": 1,
+      "command": "x",
+      "pid": "x",
+      "event_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "process",
+    "guid": "g",
+    "source_artefact": "plaso_exec_prefetch",
+    "_native": {
+     "spindle_key": {
+      "_obj": "process",
+      "_v": 1,
+      "exe": "x",
+      "prefetch_hash": "x",
+      "run_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "process",
+    "guid": "g",
+    "source_artefact": "plaso_exec_winreg",
+    "_native": {
+     "spindle_key": {
+      "_obj": "process",
+      "_v": 1,
+      "image_path": "x",
+      "recorded_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "process",
+    "guid": "g",
+    "source_artefact": "plaso_exec_winreg/amcache",
+    "_native": {
+     "spindle_key": {
+      "_obj": "process",
+      "_v": 1,
+      "image_path": "x",
+      "recorded_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "process",
+    "guid": "g",
+    "source_artefact": "plaso_exec_winreg/amcachex",
+    "_native": {
+     "spindle_key": {
+      "_obj": "process",
+      "_v": 1,
+      "image_path": "x",
+      "recorded_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": "process",
+    "guid": "g",
+    "source_artefact": null,
+    "_native": {
+     "spindle_key": {
+      "_obj": "process",
+      "_v": 1,
+      "image_path": "x",
+      "recorded_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": "nothing",
+    "guid": "g",
+    "source_artefact": "plaso_exec_winreg",
+    "_native": {
+     "spindle_key": {
+      "_obj": "process",
+      "_v": 1,
+      "image_path": "x",
+      "recorded_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": null,
+    "guid": "g",
+    "source_artefact": "plaso_exec_winreg",
+    "_native": {
+     "spindle_key": {
+      "_obj": "process",
+      "_v": 1,
+      "image_path": "x",
+      "recorded_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": "process",
+    "guid": "g",
+    "source_artefact": "plaso_exec_winreg",
+    "_native": {
+     "spindle_key": {
+      "_obj": "process",
+      "_v": 2,
+      "image_path": "x",
+      "recorded_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": "process",
+    "guid": "g",
+    "source_artefact": "plaso_exec_winreg",
+    "_native": {
+     "spindle_key": {
+      "_obj": "process",
+      "_v": 1.0,
+      "image_path": "x",
+      "recorded_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "process",
+    "guid": "g",
+    "source_artefact": "plaso_exec_winreg",
+    "_native": {
+     "spindle_key": {
+      "_obj": "process",
+      "_v": "1",
+      "image_path": "x",
+      "recorded_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": "process",
+    "guid": "g",
+    "source_artefact": "plaso_exec_winreg",
+    "_native": {
+     "spindle_key": {
+      "_obj": "process",
+      "_v": null,
+      "image_path": "x",
+      "recorded_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": "process",
+    "guid": "g",
+    "source_artefact": "plaso_exec_winreg",
+    "_native": {
+     "spindle_key": {
+      "_obj": "process",
+      "image_path": "x",
+      "recorded_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": "process",
+    "guid": "g",
+    "source_artefact": "plaso_exec_winreg",
+    "_native": {
+     "spindle_key": {
+      "_obj": "process",
+      "_v": 1,
+      "image_path": "x",
+      "recorded_time": "x",
+      "extra": 1
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": "process",
+    "guid": "g",
+    "source_artefact": "plaso_exec_winreg",
+    "_native": {
+     "spindle_key": {
+      "_obj": "process",
+      "_v": 1,
+      "recorded_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": "process",
+    "guid": "g",
+    "source_artefact": "plaso_exec_winreg",
+    "_native": {
+     "spindle_key": {
+      "_v": 1,
+      "image_path": "x",
+      "recorded_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "process",
+    "guid": "g",
+    "source_artefact": "plaso_exec_winreg",
+    "_native": {
+     "spindle_key": {
+      "_obj": "other",
+      "_v": 1,
+      "image_path": "x",
+      "recorded_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "process",
+    "guid": "g",
+    "source_artefact": "plaso_exec_winreg",
+    "_native": {
+     "spindle_key": {
+      "_obj": "process",
+      "_v": 1,
+      "image_path": "x",
+      "recorded_time": "x"
+     },
+     "spindle_scope": "positional"
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": "process",
+    "guid": "g",
+    "source_artefact": "plaso_exec_winreg",
+    "_native": {
+     "spindle_key": {
+      "_obj": "process",
+      "_v": 1,
+      "image_path": "x",
+      "recorded_time": "x"
+     },
+     "spindle_scope": "Intrinsic"
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": "process",
+    "guid": "g",
+    "source_artefact": "plaso_exec_winreg",
+    "_native": {
+     "spindle_key": {
+      "_obj": "process",
+      "_v": 1,
+      "image_path": "x",
+      "recorded_time": "x"
+     },
+     "spindle_scope": null
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": "process",
+    "guid": "g",
+    "source_artefact": "plaso_exec_winreg",
+    "_native": {
+     "spindle_key": {
+      "_obj": "process",
+      "_v": 1,
+      "image_path": "x",
+      "recorded_time": "x"
+     },
+     "spindle_scope": 1
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": "process",
+    "guid": "g",
+    "source_artefact": "plaso_exec_winreg",
+    "_native": {
+     "spindle_key": {
+      "_obj": "process",
+      "_v": 1,
+      "image_path": "x",
+      "recorded_time": "x"
+     }
+    }
+   },
+   "want": false
+  },
+  {
+   "row": {
+    "car_object": "process",
+    "guid": "g",
+    "source_artefact": "plaso_exec_winreg",
+    "native": {
+     "spindle_key": {
+      "_obj": "process",
+      "_v": 1,
+      "image_path": "x",
+      "recorded_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "file",
+    "guid": "g",
+    "source_artefact": "plaso_exec_winreg",
+    "_native": {
+     "spindle_key": {
+      "_obj": "file",
+      "_v": 1,
+      "file_path": "x",
+      "sha1": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "process",
+    "guid": "g",
+    "source_artefact": "plaso_exec_winreg",
+    "_native": {
+     "spindle_key": {
+      "_obj": "process",
+      "_v": 1,
+      "image_path": "x",
+      "recorded_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "process",
+    "guid": "g",
+    "source_artefact": "plaso_exec_winreg",
+    "_native": {
+     "spindle_key": {
+      "_obj": "process",
+      "_v": 1,
+      "key_path": "x",
+      "image_path": "x",
+      "event_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "process",
+    "guid": "g",
+    "source_artefact": "plaso_exec_winreg",
+    "_native": {
+     "spindle_key": {
+      "_obj": "process",
+      "_v": 1,
+      "key_path": "x",
+      "value_name": "x",
+      "event_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "file",
+    "guid": "g",
+    "source_artefact": "plaso_fseventsd",
+    "_native": {
+     "spindle_key": {
+      "_obj": "file",
+      "_v": 1,
+      "event_identifier": "x",
+      "file_path": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "file",
+    "guid": "g",
+    "source_artefact": "plaso_olecf",
+    "_native": {
+     "spindle_key": {
+      "_obj": "file",
+      "_v": 1,
+      "file_path": "x",
+      "event_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "file",
+    "guid": "g",
+    "source_artefact": "plaso_pecoff",
+    "_native": {
+     "spindle_key": {
+      "_obj": "file",
+      "_v": 1,
+      "file_path": "x",
+      "sha256": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "registry",
+    "guid": "g",
+    "source_artefact": "plaso_registry",
+    "_native": {
+     "spindle_key": {
+      "_obj": "registry",
+      "_v": 1,
+      "hive": "x",
+      "key_path": "x",
+      "last_write": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "driver",
+    "guid": "g",
+    "source_artefact": "plaso_service_drivers",
+    "_native": {
+     "spindle_key": {
+      "_obj": "driver",
+      "_v": 1,
+      "key_path": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "service",
+    "guid": "g",
+    "source_artefact": "plaso_services",
+    "_native": {
+     "spindle_key": {
+      "_obj": "service",
+      "_v": 1,
+      "key_path": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  },
+  {
+   "row": {
+    "car_object": "file",
+    "guid": "g",
+    "source_artefact": "plaso_shellitem",
+    "_native": {
+     "spindle_key": {
+      "_obj": "file",
+      "_v": 1,
+      "origin": "x",
+      "file_path": "x",
+      "event_time": "x"
+     },
+     "spindle_scope": "intrinsic"
+    }
+   },
+   "want": true
+  }
+ ],
+ "hosts": [
+  {
+   "rows": [],
+   "groups": [],
+   "scope": [
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "WIN10",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": "WIN10"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "WIN-A",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": "WIN-A"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "win-a ",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": "win-a "
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "shared",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": "shared"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "NOBODY",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": "NOBODY"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": null
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": null,
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": null
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "-",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": null
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "LocalHost",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": null
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": 5,
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": 5
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "H",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": "H"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "mixed-CASE",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": "mixed-CASE"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "CAF\u00e9",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": "CAF\u00e9"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "cafe",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": "cafe"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "WIN-A",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "native": {
+       "Host": {
+        "MachineID": " ABC-def "
+       }
+      }
+     },
+     "want": "abc-def"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "WIN-A",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "native": {
+       "Host": {
+        "MachineID": 0
+       }
+      }
+     },
+     "want": "WIN-A"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "WIN-A",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "native": {
+       "Host": {
+        "MachineID": 12
+       }
+      }
+     },
+     "want": "12"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "WIN-A",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "native": {
+       "Host": [
+        "MachineID"
+       ]
+      }
+     },
+     "want": "WIN-A"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "X",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "_source": "WD-1"
+     },
+     "want": "X"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "X",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "_source": "lane_tool_WD-1"
+     },
+     "want": "X"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "X",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "_source": "lane_toolWD-1"
+     },
+     "want": "X"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "X",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "_source": "lane_d2_hive"
+     },
+     "want": "X"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "WIN-A",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "_source": "lane_d5"
+     },
+     "want": "WIN-A"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "_source": null
+     },
+     "want": null
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "X",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "_source": "x_a"
+     },
+     "want": "X"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "X",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "_source": "f"
+     },
+     "want": "X"
+    }
+   ]
+  },
+  {
+   "rows": [
+    {
+     "case_id": "lonewolf",
+     "asset_id": "WD-1",
+     "host_id": "8b9b9f31-6016-4b10-83ef-324b62a37898",
+     "host_label": "WIN-A",
+     "disk_serial": null,
+     "volume_guid": null,
+     "image_sha256": null,
+     "name": null,
+     "registered_at": "2026-10-21T00:00:00Z",
+     "updated_at": "2026-10-21T00:00:00Z"
+    },
+    {
+     "case_id": "lonewolf",
+     "asset_id": "d2",
+     "host_id": "11111111-2222-4333-8444-555555555555",
+     "host_label": "-",
+     "disk_serial": null,
+     "volume_guid": null,
+     "image_sha256": null,
+     "name": null,
+     "registered_at": "2026-10-21T00:00:00Z",
+     "updated_at": "2026-10-21T00:00:00Z"
+    },
+    {
+     "case_id": "lonewolf",
+     "asset_id": "d3",
+     "host_id": "11111111-2222-4333-8444-555555555555",
+     "host_label": "",
+     "disk_serial": null,
+     "volume_guid": null,
+     "image_sha256": null,
+     "name": null,
+     "registered_at": "2026-10-21T00:00:00Z",
+     "updated_at": "2026-10-21T00:00:00Z"
+    },
+    {
+     "case_id": "lonewolf",
+     "asset_id": "d4",
+     "host_id": "11111111-2222-4333-8444-555555555555",
+     "host_label": null,
+     "disk_serial": null,
+     "volume_guid": null,
+     "image_sha256": null,
+     "name": null,
+     "registered_at": "2026-10-21T00:00:00Z",
+     "updated_at": "2026-10-21T00:00:00Z"
+    },
+    {
+     "case_id": "lonewolf",
+     "asset_id": "d5",
+     "host_id": null,
+     "host_label": "NOBODY",
+     "disk_serial": null,
+     "volume_guid": null,
+     "image_sha256": null,
+     "name": null,
+     "registered_at": "2026-10-21T00:00:00Z",
+     "updated_at": "2026-10-21T00:00:00Z"
+    },
+    {
+     "case_id": "lonewolf",
+     "asset_id": "d6",
+     "host_id": "",
+     "host_label": "NOBODY-2",
+     "disk_serial": null,
+     "volume_guid": null,
+     "image_sha256": null,
+     "name": null,
+     "registered_at": "2026-10-21T00:00:00Z",
+     "updated_at": "2026-10-21T00:00:00Z"
+    },
+    {
+     "case_id": "lonewolf",
+     "asset_id": "d7",
+     "host_id": "11111111-2222-4333-8444-555555555555",
+     "host_label": "Shared",
+     "disk_serial": null,
+     "volume_guid": null,
+     "image_sha256": null,
+     "name": null,
+     "registered_at": "2026-10-21T00:00:00Z",
+     "updated_at": "2026-10-21T00:00:00Z"
+    },
+    {
+     "case_id": "lonewolf",
+     "asset_id": "d8",
+     "host_id": "8b9b9f31-6016-4b10-83ef-324b62a37898",
+     "host_label": "SHARED",
+     "disk_serial": null,
+     "volume_guid": null,
+     "image_sha256": null,
+     "name": null,
+     "registered_at": "2026-10-21T00:00:00Z",
+     "updated_at": "2026-10-21T00:00:00Z"
+    },
+    {
+     "case_id": "lonewolf",
+     "asset_id": "hive",
+     "host_id": " 8b9b9f31-6016-4b10-83ef-324b62a37898 ",
+     "host_label": " WIN-A ",
+     "disk_serial": null,
+     "volume_guid": null,
+     "image_sha256": null,
+     "name": null,
+     "registered_at": "2026-10-21T00:00:00Z",
+     "updated_at": "2026-10-21T00:00:00Z"
+    },
+    {
+     "case_id": "lonewolf",
+     "asset_id": "vol-1",
+     "host_id": "8B9B9F31-6016-4B10-83EF-324B62A37898",
+     "host_label": "win-a",
+     "disk_serial": null,
+     "volume_guid": null,
+     "image_sha256": null,
+     "name": null,
+     "registered_at": "2026-10-21T00:00:00Z",
+     "updated_at": "2026-10-21T00:00:00Z"
+    },
+    {
+     "case_id": "zzz",
+     "asset_id": "WD-1",
+     "host_id": "later-case",
+     "host_label": "LATE",
+     "disk_serial": null,
+     "volume_guid": null,
+     "image_sha256": null,
+     "name": null,
+     "registered_at": "2026-10-21T00:00:00Z",
+     "updated_at": "2026-10-21T00:00:00Z"
+    }
+   ],
+   "groups": [
+    {
+     "host_id": "8b9b9f31-6016-4b10-83ef-324b62a37898",
+     "assets": [
+      "WD-1",
+      "d8",
+      "hive"
+     ],
+     "labels": [
+      "SHARED",
+      "WIN-A"
+     ],
+     "volume_guids": [],
+     "disk_serials": []
+    },
+    {
+     "host_id": "11111111-2222-4333-8444-555555555555",
+     "assets": [
+      "d2",
+      "d3",
+      "d4",
+      "d7"
+     ],
+     "labels": [
+      "Shared"
+     ],
+     "volume_guids": [],
+     "disk_serials": []
+    },
+    {
+     "host_id": "",
+     "assets": [
+      "d5",
+      "d6"
+     ],
+     "labels": [
+      "NOBODY",
+      "NOBODY-2"
+     ],
+     "volume_guids": [],
+     "disk_serials": []
+    },
+    {
+     "host_id": "8B9B9F31-6016-4B10-83EF-324B62A37898",
+     "assets": [
+      "vol-1"
+     ],
+     "labels": [
+      "win-a"
+     ],
+     "volume_guids": [],
+     "disk_serials": []
+    },
+    {
+     "host_id": "later-case",
+     "assets": [
+      "WD-1"
+     ],
+     "labels": [
+      "LATE"
+     ],
+     "volume_guids": [],
+     "disk_serials": []
+    }
+   ],
+   "scope": [
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "WIN10",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": "WIN10"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "WIN-A",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": null
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "win-a ",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": "win-a "
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "shared",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": null
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "NOBODY",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": "NOBODY"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": null
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": null,
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": null
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "-",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": null
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "LocalHost",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": null
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": 5,
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": 5
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "H",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": "H"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "mixed-CASE",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": "mixed-CASE"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "CAF\u00e9",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": "CAF\u00e9"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "cafe",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": "cafe"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "WIN-A",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "native": {
+       "Host": {
+        "MachineID": " ABC-def "
+       }
+      }
+     },
+     "want": "abc-def"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "WIN-A",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "native": {
+       "Host": {
+        "MachineID": 0
+       }
+      }
+     },
+     "want": null
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "WIN-A",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "native": {
+       "Host": {
+        "MachineID": 12
+       }
+      }
+     },
+     "want": "12"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "WIN-A",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "native": {
+       "Host": [
+        "MachineID"
+       ]
+      }
+     },
+     "want": null
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "X",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "_source": "WD-1"
+     },
+     "want": "later-case"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "X",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "_source": "lane_tool_WD-1"
+     },
+     "want": "later-case"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "X",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "_source": "lane_toolWD-1"
+     },
+     "want": "X"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "X",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "_source": "lane_d2_hive"
+     },
+     "want": "8b9b9f31-6016-4b10-83ef-324b62a37898"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "WIN-A",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "_source": "lane_d5"
+     },
+     "want": null
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "_source": null
+     },
+     "want": null
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "X",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "_source": "x_a"
+     },
+     "want": "X"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "X",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "_source": "f"
+     },
+     "want": "X"
+    }
+   ]
+  },
+  {
+   "rows": [
+    {
+     "case_id": "lonewolf",
+     "asset_id": "a",
+     "host_id": "8b9b9f31-6016-4b10-83ef-324b62a37898",
+     "host_label": "H",
+     "disk_serial": "wd-wx41a",
+     "volume_guid": "{09931F21-7FAF-44A9-81D8-1E73C14B9EAF}",
+     "image_sha256": null,
+     "name": null,
+     "registered_at": "2026-10-21T00:00:00Z",
+     "updated_at": "2026-10-21T00:00:00Z"
+    },
+    {
+     "case_id": "lonewolf",
+     "asset_id": "b",
+     "host_id": "8b9b9f31-6016-4b10-83ef-324b62a37898",
+     "host_label": "H",
+     "disk_serial": "WD WX41A",
+     "volume_guid": "09931f21-7faf-44a9-81d8-1e73c14b9eaf",
+     "image_sha256": null,
+     "name": null,
+     "registered_at": "2026-10-21T00:00:00Z",
+     "updated_at": "2026-10-21T00:00:00Z"
+    },
+    {
+     "case_id": "lonewolf",
+     "asset_id": "c",
+     "host_id": "8b9b9f31-6016-4b10-83ef-324b62a37898",
+     "host_label": "H",
+     "disk_serial": "S3R1AL",
+     "volume_guid": "nope",
+     "image_sha256": null,
+     "name": null,
+     "registered_at": "2026-10-21T00:00:00Z",
+     "updated_at": "2026-10-21T00:00:00Z"
+    },
+    {
+     "case_id": "lonewolf",
+     "asset_id": "d",
+     "host_id": "11111111-2222-4333-8444-555555555555",
+     "host_label": "MiXeD-Case",
+     "disk_serial": null,
+     "volume_guid": null,
+     "image_sha256": null,
+     "name": null,
+     "registered_at": "2026-10-21T00:00:00Z",
+     "updated_at": "2026-10-21T00:00:00Z"
+    },
+    {
+     "case_id": "lonewolf",
+     "asset_id": "e",
+     "host_id": "third",
+     "host_label": "caf\u00c9",
+     "disk_serial": null,
+     "volume_guid": null,
+     "image_sha256": null,
+     "name": null,
+     "registered_at": "2026-10-21T00:00:00Z",
+     "updated_at": "2026-10-21T00:00:00Z"
+    }
+   ],
+   "groups": [
+    {
+     "host_id": "8b9b9f31-6016-4b10-83ef-324b62a37898",
+     "assets": [
+      "a",
+      "b",
+      "c"
+     ],
+     "labels": [
+      "H"
+     ],
+     "volume_guids": [
+      "09931f21-7faf-44a9-81d8-1e73c14b9eaf"
+     ],
+     "disk_serials": [
+      "S3R1AL"
+     ]
+    },
+    {
+     "host_id": "11111111-2222-4333-8444-555555555555",
+     "assets": [
+      "d"
+     ],
+     "labels": [
+      "MiXeD-Case"
+     ],
+     "volume_guids": [],
+     "disk_serials": []
+    },
+    {
+     "host_id": "third",
+     "assets": [
+      "e"
+     ],
+     "labels": [
+      "caf\u00c9"
+     ],
+     "volume_guids": [],
+     "disk_serials": []
+    }
+   ],
+   "scope": [
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "WIN10",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": "WIN10"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "WIN-A",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": "WIN-A"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "win-a ",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": "win-a "
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "shared",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": "shared"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "NOBODY",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": "NOBODY"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": null
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": null,
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": null
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "-",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": null
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "LocalHost",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": null
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": 5,
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": 5
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "H",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": "8b9b9f31-6016-4b10-83ef-324b62a37898"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "mixed-CASE",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": "11111111-2222-4333-8444-555555555555"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "CAF\u00e9",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": "third"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "cafe",
+      "timestamp": "2026-01-01T00:00:00Z"
+     },
+     "want": "cafe"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "WIN-A",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "native": {
+       "Host": {
+        "MachineID": " ABC-def "
+       }
+      }
+     },
+     "want": "abc-def"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "WIN-A",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "native": {
+       "Host": {
+        "MachineID": 0
+       }
+      }
+     },
+     "want": "WIN-A"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "WIN-A",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "native": {
+       "Host": {
+        "MachineID": 12
+       }
+      }
+     },
+     "want": "12"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "WIN-A",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "native": {
+       "Host": [
+        "MachineID"
+       ]
+      }
+     },
+     "want": "WIN-A"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "X",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "_source": "WD-1"
+     },
+     "want": "X"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "X",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "_source": "lane_tool_WD-1"
+     },
+     "want": "X"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "X",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "_source": "lane_toolWD-1"
+     },
+     "want": "X"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "X",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "_source": "lane_d2_hive"
+     },
+     "want": "X"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "WIN-A",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "_source": "lane_d5"
+     },
+     "want": "WIN-A"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "_source": null
+     },
+     "want": null
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "X",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "_source": "x_a"
+     },
+     "want": "8b9b9f31-6016-4b10-83ef-324b62a37898"
+    },
+    {
+     "row": {
+      "car_object": "process",
+      "car_action": "create",
+      "guid": "p",
+      "source_host": "X",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "_source": "f"
+     },
+     "want": "X"
+    }
+   ]
+  }
+ ]
+}

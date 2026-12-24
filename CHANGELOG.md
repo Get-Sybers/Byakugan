@@ -54,6 +54,12 @@ All notable changes are documented here, following
   log2timeline container. Both answer as the Python pipeline does, which
   still runs. The sub-directories of a source are read in name order, where
   Python read them in the order the file system listed them.
+- The Go engine can converge a case: `byakugan-parse crosssource` writes the
+  `crosssource.jsonl` `python -m byakugan.crosssource` writes, byte for byte,
+  with the same summary. A case's L1-physical registry is read through a new
+  binary of the registry's own module, `byakugan-l1physical`
+  (`make -C go/l1physical build`), found by `$BYAKUGAN_L1PHYSICAL_BIN`,
+  beside `byakugan-parse` or on `PATH`. Not what runs yet.
 - The Go engine can check and order a written tree: `byakugan-parse verify`
   is the run-through `python -m byakugan.verify` does, with the same report
   and exit code, and `byakugan-parse timeline` writes the `timeline.jsonl`

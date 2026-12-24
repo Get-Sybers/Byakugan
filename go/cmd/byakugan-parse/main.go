@@ -71,6 +71,7 @@ func usage() {
   byakugan-parse verify [CAR_DIR]
   byakugan-parse timeline CAR_DIR [--out FILE] [--host H] [--after ISO] [--before ISO]
                           [--objects-only | --edges-only] [--in-range-only] [--entries FILE|-]
+  byakugan-parse crosssource CASE_DIR [--out FILE] [--registry DB]
 `)
 }
 
@@ -112,6 +113,8 @@ func run(args []string) int {
 		return cmdVerify(args[1:])
 	case "timeline":
 		return cmdTimeline(args[1:])
+	case "crosssource":
+		return cmdCrossSource(args[1:])
 	case "-h", "--help", "help":
 		usage()
 		return 0
