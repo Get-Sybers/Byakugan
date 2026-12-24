@@ -16,6 +16,17 @@ func Dumps(v Value) (string, error) {
 	return b.String(), nil
 }
 
+// DumpsSorted encodes v byte-identically to Python
+// json.dumps(v, sort_keys=True): Dumps with the keys of every object in
+// order.
+func DumpsSorted(v Value) (string, error) {
+	var b strings.Builder
+	if err := encode(&b, v, ", ", ": ", true, true); err != nil {
+		return "", err
+	}
+	return b.String(), nil
+}
+
 // Canonical encodes v byte-identically to Python
 // json.dumps(v, sort_keys=True, separators=(",", ":"), ensure_ascii=False) —
 // the §2.9 canonical form every deterministic id is minted over.

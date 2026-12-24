@@ -69,6 +69,9 @@ func pyRepr(v pyjson.Value) string {
 	}
 }
 
+// StrRepr is Python repr(s) for a string: how a message quotes a value.
+func StrRepr(s string) string { return strRepr(s) }
+
 // strRepr is Python repr(str): single quotes unless the string contains a
 // single quote and no double quote; \\, the quote, \n, \r, \t and other
 // C0/DEL escaped.
@@ -242,15 +245,15 @@ func PyInt(v pyjson.Value) (*big.Int, bool) {
 	}
 }
 
-// PyIntParse is Python int(s, base) for bases 10 and 16: whitespace
-// stripped, one optional sign, an optional 0x/0X prefix for base 16, digits
-// with single underscores between them (or right after the prefix). A decimal
-// digit of any script counts as the digit it is.
 // maxStrDigits is the most digits Python's int() reads in base 10 (its
 // default sys.int_info.default_max_str_digits); a longer number is refused.
 // A base that is a power of two has no limit.
 const maxStrDigits = 4300
 
+// PyIntParse is Python int(s, base) for bases 10 and 16: whitespace
+// stripped, one optional sign, an optional 0x/0X prefix for base 16, digits
+// with single underscores between them (or right after the prefix). A decimal
+// digit of any script counts as the digit it is.
 func PyIntParse(s string, base int) (*big.Int, bool) {
 	t := asciiDigits(Strip(s))
 	neg := false
@@ -281,9 +284,6 @@ func PyIntParse(s string, base int) (*big.Int, bool) {
 	return n, true
 }
 
-func isBaseDigit(c byte, base int) bool {
-	switch {
-	case c >= '0' && c <= '9':
 // asciiDigits is s with every decimal digit beyond ASCII replaced by its
 // ASCII digit, which is what int() does to a string before it parses it.
 func asciiDigits(s string) string {
@@ -311,6 +311,9 @@ func asciiDigits(s string) string {
 	return b.String()
 }
 
+func isBaseDigit(c byte, base int) bool {
+	switch {
+	case c >= '0' && c <= '9':
 		return true
 	case base == 16 && ((c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')):
 		return true

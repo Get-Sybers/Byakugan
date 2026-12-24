@@ -68,6 +68,9 @@ func usage() {
   byakugan-parse route --in FILE|DIR
   byakugan-parse build --in FILE|DIR --out DIR [--artefacts k1,k2] [--host H] [--derive]
   byakugan-parse build --batch DIR [--out ROOT] [--force] [--derive]
+  byakugan-parse verify [CAR_DIR]
+  byakugan-parse timeline CAR_DIR [--out FILE] [--host H] [--after ISO] [--before ISO]
+                          [--objects-only | --edges-only] [--in-range-only] [--entries FILE|-]
 `)
 }
 
@@ -105,6 +108,10 @@ func run(args []string) int {
 		return cmdRoute(args[1:])
 	case "build":
 		return cmdBuild(args[1:])
+	case "verify":
+		return cmdVerify(args[1:])
+	case "timeline":
+		return cmdTimeline(args[1:])
 	case "-h", "--help", "help":
 		usage()
 		return 0

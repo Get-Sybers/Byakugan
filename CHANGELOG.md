@@ -54,6 +54,13 @@ All notable changes are documented here, following
   log2timeline container. Both answer as the Python pipeline does, which
   still runs. The sub-directories of a source are read in name order, where
   Python read them in the order the file system listed them.
+- The Go engine can check and order a written tree: `byakugan-parse verify`
+  is the run-through `python -m byakugan.verify` does, with the same report
+  and exit code, and `byakugan-parse timeline` writes the `timeline.jsonl`
+  `python -m byakugan.timeline` writes, byte for byte, with the same summary
+  and filters. The Elasticsearch source of the timeline stays with the
+  Python loader; `--entries` takes entries made elsewhere. Neither is what
+  runs yet.
 - The Go engine can build: `byakugan-parse build` takes the arguments
   `python -m byakugan` takes and runs every stage in one process, a source
   in and its tree out (`--in`/`--out`), or every source under a processed
@@ -180,6 +187,11 @@ All notable changes are documented here, following
 
 ### Fixed
 
+- The Go engine reads a number as Python's `int()` does in two more cases:
+  a decimal digit of any script counts as the digit it is, and a base-10
+  number of more than 4,300 digits is refused.
+- The Go row reader takes a directory named like a tree file for a missing
+  file, as the Python reader does, where it failed.
 - `byakugan-parse` no longer dies on JSON nested millions of levels deep.
   The Go decoder had no limit on nesting, so a line of a few million opening
   brackets overflowed the stack and took the process down. It now refuses a
@@ -187,11 +199,6 @@ All notable changes are documented here, following
   error: a reader skips such a line as it skips any line it cannot decode.
 - The Go JSON decoder reads a number too large for a float as infinity and one
   too small as `0.0`, as Python's `json.loads` does. It used to reject the
-- The Go engine reads a number as Python's `int()` does in two more cases:
-  a decimal digit of any script counts as the digit it is, and a base-10
-  number of more than 4,300 digits is refused.
-- The Go row reader takes a directory named like a tree file for a missing
-  file, as the Python reader does, where it failed.
   line.
 - `make -C go gen-ir` left the built engine embedding the old `ir.json`, so
   the next `ir-check` failed until a second build. It now rebuilds after

@@ -37,6 +37,8 @@ regen: ## regenerate every generated layer, in dependency order, then run drift
 	$(PYTHON) tests/gen_go_superset_vectors.py
 	$(PYTHON) tests/gen_go_derive_vectors.py
 	$(PYTHON) tests/gen_go_pipeline_vectors.py
+	$(PYTHON) tests/gen_go_verify_vectors.py
+	$(PYTHON) tests/gen_go_timeline_vectors.py
 	$(PYTHON) SSOT/model/generate.py
 	$(PYTHON) -m byakugan.schema_gen
 	$(PYTHON) SSOT/model/projection/render_elastic.py
@@ -56,6 +58,8 @@ drift: ## every drift gate and validator: the generated layers match their sourc
 	$(PYTHON) tests/gen_go_superset_vectors.py --check
 	$(PYTHON) tests/gen_go_derive_vectors.py --check
 	$(PYTHON) tests/gen_go_pipeline_vectors.py --check
+	$(PYTHON) tests/gen_go_verify_vectors.py --check
+	$(PYTHON) tests/gen_go_timeline_vectors.py --check
 	$(PYTHON) -m byakugan.spindle --check
 	$(PYTHON) SSOT/model/generate.py --check
 	$(PYTHON) -m byakugan.schema_gen --check
