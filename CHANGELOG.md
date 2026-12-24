@@ -158,6 +158,11 @@ All notable changes are documented here, following
   version-1-shaped GUID is usually a published constant (a COM CLSID, a GPO,
   the CatRoot subsystem GUID) whose node is the NIC of the vendor machine
   that minted it. `native_ids` returned that as a hardware MAC, `enrich`
+- `byakugan-parse` no longer dies on JSON nested millions of levels deep.
+  The Go decoder had no limit on nesting, so a line of a few million opening
+  brackets overflowed the stack and took the process down. It now refuses a
+  document nested deeper than 9,998 levels, as CPython 3.13 does, with an
+  error: a reader skips such a line as it skips any line it cannot decode.
   lifted it into `mac_address`, and `crosssource` joined every host that
   mentioned the GUID at the `definitive_native_id` tier. A node now counts
   only when the GUID is RFC-variant, its embedded time is one a host-minted

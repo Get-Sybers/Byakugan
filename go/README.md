@@ -309,3 +309,6 @@ the ones that bite most often:
   so this can only differ for a raw string that holds such letters.
 - `enrich` lower-cases the same way and refuses a time it cannot order: see
   [Enrichment, step by step](#enrichment-step-by-step).
+- `pyjson` reads lists and objects nested 9,998 deep and refuses deeper
+  ones with `ErrTooDeep`. That is where CPython 3.13's `json.loads` raises
+  `RecursionError`; other Python versions draw the line elsewhere.
