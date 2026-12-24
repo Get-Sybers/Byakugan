@@ -10,6 +10,8 @@ import (
 	"math/big"
 	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
 )
@@ -242,9 +244,15 @@ func PyInt(v pyjson.Value) (*big.Int, bool) {
 
 // PyIntParse is Python int(s, base) for bases 10 and 16: whitespace
 // stripped, one optional sign, an optional 0x/0X prefix for base 16, digits
-// with single underscores between them (or right after the prefix).
+// with single underscores between them (or right after the prefix). A decimal
+// digit of any script counts as the digit it is.
+// maxStrDigits is the most digits Python's int() reads in base 10 (its
+// default sys.int_info.default_max_str_digits); a longer number is refused.
+// A base that is a power of two has no limit.
+const maxStrDigits = 4300
+
 func PyIntParse(s string, base int) (*big.Int, bool) {
-	t := Strip(s)
+	t := asciiDigits(Strip(s))
 	neg := false
 	if strings.HasPrefix(t, "+") || strings.HasPrefix(t, "-") {
 		neg = t[0] == '-'
@@ -255,11 +263,11 @@ func PyIntParse(s string, base int) (*big.Int, bool) {
 		t = strings.TrimPrefix(t, "_") // int("0x_10", 16) is legal
 	}
 	clean, ok := stripUnderscores(t)
-	if !ok || clean == "" {
+	if !ok || clean == "" || (base == 10 && len(clean) > maxStrDigits) {
 		return nil, false
 	}
-	for _, c := range clean {
-		if !isBaseDigit(byte(c), base) {
+	for i := 0; i < len(clean); i++ {
+		if !isBaseDigit(clean[i], base) {
 			return nil, false
 		}
 	}
@@ -276,6 +284,33 @@ func PyIntParse(s string, base int) (*big.Int, bool) {
 func isBaseDigit(c byte, base int) bool {
 	switch {
 	case c >= '0' && c <= '9':
+// asciiDigits is s with every decimal digit beyond ASCII replaced by its
+// ASCII digit, which is what int() does to a string before it parses it.
+func asciiDigits(s string) string {
+	plain := true
+	for i := 0; i < len(s) && plain; i++ {
+		plain = s[i] < utf8.RuneSelf
+	}
+	if plain {
+		return s
+	}
+	var b strings.Builder
+	for _, r := range s {
+		if r >= utf8.RuneSelf && unicode.IsDigit(r) {
+			// The digits of a script are ten code points in a row, zero
+			// first, and where sets of them follow each other each starts
+			// ten after the last.
+			zero := r
+			for unicode.IsDigit(zero - 1) {
+				zero--
+			}
+			r = '0' + (r-zero)%10
+		}
+		b.WriteRune(r)
+	}
+	return b.String()
+}
+
 		return true
 	case base == 16 && ((c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')):
 		return true

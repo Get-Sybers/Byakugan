@@ -168,6 +168,11 @@ func ReadJSONL(path string) ([]*pyjson.Object, error) {
 		// A missing file is an empty file, as in the Python reader.
 		return nil, nil
 	}
+	if st, serr := f.Stat(); serr == nil && st.IsDir() {
+		// Python cannot open a directory, and reads it as a missing file.
+		_ = f.Close()
+		return nil, nil
+	}
 	data, err := io.ReadAll(f)
 	_ = f.Close()
 	if err != nil {

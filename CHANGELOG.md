@@ -187,6 +187,11 @@ All notable changes are documented here, following
   error: a reader skips such a line as it skips any line it cannot decode.
 - The Go JSON decoder reads a number too large for a float as infinity and one
   too small as `0.0`, as Python's `json.loads` does. It used to reject the
+- The Go engine reads a number as Python's `int()` does in two more cases:
+  a decimal digit of any script counts as the digit it is, and a base-10
+  number of more than 4,300 digits is refused.
+- The Go row reader takes a directory named like a tree file for a missing
+  file, as the Python reader does, where it failed.
   line.
 - `make -C go gen-ir` left the built engine embedding the old `ir.json`, so
   the next `ir-check` failed until a second build. It now rebuilds after
