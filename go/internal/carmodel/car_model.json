@@ -1,0 +1,388 @@
+{
+ "generated_by": "python -m byakugan.build_data_model --write-go-model",
+ "objects": [
+  {
+   "name": "authentication",
+   "fields": [
+    "app_name",
+    "method",
+    "auth_service",
+    "auth_target",
+    "target_ad_domain",
+    "decision_reason",
+    "response_time",
+    "fqdn",
+    "hostname",
+    "ad_domain",
+    "uid",
+    "user_role",
+    "user_type",
+    "user",
+    "user_agent",
+    "target_uid",
+    "target_user_role",
+    "target_user_type",
+    "target_user"
+   ],
+   "actions": [
+    "success",
+    "failure",
+    "error"
+   ]
+  },
+  {
+   "name": "driver",
+   "fields": [
+    "fqdn",
+    "hostname",
+    "base_address",
+    "image_path",
+    "md5_hash",
+    "sha1_hash",
+    "sha256_hash",
+    "module_name",
+    "signer",
+    "pid",
+    "signature_valid"
+   ],
+   "actions": [
+    "load",
+    "metadata",
+    "unload"
+   ]
+  },
+  {
+   "name": "email",
+   "fields": [
+    "action_reason",
+    "attachment_name",
+    "attachment_size",
+    "attachment_mime_type",
+    "dest_ip",
+    "dest_port",
+    "dest_address",
+    "date",
+    "server_relay",
+    "from",
+    "smtp_uid",
+    "message_links",
+    "src_address",
+    "src_domain",
+    "return_address",
+    "message_body",
+    "subject",
+    "src_ip",
+    "src_port",
+    "message_type",
+    "to"
+   ],
+   "actions": [
+    "deliver",
+    "block",
+    "redirect",
+    "quarantine",
+    "delete"
+   ]
+  },
+  {
+   "name": "file",
+   "fields": [
+    "creation_time",
+    "file_name",
+    "fqdn",
+    "hostname",
+    "image_path",
+    "md5_hash",
+    "sha1_hash",
+    "sha256_hash",
+    "pid",
+    "ppid",
+    "previous_creation_time",
+    "signer",
+    "user",
+    "company",
+    "file_path",
+    "owner_uid",
+    "owner",
+    "content",
+    "extension",
+    "gid",
+    "group",
+    "link_target",
+    "mime_type",
+    "mode",
+    "signature_valid",
+    "uid"
+   ],
+   "actions": [
+    "access",
+    "acl_modify",
+    "content",
+    "create",
+    "delete",
+    "metadata",
+    "modify",
+    "read",
+    "timestomp",
+    "write"
+   ]
+  },
+  {
+   "name": "flow",
+   "fields": [
+    "fqdn",
+    "hostname",
+    "content",
+    "dest_ip",
+    "dest_port",
+    "src_ip",
+    "src_port",
+    "start_time",
+    "end_time",
+    "exe",
+    "image_path",
+    "packet_count",
+    "pid",
+    "ppid",
+    "proto_info",
+    "user",
+    "src_fqdn",
+    "src_hostname",
+    "dest_fqdn",
+    "dest_hostname",
+    "application_protocol",
+    "in_bytes",
+    "out_bytes",
+    "network_direction",
+    "tcp_flags",
+    "transport_protocol",
+    "uid"
+   ],
+   "actions": [
+    "content",
+    "create",
+    "end",
+    "flow",
+    "message",
+    "start"
+   ]
+  },
+  {
+   "name": "http",
+   "fields": [
+    "hostname",
+    "request_body_bytes",
+    "http_version",
+    "request_body_content",
+    "request_referrer",
+    "requester_ip_address",
+    "response_body_bytes",
+    "response_body_content",
+    "response_status_code",
+    "url_full",
+    "url_domain",
+    "url_remainder",
+    "url_scheme",
+    "user_agent_full",
+    "user_agent_name",
+    "user_agent_device",
+    "user_agent_version"
+   ],
+   "actions": [
+    "get",
+    "post",
+    "put",
+    "tunnel"
+   ]
+  },
+  {
+   "name": "module",
+   "fields": [
+    "fqdn",
+    "hostname",
+    "base_address",
+    "image_path",
+    "md5_hash",
+    "sha1_hash",
+    "sha256_hash",
+    "module_path",
+    "module_name",
+    "pid",
+    "signer",
+    "tid",
+    "signature_valid"
+   ],
+   "actions": [
+    "content",
+    "load",
+    "metadata",
+    "unload"
+   ]
+  },
+  {
+   "name": "process",
+   "fields": [
+    "fqdn",
+    "hostname",
+    "command_line",
+    "exe",
+    "image_path",
+    "md5_hash",
+    "sha1_hash",
+    "sha256_hash",
+    "parent_exe",
+    "parent_image_path",
+    "pid",
+    "ppid",
+    "sid",
+    "signer",
+    "user",
+    "integrity_level",
+    "parent_command_line",
+    "current_working_directory",
+    "env_vars",
+    "access_level",
+    "call_trace",
+    "guid",
+    "parent_guid",
+    "signature_valid",
+    "target_guid",
+    "target_pid",
+    "target_address",
+    "target_name",
+    "uid"
+   ],
+   "actions": [
+    "access",
+    "create",
+    "execute",
+    "metadata",
+    "modify",
+    "terminate"
+   ]
+  },
+  {
+   "name": "registry",
+   "fields": [
+    "fqdn",
+    "hostname",
+    "key",
+    "value",
+    "data",
+    "type",
+    "hive",
+    "image_path",
+    "pid",
+    "user",
+    "new_content"
+   ],
+   "actions": [
+    "access",
+    "add",
+    "create",
+    "delete",
+    "key_edit",
+    "modify",
+    "remove",
+    "value_edit"
+   ]
+  },
+  {
+   "name": "service",
+   "fields": [
+    "fqdn",
+    "hostname",
+    "user",
+    "command_line",
+    "exe",
+    "image_path",
+    "name",
+    "pid",
+    "ppid",
+    "uid"
+   ],
+   "actions": [
+    "access",
+    "create",
+    "delete",
+    "enumerate",
+    "metadata",
+    "modify",
+    "pause",
+    "start",
+    "stop"
+   ]
+  },
+  {
+   "name": "socket",
+   "fields": [
+    "pid",
+    "image_path",
+    "success",
+    "family",
+    "protocol",
+    "local_address",
+    "local_port",
+    "remote_port",
+    "remote_address",
+    "local_path"
+   ],
+   "actions": [
+    "bind",
+    "listen",
+    "close"
+   ]
+  },
+  {
+   "name": "thread",
+   "fields": [
+    "hostname",
+    "src_pid",
+    "src_tid",
+    "tgt_pid",
+    "tgt_tid",
+    "stack_base",
+    "stack_limit",
+    "start_address",
+    "user",
+    "user_stack_base",
+    "user_stack_limit",
+    "start_function",
+    "start_module",
+    "start_module_name",
+    "uid"
+   ],
+   "actions": [
+    "create",
+    "suspend",
+    "terminate",
+    "remote_create"
+   ]
+  },
+  {
+   "name": "user_session",
+   "fields": [
+    "dest_ip",
+    "dest_port",
+    "hostname",
+    "login_id",
+    "src_ip",
+    "src_port",
+    "user",
+    "login_type",
+    "uid",
+    "login_successful"
+   ],
+   "actions": [
+    "create",
+    "lock",
+    "login",
+    "logout",
+    "metadata",
+    "reconnect",
+    "terminate",
+    "unlock"
+   ]
+  }
+ ]
+}

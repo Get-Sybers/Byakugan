@@ -35,7 +35,9 @@ Python drift gates and the test suite.
 | `internal/normalize` | the orchestrator: variant select → action gate → exact event key order → natives → props → guid LAST |
 | `internal/adapt` | the winevt RULES table (wrapped Plaso winevt/winevtx row → EvtxECmd shape) and the jlecmd DestList flatten, ported from `byakugan/adapters/` |
 | `internal/split` | the raw-l2t container splitter (`byakugan/adapters/l2t_split.py`): physical-line `RecordId`, `L2t<Camel>` table names, plaso-µs `Timestamp` |
-| `cmd/byakugan-parse` | CLI: `parse` (adapters `none`/`winevt`/`jlecmd`, adapter-route-key fan-out) emits PyDumps event lines in input order; `split-l2t` writes the per-parser table files + a JSON summary; `ir-check` validates the embedded IR, byte-compares `--in`, and FAILS on any unported IR predicate |
+| `internal/carmodel` | the CAR object model the store lays rows out by (objects in model order, their fields and actions), embedded from the generated `car_model.json` |
+| `internal/store` | the row store, ported from `byakugan/store.py`: events in, the `car_<object>.jsonl` tree out, and the readers of a written tree; vectors under `testdata/` |
+| `cmd/byakugan-parse` | CLI: `parse` (adapters `none`/`winevt`/`jlecmd`, adapter-route-key fan-out) emits PyDumps event lines in input order; `split-l2t` writes the per-parser table files + a JSON summary; `ir-check` validates the embedded IR, byte-compares `--in`, and FAILS on any unported IR predicate; `store-export` and `store-read` write and read the row tree |
 
 ## How the pipeline uses it
 
@@ -62,6 +64,37 @@ Routing (`pipeline.ROUTES`, read back from the IR's `routes`), the decoded map t
 (`byakugan.mappings`, read back from `ir.json`), normalize's marker constructors
 (the introspection substrate for sigma/sources_model/spindle) and the Anamnesis
 `car.db` passthrough stay in Python.
+
+## The row store
+
+`internal/store` is the first stage of the engine port that follows the
+parse stage: it holds a source's events and writes and reads the
+`car_<object>.jsonl` tree, byte for byte as `byakugan/store.py` does.
+
+```sh
+byakugan-parse store-export --in EVENTS.jsonl --out-dir CAR_DIR
+byakugan-parse store-read --car-dir CAR_DIR [--objects process,file]
+```
+
+`store-export` takes one event per line (what `parse` writes, or `-` for
+stdin) and prints `{"exported": {object: rows}}`. `store-read` prints the
+events of a written tree, one per line. The Python pipeline does not call
+either yet: it still stores rows itself, and switches over when the stages
+around the store are ported.
+
+The store lays rows out by the CAR model in `internal/carmodel/car_model.json`,
+which is generated from the pinned CAR sources:
+
+```sh
+python -m byakugan.build_data_model --write-go-model
+python tests/gen_go_store_vectors.py
+```
+
+The second command records `internal/store/testdata/store_vectors.json` from
+the Python store. `make regen` runs both, `make drift` checks both, and
+`tests/test_go_store.py` compares the two stores on whole builds. Reading an
+Anamnesis `car.db` is not ported: it needs SQLite, and this module has no
+dependencies.
 
 ## Tests
 

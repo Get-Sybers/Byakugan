@@ -23,7 +23,9 @@ build: ## the Go parse engine (go/bin/byakugan-parse)
 # SSOT/model/generate.py comes before schema_gen: schema_gen reads the SSOT/model/car,
 # SSOT/model/superset and SSOT/model/relationships snapshots it writes.
 regen: ## regenerate every generated layer, in dependency order, then run drift
+	$(PYTHON) -m byakugan.build_data_model --write-go-model
 	$(MAKE) -C go gen-ir
+	$(PYTHON) tests/gen_go_store_vectors.py
 	$(PYTHON) SSOT/model/generate.py
 	$(PYTHON) -m byakugan.schema_gen
 	$(PYTHON) SSOT/model/projection/render_elastic.py
@@ -32,6 +34,8 @@ regen: ## regenerate every generated layer, in dependency order, then run drift
 drift: ## every drift gate and validator: the generated layers match their sources
 	$(MAKE) -C go gen-ir-check ir-check
 	$(MAKE) -C go/l1physical ddl-check
+	$(PYTHON) -m byakugan.build_data_model --check-go-model
+	$(PYTHON) tests/gen_go_store_vectors.py --check
 	$(PYTHON) -m byakugan.spindle --check
 	$(PYTHON) SSOT/model/generate.py --check
 	$(PYTHON) -m byakugan.schema_gen --check

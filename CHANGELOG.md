@@ -8,6 +8,13 @@ All notable changes are documented here, following
 
 ### Added
 
+- The Go engine has a row store, `go/internal/store`: the first stage of the
+  engine port after parsing. It writes and reads the `car_<object>.jsonl` tree
+  byte for byte as `byakugan/store.py` does, behind two new subcommands,
+  `byakugan-parse store-export` and `store-read`. The pipeline still uses the
+  Python store. The Go store lays rows out by
+  `go/internal/carmodel/car_model.json`, generated from the pinned CAR sources
+  (`python -m byakugan.build_data_model --write-go-model`).
 - `authentication` rows for the Security events a credential check leaves on
   the machine that performed it: Kerberos 4768 (TGT request), 4769 (service
   ticket) and 4771 (pre-authentication failed), and NTLM 4776
@@ -101,6 +108,9 @@ All notable changes are documented here, following
 
 ### Fixed
 
+- The Go JSON decoder reads a number too large for a float as infinity and one
+  too small as `0.0`, as Python's `json.loads` does. It used to reject the
+  line.
 - `make -C go gen-ir` left the built engine embedding the old `ir.json`, so
   the next `ir-check` failed until a second build. It now rebuilds after
   writing the file.

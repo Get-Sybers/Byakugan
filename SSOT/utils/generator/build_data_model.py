@@ -12,6 +12,9 @@ Nothing is committed — the models are always the pinned upstream source:
   objects keep CAR's scalar fields and gain any ATT&CK-derived actions.
 
 `--write DIR` optionally exports the built models for inspection.
+`--write-go-model` writes the CAR model the Go engine embeds
+(go/internal/carmodel/car_model.json); `--check-go-model` fails if that file
+has drifted from the pinned sources.
 """
 from __future__ import annotations
 
@@ -177,10 +180,59 @@ def write(out_dir: str) -> None:
         fh.write(_dump_rels(rels))
 
 
+def car_model() -> dict[str, dict]:
+    """{object: {"fields": [...], "actions": [...]}} in model order: fields from
+    the pinned car submodule, actions overlaid from the CAR + ATT&CK superset.
+    The one definition of the model the engines store rows by: carmodel.load()
+    returns it to Python, go_model() serialises it for Go."""
+    doc = build_car()
+    sup, _ = build_superset()
+    sup_actions = {(o["name"][0] if isinstance(o["name"], list) else o["name"]):
+                   list(o.get("actions", [])) for o in sup["objects"]}
+    out = {}
+    for o in doc["objects"]:
+        name = o["name"][0] if isinstance(o["name"], list) else o["name"]
+        out[name] = {"fields": list(o["fields"]),
+                     "actions": sup_actions.get(name, list(o["actions"]))}
+    return out
+
+
+GO_MODEL_PATH = os.path.join(_ROOT, "go", "internal", "carmodel", "car_model.json")
+
+
+def go_model() -> str:
+    """car_model() as the Go engine embeds it (GO_MODEL_PATH)."""
+    doc = {"generated_by": "python -m byakugan.build_data_model --write-go-model",
+           "objects": [{"name": name, "fields": spec["fields"], "actions": spec["actions"]}
+                       for name, spec in car_model().items()]}
+    return json.dumps(doc, indent=1) + "\n"
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="byakugan.build_data_model")
     ap.add_argument("--write", metavar="DIR", help="export the built models to DIR")
+    ap.add_argument("--write-go-model", action="store_true",
+                    help="write the CAR model the Go engine embeds")
+    ap.add_argument("--check-go-model", action="store_true",
+                    help="exit 1 if the Go engine's CAR model has drifted")
     args = ap.parse_args(argv)
+    if args.write_go_model:
+        with open(GO_MODEL_PATH, "w", encoding="utf-8") as fh:
+            fh.write(go_model())
+        print("wrote", os.path.relpath(GO_MODEL_PATH, _ROOT))
+        return 0
+    if args.check_go_model:
+        try:
+            with open(GO_MODEL_PATH, encoding="utf-8") as fh:
+                current = fh.read()
+        except OSError:
+            current = None
+        if current != go_model():
+            print(f"{os.path.relpath(GO_MODEL_PATH, _ROOT)} has drifted from the pinned sources: "
+                  "run python -m byakugan.build_data_model --write-go-model")
+            return 1
+        print("go CAR model OK:", os.path.relpath(GO_MODEL_PATH, _ROOT))
+        return 0
     car = build_car()
     superset, rels = build_superset()
     if args.write:
