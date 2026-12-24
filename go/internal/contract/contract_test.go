@@ -285,30 +285,264 @@ func TestBuildFromItsVariablesWithNothingToBuild(t *testing.T) {
 	}
 }
 
-// The sub-tools that are Python tools are started, not run here: with this
-// command's arguments, its streams and its exit code.
-func TestPythonSubtoolsAreStarted(t *testing.T) {
-	fake := t.TempDir() + "/python"
-	write(t, fake, "#!/bin/sh\necho \"ran: $*\"\nexit 3\n")
-	if err := os.Chmod(fake, 0o755); err != nil {
+// python stands in for the interpreter: a script that notes how it was
+// started in a file, says what the test tells it to on stdout and stderr, and
+// exits as told. started returns the note.
+func python(t *testing.T, stdout, stderr string, exit int) (started func() string) {
+	t.Helper()
+	dir := t.TempDir()
+	note := dir + "/started"
+	write(t, dir+"/stdout", stdout)
+	write(t, dir+"/stderr", stderr)
+	write(t, dir+"/python", fmt.Sprintf("#!/bin/sh\necho \"$*\" >> %[1]s/started\n"+
+		"echo \"key=$BYAKUGAN_LOAD_ES_API_KEY password=$BYAKUGAN_LOAD_ES_PASSWORD\" >> %[1]s/started\n"+
+		"cat %[1]s/stdout\ncat %[1]s/stderr >&2\nexit %[2]d\n", dir, exit))
+	if err := os.Chmod(dir+"/python", 0o755); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("BYAKUGAN_PYTHON", fake)
-	for _, argv := range [][]string{{"load"}, {"stix-export"}, {"cti-pull", "--since", "x"}, {"load", "dir", "--force"}, {"timeline", "dir", "--elastic", "http://es"}} {
-		code, out, _ := invoke(t, nil, argv...)
-		if want := "ran: -m byakugan " + strings.Join(argv, " ") + "\n"; code != 3 || out != want {
-			t.Errorf("%v: exit %d, %q, want exit 3 and %q", argv, code, out, want)
+	t.Setenv("BYAKUGAN_PYTHON", dir+"/python")
+	return func() string {
+		text, err := os.ReadFile(note)
+		if err != nil {
+			t.Fatalf("the interpreter was not started: %v", err)
+		}
+		return string(text)
+	}
+}
+
+func TestLoadFromItsVariables(t *testing.T) {
+	in, out := t.TempDir(), t.TempDir()
+	env := map[string]string{"BYAKUGAN_LOAD_INPUT_DIR": in, "BYAKUGAN_LOAD_OUT_DIR": out, "BYAKUGAN_LOAD_NAMESPACE": "Case 7!"}
+	started := python(t, `{"status": "ok", "mode": "bundle", "records": 12, "processed": 2, "skipped": 0, "failed": 0, "sources": ["a", "b"]}`+"\n", "the loader's report\n", 0)
+	code, printed, logged := invoke(t, env, "load")
+	s := summary(t, printed)
+	if want := "-m byakugan.elastic.load " + in + " --out " + out + " --namespace case-7-\nkey= password=\n"; started() != want {
+		t.Errorf("the loader was started as %q, want %q", started(), want)
+	}
+	for key, want := range map[string]string{"status": `"ok"`, "exit": "0", "records": "12", "processed": "2", "inputs": "2", "outputs": fmt.Sprintf("[%q]", out+"/elastic")} {
+		if got := field(t, s, key); got != want {
+			t.Errorf("%s = %s, want %s", key, got, want)
 		}
 	}
-	if code, out, _ := invoke(t, map[string]string{"BYAKUGAN_TIMELINE_ARGS": "--namespace x --elastic=http://es"}, "timeline"); code != 3 || out != "ran: -m byakugan timeline\n" {
-		t.Errorf("a timeline from Elasticsearch, from its variables: exit %d, %q", code, out)
+	if code != exitOK || logged != "the loader's report\nbyakugan load: 2 source(s), 12 record(s): bundle mode, status ok\n" {
+		t.Errorf("exit %d, logged %q", code, logged)
 	}
-	t.Setenv("BYAKUGAN_PYTHON", fake+".absent")
-	code, out, errs := invoke(t, nil, "load")
-	if s := summary(t, out); code != exitConfig || field(t, s, "status") != `"config_error"` || !strings.Contains(errs, "could not be started") {
-		t.Errorf("with no interpreter: exit %d, %s, %q", code, out, errs)
+}
+
+// The two secrets reach the loader by its environment, and are neither on
+// its command line nor in the log.
+func TestLoadPushesWithItsSecretsOffTheCommandLine(t *testing.T) {
+	in, out := t.TempDir(), t.TempDir()
+	env := map[string]string{
+		"BYAKUGAN_LOAD_INPUT_DIR": in, "BYAKUGAN_LOAD_OUT_DIR": out, "BYAKUGAN_LOAD_FORCE": "1", "BYAKUGAN_LOAD_LOG_LEVEL": "debug",
+		"BYAKUGAN_LOAD_ES_URL": "https://es:9200", "BYAKUGAN_LOAD_ES_API_KEY": "s3cret-key", "BYAKUGAN_LOAD_ES_USER": "elastic",
+		"BYAKUGAN_LOAD_ES_PASSWORD": "s3cret-pw", "BYAKUGAN_LOAD_ES_PASSWORD_FILE": "/run/pw", "BYAKUGAN_LOAD_ES_CA_FILE": "/my/ca.crt",
+		"BYAKUGAN_LOAD_KIBANA_URL": "https://kb:5601", "BYAKUGAN_LOAD_SETUP": "yes", "BYAKUGAN_LOAD_ARGS": "--extra  flag",
 	}
-	if code, out, _ := invoke(t, nil, "load", "dir"); code != exitConfig || out != "" {
-		t.Errorf("with no interpreter, and arguments: exit %d, %q", code, out)
+	started := python(t, `{"status": "partial", "mode": "push", "records": 5, "processed": 1, "failed": 2, "sources": ["a"], `+
+		`"streams": {"logs-car.file-default": {"failed": 2, "errors": ["HTTP 429", "HTTP 503"]}, `+
+		`"logs-car.process-default": {"failed": 0, "verified": false}, "logs-car.rel-default": {"failed": 0, "verified": true}}}`+"\n", "", 0)
+	code, printed, logged := invoke(t, env, "load")
+	s := summary(t, printed)
+	want := "-m byakugan.elastic.load " + in + " --out " + out + " --namespace default --force --es-url https://es:9200 --es-user elastic " +
+		"--es-password-file /run/pw --es-ca-file /my/ca.crt --kibana-url https://kb:5601 --setup --extra flag\nkey=s3cret-key password=s3cret-pw\n"
+	if started() != want {
+		t.Errorf("the loader was started as %q, want %q", started(), want)
+	}
+	if strings.Contains(logged+printed, "s3cret") || !strings.Contains(logged, "byakugan load: engine argv: "+in+" --out ") {
+		t.Errorf("the log or the summary holds a secret, or no argv: %q", logged)
+	}
+	failures := `[{"item": "logs-car.file-default", "error": "HTTP 429; HTTP 503"}, {"item": "logs-car.process-default", "error": "verification shortfall"}]`
+	if code != exitPartial || field(t, s, "status") != `"partial"` || field(t, s, "failed") != "2" || field(t, s, "failures") != failures {
+		t.Errorf("exit %d, failures %s", code, field(t, s, "failures"))
+	}
+}
+
+func TestLoadThatDoesNotLoad(t *testing.T) {
+	in, out := t.TempDir(), t.TempDir()
+	env := func(more ...string) map[string]string {
+		e := map[string]string{"BYAKUGAN_LOAD_INPUT_DIR": in, "BYAKUGAN_LOAD_OUT_DIR": out}
+		for i := 0; i < len(more); i += 2 {
+			e[more[i]] = more[i+1]
+		}
+		return e
+	}
+	python(t, "", "reading\nno materialised CAR under '"+in+"'\n", 1)
+	code, printed, logged := invoke(t, env(), "load")
+	if s := summary(t, printed); code != exitNothing || field(t, s, "status") != `"nothing"` || logged != "reading\nbyakugan load: nothing to load under "+in+"\n" {
+		t.Errorf("no tree: exit %d, %s, logged %q", code, printed, logged)
+	}
+	python(t, "", "Traceback (most recent call last):\nValueError: broken\n", 1)
+	code, printed, logged = invoke(t, env(), "load")
+	if s := summary(t, printed); code != exitConfig || field(t, s, "error") != `"ValueError: broken"` || !strings.HasSuffix(logged, "byakugan load: engine: ValueError: broken\n") {
+		t.Errorf("a loader that broke: exit %d, %s, logged %q", code, printed, logged)
+	}
+	python(t, "", "usage: load\nload: error: unrecognized arguments: --nope\n", 2)
+	code, printed, logged = invoke(t, env("BYAKUGAN_LOAD_ARGS", "--nope"), "load")
+	s := summary(t, printed)
+	if want := `"engine exited 2 (rejected arguments: ` + in + ` --out ` + out + ` --namespace default --nope)"`; code != exitConfig || field(t, s, "error") != want {
+		t.Errorf("a refused argument: exit %d, error %s, want %s", code, field(t, s, "error"), want)
+	}
+	if !strings.Contains(logged, "load: error: unrecognized arguments: --nope\n") {
+		t.Errorf("what the loader said of its arguments is lost: %q", logged)
+	}
+	python(t, `{"status": "failed", "records": 0, "failed": 1, "sources": ["a"]}`, "", 0)
+	if code, printed, _ = invoke(t, env(), "load"); code != exitNothing || field(t, summary(t, printed), "status") != `"failed"` {
+		t.Errorf("a failed load: exit %d, %s", code, printed)
+	}
+	started := python(t, "{}", "", 0)
+	for name, want := range map[string]string{"+++": `"BYAKUGAN_LOAD_NAMESPACE: '+++' has no usable slug"`, "_x": `"BYAKUGAN_LOAD_NAMESPACE: '_x' has no usable slug"`} {
+		code, printed, _ = invoke(t, env("BYAKUGAN_LOAD_NAMESPACE", name), "load")
+		if s := summary(t, printed); code != exitConfig || field(t, s, "error") != want {
+			t.Errorf("namespace %q: exit %d, %s", name, code, printed)
+		}
+	}
+	code, printed, _ = invoke(t, env("BYAKUGAN_LOAD_ES_URL", "http://es", "BYAKUGAN_LOAD_SETUP", "perhaps"), "load")
+	if s := summary(t, printed); code != exitConfig || !strings.Contains(field(t, s, "error"), "BYAKUGAN_LOAD_SETUP") {
+		t.Errorf("a bad switch: exit %d, %s", code, printed)
+	}
+	if _, err := os.Stat(os.Getenv("BYAKUGAN_PYTHON") + "/../started"); err == nil {
+		t.Errorf("the loader was started on a config error: %q", started())
+	}
+	t.Setenv("BYAKUGAN_PYTHON", in+"/no-python")
+	code, printed, _ = invoke(t, env(), "load")
+	if s := summary(t, printed); code != exitConfig || !strings.Contains(field(t, s, "error"), "could not be started") {
+		t.Errorf("with no interpreter: exit %d, %s", code, printed)
+	}
+}
+
+func TestExchangeVerbsFromTheirVariables(t *testing.T) {
+	in, out, bundles := t.TempDir(), t.TempDir(), t.TempDir()
+	write(t, in+"/b/hits.jsonl", "")
+	write(t, in+"/a.jsonl", "")
+	write(t, bundles+"/src1/stix_bundle.json", "{}")
+	write(t, bundles+"/src1/other.json", "{}")
+	for verb, c := range map[string]struct {
+		env  map[string]string
+		argv string
+	}{
+		"stix-export": {map[string]string{"BUNDLES_DIR": bundles, "RULES_DIR": "/my/rules", "CASE": "C-7", "TLP": "amber", "CONFIG": "/c.yml", "PUSH": "on", "ARGS": "--x"},
+			"--hits " + in + "/a.jsonl --hits " + in + "/b/hits.jsonl --bundle " + bundles + "/src1/stix_bundle.json --rules-dir /my/rules --case C-7 --tlp amber --config /c.yml --push --out " + out + "/bundle.json --compact --x"},
+		"stix-behaviour": {map[string]string{"DETECTIONS_DIR": "/det", "CASE": "C-7", "TLP": "green", "PRODUCER": "me", "ATTACK_INDEX": "/idx.json"},
+			"--car " + in + " --detections /det --case C-7 --tlp green --producer me --attack-index /idx.json --out " + out + "/behaviour-sightings.json --compact"},
+		"cti-pull": {map[string]string{"INPUT_DIR": in + "/absent", "SINCE": "2026-01-01", "INDEX": "i", "FROM_BUNDLE": "/b.json", "BUNDLE_OUT": "/o.json", "CONFIG": "/c.yml", "PAGE_SIZE": "50", "MAX_PAGES": "3"},
+			"--since 2026-01-01 --index i --from-bundle /b.json --bundle-out /o.json --config /c.yml --page-size 50 --max-pages 3 --out " + out + "/cti-bulk.ndjson --compact"},
+		"cti-sightings": {map[string]string{"CASE": "C-7"},
+			"--alerts " + in + "/a.jsonl --alerts " + in + "/b/hits.jsonl --case C-7 --out " + out + "/sightings.json --compact"},
+	} {
+		prefix := "BYAKUGAN_" + strings.ReplaceAll(strings.ToUpper(verb), "-", "_") + "_"
+		env := map[string]string{prefix + "INPUT_DIR": in, prefix + "OUT_DIR": out}
+		for k, v := range c.env {
+			env[prefix+k] = v
+		}
+		started := python(t, `{"ok": true, "summary": {"objects": 9}, "inputs": ["x", "y", "z"]}`+"\n", "the exchange's own summary\n", 0)
+		code, printed, logged := invoke(t, env, verb)
+		s := summary(t, printed)
+		if want := "-m byakugan.exchange " + verb + " " + c.argv + "\n"; !strings.HasPrefix(started(), want) {
+			t.Errorf("%s was started as %q, want %q", verb, started(), want)
+		}
+		if code != exitOK || field(t, s, "records") != "9" || field(t, s, "inputs") != "3" || field(t, s, "processed") != "1" || field(t, s, "outputs") != fmt.Sprintf("[%q]", out) {
+			t.Errorf("%s: exit %d, %s", verb, code, printed)
+		}
+		if want := "the exchange's own summary\nbyakugan " + verb + ": " + verb + ": ok (9 objects)\n"; logged != want {
+			t.Errorf("%s logged %q, want %q", verb, logged, want)
+		}
+	}
+}
+
+func TestExchangeThatRefuses(t *testing.T) {
+	in, out := t.TempDir(), t.TempDir()
+	env := map[string]string{"BYAKUGAN_CTI_SIGHTINGS_INPUT_DIR": in, "BYAKUGAN_CTI_SIGHTINGS_OUT_DIR": out}
+	problems := make([]string, 10)
+	for i := range problems {
+		problems[i] = fmt.Sprintf(`"problem %d"`, i)
+	}
+	python(t, `{"ok": false, "pull": {"indicators": 4}, "validation": {"errors": [`+strings.Join(problems, ", ")+`]}}`, "", 1)
+	code, printed, _ := invoke(t, env, "cti-sightings")
+	s := summary(t, printed)
+	failures, _ := get(s, "failures").([]pyjson.Value)
+	if code != exitNothing || field(t, s, "status") != `"failed"` || field(t, s, "records") != "4" || field(t, s, "inputs") != "1" || field(t, s, "failed") != "1" || len(failures) != 8 {
+		t.Errorf("a refusal: exit %d, %s", code, printed)
+	}
+	if got := field(t, s, "failures"); !strings.HasPrefix(got, `[{"item": "cti-sightings", "error": "problem 0"}, `) {
+		t.Errorf("failures = %s", got)
+	}
+	python(t, "", "cti-sightings: no OPENCTI endpoint\n", 2)
+	code, printed, logged := invoke(t, env, "cti-sightings")
+	s = summary(t, printed)
+	if want := `"engine exited 2 (rejected arguments: cti-sightings --out ` + out + `/sightings.json --compact)"`; code != exitConfig || field(t, s, "error") != want || field(t, s, "engine") != "{}" {
+		t.Errorf("a config-shaped exit: exit %d, %s", code, printed)
+	}
+	if !strings.HasPrefix(logged, "cti-sightings: no OPENCTI endpoint\n") {
+		t.Errorf("what the exchange said is lost: %q", logged)
+	}
+	for name, c := range map[string]struct{ verb, key, value, want string }{
+		"no detections": {"stix-behaviour", "BYAKUGAN_STIX_BEHAVIOUR_CASE", "C", `"BYAKUGAN_STIX_BEHAVIOUR_DETECTIONS_DIR and BYAKUGAN_STIX_BEHAVIOUR_CASE are required"`},
+		"no bundles":    {"stix-export", "BYAKUGAN_STIX_EXPORT_BUNDLES_DIR", in + "/absent", `"BYAKUGAN_STIX_EXPORT_BUNDLES_DIR ` + in + `/absent: not a readable directory"`},
+		"a bad switch":  {"stix-export", "BYAKUGAN_STIX_EXPORT_PUSH", "maybe", `"BYAKUGAN_STIX_EXPORT_PUSH: 'maybe' is not a boolean (1/true/yes/on or 0/false/no/off)"`},
+	} {
+		prefix := "BYAKUGAN_" + strings.ReplaceAll(strings.ToUpper(c.verb), "-", "_") + "_"
+		code, printed, _ := invoke(t, map[string]string{prefix + "INPUT_DIR": in, prefix + "OUT_DIR": out, c.key: c.value}, c.verb)
+		if s := summary(t, printed); code != exitConfig || field(t, s, "error") != c.want {
+			t.Errorf("%s: exit %d, error %s, want %s", name, code, field(t, s, "error"), c.want)
+		}
+	}
+}
+
+// A Python sub-tool followed by arguments is the tool's own command line,
+// with this command's streams and the tool's exit code.
+func TestPythonSubtoolsWithArgumentsAreTheToolsOwn(t *testing.T) {
+	for argv, want := range map[string]string{
+		"load dir --force":            "-m byakugan.elastic.load dir --force\n",
+		"cti-pull --since x":          "-m byakugan.exchange cti-pull --since x\n",
+		"stix-export --hits h --push": "-m byakugan.exchange stix-export --hits h --push\n",
+	} {
+		started := python(t, "its own output\n", "its own log\n", 3)
+		code, out, errs := invoke(t, nil, strings.Fields(argv)...)
+		if code != 3 || out != "its own output\n" || errs != "its own log\n" || !strings.HasPrefix(started(), want) {
+			t.Errorf("%s: exit %d, %q, %q, started as %q", argv, code, out, errs, started())
+		}
+	}
+	t.Setenv("BYAKUGAN_PYTHON", t.TempDir()+"/no-python")
+	if code, out, errs := invoke(t, nil, "load", "dir"); code != exitConfig || out != "" || !strings.Contains(errs, "could not be started") {
+		t.Errorf("with no interpreter: exit %d, %q, %q", code, out, errs)
+	}
+}
+
+// A timeline from Elasticsearch takes its entries from the loader's reader,
+// and is then the same timeline: filtered, ordered and written here.
+func TestTimelineFromElasticsearch(t *testing.T) {
+	out := t.TempDir()
+	entries := `{"timestamp": "2020-01-01T00:00:02Z", "kind": "object", "object": "process", "source_host": "H", "guid": "p-2"}` + "\n" +
+		`{"timestamp": "2020-01-01T00:00:01Z", "kind": "relationship", "relationship": "created", "source_host": "H"}` + "\n" +
+		`{"timestamp": "2020-01-01T00:00:01Z", "kind": "object", "object": "process", "source_host": "H", "guid": "p-1"}` + "\n"
+	started := python(t, entries, "", 0)
+	env := map[string]string{"BYAKUGAN_TIMELINE_INPUT_DIR": t.TempDir(), "BYAKUGAN_TIMELINE_OUT_DIR": out,
+		"BYAKUGAN_TIMELINE_ARGS": "--elastic http://es:9200 --namespace case-7 --es-api-key k --objects-only"}
+	code, printed, logged := invoke(t, env, "timeline")
+	s := summary(t, printed)
+	if code != exitOK || field(t, s, "records") != "2" || logged != "byakugan timeline: timeline "+out+"/timeline.jsonl: 2 entries\n" {
+		t.Fatalf("exit %d, %s, logged %q", code, printed, logged)
+	}
+	// the reader's own flags are passed on in name order, which is nothing to it
+	if want := "-m byakugan.elastic.entries --elastic http://es:9200 --es-api-key k --namespace case-7\n"; !strings.HasPrefix(started(), want) {
+		t.Errorf("the reader was started as %q, want %q", started(), want)
+	}
+	written, err := os.ReadFile(out + "/timeline.jsonl")
+	if err != nil || strings.Count(string(written), "\n") != 2 || !strings.HasPrefix(string(written), `{"timestamp": "2020-01-01T00:00:01Z", "kind": "object"`) {
+		t.Errorf("the timeline is %q (%v)", written, err)
+	}
+
+	python(t, entries[:40], "--elastic http://es:9200: <urlopen error [Errno 111] Connection refused>\n", 1)
+	env["BYAKUGAN_TIMELINE_FORCE"] = "1"
+	code, printed, logged = invoke(t, env, "timeline")
+	s = summary(t, printed)
+	want := "--elastic http://es:9200: <urlopen error [Errno 111] Connection refused>"
+	if code != exitConfig || field(t, s, "error") != fmt.Sprintf("%q", want) || logged != "byakugan timeline: engine: "+want+"\n" {
+		t.Errorf("a reader that could not connect: exit %d, %s, logged %q", code, printed, logged)
+	}
+	// by itself the command says the same, once, and exits 1
+	if code, printed, logged = invoke(t, nil, "timeline", out, "--elastic", "http://es:9200"); code != 1 || printed != "" || logged != want+"\n" {
+		t.Errorf("as its own command: exit %d, %q, %q", code, printed, logged)
 	}
 }

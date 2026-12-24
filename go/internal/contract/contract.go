@@ -18,10 +18,11 @@
 // A sub-tool followed by arguments is the engine's own command, with its own
 // output and exit code: `byakugan timeline <car_dir> [flags]`.
 //
-// Five sub-tools are tools that stay Python, the Elastic loader (`load`) and
-// the STIX exchange (`stix-export`, `stix-behaviour`, `cti-pull`,
-// `cti-sightings`): this command starts them as `python -m byakugan <sub-tool>`
-// and passes on what they print and how they exit.
+// Five sub-tools drive tools that stay Python: `load` (the Elastic loader) and
+// `stix-export`, `stix-behaviour`, `cti-pull`, `cti-sightings` (the STIX
+// exchange). The contract is this command's for them too: it reads their
+// variables, starts the tool's own command line with the arguments they come
+// to, and makes the summary line from what the tool prints.
 //
 // tests/test_go_cli.py holds this command to the Python one.
 package contract
@@ -34,7 +35,7 @@ import (
 	"io/fs"
 	"math"
 	"os"
-	"os/exec"
+	"regexp"
 	"sort"
 	"strings"
 	"syscall"
@@ -67,8 +68,6 @@ const (
 var (
 	exchange = []string{"stix-export", "stix-behaviour", "cti-pull", "cti-sightings"}
 	subtools = append([]string{"build", "timeline", "verify", "car-vocab", "load"}, exchange...)
-	// inPython are the sub-tools that are Python tools, started by this command.
-	inPython = map[string]bool{"load": true, "stix-export": true, "stix-behaviour": true, "cti-pull": true, "cti-sightings": true}
 	levels   = map[string]int{"error": 0, "warn": 1, "info": 2, "debug": 3}
 	yes      = map[string]bool{"1": true, "true": true, "yes": true, "on": true}
 	no       = map[string]bool{"": true, "0": true, "false": true, "no": true, "off": true}
@@ -161,6 +160,11 @@ func (c *Config) get(suffix, def string) string {
 	return def
 }
 
+// explicit is the variable as it was set, with no default: "" when it is
+// unset or empty. It is for a variable whose default depends on what is
+// there, where a value that was set is used as given.
+func (c *Config) explicit(suffix string) string { return c.io.Env(c.Prefix + "_" + suffix) }
+
 func (c *Config) boolean(suffix, def string) (bool, error) {
 	raw := record.PyLower(record.Strip(c.get(suffix, def)))
 	switch {
@@ -188,7 +192,7 @@ func (c *Config) ensureWritable(path string) error {
 	return nil
 }
 
-func newConfig(subtool string, stdio IO, outOptional bool) (*Config, error) {
+func newConfig(subtool string, stdio IO, outOptional, inOptional bool) (*Config, error) {
 	c := &Config{
 		Subtool: subtool, io: stdio,
 		Prefix: strings.ToUpper(Tool) + "_" + strings.ReplaceAll(strings.ToUpper(subtool), "-", "_"),
@@ -203,7 +207,7 @@ func newConfig(subtool string, stdio IO, outOptional bool) (*Config, error) {
 	if c.level, known = levels[level]; !known {
 		return nil, fmt.Errorf("%s_LOG_LEVEL: %s is not one of error|warn|info|debug", c.Prefix, record.StrRepr(level))
 	}
-	if !pypath.IsDir(c.InputDir) {
+	if !inOptional && !pypath.IsDir(c.InputDir) {
 		return nil, fmt.Errorf("%s_INPUT_DIR %s: not a readable directory", c.Prefix, c.InputDir)
 	}
 	explicit := stdio.Env(c.Prefix + "_OUT_DIR")
@@ -528,46 +532,372 @@ func configError(c *Config, r *run, err error) int {
 	return r.finish("config_error", exitConfig)
 }
 
-var runners = map[string]func(*Config, *run) int{"build": build, "timeline": timelineRun, "verify": verifyRun}
+// tool runs a Python tool's own command line with its stdout caught, where it
+// prints its own summary. What it says on stderr is passed on.
+func tool(c *Config, r *run, t commands.Run) (ran commands.Ran, ok bool) {
+	t.Stderr = c.io.Stderr
+	c.log(3, "engine argv: %s", strings.Join(t.Args, " "))
+	ran, err := t.Do()
+	if err != nil {
+		configError(c, r, err)
+		return ran, false
+	}
+	return ran, true
+}
+
+// refusedArgs is what a tool that exited on its arguments is reported as.
+func refusedArgs(code int, argv []string) string {
+	return fmt.Sprintf("engine exited %d (rejected arguments: %s)", code, strings.Join(argv, " "))
+}
+
+func object(v pyjson.Value) *pyjson.Object {
+	if o, ok := v.(*pyjson.Object); ok {
+		return o
+	}
+	return pyjson.NewObject()
+}
+
+func list(v pyjson.Value) []pyjson.Value {
+	l, _ := v.([]pyjson.Value)
+	return l
+}
+
+const (
+	defaultCAFile = "/certs/ca/ca.crt"
+	defaultRules  = "/rules"
+)
+
+var namespaceJunk = regexp.MustCompile(`[^a-z0-9_-]+`)
+
+// slugifyNamespace makes BYAKUGAN_LOAD_NAMESPACE a slug: lower-cased, with
+// every run of characters outside [a-z0-9_-] made one '-'. It is refused when
+// that is empty or starts with '-', '_' or '+', which an Elastic data-stream
+// namespace may not.
+func slugifyNamespace(raw string) (string, bool) {
+	slug := namespaceJunk.ReplaceAllString(record.PyLower(raw), "-")
+	if slug == "" || strings.ContainsRune("-_+", rune(slug[0])) {
+		return "", false
+	}
+	return slug, true
+}
+
+// load is `byakugan load`: BYAKUGAN_LOAD_* made the Elastic loader's own
+// arguments. With no BYAKUGAN_LOAD_ES_URL it only writes the bulk files and
+// never touches the network; the ES_*, KIBANA_URL and SETUP variables are
+// read only when there is one.
+func load(c *Config, r *run) int {
+	s := r.summary
+	raw := c.get("NAMESPACE", "default")
+	namespace, usable := slugifyNamespace(raw)
+	if !usable {
+		s.Set("error", fmt.Sprintf("%s_NAMESPACE: %s has no usable slug", c.Prefix, record.StrRepr(raw)))
+		return r.finish("config_error", exitConfig)
+	}
+	argv := []string{c.InputDir, "--out", c.OutDir, "--namespace", namespace}
+	if c.Force {
+		argv = append(argv, "--force")
+	}
+	var env []string
+	if url := c.get("ES_URL", ""); url != "" {
+		argv = append(argv, "--es-url", url)
+		// these two go by the environment, under the names they came by, which
+		// the loader reads when its flags do not give them: a command line can
+		// be read by every process on the machine
+		for _, suffix := range []string{"ES_API_KEY", "ES_PASSWORD"} {
+			if value := c.get(suffix, ""); value != "" {
+				env = append(env, c.Prefix+"_"+suffix+"="+value)
+			}
+		}
+		for _, flag := range []string{"ES_USER", "ES_PASSWORD_FILE"} {
+			if value := c.get(flag, ""); value != "" {
+				argv = append(argv, "--"+strings.ReplaceAll(strings.ToLower(flag), "_", "-"), value)
+			}
+		}
+		// the default CA is used only when the certs mount is there; a path
+		// that was set is passed on as given
+		ca := c.explicit("ES_CA_FILE")
+		if st, err := os.Stat(defaultCAFile); ca == "" && err == nil && st.Mode().IsRegular() {
+			ca = defaultCAFile
+		}
+		if ca != "" {
+			argv = append(argv, "--es-ca-file", ca)
+		}
+		if kibana := c.get("KIBANA_URL", ""); kibana != "" {
+			argv = append(argv, "--kibana-url", kibana)
+		}
+		setup, err := c.boolean("SETUP", "0")
+		if err != nil {
+			return configError(c, r, err)
+		}
+		if setup {
+			argv = append(argv, "--setup")
+		}
+	}
+	argv = append(argv, strings.Fields(c.get("ARGS", ""))...)
+	ran, ok := tool(c, r, commands.Run{Module: commands.LoaderModule, Args: argv, Env: env, Withhold: true})
+	if !ok {
+		return exitConfig
+	}
+	if ran.Code != 0 {
+		message := ran.Message
+		switch {
+		case ran.Code == 2:
+			if message != "" { // argparse's own last line says which argument
+				fmt.Fprintln(c.io.Stderr, message)
+			}
+			message = refusedArgs(ran.Code, argv)
+		case strings.HasPrefix(message, "no materialised CAR"):
+			c.log(1, "nothing to load under %s", c.InputDir)
+			return r.finish("nothing", exitNothing)
+		case message == "":
+			message = fmt.Sprintf("engine exited %d", ran.Code)
+		}
+		s.Set("error", message)
+		c.log(0, "engine: %s", message)
+		return r.finish("config_error", exitConfig)
+	}
+	made := engineJSON(ran.Stdout, c, s, pyjson.NewObject())
+	s.Set("engine", made)
+	e := object(made)
+	for _, key := range []string{"records", "processed", "skipped", "failed"} {
+		s.Set(key, count(number(get(e, key))))
+	}
+	s.Set("inputs", count(len(list(get(e, "sources")))))
+	s.Set("outputs", strs([]string{pypath.Join(c.OutDir, "elastic")}))
+	if number(get(e, "failed")) > 0 {
+		var failures []pyjson.Value
+		streams := object(get(e, "streams"))
+		for _, name := range streams.Keys() {
+			info := object(get(streams, name))
+			item := pyjson.NewObject()
+			item.Set("item", name)
+			switch {
+			case record.Truthy(get(info, "failed")):
+				var errs []string
+				for _, v := range list(get(info, "errors")) {
+					errs = append(errs, record.PyStr(v))
+				}
+				item.Set("error", orText(strings.Join(errs, "; "), "push failed"))
+			case get(info, "verified") == false:
+				why := "verification shortfall"
+				if v := get(info, "verify_error"); record.Truthy(v) {
+					why = record.PyStr(v)
+				}
+				item.Set("error", why)
+			default:
+				continue
+			}
+			failures = append(failures, item)
+		}
+		if len(failures) > 0 {
+			s.Set("failures", failures)
+		}
+	}
+	status, mode := "ok", "bundle"
+	if v, ok := e.Get("status"); ok {
+		status = record.PyStr(v)
+	}
+	if v, ok := e.Get("mode"); ok {
+		mode = record.PyStr(v)
+	}
+	c.log(2, "%d source(s), %d record(s): %s mode, status %s", len(list(get(e, "sources"))), number(get(e, "records")), mode, status)
+	switch status {
+	case "partial":
+		return r.finish("partial", exitPartial)
+	case "failed":
+		return r.finish("failed", exitNothing)
+	}
+	return r.finish("ok", exitOK)
+}
+
+func orText(text, otherwise string) string {
+	if text == "" {
+		return otherwise
+	}
+	return text
+}
+
+// walkFiles is every file under root, in path order.
+func walkFiles(root string) []string {
+	var found []string
+	pypath.Walk(root, func(dir string, files []string) {
+		for _, name := range files {
+			found = append(found, pypath.Join(dir, name))
+		}
+	})
+	sort.Strings(found)
+	return found
+}
+
+// exchangeArgv is the arguments an exchange verb's variables come to.
+func exchangeArgv(c *Config, verb string) ([]string, error) {
+	argv := []string{verb}
+	flags := func(names ...string) {
+		for _, name := range names {
+			if value := c.get(name, ""); value != "" {
+				argv = append(argv, "--"+strings.ReplaceAll(strings.ToLower(name), "_", "-"), value)
+			}
+		}
+	}
+	push := func() error {
+		on, err := c.boolean("PUSH", "0")
+		if on {
+			argv = append(argv, "--push")
+		}
+		return err
+	}
+	switch verb {
+	case "stix-export":
+		for _, path := range walkFiles(c.InputDir) {
+			argv = append(argv, "--hits", path)
+		}
+		if bundles := c.get("BUNDLES_DIR", ""); bundles != "" {
+			if !pypath.IsDir(bundles) {
+				return nil, fmt.Errorf("%s_BUNDLES_DIR %s: not a readable directory", c.Prefix, bundles)
+			}
+			for _, path := range walkFiles(bundles) {
+				if pypath.Basename(path) == "stix_bundle.json" {
+					argv = append(argv, "--bundle", path)
+				}
+			}
+		}
+		// like load's CA: the /rules mount is used only when it is there, and
+		// a path that was set is passed on as given
+		rules := c.explicit("RULES_DIR")
+		if rules == "" && pypath.IsDir(defaultRules) {
+			rules = defaultRules
+		}
+		if rules != "" {
+			argv = append(argv, "--rules-dir", rules)
+		}
+		flags("CASE", "TLP", "CONFIG")
+		if err := push(); err != nil {
+			return nil, err
+		}
+		argv = append(argv, "--out", pypath.Join(c.OutDir, "bundle.json"))
+	case "stix-behaviour":
+		detections, caseName := c.get("DETECTIONS_DIR", ""), c.get("CASE", "")
+		if detections == "" || caseName == "" {
+			return nil, fmt.Errorf("%s_DETECTIONS_DIR and %s_CASE are required", c.Prefix, c.Prefix)
+		}
+		argv = append(argv, "--car", c.InputDir, "--detections", detections, "--case", caseName)
+		flags("TLP", "PRODUCER", "ATTACK_INDEX")
+		argv = append(argv, "--out", pypath.Join(c.OutDir, "behaviour-sightings.json"))
+	case "cti-pull":
+		flags("SINCE", "INDEX", "FROM_BUNDLE", "BUNDLE_OUT", "CONFIG", "PAGE_SIZE", "MAX_PAGES")
+		argv = append(argv, "--out", pypath.Join(c.OutDir, "cti-bulk.ndjson"))
+	default: // cti-sightings
+		for _, path := range walkFiles(c.InputDir) {
+			argv = append(argv, "--alerts", path)
+		}
+		flags("CASE", "TLP", "CONFIG")
+		if err := push(); err != nil {
+			return nil, err
+		}
+		argv = append(argv, "--out", pypath.Join(c.OutDir, "sightings.json"))
+	}
+	argv = append(argv, "--compact")
+	return append(argv, strings.Fields(c.get("ARGS", ""))...), nil
+}
+
+// exchangeRun is one verb of the STIX exchange from its variables. The
+// OpenCTI connection rides the shared BYAKUGAN_OPENCTI_URL, _TOKEN and
+// _CONNECTOR_ID variables, which the tool reads itself: never its arguments.
+func exchangeRun(c *Config, r *run) int {
+	s := r.summary
+	argv, err := exchangeArgv(c, c.Subtool)
+	if err != nil {
+		return configError(c, r, err)
+	}
+	ran, ok := tool(c, r, commands.Run{Module: commands.ExchangeModule, Args: argv})
+	if !ok {
+		return exitConfig
+	}
+	made := engineJSON(ran.Stdout, c, s, pyjson.NewObject())
+	s.Set("engine", made)
+	e := object(made)
+	// exit 1 is the exchange's own verdict (a validation, a push or a pull
+	// refused, with its summary printed); anything else it did not expect
+	if ran.Code != 0 && ran.Code != 1 {
+		message := refusedArgs(ran.Code, argv)
+		s.Set("error", message)
+		c.log(0, "engine: %s", message)
+		return r.finish("config_error", exitConfig)
+	}
+	records := number(get(object(get(e, "summary")), "objects"))
+	if records == 0 {
+		records = number(get(object(get(e, "pull")), "indicators"))
+	}
+	inputs := len(list(get(e, "inputs")))
+	if inputs == 0 {
+		inputs = 1
+	}
+	done := ran.Code == 0
+	s.Set("records", count(records))
+	s.Set("inputs", count(inputs))
+	s.Set("processed", count(map[bool]int{true: 1}[done]))
+	s.Set("failed", count(map[bool]int{false: 1}[done]))
+	s.Set("outputs", strs([]string{c.OutDir}))
+	problems := list(get(object(get(e, "validation")), "errors"))
+	if len(problems) > 8 {
+		problems = problems[:8]
+	}
+	if !done && len(problems) > 0 {
+		failures := make([]pyjson.Value, len(problems))
+		for i, problem := range problems {
+			item := pyjson.NewObject()
+			item.Set("item", c.Subtool)
+			item.Set("error", record.PyStr(problem))
+			failures[i] = item
+		}
+		s.Set("failures", failures)
+	}
+	if done {
+		c.log(2, "%s: ok (%d objects)", c.Subtool, records)
+		return r.finish("ok", exitOK)
+	}
+	c.log(2, "%s: failed (%d objects)", c.Subtool, records)
+	return r.finish("failed", exitNothing)
+}
+
+func isExchange(subtool string) bool {
+	for _, verb := range exchange {
+		if verb == subtool {
+			return true
+		}
+	}
+	return false
+}
+
+// runner is what runs a sub-tool from its variables: nil for a name that is
+// not one.
+func runner(subtool string) func(*Config, *run) int {
+	switch {
+	case subtool == "build":
+		return build
+	case subtool == "timeline":
+		return timelineRun
+	case subtool == "verify":
+		return verifyRun
+	case subtool == "load":
+		return load
+	case isExchange(subtool):
+		return exchangeRun
+	}
+	return nil
+}
 
 // batch runs one sub-tool from its variables. The one summary line goes to
 // stdout and everything else to stderr.
 func batch(subtool string, stdio IO) int {
 	r := newRun(subtool, stdio)
-	c, err := newConfig(subtool, stdio, subtool == "verify")
+	c, err := newConfig(subtool, stdio, subtool == "verify", subtool == "cti-pull")
 	if err != nil {
 		r.summary.Set("error", err.Error())
 		fmt.Fprintf(stdio.Stderr, "%s %s: config error: %s\n", Tool, subtool, err)
 		return r.finish("config_error", exitConfig)
 	}
-	return runners[subtool](c, r)
-}
-
-// python hands a sub-tool that is a Python tool to the Python command, with
-// this command's arguments, and returns how it exited. Without an interpreter
-// it is a config error, with a summary line when a sub-tool was to run from
-// its variables.
-func python(argv []string, stdio IO, summarise bool) int {
-	cmd, err := commands.Python(Tool, argv...)
-	if err == nil {
-		cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, stdio.Stdout, stdio.Stderr
-		err = cmd.Run()
-		var exited *exec.ExitError
-		switch {
-		case err == nil:
-			return exitOK
-		case errors.As(err, &exited):
-			return exited.ExitCode()
-		}
-		err = fmt.Errorf("the Python tool could not be started: %w", err)
-	}
-	fmt.Fprintf(stdio.Stderr, "%s %s: %s\n", Tool, argv[0], err)
-	if summarise {
-		r := newRun(argv[0], stdio)
-		r.summary.Set("error", err.Error())
-		return r.finish("config_error", exitConfig)
-	}
-	return exitConfig
+	return runner(subtool)(c, r)
 }
 
 func carVocab(stdio IO) int {
@@ -616,17 +946,6 @@ func usage(stderr io.Writer) {
 			"       byakugan --version | --print-contract\n")
 }
 
-// elastic reports whether a timeline is asked for from Elasticsearch, which
-// is the Python loader's to read.
-func elastic(args []string) bool {
-	for _, a := range args {
-		if a == "--elastic" || strings.HasPrefix(a, "--elastic=") {
-			return true
-		}
-	}
-	return false
-}
-
 // Main is the command: it runs the sub-tool the arguments name and returns
 // the exit code.
 func Main(argv []string, stdio IO) int {
@@ -646,9 +965,7 @@ func Main(argv []string, stdio IO) int {
 		switch {
 		case head == "car-vocab":
 			return carVocab(stdio)
-		case inPython[head], head == "timeline" && elastic(strings.Fields(stdio.Env("BYAKUGAN_TIMELINE_ARGS"))):
-			return python(argv, stdio, true)
-		case runners[head] != nil:
+		case runner(head) != nil:
 			return batch(head, stdio)
 		}
 	}
@@ -658,10 +975,12 @@ func Main(argv []string, stdio IO) int {
 		r.summary.Set("error", fmt.Sprintf("no sub-tool named (%s)", strings.Join(subtools, "|")))
 		return r.finish("config_error", exitConfig)
 	}
-	// with arguments: the engine's own command
+	// with arguments: the engine's own command, or the Python tool's
 	switch head := argv[0]; {
-	case inPython[head], head == "timeline" && elastic(argv):
-		return python(argv, stdio, false)
+	case head == "load":
+		return commands.PassThrough(commands.LoaderModule, argv[1:], stdio.Stdout, stdio.Stderr)
+	case isExchange(head):
+		return commands.PassThrough(commands.ExchangeModule, argv, stdio.Stdout, stdio.Stderr)
 	case head == "timeline":
 		return commands.Timeline(argv[1:], stdio.Stdout, stdio.Stderr).Exit(stdio.Stderr)
 	case head == "verify":

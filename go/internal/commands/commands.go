@@ -6,6 +6,7 @@
 package commands
 
 import (
+	"bytes"
 	"errors"
 	"flag"
 	"fmt"
@@ -94,12 +95,19 @@ func given(fs *flag.FlagSet, name string, value *string) *string {
 }
 
 // PythonEnv names the Python interpreter that runs the tools which stay
-// Python (the Elastic loader, the STIX exchange), where it is not python3 or
-// python on PATH.
+// Python, where it is not python3 or python on PATH.
 const PythonEnv = "BYAKUGAN_PYTHON"
 
-// Python returns a command that runs a module of the byakugan Python package
-// with the given arguments, as `python -m <module> <args>`.
+// The tools that stay Python, by the module each is run as.
+const (
+	LoaderModule   = "byakugan.elastic.load"    // the Elastic loader
+	EntriesModule  = "byakugan.elastic.entries" // the timeline's Elasticsearch source
+	ExchangeModule = "byakugan.exchange"        // the STIX exchange: its four verbs
+	StixModule     = "byakugan.stix"            // the STIX projection of a built tree
+)
+
+// Python returns a command that runs a Python tool with the given arguments,
+// as `python -m <module> <args>`.
 func Python(module string, args ...string) (*exec.Cmd, error) {
 	bin := os.Getenv(PythonEnv)
 	if bin == "" {
@@ -117,33 +125,157 @@ func Python(module string, args ...string) (*exec.Cmd, error) {
 	return exec.Command(bin, append([]string{"-m", module}, args...)...), nil
 }
 
+// A Ran is how a Python tool ended: its exit code, what it printed, and, when
+// asked for, the line it stopped on.
+type Ran struct {
+	Code    int
+	Stdout  string
+	Message string
+}
+
+// A Run is how to run a Python tool with its stdout caught.
+type Run struct {
+	Module string
+	Args   []string
+	// Env is added to the tool's environment, as KEY=value.
+	Env []string
+	// Stderr is where what the tool says on stderr goes, as it comes.
+	Stderr io.Writer
+	// Withhold keeps back the last line the tool says on stderr when it does
+	// not exit 0, and returns it as the message. A tool that stops on a
+	// message (SystemExit with one) says it last, and the caller reports it
+	// in its own words.
+	Withhold bool
+}
+
+// Do runs the tool. The error is for a tool that could not be started.
+func (r Run) Do() (Ran, error) {
+	cmd, err := Python(r.Module, r.Args...)
+	if err != nil {
+		return Ran{}, err
+	}
+	var stdout bytes.Buffer
+	tail := &lastLine{to: r.Stderr, hold: r.Withhold}
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, &stdout, tail
+	cmd.Env = append(os.Environ(), r.Env...)
+	err = cmd.Run()
+	ran := Ran{Stdout: stdout.String()}
+	var exited *exec.ExitError
+	switch {
+	case err == nil:
+	case errors.As(err, &exited):
+		ran.Code = exited.ExitCode()
+	default:
+		return Ran{}, fmt.Errorf("%s could not be started: %w", r.Module, err)
+	}
+	ran.Message = tail.end(ran.Code == 0)
+	return ran, nil
+}
+
+// PassThrough runs a Python tool as itself, with this process's streams, and
+// returns its exit code: 2 when it could not be started, which it says.
+func PassThrough(module string, args []string, stdout, stderr io.Writer) int {
+	cmd, err := Python(module, args...)
+	if err == nil {
+		cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, stdout, stderr
+		err = cmd.Run()
+		var exited *exec.ExitError
+		switch {
+		case err == nil:
+			return 0
+		case errors.As(err, &exited):
+			return exited.ExitCode()
+		}
+		err = fmt.Errorf("%s could not be started: %w", module, err)
+	}
+	fmt.Fprintf(stderr, "byakugan: %s\n", err)
+	return 2
+}
+
+// lastLine passes on what is written to it, a line behind when it holds: the
+// last line is kept until the writer is known to have ended well or not.
+type lastLine struct {
+	to   io.Writer
+	hold bool
+	kept []byte
+}
+
+func (l *lastLine) Write(p []byte) (int, error) {
+	if !l.hold {
+		return l.to.Write(p)
+	}
+	l.kept = append(l.kept, p...)
+	body := bytes.TrimSuffix(l.kept, []byte("\n"))
+	if i := bytes.LastIndexByte(body, '\n'); i >= 0 {
+		if _, err := l.to.Write(l.kept[:i+1]); err != nil {
+			return 0, err
+		}
+		l.kept = append(l.kept[:0], l.kept[i+1:]...)
+	}
+	return len(p), nil
+}
+
+// end passes on the line kept when the writer ended well, and returns it as
+// the message it stopped on when it did not.
+func (l *lastLine) end(well bool) string {
+	if !l.hold {
+		return ""
+	}
+	if well {
+		_, _ = l.to.Write(l.kept)
+		return ""
+	}
+	return strings.TrimRight(string(l.kept), "\r\n")
+}
+
 // stixExport runs the STIX projection over a built tree and returns its
 // summary. The projection is Python: `python -m byakugan.stix export`.
-func stixExport(carDir, caseName string) (pyjson.Value, error) {
+func stixExport(carDir, caseName string, stderr io.Writer) (pyjson.Value, error) {
 	args := []string{"export", carDir}
 	if caseName != "" {
 		args = append(args, "--case", caseName)
 	}
-	cmd, err := Python("byakugan.stix", args...)
+	ran, err := Run{Module: StixModule, Args: args, Stderr: stderr, Withhold: true}.Do()
 	if err != nil {
 		return nil, err
 	}
-	var stderr strings.Builder
-	cmd.Stderr = &stderr
-	out, err := cmd.Output()
-	if err != nil {
-		return nil, fmt.Errorf("the STIX export of %s failed: %w: %s", carDir, err, lastLine(stderr.String()))
+	if ran.Code != 0 {
+		return nil, fmt.Errorf("the STIX export of %s exited %d: %s", carDir, ran.Code, ran.Message)
 	}
-	summary, err := pyjson.DecodeString(strings.TrimSpace(string(out)))
+	summary, err := pyjson.DecodeString(strings.TrimSpace(ran.Stdout))
 	if err != nil {
 		return nil, fmt.Errorf("the STIX export of %s printed no summary: %w", carDir, err)
 	}
 	return summary, nil
 }
 
-func lastLine(text string) string {
-	lines := strings.Split(strings.TrimSpace(text), "\n")
-	return lines[len(lines)-1]
+// elasticEntries reads the timeline's entries from Elasticsearch, with the
+// loader's reader (`python -m byakugan.elastic.entries`). message is what the
+// reader stopped on: a connection that failed, or a refusal.
+func elasticEntries(args []string, stderr io.Writer) (entries []*pyjson.Object, message string, err error) {
+	ran, err := Run{Module: EntriesModule, Args: args, Stderr: stderr, Withhold: true}.Do()
+	if err != nil {
+		return nil, "", err
+	}
+	if ran.Code != 0 {
+		if ran.Message == "" {
+			ran.Message = fmt.Sprintf("the Elasticsearch reader exited %d", ran.Code)
+		}
+		return nil, ran.Message, nil
+	}
+	for _, line := range strings.Split(ran.Stdout, "\n") {
+		if record.Strip(line) == "" {
+			continue
+		}
+		v, err := pyjson.DecodeString(line)
+		if err != nil {
+			return nil, "", fmt.Errorf("the Elasticsearch reader printed a line that is not JSON: %w", err)
+		}
+		if e, ok := v.(*pyjson.Object); ok {
+			entries = append(entries, e)
+		}
+	}
+	return entries, "", nil
 }
 
 func splitNames(s string) []string {
@@ -191,7 +323,7 @@ func Build(args []string, stdout, stderr io.Writer) Result {
 	if *batch != "" {
 		if *stix {
 			opts.After = func(carDir, source string, summary *pyjson.Object) error {
-				exported, err := stixExport(carDir, source)
+				exported, err := stixExport(carDir, source, stderr)
 				if err == nil {
 					summary.Set("stix", exported)
 				}
@@ -232,7 +364,7 @@ func Build(args []string, stdout, stderr io.Writer) Result {
 		return failed(err)
 	}
 	if *stix {
-		exported, err := stixExport(*out, "")
+		exported, err := stixExport(*out, "", stderr)
 		if err != nil {
 			return failed(err)
 		}
@@ -280,6 +412,12 @@ func Timeline(args []string, stdout, stderr io.Writer) Result {
 		"leave out entries stamped before 1980 or after the run (they are counted either way)")
 	entries := fs.String("entries", "",
 		"take the entries from this JSONL file (- for stdin) instead of the tree; car_dir then only names the default --out")
+	elastic := fs.String("elastic", "",
+		"Elasticsearch base URL: take the entries from logs-car.*-<namespace> instead of the tree; car_dir then only names the default --out")
+	reader := map[string]*string{}
+	for _, name := range []string{"namespace", "es-api-key", "es-user", "es-password", "es-password-file", "es-ca-file"} {
+		reader[name] = fs.String(name, "", "--elastic only: passed to the reader (python -m "+EntriesModule+")")
+	}
 	positional, err := ParseInterleaved(fs, args)
 	if err != nil {
 		return unparsed(err)
@@ -296,12 +434,27 @@ func Timeline(args []string, stdout, stderr io.Writer) Result {
 		ObjectsOnly: *objectsOnly, EdgesOnly: *edgesOnly,
 	}
 	var rows []*pyjson.Object
-	if *entries != "" {
+	switch {
+	case *elastic != "":
+		argv := []string{"--elastic", *elastic}
+		fs.Visit(func(f *flag.Flag) {
+			if value, ok := reader[f.Name]; ok {
+				argv = append(argv, "--"+f.Name, *value)
+			}
+		})
+		made, message, rerr := elasticEntries(argv, stderr)
+		if message != "" {
+			return stopped(message)
+		}
+		if err = rerr; err == nil {
+			rows, err = timeline.FromEntries(made, opts)
+		}
+	case *entries != "":
 		var made []*pyjson.Object
 		if made, err = readEntries(*entries); err == nil {
 			rows, err = timeline.FromEntries(made, opts)
 		}
-	} else {
+	default:
 		rows, err = timeline.Build(carDir, opts)
 	}
 	if err != nil {
