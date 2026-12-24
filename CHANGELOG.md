@@ -75,6 +75,8 @@ All notable changes are documented here, following
   `SSOT/utils/generator/`. Import names and commands are unchanged:
   `byakugan/elastic` and `byakugan/<name>.py` are links to the moved files, as
   `byakugan/_schema` already is to `model/schema`.
+- CI also runs for pull requests into `SSOT` and pushes to it, the integration
+  branch of the repository restructure.
 - The workflows run with a read-only token that is never persisted in the
   checkout, and superseded runs of the same ref are cancelled.
 

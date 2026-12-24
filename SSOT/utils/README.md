@@ -14,6 +14,14 @@ assembled. This folder holds the tools that work on it.
 | `build_data_model.py` | rebuilds the CAR model and the CAR + ATT&CK superset from `model/sources/` | imported by the engine on every run; `python -m byakugan.build_data_model --write DIR` exports it |
 | `schemadata.py` | finds the `model/schema/` directory at run time | imported |
 
+`generator/linkml_trial/` is a trial of the LinkML schema that is to replace
+these generators; see its README.
+
+## `restructure/`
+
+Two one-off helpers for moving `model/` under `SSOT/`. Delete the folder once
+that move is done.
+
 ## Why the commands still say `byakugan`
 
 These modules import the Python engine (`byakugan.spindle`, `byakugan.pipeline`
