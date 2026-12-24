@@ -85,7 +85,7 @@ func native(row *pyjson.Object) *pyjson.Object {
 }
 
 // lower is Python's str(v).lower().
-func lower(v pyjson.Value) string { return strings.ToLower(record.PyStr(v)) }
+func lower(v pyjson.Value) string { return record.PyLower(record.PyStr(v)) }
 
 // basename is what follows the last slash of either kind.
 func basename(v pyjson.Value) string {
@@ -222,7 +222,7 @@ func imageKey(row *pyjson.Object) string {
 	if !record.Truthy(v) {
 		return ""
 	}
-	return strings.ToLower(basename(v))
+	return record.PyLower(basename(v))
 }
 
 // A key is one thing a row can be joined on: a tier and what identifies the

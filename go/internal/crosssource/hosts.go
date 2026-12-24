@@ -113,7 +113,7 @@ var noHost = map[string]bool{"": true, "-": true, "localhost": true, "localhost.
 
 // joinable is host when it names a machine, and nil when it does not.
 func joinable(host pyjson.Value) pyjson.Value {
-	if host == nil || noHost[strings.ToLower(record.Strip(record.PyStr(host)))] {
+	if host == nil || noHost[record.PyLower(record.Strip(record.PyStr(host)))] {
 		return nil
 	}
 	return host
@@ -173,7 +173,7 @@ func (s *HostScope) assetHost(source string) (string, bool) {
 func (s *HostScope) Of(row *pyjson.Object) pyjson.Value {
 	if stamp, ok := get(native(row), "Host").(*pyjson.Object); ok {
 		if id := get(stamp, "MachineID"); record.Truthy(id) {
-			return strings.ToLower(record.Strip(record.PyStr(id)))
+			return record.PyLower(record.Strip(record.PyStr(id)))
 		}
 	}
 	source := ""

@@ -200,6 +200,8 @@ All notable changes are documented here, following
   file, as the Python reader does, where it failed.
 - `byakugan-parse` no longer dies on JSON nested millions of levels deep.
   The Go decoder had no limit on nesting, so a line of a few million opening
+- The Go regex adapter reads two more Python forms: `\uXXXX` and the repeat
+  `{,n}`.
   brackets overflowed the stack and took the process down. It now refuses a
   document nested deeper than 9,998 levels, as CPython 3.13 does, with an
   error: a reader skips such a line as it skips any line it cannot decode.
