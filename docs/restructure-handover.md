@@ -38,7 +38,7 @@ eleven pull requests:
 | 153 | the last step of enrichment in Go (the links and inheritance, and the `enrich` command), then the relationship timeline in Go (the declared edges and the derived pass, and the `relationships` and `derive` commands) |
 | 154 | the pipeline's first step in Go: finding sources and routing their files, and the `discover` and `route` commands |
 | 155 | the build in Go: `byakugan-parse build` runs every stage in one process, for one source or a batch |
-| 156 | reading a written tree in Go: `byakugan-parse verify` and `timeline` |
+| 156 | reading written trees in Go: `byakugan-parse verify`, `timeline` and `crosssource`, and the registry reader `byakugan-l1physical` |
 
 [Issue 152](https://github.com/Get-Sybers/Byakugan/issues/152) tracks the
 port: each step, each engine module, what still imports it and what each
@@ -230,7 +230,7 @@ it replaces before that Python is deleted:
 | 4a | `pipeline`: which sources a processed tree holds, which files make one, which maps each is routed to | ported in 154 (`go/internal/pipeline`); `byakugan-parse discover` and `route` |
 | 4b | `pipeline`: the build of one source and batch mode (`process_file`, `run_batch`) | ported in 155; `byakugan-parse build` |
 | 5 | `verify` and `timeline` | ported in 156 (`go/internal/verify`, `go/internal/timeline`, on `go/internal/pypath`); `byakugan-parse verify` and `timeline` |
-| 6 | `crosssource`, the read side of `l1physical` | |
+| 6 | `crosssource`, the read side of `l1physical` | ported in 156 (`go/internal/crosssource`; `go/l1physical` reads its own rows); `byakugan-parse crosssource` |
 | 7 | `analytics` and `sigma` | |
 | 8 | the command line (`cli.py`, `__main__.py`), and with it the switch: the Go build becomes what runs | |
 | 9 | cut the Python tools and the tests loose from the engine, then delete it | |
@@ -377,9 +377,12 @@ lists which module waits on what.
 
 What the switch touches:
 
-- **The image ships one Go binary and would need two.** `byakugan build`
-  running the Go build means GoDFIR-toolz builds `byakugan-anamnesis` as
-  well, and sets nothing else: the build finds it beside `byakugan-parse`.
+- **The image ships one Go binary and would need three.** The engine reads
+  SQLite through two small binaries of the sibling modules:
+  `byakugan-anamnesis` (a memory image's `car.db`) and
+  `byakugan-l1physical` (a case's registry, for the cross-source stage).
+  GoDFIR-toolz builds them with `make build` and sets nothing else: the
+  engine finds them beside `byakugan-parse`.
 - **`--stix` stays Python.** The batch's optional STIX step calls the Python
   export, so whatever runs a Go build still calls Python for it.
 - **An error's text is the language's.** A failed source is reported as
@@ -410,6 +413,28 @@ What stage 5 found and settled:
   parser now reads a decimal digit of any script and stops at 4,300 digits,
   as `int()` does, and the row reader takes a directory named like a tree
   file for a missing file.
+
+What stage 6 found and settled:
+
+- **The registry is read by its own module.** `crosssource` learns which
+  machine a source belongs to from the case's L1-physical registry, a
+  SQLite file. `go/l1physical` already owned its schema and its writes, so
+  it now reads its rows too and prints them (`byakugan-l1physical spindles`);
+  the engine reconciles them. That is a third binary. The alternative, one
+  binary for both SQLite readers, would have meant renaming `go/anamnesis`
+  or making `go/l1physical` depend on the engine module, which its outside
+  users (the GoDFIR-toolz tools) would then have to resolve.
+- **`l1physical.py` is two things.** Its reader is ported. Its other half
+  renders the registry's DDL into `go/l1physical/schema.sql`, which is a
+  generator: it stays until stage 9, and then either moves to
+  `SSOT/utils/generator/` or the Go module keeps its own schema.
+- **The rule for "the same record in two sources"** was in the Python
+  spindle module only. It is `spindle.EquatableAcrossSources` in Go now,
+  over the identities the IR already carries.
+- **Host names are matched by Go's lower-casing.** Python uses `casefold`,
+  which differs for a few letters beyond ASCII. A full case-folding table
+  for host names did not seem worth carrying; the difference is pinned by a
+  test and listed in `go/README.md`.
 
 The parse stage was ported this way before: the Go code was proven
 byte-identical to the Python path, the vectors were committed under

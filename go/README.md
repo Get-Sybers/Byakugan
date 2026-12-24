@@ -31,7 +31,7 @@ Python drift gates and the test suite.
 | `internal/readers` | `iter_jsonl` semantics: utf-8-sig, errors='replace' maximal subparts, universal newlines, line cleaning; byte-level vectors under `testdata/` |
 | `internal/markers` | the 23-kind resolver (the Python marker DSL's `_resolve`), `parse_ts`, `_clean_ts`, epoch/isoformat rendering; vectors globbed from `testdata/marker_vectors/*.json` (`core.json` = the engine-wide set) |
 | `internal/predicates` | `Register(name, fn)` registry, one `predicates_<family>.go` per map family — all 98 IR predicates; `Check` is a HARD completeness gate (`ir-check` exits 1, `TestRegistryAgainstIR` fails). Vectors globbed from `testdata/predicate_vectors/*.json`, one file per family |
-| `internal/spindle` | identity resolution over the normalized event + positional fallback + spindle natives; vectors under `testdata/` |
+| `internal/spindle` | identity resolution over the normalized event + positional fallback + spindle natives, and the rule for when rows of two sources are the same record (`EquatableAcrossSources`); vectors under `testdata/` |
 | `internal/normalize` | the orchestrator: variant select → action gate → exact event key order → natives → props → guid LAST |
 | `internal/adapt` | the winevt RULES table (wrapped Plaso winevt/winevtx row → EvtxECmd shape) and the jlecmd DestList flatten, ported from `byakugan/adapters/` |
 | `internal/split` | the raw-l2t container splitter (`byakugan/adapters/l2t_split.py`): physical-line `RecordId`, `L2t<Camel>` table names, plaso-µs `Timestamp` |
@@ -48,8 +48,10 @@ Python drift gates and the test suite.
 | `internal/verify` | the run-through over a written tree, ported from `byakugan/verify.py`: every object's key fields, the sanity of its values, the edges; the report and the exit code; vectors under `testdata/` |
 | `internal/timeline` | one time-ordered timeline from a written tree, ported from `byakugan/timeline.py`: objects and edges, the filters, the order, the extent; vectors under `testdata/` |
 | `internal/treetest` | writes the trees the vectors describe, for the tests that replay them |
+| `internal/crosssource` | the stage over a whole case, ported from `byakugan/crosssource.py` and the read side of `byakugan/l1physical.py`: the machine a row belongs to, the four tiers a row is joined on, the merged view; vectors under `testdata/` |
+| `internal/helper` | finds and runs the binaries of the sibling modules that read SQLite for the engine: `byakugan-anamnesis` and `byakugan-l1physical` |
 | `internal/store` | the row store, ported from `byakugan/store.py`: events in, the `car_<object>.jsonl` tree out, and the readers of a written tree; vectors under `testdata/` |
-| `cmd/byakugan-parse` | CLI: `parse` (adapters `none`/`winevt`/`jlecmd`, adapter-route-key fan-out) emits PyDumps event lines in input order; `split-l2t` writes the per-parser table files + a JSON summary; `ir-check` validates the embedded IR, byte-compares `--in`, and FAILS on any unported IR predicate; `store-export` and `store-read` write and read the row tree; `enrich` runs the whole enrichment stage over one source's events; `fold` folds the rows of one event into one; `native-ids` prints the identifiers each row's native record carries; `relationships` writes a source's relationship timeline, and `derive` works it out again over a written tree; `discover` lists the sources of a processed tree and `route` says how one source's files are read; `build` is every stage in one process, a source in and its tree out; `verify` and `timeline` read a written tree |
+| `cmd/byakugan-parse` | CLI: `parse` (adapters `none`/`winevt`/`jlecmd`, adapter-route-key fan-out) emits PyDumps event lines in input order; `split-l2t` writes the per-parser table files + a JSON summary; `ir-check` validates the embedded IR, byte-compares `--in`, and FAILS on any unported IR predicate; `store-export` and `store-read` write and read the row tree; `enrich` runs the whole enrichment stage over one source's events; `fold` folds the rows of one event into one; `native-ids` prints the identifiers each row's native record carries; `relationships` writes a source's relationship timeline, and `derive` works it out again over a written tree; `discover` lists the sources of a processed tree and `route` says how one source's files are read; `build` is every stage in one process, a source in and its tree out; `verify` and `timeline` read a written tree, and `crosssource` every tree of a case |
 
 ## How the pipeline uses it
 
@@ -398,6 +400,71 @@ the same content with their keys in another order tie to the last, so they
 are written in the order they were read. For such a pair the file depends
 on where the entries came from, which the ordering otherwise rules out.
 
+## Across sources: one entity, every property
+
+Every stage above keeps to one source. `internal/crosssource` is the port of
+`byakugan/crosssource.py`, the one stage that does not: it reads every
+source's tree under a case directory and converges the rows that describe
+the same entity in two or more of them. Nothing in a tree is changed. The
+pipeline does not call it yet.
+
+```sh
+byakugan-parse crosssource CASE_DIR [--out FILE] [--registry DB]
+```
+
+A convergence is a merged view of the rows' properties, each with the
+sources that gave it, every value kept where sources disagree, and the tier
+it was joined at, strongest first:
+
+- `definitive_record`: the same record parsed by two tools. Same machine,
+  object and guid, where the guid is a sensor's own id or was minted from
+  the row's content under an identity that names a record or an entity
+  (`spindle.EquatableAcrossSources`).
+- `definitive_content`: the same bytes, by content hash, whatever object
+  they came in on.
+- `definitive_native_id`: a volume GUID, a hardware MAC or a USB device
+  serial, from its column or from the native record (`internal/nativeids`).
+- `heuristic_image`: the same binary on the same machine. A lead.
+
+It writes `crosssource.jsonl`, prints a one-line summary by tier and by
+object, and exits 0 when there are convergences and 1 when there are none.
+
+Which machine a row belongs to is settled in this order: the host id the
+parser stamped on the record; else the host id the case's L1-physical
+registry records for the asset the source is named after; else the one host
+id the registry lists the row's host name under; else the name itself. A
+name the registry lists under two host ids names no machine and joins
+nothing, and neither does an empty name or `localhost`.
+
+The registry is a SQLite file (`.L1-physical.db` in the case directory, or
+the one `--registry` names), so it is read by another module's binary, as a
+memory image is: `byakugan-l1physical spindles --db PATH` prints its rows as
+they are stored, and the engine reconciles them. The engine runs the one
+`$BYAKUGAN_L1PHYSICAL_BIN` names, else the one beside `byakugan-parse`, else
+one on `PATH`; `make -C go/l1physical build` builds it. A case with no
+registry never asks for it.
+
+How it is held to the Python stage:
+
+- `python tests/gen_go_crosssource_vectors.py` records the convergences of
+  18 cases written as the store writes them (each tier, noise that must not
+  join, hosts that name no machine, sources that disagree, six of them with
+  a registry), the five it raises on, 81 rows that may or may not be
+  equated across sources, and three registries with the machines they
+  reconcile to and the machine of 26 rows each.
+- `tests/test_go_crosssource.py` puts the recorded cases through the two
+  binaries, registry and all, then every source of `tests/port_sources.py`
+  built by the Python pipeline, read as one case, through both: the same
+  file byte for byte and the same summary.
+
+Deliberate differences from the Python stage:
+
+- Host names are matched by Go's lower-casing, where Python uses
+  `casefold`: `ß` and `ss` are one name to Python and two here, and a
+  dotted capital `İ` is `i` here and `i` with a dot to Python.
+- A case that has a registry needs `byakugan-l1physical`, and fails without
+  it. The Python stage reads the registry itself.
+
 ## The `car.db` reader
 
 Reading an Anamnesis `car.db` needs SQLite, and this module has no
@@ -493,6 +560,10 @@ stale. The Python side's inventories are `requirements.txt` and
 
 Code that needs a third-party module lives in a sibling module with its own
 `go.mod` and `go.sum`: `go/l1physical` and `go/anamnesis`, both for SQLite.
+Each builds a small binary the engine runs when it has a SQLite file to
+read (`byakugan-l1physical` for a case's registry, `byakugan-anamnesis` for
+a memory image's `car.db`), so an image that runs the engine ships three
+binaries from `go/bin/`. `make build` at the repository root builds them.
 This module also stays clear of `encoding/json`: it decodes with its own
 `pyjson`, and the vulnerability scan fails if a flawed standard-library
 function becomes reachable.
@@ -549,3 +620,5 @@ the ones that bite most often:
   not these.
 - `verify` and `timeline`: see
   [Reading a written tree](#reading-a-written-tree-verify-and-timeline).
+- `crosssource`: see
+  [Across sources](#across-sources-one-entity-every-property).
