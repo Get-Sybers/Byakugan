@@ -30,7 +30,7 @@ five pull requests:
 | 146 | made CI run for `SSOT`, and added this brief and the LinkML trial |
 | 147 | moved `model/` to `SSOT/model/` and the STIX validators to `SSOT/utils/stix_validator/` |
 | 148 | moved the hand-written rule files to `SSOT/model/` and the OpenCTI import to `SSOT/utils/import/cti_stix/` |
-| 149 | started the Go port of the engine: the row store |
+| 149 | started the Go port of the engine: the row store and the Anamnesis `car.db` reader |
 
 The first `SSOT` attempt (commit `aedad6c`) was discarded on the owner's
 instruction. It moved `model/` to `SSOT/Model` without updating any
@@ -201,7 +201,7 @@ it replaces before that Python is deleted:
 | stage | Python | state |
 | --- | --- | --- |
 | 1 | `store`: hold rows, write and read the JSONL tree | ported in 149 (`go/internal/store`) |
-| 1 | `readers`: read an Anamnesis `car.db` | not ported, see below |
+| 1 | `readers`: read an Anamnesis `car.db` | ported in 149 (`go/anamnesis`, its own module) |
 | 2 | `enrich`: the cascade (owner and parent links, the LUID join, inheritance, dedupe) | next |
 | 3 | `superset` and `derive`: declared and derived relationships, inferred nodes | |
 | 4 | `pipeline` and the `build` sub-tool: discovery, routing, batch mode | |
@@ -214,7 +214,10 @@ How a stage is ported, as stage 1 did it:
 1. Port the module to a package under `go/internal/`.
 2. Give `byakugan-parse` a subcommand that runs the stage over JSONL, one
    event per line (`store-export`, `store-read`). That is the seam between
-   stages while both languages are in play.
+   stages while both languages are in play: `byakugan-anamnesis --in car.db`
+   piped into `byakugan-parse store-export --in -` already takes a memory
+   image to a row tree without Python, with only enrichment (stage 2)
+   missing in between.
 3. Record vectors from the Python module with a recorder that has a `--check`
    mode (`tests/gen_go_store_vectors.py`), commit them under the package's
    `testdata/`, and replay them with `go test`.
@@ -230,10 +233,23 @@ How a stage is ported, as stage 1 did it:
 
 What stage 1 left open or found:
 
-- **The `car.db` reader needs SQLite.** Go has none in its standard library,
-  and the Go module has no dependencies (`make -C go tidy-check` holds that).
-  The choices are a pure-Go SQLite dependency, Anamnesis handing over JSONL, or
-  keeping that one reader in Python. An owner decision.
+- **Code that needs SQLite goes in a sibling module.** Go has no SQLite in its
+  standard library, and the engine module has no dependencies
+  (`make -C go tidy-check` holds that). The owner chose a sibling module for
+  the `car.db` reader, as `go/l1physical` already is: `go/anamnesis`, with
+  `modernc.org/sqlite`. It imports the engine's `internal/` packages through a
+  `replace` to `../`, and builds its own binary, `byakugan-anamnesis`. When
+  the build path is ported, the engine has to run that binary or be linked
+  with it from a module that may depend on both.
+- **The engine module must stay clear of `encoding/json`.** CI installs the Go
+  version `go/go.mod` names, 1.27.1, whose `encoding/json` has a known flaw
+  (GO-2026-7038, fixed in 1.27.5). The vulnerability scan fails the moment
+  that code is reachable, which the first version of `carmodel` made it.
+  Decode with `pyjson`. Raising the Go version in the three `go.mod` files
+  would clear this and 18 other standard-library advisories that are not
+  reachable today; that is an owner decision.
+- **The Go reader refuses two things the Python reader lets through**: a BLOB
+  column, and a `car.db` that does not exist (Python creates an empty one).
 - **The vectors found a real difference in the existing Go decoder.** Python
   reads a number too large for a float (`1e400`) as infinity; the Go decoder
   rejected the line. Fixed in 149. Expect each stage's vectors to find a few of
