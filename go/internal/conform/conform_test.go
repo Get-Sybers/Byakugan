@@ -41,7 +41,7 @@ func TestTally(t *testing.T) {
 // this package declares, and every declared Go check is listed — the table
 // and the engine hold each other, from the Go side.
 func TestConformanceTableNamesRealGoChecks(t *testing.T) {
-	b, err := os.ReadFile(filepath.Join("..", "..", "..", "model", "schema", "conformance.json"))
+	b, err := os.ReadFile(filepath.Join("..", "..", "..", "SSOT", "model", "schema", "conformance.json"))
 	if err != nil {
 		t.Fatal(err)
 	}

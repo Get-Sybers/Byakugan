@@ -135,7 +135,7 @@ file is Anamnesis's own output format, a component boundary, not Byakugan's
 store).
 
 `byakugan load` projects that same materialised tree, through the CAR→ECS
-projection contract (`model/projection/`), into `logs-car.*` Elasticsearch
+projection contract (`SSOT/model/projection/`), into `logs-car.*` Elasticsearch
 data streams — the **served, queryable tier**: bundle mode renders the
 `_bulk` NDJSON offline (the air-gap path); push mode also POSTs it, to
 DX_DFIR's integrated stack or any other Elasticsearch — `--setup` first
@@ -159,18 +159,18 @@ What each top-level directory is, and whether anything runs from it:
 | path | what | status |
 | --- | --- | --- |
 | `byakugan/` | the Python package: the CLI, source discovery and routing, enrichment, the relationship cascade, the CAR→STIX projection, the STIX/CTI exchange and the identity generator (`spindle`). Its Elastic runtime (`byakugan.elastic`) and its generators and checks (`schema_gen`, `conform`, `gen_sources`, `sources_model`, `build_data_model`, `schemadata`) are links here: the files live in `elastic/loader/` and `SSOT/utils/generator/` | **live** — what `pip install -e .` installs and what the image runs from `/opt/byakugan` |
-| `SSOT/` | the home of the single source of truth, being built up. So far `utils/generator/`: the code that generates and checks the model, still imported as `byakugan.<name>` through the links in `byakugan/` ([SSOT/utils/README.md](SSOT/utils/README.md)) | **live** — `python -m byakugan.schema_gen`, `python -m byakugan.conform --strict` |
+| `SSOT/` | the single source of truth, being built up: `model/` (next row) and `utils/` — `generator/`, the code that generates and checks the model, still imported as `byakugan.<name>` through the links in `byakugan/` ([SSOT/utils/README.md](SSOT/utils/README.md)) | **live** — `python -m byakugan.schema_gen`, `python -m byakugan.conform --strict` |
 | `go/` | the parse engine (`go/bin/byakugan-parse`) and the map tables, authored in Go (`go/internal/authoring/maps_<family>.go`) and serialised to the embedded `go/internal/ir/ir.json` | **live** — the single source of truth for every map and predicate; `make -C go build test` |
-| `model/` | the materialised model: `schema/` (the JSON Schema authority the engine validates against — read at run time — with its curated inputs `classes-seed.yaml`, `profiles-seed.yaml` and `matched-evidences.yaml`), `car/`, `superset/`, `relationships/`, `spindle/` (readable snapshots), the two hand-authored boundary contracts — `projection/` (CAR→ECS: what `byakugan load` projects by, and what `elastic/` is rendered from) and `stix/` (CAR→STIX) — and `sources/` (the upstream inputs, all three: the pinned CAR submodule, the vendored ATT&CK data-sources file, the ForensicArtifacts submodule, plus `forensicartifacts.index.json`, the refresh-time index `model/ingest_forensicartifacts.py` writes from it — nothing reads it at run time) | **live** — `schema/` and `projection/` are read at run time; the snapshots are written by `python model/generate.py` / `python -m byakugan.schema_gen` and drift-gated in CI |
-| `elastic/` | Byakugan's Elastic config tree, **rendered from `model/projection/`** in the shape of DX_DFIR's own `elastic/`: `templates/component/` (`logs-car@<model>`), `templates/index/` (`logs-car-<stream>`) and `dashboards/byakugan/` — the Byakugan Kibana space (`space.json`) with its data view and CAR timeline. Beside them, hand-written: `loader/`, the Python that projects CAR rows to ECS and loads them (imported as `byakugan.elastic`) | **live** — `byakugan load` runs `loader/`, and `--setup` applies the tree to whatever Elasticsearch + Kibana it is pointed at; the `elastic-e2e` workflow proves it against a live cluster |
+| `SSOT/model/` | the materialised model: `schema/` (the JSON Schema authority the engine validates against — read at run time — with its curated inputs `classes-seed.yaml`, `profiles-seed.yaml` and `matched-evidences.yaml`), `car/`, `superset/`, `relationships/`, `spindle/` (readable snapshots), the two hand-authored boundary contracts — `projection/` (CAR→ECS: what `byakugan load` projects by, and what `elastic/` is rendered from) and `stix/` (CAR→STIX) — and `sources/` (the upstream inputs, all three: the pinned CAR submodule, the vendored ATT&CK data-sources file, the ForensicArtifacts submodule, plus `forensicartifacts.index.json`, the refresh-time index `SSOT/model/ingest_forensicartifacts.py` writes from it — nothing reads it at run time) | **live** — `schema/` and `projection/` are read at run time; the snapshots are written by `python SSOT/model/generate.py` / `python -m byakugan.schema_gen` and drift-gated in CI |
+| `elastic/` | Byakugan's Elastic config tree, **rendered from `SSOT/model/projection/`** in the shape of DX_DFIR's own `elastic/`: `templates/component/` (`logs-car@<model>`), `templates/index/` (`logs-car-<stream>`) and `dashboards/byakugan/` — the Byakugan Kibana space (`space.json`) with its data view and CAR timeline. Beside them, hand-written: `loader/`, the Python that projects CAR rows to ECS and loads them (imported as `byakugan.elastic`) | **live** — `byakugan load` runs `loader/`, and `--setup` applies the tree to whatever Elasticsearch + Kibana it is pointed at; the `elastic-e2e` workflow proves it against a live cluster |
 | `rules/` | the Elastic detection rules-as-code | **live** — baked into the image at `/rules`; `rules/validate.py` gates the pinned set |
 | `scripts/` | `e2e_elastic.py`, the live-Elasticsearch gate the `elastic-e2e` workflow runs | **live (CI)** |
 | `tests/` | the pytest suite; the CAR map tests drive the Go engine through `tests/go_engine.py` | **live** |
 | `docs/` | the documentation (table below); `research/` (the research record); `standards/` (vendored STIX 2.1 spec text); `to-be-validated/` (quarantined mapping specs the engine never runs) | reference |
 
 The generated layers are regenerable, never hand-edited, and each has a
-CI gate: `model/spindle/` (`spindle --check`), `model/schema/` (`schema_gen --check` + `conform --strict`),
-`elastic/templates/` + `elastic/dashboards/` (`model/projection/render_elastic.py --check`) and
+CI gate: `SSOT/model/spindle/` (`spindle --check`), `SSOT/model/schema/` (`schema_gen --check` + `conform --strict`),
+`elastic/templates/` + `elastic/dashboards/` (`SSOT/model/projection/render_elastic.py --check`) and
 `go/internal/ir/ir.json` (`gen-ir --check`).
 
 ## Documentation
@@ -189,7 +189,7 @@ CI gate: `model/spindle/` (`spindle --check`), `model/schema/` (`schema_gen --ch
 | [docs/STIX-Exchange.md](docs/STIX-Exchange.md) | the STIX 2.1 / OpenCTI exchange: what a hit becomes, ids and versioning, the property extension, the CTI round-trip |
 | [docs/ForensicArtifacts-Ingest.md](docs/ForensicArtifacts-Ingest.md) | the refresh-time ForensicArtifacts ingest: the index contract and the refresh procedure |
 | [rules/README.md](rules/README.md) | the Elastic detection rules-as-code: the pinned set, the tagged-evidence-line contract, the car-detections lookup contract and the cti indicator-match rule — baked into the image at `/rules` |
-| [model/projection/README.md](model/projection/README.md) | the hand-authored CAR→ECS boundary contract: every CAR object and field's ECS home, the data-stream shape, the validator and the renderer |
+| [SSOT/model/projection/README.md](SSOT/model/projection/README.md) | the hand-authored CAR→ECS boundary contract: every CAR object and field's ECS home, the data-stream shape, the validator and the renderer |
 | [elastic/README.md](elastic/README.md) | the rendered Elastic config tree: the `logs-car.*` templates and the Byakugan Kibana space, how `byakugan load --setup` installs them into any stack, and how DX_DFIR's stack receives them |
 | [docs/car-provenance/](docs/car-provenance/README.md) | the property-provenance catalogue: every CAR field → every artefact that can supply it |
 | [docs/research/cross-source-linkage/](docs/research/cross-source-linkage/README.md) | the research arc — resolving entities across sources and lining detections up against them |

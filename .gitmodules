@@ -1,6 +1,6 @@
 [submodule "third_party/car"]
-	path = model/sources/car
+	path = SSOT/model/sources/car
 	url = https://github.com/mitre-attack/car.git
 [submodule "model/sources/forensicartifacts"]
-	path = model/sources/forensicartifacts
+	path = SSOT/model/sources/forensicartifacts
 	url = https://github.com/ForensicArtifacts/artifacts.git

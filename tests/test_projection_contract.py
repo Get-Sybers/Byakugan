@@ -8,7 +8,7 @@ import pathlib
 import subprocess
 import sys
 
-HERE = pathlib.Path(__file__).resolve().parent.parent / "model" / "projection"
+HERE = pathlib.Path(__file__).resolve().parent.parent / "SSOT" / "model" / "projection"
 
 
 def _validator():

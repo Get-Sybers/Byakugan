@@ -1,7 +1,7 @@
 name: elastic-e2e
 
 # The live-Elasticsearch end-to-end gate (epic #99 phase 8): proves the
-# rendered elastic/ tree (model/projection/render_elastic.py) and
+# rendered elastic/ tree (SSOT/model/projection/render_elastic.py) and
 # byakugan.elastic.load against a REAL Elasticsearch + Kibana — see
 # scripts/e2e_elastic.py's module docstring for the 5 steps. The cluster is a
 # throwaway pair of docker.elastic.co containers started here with plain
@@ -20,8 +20,9 @@ on:
   pull_request:
     paths:
       - elastic/**
-      - model/projection/**
+      - SSOT/model/projection/**
       - byakugan/**
+      - SSOT/utils/generator/**
       - scripts/e2e_elastic.py
       - .github/workflows/elastic-e2e.yml
   push:
@@ -29,8 +30,9 @@ on:
     branches: [main, SSOT]
     paths:
       - elastic/**
-      - model/projection/**
+      - SSOT/model/projection/**
       - byakugan/**
+      - SSOT/utils/generator/**
       - scripts/e2e_elastic.py
       - .github/workflows/elastic-e2e.yml
 
@@ -53,7 +55,7 @@ jobs:
         with:
           persist-credentials: false
           # scripts/e2e_elastic.py builds a real CarStore (byakugan.store),
-          # whose carmodel.load() reads model/sources/car/data_model/*.yaml —
+          # whose carmodel.load() reads SSOT/model/sources/car/data_model/*.yaml —
           # the pinned CAR submodule — for every invocation, including
           # --offline-selftest. Recursive matches ci.yml's python job.
           submodules: recursive
@@ -95,7 +97,7 @@ jobs:
             "${ES_URL}/_security/user/kibana_system/_password" \
             -d "{\"password\":\"${KIBANA_SYSTEM_PASSWORD}\"}"
           # create_doc/create_index/read/view_index_metadata on logs-car.* and the
-          # car-relationships-* LOOKUP index (model/projection/rel_lookup.yml) only —
+          # car-relationships-* LOOKUP index (SSOT/model/projection/rel_lookup.yml) only —
           # evidence immutability at the credential layer (step D authenticates as it)
           curl -sf -X PUT -u "elastic:${ELASTIC_PASSWORD}" -H 'Content-Type: application/json' \
             "${ES_URL}/_security/role/logs_car_writer" \

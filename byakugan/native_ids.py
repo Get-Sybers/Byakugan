@@ -25,7 +25,7 @@ vendor machine that minted it, identical on every Windows install. Joining on
 that fuses unrelated hosts (F1, docs/research/guid-sources.md), so a node is a
 hardware MAC only when the GUID is RFC-variant, its embedded time falls in the
 window host-minted ids can carry, and the node is not one a well-known GUID
-bears (`wellknown_guid_nodes.json`, built by model/ingest_wellknown_guids.py).
+bears (`wellknown_guid_nodes.json`, built by SSOT/model/ingest_wellknown_guids.py).
 
 B3 also adds the **USB device serial**: the iSerialNumber Windows records in a
 USBSTOR device-instance path — `USBSTOR<sep>Disk&Ven_..&Prod_..&Rev_..<sep>

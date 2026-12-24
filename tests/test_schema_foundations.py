@@ -1,4 +1,4 @@
-"""Phase-1 foundations (epic &1 #130): model/schema skeleton + the
+"""Phase-1 foundations (epic &1 #130): SSOT/model/schema skeleton + the
 count-and-carry core. The conform CLI's own rules are the gate; these tests
 run them in-process and pin the cross-engine agreements."""
 

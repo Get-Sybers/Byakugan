@@ -32,7 +32,7 @@ repos.
 
 One table, `spindle`, keyed per-asset. The DDL byakugan owns is
 [`../go/l1physical/schema.sql`](../go/l1physical/schema.sql), emitted by
-`python model/generate.py` from the single renderer
+`python SSOT/model/generate.py` from the single renderer
 [`byakugan/l1physical.py`](../byakugan/l1physical.py) `render_ddl` — the source
 of truth the Go module embeds and the Python reader reads (drift-gated, like the
 spindle snapshot).
@@ -109,7 +109,7 @@ downstream.
 `case_id` rides on every row so an analysis-layer reader can union several
 per-case registries without mixing scopes; cross-case correlation lives there,
 never by putting two cases in one file (decision 4). This is
-[object-ids.yaml](../model/schema/identity/object-ids.yaml) **R2** (the per-case
+[object-ids.yaml](../SSOT/model/schema/identity/object-ids.yaml) **R2** (the per-case
 instance scope that mints host identities) and
 [CAR-CrossSource.md](CAR-CrossSource.md) **join A**: shared scope is *asserted*
 (the case), never inferred from coincidental key overlap.

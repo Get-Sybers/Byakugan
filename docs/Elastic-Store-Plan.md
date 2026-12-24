@@ -1,7 +1,7 @@
 # The served store: SQLite → Elasticsearch — decision and cross-repo plan
 
 **Status: implemented** (epic #99 — and since extended past this plan: the
-projection contract lives in `model/projection/` and renders the repo-root
+projection contract lives in `SSOT/model/projection/` and renders the repo-root
 `elastic/` config tree (component/index templates + the Byakugan Kibana
 space, in the shape of DX_DFIR's own `elastic/`), the Elastic runtime is
 `elastic/loader/` (imported as `byakugan.elastic`), the standalone tool is the GoDFIR-toolz-built

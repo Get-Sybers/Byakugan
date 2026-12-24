@@ -5,7 +5,7 @@
 //	                                         <name>: <value>, ...}))
 //
 // Every constant, rendering and seam mirrors the Python module byte for byte;
-// model/spindle/golden.yml (embedded in the IR) is the pinned vector table
+// SSOT/model/spindle/golden.yml (embedded in the IR) is the pinned vector table
 // both engines must satisfy.
 package ids
 

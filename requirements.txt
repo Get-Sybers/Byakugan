@@ -14,8 +14,8 @@
 # go/README.md, "Dependencies"). Everything else Byakugan uses is the Python
 # standard library by design (json, uuid, re, argparse; sqlite3 only for the
 # Anamnesis car.db passthrough); the object model is not a dependency at all —
-# it is reconstructed live from the pinned CAR submodule (model/sources/car) and
-# the vendored ATT&CK data-sources file (model/sources/attack-datasources/).
+# it is reconstructed live from the pinned CAR submodule (SSOT/model/sources/car) and
+# the vendored ATT&CK data-sources file (SSOT/model/sources/attack-datasources/).
 #
 # TO UPGRADE a dependency:
 #   1. edit the range HERE and in pyproject.toml [project] dependencies — both,
@@ -23,8 +23,8 @@
 #   2. pip install -r requirements.txt
 #   3. re-prove the repo:
 #        python -m pytest -q
-#        python model/projection/validate.py
-#        python model/stix/validate.py
+#        python SSOT/model/projection/validate.py
+#        python SSOT/model/stix/validate.py
 #        python -m byakugan.spindle --check
 #        ./go/bin/byakugan-parse gen-ir --check go/internal/ir/ir.json
 #        make -C go build test
@@ -38,7 +38,7 @@
 pyyaml>=6
 
 # JSON Schema: the wire count-and-carry validator (byakugan/wirecheck.py)
-# validates Go-emitted bundles against the composed model/schema wire schemas
+# validates Go-emitted bundles against the composed SSOT/model/schema wire schemas
 # (draft 2020-12: allOf composition + unevaluatedProperties need >= 4.18's
 # referencing-based resolver). This is the Phase 4 decision of record: Python
 # owns wire validation; the Go engine stays stdlib-only (go/go.mod).

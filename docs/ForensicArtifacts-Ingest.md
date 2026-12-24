@@ -1,8 +1,8 @@
 # Ingest pipeline: ForensicArtifacts
 
-**Code:** `model/ingest_forensicartifacts.py` ·
-**Source:** `model/sources/forensicartifacts/` (submodule) ·
-**Output:** `model/sources/forensicartifacts.index.json` (committed, canonical)
+**Code:** `SSOT/model/ingest_forensicartifacts.py` ·
+**Source:** `SSOT/model/sources/forensicartifacts/` (submodule) ·
+**Output:** `SSOT/model/sources/forensicartifacts.index.json` (committed, canonical)
 
 ## What it ingests
 
@@ -26,10 +26,10 @@ never checks it out (`GIT_SUBMODULE_STRATEGY` stays unset). Only `ingest.py`
 consults it, and the committed index is canonical.
 
 ```text
-bump pin        git -C model/sources/forensicartifacts fetch && git -C model/sources/forensicartifacts checkout <new>
-regenerate      python model/ingest_forensicartifacts.py
+bump pin        git -C SSOT/model/sources/forensicartifacts fetch && git -C SSOT/model/sources/forensicartifacts checkout <new>
+regenerate      python SSOT/model/ingest_forensicartifacts.py
 review          the index.json diff is the reviewable surface of the upstream change
-gate            python model/ingest_forensicartifacts.py --check
+gate            python SSOT/model/ingest_forensicartifacts.py --check
 ```
 
 `--check` regenerates in memory and byte-compares against the committed
@@ -60,6 +60,6 @@ byte-exact check and review diffs stay meaningful.
 
 The crosswalk of this index onto gomount's materialise sets and byakugan's
 lane manifests (`byakugan.sources_model`) selects which definitions become Artefact Class seed
-instances under `model/schema/`. Group composition (`triage.yaml`'s
+instances under `SSOT/model/schema/`. Group composition (`triage.yaml`'s
 `Triage*` surfaces, `WindowsPersistenceRegistryKeys`, …) is the upstream
 analogue of gomount's evidence sets and feeds the same seeding decision.

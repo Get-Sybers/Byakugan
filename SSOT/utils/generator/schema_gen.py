@@ -2,12 +2,12 @@
 
 Scaffolds the class declarations from the curated seed table:
 
-    model/schema/classes-seed.yaml   (human decisions: families, facets, lanes)
+    SSOT/model/schema/classes-seed.yaml   (human decisions: families, facets, lanes)
       + go/internal/ir/ir.json        (the reachable (object, action) closure)
-      + model/schema/matched-evidences.yaml       (the curated source overlay)
-      + model/car/objects/*.yml       (the legal action vocabularies)
-    -> model/schema/vocab/car-actions.schema.json   (generated vocabulary)
-    -> model/schema/classes/<family>.yaml           (one class per family)
+      + SSOT/model/schema/matched-evidences.yaml       (the curated source overlay)
+      + SSOT/model/car/objects/*.yml       (the legal action vocabularies)
+    -> SSOT/model/schema/vocab/car-actions.schema.json   (generated vocabulary)
+    -> SSOT/model/schema/classes/<family>.yaml           (one class per family)
 
 The canonical evidences set per family is the ir closure UNION the overlay
 (matched-evidences.yaml `matched-is-overlay` rule): overlay rows refine the
@@ -30,14 +30,14 @@ import yaml
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(_HERE)
-SCHEMA_DIR = os.path.join(_ROOT, "model", "schema")
+SCHEMA_DIR = os.path.join(_ROOT, "SSOT", "model", "schema")
 CLASSES_DIR = os.path.join(SCHEMA_DIR, "classes")
 VOCAB_PATH = os.path.join(SCHEMA_DIR, "vocab", "car-actions.schema.json")
 SEED_PATH = os.path.join(SCHEMA_DIR, "classes-seed.yaml")
 IR_PATH = os.path.join(_ROOT, "go", "internal", "ir", "ir.json")
 OVERLAY_PATH = os.path.join(SCHEMA_DIR,
                             "matched-evidences.yaml")
-CAR_OBJECTS_DIR = os.path.join(_ROOT, "model", "car", "objects")
+CAR_OBJECTS_DIR = os.path.join(_ROOT, "SSOT", "model", "car", "objects")
 RELATIONSHIPS_PATH = os.path.join(_HERE, "relationships.yml")
 ENRICHMENT_REL = "enrichment/rules.yaml"
 
@@ -119,7 +119,7 @@ def ir_closure() -> dict[str, list[dict]]:
 # objects adopted into the schema vocabulary with pin-derived actions.
 # user_account deliberately drops `authenticate` — authentication keeps its
 # single CAR home (the ruling's recorded divergence from the superset row).
-SUPERSET_PATH = os.path.join(_ROOT, "model", "superset", "model-objects.yml")
+SUPERSET_PATH = os.path.join(_ROOT, "SSOT", "model", "superset", "model-objects.yml")
 PROMOTED: dict[str, dict] = {
     "user_account": {"drop": ("authenticate",)},
     "group": {},
@@ -165,7 +165,7 @@ def render_vocab(legal: dict[str, list[str]]) -> str:
     doc = {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": _GITHUB_RAW + "vocab/car-actions.schema.json",
-        "title": "CAR object/action vocabulary — GENERATED from model/car/objects",
+        "title": "CAR object/action vocabulary — GENERATED from SSOT/model/car/objects",
         "description": ("Never hand-edited: python -m byakugan.schema_gen regenerates it; "
                         "the conform rule class-regen gates drift."),
         "$defs": {
@@ -292,9 +292,9 @@ def build_classes() -> tuple[dict[str, str], list[str], list[str]]:
             "source": "generated",
             "generated_from": {
                 "ir_version": ir_version,
-                "seed": "model/schema/classes-seed.yaml",
-                "overlay": "model/schema/matched-evidences.yaml",
-                "car_actions": "model/car/objects",
+                "seed": "SSOT/model/schema/classes-seed.yaml",
+                "overlay": "SSOT/model/schema/matched-evidences.yaml",
+                "car_actions": "SSOT/model/car/objects",
             },
             "family": fam,
             "platform": spec.get("platform") or [],
@@ -381,15 +381,15 @@ def render_enrichment() -> str:
 # surface (Ratification F1), the relationship vocabulary from the pinned
 # superset, the type inventory from the projection source.
 # --------------------------------------------------------------------------- #
-RELTYPES_PATH = os.path.join(_ROOT, "model", "superset", "relationship-types.yml")
-STIX_OBJECTS_PATH = os.path.join(_ROOT, "model", "stix", "objects.yml")
-GENERATE_PY = os.path.join(_ROOT, "model", "generate.py")
+RELTYPES_PATH = os.path.join(_ROOT, "SSOT", "model", "superset", "relationship-types.yml")
+STIX_OBJECTS_PATH = os.path.join(_ROOT, "SSOT", "model", "stix", "objects.yml")
+GENERATE_PY = os.path.join(_ROOT, "SSOT", "model", "generate.py")
 VENDOR_DIR = os.path.join(SCHEMA_DIR, "vendor", "oasis")
 _GITHUB_RAW = "https://raw.githubusercontent.com/Get-Sybers/Byakugan/main/model/schema/"
 # x_car_* names ride the wire from exactly these files (F1: conventions.yml
 # alone is not a complete registry — the emitted surface is the authority)
-HARVEST_SOURCES = ("byakugan/stix.py", "model/stix/conventions.yml",
-                   "model/stix/objects.yml")
+HARVEST_SOURCES = ("byakugan/stix.py", "SSOT/model/stix/conventions.yml",
+                   "SSOT/model/stix/objects.yml")
 # the wire type inventory is harvested from these emitters' string literals
 TYPE_SOURCES = ("byakugan/stix.py", "byakugan/exchange/objects.py")
 # never bundle members, whatever the source mentions: attack-patterns ride the
@@ -428,8 +428,8 @@ def harvest_wire_types() -> list[str]:
 
 def _element_prefixes() -> dict[str, set[str]]:
     """ATT&CK vocabulary element -> the id prefixes a wire end may carry,
-    resolved through model/stix/objects.yml (sco / sro_end) and the element
-    aliasing in model/generate.py — one aliasing table, imported, never
+    resolved through SSOT/model/stix/objects.yml (sco / sro_end) and the element
+    aliasing in SSOT/model/generate.py — one aliasing table, imported, never
     retyped."""
     import importlib.util
     spec = importlib.util.spec_from_file_location("_model_generate", GENERATE_PY)
@@ -446,7 +446,7 @@ def _element_prefixes() -> dict[str, set[str]]:
 
 def _declared_edge_prefixes() -> dict[str, list]:
     """slugged verb -> [(source prefixes, target prefixes)] for every concrete
-    `form: <car_obj> --<verb>--> <car_obj>` in model/relationships/ (templates
+    `form: <car_obj> --<verb>--> <car_obj>` in SSOT/model/relationships/ (templates
     with placeholders are the spoke_owner table, already covered pair-wise)."""
     stix_objects = yaml.safe_load(open(STIX_OBJECTS_PATH, encoding="utf-8"))["objects"]
 
@@ -472,7 +472,7 @@ def _declared_edge_prefixes() -> dict[str, list]:
                 walk(item)
 
     for name in ("declared.yml", "derived.yml"):
-        walk(yaml.safe_load(open(os.path.join(_ROOT, "model", "relationships", name),
+        walk(yaml.safe_load(open(os.path.join(_ROOT, "SSOT", "model", "relationships", name),
                                  encoding="utf-8")))
     out: dict[str, list] = {}
     for form in forms:
@@ -482,7 +482,7 @@ def _declared_edge_prefixes() -> dict[str, list]:
         s_pre, t_pre = end_of(m.group(1)), end_of(m.group(3))
         if s_pre is None or t_pre is None:
             raise SystemExit(f"schema_gen: form {form!r} names an object outside "
-                             f"model/stix/objects.yml")
+                             f"SSOT/model/stix/objects.yml")
         pair = (s_pre, t_pre)
         rows = out.setdefault(_slug(m.group(2)), [])
         if pair not in rows:
@@ -541,14 +541,14 @@ def render_wire_relationship() -> str:
         for row in rows:
             pairs.setdefault(_slug(row["relationship"]), []).append(
                 (source_el, row["target"]))
-    # byakugan's own materialised edges (model/relationships/ `form:` lines,
+    # byakugan's own materialised edges (SSOT/model/relationships/ `form:` lines,
     # CAR-object legs): the catalogue verb applied where our evidence is
     # finer-grained than ATT&CK's elements (typing: extension) still needs a
     # groundable branch — process --executed--> file is legal wire.
     own_pairs = _declared_edge_prefixes()
     for verb, legs in own_pairs.items():
         if verb not in pairs:
-            raise SystemExit(f"schema_gen: model/relationships verb {verb!r} is "
+            raise SystemExit(f"schema_gen: SSOT/model/relationships verb {verb!r} is "
                              f"outside the pinned catalogue vocabulary")
     constraints = []
     for verb in sorted(pairs):
@@ -580,7 +580,7 @@ def render_wire_relationship() -> str:
     schema = {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": _GITHUB_RAW + "wire/relationship.schema.json",
-        "title": "Wire relationship — GENERATED from model/superset/relationship-types.yml",
+        "title": "Wire relationship — GENERATED from SSOT/model/superset/relationship-types.yml",
         "description": ("Never hand-edited: python -m byakugan.schema_gen regenerates it "
                         "(conform class-regen gates drift). Composed over the verbatim "
                         "vendored OASIS core; the closed relationship_type enum means an "
@@ -980,7 +980,7 @@ def render_profiles() -> dict[str, str]:
                 "schema_version": _schema_version(),
                 "source": "generated",
                 "generated_from": {
-                    "seed": "model/schema/profiles-seed.yaml",
+                    "seed": "SSOT/model/schema/profiles-seed.yaml",
                     "surfaces": "byakugan.sources_model (the lane manifests) + "
                                 "go/internal/ir/ir.json (per-variant closure)",
                 },
@@ -1118,7 +1118,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"OUT OF DATE: {p}")
         if problems:
             return 1
-        print("OK: model/schema classes + vocab in sync with the seed/ir/overlay")
+        print("OK: SSOT/model/schema classes + vocab in sync with the seed/ir/overlay")
         return 0
     files, held, notes = build_classes()
     files["vocab/car-actions.schema.json"] = render_vocab(_legal_actions())

@@ -1,7 +1,7 @@
 """Wire count-and-carry validation (epic &1 phase 4 — #133).
 
 Validates a produced STIX bundle against the composed Object Model wire
-schemas (model/schema/wire/*, allOf over the verbatim vendored OASIS core)
+schemas (SSOT/model/schema/wire/*, allOf over the verbatim vendored OASIS core)
 and the wire conformance rules — count-and-carry: every violation is a
 neutral ``Finding {object_id, rule, path, message}``, tallied and carried,
 never a crash. This is the Phase 4 decision of record: Python owns wire
@@ -50,7 +50,7 @@ TLP_IDS = frozenset({
 
 
 # --------------------------------------------------------------------------- #
-# the composed validator: every schema under model/schema is registered under
+# the composed validator: every schema under SSOT/model/schema is registered under
 # its GitHub raw URI; every vendored OASIS file ALSO under its upstream $id,
 # so the vendored files' own relative $refs resolve byte-verbatim.
 # --------------------------------------------------------------------------- #
@@ -78,7 +78,7 @@ def _load_validators() -> dict:
             if doc.get("$id"):
                 resources.append((doc["$id"], res))
     registry = Registry().with_resources(resources)  # exposed below: the one
-    #            resolution surface every model/schema consumer builds on
+    #            resolution surface every SSOT/model/schema consumer builds on
     objects_schema = json.load(open(os.path.join(WIRE_DIR, "objects.schema.json"),
                                     encoding="utf-8"))
     bundle_schema = json.load(open(os.path.join(WIRE_DIR, "bundle.schema.json"),

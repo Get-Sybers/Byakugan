@@ -53,7 +53,7 @@ def _of(b, t):
 
 
 def _validator():
-    spec = importlib.util.spec_from_file_location("car_stix_validate", ROOT / "model" / "stix" / "validate.py")
+    spec = importlib.util.spec_from_file_location("car_stix_validate", ROOT / "SSOT" / "model" / "stix" / "validate.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -246,7 +246,7 @@ def test_contract_snapshot_is_in_step_with_the_engine():
     assert any("process.pid" in e and "no projection entry" in e for e in errors)
     assert any("not_a_field" in e and "orphan" in e for e in errors)
     assert any("http_file_transfer" in e and "native.uid" in e for e in errors)
-    r = subprocess.run([sys.executable, str(ROOT / "model" / "stix" / "validate.py")],
+    r = subprocess.run([sys.executable, str(ROOT / "SSOT" / "model" / "stix" / "validate.py")],
                        capture_output=True, text=True, check=False)
     assert r.returncode == 0 and "car-stix projection OK" in r.stdout, r.stdout + r.stderr
 
@@ -412,7 +412,7 @@ def test_v6_extension_version_lockstep_with_schema_file():
     import json as _json
     from byakugan.exchange import objects as _x
     doc = _json.load(open(os.path.join(os.path.dirname(__file__), "..",
-                                       "model", "schema", "extensions",
+                                       "SSOT", "model", "schema", "extensions",
                                        "dxdfir-evidence.schema.json")))
     assert doc["version"] == _x.EVIDENCE_EXTENSION_VERSION
     assert doc["$id"] == _x.EVIDENCE_EXTENSION_SCHEMA_URL

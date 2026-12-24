@@ -168,7 +168,7 @@ terminated (`enrich._alive_at`), improving owner/parent link correctness.
 
 The declared/derived relationship model these rules feed — every emittable
 edge with its verb, typing tier and the association properties it carries —
-is rendered readable at `model/relationships/` (`python model/generate.py`);
+is rendered readable at `SSOT/model/relationships/` (`python SSOT/model/generate.py`);
 the completeness register behind it is
 [research/relationship-model-gaps.md](research/relationship-model-gaps.md).
 

@@ -4,7 +4,7 @@
 [files]
 extend-exclude = [
   "docs/standards/", # vendored OASIS STIX specification, kept as published
-  "model/sources/",  # upstream CAR and ForensicArtifacts submodules
+  "SSOT/model/sources/",  # upstream CAR and ForensicArtifacts submodules
 ]
 
 [default.extend-identifiers]

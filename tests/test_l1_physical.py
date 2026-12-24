@@ -25,10 +25,10 @@ def test_render_ddl_executes():
 
 
 def test_committed_ddl_in_sync():
-    # The drift gate: `python model/generate.py` must have been run. The Go
+    # The drift gate: `python SSOT/model/generate.py` must have been run. The Go
     # module embeds this very file, so a stale commit would ship a wrong schema.
     assert l1physical.verify_ddl() == [], (
-        "go/l1physical/schema.sql is stale — run `python model/generate.py` "
+        "go/l1physical/schema.sql is stale — run `python SSOT/model/generate.py` "
         "(or `python -m byakugan.l1physical --out go/l1physical/schema.sql`)")
     assert os.path.exists(l1physical.DDL_PATH)
 

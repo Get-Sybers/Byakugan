@@ -1,7 +1,7 @@
 """The MITRE CAR object model — the 13 canonical CAR objects, as THIS engine
-publishes it (model/car/objects): fields from the pinned car submodule, actions
+publishes it (SSOT/model/car/objects): fields from the pinned car submodule, actions
 from the CAR + ATT&CK superset (build_data_model.build_superset) — the same
-union model/generate.py writes into model/car/objects/*.yml. Reconstructed LIVE
+union SSOT/model/generate.py writes into SSOT/model/car/objects/*.yml. Reconstructed LIVE
 from the pinned submodules — no committed copy, so the model is always the
 pinned source and cannot drift. A model refresh is a submodule-pin change.
 """
@@ -13,7 +13,7 @@ _cache: dict | None = None
 def load() -> dict[str, dict]:
     """{object_name: {"fields": [...], "actions": [...]}} — fields from the
     pinned car submodule, actions overlaid from the CAR+ATT&CK superset, so the
-    loaded model equals the published model/car/objects."""
+    loaded model equals the published SSOT/model/car/objects."""
     global _cache
     if _cache is None:
         from . import build_data_model

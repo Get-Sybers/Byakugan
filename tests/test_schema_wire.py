@@ -1,6 +1,6 @@
 """Phase 4 (#133): the Object Model wire layer.
 
-The generated composed schemas (model/schema/wire/*) admit exactly what the
+The generated composed schemas (SSOT/model/schema/wire/*) admit exactly what the
 projection emits; wirecheck is count-and-carry over produced bundles; the
 R3/R5/R6 conformance follow-ups hold.
 """
@@ -18,7 +18,7 @@ from byakugan.exchange.objects import EVIDENCE_PROPERTIES
 from test_stix import _H, _ev, _proc
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WIRE = os.path.join(_ROOT, "model", "schema", "wire")
+WIRE = os.path.join(_ROOT, "SSOT", "model", "schema", "wire")
 
 
 def _load(name):
@@ -200,7 +200,7 @@ def test_wire_schemas_crawl_covers_every_dispatch_branch(tmp_path, monkeypatch):
     a typo'd vendor path in a non-identity branch is a finding."""
     import shutil
     fake = tmp_path / "schema"
-    shutil.copytree(os.path.join(_ROOT, "model", "schema"), fake)
+    shutil.copytree(os.path.join(_ROOT, "SSOT", "model", "schema"), fake)
     p = fake / "wire" / "objects.schema.json"
     doc = json.loads(p.read_text())
     doc["$defs"]["process"]["allOf"][0]["$ref"] = "../vendor/oasis/observables/no-such.json"

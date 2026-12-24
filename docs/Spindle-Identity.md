@@ -16,8 +16,8 @@ spells identity fields itself, so the registry and the maps cannot drift
 (`byakugan.spindle.verify_registry` — `tests/test_spindle_model.py` and
 `python -m byakugan.spindle --check`, which also re-mints every golden vector
 the IR pins). The resolved, materialized snapshot is
-`model/spindle/identity.yml`; the shape of a spindle row is
-`model/spindle/record.yml` (both `python model/generate.py`).
+`SSOT/model/spindle/identity.yml`; the shape of a spindle row is
+`SSOT/model/spindle/record.yml` (both `python SSOT/model/generate.py`).
 
 ## The recipe
 
@@ -75,7 +75,7 @@ synthetic sample, `source: synthetic` — with the key and the guid the recipe
 mints for them; each sample's provenance is the comment above it in
 `ir_sections.go`). Pins, not derivations: the Go tests replay them and
 `python -m byakugan.spindle --check` re-mints them through `byakugan.ids`,
-so a stale pin fails on both sides. `model/spindle/golden.yml` is the
+so a stale pin fails on both sides. `SSOT/model/spindle/golden.yml` is the
 **generated** vector table: per entry the rendered key and the guid, the
 positional vector, and the recipe vector (`canonical_json` + the
 namespaces).
@@ -86,7 +86,7 @@ An entry's identity fields, rendering, names or golden sample change
 **only** with a `version` bump: edit the entry in `ir_sections.go`, bump
 its version, re-pin its golden vector there (`spindle --check` prints the
 guid the recipe now yields), `make -C go gen-ir`, regenerate
-`model/spindle/` (`python model/generate.py`), commit the snapshot
+`SSOT/model/spindle/` (`python SSOT/model/generate.py`), commit the snapshot
 (`golden.yml` included); every guid of that entry re-mints, so existing
 stores are rebuilt (`--batch --force`).
 `python -m byakugan.spindle --check` (and the generator itself) refuse an

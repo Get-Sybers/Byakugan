@@ -74,7 +74,14 @@ All notable changes are documented here, following
   `sources_model`, `build_data_model`, `schemadata`) moved to
   `SSOT/utils/generator/`. Import names and commands are unchanged:
   `byakugan/elastic` and `byakugan/<name>.py` are links to the moved files, as
-  `byakugan/_schema` already is to `model/schema`.
+  `byakugan/_schema` already is to the schema directory.
+- `model/` moved to `SSOT/model/`. Its scripts are now run from there
+  (`python SSOT/model/generate.py`, `python SSOT/model/projection/validate.py`,
+  `python SSOT/model/projection/render_elastic.py`); `make regen`,
+  `make drift` and `make check` are unchanged. The submodules are at
+  `SSOT/model/sources/car` and `SSOT/model/sources/forensicartifacts`. The
+  published schema addresses (each schema's `$id` and the STIX extension's
+  schema and documentation URLs) still name `main/model/` and are unchanged.
 - CI also runs for pull requests into `SSOT` and pushes to it, the integration
   branch of the repository restructure.
 - The workflows run with a read-only token that is never persisted in the
