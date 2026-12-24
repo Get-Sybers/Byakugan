@@ -1,0 +1,524 @@
+{
+ "generated_by": "python tests/gen_go_nativeids_vectors.py",
+ "v1_time_floor": 946684800,
+ "v1_time_skew": 31622400,
+ "wellknown_nodes": 931,
+ "calls": [
+  {
+   "fn": "volume_guids",
+   "arg": {
+    "path": "\\\\?\\Volume{09931f21-0000-4000-8000-0123456789ab}\\Users",
+    "other": "\\\\?\\Volume{ABCDEF01-2345-6789-ABCD-EF0123456789}\\"
+   },
+   "want": "[\"09931f21-0000-4000-8000-0123456789ab\", \"abcdef01-2345-6789-abcd-ef0123456789\"]"
+  },
+  {
+   "fn": "volume_guids",
+   "arg": {
+    "a": "volume{ABCDEF01-2345-6789-ABCD-EF0123456789}",
+    "b": "VOLUME{abcdef01-2345-6789-abcd-ef0123456789}",
+    "c": "Volume{09931f21-0000-4000-8000-0123456789ab}"
+   },
+   "want": "[\"abcdef01-2345-6789-abcd-ef0123456789\", \"09931f21-0000-4000-8000-0123456789ab\"]"
+  },
+  {
+   "fn": "volume_guids",
+   "arg": "raw text \\\\?\\Volume{09931f21-0000-4000-8000-0123456789ab}\\ and Volume{09931F21-0000-4000-8000-0123456789AB}",
+   "want": "[\"09931f21-0000-4000-8000-0123456789ab\"]"
+  },
+  {
+   "fn": "volume_guids",
+   "arg": {
+    "clsid": "{09931f21-0000-4000-8000-0123456789ab}",
+    "bare": "09931f21-0000-4000-8000-0123456789ab",
+    "short": "Volume{09931f21-0000}"
+   },
+   "want": "[]"
+  },
+  {
+   "fn": "volume_guids",
+   "arg": [
+    "Volume{09931f21-0000-4000-8000-0123456789ab}",
+    {
+     "deep": [
+      "Volume{ABCDEF01-2345-6789-ABCD-EF0123456789}"
+     ]
+    }
+   ],
+   "want": "[\"09931f21-0000-4000-8000-0123456789ab\", \"abcdef01-2345-6789-abcd-ef0123456789\"]"
+  },
+  {
+   "fn": "volume_guids",
+   "arg": null,
+   "want": "[]"
+  },
+  {
+   "fn": "volume_guids",
+   "arg": {},
+   "want": "[]"
+  },
+  {
+   "fn": "volume_guids",
+   "arg": 42,
+   "want": "[]"
+  },
+  {
+   "fn": "volume_guids",
+   "arg": "",
+   "want": "[]"
+  },
+  {
+   "fn": "canonical",
+   "arg": "09931f21-0000-4000-8000-0123456789ab",
+   "want": "\"09931f21-0000-4000-8000-0123456789ab\""
+  },
+  {
+   "fn": "canonical",
+   "arg": "{ABCDEF01-2345-6789-ABCD-EF0123456789}",
+   "want": "\"abcdef01-2345-6789-abcd-ef0123456789\""
+  },
+  {
+   "fn": "canonical",
+   "arg": "  ABCDEF01-2345-6789-ABCD-EF0123456789\n",
+   "want": "\"abcdef01-2345-6789-abcd-ef0123456789\""
+  },
+  {
+   "fn": "canonical",
+   "arg": "{09931f21-0000-4000-8000-0123456789ab",
+   "want": "\"09931f21-0000-4000-8000-0123456789ab\""
+  },
+  {
+   "fn": "canonical",
+   "arg": "09931f21-0000-4000-8000-0123456789ab}",
+   "want": "\"09931f21-0000-4000-8000-0123456789ab\""
+  },
+  {
+   "fn": "canonical",
+   "arg": "Volume{09931f21-0000-4000-8000-0123456789ab}",
+   "want": "null"
+  },
+  {
+   "fn": "canonical",
+   "arg": "09931f21-0000-4000-8000-0123456789a",
+   "want": "null"
+  },
+  {
+   "fn": "canonical",
+   "arg": "09931f21-0000-4000-8000-0123456789ab0",
+   "want": "null"
+  },
+  {
+   "fn": "canonical",
+   "arg": "",
+   "want": "null"
+  },
+  {
+   "fn": "canonical",
+   "arg": null,
+   "want": "null"
+  },
+  {
+   "fn": "canonical",
+   "arg": 12345,
+   "want": "null"
+  },
+  {
+   "fn": "canonical",
+   "arg": "09931f21-0000-4000-8000-0123456789ab\n09931f21-0000-4000-8000-0123456789ab",
+   "want": "null"
+  },
+  {
+   "fn": "mac_addresses",
+   "arg": {
+    "gw": "00:11:22:33:44:55",
+    "nic": "AA-BB-CC-DD-EE-F0",
+    "mixed": "02:11-22:33-44:5a"
+   },
+   "want": "[\"00:11:22:33:44:55\", \"aa:bb:cc:dd:ee:f0\", \"02:11:22:33:44:5a\"]"
+  },
+  {
+   "fn": "mac_addresses",
+   "arg": {
+    "group": "01:00:5e:00:00:01",
+    "null": "00:00:00:00:00:00",
+    "odd": "0f:11:22:33:44:55"
+   },
+   "want": "[]"
+  },
+  {
+   "fn": "mac_addresses",
+   "arg": "seven pairs 00:11:22:33:44:55:66 and glued a00:11:22:33:44:55 and 00:11:22:33:44:55z",
+   "want": "[\"00:11:22:33:44:55\"]"
+  },
+  {
+   "fn": "mac_addresses",
+   "arg": {
+    "same": [
+     "00:11:22:33:44:55",
+     "00-11-22-33-44-55",
+     "00:11:22:33:44:55"
+    ]
+   },
+   "want": "[\"00:11:22:33:44:55\"]"
+  },
+  {
+   "fn": "mac_addresses",
+   "arg": {
+    "droid": "8c3e4000-340b-11e1-80b4-001122334455",
+    "literal": "0a:0b:0c:0d:0e:0f"
+   },
+   "want": "[\"0a:0b:0c:0d:0e:0f\", \"00:11:22:33:44:55\"]"
+  },
+  {
+   "fn": "mac_addresses",
+   "arg": {
+    "old": "dd648000-24fd-11ce-80b4-001122334455",
+    "future": "dd33c000-fa05-12b3-80b4-001122334455"
+   },
+   "want": "[]"
+  },
+  {
+   "fn": "mac_addresses",
+   "arg": {
+    "multicast": "8c3e4000-340b-11e1-80b4-011122334455",
+    "ole": "8c3e4000-340b-11e1-80b4-000000000046"
+   },
+   "want": "[]"
+  },
+  {
+   "fn": "mac_addresses",
+   "arg": {
+    "wellknown": "8c3e4000-340b-11e1-80b4-000000000000",
+    "literal": "00:00:00:00:00:00"
+   },
+   "want": "[]"
+  },
+  {
+   "fn": "mac_addresses",
+   "arg": {
+    "v4": "0a0b0c0d-1111-4111-8111-001122334455",
+    "ncs": "8c3e4000-340b-11e1-70b4-001122334455"
+   },
+   "want": "[]"
+  },
+  {
+   "fn": "mac_addresses",
+   "arg": {
+    "upper": "8C3E4000-340B-11E1-80B4-001122334455",
+    "braced": "{8c3e4000-340b-11e1-b0b4-0a1b2c3d4e5f}"
+   },
+   "want": "[\"00:11:22:33:44:55\", \"0a:1b:2c:3d:4e:5f\"]"
+  },
+  {
+   "fn": "mac_addresses",
+   "arg": "8c3e4000-340b-11e1-80b4-001122334455 8c3e4000-340b-11e1-80b4-001122334455 00:11:22:33:44:55",
+   "want": "[\"00:11:22:33:44:55\"]"
+  },
+  {
+   "fn": "mac_addresses",
+   "arg": null,
+   "want": "[]"
+  },
+  {
+   "fn": "mac_addresses",
+   "arg": {},
+   "want": "[]"
+  },
+  {
+   "fn": "mac_addresses",
+   "arg": "no mac here",
+   "want": "[]"
+  },
+  {
+   "fn": "v1_guid_time",
+   "arg": "8c3e4000-340b-11e1-80b4-001122334455",
+   "want": "1325376000.0"
+  },
+  {
+   "fn": "v1_guid_time",
+   "arg": "dd648000-24fd-11ce-80b4-001122334455",
+   "want": "788918400.0"
+  },
+  {
+   "fn": "v1_guid_time",
+   "arg": "dd33c000-fa05-12b3-80b4-0a1b2c3d4e5f",
+   "want": "7258118400.0"
+  },
+  {
+   "fn": "v1_guid_time",
+   "arg": "  8c3e4000-340b-11e1-80b4-001122334455\n",
+   "want": "1325376000.0"
+  },
+  {
+   "fn": "v1_guid_time",
+   "arg": "0a0b0c0d-1111-4111-8111-001122334455",
+   "want": "null"
+  },
+  {
+   "fn": "v1_guid_time",
+   "arg": "not a guid",
+   "want": "null"
+  },
+  {
+   "fn": "v1_guid_time",
+   "arg": null,
+   "want": "null"
+  },
+  {
+   "fn": "v1_guid_time",
+   "arg": 7,
+   "want": "null"
+  },
+  {
+   "fn": "v1_guid_time",
+   "arg": "ffffffff-ffff-1fff-8000-000000000000",
+   "want": "103072857660.6847"
+  },
+  {
+   "fn": "v1_guid_time",
+   "arg": "00000000-0000-1000-8000-000000000000",
+   "want": "-12219292800.0"
+  },
+  {
+   "fn": "mac_from_v1_guid",
+   "arg": "8c3e4000-340b-11e1-80b4-001122334455",
+   "want": "\"00:11:22:33:44:55\""
+  },
+  {
+   "fn": "mac_from_v1_guid",
+   "arg": "8C3E4000-340B-11E1-80B4-001122334455",
+   "want": "\"00:11:22:33:44:55\""
+  },
+  {
+   "fn": "mac_from_v1_guid",
+   "arg": "dd648000-24fd-11ce-80b4-001122334455",
+   "want": "null"
+  },
+  {
+   "fn": "mac_from_v1_guid",
+   "arg": "dd33c000-fa05-12b3-80b4-001122334455",
+   "want": "null"
+  },
+  {
+   "fn": "mac_from_v1_guid",
+   "arg": "8c3e4000-340b-11e1-80b4-011122334455",
+   "want": "null"
+  },
+  {
+   "fn": "mac_from_v1_guid",
+   "arg": "8c3e4000-340b-11e1-80b4-000000000000",
+   "want": "null"
+  },
+  {
+   "fn": "mac_from_v1_guid",
+   "arg": "00:11:22:33:44:55",
+   "want": "null"
+  },
+  {
+   "fn": "mac_from_v1_guid",
+   "arg": null,
+   "want": "null"
+  },
+  {
+   "fn": "mac_from_v1_guid",
+   "arg": "",
+   "want": "null"
+  },
+  {
+   "fn": "as_mac",
+   "arg": "00:11:22:33:44:55",
+   "want": "\"00:11:22:33:44:55\""
+  },
+  {
+   "fn": "as_mac",
+   "arg": "AA-BB-CC-DD-EE-F0",
+   "want": "\"aa:bb:cc:dd:ee:f0\""
+  },
+  {
+   "fn": "as_mac",
+   "arg": " 0A:0b:0C:0d:0E:0f ",
+   "want": "\"0a:0b:0c:0d:0e:0f\""
+  },
+  {
+   "fn": "as_mac",
+   "arg": "01:00:5e:00:00:01",
+   "want": "null"
+  },
+  {
+   "fn": "as_mac",
+   "arg": "00:00:00:00:00:00",
+   "want": "null"
+  },
+  {
+   "fn": "as_mac",
+   "arg": "00:11:22:33:44:5",
+   "want": "null"
+  },
+  {
+   "fn": "as_mac",
+   "arg": "00:11:22:33:44:55:66",
+   "want": "null"
+  },
+  {
+   "fn": "as_mac",
+   "arg": "001122334455",
+   "want": "null"
+  },
+  {
+   "fn": "as_mac",
+   "arg": "00.11.22.33.44.55",
+   "want": "null"
+  },
+  {
+   "fn": "as_mac",
+   "arg": "00:00:00:00:00:00",
+   "want": "null"
+  },
+  {
+   "fn": "as_mac",
+   "arg": null,
+   "want": "null"
+  },
+  {
+   "fn": "as_mac",
+   "arg": "",
+   "want": "null"
+  },
+  {
+   "fn": "as_mac",
+   "arg": 1122334455,
+   "want": "null"
+  },
+  {
+   "fn": "device_serials",
+   "arg": {
+    "key": "USBSTOR\\Disk&Ven_SanDisk&Prod_Extreme&Rev_0001\\AA010215170355310594&0"
+   },
+   "want": "[\"AA010215170355310594\"]"
+  },
+  {
+   "fn": "device_serials",
+   "arg": {
+    "setupapi": "_??_USBSTOR#Disk&Ven_SanDisk&Prod_Extreme&Rev_0001#AA010603160707470215&0#{53f56307-b6bf-11d0-94f2-00a0c91efb8b}"
+   },
+   "want": "[\"AA010603160707470215\"]"
+  },
+  {
+   "fn": "device_serials",
+   "arg": {
+    "amcache": "usbstor/disk&ven_sandisk&prod_extreme&rev_0001/aa010215170355310594&0"
+   },
+   "want": "[\"AA010215170355310594\"]"
+  },
+  {
+   "fn": "device_serials",
+   "arg": "USBSTOR\\Disk&Ven_SanDisk&Prod_Extreme&Rev_0001\\AA0102&0 then USBSTOR\\Disk&Ven_SanDisk&Prod_Extreme&Rev_0001\\bb0304&0 then USBSTOR#Disk&Ven_SanDisk&Prod_Extreme&Rev_0001#aa0102&0",
+   "want": "[\"AA0102\", \"BB0304\"]"
+  },
+  {
+   "fn": "device_serials",
+   "arg": {
+    "minted": "USBSTOR\\Disk&Ven_SanDisk&Prod_Extreme&Rev_0001\\7&1e8dc766&0&0",
+    "tail": "USBSTOR\\Disk&Ven_SanDisk&Prod_Extreme&Rev_0001\\AB12&01"
+   },
+   "want": "[]"
+  },
+  {
+   "fn": "device_serials",
+   "arg": {
+    "short": "USBSTOR\\Disk&Ven_SanDisk&Prod_Extreme&Rev_0001\\AB1&0",
+    "no_ven": "USBSTOR\\Disk&Prod_Extreme\\AA0102&0",
+    "usb": "usb/vid_0781&pid_5581/AA0102&0",
+    "no_suffix": "USBSTOR\\Disk&Ven_SanDisk&Prod_Extreme&Rev_0001\\AA0102"
+   },
+   "want": "[]"
+  },
+  {
+   "fn": "device_serials",
+   "arg": {
+    "retry": "USBSTOR\\Disk&Ven_A\\AAAA&0&0 USBSTOR#Disk&Ven_B#CCCC&0"
+   },
+   "want": "[\"CCCC\"]"
+  },
+  {
+   "fn": "device_serials",
+   "arg": {
+    "ends": "USBSTOR\\Disk&Ven_SanDisk&Prod_Extreme&Rev_0001\\DDDD&0#",
+    "amp": "USBSTOR\\Disk&Ven_SanDisk&Prod_Extreme&Rev_0001\\EEEE&0&"
+   },
+   "want": "[\"DDDD\"]"
+  },
+  {
+   "fn": "device_serials",
+   "arg": {
+    "many_seps": "USBSTOR\\\\##Disk&ven_x&Prod_y//FFFF1&0"
+   },
+   "want": "[\"FFFF1\"]"
+  },
+  {
+   "fn": "device_serials",
+   "arg": null,
+   "want": "[]"
+  },
+  {
+   "fn": "device_serials",
+   "arg": {},
+   "want": "[]"
+  },
+  {
+   "fn": "device_serials",
+   "arg": "USBSTOR",
+   "want": "[]"
+  },
+  {
+   "fn": "as_serial",
+   "arg": "aa0102",
+   "want": "\"AA0102\""
+  },
+  {
+   "fn": "as_serial",
+   "arg": " AB12 ",
+   "want": "\"AB12\""
+  },
+  {
+   "fn": "as_serial",
+   "arg": "abc",
+   "want": "null"
+  },
+  {
+   "fn": "as_serial",
+   "arg": "AB-12",
+   "want": "null"
+  },
+  {
+   "fn": "as_serial",
+   "arg": "AA0102&0",
+   "want": "null"
+  },
+  {
+   "fn": "as_serial",
+   "arg": "USBSTOR\\Disk&Ven_SanDisk&Prod_Extreme&Rev_0001\\AA0102&0",
+   "want": "null"
+  },
+  {
+   "fn": "as_serial",
+   "arg": null,
+   "want": "null"
+  },
+  {
+   "fn": "as_serial",
+   "arg": "",
+   "want": "null"
+  },
+  {
+   "fn": "as_serial",
+   "arg": 123456,
+   "want": "\"123456\""
+  },
+  {
+   "fn": "as_serial",
+   "arg": "abcd",
+   "want": "\"ABCD\""
+  }
+ ]
+}
