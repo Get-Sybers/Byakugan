@@ -54,6 +54,14 @@ All notable changes are documented here, following
   log2timeline container. Both answer as the Python pipeline does, which
   still runs. The sub-directories of a source are read in name order, where
   Python read them in the order the file system listed them.
+- The engine's command is in Go: `go/cmd/byakugan` is the port of
+  `byakugan/cli.py`, the container contract. `build`, `timeline`, `verify`
+  and `car-vocab` run in Go from end to end, with the summary line, the
+  logs and the exit codes of the Python command. `load` and the four
+  exchange sub-tools stay Python tools, which the command starts
+  (`python -m byakugan <sub-tool>`, by `$BYAKUGAN_PYTHON`, `python3` or
+  `python`). `make build` builds it into `go/bin/`. The image still runs the
+  Python command.
 - The Go engine can flag behaviour: `byakugan-parse analytics` compiles the
   pinned MITRE CAR analytics as `python -m byakugan.analytics` does (the same
   43 of 102 run) and scores the same hits over a tree, and

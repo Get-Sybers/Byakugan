@@ -51,9 +51,66 @@ Python drift gates and the test suite.
 | `internal/crosssource` | the stage over a whole case, ported from `byakugan/crosssource.py` and the read side of `byakugan/l1physical.py`: the machine a row belongs to, the four tiers a row is joined on, the merged view; vectors under `testdata/` |
 | `internal/analytics` | the behaviour layer, ported from `byakugan/analytics.py`: the pinned MITRE CAR analytics (embedded `car_analytics.json`), the compiler from their pseudocode to a test of a row, the hits and the coverage report; vectors under `testdata/` |
 | `internal/sigma` | Sigma rules over CAR rows, ported from `byakugan/sigma.py`: selections, modifiers and the condition grammar, compiled to the analytics' shape; the field map (embedded `sigma_fields.json`); vectors under `testdata/` |
+| `internal/commands` | the engine's own commands, with their output injectable: the build (and its STIX step), the timeline, the run-through. Both binaries run them |
+| `internal/contract` | the container contract, ported from `byakugan/cli.py`: a sub-tool's variables, its one summary line and its exit code; the sub-tools that are Python tools are started from here |
 | `internal/helper` | finds and runs the binaries of the sibling modules that read SQLite for the engine: `byakugan-anamnesis` and `byakugan-l1physical` |
 | `internal/store` | the row store, ported from `byakugan/store.py`: events in, the `car_<object>.jsonl` tree out, and the readers of a written tree; vectors under `testdata/` |
+| `cmd/byakugan` | the command the container runs: see [The command](#the-command-byakugan) |
 | `cmd/byakugan-parse` | CLI: `parse` (adapters `none`/`winevt`/`jlecmd`, adapter-route-key fan-out) emits PyDumps event lines in input order; `split-l2t` writes the per-parser table files + a JSON summary; `ir-check` validates the embedded IR, byte-compares `--in`, and FAILS on any unported IR predicate; `store-export` and `store-read` write and read the row tree; `enrich` runs the whole enrichment stage over one source's events; `fold` folds the rows of one event into one; `native-ids` prints the identifiers each row's native record carries; `relationships` writes a source's relationship timeline, and `derive` works it out again over a written tree; `discover` lists the sources of a processed tree and `route` says how one source's files are read; `build` is every stage in one process, a source in and its tree out; `verify` and `timeline` read a written tree, and `crosssource` every tree of a case; `analytics` and `sigma` flag behaviour in one |
+
+## The command: `byakugan`
+
+`cmd/byakugan` is the engine's command in its container, the port of
+`byakugan/cli.py` (`internal/contract`). The first argument names a
+sub-tool, and the environment says the rest:
+
+```sh
+byakugan build       # every source under BYAKUGAN_BUILD_INPUT_DIR into BYAKUGAN_BUILD_OUT_DIR
+byakugan timeline    # the timeline of the tree under BYAKUGAN_TIMELINE_INPUT_DIR
+byakugan verify      # the run-through over BYAKUGAN_VERIFY_INPUT_DIR
+byakugan car-vocab   # the actions the model gives each object, one JSON line
+byakugan --version | --print-contract
+```
+
+Each sub-tool reads its own variables (`BYAKUGAN_<SUBTOOL>_INPUT_DIR`,
+`_OUT_DIR`, `_FORCE`, `_LOG_LEVEL`, `_ARGS` and its own) and prints exactly
+one JSON summary line on stdout; progress and errors go to stderr. It exits
+0 when it did its work, 1 when there was nothing to do or a check failed, 2
+on a bad variable or mount, and 3 when a build did part of its work. A
+sub-tool followed by arguments is the engine's own command, with its own
+output: `byakugan timeline <car_dir> [flags]`, `byakugan verify [car_dir]`,
+`byakugan [build] --batch DIR ...`.
+
+Those four sub-tools are Go from end to end, over the packages below. The
+other five are tools that stay Python, and the command starts them as
+`python -m byakugan <sub-tool>`, with its own arguments, streams and exit
+code: `load` (the Elastic loader) and `stix-export`, `stix-behaviour`,
+`cti-pull`, `cti-sightings` (the STIX exchange). So are two steps inside the
+Go sub-tools: the `--stix` step of a build (`python -m byakugan.stix export`
+on each tree) and a timeline read from Elasticsearch (`--elastic`). The
+interpreter is the one `$BYAKUGAN_PYTHON` names, else `python3` or `python`
+on `PATH`.
+
+`make -C go build` builds it beside `byakugan-parse`, stamped with the
+package's version, which `--version` prints where `BYAKUGAN_VERSION` does
+not say.
+
+It is held to the Python command by `tests/test_go_cli.py`: for the same
+variables and the same input the two print the same summary (but for when
+it started and how long it took), write the same files, log the same lines
+and exit the same way, in every outcome of `build`, `timeline` and `verify`
+(done, skipped, forced, nothing to do, partly done, a check failed, a bad
+variable or mount), for the small commands, and for a sub-tool with
+arguments. `internal/contract`'s own tests hold the same without Python.
+
+One deliberate difference: a switch a sub-tool reads after it has started
+(`BYAKUGAN_BUILD_DERIVE=perhaps`) is a config error with a summary and exit
+2, as the contract says. The Python command stops on a traceback there.
+
+The Python command is still the one the image runs. Running this one
+instead is a change to the image (GoDFIR-toolz): build the three binaries
+of `go/bin/` and make `byakugan` the entry point, with Python kept for the
+five sub-tools above.
 
 ## How the pipeline uses it
 

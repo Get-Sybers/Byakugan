@@ -1,7 +1,7 @@
 # Restructure handover: what to do with `byakugan/`
 
 Written 2026-12-24, in the working session that reviewed `main` and the first
-`SSOT` attempt and landed the first eleven pull requests into `SSOT`. It is
+`SSOT` attempt and landed the first twelve pull requests into `SSOT`. It is
 meant to be read cold: by the owner, or by a new session that has none of
 that context.
 
@@ -24,7 +24,7 @@ Decisions the owner has made:
   files do not live under `SSOT/`.
 
 `main` is at `e6ed2b6`: the working product, untouched. `SSOT` is `main` plus
-eleven pull requests:
+twelve pull requests:
 
 | pull request | what it did |
 | --- | --- |
@@ -39,6 +39,7 @@ eleven pull requests:
 | 154 | the pipeline's first step in Go: finding sources and routing their files, and the `discover` and `route` commands |
 | 155 | the build in Go: `byakugan-parse build` runs every stage in one process, for one source or a batch |
 | 156 | reading written trees in Go: `byakugan-parse verify`, `timeline`, `crosssource`, `analytics` and `sigma`, the registry reader `byakugan-l1physical`, and the Sigma rule reader |
+| 157 | the command in Go: `go/cmd/byakugan`, the container contract of `cli.py` |
 
 [Issue 152](https://github.com/Get-Sybers/Byakugan/issues/152) tracks the
 port: each step, each engine module, what still imports it and what each
@@ -232,7 +233,7 @@ it replaces before that Python is deleted:
 | 5 | `verify` and `timeline` | ported in 156 (`go/internal/verify`, `go/internal/timeline`, on `go/internal/pypath`); `byakugan-parse verify` and `timeline` |
 | 6 | `crosssource`, the read side of `l1physical` | ported in 156 (`go/internal/crosssource`; `go/l1physical` reads its own rows); `byakugan-parse crosssource` |
 | 7 | `analytics` and `sigma` | ported in 156 (`go/internal/analytics`, `go/internal/sigma`); `byakugan-parse analytics` and `sigma`; the Sigma rule reader stays Python |
-| 8 | the command line (`cli.py`, `__main__.py`), and with it the switch: the Go build becomes what runs | |
+| 8 | the command line (`cli.py`, `__main__.py`) | ported in 157 (`go/internal/contract`, `go/cmd/byakugan`); the switch is the image's: see below |
 | 9 | cut the Python tools and the tests loose from the engine, then delete it | |
 
 How a stage is ported, as stage 1 did it:
@@ -463,6 +464,29 @@ What stage 7 found and settled:
   analytics over `proto_info.*` only see a top-level `proto_info`.
 - **One pinned analytic cannot fire** in either engine: CAR-2014-11-003's
   pattern begins with `$`.
+
+What stage 8 found and settled:
+
+- **The command is a second binary.** `byakugan` (the container contract)
+  and `byakugan-parse` (the stages, one sub-command each) share the
+  commands in `go/internal/commands`. The contract layer runs them with
+  their output caught, as `cli.py` ran the Python mains.
+- **Five sub-tools are Python tools, started by the Go command**: `load`
+  and the four exchange sub-tools, as `python -m byakugan <sub-tool>`, on
+  the owner's word (24 December). So are the `--stix` step of a build and a
+  timeline read from Elasticsearch. Until stage 9 that reaches `cli.py`
+  itself, which still holds their half of the contract (about 250 lines:
+  `_load`, `_exchange` and the variables they read). Stage 9 has to give
+  that half a home with the tools it starts.
+- **The switch is not in this repository.** Here the Go command exists, is
+  built by `make build` and is proven against `cli.py`. What runs is
+  decided by the GoDFIR-toolz image: its Dockerfile builds one Go binary
+  and runs the Python command today. It has to build `go/bin/`'s three
+  binaries and make `byakugan` its entry point, keeping Python for the five
+  sub-tools.
+- **One place where `cli.py` breaks its own contract**: a switch read after
+  a sub-tool has started (`BYAKUGAN_BUILD_DERIVE=perhaps`) raises past the
+  handler and ends on a traceback. The Go command reports a config error.
 
 The parse stage was ported this way before: the Go code was proven
 byte-identical to the Python path, the vectors were committed under
