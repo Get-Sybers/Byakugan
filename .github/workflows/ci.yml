@@ -9,12 +9,15 @@
 # `uses:` line and in .github/ci-deployment/requirements.yml together.
 name: CI
 
+# SSOT is the integration branch of the repository restructure: pull requests
+# into it and pushes to it run the same gates as main. Drop it from both lists
+# when SSOT replaces main.
 on:
   pull_request:
-    branches: [main]
+    branches: [main, SSOT]
     types: [opened, synchronize, reopened, edited]
   push:
-    branches: [main]
+    branches: [main, SSOT]
   merge_group:
   workflow_dispatch:
   schedule:
