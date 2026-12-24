@@ -38,7 +38,7 @@ eleven pull requests:
 | 153 | the last step of enrichment in Go (the links and inheritance, and the `enrich` command), then the relationship timeline in Go (the declared edges and the derived pass, and the `relationships` and `derive` commands) |
 | 154 | the pipeline's first step in Go: finding sources and routing their files, and the `discover` and `route` commands |
 | 155 | the build in Go: `byakugan-parse build` runs every stage in one process, for one source or a batch |
-| 156 | reading written trees in Go: `byakugan-parse verify`, `timeline` and `crosssource`, and the registry reader `byakugan-l1physical` |
+| 156 | reading written trees in Go: `byakugan-parse verify`, `timeline`, `crosssource`, `analytics` and `sigma`, the registry reader `byakugan-l1physical`, and the Sigma rule reader |
 
 [Issue 152](https://github.com/Get-Sybers/Byakugan/issues/152) tracks the
 port: each step, each engine module, what still imports it and what each
@@ -231,7 +231,7 @@ it replaces before that Python is deleted:
 | 4b | `pipeline`: the build of one source and batch mode (`process_file`, `run_batch`) | ported in 155; `byakugan-parse build` |
 | 5 | `verify` and `timeline` | ported in 156 (`go/internal/verify`, `go/internal/timeline`, on `go/internal/pypath`); `byakugan-parse verify` and `timeline` |
 | 6 | `crosssource`, the read side of `l1physical` | ported in 156 (`go/internal/crosssource`; `go/l1physical` reads its own rows); `byakugan-parse crosssource` |
-| 7 | `analytics` and `sigma` | |
+| 7 | `analytics` and `sigma` | ported in 156 (`go/internal/analytics`, `go/internal/sigma`); `byakugan-parse analytics` and `sigma`; the Sigma rule reader stays Python |
 | 8 | the command line (`cli.py`, `__main__.py`), and with it the switch: the Go build becomes what runs | |
 | 9 | cut the Python tools and the tests loose from the engine, then delete it | |
 
@@ -435,6 +435,34 @@ What stage 6 found and settled:
   which differs for a few letters beyond ASCII. A full case-folding table
   for host names did not seem worth carrying; the difference is pinned by a
   test and listed in `go/README.md`.
+
+What stage 7 found and settled:
+
+- **Sigma rules are YAML, and stay read by Python.** The engine reads no
+  YAML. The MITRE analytics are pinned, so a generator renders them to an
+  embedded JSON file. Sigma rules come from outside at run time, so reading
+  them is an import: `SSOT/utils/import/detections_sigma/rules.py` writes
+  them as JSON lines and `byakugan-parse sigma --rules-json` takes those.
+  Stage 8's command line has to run the reader in front of the engine.
+- **The Sigma field map is generated from the Python for now.**
+  `SSOT/utils/generator/sigma_fields.py` imports `byakugan.sigma` to derive
+  it from the maps. Stage 9 has to make it read `ir.json` itself.
+- **Python-only regular expressions do not run in Go.** A lookaround, a
+  backreference, an atomic group, a possessive repeat or verbose mode in a
+  rule's `|re` value: the test never holds, and the command says how many.
+- **Hits have a wire form now.** `analytics --car-dir` and `sigma --hits`
+  print hits as JSON lines, with the fields of the Python `BehaviourHit`.
+  That is what the STIX export will read once it stops importing
+  `analytics` (stage 9).
+- **Two rules about text became shared helpers**: `record.PyLower` is
+  Python's `str.lower()` (the dotted capital I and the final sigma), and a
+  case-blind pattern takes the dotted and the dotless i for an i, as
+  Python's `re.IGNORECASE` does.
+- **A lookup quirk kept as it is**: a dotted field name whose first part is
+  not on the row is not looked for in the native record, so the pinned flow
+  analytics over `proto_info.*` only see a top-level `proto_info`.
+- **One pinned analytic cannot fire** in either engine: CAR-2014-11-003's
+  pattern begins with `$`.
 
 The parse stage was ported this way before: the Go code was proven
 byte-identical to the Python path, the vectors were committed under

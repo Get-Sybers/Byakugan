@@ -49,9 +49,11 @@ Python drift gates and the test suite.
 | `internal/timeline` | one time-ordered timeline from a written tree, ported from `byakugan/timeline.py`: objects and edges, the filters, the order, the extent; vectors under `testdata/` |
 | `internal/treetest` | writes the trees the vectors describe, for the tests that replay them |
 | `internal/crosssource` | the stage over a whole case, ported from `byakugan/crosssource.py` and the read side of `byakugan/l1physical.py`: the machine a row belongs to, the four tiers a row is joined on, the merged view; vectors under `testdata/` |
+| `internal/analytics` | the behaviour layer, ported from `byakugan/analytics.py`: the pinned MITRE CAR analytics (embedded `car_analytics.json`), the compiler from their pseudocode to a test of a row, the hits and the coverage report; vectors under `testdata/` |
+| `internal/sigma` | Sigma rules over CAR rows, ported from `byakugan/sigma.py`: selections, modifiers and the condition grammar, compiled to the analytics' shape; the field map (embedded `sigma_fields.json`); vectors under `testdata/` |
 | `internal/helper` | finds and runs the binaries of the sibling modules that read SQLite for the engine: `byakugan-anamnesis` and `byakugan-l1physical` |
 | `internal/store` | the row store, ported from `byakugan/store.py`: events in, the `car_<object>.jsonl` tree out, and the readers of a written tree; vectors under `testdata/` |
-| `cmd/byakugan-parse` | CLI: `parse` (adapters `none`/`winevt`/`jlecmd`, adapter-route-key fan-out) emits PyDumps event lines in input order; `split-l2t` writes the per-parser table files + a JSON summary; `ir-check` validates the embedded IR, byte-compares `--in`, and FAILS on any unported IR predicate; `store-export` and `store-read` write and read the row tree; `enrich` runs the whole enrichment stage over one source's events; `fold` folds the rows of one event into one; `native-ids` prints the identifiers each row's native record carries; `relationships` writes a source's relationship timeline, and `derive` works it out again over a written tree; `discover` lists the sources of a processed tree and `route` says how one source's files are read; `build` is every stage in one process, a source in and its tree out; `verify` and `timeline` read a written tree, and `crosssource` every tree of a case |
+| `cmd/byakugan-parse` | CLI: `parse` (adapters `none`/`winevt`/`jlecmd`, adapter-route-key fan-out) emits PyDumps event lines in input order; `split-l2t` writes the per-parser table files + a JSON summary; `ir-check` validates the embedded IR, byte-compares `--in`, and FAILS on any unported IR predicate; `store-export` and `store-read` write and read the row tree; `enrich` runs the whole enrichment stage over one source's events; `fold` folds the rows of one event into one; `native-ids` prints the identifiers each row's native record carries; `relationships` writes a source's relationship timeline, and `derive` works it out again over a written tree; `discover` lists the sources of a processed tree and `route` says how one source's files are read; `build` is every stage in one process, a source in and its tree out; `verify` and `timeline` read a written tree, and `crosssource` every tree of a case; `analytics` and `sigma` flag behaviour in one |
 
 ## How the pipeline uses it
 
@@ -465,6 +467,73 @@ Deliberate differences from the Python stage:
 - A case that has a registry needs `byakugan-l1physical`, and fails without
   it. The Python stage reads the registry itself.
 
+## Behaviour: the MITRE analytics and Sigma rules
+
+The stages above say what was logged. `internal/analytics` and
+`internal/sigma` ask what was done: they read the rows of a written tree and
+flag the ones that show a behaviour, each with its ATT&CK technique. They
+are ports of `byakugan/analytics.py` and `byakugan/sigma.py`, and nothing
+calls them yet.
+
+```sh
+byakugan-parse analytics [--json]
+byakugan-parse analytics --car-dir DIR
+python SSOT/utils/import/detections_sigma/rules.py --rules RULES_DIR |
+    byakugan-parse sigma --rules-json - [--car-dir DIR [--hits]] [--include-noisy]
+```
+
+**The analytics** are MITRE CAR's, pinned as a submodule and rendered by
+`SSOT/utils/generator/go_inputs.py` into `internal/analytics/car_analytics.json`,
+which is embedded. The package compiles an analytic's CAR-native pseudocode
+(`search Process:Create`, then `filter ... where (...)`) to a test of a row.
+Only one search with its filters compiles: an analytic that needs a join, an
+aggregation, an object the model lacks, or whose pseudocode does not read is
+recognised and not run, with the reason. `analytics` prints how much of the
+corpus runs (43 of 102 today), as the Python module does; with `--car-dir`
+it runs them over a tree and prints the hits, one JSON object a line.
+
+**Sigma rules** come from outside, as YAML, which this module cannot read.
+The rule reader stays Python (`SSOT/utils/import/detections_sigma/rules.py`,
+standalone): it writes the rules as JSON lines, with hayabusa's noisy and
+exclude lists, and `sigma` compiles them to the same analytic shape. A
+rule's `logsource.category` names the object it runs over, its fields are
+resolved through `sigma_fields.json`, the map the engine's own artefact maps
+give (generated by `SSOT/utils/generator/sigma_fields.py`), and its tags are
+its coverage. `sigma` prints the Python module's report, and with
+`--car-dir` what the rules scored; `--hits` prints the hits themselves.
+
+How they are held to the Python modules:
+
+- `python tests/gen_go_analytics_vectors.py` records the whole corpus as it
+  compiles, 30 pieces of pseudocode written to reach every branch, 50
+  expressions over 20 rows, 3,000 comparisons, and every hit over 1,300 rows
+  built from the corpus's own literals: 42 of the 43 runnable analytics fire
+  on them. (The 43rd cannot fire: its pattern begins with `$`.)
+- `python tests/gen_go_sigma_vectors.py` records 65 conditions with their
+  tokens, 9,000 tests of a value under a modifier, and 302 rules (82 written
+  to reach every branch, 220 generated from the rows' own values) as they
+  compile, with the report and every hit, hayabusa's lists honoured and not.
+- `tests/test_go_analytics.py` and `tests/test_go_sigma.py` hold the vectors
+  current and put real trees through both: every test source's build for
+  the analytics, and for Sigma a rules directory read by the rule reader
+  against `python -m byakugan.sigma` on the same directory.
+
+Deliberate differences from the Python modules:
+
+- A rule's regular expression that Python reads and Go does not (a
+  lookaround, a backreference, an atomic group, a possessive repeat, verbose
+  mode) does not run: its test never holds, and `sigma` says on stderr how
+  many such patterns a corpus has. The Sigma specification asks rules to
+  keep clear of these. `\uXXXX` and `{,n}` are translated.
+- `\d`, `\w` and `\b` in a pattern are ASCII (the `pyre` point below).
+- Rules reach the engine as JSON, so a rule Python stops on because of a
+  YAML type JSON does not have (a key that is a number) compiles here.
+
+Two things the port settled for every stage that compares text: Python's
+`str.lower()` is `record.PyLower` (the dotted capital I, and the capital
+sigma that ends a word, are lower-cased as Python does), and a case-blind
+pattern takes the dotted and the dotless i for an i, as Python's does.
+
 ## The `car.db` reader
 
 Reading an Anamnesis `car.db` needs SQLite, and this module has no
@@ -622,3 +691,5 @@ the ones that bite most often:
   [Reading a written tree](#reading-a-written-tree-verify-and-timeline).
 - `crosssource`: see
   [Across sources](#across-sources-one-entity-every-property).
+- `analytics` and `sigma`: see
+  [Behaviour](#behaviour-the-mitre-analytics-and-sigma-rules).
