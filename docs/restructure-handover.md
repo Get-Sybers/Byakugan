@@ -128,8 +128,8 @@ Rules while the links exist:
 
 ## 4. What is left, in a workable order
 
-1. **Get CI running** (section 6). Until then only local checks protect
-   `SSOT`.
+1. **Get CI green.** It starts again now (section 6); fix whatever its first
+   real runs report before relying on it.
 2. **STIX validator.** `byakugan/wirecheck.py` and `model/stix/validate.py`
    go to `SSOT/utils/stix_validator/`. `wirecheck` can move with a link, the
    same way as the generators. `validate.py` is run by path, so its move
@@ -203,48 +203,43 @@ The Go module path is `github.com/Get-Sybers/Byakugan/go`. Do not rename the
 `go/` folder: 102 import lines use the path, and `go/l1physical` is a module
 other tools share.
 
-## 6. CI: why it does not run, and what fixes it
+## 6. CI: what was wrong, and where it stands
 
-The main workflow, `.github/workflows/ci.yml`, has failed at startup on every
-run since 19 December, on `main` and on every pull request. No job starts.
-Only `elastic-e2e` runs, and it passes.
+The main workflow, `.github/workflows/ci.yml`, failed at startup on every run
+from 19 to 24 December, on `main` and on every pull request. No job started.
+Only `elastic-e2e` ran, and it passed.
 
 The cause: the workflow calls four reusable workflows as
 `Get-Sybers/BalrogsGate/.github/workflows/reusable-*.yml@v0.1.0`, and
-`.github/ci-deployment/requirements.yml` pins the same tag. BalrogsGate has
+`.github/ci-deployment/requirements.yml` pins the same tag. BalrogsGate had
 no tags at all. Its own README says every caller pins a reviewed, immutable
 `vX.Y.Z` release tag, and Byakugan's `pinact.yaml` and `zizmor.yml` are
 written around that rule.
 
-Two changes are needed:
+Two changes fixed it:
 
-1. **In BalrogsGate: publish the `v0.1.0` release tag.** Its `main` is at
-   commit `30d683b` ("read caller tool configuration from .github/"), which
-   is what Byakugan's caller expects. The owner has to do this: a session
-   that was given push access to BalrogsGate still had its tag push refused.
-   Checked before trying: BalrogsGate has no tags, releases or rulesets; its
-   own CI passed on the pull request that produced `30d683b`; the four
-   reusable workflows accept the inputs Byakugan passes and ask only for
-   `contents: read`. BalrogsGate's `docs/secure-release.md` says to enable
-   Release immutability in its settings before the first release.
-2. **In Byakugan: let the workflow run for `SSOT`.** Done in the pull request
-   that added this brief (146): `ci.yml` used to trigger only for `main`, and
-   now also triggers for pull requests into `SSOT` and pushes to it, as does
-   the push list in `elastic-e2e.yml`. With that change a pull request into
-   `SSOT` does start the workflow, which then fails on the missing tag.
-   Remove `SSOT` from those lists when it replaces `main`.
+1. **In BalrogsGate: the `v0.1.0` release.** The owner published it on
+   24 December at commit `30d683b` ("read caller tool configuration from
+   .github/"), the tip of its `main`. A cloud session cannot do this step: its
+   tag push and its release request were both refused. Release immutability
+   is now switched on in BalrogsGate's settings, but GitHub reports the
+   `v0.1.0` release itself as not immutable, so that one release is not
+   locked.
+2. **In Byakugan: the workflow runs for `SSOT`.** Pull request 146 added
+   `SSOT` to the pull request and push triggers of `ci.yml`, and to the push
+   trigger of `elastic-e2e.yml`. Remove `SSOT` from those lists when it
+   replaces `main`. `main`'s copy of the workflow names the same tag, so it
+   needs no change.
 
-Expect follow-up work once the workflow starts for the first time: its lint,
-docs, Go and Python jobs have never run here. Checked locally on this tree:
-`make check`, the hooks in `.github/.pre-commit-config.yaml` that apply to
-the changed files, `golangci-lint` in both Go modules, the offline link
-check and the spelling check all pass. Not checked: gitleaks, the comment
-budget and the pull request title rule in BalrogsGate's lint tier.
-
-A stopgap that avoids the tag is to pin the four `uses:` lines to
-BalrogsGate's commit. It goes against BalrogsGate's caller rule, and
-BalrogsGate is a SHA-256 repository, so whether GitHub resolves a 64-character
-commit in `uses:` is untested.
+Before the first real run, the gates were reproduced locally on the tree of
+pull request 146, with the tool versions BalrogsGate pins. These passed: the
+must-have file check, every hook over every file (prek 0.5.5), the gitleaks
+scan of every commit, the comment budget (9.3% comments overall against a
+25% limit, and no file over 40%), the pull request title rule, Markdown
+style, offline links, spelling, and in both Go modules gofmt, `go vet`,
+`go mod tidy -diff`, golangci-lint, the build and the shuffled tests. Not
+reproducible in that session: zizmor's online audits, `govulncheck`, the
+arm64 runner, and Python 3.12 (the tests were run on 3.13).
 
 ## 7. Moving `model/` under `SSOT/`: the recipe that worked
 
