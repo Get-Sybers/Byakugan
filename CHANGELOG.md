@@ -112,6 +112,12 @@ All notable changes are documented here, following
   check is now run as `python SSOT/utils/stix_validator/validate.py`
   (`make drift` is unchanged). `byakugan/wirecheck.py` is a link to its new
   home, so `python -m byakugan.wirecheck` and the import are unchanged.
+- The STIX export left `byakugan/`: `stix.py` and the `exchange/` package are
+  in `SSOT/utils/stix_export/`. It stays Python and is not part of the Go
+  port. `byakugan/stix.py` and `byakugan/exchange` are links to the new
+  files, so the import names, the sub-tools and the built package are
+  unchanged. The published address of the `dxdfir` extension schema still
+  names `main/byakugan/exchange/extension/` and is unchanged.
 - The hand-written rule files left `byakugan/` for the model tree:
   `relationships.yml` and `cascade_relationships.yml` are in
   `SSOT/model/relationships/`, `spindle.yml` in `SSOT/model/spindle/` and

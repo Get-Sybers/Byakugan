@@ -144,7 +144,7 @@ Detection Engine **`threat_match`** rule: it compares `logs-dxdfir.*` /
 `threat.indicator.*` atomics of the **`cti-*`** index — the Elasticsearch copy
 of OpenCTI's STIX indicators that `byakugan cti-pull` writes (the cti-*
 index template and the pattern mapping deciding which STIX comparison lands
-where are [`byakugan/exchange/cti/`](../byakugan/exchange/cti)'s). Same
+where are [`SSOT/utils/stix_export/exchange/cti/`](../SSOT/utils/stix_export/exchange/cti)'s). Same
 file shape as the rules above plus the threat-match keys: `type: threat_match`,
 `language: kuery` (Elastic's name for the Kibana query language), `threat_index`,
 `threat_query`, `threat_indicator_path`, `threat_mapping` (each list item an OR

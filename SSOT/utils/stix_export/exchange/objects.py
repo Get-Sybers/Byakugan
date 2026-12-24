@@ -108,7 +108,7 @@ EVIDENCE_EXTENSION_SCHEMA_URL = ("https://raw.githubusercontent.com/Get-Sybers/B
                                  "model/schema/extensions/dxdfir-evidence.schema.json")
 EVIDENCE_EXTENSION_DOC_URL = "https://github.com/Get-Sybers/Byakugan/blob/main/model/stix/changelog/v7.md"
 # The closed top-level property list — harvested from the EMITTED surface
-# (byakugan/stix.py + SSOT/model/stix/{conventions,objects}.yml); the count-and-carry
+# (SSOT/utils/stix_export/stix.py + SSOT/model/stix/{conventions,objects}.yml); the count-and-carry
 # gate tallies any emitted x_car_* name outside this tuple. The content
 # aggregates (x_car_content / hosts / logins / names / paths / ref_count /
 # signers) left the surface with the v6 pure-content-SCO rule.

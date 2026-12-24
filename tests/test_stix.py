@@ -351,7 +351,7 @@ def test_a9_a_guid_less_row_yields_its_scos_and_no_observation():
     shuffled = [events[4], events[2], events[0], events[3], events[1]]
     bundle2, _ = stix.project(shuffled, case="c")
     assert {o["id"] for o in bundle["objects"]} == {o["id"] for o in bundle2["objects"]}
-    assert "row{" not in (ROOT / "byakugan" / "stix.py").read_text(encoding="utf-8")
+    assert "row{" not in (ROOT / "SSOT" / "utils" / "stix_export" / "stix.py").read_text(encoding="utf-8")
 
 
 # --------------------------------------------------------------------------- #

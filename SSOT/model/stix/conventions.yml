@@ -1,6 +1,6 @@
 # HAND-AUTHORED contract — validated by `python SSOT/utils/stix_validator/validate.py`.
 # The CAR -> STIX 2.1 projection: how the object events + relationship timeline + native are DERIVED
-# into STIX at export (byakugan/stix.py). Nothing here is generated; it
+# into STIX at export (SSOT/utils/stix_export/stix.py). Nothing here is generated; it
 # records boundary DECISIONS — which STIX object a CAR row becomes, how its id
 # is minted, how both relationship classes and the reconstructed nodes appear.
 # Per-object field decisions live in objects.yml. Change a decision here AND in
@@ -36,7 +36,7 @@ contract:
                                    #    stamps and the evidence extension's version move. See
                                    #    SSOT/model/stix/changelog/v7.md.
   stix_version: '2.1'
-  engine: byakugan/stix.py
+  engine: SSOT/utils/stix_export/stix.py
   validated_by: SSOT/utils/stix_validator/validate.py
   car_model: SSOT/model/car/objects     # the 13 CAR objects objects.yml must cover exactly
   derives_from: [car_<object>.jsonl, car_relationships.jsonl, native]   # the ONLY inputs — no second extraction path
@@ -124,7 +124,7 @@ id_derivation:
     attack-pattern: >-
       NEVER minted — techniques are referenced by MITRE's authoritative
       attack-pattern ids, resolved through the pinned exchange attack index
-      (byakugan/exchange/attack_index.py; revoked ids follow revoked-by to
+      (SSOT/utils/stix_export/exchange/attack_index.py; revoked ids follow revoked-by to
       their successors). Sanctioned non-local refs into the common repository
       (BP §2.2 / §3.3); a technique the index cannot resolve is counted
       (behaviour_techniques_unresolved), never invented.
@@ -326,7 +326,7 @@ extensions:
     schema: 'SSOT/model/schema/extensions/dxdfir-evidence.schema.json (raw github.com/Get-Sybers path)'
     properties: >-
       the closed x_car_* top-level list — EVIDENCE_PROPERTIES in
-      byakugan/exchange/objects.py (47 names), harvested from the EMITTED
+      SSOT/utils/stix_export/exchange/objects.py (47 names), harvested from the EMITTED
       surface (stix.py + this contract + objects.yml); an emitted x_car_* name
       outside the list is a conformance finding, never silently admitted.
     entries: >-

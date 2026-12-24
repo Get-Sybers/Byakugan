@@ -1,1 +1,0 @@
-../../../SSOT/utils/import/cti_stix/indicators.py
