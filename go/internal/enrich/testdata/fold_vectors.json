@@ -1,0 +1,1916 @@
+{
+ "generated_by": "python tests/gen_go_fold_vectors.py",
+ "key": [
+  "source_host",
+  "car_object",
+  "guid",
+  "car_action",
+  "target_guid",
+  "access_level"
+ ],
+ "default_mode": "additive",
+ "cases": [
+  {
+   "name": "rows of different events are left alone",
+   "mode": null,
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "a",
+     "pid": 1
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G2",
+     "source_artefact": "a",
+     "pid": 2
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G3",
+     "source_artefact": "a",
+     "pid": 3
+    }
+   ],
+   "folded": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"G1\", \"source_artefact\": \"a\", \"pid\": 1}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"G2\", \"source_artefact\": \"a\", \"pid\": 2}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"G3\", \"source_artefact\": \"a\", \"pid\": 3}"
+   ]
+  },
+  {
+   "name": "two rows of one event fold additively",
+   "mode": null,
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "a",
+     "pid": 1,
+     "exe": "a.exe",
+     "user": null,
+     "command_line": "",
+     "_native": {
+      "x": 1,
+      "kept": "base"
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "b",
+     "pid": 1,
+     "exe": "b.exe",
+     "user": "alice",
+     "command_line": "a.exe /x",
+     "image_path": "C:\\a.exe",
+     "_native": {
+      "x": 2,
+      "y": 3,
+      "kept": "base"
+     }
+    }
+   ],
+   "folded": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"G1\", \"source_artefact\": \"a\", \"pid\": 1, \"exe\": \"a.exe\", \"user\": \"alice\", \"command_line\": \"a.exe /x\", \"_native\": {\"x\": 1, \"kept\": \"base\", \"coalesced_sources\": [\"a\", \"b\"], \"y\": 3, \"coalesced_conflicts\": {\"exe\": [{\"source_artefact\": \"b\", \"value\": \"b.exe\"}], \"native.x\": [{\"source_artefact\": \"b\", \"value\": 2}]}, \"contributions\": 2, \"contributed_by\": [{\"source_artefact\": \"a\"}, {\"source_artefact\": \"b\"}]}, \"image_path\": \"C:\\\\a.exe\"}"
+   ]
+  },
+  {
+   "name": "three contributors, one of them twice",
+   "mode": null,
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "a",
+     "pid": 1
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "b",
+     "pid": 2
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "a",
+     "pid": 3
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "c",
+     "pid": 1,
+     "exe": "c.exe"
+    }
+   ],
+   "folded": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"G1\", \"source_artefact\": \"a\", \"pid\": 1, \"_native\": {\"coalesced_sources\": [\"a\", \"b\", \"c\"], \"coalesced_conflicts\": {\"pid\": [{\"source_artefact\": \"b\", \"value\": 2}, {\"source_artefact\": \"a\", \"value\": 3}]}, \"contributions\": 4, \"contributed_by\": [{\"source_artefact\": \"a\"}, {\"source_artefact\": \"b\"}, {\"source_artefact\": \"a\"}, {\"source_artefact\": \"c\"}]}, \"exe\": \"c.exe\"}"
+   ]
+  },
+  {
+   "name": "a row with no guid never folds",
+   "mode": null,
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": null,
+     "source_artefact": "a",
+     "pid": 1
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": null,
+     "source_artefact": "a",
+     "pid": 1
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "pid": 1
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "pid": 1
+    }
+   ],
+   "folded": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": null, \"source_artefact\": \"a\", \"pid\": 1}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": null, \"source_artefact\": \"a\", \"pid\": 1}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"pid\": 1}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"pid\": 1}"
+   ]
+  },
+  {
+   "name": "an empty guid is an identity",
+   "mode": null,
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "",
+     "source_artefact": "a",
+     "pid": 1
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "",
+     "source_artefact": "b",
+     "exe": "e.exe"
+    }
+   ],
+   "folded": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"\", \"source_artefact\": \"a\", \"pid\": 1, \"_native\": {\"coalesced_sources\": [\"a\", \"b\"], \"contributions\": 2, \"contributed_by\": [{\"source_artefact\": \"a\"}, {\"source_artefact\": \"b\"}]}, \"exe\": \"e.exe\"}"
+   ]
+  },
+  {
+   "name": "the key is host, object, guid, action, target and access level",
+   "mode": null,
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "a",
+     "pid": 1
+    },
+    {
+     "car_object": "process",
+     "car_action": "terminate",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "a"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "OTHER",
+     "guid": "G1",
+     "source_artefact": "a"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "a"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "a",
+     "target_guid": "T1"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "a",
+     "target_guid": "T2"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "a",
+     "access_level": "read"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "a",
+     "access_level": "write"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "b",
+     "target_guid": "T1",
+     "exe": "folds into the T1 row"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "b",
+     "access_level": "read",
+     "exe": "folds into the read row"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "b",
+     "exe": "folds into the first row"
+    }
+   ],
+   "folded": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"G1\", \"source_artefact\": \"a\", \"pid\": 1, \"_native\": {\"coalesced_sources\": [\"a\", \"b\"], \"contributions\": 2, \"contributed_by\": [{\"source_artefact\": \"a\"}, {\"source_artefact\": \"b\"}]}, \"exe\": \"folds into the first row\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"terminate\", \"source_host\": \"H\", \"guid\": \"G1\", \"source_artefact\": \"a\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"OTHER\", \"guid\": \"G1\", \"source_artefact\": \"a\"}",
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"G1\", \"source_artefact\": \"a\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"G1\", \"source_artefact\": \"a\", \"target_guid\": \"T1\", \"_native\": {\"coalesced_sources\": [\"a\", \"b\"], \"contributions\": 2, \"contributed_by\": [{\"source_artefact\": \"a\"}, {\"source_artefact\": \"b\"}]}, \"exe\": \"folds into the T1 row\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"G1\", \"source_artefact\": \"a\", \"target_guid\": \"T2\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"G1\", \"source_artefact\": \"a\", \"access_level\": \"read\", \"_native\": {\"coalesced_sources\": [\"a\", \"b\"], \"contributions\": 2, \"contributed_by\": [{\"source_artefact\": \"a\"}, {\"source_artefact\": \"b\"}]}, \"exe\": \"folds into the read row\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"G1\", \"source_artefact\": \"a\", \"access_level\": \"write\"}"
+   ]
+  },
+  {
+   "name": "values that print alike are not a conflict, the rest are",
+   "mode": null,
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "a",
+     "pid": 1,
+     "ppid": 1,
+     "exe": true,
+     "user": 1.5,
+     "sid": null,
+     "fqdn": 0,
+     "_native": {
+      "int": 1,
+      "float": 1,
+      "bool": true,
+      "list": [
+       1,
+       "a"
+      ],
+      "list2": [
+       1
+      ],
+      "dict": {
+       "a": 1,
+       "b": 2
+      },
+      "text": "[1]",
+      "differs": [
+       1,
+       2
+      ],
+      "nested": {
+       "k": [
+        1,
+        {
+         "z": null
+        }
+       ]
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "b",
+     "pid": "1",
+     "ppid": 1.0,
+     "exe": "True",
+     "user": "1.5",
+     "sid": "S-1-5-18",
+     "fqdn": "0",
+     "_native": {
+      "int": "1",
+      "float": 1.0,
+      "bool": 1,
+      "list": [
+       1,
+       "a"
+      ],
+      "list2": [
+       1.0
+      ],
+      "dict": {
+       "b": 2,
+       "a": 1
+      },
+      "text": [
+       1
+      ],
+      "differs": [
+       2,
+       1
+      ],
+      "nested": {
+       "k": [
+        1,
+        {
+         "z": null
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "folded": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"G1\", \"source_artefact\": \"a\", \"pid\": 1, \"ppid\": 1, \"exe\": true, \"user\": 1.5, \"sid\": \"S-1-5-18\", \"fqdn\": 0, \"_native\": {\"int\": 1, \"float\": 1, \"bool\": true, \"list\": [1, \"a\"], \"list2\": [1], \"dict\": {\"a\": 1, \"b\": 2}, \"text\": \"[1]\", \"differs\": [1, 2], \"nested\": {\"k\": [1, {\"z\": null}]}, \"coalesced_sources\": [\"a\", \"b\"], \"coalesced_conflicts\": {\"ppid\": [{\"source_artefact\": \"b\", \"value\": 1.0}], \"native.differs\": [{\"source_artefact\": \"b\", \"value\": [2, 1]}]}, \"contributions\": 2, \"contributed_by\": [{\"source_artefact\": \"a\"}, {\"source_artefact\": \"b\"}]}}"
+   ]
+  },
+  {
+   "name": "the fold's own native keys and the record reference are not merged",
+   "mode": null,
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "a",
+     "_native": {
+      "own": 1
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "b",
+     "_native": {
+      "coalesced_sources": [
+       "x",
+       "y"
+      ],
+      "coalesced_conflicts": {
+       "pid": []
+      },
+      "contributions": 5,
+      "contributed_by": [
+       {
+        "source_artefact": "x"
+       }
+      ],
+      "spindle_ref": {
+       "record": 9
+      },
+      "other": 2
+     }
+    }
+   ],
+   "folded": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"G1\", \"source_artefact\": \"a\", \"_native\": {\"own\": 1, \"coalesced_sources\": [\"a\", \"b\"], \"other\": 2, \"contributions\": 6, \"contributed_by\": [{\"source_artefact\": \"a\"}, {\"source_artefact\": \"x\"}]}}"
+   ]
+  },
+  {
+   "name": "rows that were folded before count what they already hold",
+   "mode": null,
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "a",
+     "_native": {
+      "contributions": 3,
+      "contributed_by": [
+       {
+        "source_artefact": "a"
+       },
+       {
+        "source_artefact": "p"
+       },
+       {
+        "source_artefact": "q"
+       }
+      ],
+      "coalesced_sources": [
+       "a",
+       "p",
+       "q"
+      ],
+      "coalesced_conflicts": {
+       "pid": [
+        {
+         "source_artefact": "p",
+         "value": 7
+        }
+       ]
+      }
+     },
+     "pid": 1
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "b",
+     "pid": 2,
+     "_native": {
+      "spindle_ref": {
+       "record": 4
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "p",
+     "pid": 7
+    }
+   ],
+   "folded": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"G1\", \"source_artefact\": \"a\", \"_native\": {\"contributions\": 5, \"contributed_by\": [{\"source_artefact\": \"a\"}, {\"source_artefact\": \"p\"}, {\"source_artefact\": \"q\"}, {\"source_artefact\": \"b\", \"spindle_ref\": {\"record\": 4}}, {\"source_artefact\": \"p\"}], \"coalesced_sources\": [\"a\", \"p\", \"q\", \"b\"], \"coalesced_conflicts\": {\"pid\": [{\"source_artefact\": \"p\", \"value\": 7}, {\"source_artefact\": \"b\", \"value\": 2}, {\"source_artefact\": \"p\", \"value\": 7}]}}, \"pid\": 1}"
+   ]
+  },
+  {
+   "name": "the record reference travels with its contributor",
+   "mode": null,
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "a",
+     "_native": {
+      "spindle_ref": {
+       "container": "c1",
+       "record": 1
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "b",
+     "_native": {
+      "spindle_ref": {
+       "container": "c2",
+       "record": 2
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "c",
+     "_native": {
+      "spindle_ref": null
+     }
+    }
+   ],
+   "folded": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"G1\", \"source_artefact\": \"a\", \"_native\": {\"spindle_ref\": {\"container\": \"c1\", \"record\": 1}, \"coalesced_sources\": [\"a\", \"b\", \"c\"], \"contributions\": 3, \"contributed_by\": [{\"source_artefact\": \"a\", \"spindle_ref\": {\"container\": \"c1\", \"record\": 1}}, {\"source_artefact\": \"b\", \"spindle_ref\": {\"container\": \"c2\", \"record\": 2}}, {\"source_artefact\": \"c\"}]}}"
+   ]
+  },
+  {
+   "name": "contributed_by is capped and contributions are not",
+   "mode": null,
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src0",
+     "pid": 0,
+     "_native": {
+      "spindle_ref": {
+       "record": 0
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src1",
+     "pid": 1,
+     "_native": {
+      "spindle_ref": {
+       "record": 1
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src2",
+     "pid": 2,
+     "_native": {
+      "spindle_ref": {
+       "record": 2
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src3",
+     "pid": 3,
+     "_native": {
+      "spindle_ref": {
+       "record": 3
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src4",
+     "pid": 4,
+     "_native": {
+      "spindle_ref": {
+       "record": 4
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src5",
+     "pid": 5,
+     "_native": {
+      "spindle_ref": {
+       "record": 5
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src6",
+     "pid": 6,
+     "_native": {
+      "spindle_ref": {
+       "record": 6
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src7",
+     "pid": 7,
+     "_native": {
+      "spindle_ref": {
+       "record": 7
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src8",
+     "pid": 8,
+     "_native": {
+      "spindle_ref": {
+       "record": 8
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src9",
+     "pid": 9,
+     "_native": {
+      "spindle_ref": {
+       "record": 9
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src10",
+     "pid": 10,
+     "_native": {
+      "spindle_ref": {
+       "record": 10
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src11",
+     "pid": 11,
+     "_native": {
+      "spindle_ref": {
+       "record": 11
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src12",
+     "pid": 12,
+     "_native": {
+      "spindle_ref": {
+       "record": 12
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src13",
+     "pid": 13,
+     "_native": {
+      "spindle_ref": {
+       "record": 13
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src14",
+     "pid": 14,
+     "_native": {
+      "spindle_ref": {
+       "record": 14
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src15",
+     "pid": 15,
+     "_native": {
+      "spindle_ref": {
+       "record": 15
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src16",
+     "pid": 16,
+     "_native": {
+      "spindle_ref": {
+       "record": 16
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src17",
+     "pid": 17,
+     "_native": {
+      "spindle_ref": {
+       "record": 17
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src18",
+     "pid": 18,
+     "_native": {
+      "spindle_ref": {
+       "record": 18
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src19",
+     "pid": 19,
+     "_native": {
+      "spindle_ref": {
+       "record": 19
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src20",
+     "pid": 20,
+     "_native": {
+      "spindle_ref": {
+       "record": 20
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src21",
+     "pid": 21,
+     "_native": {
+      "spindle_ref": {
+       "record": 21
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src22",
+     "pid": 22,
+     "_native": {
+      "spindle_ref": {
+       "record": 22
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src23",
+     "pid": 23,
+     "_native": {
+      "spindle_ref": {
+       "record": 23
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src24",
+     "pid": 24,
+     "_native": {
+      "spindle_ref": {
+       "record": 24
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src25",
+     "pid": 25,
+     "_native": {
+      "spindle_ref": {
+       "record": 25
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src26",
+     "pid": 26,
+     "_native": {
+      "spindle_ref": {
+       "record": 26
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src27",
+     "pid": 27,
+     "_native": {
+      "spindle_ref": {
+       "record": 27
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src28",
+     "pid": 28,
+     "_native": {
+      "spindle_ref": {
+       "record": 28
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src29",
+     "pid": 29,
+     "_native": {
+      "spindle_ref": {
+       "record": 29
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src30",
+     "pid": 30,
+     "_native": {
+      "spindle_ref": {
+       "record": 30
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src31",
+     "pid": 31,
+     "_native": {
+      "spindle_ref": {
+       "record": 31
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src32",
+     "pid": 32,
+     "_native": {
+      "spindle_ref": {
+       "record": 32
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src33",
+     "pid": 33,
+     "_native": {
+      "spindle_ref": {
+       "record": 33
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src34",
+     "pid": 34,
+     "_native": {
+      "spindle_ref": {
+       "record": 34
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src35",
+     "pid": 35,
+     "_native": {
+      "spindle_ref": {
+       "record": 35
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src36",
+     "pid": 36,
+     "_native": {
+      "spindle_ref": {
+       "record": 36
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src37",
+     "pid": 37,
+     "_native": {
+      "spindle_ref": {
+       "record": 37
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src38",
+     "pid": 38,
+     "_native": {
+      "spindle_ref": {
+       "record": 38
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src39",
+     "pid": 39,
+     "_native": {
+      "spindle_ref": {
+       "record": 39
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src40",
+     "pid": 40,
+     "_native": {
+      "spindle_ref": {
+       "record": 40
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src41",
+     "pid": 41,
+     "_native": {
+      "spindle_ref": {
+       "record": 41
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src42",
+     "pid": 42,
+     "_native": {
+      "spindle_ref": {
+       "record": 42
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src43",
+     "pid": 43,
+     "_native": {
+      "spindle_ref": {
+       "record": 43
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src44",
+     "pid": 44,
+     "_native": {
+      "spindle_ref": {
+       "record": 44
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src45",
+     "pid": 45,
+     "_native": {
+      "spindle_ref": {
+       "record": 45
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src46",
+     "pid": 46,
+     "_native": {
+      "spindle_ref": {
+       "record": 46
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src47",
+     "pid": 47,
+     "_native": {
+      "spindle_ref": {
+       "record": 47
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src48",
+     "pid": 48,
+     "_native": {
+      "spindle_ref": {
+       "record": 48
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src49",
+     "pid": 49,
+     "_native": {
+      "spindle_ref": {
+       "record": 49
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src50",
+     "pid": 50,
+     "_native": {
+      "spindle_ref": {
+       "record": 50
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src51",
+     "pid": 51,
+     "_native": {
+      "spindle_ref": {
+       "record": 51
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src52",
+     "pid": 52,
+     "_native": {
+      "spindle_ref": {
+       "record": 52
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src53",
+     "pid": 53,
+     "_native": {
+      "spindle_ref": {
+       "record": 53
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src54",
+     "pid": 54,
+     "_native": {
+      "spindle_ref": {
+       "record": 54
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src55",
+     "pid": 55,
+     "_native": {
+      "spindle_ref": {
+       "record": 55
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src56",
+     "pid": 56,
+     "_native": {
+      "spindle_ref": {
+       "record": 56
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src57",
+     "pid": 57,
+     "_native": {
+      "spindle_ref": {
+       "record": 57
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src58",
+     "pid": 58,
+     "_native": {
+      "spindle_ref": {
+       "record": 58
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src59",
+     "pid": 59,
+     "_native": {
+      "spindle_ref": {
+       "record": 59
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src60",
+     "pid": 60,
+     "_native": {
+      "spindle_ref": {
+       "record": 60
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src61",
+     "pid": 61,
+     "_native": {
+      "spindle_ref": {
+       "record": 61
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src62",
+     "pid": 62,
+     "_native": {
+      "spindle_ref": {
+       "record": 62
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src63",
+     "pid": 63,
+     "_native": {
+      "spindle_ref": {
+       "record": 63
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src64",
+     "pid": 64,
+     "_native": {
+      "spindle_ref": {
+       "record": 64
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src65",
+     "pid": 65,
+     "_native": {
+      "spindle_ref": {
+       "record": 65
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src66",
+     "pid": 66,
+     "_native": {
+      "spindle_ref": {
+       "record": 66
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src67",
+     "pid": 67,
+     "_native": {
+      "spindle_ref": {
+       "record": 67
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src68",
+     "pid": 68,
+     "_native": {
+      "spindle_ref": {
+       "record": 68
+      }
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "src69",
+     "pid": 69,
+     "_native": {
+      "spindle_ref": {
+       "record": 69
+      }
+     }
+    }
+   ],
+   "folded": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"G1\", \"source_artefact\": \"src0\", \"pid\": 0, \"_native\": {\"spindle_ref\": {\"record\": 0}, \"coalesced_sources\": [\"src0\", \"src1\", \"src2\", \"src3\", \"src4\", \"src5\", \"src6\", \"src7\", \"src8\", \"src9\", \"src10\", \"src11\", \"src12\", \"src13\", \"src14\", \"src15\", \"src16\", \"src17\", \"src18\", \"src19\", \"src20\", \"src21\", \"src22\", \"src23\", \"src24\", \"src25\", \"src26\", \"src27\", \"src28\", \"src29\", \"src30\", \"src31\", \"src32\", \"src33\", \"src34\", \"src35\", \"src36\", \"src37\", \"src38\", \"src39\", \"src40\", \"src41\", \"src42\", \"src43\", \"src44\", \"src45\", \"src46\", \"src47\", \"src48\", \"src49\", \"src50\", \"src51\", \"src52\", \"src53\", \"src54\", \"src55\", \"src56\", \"src57\", \"src58\", \"src59\", \"src60\", \"src61\", \"src62\", \"src63\", \"src64\", \"src65\", \"src66\", \"src67\", \"src68\", \"src69\"], \"coalesced_conflicts\": {\"pid\": [{\"source_artefact\": \"src1\", \"value\": 1}, {\"source_artefact\": \"src2\", \"value\": 2}, {\"source_artefact\": \"src3\", \"value\": 3}, {\"source_artefact\": \"src4\", \"value\": 4}, {\"source_artefact\": \"src5\", \"value\": 5}, {\"source_artefact\": \"src6\", \"value\": 6}, {\"source_artefact\": \"src7\", \"value\": 7}, {\"source_artefact\": \"src8\", \"value\": 8}, {\"source_artefact\": \"src9\", \"value\": 9}, {\"source_artefact\": \"src10\", \"value\": 10}, {\"source_artefact\": \"src11\", \"value\": 11}, {\"source_artefact\": \"src12\", \"value\": 12}, {\"source_artefact\": \"src13\", \"value\": 13}, {\"source_artefact\": \"src14\", \"value\": 14}, {\"source_artefact\": \"src15\", \"value\": 15}, {\"source_artefact\": \"src16\", \"value\": 16}, {\"source_artefact\": \"src17\", \"value\": 17}, {\"source_artefact\": \"src18\", \"value\": 18}, {\"source_artefact\": \"src19\", \"value\": 19}, {\"source_artefact\": \"src20\", \"value\": 20}, {\"source_artefact\": \"src21\", \"value\": 21}, {\"source_artefact\": \"src22\", \"value\": 22}, {\"source_artefact\": \"src23\", \"value\": 23}, {\"source_artefact\": \"src24\", \"value\": 24}, {\"source_artefact\": \"src25\", \"value\": 25}, {\"source_artefact\": \"src26\", \"value\": 26}, {\"source_artefact\": \"src27\", \"value\": 27}, {\"source_artefact\": \"src28\", \"value\": 28}, {\"source_artefact\": \"src29\", \"value\": 29}, {\"source_artefact\": \"src30\", \"value\": 30}, {\"source_artefact\": \"src31\", \"value\": 31}, {\"source_artefact\": \"src32\", \"value\": 32}, {\"source_artefact\": \"src33\", \"value\": 33}, {\"source_artefact\": \"src34\", \"value\": 34}, {\"source_artefact\": \"src35\", \"value\": 35}, {\"source_artefact\": \"src36\", \"value\": 36}, {\"source_artefact\": \"src37\", \"value\": 37}, {\"source_artefact\": \"src38\", \"value\": 38}, {\"source_artefact\": \"src39\", \"value\": 39}, {\"source_artefact\": \"src40\", \"value\": 40}, {\"source_artefact\": \"src41\", \"value\": 41}, {\"source_artefact\": \"src42\", \"value\": 42}, {\"source_artefact\": \"src43\", \"value\": 43}, {\"source_artefact\": \"src44\", \"value\": 44}, {\"source_artefact\": \"src45\", \"value\": 45}, {\"source_artefact\": \"src46\", \"value\": 46}, {\"source_artefact\": \"src47\", \"value\": 47}, {\"source_artefact\": \"src48\", \"value\": 48}, {\"source_artefact\": \"src49\", \"value\": 49}, {\"source_artefact\": \"src50\", \"value\": 50}, {\"source_artefact\": \"src51\", \"value\": 51}, {\"source_artefact\": \"src52\", \"value\": 52}, {\"source_artefact\": \"src53\", \"value\": 53}, {\"source_artefact\": \"src54\", \"value\": 54}, {\"source_artefact\": \"src55\", \"value\": 55}, {\"source_artefact\": \"src56\", \"value\": 56}, {\"source_artefact\": \"src57\", \"value\": 57}, {\"source_artefact\": \"src58\", \"value\": 58}, {\"source_artefact\": \"src59\", \"value\": 59}, {\"source_artefact\": \"src60\", \"value\": 60}, {\"source_artefact\": \"src61\", \"value\": 61}, {\"source_artefact\": \"src62\", \"value\": 62}, {\"source_artefact\": \"src63\", \"value\": 63}, {\"source_artefact\": \"src64\", \"value\": 64}, {\"source_artefact\": \"src65\", \"value\": 65}, {\"source_artefact\": \"src66\", \"value\": 66}, {\"source_artefact\": \"src67\", \"value\": 67}, {\"source_artefact\": \"src68\", \"value\": 68}, {\"source_artefact\": \"src69\", \"value\": 69}]}, \"contributions\": 70, \"contributed_by\": [{\"source_artefact\": \"src0\", \"spindle_ref\": {\"record\": 0}}, {\"source_artefact\": \"src1\", \"spindle_ref\": {\"record\": 1}}, {\"source_artefact\": \"src2\", \"spindle_ref\": {\"record\": 2}}, {\"source_artefact\": \"src3\", \"spindle_ref\": {\"record\": 3}}, {\"source_artefact\": \"src4\", \"spindle_ref\": {\"record\": 4}}, {\"source_artefact\": \"src5\", \"spindle_ref\": {\"record\": 5}}, {\"source_artefact\": \"src6\", \"spindle_ref\": {\"record\": 6}}, {\"source_artefact\": \"src7\", \"spindle_ref\": {\"record\": 7}}, {\"source_artefact\": \"src8\", \"spindle_ref\": {\"record\": 8}}, {\"source_artefact\": \"src9\", \"spindle_ref\": {\"record\": 9}}, {\"source_artefact\": \"src10\", \"spindle_ref\": {\"record\": 10}}, {\"source_artefact\": \"src11\", \"spindle_ref\": {\"record\": 11}}, {\"source_artefact\": \"src12\", \"spindle_ref\": {\"record\": 12}}, {\"source_artefact\": \"src13\", \"spindle_ref\": {\"record\": 13}}, {\"source_artefact\": \"src14\", \"spindle_ref\": {\"record\": 14}}, {\"source_artefact\": \"src15\", \"spindle_ref\": {\"record\": 15}}, {\"source_artefact\": \"src16\", \"spindle_ref\": {\"record\": 16}}, {\"source_artefact\": \"src17\", \"spindle_ref\": {\"record\": 17}}, {\"source_artefact\": \"src18\", \"spindle_ref\": {\"record\": 18}}, {\"source_artefact\": \"src19\", \"spindle_ref\": {\"record\": 19}}, {\"source_artefact\": \"src20\", \"spindle_ref\": {\"record\": 20}}, {\"source_artefact\": \"src21\", \"spindle_ref\": {\"record\": 21}}, {\"source_artefact\": \"src22\", \"spindle_ref\": {\"record\": 22}}, {\"source_artefact\": \"src23\", \"spindle_ref\": {\"record\": 23}}, {\"source_artefact\": \"src24\", \"spindle_ref\": {\"record\": 24}}, {\"source_artefact\": \"src25\", \"spindle_ref\": {\"record\": 25}}, {\"source_artefact\": \"src26\", \"spindle_ref\": {\"record\": 26}}, {\"source_artefact\": \"src27\", \"spindle_ref\": {\"record\": 27}}, {\"source_artefact\": \"src28\", \"spindle_ref\": {\"record\": 28}}, {\"source_artefact\": \"src29\", \"spindle_ref\": {\"record\": 29}}, {\"source_artefact\": \"src30\", \"spindle_ref\": {\"record\": 30}}, {\"source_artefact\": \"src31\", \"spindle_ref\": {\"record\": 31}}, {\"source_artefact\": \"src32\", \"spindle_ref\": {\"record\": 32}}, {\"source_artefact\": \"src33\", \"spindle_ref\": {\"record\": 33}}, {\"source_artefact\": \"src34\", \"spindle_ref\": {\"record\": 34}}, {\"source_artefact\": \"src35\", \"spindle_ref\": {\"record\": 35}}, {\"source_artefact\": \"src36\", \"spindle_ref\": {\"record\": 36}}, {\"source_artefact\": \"src37\", \"spindle_ref\": {\"record\": 37}}, {\"source_artefact\": \"src38\", \"spindle_ref\": {\"record\": 38}}, {\"source_artefact\": \"src39\", \"spindle_ref\": {\"record\": 39}}, {\"source_artefact\": \"src40\", \"spindle_ref\": {\"record\": 40}}, {\"source_artefact\": \"src41\", \"spindle_ref\": {\"record\": 41}}, {\"source_artefact\": \"src42\", \"spindle_ref\": {\"record\": 42}}, {\"source_artefact\": \"src43\", \"spindle_ref\": {\"record\": 43}}, {\"source_artefact\": \"src44\", \"spindle_ref\": {\"record\": 44}}, {\"source_artefact\": \"src45\", \"spindle_ref\": {\"record\": 45}}, {\"source_artefact\": \"src46\", \"spindle_ref\": {\"record\": 46}}, {\"source_artefact\": \"src47\", \"spindle_ref\": {\"record\": 47}}, {\"source_artefact\": \"src48\", \"spindle_ref\": {\"record\": 48}}, {\"source_artefact\": \"src49\", \"spindle_ref\": {\"record\": 49}}, {\"source_artefact\": \"src50\", \"spindle_ref\": {\"record\": 50}}, {\"source_artefact\": \"src51\", \"spindle_ref\": {\"record\": 51}}, {\"source_artefact\": \"src52\", \"spindle_ref\": {\"record\": 52}}, {\"source_artefact\": \"src53\", \"spindle_ref\": {\"record\": 53}}, {\"source_artefact\": \"src54\", \"spindle_ref\": {\"record\": 54}}, {\"source_artefact\": \"src55\", \"spindle_ref\": {\"record\": 55}}, {\"source_artefact\": \"src56\", \"spindle_ref\": {\"record\": 56}}, {\"source_artefact\": \"src57\", \"spindle_ref\": {\"record\": 57}}, {\"source_artefact\": \"src58\", \"spindle_ref\": {\"record\": 58}}, {\"source_artefact\": \"src59\", \"spindle_ref\": {\"record\": 59}}, {\"source_artefact\": \"src60\", \"spindle_ref\": {\"record\": 60}}, {\"source_artefact\": \"src61\", \"spindle_ref\": {\"record\": 61}}, {\"source_artefact\": \"src62\", \"spindle_ref\": {\"record\": 62}}, {\"source_artefact\": \"src63\", \"spindle_ref\": {\"record\": 63}}]}}"
+   ]
+  },
+  {
+   "name": "numbers that are equal are one key",
+   "mode": null,
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": 1,
+     "source_artefact": "int"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": 1.0,
+     "source_artefact": "float"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": true,
+     "source_artefact": "bool"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "1",
+     "source_artefact": "text"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": 2.5,
+     "source_artefact": "x"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": 2.5,
+     "source_artefact": "y"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": 0,
+     "source_artefact": "zero"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": false,
+     "source_artefact": "false"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": -0.0,
+     "source_artefact": "negative zero"
+    }
+   ],
+   "folded": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": 1, \"source_artefact\": \"int\", \"_native\": {\"coalesced_sources\": [\"int\", \"float\", \"bool\"], \"coalesced_conflicts\": {\"guid\": [{\"source_artefact\": \"float\", \"value\": 1.0}, {\"source_artefact\": \"bool\", \"value\": true}]}, \"contributions\": 3, \"contributed_by\": [{\"source_artefact\": \"int\"}, {\"source_artefact\": \"float\"}, {\"source_artefact\": \"bool\"}]}}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"1\", \"source_artefact\": \"text\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": 2.5, \"source_artefact\": \"x\", \"_native\": {\"coalesced_sources\": [\"x\", \"y\"], \"contributions\": 2, \"contributed_by\": [{\"source_artefact\": \"x\"}, {\"source_artefact\": \"y\"}]}}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": 0, \"source_artefact\": \"zero\", \"_native\": {\"coalesced_sources\": [\"zero\", \"false\", \"negative zero\"], \"coalesced_conflicts\": {\"guid\": [{\"source_artefact\": \"false\", \"value\": false}, {\"source_artefact\": \"negative zero\", \"value\": -0.0}]}, \"contributions\": 3, \"contributed_by\": [{\"source_artefact\": \"zero\"}, {\"source_artefact\": \"false\"}, {\"source_artefact\": \"negative zero\"}]}}"
+   ]
+  },
+  {
+   "name": "most_populated keeps the fullest row, the first of equals",
+   "mode": "most_populated",
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "a",
+     "pid": 1,
+     "_native": {
+      "ignored": 1
+     },
+     "_private": 1
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "b",
+     "pid": 1,
+     "exe": "b.exe",
+     "user": ""
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "c",
+     "pid": 1,
+     "exe": "c.exe",
+     "user": null
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G2",
+     "source_artefact": "lone"
+    }
+   ],
+   "folded": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"G1\", \"source_artefact\": \"b\", \"pid\": 1, \"exe\": \"b.exe\", \"user\": \"\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"G2\", \"source_artefact\": \"lone\"}"
+   ]
+  },
+  {
+   "name": "_native absent or empty on a row",
+   "mode": null,
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "a",
+     "pid": 1
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "b",
+     "exe": "e.exe",
+     "_native": null
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "c",
+     "user": "u",
+     "_native": {}
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G2",
+     "source_artefact": "a",
+     "_native": {}
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G2",
+     "source_artefact": "b",
+     "_native": {
+      "k": 1
+     }
+    }
+   ],
+   "folded": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"G1\", \"source_artefact\": \"a\", \"pid\": 1, \"_native\": {\"coalesced_sources\": [\"a\", \"b\", \"c\"], \"contributions\": 3, \"contributed_by\": [{\"source_artefact\": \"a\"}, {\"source_artefact\": \"b\"}, {\"source_artefact\": \"c\"}]}, \"exe\": \"e.exe\", \"user\": \"u\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"G2\", \"source_artefact\": \"a\", \"_native\": {\"coalesced_sources\": [\"a\", \"b\"], \"k\": 1, \"contributions\": 2, \"contributed_by\": [{\"source_artefact\": \"a\"}, {\"source_artefact\": \"b\"}]}}"
+   ]
+  },
+  {
+   "name": "rows that name no artefact",
+   "mode": null,
+   "events": [
+    {
+     "car_object": "file",
+     "guid": "F1",
+     "file_name": "a"
+    },
+    {
+     "car_object": "file",
+     "guid": "F1",
+     "file_path": "/a"
+    },
+    {
+     "car_object": "file",
+     "guid": "F1",
+     "source_artefact": null,
+     "md5_hash": "m"
+    }
+   ],
+   "folded": [
+    "{\"car_object\": \"file\", \"guid\": \"F1\", \"file_name\": \"a\", \"_native\": {\"coalesced_sources\": [null], \"contributions\": 3, \"contributed_by\": [{\"source_artefact\": null}, {\"source_artefact\": null}, {\"source_artefact\": null}]}, \"file_path\": \"/a\", \"md5_hash\": \"m\"}"
+   ]
+  },
+  {
+   "name": "rows keep first-seen order",
+   "mode": null,
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G2",
+     "source_artefact": "a"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "a"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G3",
+     "source_artefact": "a"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "b"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G2",
+     "source_artefact": "b"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": null,
+     "source_artefact": "a"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "c"
+    }
+   ],
+   "folded": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"G2\", \"source_artefact\": \"a\", \"_native\": {\"coalesced_sources\": [\"a\", \"b\"], \"contributions\": 2, \"contributed_by\": [{\"source_artefact\": \"a\"}, {\"source_artefact\": \"b\"}]}}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"G1\", \"source_artefact\": \"a\", \"_native\": {\"coalesced_sources\": [\"a\", \"b\", \"c\"], \"contributions\": 3, \"contributed_by\": [{\"source_artefact\": \"a\"}, {\"source_artefact\": \"b\"}, {\"source_artefact\": \"c\"}]}}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"G3\", \"source_artefact\": \"a\"}",
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": null, \"source_artefact\": \"a\"}"
+   ]
+  },
+  {
+   "name": "no events",
+   "mode": null,
+   "events": [],
+   "folded": []
+  }
+ ],
+ "error_cases": [
+  {
+   "name": "an unknown mode",
+   "mode": "newest",
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "a"
+    }
+   ],
+   "raises": "ValueError"
+  },
+  {
+   "name": "an event with no car_object",
+   "mode": null,
+   "events": [
+    {
+     "guid": "G1"
+    }
+   ],
+   "raises": "KeyError"
+  },
+  {
+   "name": "a key value that is a list",
+   "mode": null,
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": [
+      "G1"
+     ],
+     "source_artefact": "a"
+    }
+   ],
+   "raises": "TypeError"
+  },
+  {
+   "name": "a key value that is an object",
+   "mode": null,
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "a",
+     "target_guid": {
+      "a": 1
+     }
+    }
+   ],
+   "raises": "TypeError"
+  },
+  {
+   "name": "_native that is a list on the row folded into",
+   "mode": null,
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "a",
+     "_native": [
+      1
+     ]
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "b"
+    }
+   ],
+   "raises": "AttributeError"
+  },
+  {
+   "name": "_native that is null on the row folded into",
+   "mode": null,
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "a",
+     "_native": null
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "b"
+    }
+   ],
+   "raises": "AttributeError"
+  },
+  {
+   "name": "_native that is a list on a row folded in",
+   "mode": null,
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "a"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "b",
+     "_native": [
+      1
+     ]
+    }
+   ],
+   "raises": "AttributeError"
+  },
+  {
+   "name": "coalesced_sources that is not a list",
+   "mode": null,
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "a",
+     "_native": {
+      "coalesced_sources": "a"
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "b"
+    }
+   ],
+   "raises": "AttributeError"
+  },
+  {
+   "name": "contributions that is not a number",
+   "mode": null,
+   "events": [
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "a",
+     "_native": {
+      "contributions": "3"
+     }
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "G1",
+     "source_artefact": "b"
+    }
+   ],
+   "raises": "TypeError"
+  }
+ ]
+}

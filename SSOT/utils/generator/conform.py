@@ -188,7 +188,7 @@ def _namespace_values() -> Iterator[Finding]:
         yield Finding(object_id="byakugan/ids.py", rule="schema-namespace-values",
                       message="SPINDLE_NS is not uuid5(CAR_NS, 'spindle')")
     if uuid.uuid5(CAR_NS, "catalogue") != CATALOGUE_NS:
-        yield Finding(object_id="byakugan/stix.py", rule="schema-namespace-values",
+        yield Finding(object_id="SSOT/utils/stix_export/stix.py", rule="schema-namespace-values",
                       message="CATALOGUE_NS is not uuid5(CAR_NS, 'catalogue')")
 
 
@@ -436,11 +436,11 @@ def _x_property_registry() -> Iterator[Finding]:
     from .schema_gen import harvest_x_car
     harvested, declared = set(harvest_x_car()), set(EVIDENCE_PROPERTIES)
     for name in sorted(harvested - declared):
-        yield Finding(object_id="byakugan/exchange/objects.py",
+        yield Finding(object_id="SSOT/utils/stix_export/exchange/objects.py",
                       rule="x-property-registry", path=name,
                       message="emitted but not declared in EVIDENCE_PROPERTIES")
     for name in sorted(declared - harvested):
-        yield Finding(object_id="byakugan/exchange/objects.py",
+        yield Finding(object_id="SSOT/utils/stix_export/exchange/objects.py",
                       rule="x-property-registry", path=name,
                       message="declared but no longer on the emitted surface")
     wire = json.load(open(os.path.join(SCHEMA_DIR, "wire", "objects.schema.json"),

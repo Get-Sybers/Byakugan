@@ -430,7 +430,7 @@ def test_pattern_types_are_documented_trust_group_values():
 
 
 def test_extension_schema_covers_everything_emitted(rules):
-    schema = json.loads((REPO / "byakugan/exchange/extension/dxdfir-extension.schema.json").read_text())
+    schema = json.loads((REPO / "SSOT/utils/stix_export/exchange/extension/dxdfir-extension.schema.json").read_text())
     assert schema["$id"] == objects.EXTENSION_SCHEMA_URL and objects.EXTENSION_ID in schema["description"]
     assert schema["additionalProperties"] is False and schema["properties"]["extension_type"] == {"const": "property-extension"}
     bundle = _bundle(rules, ENVELOPE, SURICATA, STAMPED)

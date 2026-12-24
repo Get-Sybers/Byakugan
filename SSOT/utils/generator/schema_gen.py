@@ -388,10 +388,10 @@ VENDOR_DIR = os.path.join(SCHEMA_DIR, "vendor", "oasis")
 _GITHUB_RAW = "https://raw.githubusercontent.com/Get-Sybers/Byakugan/main/model/schema/"
 # x_car_* names ride the wire from exactly these files (F1: conventions.yml
 # alone is not a complete registry — the emitted surface is the authority)
-HARVEST_SOURCES = ("byakugan/stix.py", "SSOT/model/stix/conventions.yml",
+HARVEST_SOURCES = ("SSOT/utils/stix_export/stix.py", "SSOT/model/stix/conventions.yml",
                    "SSOT/model/stix/objects.yml")
 # the wire type inventory is harvested from these emitters' string literals
-TYPE_SOURCES = ("byakugan/stix.py", "byakugan/exchange/objects.py")
+TYPE_SOURCES = ("SSOT/utils/stix_export/stix.py", "SSOT/utils/stix_export/exchange/objects.py")
 # never bundle members, whatever the source mentions: attack-patterns ride the
 # airway (referenced only) and marking-definitions are spec singletons
 _NEVER_MEMBERS = {"attack-pattern", "marking-definition"}

@@ -58,7 +58,7 @@ One declaration per artefact class:
 - `dfir_fields`: the key-values this artefact ALWAYS yields — regardless
   of parser — each typed, each mapped to either a core SCO property or a
   property of the dxdfir extension (STIX §7.3 Extension Definition;
-  `byakugan/exchange/extension/dxdfir-extension.schema.json` is the seed).
+  `SSOT/utils/stix_export/exchange/extension/dxdfir-extension.schema.json` is the seed).
 - `absence`: what a conforming producer emits when a guaranteed field
   cannot be produced. Declared once is the shared *vocabulary* of absence
   markers and their semantics (`not-applicable` on this OS/version,

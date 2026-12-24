@@ -291,7 +291,7 @@ def test_behaviour_extension_stays_inside_the_published_schema(car_and_detection
         behaviour.load_detections(det_dir), idx, case_id="case-1",
         attack=attack_index.load_attack_index())
     schema = json.loads((pathlib.Path(__file__).resolve().parents[1]
-                         / "byakugan/exchange/extension/dxdfir-extension.schema.json").read_text())
+                         / "SSOT/utils/stix_export/exchange/extension/dxdfir-extension.schema.json").read_text())
     seen = set()
     for x in bundle["objects"]:
         for k, v in objects.extension_of(x).items():

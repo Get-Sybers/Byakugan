@@ -13,6 +13,7 @@ assembled. This folder holds the tools that work on it.
 | `sources_model.py` | builds the per-source manifests from the maps, and holds `DERIVATIONS`, the hand-written provenance of each source | imported |
 | `build_data_model.py` | rebuilds the CAR model and the CAR + ATT&CK superset from `SSOT/model/sources/` | imported by the engine on every run; `python -m byakugan.build_data_model --write DIR` exports it, and `--write-go-model` writes the copy the Go engine embeds (`go/internal/carmodel/car_model.json`) |
 | `schemadata.py` | finds the `SSOT/model/schema/` directory at run time | imported |
+| `go_inputs.py` | writes the hand-written rule files the Go engine embeds as JSON beside the Go code (`go/internal/rules/relationships.json`): the engine module has no YAML reader | `python SSOT/utils/generator/go_inputs.py` (`--check` verifies without writing); it stands alone and has no link in `byakugan/` |
 
 `generator/linkml_trial/` is a trial of the LinkML schema that is to replace
 these generators; see its README.
@@ -27,6 +28,26 @@ these generators; see its README.
 `validate.py` stands alone and is run by path. `wirecheck.py` imports
 `conform`, so it is still a module of the `byakugan` package, through a link.
 
+## `stix_export/`
+
+The Python that turns CAR rows into STIX 2.1 and exchanges it. It stays
+Python: it is not part of the engine's port to Go.
+
+| file | what it does | how it is used |
+| --- | --- | --- |
+| `stix.py` | projects the rows of a built tree to a STIX bundle, by the contract in `SSOT/model/stix/` | `python -m byakugan.stix export <car-dir>`; the `--stix` step of a build |
+| `exchange/` | the detection exchange: bundles of hits and behaviours, the object helpers and identifiers, the ATT&CK index, the sightings sent back to OpenCTI, and its command line | the `stix-export`, `stix-behaviour`, `cti-pull` and `cti-sightings` sub-tools; `python -m byakugan.exchange` |
+
+`byakugan/stix.py` and `byakugan/exchange` are links to these, so the import
+names, the sub-tools and the image are unchanged. Both still import the
+Python engine (`enrich`, `derive`, `superset`, `analytics`, `ids`,
+`normalize`, `store`). Before that engine can be deleted, they have to read
+the built tree instead.
+
+`exchange/extension/dxdfir-extension.schema.json` carries a published
+address in its `$id`, which still names `main/byakugan/exchange/extension/`,
+as does `EXTENSION_SCHEMA_URL` in `exchange/objects.py`. Neither was changed.
+
 ## `import/`
 
 Code that brings outside data in. So far `cti_stix/`, the OpenCTI side:
@@ -40,7 +61,7 @@ Code that brings outside data in. So far `cti_stix/`, the OpenCTI side:
 
 `indicators.py` still imports the rest of `byakugan.exchange` (the bundle
 reader and writer, the object helpers and the configuration), so these files
-are reached through links in `byakugan/exchange/`. `import` is a Python
+are reached through links in `stix_export/exchange/`. `import` is a Python
 keyword: this folder cannot be named in an `import` statement, so anything
 here is run by path or reached through such a link.
 

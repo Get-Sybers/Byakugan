@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"bytes"
 	"flag"
 	"fmt"
@@ -110,19 +109,5 @@ func cmdStoreRead(args []string) int {
 		fmt.Fprintf(os.Stderr, "byakugan-parse store-read: %v\n", err)
 		return 1
 	}
-	out := bufio.NewWriterSize(os.Stdout, 1<<20)
-	for _, ev := range events {
-		line, derr := pyjson.Dumps(ev)
-		if derr != nil {
-			fmt.Fprintf(os.Stderr, "byakugan-parse store-read: %v\n", derr)
-			return 1
-		}
-		_, _ = out.WriteString(line)
-		_ = out.WriteByte('\n')
-	}
-	if err := out.Flush(); err != nil {
-		fmt.Fprintf(os.Stderr, "byakugan-parse store-read: %v\n", err)
-		return 1
-	}
-	return 0
+	return writeEvents("store-read", events)
 }

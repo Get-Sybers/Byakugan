@@ -1,6 +1,6 @@
 # `SSOT/model/stix/` — the CAR → STIX 2.1 projection contract
 
-**Hand-authored. Validated by `validate.py`. Engine: `byakugan/stix.py`.**
+**Hand-authored. Validated by `validate.py`. Engine: `SSOT/utils/stix_export/stix.py`.**
 
 This directory is the one place that decides *how the materialised CAR
 becomes STIX 2.1 at export*. The projection is **derived from CAR** — the
@@ -53,7 +53,7 @@ and both carry `created_by_ref` → their producer identity.
   ["toplevel-property-extension", "new-sco", "new-sdo"]`). Its
   `extension_properties` list declares every `x_car_*` top-level property —
   the list is closed and generated from the emitted surface
-  (`byakugan/stix.py` plus the contract files; 47 names). Its objects are
+  (`SSOT/utils/stix_export/stix.py` plus the contract files; 47 names). Its objects are
   `x-car-thread` and `x-car-record` (new-SCO) and `x-car-inferred-node`
   (new-SDO). Its id is `extension-definition--uuid5(DX_NAMESPACE,
   'extension-definition|dxdfir-evidence')`; its definition carries a

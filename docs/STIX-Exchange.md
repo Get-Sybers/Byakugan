@@ -1,6 +1,6 @@
 # STIX 2.1 exchange — the `stix-*` / `cti-*` sub-tools
 
-The engine's exchange interface ([`byakugan/exchange`](../byakugan/exchange)):
+The engine's exchange interface ([`SSOT/utils/stix_export/exchange`](../SSOT/utils/stix_export/exchange)):
 detections out as STIX 2.1, the engine's own STIX projection
 (`byakugan.stix`, the D4 layer) passed through, OpenCTI as the wire. The
 engine stays Elastic; the exchange never re-derives what the projection
@@ -24,7 +24,7 @@ equivalents.
 | hit field | STIX |
 | --- | --- |
 | `DetectionId` / `rule.id` / `detection.id` / `kibana.alert.rule.rule_id` | `indicator` (one per rule, global id). Its `pattern` **is** the rule's `query` from the rules-as-code directory (`--rules-dir`, or the container's `/rules` — the canonical set ships in this repo, [`rules/`](../rules/README.md), baked into the image; a runtime mount overrides it), `pattern_type` the rule's `language`, `pattern_version` the Elastic stack version; `created` / `valid_from` / `modified` are the rule's `created` / `updated`; the detection id is a `dxdfir` external reference. A hit whose rule is a stub, undated or missing is **skipped and counted** (`summary.hits.skipped`) — a pattern is never invented |
-| `AttackIds` / `threat.technique.id` / `kibana.alert.rule.threat` | `indicator --indicates--> attack-pattern` SROs whose `target_ref` is **MITRE's own** ATT&CK object id (BP §5.2 / §2.2; [`data/attack-index.json`](../byakugan/exchange/data/attack-index.json)). No attack-pattern is minted locally. The rule's techniques are `relationship_class: declared`, a technique only the hit carries is `derived`; a revoked technique resolves to its replacement (reported under `summary.hits.techniques.substituted`), an unknown one is reported, not invented. The rule's techniques are also `mitre-attack` external references and `kill_chain_phases` on the indicator |
+| `AttackIds` / `threat.technique.id` / `kibana.alert.rule.threat` | `indicator --indicates--> attack-pattern` SROs whose `target_ref` is **MITRE's own** ATT&CK object id (BP §5.2 / §2.2; [`data/attack-index.json`](../SSOT/utils/stix_export/exchange/data/attack-index.json)). No attack-pattern is minted locally. The rule's techniques are `relationship_class: declared`, a technique only the hit carries is `derived`; a revoked technique resolves to its replacement (reported under `summary.hits.techniques.substituted`), an unknown one is reported, not invented. The rule's techniques are also `mitre-attack` external references and `kill_chain_phases` on the indicator |
 | the row itself | `sighting` of the indicator (case-scoped id): `created` = the detection time, `first_seen` / `last_seen` = the hit time; identical rows collapse into one sighting with `count` |
 | `host.name` / `Details.Computer` | `identity` (`identity_class: system`) in `where_sighted_refs` |
 | `source.ip` / `destination.ip` (+ `source.port` / `destination.port`, `network.transport` / `network.protocol`) or an `"A -> B:port"` entity | a **connected** observation (STIX 2.1 §4.14, BP §5.9): a `network-traffic` SCO (`src_ref`, `dst_ref`, ports, `protocols`) and its two address SCOs in one `observed-data`; a lone address in its own |
@@ -47,7 +47,7 @@ counted, never guessed.
   UUIDv4; deterministic ids make a re-export merge on the platform instead
   of duplicating, as the platform itself does; the SCO namespace is never
   used for them) — and every SCO (§2.9). The namespace seeds are wire-format
-  constants frozen in [`objects.py`](../byakugan/exchange/objects.py):
+  constants frozen in [`objects.py`](../SSOT/utils/stix_export/exchange/objects.py):
   changing one forks every previously exported object.
 - **Case-scoped**: sighting and observed-data — uuid5 under a namespace derived
   from `--case` (default: the hits' run id). Re-exporting a case is idempotent;
@@ -68,7 +68,7 @@ deprecated in STIX 2.1. What the spec cannot express travels in ONE
 **property extension**, `extension-definition--0a37fc5b-cf2b-5ae9-84aa-933110a32190`
 (uuid5 under the DX_DFIR namespace), whose definition object rides in every
 bundle and whose JSON schema is
-[`extension/dxdfir-extension.schema.json`](../byakugan/exchange/extension/dxdfir-extension.schema.json):
+[`extension/dxdfir-extension.schema.json`](../SSOT/utils/stix_export/exchange/extension/dxdfir-extension.schema.json):
 
 | object | extension properties |
 | --- | --- |
@@ -77,7 +77,7 @@ bundle and whose JSON schema is
 | `relationship` | `relationship_class`: `declared` (by a rule author) / `derived` (from evidence) |
 
 Bump `EXTENSION_VERSION` and `EXTENSION_MODIFIED` in
-[`objects.py`](../byakugan/exchange/objects.py) together when the schema
+[`objects.py`](../SSOT/utils/stix_export/exchange/objects.py) together when the schema
 changes; `EXTENSION_MODIFIED` alone when only the definition's metadata moved
 (as when the schema/doc locations moved into this repository).
 
@@ -118,7 +118,7 @@ detector that touches the same entity references the same observation — the
 behaviour timeline as the primary axis. `--car` names materialised CAR source
 directories (or a tree to walk), `--detections` the detection-lane output
 dir, `--case` is required; the join keys and skip accounting live in
-[`behaviour.py`](../byakugan/exchange/behaviour.py)'s module docstring.
+[`behaviour.py`](../SSOT/utils/stix_export/exchange/behaviour.py)'s module docstring.
 
 ## Validation
 
@@ -147,14 +147,14 @@ Config precedence: file < environment (`BYAKUGAN_OPENCTI_URL`,
 `BYAKUGAN_STIX_TLP`, `BYAKUGAN_STIX_RULES_DIR`, `BYAKUGAN_STIX_ATTACK_INDEX`,
 `BYAKUGAN_STIX_STACK_VERSION`, `BYAKUGAN_STIX_CONTACT`, `BYAKUGAN_STIX_CONFIDENCE`,
 `BYAKUGAN_CTI_INDEX`) < flags. See
-[`config.py`](../byakugan/exchange/config.py) for the file shape: `contact`
+[`config.py`](../SSOT/utils/stix_export/exchange/config.py) for the file shape: `contact`
 is the producer identity's `contact_information` (BP §3.4), `confidence` an
 optional STIX confidence (0..100, BP §4.8) stamped on indicators and
 sightings.
 
 ## The ATT&CK index
 
-[`data/attack-index.json`](../byakugan/exchange/data/attack-index.json) is a
+[`data/attack-index.json`](../SSOT/utils/stix_export/exchange/data/attack-index.json) is a
 compact index of MITRE's enterprise-attack STIX bundle — technique external
 id -> `attack-pattern` id, name, kill-chain phases, `revoked-by` — so the
 export can reference the authoritative objects offline. Regenerate it from a
@@ -202,7 +202,7 @@ byakugan cti-sightings --alerts alerts.json --case CASE-17 --push
    compares `logs-dxdfir.*` / `logs-car.*` evidence fields with `threat.indicator.*`
    (`threat_mapping`); its alerts carry `threat.enrichments[]` — the indicator's
    fields and `matched.{field,atomic,id,index}`.
-4. **Sightings back** — [`cti/sightings.py`](../byakugan/exchange/cti/sightings.py)
+4. **Sightings back** — [`cti/sightings.py`](../SSOT/utils/stix_export/exchange/cti/sightings.py)
    turns those alerts into one `sighting` per (indicator, host, matched value)
    whose `sighting_of_ref` is the platform's own indicator id (the indicator
    is not re-emitted), each alert's matched value as the spec's SCO in its own

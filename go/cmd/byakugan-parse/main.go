@@ -5,13 +5,15 @@
 //	byakugan-parse ir-check [--in ir.json]
 //	byakugan-parse store-export --in EVENTS.jsonl --out-dir DIR
 //	byakugan-parse store-read --car-dir DIR [--objects o1,o2]
+//	byakugan-parse fold --in EVENTS.jsonl [--mode additive|most_populated]
 //
 // `parse` emits one PyDumps-encoded CAR event per stdout line, in input order,
 // byte-identical to the Python reference — optionally reshaping each record
 // through the winevt or jlecmd adapter first. `split-l2t` splits a raw
 // log2timeline json_line container into its per-parser table files.
 // `store-export` stores events and writes the car_<object>.jsonl tree;
-// `store-read` reads a written tree back as events.
+// `store-read` reads a written tree back as events. `fold` folds the rows
+// that are the same event into one.
 package main
 
 import (
@@ -44,6 +46,7 @@ func usage() {
   byakugan-parse gen-ir (--out ir.json | --check ir.json)
   byakugan-parse store-export --in EVENTS.jsonl|- --out-dir DIR
   byakugan-parse store-read --car-dir DIR [--objects o1,o2]
+  byakugan-parse fold --in EVENTS.jsonl|- [--mode additive|most_populated]
 `)
 }
 
@@ -65,6 +68,8 @@ func run(args []string) int {
 		return cmdStoreExport(args[1:])
 	case "store-read":
 		return cmdStoreRead(args[1:])
+	case "fold":
+		return cmdFold(args[1:])
 	case "-h", "--help", "help":
 		usage()
 		return 0
