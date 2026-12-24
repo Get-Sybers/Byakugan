@@ -68,6 +68,11 @@ import sys
 from . import projection
 from ._http import auth_headers, http_json, ssl_context
 
+# the container contract's variables for the two secrets (BYAKUGAN_LOAD_*): read
+# here when the flag is not given, so the command that starts the loader never
+# has to put a secret on a command line
+API_KEY_ENV = "BYAKUGAN_LOAD_ES_API_KEY"
+PASSWORD_ENV = "BYAKUGAN_LOAD_ES_PASSWORD"
 BULK_MAX_ACTIONS = 1000
 BULK_MAX_BYTES = 4 * 1024 * 1024
 VERIFY_BATCH = 1000
@@ -746,9 +751,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--namespace", default="default", help="the Elastic data-stream namespace")
     ap.add_argument("--force", action="store_true", help="re-render/re-push even if already complete")
     ap.add_argument("--es-url", default="", help="Elasticsearch base URL (push mode; empty = bundle only)")
-    ap.add_argument("--es-api-key", default="")
+    # the two secrets may come from the container contract's own variables instead of the
+    # command line, where every process on the machine can read them
+    ap.add_argument("--es-api-key", default=os.environ.get(API_KEY_ENV, ""),
+                    help=f"(default: ${API_KEY_ENV})")
     ap.add_argument("--es-user", default="")
-    ap.add_argument("--es-password", default="")
+    ap.add_argument("--es-password", default=os.environ.get(PASSWORD_ENV, ""),
+                    help=f"(default: ${PASSWORD_ENV})")
     ap.add_argument("--es-password-file", default="")
     ap.add_argument("--es-ca-file", default="", help="CA bundle for the Elasticsearch TLS certificate")
     ap.add_argument("--kibana-url", default="",

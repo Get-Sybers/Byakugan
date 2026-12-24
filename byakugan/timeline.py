@@ -44,18 +44,18 @@ import sys
 from datetime import datetime, timedelta, timezone
 
 from . import store
-from .elastic import inverse_projection
-from .elastic._http import auth_headers, http_json, ssl_context
+# the Elasticsearch source is the loader's own tool; the Go timeline runs it too
+from .elastic.entries import fetch_hits as _fetch_hits, invert_hit as _invert_hit
+from .elastic._http import auth_headers, ssl_context
 # the one tolerant ISO-8601 parser (mixed renderings, any fraction width) —
 # shared with the engine's ts_before marker and the STIX projection
 from .normalize import parse_ts as _parse_ts
 
 # ~1000 documents/page (module constant, not a CLI flag — tests lower it via
 # monkeypatch to prove multi-page search_after paging on a small fixture; read
-# fresh inside _fetch_hits rather than bound as a def-time default, so that
-# monkeypatch actually takes effect).
+# fresh in build_timeline_from_elastic rather than bound as a def-time
+# default, so that monkeypatch actually takes effect).
 PAGE_SIZE = 1000
-_PIT_KEEP_ALIVE = "2m"
 
 # The window an event can fall in. Nothing this engine maps records an event
 # before the DOS/FAT epoch, and none can postdate the run (a year of clock
@@ -185,68 +185,6 @@ def _filter_and_sort(rows: list[dict], host: str | None, after: str | None,
 # each hit inverted back to the local entry shape (byakugan.elastic.inverse_projection),
 # then handed to the exact same _filter_and_sort/write_jsonl as the local source.
 # --------------------------------------------------------------------------- #
-def _pit_open(es_url: str, namespace: str, headers: dict, context) -> str:
-    status, parsed, raw = http_json(
-        f"{es_url}/logs-car.*-{namespace}/_pit?keep_alive={_PIT_KEEP_ALIVE}",
-        "POST", None, headers, context)
-    if status >= 300 or not parsed or "id" not in parsed:
-        raise RuntimeError(f"open PIT on logs-car.*-{namespace}: HTTP {status}: {raw[:200]!r}")
-    return parsed["id"]
-
-
-def _pit_close(es_url: str, pit_id: str, headers: dict, context) -> None:
-    try:
-        http_json(f"{es_url}/_pit", "DELETE", json.dumps({"id": pit_id}, separators=(",", ":")),
-                 {**headers, "Content-Type": "application/json"}, context)
-    except OSError:
-        pass                 # best-effort close; an unclosed PIT just expires on its keep_alive
-
-
-def _fetch_hits(es_url: str, namespace: str, headers: dict, context, page_size: int | None = None):
-    """Every logs-car.*-<namespace> document's `_source`, EXCEPT the
-    non-timeline datasets (event.dataset car.inferred and car.content) —
-    sorted `@timestamp` asc with the PIT tiebreak (`_shard_doc`),
-    `page_size` (default: the module's PAGE_SIZE, looked up fresh so a
-    test's monkeypatch takes effect) per `_search`."""
-    if page_size is None:
-        page_size = PAGE_SIZE
-    headers = {**headers, "Content-Type": "application/json"}
-    query = {"bool": {"must_not": [{"terms": {"event.dataset": ["car.inferred", "car.content"]}}]}}
-    sort = [{"@timestamp": "asc"}, {"_shard_doc": "asc"}]
-    pit_id = _pit_open(es_url, namespace, headers, context)
-    try:
-        search_after = None
-        while True:
-            body = {"size": page_size, "pit": {"id": pit_id, "keep_alive": _PIT_KEEP_ALIVE},
-                    "sort": sort, "query": query}
-            if search_after is not None:
-                body["search_after"] = search_after
-            status, parsed, raw = http_json(f"{es_url}/_search", "POST",
-                                            json.dumps(body, separators=(",", ":")), headers, context)
-            if status >= 300 or not parsed:
-                raise RuntimeError(f"search logs-car.*-{namespace}: HTTP {status}: {raw[:200]!r}")
-            pit_id = parsed.get("pit_id") or pit_id
-            hits = (parsed.get("hits") or {}).get("hits") or []
-            if not hits:
-                return
-            for hit in hits:
-                yield hit["_source"]
-            search_after = hits[-1].get("sort")
-            if not search_after:
-                return
-    finally:
-        _pit_close(es_url, pit_id, headers, context)
-
-
-def _invert_hit(source: dict) -> tuple[bool, dict]:
-    """(is_relationship, entry) — the one place a hit's `event.dataset` is
-    read to pick which inverse projector (byakugan.elastic.inverse_projection)
-    owns it."""
-    if (source.get("event") or {}).get("dataset") == "car.rel":
-        return True, inverse_projection.invert_relationship(source)
-    return False, inverse_projection.invert_object(source)
-
-
 def build_timeline_from_elastic(es_url: str, namespace: str = "default", *,
                                 host: str | None = None, after: str | None = None,
                                 before: str | None = None, objects_only: bool = False,
@@ -261,7 +199,8 @@ def build_timeline_from_elastic(es_url: str, namespace: str = "default", *,
     context = ssl_context(es_ca_file)
     rows: list[dict] = []
     try:
-        for source in _fetch_hits(es_url.rstrip("/"), namespace, headers, context, page_size):
+        for source in _fetch_hits(es_url.rstrip("/"), namespace, headers, context,
+                                  PAGE_SIZE if page_size is None else page_size):
             is_rel, entry = _invert_hit(source)
             if is_rel and objects_only:
                 continue
