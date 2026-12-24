@@ -245,7 +245,8 @@ commit in `uses:` is untested.
 
 This was done once on a scratch branch and passed every check and all 640
 tests. It was not pushed, because the old `SSOT` branch it was built on was
-discarded. The steps, on top of `SSOT`:
+discarded. The two helper scripts it used are kept in
+`SSOT/utils/restructure/`. The steps, on top of `SSOT`:
 
 1. `git mv model SSOT/model`, including the two submodules. `git mv` updates
    the paths in `.gitmodules`. Leave the submodule names alone: they are
@@ -295,7 +296,8 @@ before the swap.
   generated from `ids.py`, the `x_car_*` list is collected by a regex over
   `stix.py`, and the mapping files are generated from about 4,400 lines of Go
   tables. LinkML needs the arrow reversed, one layer at a time.
-- **The LinkML trial worked for the object layer.** The 13 CAR objects, the
+- **The LinkML trial worked for the object layer.** Its scripts are in
+  `SSOT/utils/generator/linkml_trial/`. The 13 CAR objects, the
   11-column header and the per-field ECS and STIX decisions fit in one
   2,412-line schema, or split as `model/car/objects/<object>.yaml`. JSON
   Schema, Pydantic, Go and SQL generated cleanly, and a 71-line emitter
