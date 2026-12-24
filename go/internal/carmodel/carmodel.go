@@ -9,9 +9,10 @@ package carmodel
 
 import (
 	_ "embed"
-	"encoding/json"
 	"fmt"
 	"sync"
+
+	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
 )
 
 //go:embed car_model.json
@@ -20,9 +21,9 @@ var raw []byte
 // Object is one CAR object: its name, its fields in model order and the
 // actions an event of it may carry.
 type Object struct {
-	Name    string   `json:"name"`
-	Fields  []string `json:"fields"`
-	Actions []string `json:"actions"`
+	Name    string
+	Fields  []string
+	Actions []string
 }
 
 // Model is the loaded CAR model.
@@ -45,27 +46,69 @@ func Load() (*Model, error) {
 	return loadModel, errLoad
 }
 
+// parse reads the model with the engine's own decoder, like the IR: the
+// engine module does not use encoding/json.
 func parse(data []byte) (*Model, error) {
-	var doc struct {
-		Objects []Object `json:"objects"`
-	}
-	if err := json.Unmarshal(data, &doc); err != nil {
+	v, err := pyjson.Decode(data)
+	if err != nil {
 		return nil, fmt.Errorf("carmodel: %w", err)
 	}
-	if len(doc.Objects) == 0 {
+	doc, ok := v.(*pyjson.Object)
+	if !ok {
+		return nil, fmt.Errorf("carmodel: the model is not an object")
+	}
+	listed, _ := doc.Get("objects")
+	list, _ := listed.([]pyjson.Value)
+	if len(list) == 0 {
 		return nil, fmt.Errorf("carmodel: the model has no objects")
 	}
-	m := &Model{objects: doc.Objects, index: make(map[string]int, len(doc.Objects))}
-	for i, o := range doc.Objects {
-		if o.Name == "" {
+	m := &Model{index: make(map[string]int, len(list))}
+	for i, ov := range list {
+		o, ok := ov.(*pyjson.Object)
+		if !ok {
+			return nil, fmt.Errorf("carmodel: object %d is not an object", i)
+		}
+		named, _ := o.Get("name")
+		name, _ := named.(string)
+		if name == "" {
 			return nil, fmt.Errorf("carmodel: object %d has no name", i)
 		}
-		if _, dup := m.index[o.Name]; dup {
-			return nil, fmt.Errorf("carmodel: object %q is listed twice", o.Name)
+		if _, dup := m.index[name]; dup {
+			return nil, fmt.Errorf("carmodel: object %q is listed twice", name)
 		}
-		m.index[o.Name] = i
+		fields, err := names(o, "fields")
+		if err != nil {
+			return nil, fmt.Errorf("carmodel: object %q: %w", name, err)
+		}
+		actions, err := names(o, "actions")
+		if err != nil {
+			return nil, fmt.Errorf("carmodel: object %q: %w", name, err)
+		}
+		m.objects = append(m.objects, Object{Name: name, Fields: fields, Actions: actions})
+		m.index[name] = i
 	}
 	return m, nil
+}
+
+// names returns the list of strings under key; an absent key is an empty list.
+func names(o *pyjson.Object, key string) ([]string, error) {
+	v, ok := o.Get(key)
+	if !ok || v == nil {
+		return nil, nil
+	}
+	list, ok := v.([]pyjson.Value)
+	if !ok {
+		return nil, fmt.Errorf("%s is not a list", key)
+	}
+	out := make([]string, len(list))
+	for i, item := range list {
+		s, ok := item.(string)
+		if !ok {
+			return nil, fmt.Errorf("%s[%d] is not a string", key, i)
+		}
+		out[i] = s
+	}
+	return out, nil
 }
 
 // Objects returns every object in model order (the caller must not mutate).
@@ -73,11 +116,11 @@ func (m *Model) Objects() []Object { return m.objects }
 
 // Names returns the object names in model order.
 func (m *Model) Names() []string {
-	names := make([]string, len(m.objects))
+	out := make([]string, len(m.objects))
 	for i, o := range m.objects {
-		names[i] = o.Name
+		out[i] = o.Name
 	}
-	return names
+	return out
 }
 
 // Get returns the named object and whether the model has it.

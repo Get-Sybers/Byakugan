@@ -33,10 +33,13 @@ func TestLoadEmbeddedModel(t *testing.T) {
 
 func TestParseRejectsBrokenModels(t *testing.T) {
 	cases := map[string]string{
-		"not json":       `{`,
-		"no objects":     `{"objects": []}`,
-		"unnamed object": `{"objects": [{"fields": ["a"]}]}`,
-		"duplicate name": `{"objects": [{"name": "file"}, {"name": "file"}]}`,
+		"not json":           `{`,
+		"not an object":      `[]`,
+		"no objects":         `{"objects": []}`,
+		"unnamed object":     `{"objects": [{"fields": ["a"]}]}`,
+		"duplicate name":     `{"objects": [{"name": "file"}, {"name": "file"}]}`,
+		"fields not a list":  `{"objects": [{"name": "file", "fields": "a"}]}`,
+		"field not a string": `{"objects": [{"name": "file", "fields": ["a", 1]}]}`,
 	}
 	for name, doc := range cases {
 		if _, err := parse([]byte(doc)); err == nil {
