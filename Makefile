@@ -21,6 +21,7 @@ setup: ## the CAR submodule, the dev install and the parse engine
 build: ## the Go engine and the car.db reader (go/bin/)
 	$(MAKE) -C go build
 	$(MAKE) -C go/anamnesis build
+	$(MAKE) -C go/l1physical build
 
 # SSOT/model/generate.py comes before schema_gen: schema_gen reads the SSOT/model/car,
 # SSOT/model/superset and SSOT/model/relationships snapshots it writes.
