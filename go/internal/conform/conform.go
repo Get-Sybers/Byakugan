@@ -1,5 +1,5 @@
 // Package conform mirrors the count-and-carry finding record — the ONE shape
-// both engines emit (Python reference: byakugan/conform.py; schema:
+// both engines emit (Python reference: SSOT/utils/generator/conform.py; schema:
 // model/schema/defs.schema.json#/$defs/finding). Rules register in the layer
 // packages as the epic phases land; this package holds only the shared shape
 // and tally so Go and Python provably agree on it.

@@ -44,7 +44,10 @@ norecursedirs = [".*", "build", "dist", "*.egg", "node_modules", "venv", "_darcs
 # checkout, like the CAR model, not packaged. Its files live in
 # elastic/loader/: byakugan/elastic is a link to that folder (as
 # byakugan/_schema is to model/schema), and the build copies the resolved
-# files.
+# files. The generators and checks work the same way: schema_gen, conform,
+# gen_sources, sources_model, build_data_model and schemadata live in
+# SSOT/utils/generator/, and byakugan/<name>.py is a link to each, so they
+# are still imported and run as byakugan.<name>.
 packages = ["byakugan", "byakugan.mappings", "byakugan.elastic",
             "byakugan.exchange", "byakugan.exchange.cti"]
 
