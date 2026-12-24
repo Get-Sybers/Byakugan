@@ -315,7 +315,7 @@ def build_classes() -> tuple[dict[str, str], list[str], list[str]]:
 
 
 def render_enrichment() -> str:
-    """The Enrichment Rules layer, generated from byakugan/relationships.yml
+    """The Enrichment Rules layer, generated from SSOT/model/relationships/relationships.yml
     (inheritance / dedupe / identity / derived) and the ir.json canon_user
     table — one declaration per rule, provenance attributable."""
     rel = yaml.safe_load(open(RELATIONSHIPS_PATH, encoding="utf-8"))
@@ -326,20 +326,20 @@ def render_enrichment() -> str:
                       "applies_to": "spoke rows whose owner/parent/flow the cascade resolved",
                       "method": f"inheritance.{name}", "scope": "self",
                       "inputs": ["the resolved owning/parent/flow row"],
-                      "emits": list(fields), "declared_in": "byakugan/relationships.yml#inheritance"})
+                      "emits": list(fields), "declared_in": "SSOT/model/relationships/relationships.yml#inheritance"})
     ded = rel.get("dedupe") or {}
     rules.append({"id": "dedupe-fold", "layer": "dedupe",
                   "applies_to": "rows sharing the same-event key",
                   "method": f"dedupe.fold[{ded.get('fold')}]", "scope": "self",
                   "inputs": list(ded.get("key") or []),
                   "emits": ["contributions", "contributed_by"],
-                  "declared_in": "byakugan/relationships.yml#dedupe"})
+                  "declared_in": "SSOT/model/relationships/relationships.yml#dedupe"})
     for name in sorted(rel.get("identity") or {}):
         rules.append({"id": f"identity-{name.replace('_', '-')}", "layer": "identity",
                       "applies_to": "sid / account-name fields",
                       "method": f"identity.{name}", "scope": "self",
                       "inputs": [name], "emits": ["canonical user identity"],
-                      "declared_in": "byakugan/relationships.yml#identity"})
+                      "declared_in": "SSOT/model/relationships/relationships.yml#identity"})
     der = rel.get("derived") or {}
     for section in sorted(der):
         spec = der[section]
@@ -350,7 +350,7 @@ def render_enrichment() -> str:
                           "layer": "derived",
                           "applies_to": f"derived.{section}",
                           "method": f"derived.{section}.{n}", "scope": "self",
-                          "declared_in": "byakugan/relationships.yml#derived"})
+                          "declared_in": "SSOT/model/relationships/relationships.yml#derived"})
     for table in sorted(ir.get("canon_user") or {}):
         rules.append({"id": f"canon-user-{table.replace('_', '-')}",
                       "layer": "canonicalisation",
@@ -363,7 +363,7 @@ def render_enrichment() -> str:
         "schema_version": _schema_version(),
         "source": "generated",
         "generated_from": {
-            "relationships": "byakugan/relationships.yml",
+            "relationships": "SSOT/model/relationships/relationships.yml",
             "canon_user": f"go/internal/ir/ir.json (ir_version {ir['ir_version']})",
         },
         "rules": rules,

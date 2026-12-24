@@ -121,7 +121,7 @@ wiring. One declaration per (parser, artefact class):
   wired without duplicated effort.
 
 The parser binding and routing already exist as data
-(`byakugan/car_source_schema.yaml` + the lane manifests `byakugan.sources_model` builds); what has no
+(`SSOT/model/sources/car_source_schema.yaml` + the lane manifests `byakugan.sources_model` builds); what has no
 as-data source anywhere is the field/datatype surface — the record
 struct — which is authored fresh, mined from the Go record structs
 (read-only grounding from the toolz repos and anamnesis).
@@ -176,7 +176,7 @@ anamnesis's `internal/normalize/mappings.yaml` resolver grammar
 
 ### Identity Rules — deterministic ID minting
 
-Already data: `byakugan/spindle.yml` is a versioned registry of GUID
+Already data: `SSOT/model/spindle/spindle.yml` is a versioned registry of GUID
 recipes with golden vectors; `ids.py` holds the CAR/spindle namespaces
 (`CAR_NS`/`SPINDLE_NS`) and `exchange/objects.py` the dxdfir tree
 (`DX_NAMESPACE`/`EXTENSION_ID`). This layer formalises them:
@@ -209,7 +209,7 @@ One declaration per rule:
 - provenance: enriched properties are attributable to the rule that set
   them.
 
-Bootstrapped from `byakugan/relationships.yml` (inheritance / dedupe /
+Bootstrapped from `SSOT/model/relationships/relationships.yml` (inheritance / dedupe /
 derived sections), the `canon_user` table currently baked into `ir.json`,
 and anamnesis's `internal/enrich/data.yaml` (read-only grounding).
 

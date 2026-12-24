@@ -27,6 +27,23 @@ these generators; see its README.
 `validate.py` stands alone and is run by path. `wirecheck.py` imports
 `conform`, so it is still a module of the `byakugan` package, through a link.
 
+## `import/`
+
+Code that brings outside data in. So far `cti_stix/`, the OpenCTI side:
+
+| file | what it does | how it is used |
+| --- | --- | --- |
+| `indicators.py` | turns OpenCTI's STIX 2.1 indicators into the `cti-*` Elasticsearch documents that Elastic's indicator-match rule reads | the `cti-pull` sub-tool; imported as `byakugan.exchange.cti.indicators` |
+| `opencti.py` | the OpenCTI client: one call to pull indicators, one to push a bundle | imported as `byakugan.exchange.opencti` |
+| `pattern-mapping.yml` | hand-written: which STIX pattern paths map to which ECS `threat.indicator.*` fields | read by `indicators.py` |
+| `cti.index-template.json` | hand-written: the Elasticsearch index template for `cti-*` | read by `indicators.py` |
+
+`indicators.py` still imports the rest of `byakugan.exchange` (the bundle
+reader and writer, the object helpers and the configuration), so these files
+are reached through links in `byakugan/exchange/`. `import` is a Python
+keyword: this folder cannot be named in an `import` statement, so anything
+here is run by path or reached through such a link.
+
 ## Why the commands still say `byakugan`
 
 The generator modules import the Python engine (`byakugan.spindle`,

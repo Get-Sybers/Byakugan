@@ -2,7 +2,7 @@
 # The shape of a spindle: what a minted-identity CAR row IS — its header, the three
 # native keys it carries, the linkage back to its artefact, and its invariants.
 # Resolved from the IR's spindle + golden sections (go/internal/authoring/ir_sections.go,
-# read from go/internal/ir/ir.json), the notes in byakugan/spindle.yml, the live maps
+# read from go/internal/ir/ir.json), the notes in SSOT/model/spindle/spindle.yml, the live maps
 # (byakugan.mappings) and the id recipe (byakugan/ids.py) by byakugan.spindle — the
 # recipe the engine mints with. `python -m byakugan.spindle --check` and
 # tests/test_spindle_model.py fail on drift.

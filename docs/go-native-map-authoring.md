@@ -24,7 +24,7 @@ this page records where the *authoring* side stands.
   positional fallback, engine-minted external forms, golden vectors) have one
   home, the `spindle` and `golden` sections of `ir_sections.go`;
   `byakugan.spindle` assembles its registry from `ir.json` plus the notes that
-  stay in `byakugan/spindle.yml` (prose, the equality rule, the passthrough's
+  stay in `SSOT/model/spindle/spindle.yml` (prose, the equality rule, the passthrough's
   forms) and re-mints every pinned golden vector as a guard.
 - **Retired:** `byakugan/export_ir.py` (replaced by `gen-ir`); `tests/parity/`
   and `tests/reference_plumbing.py` (the CAR tests drive the Go engine directly

@@ -1,7 +1,7 @@
 # Restructure handover: what to do with `byakugan/`
 
 Written 2026-12-24, in the working session that reviewed `main` and the first
-`SSOT` attempt and landed the first three pull requests into `SSOT`. It is
+`SSOT` attempt and landed the first four pull requests into `SSOT`. It is
 meant to be read cold: by the owner, or by a new session that has none of
 that context.
 
@@ -22,13 +22,14 @@ Decisions the owner has made:
   files do not live under `SSOT/`.
 
 `main` is at `e6ed2b6`: the working product, untouched. `SSOT` is `main` plus
-three pull requests:
+four pull requests:
 
 | pull request | what it did |
 | --- | --- |
 | 145 | moved the Elastic runtime to `elastic/loader/` and the generators to `SSOT/utils/generator/` |
 | 146 | made CI run for `SSOT`, and added this brief and the LinkML trial |
 | 147 | moved `model/` to `SSOT/model/` and the STIX validators to `SSOT/utils/stix_validator/` |
+| 148 | moved the hand-written rule files to `SSOT/model/` and the OpenCTI import to `SSOT/utils/import/cti_stix/` |
 
 The first `SSOT` attempt (commit `aedad6c`) was discarded on the owner's
 instruction. It moved `model/` to `SSOT/Model` without updating any
@@ -61,7 +62,7 @@ On `main` the folder held 49 Python files and 18,154 lines, more than the
 | group | files | lines | destination | state |
 | --- | --- | --- | --- | --- |
 | Engine: finds and routes input, enriches rows, builds relationships, mints identities, timeline, verify, analytics, the command line | 23 | 7,925 | Go | not started |
-| STIX and CTI: projects rows to STIX, exports, OpenCTI pull and push, bundle validation | 15 | 5,382 | split, see section 4 | bundle validation moved |
+| STIX and CTI: projects rows to STIX, exports, OpenCTI pull and push, bundle validation | 15 | 5,382 | split, see section 4 | bundle validation and the OpenCTI import moved |
 | Generators and checks | 6 | 2,876 | `SSOT/utils/generator/` | moved |
 | Elastic runtime | 5 | 1,971 | `elastic/loader/` | moved |
 
@@ -74,11 +75,17 @@ The STIX and CTI files are `stix.py`, `wirecheck.py` (since moved, section 3)
 and the `exchange/` package (thirteen files, including `cti/` and
 `opencti.py`).
 
-The folder also holds hand-written data that belongs in the model, not in an
-engine: `relationships.yml`, `cascade_relationships.yml`, `spindle.yml`,
-`car_source_schema.yaml`, `exchange/cti/pattern-mapping.yml`,
-`exchange/cti/cti.index-template.json` and
-`exchange/extension/dxdfir-extension.schema.json`.
+The folder also held hand-written data that belongs in the model, not in an
+engine. `relationships.yml`, `cascade_relationships.yml`, `spindle.yml` and
+`car_source_schema.yaml` have moved to `SSOT/model/` (section 3). Three data
+files are still real files in `byakugan/`:
+
+- `exchange/extension/dxdfir-extension.schema.json`: its `$id` is a published
+  address that names `main/byakugan/exchange/extension/`, so it stays until
+  the address question in section 9 is settled.
+- `wellknown_guid_nodes.json` and `exchange/data/attack-index.json`: generated
+  data the engine reads at run time. They belong with whatever reads them,
+  so they move when the engine is ported.
 
 Go only parses today. A build runs like this:
 
@@ -99,11 +106,18 @@ Timeline, verify, the Elastic load and the STIX export are Python too.
 | the whole model tree and both submodules | `model/` | `SSOT/model/` | 147 |
 | `wirecheck`, the STIX bundle validator | `byakugan/` | `SSOT/utils/stix_validator/` | 147 |
 | `validate.py`, the STIX contract drift check | `model/stix/` | `SSOT/utils/stix_validator/` | 147 |
+| `relationships.yml`, `cascade_relationships.yml` | `byakugan/` | `SSOT/model/relationships/` | 148 |
+| `spindle.yml` | `byakugan/` | `SSOT/model/spindle/` | 148 |
+| `car_source_schema.yaml` | `byakugan/` | `SSOT/model/sources/` | 148 |
+| `indicators.py`, `pattern-mapping.yml`, `cti.index-template.json` | `byakugan/exchange/cti/` | `SSOT/utils/import/cti_stix/` | 148 |
+| `opencti.py` | `byakugan/exchange/` | `SSOT/utils/import/cti_stix/` | 148 |
 
-The importable Python kept its old paths as links: `byakugan/elastic` points
-at `elastic/loader`, each `byakugan/<name>.py` points at
-`SSOT/utils/generator/<name>.py`, and `byakugan/wirecheck.py` points at
-`SSOT/utils/stix_validator/wirecheck.py`. This is the technique
+Everything the Python engine imports or reads kept its old path as a link:
+`byakugan/elastic` points at `elastic/loader`, each `byakugan/<name>.py`
+points at `SSOT/utils/generator/<name>.py`, `byakugan/wirecheck.py` points at
+`SSOT/utils/stix_validator/wirecheck.py`, and the rule files and the OpenCTI
+import files moved in 148 each have a link at their old path. This is the
+technique
 `byakugan/_schema` already used for the schema directory, which it now finds
 at `SSOT/model/schema`. `model/` itself left no link behind: everything that
 named it was updated (section 7).
@@ -136,34 +150,34 @@ Rules while the links exist:
 
 ## 4. What is left, in a workable order
 
-Done so far: the Elastic runtime, the generators, the model tree and the STIX
-validators have moved (section 3), and CI runs and passes on `SSOT`
-(section 6).
+Done so far: the Elastic runtime, the generators, the model tree, the STIX
+validators, the hand-written rule files and the OpenCTI import have moved
+(section 3), and CI runs and passes on `SSOT` (section 6). What is left in
+`byakugan/` is the engine, the STIX export, three data files (section 2) and
+the links.
 
-1. **STIX import.** `exchange/cti/indicators.py` (489 lines) and
-   `exchange/opencti.py` (387 lines) go to `SSOT/utils/import/`, with their
-   two data files. They are not a clean cut: `indicators.py` imports
-   `exchange.config`, `export`, `hits` and `objects`, and `opencti.py` is the
-   one client for both pull and push. Decide first whether "import" means
-   run-time ingestion per case (the code stays engine-side and only its
-   lookup tables move into the model) or a refresh that commits model data.
-   There is no YARA importer yet. `import` is a Python keyword, so the folder
-   cannot be imported under that name.
-2. **STIX export has no home yet.** `stix.py` (1,308 lines) and the rest of
-   `exchange/` turn CAR rows into STIX. They import `enrich`, `derive`,
+1. **Port the engine to Go** (section 5). This is the main work: the 23
+   engine files do not move anywhere, they are replaced.
+2. **Decide where the STIX export goes.** `stix.py` (1,308 lines) and the rest
+   of `exchange/` turn CAR rows into STIX. They import `enrich`, `derive`,
    `superset`, `analytics`, `ids`, `normalize` and `store`. Either they are
    ported to Go with the engine, or they become a Python tool that reads only
    the JSONL tree. That is an owner decision.
-3. **The scripts still inside `SSOT/model/`** (`generate.py`,
+3. **Let the STIX import stand alone.** `indicators.py` and `opencti.py` are in
+   `SSOT/utils/import/cti_stix/`, but `indicators.py` still imports
+   `exchange.config`, `export`, `hits` and `objects`, and `opencti.py` is the
+   one client for both pull and push. They need those helpers, or a slimmer
+   rewrite, before their links can go. `exchange/attack_index.py`, which builds
+   the committed ATT&CK index from MITRE's STIX data, is a second importer and
+   has not moved: the export reads the same file. There is no YARA importer,
+   and Sigma is `byakugan/sigma.py`, which the engine port covers.
+4. **The scripts still inside `SSOT/model/`** (`generate.py`,
    `projection/render_elastic.py`, `projection/validate.py` and the two
    `ingest_*.py`) go to `SSOT/utils/`, so that the model tree holds only model
    files. They are run by path, so each move changes commands, and the files
    they generate name the generator's path in their headers.
    `scripts/e2e_elastic.py` also needs a home (`elastic/` or `SSOT/utils/`).
-4. **Move the hand-written data out of `byakugan/`** into the model as each
-   layer becomes the source (relationships, identity, source schema).
-5. **Port the engine to Go** (section 5).
-6. **Delete the links, then `byakugan/`.**
+5. **Delete the links, then `byakugan/`.**
 
 ## 5. Porting the engine to Go
 
@@ -250,6 +264,10 @@ golangci-lint, the build and the shuffled tests. Four things need the real
 run: zizmor's online audits, `govulncheck`, the arm64 runner, and Python
 3.12.
 
+The comment budget is tight in two files: `SSOT/model/projection/rel_lookup.yml`
+is 39.1% comments and `pyproject.toml` 38.8%, against the 40% limit per file.
+A few more comment lines in either fails CI.
+
 ## 7. The `model/` move: what it changed and what it left alone
 
 `model/` moved to `SSOT/model/` in pull request 147, with every reference
@@ -321,7 +339,9 @@ updated. What is worth knowing afterwards:
 - Are mappings still authored in Go, or moved to data that Go reads?
 - Are Logstash and Beats real targets? Nothing in the repository configures
   either today.
-- What replaces the published `.../main/model/...` addresses at the swap?
+- What replaces the published addresses at the swap? They name
+  `.../main/model/...` and, for the `dxdfir` extension schema,
+  `.../main/byakugan/exchange/extension/...`.
 
 ## How to prove a checkout
 

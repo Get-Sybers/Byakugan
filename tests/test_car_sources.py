@@ -109,7 +109,7 @@ def test_sources_validate_against_yamale_schema(tmp_path):
     import glob
     yamale = pytest.importorskip("yamale")
     schema_path = os.path.join(os.path.dirname(__file__), "..",
-                               "byakugan", "car_source_schema.yaml")
+                               "SSOT", "model", "sources", "car_source_schema.yaml")
     schema = yamale.make_schema(schema_path)
     gen_sources.write_all(str(tmp_path))
     docs = glob.glob(os.path.join(str(tmp_path), "*.yaml"))

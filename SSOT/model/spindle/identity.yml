@@ -5,7 +5,7 @@
 # forms and the maps that carry them; the equality rule; the namespaces and the mint
 # rule, materialized.
 # Resolved from the IR's spindle + golden sections (go/internal/authoring/ir_sections.go,
-# read from go/internal/ir/ir.json), the notes in byakugan/spindle.yml, the live maps
+# read from go/internal/ir/ir.json), the notes in SSOT/model/spindle/spindle.yml, the live maps
 # (byakugan.mappings) and the id recipe (byakugan/ids.py) by byakugan.spindle — the
 # recipe the engine mints with. `python -m byakugan.spindle --check` and
 # tests/test_spindle_model.py fail on drift.

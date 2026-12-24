@@ -86,6 +86,14 @@ All notable changes are documented here, following
   check is now run as `python SSOT/utils/stix_validator/validate.py`
   (`make drift` is unchanged). `byakugan/wirecheck.py` is a link to its new
   home, so `python -m byakugan.wirecheck` and the import are unchanged.
+- The hand-written rule files left `byakugan/` for the model tree:
+  `relationships.yml` and `cascade_relationships.yml` are in
+  `SSOT/model/relationships/`, `spindle.yml` in `SSOT/model/spindle/` and
+  `car_source_schema.yaml` in `SSOT/model/sources/`. The OpenCTI import
+  (`indicators.py`, `opencti.py`, `pattern-mapping.yml`,
+  `cti.index-template.json`) is in `SSOT/utils/import/cti_stix/`. Each old
+  path is a link to the new file, so the engine, the commands and the built
+  package are unchanged.
 - CI also runs for pull requests into `SSOT` and pushes to it, the integration
   branch of the repository restructure.
 - The workflows run with a read-only token that is never persisted in the

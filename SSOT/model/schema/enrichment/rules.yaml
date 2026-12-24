@@ -4,7 +4,7 @@
 schema_version: 7.0.0
 source: generated
 generated_from:
-  relationships: byakugan/relationships.yml
+  relationships: SSOT/model/relationships/relationships.yml
   canon_user: go/internal/ir/ir.json (ir_version 1)
 rules:
 - id: inherit-from-owning-flow
@@ -17,7 +17,7 @@ rules:
   emits:
   - requester_ip_address
   - hostname
-  declared_in: byakugan/relationships.yml#inheritance
+  declared_in: SSOT/model/relationships/relationships.yml#inheritance
 - id: inherit-from-owning-process
   layer: inheritance
   applies_to: spoke rows whose owner/parent/flow the cascade resolved
@@ -34,7 +34,7 @@ rules:
   - fqdn
   - hostname
   - ppid
-  declared_in: byakugan/relationships.yml#inheritance
+  declared_in: SSOT/model/relationships/relationships.yml#inheritance
 - id: inherit-from-parent-process
   layer: inheritance
   applies_to: spoke rows whose owner/parent/flow the cascade resolved
@@ -46,7 +46,7 @@ rules:
   - exe
   - image_path
   - command_line
-  declared_in: byakugan/relationships.yml#inheritance
+  declared_in: SSOT/model/relationships/relationships.yml#inheritance
 - id: dedupe-fold
   layer: dedupe
   applies_to: rows sharing the same-event key
@@ -62,7 +62,7 @@ rules:
   emits:
   - contributions
   - contributed_by
-  declared_in: byakugan/relationships.yml#dedupe
+  declared_in: SSOT/model/relationships/relationships.yml#dedupe
 - id: identity-canonical-aliases
   layer: identity
   applies_to: sid / account-name fields
@@ -72,7 +72,7 @@ rules:
   - canonical_aliases
   emits:
   - canonical user identity
-  declared_in: byakugan/relationships.yml#identity
+  declared_in: SSOT/model/relationships/relationships.yml#identity
 - id: identity-well-known-sids
   layer: identity
   applies_to: sid / account-name fields
@@ -82,103 +82,103 @@ rules:
   - well_known_sids
   emits:
   - canonical user identity
-  declared_in: byakugan/relationships.yml#identity
+  declared_in: SSOT/model/relationships/relationships.yml#identity
 - id: derived-actors-user-created-process
   layer: derived
   applies_to: derived.actors
   method: derived.actors.user_created_process
   scope: self
-  declared_in: byakugan/relationships.yml#derived
+  declared_in: SSOT/model/relationships/relationships.yml#derived
 - id: derived-actors-user-created-session
   layer: derived
   applies_to: derived.actors
   method: derived.actors.user_created_session
   scope: self
-  declared_in: byakugan/relationships.yml#derived
+  declared_in: SSOT/model/relationships/relationships.yml#derived
 - id: derived-actors-auth-subject-target
   layer: derived
   applies_to: derived.actors
   method: derived.actors.auth_subject_target
   scope: self
-  declared_in: byakugan/relationships.yml#derived
+  declared_in: SSOT/model/relationships/relationships.yml#derived
 - id: derived-identities-file-offset
   layer: derived
   applies_to: derived.identities
   method: derived.identities.file_offset
   scope: self
-  declared_in: byakugan/relationships.yml#derived
+  declared_in: SSOT/model/relationships/relationships.yml#derived
 - id: derived-identities-guid
   layer: derived
   applies_to: derived.identities
   method: derived.identities.guid
   scope: self
-  declared_in: byakugan/relationships.yml#derived
+  declared_in: SSOT/model/relationships/relationships.yml#derived
 - id: derived-identities-hash
   layer: derived
   applies_to: derived.identities
   method: derived.identities.hash
   scope: self
-  declared_in: byakugan/relationships.yml#derived
+  declared_in: SSOT/model/relationships/relationships.yml#derived
 - id: derived-identities-luid
   layer: derived
   applies_to: derived.identities
   method: derived.identities.luid
   scope: self
-  declared_in: byakugan/relationships.yml#derived
+  declared_in: SSOT/model/relationships/relationships.yml#derived
 - id: derived-identities-offset
   layer: derived
   applies_to: derived.identities
   method: derived.identities.offset
   scope: self
-  declared_in: byakugan/relationships.yml#derived
+  declared_in: SSOT/model/relationships/relationships.yml#derived
 - id: derived-identities-sid
   layer: derived
   applies_to: derived.identities
   method: derived.identities.sid
   scope: self
-  declared_in: byakugan/relationships.yml#derived
+  declared_in: SSOT/model/relationships/relationships.yml#derived
 - id: derived-links-process-image-content
   layer: derived
   applies_to: derived.links
   method: derived.links.process_image_content
   scope: self
-  declared_in: byakugan/relationships.yml#derived
+  declared_in: SSOT/model/relationships/relationships.yml#derived
 - id: derived-links-http-file-transfer
   layer: derived
   applies_to: derived.links
   method: derived.links.http_file_transfer
   scope: self
-  declared_in: byakugan/relationships.yml#derived
+  declared_in: SSOT/model/relationships/relationships.yml#derived
 - id: derived-reconstruct-owning-process
   layer: derived
   applies_to: derived.reconstruct
   method: derived.reconstruct.owning_process
   scope: self
-  declared_in: byakugan/relationships.yml#derived
+  declared_in: SSOT/model/relationships/relationships.yml#derived
 - id: derived-reconstruct-owning-process-memory
   layer: derived
   applies_to: derived.reconstruct
   method: derived.reconstruct.owning_process_memory
   scope: self
-  declared_in: byakugan/relationships.yml#derived
+  declared_in: SSOT/model/relationships/relationships.yml#derived
 - id: derived-reconstruct-parent-process
   layer: derived
   applies_to: derived.reconstruct
   method: derived.reconstruct.parent_process
   scope: self
-  declared_in: byakugan/relationships.yml#derived
+  declared_in: SSOT/model/relationships/relationships.yml#derived
 - id: derived-reconstruct-injection-target
   layer: derived
   applies_to: derived.reconstruct
   method: derived.reconstruct.injection_target
   scope: self
-  declared_in: byakugan/relationships.yml#derived
+  declared_in: SSOT/model/relationships/relationships.yml#derived
 - id: derived-reconstruct-auth-session-target
   layer: derived
   applies_to: derived.reconstruct
   method: derived.reconstruct.auth_session_target
   scope: self
-  declared_in: byakugan/relationships.yml#derived
+  declared_in: SSOT/model/relationships/relationships.yml#derived
 - id: canon-user-wellknown-authorities
   layer: canonicalisation
   applies_to: user / sid fields

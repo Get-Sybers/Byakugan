@@ -538,7 +538,7 @@ func irSpindle() pyjson.Value {
 	// version keys, the renderings, the positional fallback, one entry per
 	// identity (object, kind, scope, version, the ordered identity fields) and
 	// the external forms the engine's other maps carry verbatim. byakugan.spindle
-	// reads this back from ir.json and joins the notes in byakugan/spindle.yml
+	// reads this back from ir.json and joins the notes in SSOT/model/spindle/spindle.yml
 	// (prose, the equality rule, the passthrough's forms); `python -m
 	// byakugan.spindle --check` holds it, the maps, the recipe and the golden
 	// pins (irGolden) in step. Changing an entry's identity: bump its version and
