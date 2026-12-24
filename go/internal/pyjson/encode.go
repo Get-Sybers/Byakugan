@@ -45,7 +45,18 @@ func Canonical(v Value) (string, error) {
 // committed in (n=1).
 func DumpsIndent(v Value, n int) (string, error) {
 	var b strings.Builder
-	if err := encodeIndent(&b, v, 0, n); err != nil {
+	if err := encodeIndent(&b, v, 0, n, false); err != nil {
+		return "", err
+	}
+	return b.String(), nil
+}
+
+// DumpsIndentASCII encodes v byte-identically to Python
+// json.dumps(v, indent=n): DumpsIndent with everything beyond ASCII escaped,
+// which is how json.dump writes a report to a terminal.
+func DumpsIndentASCII(v Value, n int) (string, error) {
+	var b strings.Builder
+	if err := encodeIndent(&b, v, 0, n, true); err != nil {
 		return "", err
 	}
 	return b.String(), nil
@@ -57,7 +68,7 @@ func writeIndent(b *strings.Builder, depth, n int) {
 	}
 }
 
-func encodeIndent(b *strings.Builder, v Value, depth, n int) error {
+func encodeIndent(b *strings.Builder, v Value, depth, n int, ascii bool) error {
 	switch x := v.(type) {
 	case []Value:
 		if len(x) == 0 {
@@ -71,7 +82,7 @@ func encodeIndent(b *strings.Builder, v Value, depth, n int) error {
 			}
 			b.WriteByte('\n')
 			writeIndent(b, depth+1, n)
-			if err := encodeIndent(b, e, depth+1, n); err != nil {
+			if err := encodeIndent(b, e, depth+1, n, ascii); err != nil {
 				return err
 			}
 		}
@@ -91,10 +102,10 @@ func encodeIndent(b *strings.Builder, v Value, depth, n int) error {
 			}
 			b.WriteByte('\n')
 			writeIndent(b, depth+1, n)
-			encodeString(b, k, false)
+			encodeString(b, k, ascii)
 			b.WriteString(": ")
 			val, _ := x.Get(k)
-			if err := encodeIndent(b, val, depth+1, n); err != nil {
+			if err := encodeIndent(b, val, depth+1, n, ascii); err != nil {
 				return err
 			}
 		}
@@ -105,7 +116,7 @@ func encodeIndent(b *strings.Builder, v Value, depth, n int) error {
 	default:
 		// scalars (nil/bool/string/int/*big.Int/float64): the compact form,
 		// which for a scalar emits no separators.
-		return encode(b, v, ",", ": ", false, false)
+		return encode(b, v, ",", ": ", ascii, false)
 	}
 }
 

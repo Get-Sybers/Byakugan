@@ -69,6 +69,9 @@ func pyRepr(v pyjson.Value) string {
 	}
 }
 
+// PyRepr is Python repr(v) for a JSON value: how a message shows one.
+func PyRepr(v pyjson.Value) string { return pyRepr(v) }
+
 // StrRepr is Python repr(s) for a string: how a message quotes a value.
 func StrRepr(s string) string { return strRepr(s) }
 
@@ -137,6 +140,10 @@ func isPySpace(r rune) bool {
 	}
 	return r >= 0x2000 && r <= 0x200A
 }
+
+// IsSpace reports whether r is white space to Python: what str.isspace()
+// says of it and what \s matches in a pattern over text.
+func IsSpace(r rune) bool { return isPySpace(r) }
 
 // Strip is Python str.strip() — Unicode whitespace, both ends.
 func Strip(s string) string {

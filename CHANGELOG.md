@@ -54,6 +54,13 @@ All notable changes are documented here, following
   log2timeline container. Both answer as the Python pipeline does, which
   still runs. The sub-directories of a source are read in name order, where
   Python read them in the order the file system listed them.
+- The Go engine can flag behaviour: `byakugan-parse analytics` compiles the
+  pinned MITRE CAR analytics as `python -m byakugan.analytics` does (the same
+  43 of 102 run) and scores the same hits over a tree, and
+  `byakugan-parse sigma` compiles and runs Sigma rules with the report of
+  `python -m byakugan.sigma`. Sigma rules are YAML, which the engine does not
+  read: `SSOT/utils/import/detections_sigma/rules.py` reads a rules directory
+  into JSON lines for it. Not what runs yet.
 - The Go engine can converge a case: `byakugan-parse crosssource` writes the
   `crosssource.jsonl` `python -m byakugan.crosssource` writes, byte for byte,
   with the same summary. A case's L1-physical registry is read through a new
@@ -193,6 +200,8 @@ All notable changes are documented here, following
 
 ### Fixed
 
+- The Go regex adapter reads two more Python forms: `\uXXXX` and the repeat
+  `{,n}`.
 - The Go engine reads a number as Python's `int()` does in two more cases:
   a decimal digit of any script counts as the digit it is, and a base-10
   number of more than 4,300 digits is refused.
@@ -200,8 +209,6 @@ All notable changes are documented here, following
   file, as the Python reader does, where it failed.
 - `byakugan-parse` no longer dies on JSON nested millions of levels deep.
   The Go decoder had no limit on nesting, so a line of a few million opening
-- The Go regex adapter reads two more Python forms: `\uXXXX` and the repeat
-  `{,n}`.
   brackets overflowed the stack and took the process down. It now refuses a
   document nested deeper than 9,998 levels, as CPython 3.13 does, with an
   error: a reader skips such a line as it skips any line it cannot decode.

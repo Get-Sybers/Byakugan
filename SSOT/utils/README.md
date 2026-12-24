@@ -13,7 +13,8 @@ assembled. This folder holds the tools that work on it.
 | `sources_model.py` | builds the per-source manifests from the maps, and holds `DERIVATIONS`, the hand-written provenance of each source | imported |
 | `build_data_model.py` | rebuilds the CAR model and the CAR + ATT&CK superset from `SSOT/model/sources/` | imported by the engine on every run; `python -m byakugan.build_data_model --write DIR` exports it, and `--write-go-model` writes the copy the Go engine embeds (`go/internal/carmodel/car_model.json`) |
 | `schemadata.py` | finds the `SSOT/model/schema/` directory at run time | imported |
-| `go_inputs.py` | writes the files the Go engine embeds beside the Go code: the two hand-written rule files as JSON (`go/internal/rules/relationships.json` and `cascade_relationships.json`), because the engine module has no YAML reader, and a copy of the well-known GUID nodes (`go/internal/nativeids/wellknown_guid_nodes.json`) | `python SSOT/utils/generator/go_inputs.py` (`--check` verifies without writing); it stands alone and has no link in `byakugan/` |
+| `go_inputs.py` | writes the files the Go engine embeds beside the Go code: the two hand-written rule files as JSON (`go/internal/rules/relationships.json` and `cascade_relationships.json`), because the engine module has no YAML reader, a copy of the well-known GUID nodes (`go/internal/nativeids/wellknown_guid_nodes.json`), and the pinned MITRE CAR analytics, cut down to what the behaviour layer reads (`go/internal/analytics/car_analytics.json`) | `python SSOT/utils/generator/go_inputs.py` (`--check` verifies without writing); it stands alone and has no link in `byakugan/` |
+| `sigma_fields.py` | writes the map from a Sigma rule's field to the CAR columns the engine's own maps put it in, for each object (`go/internal/sigma/sigma_fields.json`) | `python SSOT/utils/generator/sigma_fields.py` (`--check` verifies without writing); run by path |
 
 `generator/linkml_trial/` is a trial of the LinkML schema that is to replace
 these generators; see its README.
@@ -50,7 +51,7 @@ as does `EXTENSION_SCHEMA_URL` in `exchange/objects.py`. Neither was changed.
 
 ## `import/`
 
-Code that brings outside data in. So far `cti_stix/`, the OpenCTI side:
+Code that brings outside data in. `cti_stix/` is the OpenCTI side:
 
 | file | what it does | how it is used |
 | --- | --- | --- |
@@ -64,6 +65,12 @@ reader and writer, the object helpers and the configuration), so these files
 are reached through links in `stix_export/exchange/`. `import` is a Python
 keyword: this folder cannot be named in an `import` statement, so anything
 here is run by path or reached through such a link.
+
+`detections_sigma/` reads detection rules written elsewhere:
+
+| file | what it does | how it is used |
+| --- | --- | --- |
+| `rules.py` | reads a directory of Sigma rules (YAML, in hayabusa's layout or any other) with hayabusa's noisy and exclude lists, and writes them as JSON lines, because the Go engine reads no YAML | `python SSOT/utils/import/detections_sigma/rules.py --rules DIR \| byakugan-parse sigma --rules-json -`; it stands alone (pyyaml only) |
 
 ## Why the commands still say `byakugan`
 

@@ -1,0 +1,888 @@
+{
+ "generated_by": "python SSOT/utils/generator/sigma_fields.py",
+ "fields": {
+  "authentication": {
+   "AuthenticationPackageName": [
+    "method"
+   ],
+   "Computer": [
+    "auth_target"
+   ],
+   "FailureReason": [
+    "decision_reason"
+   ],
+   "LogonProcessName": [
+    "auth_service"
+   ],
+   "PackageName": [
+    "auth_service",
+    "method"
+   ],
+   "ProcessName": [
+    "app_name"
+   ],
+   "ServiceName": [
+    "auth_target"
+   ],
+   "Status": [
+    "decision_reason"
+   ],
+   "SubStatus": [
+    "decision_reason"
+   ],
+   "SubjectDomainName": [
+    "ad_domain"
+   ],
+   "SubjectUserName": [
+    "user"
+   ],
+   "SubjectUserSid": [
+    "uid"
+   ],
+   "TargetDomainName": [
+    "target_ad_domain"
+   ],
+   "TargetSid": [
+    "target_uid"
+   ],
+   "TargetUserName": [
+    "target_user"
+   ],
+   "TargetUserSid": [
+    "target_uid"
+   ],
+   "Workstation": [
+    "hostname"
+   ],
+   "WorkstationName": [
+    "hostname"
+   ]
+  },
+  "driver": {
+   "Computer": [
+    "fqdn",
+    "hostname"
+   ],
+   "Hashes": [
+    "md5_hash",
+    "sha1_hash",
+    "sha256_hash"
+   ],
+   "ImageLoaded": [
+    "image_path",
+    "module_name"
+   ],
+   "Signature": [
+    "signer"
+   ],
+   "SignatureStatus": [
+    "signature_valid"
+   ],
+   "image_hostname": [
+    "fqdn",
+    "hostname"
+   ],
+   "image_path": [
+    "image_path"
+   ],
+   "name": [
+    "module_name"
+   ]
+  },
+  "email": {
+   "date": [
+    "date"
+   ],
+   "from": [
+    "from",
+    "src_address",
+    "src_domain"
+   ],
+   "id.orig_h": [
+    "src_ip"
+   ],
+   "id.orig_p": [
+    "src_port"
+   ],
+   "id.resp_h": [
+    "dest_ip"
+   ],
+   "id.resp_p": [
+    "dest_port"
+   ],
+   "mailfrom": [
+    "src_address",
+    "src_domain"
+   ],
+   "path": [
+    "server_relay"
+   ],
+   "rcptto": [
+    "dest_address"
+   ],
+   "reply_to": [
+    "return_address"
+   ],
+   "subject": [
+    "subject"
+   ],
+   "to": [
+    "dest_address",
+    "to"
+   ]
+  },
+  "file": {
+   " ": [
+    "creation_time"
+   ],
+   "Computer": [
+    "fqdn",
+    "hostname"
+   ],
+   "FileName": [
+    "extension",
+    "file_name",
+    "file_path",
+    "user"
+   ],
+   "Hashes": [
+    "md5_hash",
+    "sha1_hash",
+    "sha256_hash"
+   ],
+   "Hostname": [
+    "hostname"
+   ],
+   "Image": [
+    "image_path"
+   ],
+   "LocalPath": [
+    "extension",
+    "file_name",
+    "file_path",
+    "user"
+   ],
+   "ObjectName": [
+    "extension",
+    "file_name",
+    "file_path"
+   ],
+   "Path": [
+    "extension",
+    "file_name",
+    "file_path"
+   ],
+   "ProcessId": [
+    "pid"
+   ],
+   "ProcessName": [
+    "image_path"
+   ],
+   "SourceFile": [
+    "user"
+   ],
+   "SourceName": [
+    "uid"
+   ],
+   "SubjectUserName": [
+    "user"
+   ],
+   "SubjectUserSid": [
+    "uid"
+   ],
+   "TargetFilename": [
+    "extension",
+    "file_name",
+    "file_path"
+   ],
+   "TargetIDAbsolutePath": [
+    "extension",
+    "file_name",
+    "file_path",
+    "user"
+   ],
+   "Timestamp": [
+    "creation_time"
+   ],
+   "User": [
+    "user"
+   ],
+   "author": [
+    "owner"
+   ],
+   "company_name": [
+    "company"
+   ],
+   "display_name": [
+    "extension",
+    "file_name",
+    "file_path",
+    "uid",
+    "user"
+   ],
+   "file_identifier": [
+    "sha1_hash"
+   ],
+   "filename": [
+    "extension",
+    "file_name",
+    "file_path"
+   ],
+   "fingerprint": [
+    "sha256_hash"
+   ],
+   "full_path": [
+    "extension",
+    "file_name",
+    "file_path"
+   ],
+   "group_identifier": [
+    "gid"
+   ],
+   "image_hostname": [
+    "hostname"
+   ],
+   "link_target": [
+    "extension",
+    "file_name",
+    "file_path",
+    "link_target",
+    "user"
+   ],
+   "local_path": [
+    "extension",
+    "file_name",
+    "file_path",
+    "user"
+   ],
+   "long_name": [
+    "extension",
+    "file_name",
+    "file_path",
+    "user"
+   ],
+   "md5": [
+    "md5_hash"
+   ],
+   "md5_hash": [
+    "md5_hash"
+   ],
+   "mime_type": [
+    "mime_type"
+   ],
+   "mode": [
+    "mode"
+   ],
+   "name": [
+    "extension",
+    "file_name",
+    "file_path",
+    "user"
+   ],
+   "network_path": [
+    "extension",
+    "file_name",
+    "file_path",
+    "user"
+   ],
+   "original_filename": [
+    "extension",
+    "file_name",
+    "file_path",
+    "user"
+   ],
+   "owner_identifier": [
+    "owner_uid"
+   ],
+   "path": [
+    "extension",
+    "file_name",
+    "file_path"
+   ],
+   "sha1": [
+    "sha1_hash"
+   ],
+   "sha1_hash": [
+    "sha1_hash"
+   ],
+   "sha256": [
+    "sha256_hash"
+   ],
+   "sha256_hash": [
+    "sha256_hash"
+   ],
+   "shell_item_path": [
+    "extension",
+    "file_name",
+    "file_path",
+    "user"
+   ],
+   "username": [
+    "user"
+   ]
+  },
+  "flow": {
+   "AppIdName": [
+    "exe",
+    "image_path"
+   ],
+   "BytesRecvd": [
+    "in_bytes"
+   ],
+   "BytesSent": [
+    "out_bytes"
+   ],
+   "Computer": [
+    "fqdn",
+    "hostname"
+   ],
+   "DestinationHostname": [
+    "dest_hostname"
+   ],
+   "DestinationIp": [
+    "dest_ip"
+   ],
+   "DestinationPort": [
+    "dest_port"
+   ],
+   "Image": [
+    "exe",
+    "image_path"
+   ],
+   "Initiated": [
+    "network_direction"
+   ],
+   "ProcessId": [
+    "pid"
+   ],
+   "Protocol": [
+    "transport_protocol"
+   ],
+   "ServerName": [
+    "dest_fqdn"
+   ],
+   "SourceHostname": [
+    "src_hostname"
+   ],
+   "SourceIp": [
+    "src_ip"
+   ],
+   "SourcePort": [
+    "src_port"
+   ],
+   "TimeCreated": [
+    "start_time"
+   ],
+   "User": [
+    "user"
+   ],
+   "UserIdName": [
+    "uid"
+   ],
+   "_zc_end_time": [
+    "end_time"
+   ],
+   "_zc_packet_count": [
+    "packet_count"
+   ],
+   "application": [
+    "exe",
+    "image_path"
+   ],
+   "bytes_received": [
+    "in_bytes"
+   ],
+   "bytes_sent": [
+    "out_bytes"
+   ],
+   "history": [
+    "tcp_flags"
+   ],
+   "id.orig_h": [
+    "src_ip"
+   ],
+   "id.orig_p": [
+    "src_port"
+   ],
+   "id.resp_h": [
+    "dest_ip"
+   ],
+   "id.resp_p": [
+    "dest_port"
+   ],
+   "orig_bytes": [
+    "out_bytes"
+   ],
+   "proto": [
+    "transport_protocol"
+   ],
+   "query": [
+    "fqdn"
+   ],
+   "resp_bytes": [
+    "in_bytes"
+   ],
+   "server_name": [
+    "dest_fqdn"
+   ],
+   "service": [
+    "application_protocol"
+   ],
+   "ts": [
+    "start_time"
+   ],
+   "user_identifier": [
+    "uid"
+   ]
+  },
+  "http": {
+   "Computer": [
+    "hostname"
+   ],
+   "bytesTransferred": [
+    "response_body_bytes"
+   ],
+   "from_visit": [
+    "request_referrer"
+   ],
+   "host": [
+    "url_domain",
+    "url_full"
+   ],
+   "id.orig_h": [
+    "requester_ip_address"
+   ],
+   "image_hostname": [
+    "hostname"
+   ],
+   "received_bytes": [
+    "response_body_bytes"
+   ],
+   "referrer": [
+    "request_referrer"
+   ],
+   "request_body_len": [
+    "request_body_bytes"
+   ],
+   "response_body_len": [
+    "response_body_bytes"
+   ],
+   "response_code": [
+    "response_status_code"
+   ],
+   "status_code": [
+    "response_status_code"
+   ],
+   "uri": [
+    "url_full",
+    "url_remainder"
+   ],
+   "url": [
+    "url_domain",
+    "url_full",
+    "url_remainder",
+    "url_scheme"
+   ],
+   "user_agent": [
+    "user_agent_full"
+   ],
+   "version": [
+    "http_version"
+   ]
+  },
+  "module": {
+   "Computer": [
+    "fqdn",
+    "hostname"
+   ],
+   "Hashes": [
+    "md5_hash",
+    "sha1_hash",
+    "sha256_hash"
+   ],
+   "HostProcess": [
+    "image_path"
+   ],
+   "Image": [
+    "image_path"
+   ],
+   "ImageLoaded": [
+    "module_name",
+    "module_path"
+   ],
+   "ProcessID": [
+    "pid"
+   ],
+   "ProcessId": [
+    "pid"
+   ],
+   "ProviderPath": [
+    "module_name",
+    "module_path"
+   ],
+   "Signature": [
+    "signer"
+   ],
+   "SignatureStatus": [
+    "signature_valid"
+   ]
+  },
+  "process": {
+   "AppIdName": [
+    "exe",
+    "image_path"
+   ],
+   "CallTrace": [
+    "call_trace"
+   ],
+   "CommandLine": [
+    "command_line"
+   ],
+   "Computer": [
+    "fqdn",
+    "hostname"
+   ],
+   "CurrentDirectory": [
+    "current_working_directory"
+   ],
+   "Executable": [
+    "exe"
+   ],
+   "FullPath": [
+    "exe",
+    "image_path"
+   ],
+   "GrantedAccess": [
+    "access_level"
+   ],
+   "Hashes": [
+    "md5_hash",
+    "sha1_hash",
+    "sha256_hash"
+   ],
+   "Image": [
+    "exe",
+    "image_path"
+   ],
+   "IntegrityLevel": [
+    "integrity_level"
+   ],
+   "MandatoryLabel": [
+    "integrity_level"
+   ],
+   "NewProcessId": [
+    "pid"
+   ],
+   "NewProcessName": [
+    "exe",
+    "image_path"
+   ],
+   "ParentCommandLine": [
+    "parent_command_line"
+   ],
+   "ParentImage": [
+    "parent_exe",
+    "parent_image_path"
+   ],
+   "ParentProcessId": [
+    "ppid"
+   ],
+   "ParentProcessName": [
+    "parent_exe",
+    "parent_image_path"
+   ],
+   "Path": [
+    "exe",
+    "image_path"
+   ],
+   "ProcessId": [
+    "pid",
+    "ppid"
+   ],
+   "SHA1": [
+    "sha1_hash"
+   ],
+   "SourceImage": [
+    "exe",
+    "image_path"
+   ],
+   "SourceProcessId": [
+    "pid"
+   ],
+   "SourceUser": [
+    "user"
+   ],
+   "SubjectUserName": [
+    "user"
+   ],
+   "SubjectUserSid": [
+    "sid"
+   ],
+   "TargetImage": [
+    "target_name"
+   ],
+   "TargetProcessGUID": [
+    "target_guid"
+   ],
+   "TargetProcessId": [
+    "target_pid"
+   ],
+   "TargetUserName": [
+    "user"
+   ],
+   "TargetUserSid": [
+    "sid"
+   ],
+   "User": [
+    "user"
+   ],
+   "UserIdName": [
+    "sid"
+   ],
+   "application": [
+    "exe",
+    "image_path"
+   ],
+   "command": [
+    "command_line",
+    "exe",
+    "image_path"
+   ],
+   "display_name": [
+    "user"
+   ],
+   "executable": [
+    "exe"
+   ],
+   "file_identifier": [
+    "sha1_hash"
+   ],
+   "full_path": [
+    "exe",
+    "image_path"
+   ],
+   "hostname": [
+    "hostname"
+   ],
+   "image_hostname": [
+    "hostname"
+   ],
+   "path": [
+    "exe",
+    "image_path"
+   ],
+   "pid": [
+    "pid"
+   ],
+   "user_identifier": [
+    "sid"
+   ],
+   "username": [
+    "user"
+   ],
+   "value_name": [
+    "exe",
+    "image_path"
+   ]
+  },
+  "registry": {
+   "Computer": [
+    "fqdn",
+    "hostname"
+   ],
+   "Details": [
+    "data",
+    "new_content"
+   ],
+   "HivePath": [
+    "user"
+   ],
+   "HiveType": [
+    "hive"
+   ],
+   "Image": [
+    "image_path"
+   ],
+   "KeyPath": [
+    "key"
+   ],
+   "ProcessId": [
+    "pid"
+   ],
+   "TargetObject": [
+    "key",
+    "value"
+   ],
+   "User": [
+    "user"
+   ],
+   "ValueData": [
+    "data",
+    "new_content"
+   ],
+   "ValueData2": [
+    "data",
+    "new_content"
+   ],
+   "ValueData3": [
+    "data",
+    "new_content"
+   ],
+   "ValueName": [
+    "value"
+   ],
+   "ValueType": [
+    "type"
+   ],
+   "display_name": [
+    "hive",
+    "user"
+   ],
+   "image_hostname": [
+    "hostname"
+   ],
+   "image_path": [
+    "image_path"
+   ],
+   "key_path": [
+    "key"
+   ],
+   "username": [
+    "user"
+   ]
+  },
+  "service": {
+   "AccountName": [
+    "user"
+   ],
+   "Computer": [
+    "fqdn",
+    "hostname"
+   ],
+   "DriverFileName": [
+    "exe",
+    "image_path"
+   ],
+   "ImagePath": [
+    "command_line",
+    "exe",
+    "image_path"
+   ],
+   "ServiceAccount": [
+    "user"
+   ],
+   "ServiceFileName": [
+    "command_line",
+    "exe",
+    "image_path"
+   ],
+   "ServiceName": [
+    "name"
+   ],
+   "UserName": [
+    "user"
+   ],
+   "image_hostname": [
+    "fqdn",
+    "hostname"
+   ],
+   "image_path": [
+    "command_line",
+    "exe",
+    "image_path"
+   ],
+   "name": [
+    "name"
+   ],
+   "object_name": [
+    "user"
+   ],
+   "param1": [
+    "name"
+   ],
+   "param4": [
+    "name"
+   ]
+  },
+  "thread": {
+   "Computer": [
+    "hostname"
+   ],
+   "NewThreadId": [
+    "tgt_tid"
+   ],
+   "SourceProcessId": [
+    "src_pid"
+   ],
+   "StartAddress": [
+    "start_address"
+   ],
+   "StartFunction": [
+    "start_function"
+   ],
+   "StartModule": [
+    "start_module",
+    "start_module_name"
+   ],
+   "TargetProcessId": [
+    "tgt_pid"
+   ]
+  },
+  "user_session": {
+   "AccountName": [
+    "user"
+   ],
+   "Address": [
+    "src_ip"
+   ],
+   "ClientAddress": [
+    "src_ip"
+   ],
+   "Computer": [
+    "hostname"
+   ],
+   "IpAddress": [
+    "src_ip"
+   ],
+   "IpPort": [
+    "src_port"
+   ],
+   "LogonID": [
+    "login_id"
+   ],
+   "LogonType": [
+    "login_type"
+   ],
+   "TargetLogonId": [
+    "login_id"
+   ],
+   "TargetUserName": [
+    "user"
+   ],
+   "TargetUserSid": [
+    "uid"
+   ],
+   "User": [
+    "user"
+   ],
+   "UserName": [
+    "user"
+   ],
+   "UserSid": [
+    "uid"
+   ],
+   "image_hostname": [
+    "hostname"
+   ],
+   "ip_address": [
+    "src_ip"
+   ],
+   "port": [
+    "src_port"
+   ],
+   "username": [
+    "user"
+   ]
+  }
+ }
+}
