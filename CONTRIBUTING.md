@@ -40,7 +40,7 @@ The model sources, and when each is read:
   run time, CI does not need it, and only
   `SSOT/model/ingest_forensicartifacts.py` wants it checked out.
 
-**Go >= 1.27 is a prerequisite.** The parse stage (raw file → pre-enrichment CAR
+**Go >= 1.27.5 is a prerequisite.** The parse stage (raw file → pre-enrichment CAR
 events) is the Go engine in `go/`; `python -m byakugan` shells out to
 `go/bin/byakugan-parse` for every file source and fails with a build hint if it
 is absent. Point `$BYAKUGAN_PARSE_BIN` at a binary to use one from elsewhere.
@@ -54,7 +54,8 @@ hand edit of anything under `SSOT/model/` (see [docs/DataModel.md](docs/DataMode
 
 The root `Makefile` is the one entry point for building, regenerating and
 proving the repository; `make` on its own lists the targets. The Go targets
-live in `go/Makefile` and `go/l1physical/Makefile`, which the root calls.
+live in `go/Makefile`, `go/l1physical/Makefile` and `go/anamnesis/Makefile`,
+which the root calls.
 
 | target | what it does | needs |
 | --- | --- | --- |
@@ -70,7 +71,7 @@ live in `go/Makefile` and `go/l1physical/Makefile`, which the root calls.
 `make ci` covers what CI's `all_green` gates and can run on a workstation.
 Three CI checks have no target: the gitleaks scan of the whole history, the
 comment budget and the PR-title check. `make -C go vuln` (and the same in
-`go/l1physical`) runs govulncheck.
+`go/l1physical` and `go/anamnesis`) runs govulncheck.
 
 ## Where things are authored
 
@@ -149,7 +150,7 @@ comment budget, and checks the PR title is a Conventional Commit; its docs tier
 lints Markdown, offline links and spelling (`.github/_typos.toml`). Then, unless only
 documentation changed, its Go gate runs gofmt, `go vet`, `go mod tidy -diff`,
 golangci-lint, build and test (on amd64 and arm64) and govulncheck for each of
-`go/` and `go/l1physical/`, and the `python` job runs `spindle --check` (the
+`go/`, `go/l1physical/` and `go/anamnesis/`, and the `python` job runs `spindle --check` (the
 identity registry, its snapshot and the golden vectors), `l1physical --check`,
 `ir-check` (every IR predicate is ported) and `gen-ir --check` (ir.json is in
 step with the authoring tables), then `pytest` — with the submodules checked

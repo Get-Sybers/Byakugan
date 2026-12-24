@@ -1,0 +1,528 @@
+{
+ "generated_by": "python tests/gen_go_store_vectors.py",
+ "header": [
+  "timestamp",
+  "car_action",
+  "guid",
+  "owning_guid",
+  "volume_guid",
+  "mac_address",
+  "device_serial",
+  "link_confidence",
+  "source_artefact",
+  "source_host",
+  "native"
+ ],
+ "export_cases": [
+  {
+   "name": "one event of every object",
+   "events": [
+    {
+     "car_object": "authentication",
+     "car_action": "create",
+     "source_host": "host-0"
+    },
+    {
+     "car_object": "driver",
+     "car_action": "create",
+     "source_host": "host-1"
+    },
+    {
+     "car_object": "email",
+     "car_action": "create",
+     "source_host": "host-2"
+    },
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "host-3"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "create",
+     "source_host": "host-4"
+    },
+    {
+     "car_object": "http",
+     "car_action": "create",
+     "source_host": "host-5"
+    },
+    {
+     "car_object": "module",
+     "car_action": "create",
+     "source_host": "host-6"
+    },
+    {
+     "car_object": "process",
+     "car_action": "create",
+     "source_host": "host-7"
+    },
+    {
+     "car_object": "registry",
+     "car_action": "create",
+     "source_host": "host-8"
+    },
+    {
+     "car_object": "service",
+     "car_action": "create",
+     "source_host": "host-9"
+    },
+    {
+     "car_object": "socket",
+     "car_action": "create",
+     "source_host": "host-10"
+    },
+    {
+     "car_object": "thread",
+     "car_action": "create",
+     "source_host": "host-11"
+    },
+    {
+     "car_object": "user_session",
+     "car_action": "create",
+     "source_host": "host-12"
+    }
+   ],
+   "inserted": 13,
+   "exported": {
+    "authentication": 1,
+    "driver": 1,
+    "email": 1,
+    "file": 1,
+    "flow": 1,
+    "http": 1,
+    "module": 1,
+    "process": 1,
+    "registry": 1,
+    "service": 1,
+    "socket": 1,
+    "thread": 1,
+    "user_session": 1
+   },
+   "tree": {
+    "car_authentication.jsonl": "{\"timestamp\": null, \"car_action\": \"create\", \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"host-0\", \"native\": {}, \"app_name\": null, \"method\": null, \"auth_service\": null, \"auth_target\": null, \"target_ad_domain\": null, \"decision_reason\": null, \"response_time\": null, \"fqdn\": null, \"hostname\": null, \"ad_domain\": null, \"uid\": null, \"user_role\": null, \"user_type\": null, \"user\": null, \"user_agent\": null, \"target_uid\": null, \"target_user_role\": null, \"target_user_type\": null, \"target_user\": null, \"car_object\": \"authentication\"}\n",
+    "car_driver.jsonl": "{\"timestamp\": null, \"car_action\": \"create\", \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"host-1\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"base_address\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"module_name\": null, \"signer\": null, \"pid\": null, \"signature_valid\": null, \"car_object\": \"driver\"}\n",
+    "car_email.jsonl": "{\"timestamp\": null, \"car_action\": \"create\", \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"host-2\", \"native\": {}, \"action_reason\": null, \"attachment_name\": null, \"attachment_size\": null, \"attachment_mime_type\": null, \"dest_ip\": null, \"dest_port\": null, \"dest_address\": null, \"date\": null, \"server_relay\": null, \"from\": null, \"smtp_uid\": null, \"message_links\": null, \"src_address\": null, \"src_domain\": null, \"return_address\": null, \"message_body\": null, \"subject\": null, \"src_ip\": null, \"src_port\": null, \"message_type\": null, \"to\": null, \"car_object\": \"email\"}\n",
+    "car_file.jsonl": "{\"timestamp\": null, \"car_action\": \"create\", \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"host-3\", \"native\": {}, \"creation_time\": null, \"file_name\": null, \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": null, \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\"}\n",
+    "car_flow.jsonl": "{\"timestamp\": null, \"car_action\": \"create\", \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"host-4\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"content\": null, \"dest_ip\": null, \"dest_port\": null, \"src_ip\": null, \"src_port\": null, \"start_time\": null, \"end_time\": null, \"exe\": null, \"image_path\": null, \"packet_count\": null, \"pid\": null, \"ppid\": null, \"proto_info\": null, \"user\": null, \"src_fqdn\": null, \"src_hostname\": null, \"dest_fqdn\": null, \"dest_hostname\": null, \"application_protocol\": null, \"in_bytes\": null, \"out_bytes\": null, \"network_direction\": null, \"tcp_flags\": null, \"transport_protocol\": null, \"uid\": null, \"car_object\": \"flow\"}\n",
+    "car_http.jsonl": "{\"timestamp\": null, \"car_action\": \"create\", \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"host-5\", \"native\": {}, \"hostname\": null, \"request_body_bytes\": null, \"http_version\": null, \"request_body_content\": null, \"request_referrer\": null, \"requester_ip_address\": null, \"response_body_bytes\": null, \"response_body_content\": null, \"response_status_code\": null, \"url_full\": null, \"url_domain\": null, \"url_remainder\": null, \"url_scheme\": null, \"user_agent_full\": null, \"user_agent_name\": null, \"user_agent_device\": null, \"user_agent_version\": null, \"car_object\": \"http\"}\n",
+    "car_module.jsonl": "{\"timestamp\": null, \"car_action\": \"create\", \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"host-6\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"base_address\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"module_path\": null, \"module_name\": null, \"pid\": null, \"signer\": null, \"tid\": null, \"signature_valid\": null, \"car_object\": \"module\"}\n",
+    "car_process.jsonl": "{\"timestamp\": null, \"car_action\": \"create\", \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"host-7\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n",
+    "car_registry.jsonl": "{\"timestamp\": null, \"car_action\": \"create\", \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"host-8\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"key\": null, \"value\": null, \"data\": null, \"type\": null, \"hive\": null, \"image_path\": null, \"pid\": null, \"user\": null, \"new_content\": null, \"car_object\": \"registry\"}\n",
+    "car_service.jsonl": "{\"timestamp\": null, \"car_action\": \"create\", \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"host-9\", \"native\": {}, \"fqdn\": null, \"hostname\": null, \"user\": null, \"command_line\": null, \"exe\": null, \"image_path\": null, \"name\": null, \"pid\": null, \"ppid\": null, \"uid\": null, \"car_object\": \"service\"}\n",
+    "car_socket.jsonl": "{\"timestamp\": null, \"car_action\": \"create\", \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"host-10\", \"native\": {}, \"pid\": null, \"image_path\": null, \"success\": null, \"family\": null, \"protocol\": null, \"local_address\": null, \"local_port\": null, \"remote_port\": null, \"remote_address\": null, \"local_path\": null, \"car_object\": \"socket\"}\n",
+    "car_thread.jsonl": "{\"timestamp\": null, \"car_action\": \"create\", \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"host-11\", \"native\": {}, \"hostname\": null, \"src_pid\": null, \"src_tid\": null, \"tgt_pid\": null, \"tgt_tid\": null, \"stack_base\": null, \"stack_limit\": null, \"start_address\": null, \"user\": null, \"user_stack_base\": null, \"user_stack_limit\": null, \"start_function\": null, \"start_module\": null, \"start_module_name\": null, \"uid\": null, \"car_object\": \"thread\"}\n",
+    "car_user_session.jsonl": "{\"timestamp\": null, \"car_action\": \"create\", \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"host-12\", \"native\": {}, \"dest_ip\": null, \"dest_port\": null, \"hostname\": null, \"login_id\": null, \"src_ip\": null, \"src_port\": null, \"user\": null, \"login_type\": null, \"uid\": null, \"login_successful\": null, \"car_object\": \"user_session\"}\n"
+   },
+   "read_events": [
+    "{\"timestamp\": null, \"car_action\": \"create\", \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"host-0\", \"app_name\": null, \"method\": null, \"auth_service\": null, \"auth_target\": null, \"target_ad_domain\": null, \"decision_reason\": null, \"response_time\": null, \"fqdn\": null, \"hostname\": null, \"ad_domain\": null, \"uid\": null, \"user_role\": null, \"user_type\": null, \"user\": null, \"user_agent\": null, \"target_uid\": null, \"target_user_role\": null, \"target_user_type\": null, \"target_user\": null, \"car_object\": \"authentication\", \"_native\": {}}",
+    "{\"timestamp\": null, \"car_action\": \"create\", \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"host-1\", \"fqdn\": null, \"hostname\": null, \"base_address\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"module_name\": null, \"signer\": null, \"pid\": null, \"signature_valid\": null, \"car_object\": \"driver\", \"_native\": {}}",
+    "{\"timestamp\": null, \"car_action\": \"create\", \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"host-2\", \"action_reason\": null, \"attachment_name\": null, \"attachment_size\": null, \"attachment_mime_type\": null, \"dest_ip\": null, \"dest_port\": null, \"dest_address\": null, \"date\": null, \"server_relay\": null, \"from\": null, \"smtp_uid\": null, \"message_links\": null, \"src_address\": null, \"src_domain\": null, \"return_address\": null, \"message_body\": null, \"subject\": null, \"src_ip\": null, \"src_port\": null, \"message_type\": null, \"to\": null, \"car_object\": \"email\", \"_native\": {}}",
+    "{\"timestamp\": null, \"car_action\": \"create\", \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"host-3\", \"creation_time\": null, \"file_name\": null, \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": null, \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\", \"_native\": {}}",
+    "{\"timestamp\": null, \"car_action\": \"create\", \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"host-4\", \"fqdn\": null, \"hostname\": null, \"content\": null, \"dest_ip\": null, \"dest_port\": null, \"src_ip\": null, \"src_port\": null, \"start_time\": null, \"end_time\": null, \"exe\": null, \"image_path\": null, \"packet_count\": null, \"pid\": null, \"ppid\": null, \"proto_info\": null, \"user\": null, \"src_fqdn\": null, \"src_hostname\": null, \"dest_fqdn\": null, \"dest_hostname\": null, \"application_protocol\": null, \"in_bytes\": null, \"out_bytes\": null, \"network_direction\": null, \"tcp_flags\": null, \"transport_protocol\": null, \"uid\": null, \"car_object\": \"flow\", \"_native\": {}}",
+    "{\"timestamp\": null, \"car_action\": \"create\", \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"host-5\", \"hostname\": null, \"request_body_bytes\": null, \"http_version\": null, \"request_body_content\": null, \"request_referrer\": null, \"requester_ip_address\": null, \"response_body_bytes\": null, \"response_body_content\": null, \"response_status_code\": null, \"url_full\": null, \"url_domain\": null, \"url_remainder\": null, \"url_scheme\": null, \"user_agent_full\": null, \"user_agent_name\": null, \"user_agent_device\": null, \"user_agent_version\": null, \"car_object\": \"http\", \"_native\": {}}",
+    "{\"timestamp\": null, \"car_action\": \"create\", \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"host-6\", \"fqdn\": null, \"hostname\": null, \"base_address\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"module_path\": null, \"module_name\": null, \"pid\": null, \"signer\": null, \"tid\": null, \"signature_valid\": null, \"car_object\": \"module\", \"_native\": {}}",
+    "{\"timestamp\": null, \"car_action\": \"create\", \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"host-7\", \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": null, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\", \"_native\": {}}",
+    "{\"timestamp\": null, \"car_action\": \"create\", \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"host-8\", \"fqdn\": null, \"hostname\": null, \"key\": null, \"value\": null, \"data\": null, \"type\": null, \"hive\": null, \"image_path\": null, \"pid\": null, \"user\": null, \"new_content\": null, \"car_object\": \"registry\", \"_native\": {}}",
+    "{\"timestamp\": null, \"car_action\": \"create\", \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"host-9\", \"fqdn\": null, \"hostname\": null, \"user\": null, \"command_line\": null, \"exe\": null, \"image_path\": null, \"name\": null, \"pid\": null, \"ppid\": null, \"uid\": null, \"car_object\": \"service\", \"_native\": {}}",
+    "{\"timestamp\": null, \"car_action\": \"create\", \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"host-10\", \"pid\": null, \"image_path\": null, \"success\": null, \"family\": null, \"protocol\": null, \"local_address\": null, \"local_port\": null, \"remote_port\": null, \"remote_address\": null, \"local_path\": null, \"car_object\": \"socket\", \"_native\": {}}",
+    "{\"timestamp\": null, \"car_action\": \"create\", \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"host-11\", \"hostname\": null, \"src_pid\": null, \"src_tid\": null, \"tgt_pid\": null, \"tgt_tid\": null, \"stack_base\": null, \"stack_limit\": null, \"start_address\": null, \"user\": null, \"user_stack_base\": null, \"user_stack_limit\": null, \"start_function\": null, \"start_module\": null, \"start_module_name\": null, \"uid\": null, \"car_object\": \"thread\", \"_native\": {}}",
+    "{\"timestamp\": null, \"car_action\": \"create\", \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": \"host-12\", \"dest_ip\": null, \"dest_port\": null, \"hostname\": null, \"login_id\": null, \"src_ip\": null, \"src_port\": null, \"user\": null, \"login_type\": null, \"uid\": null, \"login_successful\": null, \"car_object\": \"user_session\", \"_native\": {}}"
+   ]
+  },
+  {
+   "name": "every header column and rich values",
+   "events": [
+    {
+     "car_object": "process",
+     "timestamp": "2024-05-01T10:00:00Z",
+     "car_action": "create",
+     "guid": "0e6a1f8c-0000-5000-8000-000000000001",
+     "owning_guid": "0e6a1f8c-0000-5000-8000-000000000002",
+     "volume_guid": "{11111111-2222-3333-4444-555555555555}",
+     "mac_address": "00:11:22:33:44:55",
+     "device_serial": "SER-1",
+     "link_confidence": "definitive",
+     "source_artefact": "evtx/sysmon",
+     "source_host": "WS01",
+     "pid": 4242,
+     "ppid": 4,
+     "exe": "evil.exe",
+     "command_line": "evil.exe -a \"b c\"",
+     "image_path": "C:\\Windows\\Temp\\evil.exe",
+     "_native": {
+      "text": "caf\u00e9 \ud83d\ude00 \"quoted\" back\\slash",
+      "control": "tab\there\nnewline\u0001",
+      "big": 1180591620717411303424,
+      "negative": -42,
+      "floats": [
+       1.5,
+       1e-07,
+       1e+22,
+       0.1,
+       -0.0
+      ],
+      "flags": [
+       true,
+       false,
+       null
+      ],
+      "nested": {
+       "z": 1,
+       "a": {
+        "deep": []
+       }
+      }
+     }
+    }
+   ],
+   "inserted": 1,
+   "exported": {
+    "process": 1
+   },
+   "tree": {
+    "car_process.jsonl": "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"car_action\": \"create\", \"guid\": \"0e6a1f8c-0000-5000-8000-000000000001\", \"owning_guid\": \"0e6a1f8c-0000-5000-8000-000000000002\", \"volume_guid\": \"{11111111-2222-3333-4444-555555555555}\", \"mac_address\": \"00:11:22:33:44:55\", \"device_serial\": \"SER-1\", \"link_confidence\": \"definitive\", \"source_artefact\": \"evtx/sysmon\", \"source_host\": \"WS01\", \"native\": {\"text\": \"caf\\u00e9 \\ud83d\\ude00 \\\"quoted\\\" back\\\\slash\", \"control\": \"tab\\there\\nnewline\\u0001\", \"big\": 1180591620717411303424, \"negative\": -42, \"floats\": [1.5, 1e-07, 1e+22, 0.1, -0.0], \"flags\": [true, false, null], \"nested\": {\"z\": 1, \"a\": {\"deep\": []}}}, \"fqdn\": null, \"hostname\": null, \"command_line\": \"evil.exe -a \\\"b c\\\"\", \"exe\": \"evil.exe\", \"image_path\": \"C:\\\\Windows\\\\Temp\\\\evil.exe\", \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": 4242, \"ppid\": 4, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+   },
+   "read_events": [
+    "{\"timestamp\": \"2024-05-01T10:00:00Z\", \"car_action\": \"create\", \"guid\": \"0e6a1f8c-0000-5000-8000-000000000001\", \"owning_guid\": \"0e6a1f8c-0000-5000-8000-000000000002\", \"volume_guid\": \"{11111111-2222-3333-4444-555555555555}\", \"mac_address\": \"00:11:22:33:44:55\", \"device_serial\": \"SER-1\", \"link_confidence\": \"definitive\", \"source_artefact\": \"evtx/sysmon\", \"source_host\": \"WS01\", \"fqdn\": null, \"hostname\": null, \"command_line\": \"evil.exe -a \\\"b c\\\"\", \"exe\": \"evil.exe\", \"image_path\": \"C:\\\\Windows\\\\Temp\\\\evil.exe\", \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": 4242, \"ppid\": 4, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\", \"_native\": {\"text\": \"caf\\u00e9 \\ud83d\\ude00 \\\"quoted\\\" back\\\\slash\", \"control\": \"tab\\there\\nnewline\\u0001\", \"big\": 1180591620717411303424, \"negative\": -42, \"floats\": [1.5, 1e-07, 1e+22, 0.1, -0.0], \"flags\": [true, false, null], \"nested\": {\"z\": 1, \"a\": {\"deep\": []}}}}"
+   ]
+  },
+  {
+   "name": "what _native becomes",
+   "events": [
+    {
+     "car_object": "file",
+     "file_name": "absent"
+    },
+    {
+     "car_object": "file",
+     "file_name": "none",
+     "_native": null
+    },
+    {
+     "car_object": "file",
+     "file_name": "empty dict",
+     "_native": {}
+    },
+    {
+     "car_object": "file",
+     "file_name": "empty list",
+     "_native": []
+    },
+    {
+     "car_object": "file",
+     "file_name": "zero",
+     "_native": 0
+    },
+    {
+     "car_object": "file",
+     "file_name": "empty string",
+     "_native": ""
+    },
+    {
+     "car_object": "file",
+     "file_name": "list",
+     "_native": [
+      1
+     ]
+    },
+    {
+     "car_object": "file",
+     "file_name": "string",
+     "_native": "kept"
+    },
+    {
+     "car_object": "file",
+     "file_name": "number",
+     "_native": 7
+    },
+    {
+     "car_object": "file",
+     "file_name": "true",
+     "_native": true
+    }
+   ],
+   "inserted": 10,
+   "exported": {
+    "file": 10
+   },
+   "tree": {
+    "car_file.jsonl": "{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"native\": {}, \"creation_time\": null, \"file_name\": \"absent\", \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": null, \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\"}\n{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"native\": {}, \"creation_time\": null, \"file_name\": \"none\", \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": null, \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\"}\n{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"native\": {}, \"creation_time\": null, \"file_name\": \"empty dict\", \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": null, \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\"}\n{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"native\": {}, \"creation_time\": null, \"file_name\": \"empty list\", \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": null, \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\"}\n{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"native\": {}, \"creation_time\": null, \"file_name\": \"zero\", \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": null, \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\"}\n{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"native\": {}, \"creation_time\": null, \"file_name\": \"empty string\", \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": null, \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\"}\n{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"native\": [1], \"creation_time\": null, \"file_name\": \"list\", \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": null, \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\"}\n{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"native\": \"kept\", \"creation_time\": null, \"file_name\": \"string\", \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": null, \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\"}\n{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"native\": 7, \"creation_time\": null, \"file_name\": \"number\", \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": null, \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\"}\n{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"native\": true, \"creation_time\": null, \"file_name\": \"true\", \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": null, \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\"}\n"
+   },
+   "read_events": [
+    "{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"creation_time\": null, \"file_name\": \"absent\", \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": null, \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\", \"_native\": {}}",
+    "{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"creation_time\": null, \"file_name\": \"none\", \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": null, \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\", \"_native\": {}}",
+    "{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"creation_time\": null, \"file_name\": \"empty dict\", \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": null, \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\", \"_native\": {}}",
+    "{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"creation_time\": null, \"file_name\": \"empty list\", \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": null, \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\", \"_native\": {}}",
+    "{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"creation_time\": null, \"file_name\": \"zero\", \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": null, \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\", \"_native\": {}}",
+    "{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"creation_time\": null, \"file_name\": \"empty string\", \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": null, \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\", \"_native\": {}}",
+    "{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"creation_time\": null, \"file_name\": \"list\", \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": null, \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\", \"_native\": {}}",
+    "{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"creation_time\": null, \"file_name\": \"string\", \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": null, \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\", \"_native\": {}}",
+    "{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"creation_time\": null, \"file_name\": \"number\", \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": null, \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\", \"_native\": {}}",
+    "{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"creation_time\": null, \"file_name\": \"true\", \"fqdn\": null, \"hostname\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"pid\": null, \"ppid\": null, \"previous_creation_time\": null, \"signer\": null, \"user\": null, \"company\": null, \"file_path\": null, \"owner_uid\": null, \"owner\": null, \"content\": null, \"extension\": null, \"gid\": null, \"group\": null, \"link_target\": null, \"mime_type\": null, \"mode\": null, \"signature_valid\": null, \"uid\": null, \"car_object\": \"file\", \"_native\": {}}"
+   ]
+  },
+  {
+   "name": "keys that are not columns are dropped",
+   "events": [
+    {
+     "car_object": "registry",
+     "key": "HKLM\\Software\\X",
+     "value": "v",
+     "native": {
+      "ignored": "the store reads _native"
+     },
+     "owning_guid_native": "transient",
+     "owning_pid": 9,
+     "not_a_field": 1,
+     "_native": {
+      "kept": true
+     }
+    }
+   ],
+   "inserted": 1,
+   "exported": {
+    "registry": 1
+   },
+   "tree": {
+    "car_registry.jsonl": "{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"native\": {\"kept\": true}, \"fqdn\": null, \"hostname\": null, \"key\": \"HKLM\\\\Software\\\\X\", \"value\": \"v\", \"data\": null, \"type\": null, \"hive\": null, \"image_path\": null, \"pid\": null, \"user\": null, \"new_content\": null, \"car_object\": \"registry\"}\n"
+   },
+   "read_events": [
+    "{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"fqdn\": null, \"hostname\": null, \"key\": \"HKLM\\\\Software\\\\X\", \"value\": \"v\", \"data\": null, \"type\": null, \"hive\": null, \"image_path\": null, \"pid\": null, \"user\": null, \"new_content\": null, \"car_object\": \"registry\", \"_native\": {\"kept\": true}}"
+   ]
+  },
+  {
+   "name": "objects interleave and keep their order",
+   "events": [
+    {
+     "car_object": "flow",
+     "src_ip": "10.0.0.1",
+     "dest_port": 443
+    },
+    {
+     "car_object": "process",
+     "pid": 1
+    },
+    {
+     "car_object": "flow",
+     "src_ip": "10.0.0.2",
+     "dest_port": "443"
+    },
+    {
+     "car_object": "process",
+     "pid": 2
+    },
+    {
+     "car_object": "flow",
+     "src_ip": "10.0.0.3",
+     "dest_port": null
+    }
+   ],
+   "inserted": 5,
+   "exported": {
+    "flow": 3,
+    "process": 2
+   },
+   "tree": {
+    "car_flow.jsonl": "{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"native\": {}, \"fqdn\": null, \"hostname\": null, \"content\": null, \"dest_ip\": null, \"dest_port\": 443, \"src_ip\": \"10.0.0.1\", \"src_port\": null, \"start_time\": null, \"end_time\": null, \"exe\": null, \"image_path\": null, \"packet_count\": null, \"pid\": null, \"ppid\": null, \"proto_info\": null, \"user\": null, \"src_fqdn\": null, \"src_hostname\": null, \"dest_fqdn\": null, \"dest_hostname\": null, \"application_protocol\": null, \"in_bytes\": null, \"out_bytes\": null, \"network_direction\": null, \"tcp_flags\": null, \"transport_protocol\": null, \"uid\": null, \"car_object\": \"flow\"}\n{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"native\": {}, \"fqdn\": null, \"hostname\": null, \"content\": null, \"dest_ip\": null, \"dest_port\": \"443\", \"src_ip\": \"10.0.0.2\", \"src_port\": null, \"start_time\": null, \"end_time\": null, \"exe\": null, \"image_path\": null, \"packet_count\": null, \"pid\": null, \"ppid\": null, \"proto_info\": null, \"user\": null, \"src_fqdn\": null, \"src_hostname\": null, \"dest_fqdn\": null, \"dest_hostname\": null, \"application_protocol\": null, \"in_bytes\": null, \"out_bytes\": null, \"network_direction\": null, \"tcp_flags\": null, \"transport_protocol\": null, \"uid\": null, \"car_object\": \"flow\"}\n{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"native\": {}, \"fqdn\": null, \"hostname\": null, \"content\": null, \"dest_ip\": null, \"dest_port\": null, \"src_ip\": \"10.0.0.3\", \"src_port\": null, \"start_time\": null, \"end_time\": null, \"exe\": null, \"image_path\": null, \"packet_count\": null, \"pid\": null, \"ppid\": null, \"proto_info\": null, \"user\": null, \"src_fqdn\": null, \"src_hostname\": null, \"dest_fqdn\": null, \"dest_hostname\": null, \"application_protocol\": null, \"in_bytes\": null, \"out_bytes\": null, \"network_direction\": null, \"tcp_flags\": null, \"transport_protocol\": null, \"uid\": null, \"car_object\": \"flow\"}\n",
+    "car_process.jsonl": "{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": 1, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"native\": {}, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": 2, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\"}\n"
+   },
+   "read_events": [
+    "{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"fqdn\": null, \"hostname\": null, \"content\": null, \"dest_ip\": null, \"dest_port\": 443, \"src_ip\": \"10.0.0.1\", \"src_port\": null, \"start_time\": null, \"end_time\": null, \"exe\": null, \"image_path\": null, \"packet_count\": null, \"pid\": null, \"ppid\": null, \"proto_info\": null, \"user\": null, \"src_fqdn\": null, \"src_hostname\": null, \"dest_fqdn\": null, \"dest_hostname\": null, \"application_protocol\": null, \"in_bytes\": null, \"out_bytes\": null, \"network_direction\": null, \"tcp_flags\": null, \"transport_protocol\": null, \"uid\": null, \"car_object\": \"flow\", \"_native\": {}}",
+    "{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"fqdn\": null, \"hostname\": null, \"content\": null, \"dest_ip\": null, \"dest_port\": \"443\", \"src_ip\": \"10.0.0.2\", \"src_port\": null, \"start_time\": null, \"end_time\": null, \"exe\": null, \"image_path\": null, \"packet_count\": null, \"pid\": null, \"ppid\": null, \"proto_info\": null, \"user\": null, \"src_fqdn\": null, \"src_hostname\": null, \"dest_fqdn\": null, \"dest_hostname\": null, \"application_protocol\": null, \"in_bytes\": null, \"out_bytes\": null, \"network_direction\": null, \"tcp_flags\": null, \"transport_protocol\": null, \"uid\": null, \"car_object\": \"flow\", \"_native\": {}}",
+    "{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"fqdn\": null, \"hostname\": null, \"content\": null, \"dest_ip\": null, \"dest_port\": null, \"src_ip\": \"10.0.0.3\", \"src_port\": null, \"start_time\": null, \"end_time\": null, \"exe\": null, \"image_path\": null, \"packet_count\": null, \"pid\": null, \"ppid\": null, \"proto_info\": null, \"user\": null, \"src_fqdn\": null, \"src_hostname\": null, \"dest_fqdn\": null, \"dest_hostname\": null, \"application_protocol\": null, \"in_bytes\": null, \"out_bytes\": null, \"network_direction\": null, \"tcp_flags\": null, \"transport_protocol\": null, \"uid\": null, \"car_object\": \"flow\", \"_native\": {}}",
+    "{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": 1, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\", \"_native\": {}}",
+    "{\"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_guid\": null, \"volume_guid\": null, \"mac_address\": null, \"device_serial\": null, \"link_confidence\": null, \"source_artefact\": null, \"source_host\": null, \"fqdn\": null, \"hostname\": null, \"command_line\": null, \"exe\": null, \"image_path\": null, \"md5_hash\": null, \"sha1_hash\": null, \"sha256_hash\": null, \"parent_exe\": null, \"parent_image_path\": null, \"pid\": 2, \"ppid\": null, \"sid\": null, \"signer\": null, \"user\": null, \"integrity_level\": null, \"parent_command_line\": null, \"current_working_directory\": null, \"env_vars\": null, \"access_level\": null, \"call_trace\": null, \"parent_guid\": null, \"signature_valid\": null, \"target_guid\": null, \"target_pid\": null, \"target_address\": null, \"target_name\": null, \"uid\": null, \"car_object\": \"process\", \"_native\": {}}"
+   ]
+  },
+  {
+   "name": "no events",
+   "events": [],
+   "inserted": 0,
+   "exported": {},
+   "tree": {},
+   "read_events": []
+  }
+ ],
+ "reader_cases": [
+  {
+   "name": "blank, unparseable and non-object lines are skipped",
+   "files": {
+    "car_process.jsonl": "{\"pid\": 1, \"native\": {\"a\": 1}}\n\n   \t \n{\"pid\": 2\n[1, 2]\n\"text\"\n42\nnull\n{\"pid\": 3, \"native\": {}} trailing\n{\"pid\": 4, \"native\": {\"b\": 2}}\n"
+   },
+   "objects": null,
+   "read_events": [
+    "{\"pid\": 1, \"car_object\": \"process\", \"_native\": {\"a\": 1}}",
+    "{\"pid\": 4, \"car_object\": \"process\", \"_native\": {\"b\": 2}}"
+   ]
+  },
+  {
+   "name": "line endings: LF, CRLF, a lone CR and none at the end",
+   "files": {
+    "car_file.jsonl": "{\"file_name\": \"lf\"}\n{\"file_name\": \"crlf\"}\r\n{\"file_name\": \"cr\"}\r{\"file_name\": \"last\"}"
+   },
+   "objects": null,
+   "read_events": [
+    "{\"file_name\": \"lf\", \"car_object\": \"file\", \"_native\": {}}",
+    "{\"file_name\": \"crlf\", \"car_object\": \"file\", \"_native\": {}}",
+    "{\"file_name\": \"cr\", \"car_object\": \"file\", \"_native\": {}}",
+    "{\"file_name\": \"last\", \"car_object\": \"file\", \"_native\": {}}"
+   ]
+  },
+  {
+   "name": "whitespace around a line is stripped the way str.strip does",
+   "files": {
+    "car_file.jsonl": " \t{\"file_name\": \"ascii\"} \n\u00a0\u2003{\"file_name\": \"unicode spaces\"}\u3000\u2028\n\u001c{\"file_name\": \"separators\"}\u001f\n"
+   },
+   "objects": null,
+   "read_events": [
+    "{\"file_name\": \"ascii\", \"car_object\": \"file\", \"_native\": {}}",
+    "{\"file_name\": \"unicode spaces\", \"car_object\": \"file\", \"_native\": {}}",
+    "{\"file_name\": \"separators\", \"car_object\": \"file\", \"_native\": {}}"
+   ]
+  },
+  {
+   "name": "a byte order mark is not stripped, so its line is skipped",
+   "files": {
+    "car_file.jsonl": "\ufeff{\"file_name\": \"bom\"}\n{\"file_name\": \"next\"}\n"
+   },
+   "objects": null,
+   "read_events": [
+    "{\"file_name\": \"next\", \"car_object\": \"file\", \"_native\": {}}"
+   ]
+  },
+  {
+   "name": "values json.loads accepts",
+   "files": {
+    "car_flow.jsonl": "{\"a\": 1, \"a\": 2, \"b\": 3}\n{\"big\": 123456789012345678901234567890, \"neg\": -0, \"f\": 1.0, \"e\": 1E3}\n{\"x\": NaN, \"y\": Infinity, \"z\": -Infinity, \"over\": 1e400}\n{\"lone\": \"\\ud83d\", \"pair\": \"\\ud83d\\ude00\", \"raw\": \"\ud83d\ude00\"}\n"
+   },
+   "objects": null,
+   "read_events": [
+    "{\"a\": 2, \"b\": 3, \"car_object\": \"flow\", \"_native\": {}}",
+    "{\"big\": 123456789012345678901234567890, \"neg\": 0, \"f\": 1.0, \"e\": 1000.0, \"car_object\": \"flow\", \"_native\": {}}",
+    "{\"x\": NaN, \"y\": Infinity, \"z\": -Infinity, \"over\": Infinity, \"car_object\": \"flow\", \"_native\": {}}",
+    "{\"lone\": \"\\ud83d\", \"pair\": \"\\ud83d\\ude00\", \"raw\": \"\\ud83d\\ude00\", \"car_object\": \"flow\", \"_native\": {}}"
+   ]
+  },
+  {
+   "name": "native that is not an object becomes an empty one",
+   "files": {
+    "car_module.jsonl": "{\"module_name\": \"string\", \"native\": \"x\"}\n{\"module_name\": \"null\", \"native\": null}\n{\"module_name\": \"list\", \"native\": [1]}\n{\"module_name\": \"absent\"}\n{\"native\": {\"first\": true}, \"module_name\": \"native first\"}\n{\"_native\": \"already here\", \"module_name\": \"both\", \"native\": {\"n\": 1}}\n"
+   },
+   "objects": null,
+   "read_events": [
+    "{\"module_name\": \"string\", \"car_object\": \"module\", \"_native\": {}}",
+    "{\"module_name\": \"null\", \"car_object\": \"module\", \"_native\": {}}",
+    "{\"module_name\": \"list\", \"car_object\": \"module\", \"_native\": {}}",
+    "{\"module_name\": \"absent\", \"car_object\": \"module\", \"_native\": {}}",
+    "{\"module_name\": \"native first\", \"car_object\": \"module\", \"_native\": {\"first\": true}}",
+    "{\"_native\": {\"n\": 1}, \"module_name\": \"both\", \"car_object\": \"module\"}"
+   ]
+  },
+  {
+   "name": "car_object is added only where the line lacks it",
+   "files": {
+    "car_socket.jsonl": "{\"family\": \"inet\"}\n{\"car_object\": \"process\", \"family\": \"kept as written\"}\n{\"family\": \"first key wins its place\", \"car_object\": null}\n"
+   },
+   "objects": null,
+   "read_events": [
+    "{\"family\": \"inet\", \"car_object\": \"socket\", \"_native\": {}}",
+    "{\"car_object\": \"process\", \"family\": \"kept as written\", \"_native\": {}}",
+    "{\"family\": \"first key wins its place\", \"car_object\": null, \"_native\": {}}"
+   ]
+  },
+  {
+   "name": "objects limits and orders what is read",
+   "files": {
+    "car_process.jsonl": "{\"pid\": 1}\n{\"pid\": 2}\n",
+    "car_file.jsonl": "{\"file_name\": \"a\"}\n",
+    "car_flow.jsonl": "{\"src_ip\": \"10.0.0.1\"}\n",
+    "car_nope.jsonl": "{\"read\": \"only when asked for\"}\n"
+   },
+   "objects": [
+    "process",
+    "thread",
+    "nope",
+    "file"
+   ],
+   "read_events": [
+    "{\"pid\": 1, \"car_object\": \"process\", \"_native\": {}}",
+    "{\"pid\": 2, \"car_object\": \"process\", \"_native\": {}}",
+    "{\"read\": \"only when asked for\", \"car_object\": \"nope\", \"_native\": {}}",
+    "{\"file_name\": \"a\", \"car_object\": \"file\", \"_native\": {}}"
+   ]
+  },
+  {
+   "name": "an empty list of objects reads nothing",
+   "files": {
+    "car_process.jsonl": "{\"pid\": 1}\n"
+   },
+   "objects": [],
+   "read_events": []
+  },
+  {
+   "name": "a tree with no files",
+   "files": {},
+   "objects": null,
+   "read_events": []
+  }
+ ],
+ "error_cases": [
+  {
+   "name": "an event with no car_object",
+   "events": [
+    {
+     "pid": 1
+    }
+   ],
+   "raises": "KeyError",
+   "kept": {}
+  },
+  {
+   "name": "a car_object that is not a string",
+   "events": [
+    {
+     "car_object": 5
+    }
+   ],
+   "raises": "KeyError",
+   "kept": {}
+  },
+  {
+   "name": "a car_object that is null",
+   "events": [
+    {
+     "car_object": null
+    }
+   ],
+   "raises": "KeyError",
+   "kept": {}
+  },
+  {
+   "name": "a car_object the model does not have",
+   "events": [
+    {
+     "car_object": "nope"
+    }
+   ],
+   "raises": "KeyError",
+   "kept": {}
+  },
+  {
+   "name": "a batch that fails part way keeps the rows before the bad event",
+   "events": [
+    {
+     "car_object": "process",
+     "pid": 1
+    },
+    {
+     "car_object": "nope"
+    }
+   ],
+   "raises": "KeyError",
+   "kept": {
+    "process": 1
+   }
+  }
+ ]
+}

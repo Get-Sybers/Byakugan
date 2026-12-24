@@ -30,7 +30,7 @@ not just the events a single detection cares about.
 ## How it runs
 
 Byakugan is a **hybrid**. `go/bin/byakugan-parse` is the parse engine — build
-it once (`make -C go build`; prerequisite: **Go >= 1.27**) — and everything
+it once (`make -C go build`; prerequisite: **Go >= 1.27.5**) — and everything
 else — routing, enrichment, the relationship cascade, the CAR→ECS projection,
 the CLI itself — is the **Python package** you actually run, as
 `python -m byakugan`, `python -m byakugan.<module>`, or the `byakugan` console
@@ -71,7 +71,7 @@ Byakugan works as an individual component in three shapes:
 ## Quickstart
 
 ```sh
-make setup                                       # the CAR submodule, the dev install and the Go parse engine (Go >= 1.27)
+make setup                                       # the CAR submodule, the dev install and the Go parse engine (Go >= 1.27.5)
 
 python -m byakugan --in <file-or-dir> --out <dir>   # build: one source
 python -m byakugan --batch <processed_dir>          # build: every source, isolated

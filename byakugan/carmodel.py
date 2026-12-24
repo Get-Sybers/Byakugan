@@ -17,16 +17,7 @@ def load() -> dict[str, dict]:
     global _cache
     if _cache is None:
         from . import build_data_model
-        doc = build_data_model.build_car()
-        sup, _ = build_data_model.build_superset()
-        sup_actions = {(o["name"][0] if isinstance(o["name"], list) else o["name"]):
-                       list(o.get("actions", [])) for o in sup["objects"]}
-        out = {}
-        for o in doc["objects"]:
-            name = o["name"][0] if isinstance(o["name"], list) else o["name"]
-            out[name] = {"fields": list(o["fields"]),
-                         "actions": sup_actions.get(name, list(o["actions"]))}
-        _cache = out
+        _cache = build_data_model.car_model()
     return _cache
 
 

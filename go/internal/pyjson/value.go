@@ -52,6 +52,22 @@ func (o *Object) Get(k string) (Value, bool) {
 	return v, ok
 }
 
+// Delete removes k and reports whether it was present (Python's dict.pop
+// with a default).
+func (o *Object) Delete(k string) bool {
+	if _, ok := o.m[k]; !ok {
+		return false
+	}
+	delete(o.m, k)
+	for i, key := range o.keys {
+		if key == k {
+			o.keys = append(o.keys[:i:i], o.keys[i+1:]...)
+			break
+		}
+	}
+	return true
+}
+
 // Keys returns the keys in insertion order (the caller must not mutate).
 func (o *Object) Keys() []string { return o.keys }
 

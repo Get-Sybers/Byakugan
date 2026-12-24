@@ -1,7 +1,7 @@
 # Restructure handover: what to do with `byakugan/`
 
 Written 2026-12-24, in the working session that reviewed `main` and the first
-`SSOT` attempt and landed the first four pull requests into `SSOT`. It is
+`SSOT` attempt and landed the first five pull requests into `SSOT`. It is
 meant to be read cold: by the owner, or by a new session that has none of
 that context.
 
@@ -22,7 +22,7 @@ Decisions the owner has made:
   files do not live under `SSOT/`.
 
 `main` is at `e6ed2b6`: the working product, untouched. `SSOT` is `main` plus
-four pull requests:
+five pull requests:
 
 | pull request | what it did |
 | --- | --- |
@@ -30,6 +30,7 @@ four pull requests:
 | 146 | made CI run for `SSOT`, and added this brief and the LinkML trial |
 | 147 | moved `model/` to `SSOT/model/` and the STIX validators to `SSOT/utils/stix_validator/` |
 | 148 | moved the hand-written rule files to `SSOT/model/` and the OpenCTI import to `SSOT/utils/import/cti_stix/` |
+| 149 | started the Go port of the engine: the row store and the Anamnesis `car.db` reader |
 
 The first `SSOT` attempt (commit `aedad6c`) was discarded on the owner's
 instruction. It moved `model/` to `SSOT/Model` without updating any
@@ -194,31 +195,85 @@ What must not change for anyone running Byakugan:
 - Every minted identifier (`ids.py`, `spindle.py`, the five uuid5 namespaces
   in `SSOT/model/schema/constants.yaml`). These are wire format.
 
-A workable order, one pipeline stage at a time, each proven identical to the
-Python it replaces before that Python is deleted:
+The order, one pipeline stage at a time, each proven identical to the Python
+it replaces before that Python is deleted:
 
-1. `store` and `readers`: hold rows, write and read the JSONL tree, read an
-   Anamnesis `car.db`.
-2. `enrich`: the cascade (owner and parent links, the LUID join,
-   inheritance, dedupe).
-3. `superset` and `derive`: declared and derived relationships, inferred
-   nodes.
-4. `pipeline` and the `build` sub-tool: discovery, routing, batch mode.
-5. `verify`, then `timeline`.
-6. `crosssource`, `native_ids`, the read side of `l1physical`.
-7. `analytics` and `sigma`.
+| stage | Python | state |
+| --- | --- | --- |
+| 1 | `store`: hold rows, write and read the JSONL tree | ported in 149 (`go/internal/store`) |
+| 1 | `readers`: read an Anamnesis `car.db` | ported in 149 (`go/anamnesis`, its own module) |
+| 2 | `enrich`: the cascade (owner and parent links, the LUID join, inheritance, dedupe) | next |
+| 3 | `superset` and `derive`: declared and derived relationships, inferred nodes | |
+| 4 | `pipeline` and the `build` sub-tool: discovery, routing, batch mode | |
+| 5 | `verify`, then `timeline` | |
+| 6 | `crosssource`, `native_ids`, the read side of `l1physical` | |
+| 7 | `analytics` and `sigma` | |
 
-The parse stage was ported this way: the Go code was proven byte-identical
-to the Python path, the vectors were committed under
-`go/internal/*/testdata/`, and only then was the Python deleted. The 640
-tests in `tests/` drive the Go parser through `tests/go_engine.py`; the same
-harness can compare a Go stage with its Python original.
+How a stage is ported, as stage 1 did it:
+
+1. Port the module to a package under `go/internal/`.
+2. Give `byakugan-parse` a subcommand that runs the stage over JSONL, one
+   event per line (`store-export`, `store-read`). That is the seam between
+   stages while both languages are in play: `byakugan-anamnesis --in car.db`
+   piped into `byakugan-parse store-export --in -` already takes a memory
+   image to a row tree without Python, with only enrichment (stage 2)
+   missing in between.
+3. Record vectors from the Python module with a recorder that has a `--check`
+   mode (`tests/gen_go_store_vectors.py`), commit them under the package's
+   `testdata/`, and replay them with `go test`.
+4. Add a pytest file (`tests/test_go_store.py`) that checks the vectors are
+   current, drives the binary over them, and runs whole builds through both
+   implementations by wrapping the Python function and capturing what the
+   pipeline really hands it.
+5. Wire the recorder into `make regen` and its check into `make drift`.
+6. Delete the Python module only when nothing imports it. `store.py` is still
+   imported by the Elastic loader, the STIX export and every reader of the
+   tree, so stage 1 deleted nothing: the first deletions come when the build
+   path (stages 2 to 4) is ported.
+
+What stage 1 left open or found:
+
+- **Code that needs SQLite goes in a sibling module.** Go has no SQLite in its
+  standard library, and the engine module has no dependencies
+  (`make -C go tidy-check` holds that). The owner chose a sibling module for
+  the `car.db` reader, as `go/l1physical` already is: `go/anamnesis`, with
+  `modernc.org/sqlite`. It imports the engine's `internal/` packages through a
+  `replace` to `../`, and builds its own binary, `byakugan-anamnesis`. When
+  the build path is ported, the engine has to run that binary or be linked
+  with it from a module that may depend on both.
+- **CI installs the Go version `go.mod` names, and scans it.** That was
+  1.27.1, whose `encoding/json` has a known flaw (GO-2026-7038, fixed in
+  1.27.5). The vulnerability scan failed the moment the first version of
+  `carmodel` made that code reachable. Two things changed in 149: `carmodel`
+  decodes with `pyjson`, so the engine module still does not use
+  `encoding/json`, and the owner had the three `go.mod` files raised to
+  1.27.5. When the scan fails on a standard-library advisory, look at the Go
+  version first.
+- **The Go reader refuses two things the Python reader lets through**: a BLOB
+  column, and a `car.db` that does not exist (Python creates an empty one).
+- **The vectors found a real difference in the existing Go decoder.** Python
+  reads a number too large for a float (`1e400`) as infinity; the Go decoder
+  rejected the line. Fixed in 149. Expect each stage's vectors to find a few of
+  these.
+- **A value JSON cannot carry** is written by the Python store as `str(value)`
+  (`default=str`). A stage that hands events to Go has to serialise them the
+  same way.
+
+The parse stage was ported this way before: the Go code was proven
+byte-identical to the Python path, the vectors were committed under
+`go/internal/*/testdata/`, and only then was the Python deleted.
 
 The Go engine cannot import Python, so three things it gets from Python today
-must come from generated files instead: the CAR object model (`carmodel`,
-`build_data_model`), the rules in `relationships.yml` and
-`cascade_relationships.yml`, and the schema directory (`schemadata`). That
-is the point where the LinkML generator and the Go port meet.
+must come from generated files instead:
+
+- the CAR object model: done in 149. `go/internal/carmodel/car_model.json` is
+  generated by `python -m byakugan.build_data_model --write-go-model` and
+  checked by `make drift`;
+- the rules in `relationships.yml` and `cascade_relationships.yml`: needed by
+  stages 2 and 3;
+- the schema directory (`schemadata`).
+
+That is the point where the LinkML generator and the Go port meet.
 
 The Go module path is `github.com/Get-Sybers/Byakugan/go`. Do not rename the
 `go/` folder: 102 import lines use the path, and `go/l1physical` is a module

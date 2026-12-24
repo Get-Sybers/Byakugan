@@ -1,6 +1,7 @@
 package pyjson
 
 import (
+	"errors"
 	"fmt"
 	"math/big"
 	"strconv"
@@ -139,8 +140,10 @@ func (d *decoder) number() (Value, error) {
 	}
 	tok := d.s[start:d.i]
 	if isFloat {
+		// Python's float() saturates: a token too large for a float64 is
+		// ±inf and one too small is 0.0, never an error.
 		f, err := strconv.ParseFloat(tok, 64)
-		if err != nil {
+		if err != nil && !errors.Is(err, strconv.ErrRange) {
 			return nil, fmt.Errorf("pyjson: bad float %q: %w", tok, err)
 		}
 		return f, nil
