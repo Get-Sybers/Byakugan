@@ -29,6 +29,10 @@ type Options struct {
 	// Derive adds the derived pass: links on a shared identity, inferred
 	// nodes and content nodes.
 	Derive bool
+	// After, when set, is called for each source a batch has built, with its
+	// tree, its name and its summary, which it may add to. An error from it
+	// makes the source one that failed. The STIX step of a build is one.
+	After func(carDir, source string, summary *pyjson.Object) error
 }
 
 // AnamnesisBinEnv names the car.db reader to run, where it is not beside this
@@ -290,13 +294,18 @@ func RunBatch(processedDir, outRoot string, force bool, opts Options) ([]*pyjson
 			result.Set("skipped", "exists")
 		default:
 			built, err := ProcessFile(src.Path, dst, Options{Host: src.Host, Derive: opts.Derive})
+			if err == nil {
+				built.Set("source", src.Name)
+				if opts.After != nil {
+					err = opts.After(dst, src.Name, built)
+				}
+			}
 			if err != nil {
 				result.Set("source", src.Name)
 				result.Set("error", err.Error())
 				break
 			}
 			result = built
-			result.Set("source", src.Name)
 		}
 		results = append(results, result)
 	}
