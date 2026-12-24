@@ -17,7 +17,7 @@ declares (byakugan/relationships.yml, enrich.py, derive.py):
 - the two native-only join keys name rules relationships.yml declares, and the
   key is the rule's join/reference.
 
-    python SSOT/model/stix/validate.py      # exit 1 + a problem list on drift
+    python SSOT/utils/stix_validator/validate.py      # exit 1 + a problem list on drift
 """
 from __future__ import annotations
 
@@ -29,6 +29,7 @@ import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+STIX_DIR = os.path.join(ROOT, "SSOT", "model", "stix")
 CAR_OBJECTS = os.path.join(ROOT, "SSOT", "model", "car", "objects")
 RULES = os.path.join(ROOT, "byakugan", "relationships.yml")
 ENGINES = [os.path.join(ROOT, "byakugan", "enrich.py"),
@@ -53,9 +54,9 @@ def load_car_model() -> dict[str, list[str]]:
 
 
 def load_contract() -> tuple[dict, dict]:
-    with open(os.path.join(HERE, "conventions.yml"), encoding="utf-8") as fh:
+    with open(os.path.join(STIX_DIR, "conventions.yml"), encoding="utf-8") as fh:
         conventions = yaml.safe_load(fh)
-    with open(os.path.join(HERE, "objects.yml"), encoding="utf-8") as fh:
+    with open(os.path.join(STIX_DIR, "objects.yml"), encoding="utf-8") as fh:
         objects = yaml.safe_load(fh)["objects"]
     return conventions, objects
 

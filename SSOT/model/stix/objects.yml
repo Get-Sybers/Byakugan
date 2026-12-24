@@ -1,4 +1,4 @@
-# HAND-AUTHORED contract — validated by `python SSOT/model/stix/validate.py`.
+# HAND-AUTHORED contract — validated by `python SSOT/utils/stix_validator/validate.py`.
 # CAR object -> STIX 2.1: the ENTITY each row projects to (sco), what a
 # relationship end on the object resolves to (sro_end), which path its hashes
 # describe (hash_subject), which columns describe the ACTING process (acting),

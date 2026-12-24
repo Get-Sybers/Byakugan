@@ -1,4 +1,4 @@
-# HAND-AUTHORED contract — validated by `python SSOT/model/stix/validate.py`.
+# HAND-AUTHORED contract — validated by `python SSOT/utils/stix_validator/validate.py`.
 # The CAR -> STIX 2.1 projection: how the object events + relationship timeline + native are DERIVED
 # into STIX at export (byakugan/stix.py). Nothing here is generated; it
 # records boundary DECISIONS — which STIX object a CAR row becomes, how its id
@@ -37,7 +37,7 @@ contract:
                                    #    SSOT/model/stix/changelog/v7.md.
   stix_version: '2.1'
   engine: byakugan/stix.py
-  validated_by: SSOT/model/stix/validate.py
+  validated_by: SSOT/utils/stix_validator/validate.py
   car_model: SSOT/model/car/objects     # the 13 CAR objects objects.yml must cover exactly
   derives_from: [car_<object>.jsonl, car_relationships.jsonl, native]   # the ONLY inputs — no second extraction path
   exchange: >-

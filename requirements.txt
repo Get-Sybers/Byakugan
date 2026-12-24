@@ -24,7 +24,7 @@
 #   3. re-prove the repo:
 #        python -m pytest -q
 #        python SSOT/model/projection/validate.py
-#        python SSOT/model/stix/validate.py
+#        python SSOT/utils/stix_validator/validate.py
 #        python -m byakugan.spindle --check
 #        ./go/bin/byakugan-parse gen-ir --check go/internal/ir/ir.json
 #        make -C go build test
@@ -37,7 +37,7 @@
 # YAML data files loaded at run time.  Proven: PyYAML 6.0.1.
 pyyaml>=6
 
-# JSON Schema: the wire count-and-carry validator (byakugan/wirecheck.py)
+# JSON Schema: the wire count-and-carry validator (SSOT/utils/stix_validator/wirecheck.py)
 # validates Go-emitted bundles against the composed SSOT/model/schema wire schemas
 # (draft 2020-12: allOf composition + unevaluatedProperties need >= 4.18's
 # referencing-based resolver). This is the Phase 4 decision of record: Python

@@ -22,7 +22,7 @@
 #   3. re-prove the repo:
 #        python -m pytest -q
 #        python SSOT/model/projection/validate.py
-#        python SSOT/model/stix/validate.py
+#        python SSOT/utils/stix_validator/validate.py
 #        python -m byakugan.spindle --check
 #        ./go/bin/byakugan-parse gen-ir --check go/internal/ir/ir.json
 #        make -C go build test

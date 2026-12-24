@@ -38,7 +38,7 @@ drift: ## every drift gate and validator: the generated layers match their sourc
 	$(PYTHON) -m byakugan.conform --strict
 	$(PYTHON) SSOT/model/projection/validate.py
 	$(PYTHON) SSOT/model/projection/render_elastic.py --check
-	$(PYTHON) SSOT/model/stix/validate.py
+	$(PYTHON) SSOT/utils/stix_validator/validate.py
 	$(PYTHON) rules/validate.py > /dev/null
 
 test-py: build ## the pytest suite (the CAR map tests drive the built engine)

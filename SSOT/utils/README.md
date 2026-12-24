@@ -17,10 +17,21 @@ assembled. This folder holds the tools that work on it.
 `generator/linkml_trial/` is a trial of the LinkML schema that is to replace
 these generators; see its README.
 
+## `stix_validator/`
+
+| file | what it does | how it is used |
+| --- | --- | --- |
+| `validate.py` | checks that the CAR to STIX contract in `SSOT/model/stix/` still matches the CAR objects and the rules the engine declares | `python SSOT/utils/stix_validator/validate.py` (part of `make drift`) |
+| `wirecheck.py` | validates a produced STIX bundle against the wire schemas in `SSOT/model/schema/wire/` and tallies every violation | `python -m byakugan.wirecheck bundle.json` (`--strict` exits 1 on findings); imported by `conform` |
+
+`validate.py` stands alone and is run by path. `wirecheck.py` imports
+`conform`, so it is still a module of the `byakugan` package, through a link.
+
 ## Why the commands still say `byakugan`
 
-These modules import the Python engine (`byakugan.spindle`, `byakugan.pipeline`
-and others), and the rest of the package imports four of them back. So each one is still
+The generator modules import the Python engine (`byakugan.spindle`,
+`byakugan.pipeline` and others), and the rest of the package imports four of
+them back; `wirecheck` and `conform` import each other. So each one is still
 a module of the `byakugan` package: `byakugan/<name>.py` is a link to the file
 here, the same way `byakugan/_schema` is a link to `SSOT/model/schema`. Imports,
 commands and the built package are unchanged.

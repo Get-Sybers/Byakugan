@@ -239,7 +239,7 @@ its per-type schema. Failures and unknown types are count-and-carry findings
 and strict mode fails `--check` on a nonzero tally.
 
 ```sh
-python SSOT/model/stix/validate.py                         # the drift check
+python SSOT/utils/stix_validator/validate.py               # the drift check
 pytest -q tests/test_stix.py                          # + the engine/contract lock-step and the smoke export
 python -m byakugan.stix export <car-dir> [--out FILE] [--case ID] [--as-of ISO]
 python -m byakugan --in <src> --out <dir> --derive --stix   # export as a pipeline step

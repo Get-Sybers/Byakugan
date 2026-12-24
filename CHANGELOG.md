@@ -82,6 +82,10 @@ All notable changes are documented here, following
   `SSOT/model/sources/car` and `SSOT/model/sources/forensicartifacts`. The
   published schema addresses (each schema's `$id` and the STIX extension's
   schema and documentation URLs) still name `main/model/` and are unchanged.
+- The STIX checks moved to `SSOT/utils/stix_validator/`. The contract drift
+  check is now run as `python SSOT/utils/stix_validator/validate.py`
+  (`make drift` is unchanged). `byakugan/wirecheck.py` is a link to its new
+  home, so `python -m byakugan.wirecheck` and the import are unchanged.
 - CI also runs for pull requests into `SSOT` and pushes to it, the integration
   branch of the repository restructure.
 - The workflows run with a read-only token that is never persisted in the
