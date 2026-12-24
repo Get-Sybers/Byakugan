@@ -9,9 +9,11 @@ Pure and import-light (stdlib + pyyaml only, like the contract's own
 validate.py/render_elastic.py) so `byakugan.elastic.load` — and any other
 consumer — can import it without pulling in sqlite3, argparse or the rest of
 the engine. `load_contract()` resolves `model/projection/` relative to the
-package the way `byakugan/build_data_model.py` resolves `model/sources/` (its
-`_HERE`/`_ROOT`): a fixed number of levels up from `byakugan/elastic/` to the
-repo root, not an installed data file, because — like the CAR model itself —
+package the way `byakugan.build_data_model` resolves `model/sources/` (its
+`_HERE`/`_ROOT`): two levels up from this file to the repo root — the same
+depth from `elastic/loader/`, where the file lives, and from
+`byakugan/elastic`, the link it is imported through — not an installed data
+file, because — like the CAR model itself —
 the contract is meant to be read from the checked-out source tree, never
 vendored. The RENDERED tree the contract produces (the repo-root `elastic/`:
 component/index templates + the Byakugan Kibana space) is what
@@ -543,7 +545,7 @@ def _apply_object_fields(doc: dict, plan: dict, row: dict, name: str, ecs_types:
                     # the document distinguishes "the fallback alone had a
                     # value" from "the primary independently held this same
                     # value", which the inverse projection
-                    # (byakugan/elastic/inverse_projection.py) needs to tell apart. See that
+                    # (elastic/loader/inverse_projection.py) needs to tell apart. See that
                     # module's docstring for the one residual case even this
                     # cannot resolve (primary and fallback sharing the exact
                     # same value).

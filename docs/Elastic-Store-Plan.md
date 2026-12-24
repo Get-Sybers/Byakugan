@@ -4,7 +4,7 @@
 projection contract lives in `model/projection/` and renders the repo-root
 `elastic/` config tree (component/index templates + the Byakugan Kibana
 space, in the shape of DX_DFIR's own `elastic/`), the Elastic runtime is
-`byakugan/elastic/`, the standalone tool is the GoDFIR-toolz-built
+`elastic/loader/` (imported as `byakugan.elastic`), the standalone tool is the GoDFIR-toolz-built
 `get-sybers/byakugan` image loading into any Elasticsearch — this repo ships
 no stack of its own — and the engine no longer writes SQLite at all). The
 text below is the original decision record, kept as written — path and store

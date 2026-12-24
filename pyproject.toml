@@ -41,7 +41,10 @@ norecursedirs = [".*", "build", "dist", "*.egg", "node_modules", "venv", "_darcs
 [tool.setuptools]
 # byakugan.elastic is the Elastic runtime; the projection contract
 # (model/projection/) and the rendered elastic/ tree are read from the
-# checkout, like the CAR model, not packaged.
+# checkout, like the CAR model, not packaged. Its files live in
+# elastic/loader/: byakugan/elastic is a link to that folder (as
+# byakugan/_schema is to model/schema), and the build copies the resolved
+# files.
 packages = ["byakugan", "byakugan.mappings", "byakugan.elastic",
             "byakugan.exchange", "byakugan.exchange.cti"]
 

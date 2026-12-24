@@ -52,7 +52,7 @@ the module docstring of `byakugan.elastic.projection` documents.
 Round-trip fidelity, and what stays genuinely irrecoverable
 --------------------------------------------------------------------------- #
 
-Two forward-pass gaps (byakugan/elastic/projection.py `_apply_object_fields` /
+Two forward-pass gaps (elastic/loader/projection.py `_apply_object_fields` /
 `_apply_event_defaults`) were CLOSED for this phase precisely so this module
 would not have to ship a lossy inverse — see that module's own docstring for
 what changed and why. With both fixes in place, every CAR field is
@@ -147,7 +147,7 @@ def _doc_get(doc: dict, path: str | None):
 
 
 # --------------------------------------------------------------------------- #
-# The common header, inverted (mirrors byakugan/elastic/projection.py _apply_header).
+# The common header, inverted (mirrors elastic/loader/projection.py _apply_header).
 # --------------------------------------------------------------------------- #
 def _header_value(doc: dict, name: str, field: str, header: dict, guid):
     if field == "guid":
@@ -178,7 +178,7 @@ def _header_value(doc: dict, name: str, field: str, header: dict, guid):
 def _invert_group(doc: dict, name: str, target: str, group: dict) -> dict:
     """{car field name: value} for every member of one shared-target group
     (one entry for a solo, unshared target). A fallback's own value is
-    ALWAYS its car.<object>.<field> capture (byakugan/elastic/projection.py's fix:
+    ALWAYS its car.<object>.<field> capture (elastic/loader/projection.py's fix:
     that path is written unconditionally whenever the fallback has a value,
     win or lose, coercion success or failure). The primary's value is the
     ECS target UNLESS a fallback's own capture already accounts for it (the
@@ -210,7 +210,7 @@ def _invert_group(doc: dict, name: str, target: str, group: dict) -> dict:
 def _invert_object_fields(doc: dict, name: str, plan: dict) -> dict:
     """{car field name: value} for every objects/<object>.yml `fields:` entry
     that is not header-owned: every shared/solo ECS target group, every
-    native: true field, and (byakugan/elastic/projection.py's second fix) the
+    native: true field, and (elastic/loader/projection.py's second fix) the
     event_defaults.outcome_from_field driver, when this object has one."""
     out: dict = {}
     for target, group in plan["groups"].items():
