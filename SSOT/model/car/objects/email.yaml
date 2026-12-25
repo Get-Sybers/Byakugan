@@ -55,6 +55,7 @@ classes:
         - range: string
         annotations:
           ecs_field: email.attachments.file.size
+          es_type: long
           ecs_note: bytes (long); CAR carries loose text ("567 Kb") — rules.coercion keeps an unparseable
             value verbatim.
       attachment_mime_type:
@@ -69,6 +70,7 @@ classes:
         - value: 221.174.222.111
         annotations:
           ecs_field: destination.ip
+          es_type: ip
           ecs_also: related.ip
       dest_port:
         description: The destination port for the email.
@@ -80,6 +82,7 @@ classes:
         - range: string
         annotations:
           ecs_field: destination.port
+          es_type: long
       dest_address:
         description: Recipient email address, taken from the SMTP "Recipient" field.
         examples:
@@ -94,6 +97,7 @@ classes:
         - value: Thu Jul 18 09:30:00 PDT 2019
         annotations:
           ecs_field: email.origination_timestamp
+          es_type: date
           ecs_note: the SMTP Date header, parsed to UTC (RFC 5322 date).
       server_relay:
         description: The Received portion of the SMTP header, which provides the chain of hosts that the
@@ -168,6 +172,7 @@ classes:
         - value: 172.183.195.200
         annotations:
           ecs_field: source.ip
+          es_type: ip
           ecs_also: related.ip
       src_port:
         description: Originating port.
@@ -179,6 +184,7 @@ classes:
         - range: string
         annotations:
           ecs_field: source.port
+          es_type: long
       message_type:
         description: Content protocol of the message body
         examples:

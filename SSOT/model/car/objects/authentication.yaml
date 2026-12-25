@@ -90,6 +90,7 @@ classes:
         - range: string
         annotations:
           ecs_field: event.duration
+          es_type: long
           ecs_note: nanoseconds; CAR carries a loose duration ("12ms") — rules.coercion keeps an unparseable
             value verbatim.
       fqdn:

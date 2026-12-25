@@ -105,6 +105,7 @@ classes:
         - range: string
         annotations:
           ecs_field: process.pid
+          es_type: long
       user:
         description: The user in the context of the process that performed the action on the registry
           key.

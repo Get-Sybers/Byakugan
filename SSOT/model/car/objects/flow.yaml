@@ -65,6 +65,7 @@ classes:
         - value: 192.168.1.5
         annotations:
           ecs_field: destination.ip
+          es_type: ip
           ecs_also: related.ip
       dest_port:
         description: The destination port of the flow.
@@ -76,12 +77,14 @@ classes:
         - range: string
         annotations:
           ecs_field: destination.port
+          es_type: long
       src_ip:
         description: The source IP address of the flow.
         examples:
         - value: 10.0.0.54
         annotations:
           ecs_field: source.ip
+          es_type: ip
           ecs_also: related.ip
       src_port:
         description: The source port of the flow.
@@ -93,18 +96,21 @@ classes:
         - range: string
         annotations:
           ecs_field: source.port
+          es_type: long
       start_time:
         description: The starting time date stamp, in UTC, of the flow data.
         examples:
         - value: 05/14/2015 11:59:59 PM
         annotations:
           ecs_field: event.start
+          es_type: date
       end_time:
         description: The datetime stamp, in UTC, when the flow ended.
         examples:
         - value: 05/15/2015 03:59:53.176 AM
         annotations:
           ecs_field: event.end
+          es_type: date
       exe:
         description: The basename of the `image_path`. This will need to be collected from the host.
         examples:
@@ -128,6 +134,7 @@ classes:
         - range: string
         annotations:
           ecs_field: network.packets
+          es_type: long
       pid:
         description: The total packet count seen at time of logging.
         examples:
@@ -138,6 +145,7 @@ classes:
         - range: string
         annotations:
           ecs_field: process.pid
+          es_type: long
       ppid:
         description: The process ID for the process’s parent that owns the socket responsible for the
           flow, represented in decimal notation. This will need to be collected from the host.
@@ -149,6 +157,7 @@ classes:
         - range: string
         annotations:
           ecs_field: process.parent.pid
+          es_type: long
       proto_info:
         description: A text decoded version of traffic in the flow specific to the protocol. The application
           layer information from the flow parsed according to the protocol in question. For instance,
@@ -217,6 +226,7 @@ classes:
         - range: string
         annotations:
           ecs_field: destination.bytes
+          es_type: long
           ecs_note: bytes received by the initiator = bytes sent by the destination (ECS destination.bytes;
             Zeek resp_bytes).
       out_bytes:
@@ -229,6 +239,7 @@ classes:
         - range: string
         annotations:
           ecs_field: source.bytes
+          es_type: long
           ecs_note: bytes sent by the initiator (ECS source.bytes; Zeek orig_bytes).
       network_direction:
         description: Direction of the original of the flow initiator, relative to network perimiter.

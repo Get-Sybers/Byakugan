@@ -18,7 +18,7 @@ CONTRACT these modules read is not code. Where the header's columns, each
 object's fields and the columns of the relationship, inferred-node and
 content-node rows go is written in the schema (`SSOT/model/`), and reaches
 them as the file generated from it, `car_projection.json`, beside this one.
-The rest (conventions.yml, ecs_types.yml, rel_lookup.yml) lives at the repo
+The rest (conventions.yml, rel_lookup.yml) lives at the repo
 root's `SSOT/model/projection/` (see that directory's own README.md); the
 RENDERED tree it produces — the
 repo-root `elastic/` (component/index templates, the Byakugan Kibana space)

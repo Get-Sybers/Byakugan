@@ -56,6 +56,7 @@ classes:
         - range: string
         annotations:
           ecs_field: process.pid
+          es_type: long
           ecs_note: the creating (acting) process — consistent with owning_guid -> process.entity_id.
       src_tid:
         description: The thread ID of the thread that created the event.
@@ -67,6 +68,7 @@ classes:
         - range: string
         annotations:
           ecs_field: process.thread.id
+          es_type: long
           ecs_note: the acting thread.
       tgt_pid:
         description: The process ID of the process in which the new thread runs.

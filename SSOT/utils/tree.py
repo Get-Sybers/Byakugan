@@ -70,6 +70,13 @@ def projection_header() -> dict[str, dict]:
     return _generated(PROJECTION)["header"]
 
 
+def projection_types() -> dict[str, dict]:
+    """The Elasticsearch type of each path an object's field goes or is copied
+    to, where it is not a keyword: {path: {"type": type}}. Generated from the
+    `es_type` each field states in the schema."""
+    return _generated(PROJECTION)["ecs_types"]
+
+
 def projection_rows() -> dict[str, dict]:
     """The projection to ECS of each kind of row that is not an object's, as
     generated from the schema for the loader: {"relationships" | "inferred" |

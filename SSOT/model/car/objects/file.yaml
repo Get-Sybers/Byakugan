@@ -40,6 +40,7 @@ classes:
         - value: 05/14/2015 12:47:06
         annotations:
           ecs_field: file.created
+          es_type: date
           ecs_note: UTC date.
       file_name:
         description: The name of the file.
@@ -104,6 +105,7 @@ classes:
         - range: string
         annotations:
           ecs_field: process.pid
+          es_type: long
       ppid:
         description: The process ID of the parent process of the process associated with this file event,
           represented in decimal notation.
@@ -115,6 +117,7 @@ classes:
         - range: string
         annotations:
           ecs_field: process.parent.pid
+          es_type: long
       previous_creation_time:
         description: The creation_time associated with the file before it was changed for this file event.
         examples:
@@ -222,6 +225,7 @@ classes:
         - range: string
         annotations:
           ecs_field: file.code_signature.valid
+          es_type: boolean
           ecs_note: boolean; empty when the file is not signed.
       uid:
         description: The user ID or SID for the acting entity.

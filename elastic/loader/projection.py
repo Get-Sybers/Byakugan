@@ -2,7 +2,7 @@
 / `car_inferred.jsonl` row -> its Elasticsearch document, per the contract: where
 each column and field goes is written in the schema (`SSOT/model/`, read here as
 the generated `car_projection.json`), and the rest is hand-authored in
-`SSOT/model/projection/` (conventions.yml + ecs_types.yml + rel_lookup.yml) —
+`SSOT/model/projection/` (conventions.yml + rel_lookup.yml) —
 read those first; this module is deliberately silent on WHY a field lands where
 it does, since the contract already says so at length).
 
@@ -72,7 +72,7 @@ Nulls: a missing/blank source value (`None` or `""` — the two spellings a
 to nothing: no ECS field, no `also:` copy, no `car.<object>.<field>` fallback
 capture (conventions.yml rules.nulls: "a null CAR value projects to an absent
 field, never to an empty string"). Coercion (rules.coercion) is attempted only
-for the 5 typed buckets ecs_types.yml actually declares — date, long, float,
+for the 5 typed buckets the schema's fields actually state — date, long, float,
 boolean, ip; every other target (ECS's own keyword/text default, or a
 `native: true` field's own declared type) is accepted verbatim, unattempted.
 """
@@ -85,7 +85,7 @@ import re
 
 import yaml
 
-from SSOT.utils.tree import parse_ts, projection_header, projection_objects, projection_rows
+from SSOT.utils.tree import parse_ts, projection_header, projection_objects, projection_rows, projection_types
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(os.path.dirname(_HERE))
@@ -95,7 +95,6 @@ MODEL_DIR = os.path.join(_ROOT, "SSOT", "model", "projection")
 ELASTIC_DIR = os.path.join(_ROOT, "elastic")
 CONVENTIONS_PATH = os.path.join(MODEL_DIR, "conventions.yml")
 REL_LOOKUP_PATH = os.path.join(MODEL_DIR, "rel_lookup.yml")
-ECS_TYPES_PATH = os.path.join(MODEL_DIR, "ecs_types.yml")
 
 # The one, always-the-same reason project_event/project_relationship/
 # project_inferred return None for: see the module docstring.
@@ -173,7 +172,7 @@ def _coerce_long(value):
     """Ports and byte counts are integers (rules.coercion): a real int/bool-
     free float/numeric string parses; a loose duration ("12ms") or formatted
     byte count ("567 Kb") does not — kept verbatim (see event.duration /
-    email.attachments.file.size in ecs_types.yml)."""
+    email.attachments.file.size, a long in the schema)."""
     if isinstance(value, bool):
         return False, None
     if isinstance(value, int):
@@ -227,7 +226,7 @@ _COERCERS = {"date": _coerce_date, "long": _coerce_long, "float": _coerce_float,
 
 def _coerce(value, ecs_type: str):
     """(ok, value-to-store). `ecs_type` absent from `_COERCERS` (keyword,
-    text, flattened — ECS's own overwhelming default, per ecs_types.yml's own
+    text, flattened — ECS's own overwhelming default, per the schema's own
     docstring) is always ok, value unchanged: rules.verbatim, no parse
     attempted."""
     fn = _COERCERS.get(ecs_type)
@@ -235,7 +234,7 @@ def _coerce(value, ecs_type: str):
 
 
 def _target_type(path: str, ecs_types: dict) -> str:
-    """A mapped (`ecs:`) target's coercion type: ecs_types.yml's override,
+    """A mapped (`ecs:`) target's coercion type: the `es_type` its field states in the schema,
     else keyword — the exact lookup render_elastic.py's `_ecs_type` uses for
     the same paths, kept in step deliberately."""
     return (ecs_types.get(path) or {}).get("type", "keyword")
@@ -347,9 +346,9 @@ def _edge_document_id(recipe: str, row: dict) -> str:
 
 
 # --------------------------------------------------------------------------- #
-# Contract loading: conventions.yml + ecs_types.yml + what the schema generates
-# (the header, the 13 objects, the relationship, inferred-node and content-node
-# rows: car_projection.json), compiled once into the small per-stream
+# Contract loading: conventions.yml + what the schema generates (the header,
+# the 13 objects, the relationship, inferred-node and content-node rows, the
+# type of each path: car_projection.json), compiled once into the small per-stream
 # plans _apply_object_fields / _project_edge actually walk. Cached — the
 # contract is read-only process-wide (mirrors carmodel.load()'s own caching).
 # --------------------------------------------------------------------------- #
@@ -422,7 +421,7 @@ def load_contract() -> dict:
     global _cache
     if _cache is not None:
         return _cache
-    ecs_types = (_yaml(ECS_TYPES_PATH) or {}).get("types") or {}
+    ecs_types = projection_types()
     objects = {name: _compile_object(doc, ecs_types) for name, doc in sorted(projection_objects().items())}
     conventions = _yaml(CONVENTIONS_PATH)
     constants = conventions.get("constants") or {}
