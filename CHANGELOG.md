@@ -140,6 +140,14 @@ All notable changes are documented here, following
   - `SSOT/model/ingest_wellknown_guids.py` and
     `ingest_forensicartifacts.py` are `SSOT/utils/import/wellknown_guids.py`
     and `forensicartifacts.py`.
+- **The model is a Go module other repositories can import**:
+  `github.com/Get-Sybers/Byakugan/go/carmodel` (`go/carmodel/`), with no
+  dependency. It carries the same generated `car_model.json` the engine
+  embeds, which now says which version of the schema it was generated from,
+  and gives the header, the objects with their fields and actions, and the
+  columns of the relationship, inferred-node and content-node rows. A
+  program that writes or reads CAR rows imports it at a pinned version
+  instead of keeping its own copy of the model.
 - **`byakugan/` is deleted: the engine is Go.** The 16 Python engine
   modules, the package's own two files and its 20 links are gone. The
   command is the Go binary `go/bin/byakugan`; `python -m byakugan` and the

@@ -16,6 +16,7 @@
 /go/Makefile                        @Get-Sybers
 /go/l1physical/Makefile             @Get-Sybers
 /go/anamnesis/Makefile              @Get-Sybers
+/go/carmodel/Makefile               @Get-Sybers
 /go/go.mod                          @Get-Sybers
 /.github/.golangci.yml              @Get-Sybers
 /pyproject.toml                     @Get-Sybers
