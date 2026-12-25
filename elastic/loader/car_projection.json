@@ -1,5 +1,83 @@
 {
  "generated_by": "python -m SSOT.utils.generator.build (from SSOT/model/byakugan.yaml). DO NOT EDIT.",
+ "header": {
+  "timestamp": {
+   "ecs": "@timestamp",
+   "type": "date",
+   "note": "the CAR event time (UTC). A source's own stamp (e.g. Sysmon UtcTime) stays in car.native."
+  },
+  "car_action": {
+   "ecs": "event.action",
+   "type": "keyword",
+   "note": "the CAR verb verbatim; see rules.event_action for category/type/outcome derivation."
+  },
+  "guid": {
+   "ecs": "event.id",
+   "type": "keyword",
+   "note": "the row identity, in one of four forms — never re-minted by the loader: a sensor's own id (a Sysmon ProcessGuid; a Zeek uid / fuid), a record id the map renders (<object>-<host>-<channel>-<record number> for an EVTX record; the JLECmd / RECmd field forms), a memory-object offset (Anamnesis's proc-<hex>), or the spindle uuid5 a disk-image row is MINTED with — uuid5(SPINDLE_NS, canonical_json(car.native.spindle_key)), the registry SSOT/model/spindle/spindle.yml (snapshot SSOT/model/spindle/): car.native.spindle_key is the readable key (_obj, _v = the entry's identity-key version, the identity names), car.native.spindle_scope is intrinsic | positional (positional = valid inside this source only), car.native.spindle_ref is where the record came from (outside the key). This is the key the car-detections lookup index joins on (LOOKUP JOIN on event.id). A registry version bump re-mints every guid of that entry: a store rebuilt after a bump is re-loaded, and a rule or lookup written against the old guid must be re-keyed.",
+   "per_object": {
+    "process": {
+     "also": [
+      "process.entity_id"
+     ],
+     "fallback": true,
+     "note": "on process rows guid is the process's own identity for create/execute/terminate, so it also fills process.entity_id — but only when owning_guid is absent (see owning_guid: on an access row guid is a record id and owning_guid is the acting process)."
+    }
+   }
+  },
+  "owning_guid": {
+   "ecs": "process.entity_id",
+   "type": "keyword",
+   "note": "the definitive spoke -> owning-process link (the one non-MITRE header field). In ECS the process.* block on a file/registry/module/flow/... event describes the process that performed the action, so the owning process IS process.entity_id. The parent linkage of a process is a MITRE process field (parent_guid -> process.parent.entity_id, on the process object).",
+   "per_object": {
+    "process": {
+     "note": "when set on a process row it names the ACTING process (Sysmon 10: SourceProcessGUID) and wins process.entity_id; guid then stays in event.id only."
+    }
+   }
+  },
+  "volume_guid": {
+   "ecs": "car.volume_guid",
+   "type": "keyword",
+   "note": "the globally-unique volume identity (Volume{GUID}, case-folded) — the second non-MITRE header field (B1). ECS has no volume-GUID home, so it projects to the custom car.volume_guid; it ties a row to the USN journal / registry mount / event log / cloud-sync that name the same volume."
+  },
+  "mac_address": {
+   "ecs": "car.mac_address",
+   "type": "keyword",
+   "note": "a hardware MAC (literal xx:xx:xx:xx:xx:xx, or the NIC MAC recovered from a version-1 GUID node — a DLT birth-droid) — the third non-MITRE header field (B3), ':'-lower. ECS's mac fields are role-specific (source.mac / destination.mac / host.mac); this is a cross-object device-linkage key not tied to one role, so it homes at the custom car.mac_address. A per-object projection to the role-appropriate ECS mac field is a later refinement."
+  },
+  "device_serial": {
+   "ecs": "car.device_serial",
+   "type": "keyword",
+   "note": "a USB device serial (the USBSTOR iSerialNumber from a device-instance path) — the fourth non-MITRE header field (B3), UPPER-folded. ECS has no device-serial field, so it homes at the custom car.device_serial; it is the physical-device join key tying USBSTOR ↔ setupapi ↔ DeviceClasses ↔ MountedDevices ↔ EMDMgmt rows that name the same stick."
+  },
+  "link_confidence": {
+   "ecs": "car.link_confidence",
+   "type": "float",
+   "also": [
+    "labels.link_confidence"
+   ],
+   "values": {
+    "definitive": 1.0,
+    "heuristic": 0.5
+   },
+   "note": "numeric so rules can threshold it; the verbatim word is kept as a label. Deliberately NOT event.risk_score: link confidence measures the quality of the owner/parent join, not the risk of the event, and the Detection Engine's risk_score_mapping would otherwise read it as event risk."
+  },
+  "source_artefact": {
+   "ecs": "event.provider",
+   "type": "keyword",
+   "note": "provenance — the artefact family / map that produced the row (evtx_sysmon, zeek_conn, plaso_exec_prefetch ...). event.dataset is the constant car.<object>, not this."
+  },
+  "source_host": {
+   "ecs": "host.name",
+   "type": "keyword",
+   "note": "the evidence host — the enrichment scope key. The object's own hostname/fqdn fields map to host.hostname / related.hosts (or source.domain on client-side objects) as each object says."
+  },
+  "native": {
+   "ecs": "car.native",
+   "type": "flattened",
+   "note": "the JSON bag of source evidence with no CAR home (EvtxECmd Payload, ExecutableInfo, Sysmon UtcTime, TargetProcessGUID, executed_as_process_guid ...), plus the row identity's own keys on a minted row (spindle_key, spindle_scope, spindle_ref) and the fold's on a folded one (coalesced_sources, coalesced_conflicts, contributions, contributed_by). Keys are verbatim; the flattened type makes every key searchable without a mapping per key."
+  }
+ },
  "objects": {
   "authentication": {
    "object": "authentication",
@@ -1613,6 +1691,245 @@
      "car": "login_successful",
      "ecs": "event.outcome",
      "note": "boolean -> success / failure."
+    }
+   ]
+  }
+ },
+ "rows": {
+  "relationships": {
+   "object": "rel",
+   "stream": "logs-car.rel-*",
+   "dataset": "car.rel",
+   "document_id": {
+    "recipe": "sha1(source_host | source_guid | relationship | target_guid | timestamp | class | identity_key)",
+    "note": "the discriminators live IN the key so a legitimately distinct edge never collides: two DECLARED edges between the same pair at the same instant differ only by `relationship` (both present in the key); a DECLARED and a DERIVED edge between the same pair differ by `class`; two DERIVED edges the same pair converges on by different identities differ by `identity_key`. A null component renders as an empty string (never dropped, so the joiner positions stay fixed); `|` is the joiner. `source_object` / `target_object` / `confidence` / `method` / `corroborated_by` are deliberately NOT in the key — they describe the edge, they do not distinguish it from another edge already fully identified by the seven components above."
+   },
+   "fields": [
+    {
+     "car": "timestamp",
+     "ecs": "@timestamp",
+     "type": "date",
+     "also": "car.rel.timestamp",
+     "also_type": "keyword",
+     "note": "the edge's own time (may differ from either endpoint's own @timestamp — e.g. a reconstruct edge takes the observing record's timestamp, not the missing node's). Kept verbatim at car.rel.timestamp (keyword) too, because the document_id recipe hashes this same string: an id must reproduce from the exact bytes it was minted from, not from whatever @timestamp's date parsing/formatting normalises it to."
+    },
+    {
+     "car": "source_host",
+     "ecs": "host.name",
+     "type": "keyword",
+     "note": "the evidence host — same convention as every object stream's header source_host."
+    },
+    {
+     "car": "relationship",
+     "ecs": "car.rel.relationship",
+     "type": "keyword",
+     "note": "the ATT&CK-vocabulary edge verb (created, loaded, accessed, executed ...; see SSOT/model/superset/relationship-types.yml). ECS has no field for a graph-edge verb."
+    },
+    {
+     "car": "source_object",
+     "ecs": "car.rel.source.object",
+     "type": "keyword",
+     "note": "the CAR object name at the source end (process, file, ...). ECS has no generic edge-endpoint-type field."
+    },
+    {
+     "car": "source_guid",
+     "ecs": "car.rel.source.guid",
+     "type": "keyword",
+     "note": "the source endpoint's event.id — a join key back to its logs-car.<source_object>-* (or, when inferred_end=source, logs-car.inferred-*) row; a user_account end (an ACTOR edge — source_object user_account, guid sid:<SID>) joins logs-car.content-* by node_id instead. Not aliased to ECS event.id itself: an edge document names TWO endpoints, and event.id is singular per ECS document."
+    },
+    {
+     "car": "target_object",
+     "ecs": "car.rel.target.object",
+     "type": "keyword",
+     "note": "the CAR object name at the target end. See source_object."
+    },
+    {
+     "car": "target_guid",
+     "ecs": "car.rel.target.guid",
+     "type": "keyword",
+     "note": "the target endpoint's event.id — a join key back to its object (or inferred) row. See source_guid."
+    },
+    {
+     "car": "confidence",
+     "ecs": "car.rel.confidence",
+     "type": "keyword",
+     "note": "the pipeline's confidence WORD for this edge (definitive / heuristic from the cascade, inferred from a reconstruct edge, or a derived rule's own word) — open-ended across DECLARED and DERIVED edges (go/internal/derive), unlike the object stream's link_confidence (a closed two-word vocabulary, the LinkConfidence enum, whose values carry a float). Kept a word, not coerced to a number, rather than force a vocabulary this projection cannot promise is closed."
+    },
+    {
+     "car": "method",
+     "ecs": "car.rel.method",
+     "type": "keyword",
+     "note": "how the edge was established (native_guid, pid_window, luid, image_path, or a derived-rule identity name) — open vocabulary across declared and derived edges; no ECS enum fits."
+    },
+    {
+     "car": "class",
+     "ecs": "car.rel.class",
+     "type": "keyword",
+     "note": "declared | derived (the two classes go/internal/superset writes) — the D4 relationship model's provenance tier."
+    },
+    {
+     "car": "identity_key",
+     "ecs": "car.rel.identity_key",
+     "type": "keyword",
+     "note": "the shared-identity field name a DERIVED edge converged on (a guid, a hash algorithm, a real SID field ...); null on a DECLARED edge. Also one of the document_id recipe's own discriminators."
+    },
+    {
+     "car": "inferred_end",
+     "ecs": "car.rel.inferred_end",
+     "type": "keyword",
+     "note": "source | target | null — which endpoint (if either) is an inferred_node rather than an observed row; the join hint that says to resolve that guid against logs-car.inferred-* instead of an object stream."
+    },
+    {
+     "car": "corroborated_by",
+     "ecs": "car.rel.corroborated_by",
+     "type": "keyword",
+     "note": "the guids corroborating a DERIVED edge (go/internal/superset _JSON_COLS: stored as JSON text, decoded on export) — an ECS array of keyword, not a nested object; array-valued."
+    },
+    {
+     "car": "properties",
+     "ecs": "car.rel.properties",
+     "type": "flattened",
+     "note": "the association's OWN properties — facts of the process->object edge, not of either endpoint object (a File handle's access_level = GrantedAccess, and handle_value; see go/internal/superset _edge_properties). Null on an edge with none. flattened, like car.native / the inferred-node properties: shape varies per (object, action), every key searchable without a per-key mapping. Descriptive, so NOT a document_id discriminator."
+    }
+   ]
+  },
+  "inferred": {
+   "object": "inferred",
+   "stream": "logs-car.inferred-*",
+   "dataset": "car.inferred",
+   "document_id": {
+    "recipe": "node_id",
+    "note": "node_id verbatim — already deterministic by construction (the derived pass mints it as the referenced guid itself, or the artefact's own minted form of it; go/internal/superset: \"the deterministic handle a derived relationship's inferred end resolves to\"). No hash needed: re-deriving the same evidence reconstructs the same node_id, so loading it twice is already idempotent."
+   },
+   "fields": [
+    {
+     "car": "node_id",
+     "ecs": "car.inferred.node_id",
+     "type": "keyword",
+     "note": "kept as ordinary data too, alongside its use as the document_id (a reader should not have to decode the id to recover it)."
+    },
+    {
+     "car": "source_host",
+     "ecs": "host.name",
+     "type": "keyword",
+     "note": "the evidence host — same convention as every object stream's header source_host."
+    },
+    {
+     "car": "object",
+     "ecs": "car.inferred.object",
+     "type": "keyword",
+     "note": "the CAR object this node would have been (process, file, ...) had a source observed it."
+    },
+    {
+     "car": "identity_key",
+     "ecs": "car.inferred.identity_key",
+     "type": "keyword",
+     "note": "the reference field the reconstruction matched on (go/internal/derive rule identity)."
+    },
+    {
+     "car": "identity_value",
+     "ecs": "car.inferred.identity_value",
+     "type": "keyword",
+     "note": "the value of that reference (the guid string, the offset, ...) — the reconstructed node's own identity."
+    },
+    {
+     "car": "reason",
+     "ecs": "car.inferred.reason",
+     "type": "text",
+     "note": "a generated sentence, not a code (go/internal/derive reconstruct(): \"<rule>: referenced by N observed record(s) via <identity_key>; no <object> event observed (reconstructed, not evidence)\") — free text, like the object streams' own prose fields (car.<object>.content / message_body / call_trace), so `text` rather than `keyword`."
+    },
+    {
+     "car": "method",
+     "ecs": "car.inferred.method",
+     "type": "keyword",
+     "note": "the reconstruction rule's method name (go/internal/derive rule.method) — open vocabulary, see the relationship's method."
+    },
+    {
+     "car": "corroborated_by",
+     "ecs": "car.inferred.corroborated_by",
+     "type": "keyword",
+     "note": "the observed-record guids that reference this node (go/internal/superset _JSON_COLS) — an ECS array of keyword; array-valued."
+    },
+    {
+     "car": "properties",
+     "ecs": "car.inferred.properties",
+     "type": "flattened",
+     "note": "the JSON bag of properties the reconstruction could recover off the referencing records (go/internal/derive reconstruct(): additive, a disagreement kept under a nested `conflicts` key rather than overwritten) — shape varies by object and rule, so flattened, exactly like the object streams' car.native."
+    },
+    {
+     "car": "first_seen",
+     "ecs": "@timestamp",
+     "type": "date",
+     "also": "car.inferred.first_seen",
+     "also_type": "date",
+     "note": "the stream's time axis (earliest corroborating record); no verbatim-string concern here (unlike a relationship's timestamp) since document_id is node_id, not a hash of this value — so the also: copy stays a clean date, for range queries scoped to car.inferred.*."
+    },
+    {
+     "car": "last_seen",
+     "ecs": "car.inferred.last_seen",
+     "type": "date",
+     "note": "the latest corroborating record's timestamp."
+    }
+   ]
+  },
+  "content": {
+   "object": "content",
+   "stream": "logs-car.content-*",
+   "dataset": "car.content",
+   "document_id": {
+    "recipe": "node_id",
+    "note": "node_id verbatim — deterministic by content (sha256:<hex>, sid:<SID>), so re-loading is idempotent. The id is GLOBAL: two sources carrying the same content write the same document, last write wins — ref_count and the properties union reflect the most recent load, not a cross-load union (the STIX lane unions instead)."
+   },
+   "fields": [
+    {
+     "car": "node_id",
+     "ecs": "car.content.node_id",
+     "type": "keyword",
+     "note": "kept as ordinary data too, alongside its use as the document_id — and the value a car.rel.source.guid / car.rel.target.guid of a user_account end joins on (the D3 actor edges)."
+    },
+    {
+     "car": "kind",
+     "ecs": "car.content.kind",
+     "type": "keyword",
+     "note": "the node kind the identity declares (relationships.yml derived.identities.<name>.node) — file_content | user_account today; open as identities are added."
+    },
+    {
+     "car": "identity_key",
+     "ecs": "car.content.identity_key",
+     "type": "keyword",
+     "note": "the field the node was minted from (sha256_hash, sid, owner_uid, ...) — the record's ROLE lives on entity refs, not here."
+    },
+    {
+     "car": "identity_value",
+     "ecs": "car.content.identity_value",
+     "type": "keyword",
+     "note": "the normalized content identity (the hash hex lowered, the SID uppered) — node_id minus its kind prefix."
+    },
+    {
+     "car": "ref_count",
+     "ecs": "car.content.ref_count",
+     "type": "long",
+     "note": "how many records of THIS load carried the identity (see the document_id note on last-write-wins)."
+    },
+    {
+     "car": "properties",
+     "ecs": "car.content.properties",
+     "type": "flattened",
+     "note": "the context the carrying records gave the node, unioned additively and capped (go/internal/derive _PROP_CAP — a hash seen at many paths): file_path/image_path/ module_path/file_name/signer for content files, user/hostname for accounts (relationships.yml derived.identities.<name>.properties). Shape varies per kind, so flattened, like car.native."
+    },
+    {
+     "car": "first_seen",
+     "ecs": "@timestamp",
+     "type": "date",
+     "also": "car.content.first_seen",
+     "also_type": "date",
+     "note": "the earliest record carrying the content (go/internal/derive _seen). A node whose carrying records have no parseable time is SKIPPED, exactly like the inferred stream (SKIP_NO_TIMESTAMP): a data stream document needs its time axis; the node still reaches STIX, which has no such constraint."
+    },
+    {
+     "car": "last_seen",
+     "ecs": "car.content.last_seen",
+     "type": "date",
+     "note": "the latest carrying record's timestamp."
     }
    ]
   }

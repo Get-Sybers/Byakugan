@@ -1,0 +1,358 @@
+# The rows of a source's relationship timeline: an edge, and the two kinds of node an edge can
+# end on that are not rows of an object. Their columns, in stored order, and where each goes in
+# Elasticsearch.
+#
+# This file is the source. The engine's column lists, the loader's projections and the Elastic
+# templates are generated from it: python -m SSOT.utils.generator.build
+#
+# The engine writes them beside the object files, as car_relationships.jsonl, car_inferred.jsonl
+# and car_content.jsonl: the `car_rows` annotation of each class is the name in the file's name.
+#
+# None of the three is a CAR object. A relationship has two ends, each naming its own object.
+# An inferred node is a thing no source recorded. A content node is the same content wherever
+# it is seen, so it has no host.
+#
+# Every column states its home (`ecs_field`) and its Elasticsearch type (`es_type`). A column
+# that is copied to a second field states that field and its type (`ecs_also`, `es_also_type`).
+
+id: https://github.com/Get-Sybers/Byakugan/model/relationships/rows
+name: car_relationship_rows
+prefixes:
+  linkml: https://w3id.org/linkml/
+  car: https://github.com/Get-Sybers/Byakugan/model/car/
+default_prefix: car
+default_range: string
+imports:
+- linkml:types
+- ../car/header
+classes:
+  Relationship:
+    description: 'One edge of a source''s relationship timeline: what one thing did to another, when,
+      and how that is known. Each end is a row of an object, an inferred node or a content node, named
+      by its guid.'
+    annotations:
+      car_rows: relationships
+      es_data_stream: logs-car.rel-*
+      es_dataset: car.rel
+      es_document_id: sha1(source_host | source_guid | relationship | target_guid | timestamp | class
+        | identity_key)
+      es_document_id_note: 'the discriminators live IN the key so a legitimately distinct edge never collides:
+        two DECLARED edges between the same pair at the same instant differ only by `relationship` (both
+        present in the key); a DECLARED and a DERIVED edge between the same pair differ by `class`; two
+        DERIVED edges the same pair converges on by different identities differ by `identity_key`. A null
+        component renders as an empty string (never dropped, so the joiner positions stay fixed); `|`
+        is the joiner. `source_object` / `target_object` / `confidence` / `method` / `corroborated_by`
+        are deliberately NOT in the key — they describe the edge, they do not distinguish it from another
+        edge already fully identified by the seven components above.'
+    attributes:
+      timestamp:
+        description: 'When the edge happened, in UTC: the time of the record that shows it.'
+        annotations:
+          ecs_field: '@timestamp'
+          es_type: date
+          ecs_also: car.rel.timestamp
+          es_also_type: keyword
+          ecs_note: 'the edge''s own time (may differ from either endpoint''s own @timestamp — e.g. a
+            reconstruct edge takes the observing record''s timestamp, not the missing node''s). Kept verbatim
+            at car.rel.timestamp (keyword) too, because the document_id recipe hashes this same string:
+            an id must reproduce from the exact bytes it was minted from, not from whatever @timestamp''s
+            date parsing/formatting normalises it to.'
+      source_host:
+        description: The host the evidence was taken from.
+        annotations:
+          ecs_field: host.name
+          es_type: keyword
+          ecs_note: the evidence host — same convention as every object stream's header source_host.
+      relationship:
+        description: 'What the source did to the target: a verb of the ATT&CK relationship vocabulary,
+          such as created, loaded or accessed.'
+        annotations:
+          ecs_field: car.rel.relationship
+          es_type: keyword
+          ecs_note: the ATT&CK-vocabulary edge verb (created, loaded, accessed, executed ...; see SSOT/model/superset/relationship-types.yml).
+            ECS has no field for a graph-edge verb.
+      source_object:
+        description: 'The kind of thing at the source end: a CAR object''s name, or user_account.'
+        annotations:
+          ecs_field: car.rel.source.object
+          es_type: keyword
+          ecs_note: the CAR object name at the source end (process, file, ...). ECS has no generic edge-endpoint-type
+            field.
+      source_guid:
+        description: The guid of the row at the source end, or the node_id of the node there.
+        annotations:
+          ecs_field: car.rel.source.guid
+          es_type: keyword
+          ecs_note: 'the source endpoint''s event.id — a join key back to its logs-car.<source_object>-*
+            (or, when inferred_end=source, logs-car.inferred-*) row; a user_account end (an ACTOR edge
+            — source_object user_account, guid sid:<SID>) joins logs-car.content-* by node_id instead.
+            Not aliased to ECS event.id itself: an edge document names TWO endpoints, and event.id is
+            singular per ECS document.'
+      target_object:
+        description: 'The kind of thing at the target end: a CAR object''s name, or user_account.'
+        annotations:
+          ecs_field: car.rel.target.object
+          es_type: keyword
+          ecs_note: the CAR object name at the target end. See source_object.
+      target_guid:
+        description: The guid of the row at the target end, or the node_id of the node there.
+        annotations:
+          ecs_field: car.rel.target.guid
+          es_type: keyword
+          ecs_note: the target endpoint's event.id — a join key back to its object (or inferred) row.
+            See source_guid.
+      confidence:
+        description: 'How sure the edge is, as a word: definitive or heuristic from enrichment, inferred
+          when one end is a node no record shows, or a derived rule''s own word.'
+        annotations:
+          ecs_field: car.rel.confidence
+          es_type: keyword
+          ecs_note: the pipeline's confidence WORD for this edge (definitive / heuristic from the cascade,
+            inferred from a reconstruct edge, or a derived rule's own word) — open-ended across DECLARED
+            and DERIVED edges (go/internal/derive), unlike the object stream's link_confidence (a closed
+            two-word vocabulary, the LinkConfidence enum, whose values carry a float). Kept a word, not coerced to a number,
+            rather than force a vocabulary this projection cannot promise is closed.
+      method:
+        description: 'How the edge was found: the kind of identity that ties the two ends, such as native_guid,
+          pid_window or luid, or a derived rule''s name for it.'
+        annotations:
+          ecs_field: car.rel.method
+          es_type: keyword
+          ecs_note: how the edge was established (native_guid, pid_window, luid, image_path, or a derived-rule
+            identity name) — open vocabulary across declared and derived edges; no ECS enum fits.
+      class:
+        description: Whether the edge was read off a link the records state, or worked out from an identity
+          two rows share.
+        range: RelationshipClass
+        annotations:
+          ecs_field: car.rel.class
+          es_type: keyword
+          ecs_note: declared | derived (the two classes go/internal/superset writes) — the D4 relationship
+            model's provenance tier.
+      identity_key:
+        description: For a derived edge, the field whose shared value ties the two ends. Empty on a declared
+          edge.
+        annotations:
+          ecs_field: car.rel.identity_key
+          es_type: keyword
+          ecs_note: the shared-identity field name a DERIVED edge converged on (a guid, a hash algorithm,
+            a real SID field ...); null on a DECLARED edge. Also one of the document_id recipe's own discriminators.
+      inferred_end:
+        description: Which end, if either, is a node that no record shows.
+        range: InferredEnd
+        annotations:
+          ecs_field: car.rel.inferred_end
+          es_type: keyword
+          ecs_note: source | target | null — which endpoint (if either) is an inferred_node rather than
+            an observed row; the join hint that says to resolve that guid against logs-car.inferred-*
+            instead of an object stream.
+      corroborated_by:
+        description: For a derived edge, the guids of the rows that support it.
+        multivalued: true
+        annotations:
+          ecs_field: car.rel.corroborated_by
+          es_type: keyword
+          ecs_note: 'the guids corroborating a DERIVED edge (go/internal/superset _JSON_COLS: stored as
+            JSON text, decoded on export) — an ECS array of keyword, not a nested object; array-valued.'
+      properties:
+        description: 'Facts of the edge itself, not of either end: the access level of a handle, for example.'
+        range: Any
+        annotations:
+          ecs_field: car.rel.properties
+          es_type: flattened
+          ecs_note: 'the association''s OWN properties — facts of the process->object edge, not of either
+            endpoint object (a File handle''s access_level = GrantedAccess, and handle_value; see go/internal/superset
+            _edge_properties). Null on an edge with none. flattened, like car.native / the inferred-node
+            properties: shape varies per (object, action), every key searchable without a per-key mapping.
+            Descriptive, so NOT a document_id discriminator.'
+  InferredNode:
+    description: 'A thing no record shows directly, but that other records refer to: a parent process
+      whose creation was not logged, for example. It is never written as a row of an object.'
+    annotations:
+      car_rows: inferred
+      es_data_stream: logs-car.inferred-*
+      es_dataset: car.inferred
+      es_document_id: node_id
+      es_document_id_note: 'node_id verbatim — already deterministic by construction (the derived pass mints
+        it as the referenced guid itself, or the artefact''s own minted form of it; go/internal/superset:
+        "the deterministic handle a derived relationship''s inferred end resolves to"). No hash needed:
+        re-deriving the same evidence reconstructs the same node_id, so loading it twice is already idempotent.'
+    attributes:
+      node_id:
+        description: 'The node''s identity: the guid the records refer to, or the form of it the artefact''s
+          map would have given it.'
+        annotations:
+          ecs_field: car.inferred.node_id
+          es_type: keyword
+          ecs_note: kept as ordinary data too, alongside its use as the document_id (a reader should not
+            have to decode the id to recover it).
+      source_host:
+        description: The host the evidence was taken from.
+        annotations:
+          ecs_field: host.name
+          es_type: keyword
+          ecs_note: the evidence host — same convention as every object stream's header source_host.
+      object:
+        description: The CAR object the node would have been a row of, had a source recorded it.
+        annotations:
+          ecs_field: car.inferred.object
+          es_type: keyword
+          ecs_note: the CAR object this node would have been (process, file, ...) had a source observed
+            it.
+      identity_key:
+        description: The field through which the records refer to the node.
+        annotations:
+          ecs_field: car.inferred.identity_key
+          es_type: keyword
+          ecs_note: the reference field the reconstruction matched on (go/internal/derive rule identity).
+      identity_value:
+        description: 'The value of that field: the node''s own identity.'
+        annotations:
+          ecs_field: car.inferred.identity_value
+          es_type: keyword
+          ecs_note: the value of that reference (the guid string, the offset, ...) — the reconstructed
+            node's own identity.
+      reason:
+        description: 'Why the node exists, as a sentence: which rule made it, and from how many records.'
+        annotations:
+          ecs_field: car.inferred.reason
+          es_type: text
+          ecs_note: 'a generated sentence, not a code (go/internal/derive reconstruct(): "<rule>: referenced
+            by N observed record(s) via <identity_key>; no <object> event observed (reconstructed, not
+            evidence)") — free text, like the object streams'' own prose fields (car.<object>.content
+            / message_body / call_trace), so `text` rather than `keyword`.'
+      method:
+        description: 'How the node was reconstructed: the rule''s name for it.'
+        annotations:
+          ecs_field: car.inferred.method
+          es_type: keyword
+          ecs_note: the reconstruction rule's method name (go/internal/derive rule.method) — open vocabulary,
+            see the relationship's method.
+      corroborated_by:
+        description: The guids of the records that refer to the node.
+        multivalued: true
+        annotations:
+          ecs_field: car.inferred.corroborated_by
+          es_type: keyword
+          ecs_note: the observed-record guids that reference this node (go/internal/superset _JSON_COLS)
+            — an ECS array of keyword; array-valued.
+      properties:
+        description: What the records that refer to the node say about it.
+        range: Any
+        annotations:
+          ecs_field: car.inferred.properties
+          es_type: flattened
+          ecs_note: 'the JSON bag of properties the reconstruction could recover off the referencing records
+            (go/internal/derive reconstruct(): additive, a disagreement kept under a nested `conflicts`
+            key rather than overwritten) — shape varies by object and rule, so flattened, exactly like
+            the object streams'' car.native.'
+      first_seen:
+        description: The time of the earliest record that refers to the node, in UTC.
+        annotations:
+          ecs_field: '@timestamp'
+          es_type: date
+          ecs_also: car.inferred.first_seen
+          es_also_type: date
+          ecs_note: 'the stream''s time axis (earliest corroborating record); no verbatim-string concern
+            here (unlike a relationship''s timestamp) since document_id is node_id, not a hash of this
+            value — so the also: copy stays a clean date, for range queries scoped to car.inferred.*.'
+      last_seen:
+        description: The time of the latest record that refers to the node, in UTC.
+        annotations:
+          ecs_field: car.inferred.last_seen
+          es_type: date
+          ecs_note: the latest corroborating record's timestamp.
+  ContentNode:
+    description: 'The same content wherever it is seen: bytes known by their hash, an account known by
+      its SID. It is not tied to one host.'
+    annotations:
+      car_rows: content
+      es_data_stream: logs-car.content-*
+      es_dataset: car.content
+      es_document_id: node_id
+      es_document_id_note: 'node_id verbatim — deterministic by content (sha256:<hex>, sid:<SID>), so
+        re-loading is idempotent. The id is GLOBAL: two sources carrying the same content write the same
+        document, last write wins — ref_count and the properties union reflect the most recent load, not
+        a cross-load union (the STIX lane unions instead).'
+    attributes:
+      node_id:
+        description: 'The node''s identity: its kind and its value, such as sha256:<hex> or sid:<SID>.
+          The same content has the same node_id in every source.'
+        annotations:
+          ecs_field: car.content.node_id
+          es_type: keyword
+          ecs_note: kept as ordinary data too, alongside its use as the document_id — and the value a
+            car.rel.source.guid / car.rel.target.guid of a user_account end joins on (the D3 actor edges).
+      kind:
+        description: 'What the node is: file_content for bytes known by their hash, user_account for an
+          account known by its SID.'
+        annotations:
+          ecs_field: car.content.kind
+          es_type: keyword
+          ecs_note: the node kind the identity declares (relationships.yml derived.identities.<name>.node)
+            — file_content | user_account today; open as identities are added.
+      identity_key:
+        description: The field the node was made from, such as sha256_hash or sid.
+        annotations:
+          ecs_field: car.content.identity_key
+          es_type: keyword
+          ecs_note: the field the node was minted from (sha256_hash, sid, owner_uid, ...) — the record's
+            ROLE lives on entity refs, not here.
+      identity_value:
+        description: 'The value that identifies the content, normalised: a hash in lower case, a SID in
+          upper case.'
+        annotations:
+          ecs_field: car.content.identity_value
+          es_type: keyword
+          ecs_note: the normalized content identity (the hash hex lowered, the SID uppered) — node_id
+            minus its kind prefix.
+      ref_count:
+        description: How many records of this build carry the identity.
+        range: integer
+        annotations:
+          ecs_field: car.content.ref_count
+          es_type: long
+          ecs_note: how many records of THIS load carried the identity (see the document_id note on last-write-wins).
+      properties:
+        description: 'What the records that carry the content say about it: the paths and signers of a
+          file, the names and hosts of an account.'
+        range: Any
+        annotations:
+          ecs_field: car.content.properties
+          es_type: flattened
+          ecs_note: 'the context the carrying records gave the node, unioned additively and capped (go/internal/derive
+            _PROP_CAP — a hash seen at many paths): file_path/image_path/ module_path/file_name/signer
+            for content files, user/hostname for accounts (relationships.yml derived.identities.<name>.properties).
+            Shape varies per kind, so flattened, like car.native.'
+      first_seen:
+        description: The time of the earliest record that carries the content, in UTC.
+        annotations:
+          ecs_field: '@timestamp'
+          es_type: date
+          ecs_also: car.content.first_seen
+          es_also_type: date
+          ecs_note: 'the earliest record carrying the content (go/internal/derive _seen). A node whose
+            carrying records have no parseable time is SKIPPED, exactly like the inferred stream (SKIP_NO_TIMESTAMP):
+            a data stream document needs its time axis; the node still reaches STIX, which has no such
+            constraint.'
+      last_seen:
+        description: The time of the latest record that carries the content, in UTC.
+        annotations:
+          ecs_field: car.content.last_seen
+          es_type: date
+          ecs_note: the latest carrying record's timestamp.
+enums:
+  RelationshipClass:
+    description: How a relationship is known.
+    permissible_values:
+      declared:
+        description: Read off a link that enrichment resolved from what the records state.
+      derived:
+        description: Worked out from a strong identity that two rows share.
+  InferredEnd:
+    description: The end of a relationship that is an inferred node.
+    permissible_values:
+      source:
+        description: The source end is a node no record shows.
+      target:
+        description: The target end is a node no record shows.

@@ -26,8 +26,8 @@ never a second, hand-written field table:
   - every `ecs:` / `also:` / `native: true` home in objects/<object>.yml is
     walked BACKWARDS to its CAR field name (`plan["groups"]`/`plan["natives"]`,
     the exact structures `_apply_object_fields` itself walks forwards);
-  - conventions.yml's `common_header` is inverted the same way for the 6
-    fields it maps generically (car_action, source_artefact, source_host,
+  - the header's projection (generated from the schema's header) is inverted
+    the same way for the 6 columns it maps generically (car_action, source_artefact, source_host,
     volume_guid, mac_address, device_serial); guid/owning_guid/link_confidence
     keep the per-field handling `_apply_header` itself gives them (see
     `_header_value` below — a direct mirror, one branch per irregular field);
@@ -157,9 +157,9 @@ def _header_value(doc: dict, name: str, field: str, header: dict, guid):
             return None
         if name == "process" and owning == guid:
             # on a process object event.id IS the guid and process.entity_id
-            # merely DUPLICATES it (conventions.yml common_header.guid.
-            # per_object.process: guid also wins process.entity_id, but only
-            # when owning_guid is absent) -- not an independent owning_guid.
+            # merely DUPLICATES it (the process object's addition to guid's
+            # home: guid also wins process.entity_id, but only when
+            # owning_guid is absent) -- not an independent owning_guid.
             # On every other object process.entity_id IS owning_guid, always.
             return None
         return owning
@@ -239,7 +239,7 @@ def invert_object(doc: dict) -> dict:
         raise ValueError(f"not a recognised logs-car object document (car.object={name!r})")
     conv = contract["conventions"]
     plan = contract["objects"][name]
-    header = conv.get("common_header") or {}
+    header = contract["header"]
 
     entry: dict = {"timestamp": _doc_get(doc, "car.timestamp"), "kind": "object", "object": name}
 
@@ -263,12 +263,12 @@ def invert_object(doc: dict) -> dict:
 
 
 # --------------------------------------------------------------------------- #
-# relationships.yml, inverted (mirrors _project_edge).
+# the relationship projection, inverted (mirrors _project_edge).
 # --------------------------------------------------------------------------- #
 def _invert_edge_fields(doc: dict, plan: dict) -> dict:
-    """{car field name: value} for every relationships.yml `fields:` entry.
+    """{car field name: value} for every `fields:` entry of the relationship projection.
     The byte-exact ORIGINAL comes from `also:` when it is typed differently
-    to the primary (relationships.yml's own verbatim-string companion,
+    to the primary (the relationship projection's own verbatim-string companion,
     car.rel.timestamp, alongside the coerced/reformatted @timestamp — the
     same id-reproducibility concern conventions.yml states for the object
     streams' own car.timestamp); the primary `ecs:` target otherwise
@@ -300,7 +300,7 @@ def invert_relationship(doc: dict) -> dict:
     """A logs-car.rel-* ES `_source` -> the RELATIONSHIP timeline entry
     the timeline (`go/internal/timeline`) makes of a row of
     `car_relationships.jsonl` -- the same 9 fields (not every
-    relationships.yml column: class/identity_key/inferred_end/
+    column of a relationship row: class/identity_key/inferred_end/
     corroborated_by ride along in the document but are not part of the
     timeline's own relationship-entry shape, so they are simply not among
     RELATIONSHIP_ENTRY_FIELDS). Every field is present even when null (the

@@ -23,9 +23,10 @@ assembled. This folder holds the tools that work on it.
 
 The engine is Go, and none of them imports it or runs it. What they need of
 the engine they take from what the engine writes (`ir.json`) or from the model's own files:
-the stored header and the relationship columns from the projection contract
-(`SSOT/model/projection/conventions.yml` and `relationships.yml`), the
-relationship rules from `SSOT/model/relationships/`, through `tree.py`.
+the stored header and the objects from the model generated from the schema
+(`go/internal/carmodel/car_model.json`), which also holds the columns of the
+relationship, inferred-node and content-node rows, and the relationship rules
+from `SSOT/model/relationships/`, through `tree.py`.
 
 `build.py` is the first of these to work from the schema, and the layers the
 others generate move to it one at a time (issue 158).
@@ -72,7 +73,8 @@ they read them. The Elastic loader and the STIX export use it, and so does
 | what | where it comes from |
 | --- | --- |
 | the CAR model: `objects()`, `object_fields()`, `actions()`, `header()` | the model generated from the schema, as the engine embeds it (`go/internal/carmodel/car_model.json`) |
-| each object's projection to ECS: `projection_objects()` | generated from the schema (`elastic/loader/car_projection.json`) |
+| the columns of the relationship, inferred-node and content-node rows: `rows()` | the same generated model (`car_model.json`, `rows`) |
+| the projection to ECS of the header, of each object and of those rows: `projection_header()`, `projection_objects()`, `projection_rows()` | generated from the schema (`elastic/loader/car_projection.json`) |
 | the strong identities: `identity()`, `accepts()`, `normalize()` | `SSOT/model/relationships/relationships.yml` |
 | a tree's rows: `read_jsonl()`, `read_object_jsonl()`, `read_events()` | the tree's own JSONL files |
 | values: `parse_ts()`, `to_int()` | no rule in them |

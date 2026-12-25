@@ -1,11 +1,12 @@
-// Package carmodel is the CAR object model the engine stores rows by: the row
-// header, and the objects in model order, each with its fields and its
-// actions.
+// Package carmodel is the model the engine stores rows by: the row header,
+// the CAR objects in model order, each with its fields and its actions, and
+// the columns of the rows that are not an object's (a relationship, an
+// inferred node, a content node).
 //
 // car_model.json is generated from the schema in SSOT/model/
 // (`python -m SSOT.utils.generator.build`), and `make drift` fails if it
-// differs. Nothing in this module writes a header column, an object or a
-// field name of its own.
+// differs. Nothing in this module writes a header column, an object, a field
+// name or a column of those rows of its own.
 package carmodel
 
 import (
@@ -32,6 +33,7 @@ type Model struct {
 	header  []string
 	objects []Object
 	index   map[string]int
+	rows    map[string][]string
 }
 
 var (
@@ -71,7 +73,11 @@ func parse(data []byte) (*Model, error) {
 	if len(header) == 0 {
 		return nil, fmt.Errorf("carmodel: the model has no header")
 	}
-	m := &Model{header: header, index: make(map[string]int, len(list))}
+	rows, err := rowColumns(doc)
+	if err != nil {
+		return nil, fmt.Errorf("carmodel: %w", err)
+	}
+	m := &Model{header: header, index: make(map[string]int, len(list)), rows: rows}
 	for i, ov := range list {
 		o, ok := ov.(*pyjson.Object)
 		if !ok {
@@ -97,6 +103,28 @@ func parse(data []byte) (*Model, error) {
 		m.index[name] = i
 	}
 	return m, nil
+}
+
+// rowColumns reads the columns of each kind of row that is not an object's,
+// by the name in its file's name.
+func rowColumns(doc *pyjson.Object) (map[string][]string, error) {
+	listed, _ := doc.Get("rows")
+	byName, ok := listed.(*pyjson.Object)
+	if !ok || byName.Len() == 0 {
+		return nil, fmt.Errorf("the model has no rows")
+	}
+	out := make(map[string][]string, byName.Len())
+	for _, name := range byName.Keys() {
+		columns, err := names(byName, name)
+		if err != nil {
+			return nil, fmt.Errorf("rows: %w", err)
+		}
+		if len(columns) == 0 {
+			return nil, fmt.Errorf("rows: %s has no columns", name)
+		}
+		out[name] = columns
+	}
+	return out, nil
 }
 
 // names returns the list of strings under key; an absent key is an empty list.
@@ -133,6 +161,12 @@ func (m *Model) InHeader(name string) bool {
 	}
 	return false
 }
+
+// Rows returns the columns, in stored order, of the named rows that are not
+// an object's: "relationships", "inferred" or "content", as in the name of the
+// file they are written to. It is nil for a name the model does not have (the
+// caller must not mutate).
+func (m *Model) Rows(name string) []string { return m.rows[name] }
 
 // Objects returns every object in model order (the caller must not mutate).
 func (m *Model) Objects() []Object { return m.objects }

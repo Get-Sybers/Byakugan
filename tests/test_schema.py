@@ -8,7 +8,9 @@
 - the fixtures are the contract (SSOT/fixtures/): the valid rows are accepted
   and the invalid ones rejected by the schema, and the engine's run-through
   agrees on the ones it can tell apart;
-- every row the engine builds from the test sources is valid against it.
+- every row the engine builds from the test sources is valid against it: the
+  rows of the objects, and the relationship, inferred-node and content-node
+  rows, whose columns are the schema's.
 """
 from __future__ import annotations
 
@@ -24,6 +26,7 @@ import yaml
 from linkml.generators.jsonschemagen import JsonSchemaGenerator
 
 import port_sources
+from engine import superset
 from go_engine import _REPO, _binary
 from SSOT.utils import tree
 from SSOT.utils.generator import build, build_data_model
@@ -44,16 +47,25 @@ def _json_schema() -> dict:
 
 
 @functools.lru_cache(maxsize=None)
-def _validator(obj: str) -> jsonschema.Draft201909Validator:
-    return jsonschema.Draft201909Validator({**_json_schema(), "$ref": f"#/$defs/{_model().objects[obj]}"})
+def _validator(cname: str) -> jsonschema.Draft201909Validator:
+    return jsonschema.Draft201909Validator({**_json_schema(), "$ref": f"#/$defs/{cname}"})
 
 
-def _errors(row: dict) -> list[str]:
-    """What the schema has against a stored row. `car_object`, which every
-    stored row carries after its columns, names the class the row is held to."""
+def _errors(row: dict, rows: str | None = None) -> list[str]:
+    """What the schema has against a stored row. A row of an object carries
+    `car_object` after its columns, which names the class it is held to. A
+    relationship, an inferred node or a content node is held to the class of
+    its `rows` (the name in its file's name)."""
     row = dict(row)
-    obj = row.pop("car_object")
-    return [f"{'.'.join(map(str, e.path)) or '(row)'}: {e.message}" for e in _validator(obj).iter_errors(row)]
+    cname = _model().rows[rows] if rows else _model().objects[row.pop("car_object")]
+    return [f"{'.'.join(map(str, e.path)) or '(row)'}: {e.message}" for e in _validator(cname).iter_errors(row)]
+
+
+def _rows_of(name: str) -> str | None:
+    """The rows a fixture is of, when it is not a row of an object: the first
+    part of its file's name (relationships.declared.yaml)."""
+    head = name.split(".", 1)[0]
+    return head if head in _model().rows else None
 
 
 def _fixtures(kind: str) -> list[tuple[str, dict]]:
@@ -64,19 +76,53 @@ def _fixtures(kind: str) -> list[tuple[str, dict]]:
     return out
 
 
+def _broken_copy(tmp_path, module: str, old: str, new: str) -> list[str]:
+    """The problems the build finds in a copy of the schema with one edit to one module."""
+    root = tmp_path / f"copy{len(list(tmp_path.iterdir()))}"
+    shutil.copytree(os.path.dirname(build.SCHEMA), root,
+                    ignore=shutil.ignore_patterns("sources", "schema", "__pycache__"))
+    path = root / module
+    text = path.read_text(encoding="utf-8")
+    assert text.count(old) == 1, (module, old)
+    path.write_text(text.replace(old, new), encoding="utf-8")
+    return build.problems(build.Model(str(root / "byakugan.yaml")))
+
+
 def test_the_schema_keeps_its_own_rules(tmp_path):
     assert build.problems(_model()) == []
-    # a copy with an annotation that is not in the vocabulary: the build says which, and where
-    shutil.copytree(os.path.dirname(build.SCHEMA), tmp_path / "model",
-                    ignore=shutil.ignore_patterns("sources", "schema", "__pycache__"))
-    module = tmp_path / "model" / "car" / "objects" / "process.yaml"
-    text = module.read_text(encoding="utf-8")
-    assert "          ecs_field: process.command_line\n" in text
-    module.write_text(text.replace("          ecs_field: process.command_line\n",
-                                   "          ecs_field: process.command_line\n          es_colour: blue\n"),
-                      encoding="utf-8")
-    found = build.problems(build.Model(str(tmp_path / "model" / "byakugan.yaml")))
-    assert found == ["Process.command_line: annotation `es_colour` is not in the vocabulary for a slot"]
+    # an annotation that is not in the vocabulary: the build says which, and where
+    assert _broken_copy(tmp_path, "car/objects/process.yaml",
+                        "          ecs_field: process.command_line\n",
+                        "          ecs_field: process.command_line\n          es_colour: blue\n") == [
+        "Process.command_line: annotation `es_colour` is not in the vocabulary for a slot"]
+    # a header column without its type
+    assert _broken_copy(tmp_path, "car/header.yaml", "          es_type: flattened\n", "") == [
+        "CarRow.native: a header column states its `ecs_field` and its `es_type`"]
+    # an object may add to a header column's home for its own rows; it may not move the column
+    found = _broken_copy(tmp_path, "car/objects/process.yaml",
+                         "          ecs_also: process.entity_id\n",
+                         "          ecs_also: process.entity_id\n          ecs_field: event.code\n")
+    assert len(found) == 1 and found[0].startswith("Process.guid: an object may add") and "`ecs_field`" in found[0]
+    # a document id is made from columns the row has
+    assert _broken_copy(tmp_path, "relationships/rows.yaml",
+                        "      es_document_id: sha1(source_host | source_guid |",
+                        "      es_document_id: sha1(source_host | no_such_column | source_guid |") == [
+        "Relationship: `es_document_id` names no_such_column, which is not one of its columns"]
+
+
+def test_the_header_projection_is_the_schemas():
+    """What the loader reads of the header is what the schema says on its columns."""
+    header = tree.projection_header()
+    assert list(header) == _model().header == tree.header()
+    assert header["timestamp"]["ecs"] == "@timestamp" and header["timestamp"]["type"] == "date"
+    # a closed set of values is an enum, and its numbers are the enum's
+    assert header["link_confidence"]["values"] == {"definitive": 1.0, "heuristic": 0.5}
+    assert header["link_confidence"]["also"] == ["labels.link_confidence"]
+    # the one object that adds to a column's home says so in its own module
+    assert {column: sorted(entry["per_object"]) for column, entry in header.items() if "per_object" in entry} == {
+        "guid": ["process"], "owning_guid": ["process"]}
+    assert header["guid"]["per_object"]["process"]["also"] == ["process.entity_id"]
+    assert header["guid"]["per_object"]["process"]["fallback"] is True
 
 
 def test_the_generated_files_are_the_ones_the_schema_gives():
@@ -99,11 +145,15 @@ def test_the_schema_holds_the_pinned_upstream_model():
 
 def test_the_schema_accepts_the_valid_fixtures_and_rejects_the_invalid_ones():
     valid, invalid = _fixtures("valid"), _fixtures("invalid")
-    assert len(valid) >= 5 and len(invalid) >= 4
+    assert len(valid) >= 9 and len(invalid) >= 8
     for name, row in valid:
-        assert _errors(row) == [], name
+        assert _errors(row, _rows_of(name)) == [], name
     for name, row in invalid:
-        assert _errors(row), f"{name} is accepted"
+        assert _errors(row, _rows_of(name)), f"{name} is accepted"
+    # each kind of row has a fixture on both sides
+    for kind in list(_model().rows) + ["process"]:
+        assert any(name.startswith(kind + ".") for name, _ in valid), kind
+        assert any(name.startswith(kind + ".") for name, _ in invalid), kind
 
 
 def _run_through(tmp_path, rows: list[dict]) -> subprocess.CompletedProcess:
@@ -117,16 +167,33 @@ def _run_through(tmp_path, rows: list[dict]) -> subprocess.CompletedProcess:
     return subprocess.run([_binary(), "verify", str(tree_dir)], capture_output=True, text=True, encoding="utf-8")
 
 
+def _object_rows(kind: str) -> list[dict]:
+    """The fixtures that are rows of an object: what the run-through checks."""
+    return [row for name, row in _fixtures(kind) if _rows_of(name) is None]
+
+
 def test_the_engine_accepts_the_valid_fixtures(tmp_path):
-    proc = _run_through(tmp_path, [row for _name, row in _fixtures("valid")])
+    proc = _run_through(tmp_path, _object_rows("valid"))
     assert proc.returncode == 0, proc.stdout[-800:]
 
 
 def test_the_engine_rejects_an_action_the_schema_does_not_have(tmp_path):
     unknown = dict(_fixtures("invalid"))["process.unknown-action.yaml"]
-    proc = _run_through(tmp_path, [row for _name, row in _fixtures("valid")] + [unknown])
+    proc = _run_through(tmp_path, _object_rows("valid") + [unknown])
     failed = [line.strip() for line in proc.stdout.splitlines() if line.strip().startswith("✗")]
     assert proc.returncode == 1 and len(failed) == 1 and "process" in failed[0] and "action" in failed[0], failed
+
+
+def test_the_engine_writes_the_rows_the_schema_declares():
+    """The columns of a relationship, an inferred node and a content node are
+    written once, in the schema. The engine embeds them, and the rows it
+    writes have exactly those keys, in that order."""
+    written = {"relationships": superset.REL_COLUMNS, "inferred": superset.INFERRED_COLUMNS,
+               "content": superset.CONTENT_COLUMNS}                # read off rows the engine writes
+    assert list(_model().rows) == list(written)
+    for rows, columns in written.items():
+        assert list(columns) == _model().columns(rows) == tree.rows(rows), rows
+        assert [f["car"] for f in tree.projection_rows()[rows]["fields"]] == tree.rows(rows)
 
 
 def test_every_row_the_engine_builds_is_valid_against_the_schema(tmp_path):
@@ -134,6 +201,7 @@ def test_every_row_the_engine_builds_is_valid_against_the_schema(tmp_path):
     builds.append(port_sources.build("bulk", port_sources.bulk_source(tmp_path, 1), None,
                                      str(tmp_path / "car-bulk"), derive_pass=True))
     rows, objects, wrong = 0, set(), []
+    others = dict.fromkeys(_model().rows, 0)
     for b in builds:
         for obj in tree.objects():
             for row in tree.read_jsonl(os.path.join(b.car_dir, f"car_{obj}.jsonl")):
@@ -141,6 +209,12 @@ def test_every_row_the_engine_builds_is_valid_against_the_schema(tmp_path):
                 objects.add(obj)
                 assert row["car_object"] == obj
                 wrong += [f"{b.name} {obj} {e}" for e in _errors(row)]
+        for kind in others:
+            for row in tree.read_jsonl(os.path.join(b.car_dir, f"car_{kind}.jsonl")):
+                others[kind] += 1
+                assert list(row) == tree.rows(kind)
+                wrong += [f"{b.name} {kind} {e}" for e in _errors(row, kind)]
     assert wrong == [], wrong[:5]
-    # the claim is about real rows, of most of the objects
+    # the claim is about real rows, of most of the objects and of each other kind of row
     assert rows >= 3000 and len(objects) >= 9, (rows, sorted(objects))
+    assert others["relationships"] >= 3000 and others["inferred"] >= 5 and others["content"] >= 20, others

@@ -6,7 +6,7 @@
 # The fields and their descriptions began as MITRE's (SSOT/model/sources/car, pinned).
 #
 # CAR to ECS:
-#   CAR `http` -> ECS 8.x url.* / http.* / user_agent.*. Header: ../conventions.yml.
+#   CAR `http` -> ECS 8.x url.* / http.* / user_agent.*. Header: ../header.yaml.
 #   Fields the loader derives from CAR data (not a CAR field of their own).
 
 id: https://github.com/Get-Sybers/Byakugan/model/car/objects/http

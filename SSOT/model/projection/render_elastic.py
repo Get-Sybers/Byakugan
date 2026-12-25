@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Render the repo-root `elastic/` config tree from the CAR->ECS projection contract.
 
-conventions.yml + objects/<object>.yml (13) + relationships.yml + inferred.yml
-+ content.yml + ecs_types.yml (this directory, SSOT/model/projection/) decide the
+The schema decides where the header's columns, each object's fields and the
+columns of the relationship, inferred-node and content-node rows go
+(SSOT/model/car/, SSOT/model/relationships/rows.yaml, generated into
+elastic/loader/car_projection.json), and conventions.yml + ecs_types.yml +
+rel_lookup.yml (this directory, SSOT/model/projection/) decide the rest of the
 projection; this renders that DECISION into Byakugan's Elastic config tree —
 the same configuration-as-data shape DX_DFIR's own elastic/ tree uses
 (templates/component, templates/index, dashboards/<space>/), committed output:
@@ -56,9 +59,6 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 CONVENTIONS_PATH = os.path.join(HERE, "conventions.yml")
 # each object's projection, generated from the schema (python -m SSOT.utils.generator.build)
 PROJECTION_PATH = os.path.join(REPO_ROOT, "elastic", "loader", "car_projection.json")
-RELATIONSHIPS_PATH = os.path.join(HERE, "relationships.yml")
-INFERRED_PATH = os.path.join(HERE, "inferred.yml")
-CONTENT_PATH = os.path.join(HERE, "content.yml")
 REL_LOOKUP_PATH = os.path.join(HERE, "rel_lookup.yml")
 ECS_TYPES_PATH = os.path.join(HERE, "ecs_types.yml")
 ELASTIC_DIR = os.path.join(REPO_ROOT, "elastic")
@@ -125,69 +125,61 @@ def _component_meta(contract: dict, extra_sources: list[str]) -> dict:
         "version": contract.get("version"),
         "source": ["SSOT/model/projection/conventions.yml", *extra_sources],
         "generated_by": "python SSOT/model/projection/render_elastic.py",
-        "recompute_on": ("any change to an object in the schema (SSOT/model/car/objects/*.yaml) or to the "
-                         "projection (conventions.yml, ecs_types.yml, relationships.yml, inferred.yml)"),
+        "recompute_on": ("any change to the schema (SSOT/model/car/, SSOT/model/relationships/rows.yaml) or to "
+                         "the projection (conventions.yml, ecs_types.yml, rel_lookup.yml)"),
     }
 
 
 # --------------------------------------------------------------------------- #
-# The common header — go/internal/store HEADER, conventions.yml common_header.
-# Hardcoded (rather than derived) because the CAR-name aliases and the
-# verbatim-timestamp companion (car.timestamp) are RENDERING conventions this
-# phase introduces, not structured data conventions.yml itself carries; every
-# path below traces to one common_header entry (see the comment on each).
+# The common header. Every column's home and type is the schema's
+# (SSOT/model/car/header.yaml), generated into car_projection.json's `header`;
+# the constants are conventions.yml's. Nothing of either is written again here.
 # --------------------------------------------------------------------------- #
-# path -> ES type. One entry per common_header field's PRIMARY target, plus
-# link_confidence's `also:` (labels.link_confidence) and the verbatim-string
-# evidence-timestamp companion (car.timestamp, matching the pattern
-# relationships.yml/inferred.yml use for their own primary date field).
-_HEADER_CONCRETE: dict[str, str] = {
-    "@timestamp": "date",                    # timestamp
-    "event.kind": "keyword",                 # constant (conventions.yml constants)
-    "event.module": "keyword",               # constant
-    "event.dataset": "keyword",              # constant (per-object value; keyword here, not
-                                             # constant_keyword — it varies per object stream)
-    "event.action": "keyword",               # car_action
-    "event.provider": "keyword",             # source_artefact
-    "event.id": "keyword",                   # guid
-    "event.ingested": "date",                # loader-stamped (not a CAR field)
-    "host.name": "keyword",                  # source_host
-    "labels.link_confidence": "keyword",     # link_confidence also:
-    "ecs.version": "keyword",                # constant
-    "data_stream.type": "constant_keyword",  # constant
-    "data_stream.dataset": "constant_keyword",  # constant
-    "data_stream.namespace": "constant_keyword",  # loader-chosen, constant per index
-    "car.object": "keyword",                 # constant (the CAR object name; absent on rel/inferred)
-    "car.link_confidence": "float",          # link_confidence
-    "car.volume_guid": "keyword",            # volume_guid
-    "car.mac_address": "keyword",            # mac_address
-    "car.device_serial": "keyword",          # device_serial
-    "car.timestamp": "keyword",              # timestamp, verbatim (id-reproducibility companion)
-    "car.native": "flattened",               # native
-    # owning_guid's PRIMARY target (conventions.yml: "the owning process IS
-    # process.entity_id"), for every object — not process-specific. Declared
-    # here, in the header, so the car.owning_guid alias below has something
-    # real to point at; objects/process.yml must not redeclare it (dedup, see
-    # object_targets()).
-    "process.entity_id": "keyword",
-}
-
-# car.<original-header-name> -> its ECS home, for every header field whose CAR
-# name differs from its ECS/custom path. (volume_guid, mac_address,
-# device_serial, link_confidence and native already share their CAR name with
-# their car.* home, so they need no alias.)
-_HEADER_ALIASES: dict[str, str] = {
-    "car.guid": "event.id",
-    "car.car_action": "event.action",
-    "car.source_artefact": "event.provider",
-    "car.source_host": "host.name",
-    "car.owning_guid": "process.entity_id",
+# What the loader puts on every document besides the row's columns and the
+# constants: when it indexed the document, the namespace it was given, and the
+# timestamp as the row has it, beside @timestamp (so a document id can be
+# worked out again from the document).
+_LOADER_STAMPED: dict[str, str] = {
+    "event.ingested": "date",
+    "data_stream.namespace": "constant_keyword",
+    "car.timestamp": "keyword",
 }
 
 
-def render_header(contract: dict) -> tuple[dict, set[str]]:
-    flat: dict[str, dict] = {p: {"type": t} for p, t in _HEADER_CONCRETE.items()}
-    for alias_path, target in _HEADER_ALIASES.items():
+def header_targets(header: dict, constants: dict, ecs_types: dict) -> tuple[dict[str, str], dict[str, str]]:
+    """(concrete {path: ES type}, aliases {car.<column>: its home}) for the
+    header component.
+
+    Concrete: each column's home, with the type the schema states; its copies,
+    and the copies an object adds for its own rows (typed by ecs_types.yml);
+    the constants (a data_stream.* field is a constant_keyword, as in every
+    Elastic data stream; the others vary by stream, so they are keywords); and
+    what the loader stamps.
+
+    Aliases: a column whose home is not car.<column> gets that name as an
+    alias of its home, so a query can use the CAR name. The timestamp is the
+    exception: car.timestamp is its own field, the value as the row has it."""
+    concrete: dict[str, str] = {}
+    aliases: dict[str, str] = {}
+    for column, entry in header.items():
+        concrete[entry["ecs"]] = entry["type"]
+        copies = list(entry.get("also") or [])
+        for override in (entry.get("per_object") or {}).values():
+            copies += override.get("also") or []
+        for also in copies:
+            concrete.setdefault(also, _ecs_type(also, ecs_types))
+        if entry["ecs"] != f"car.{column}" and column != "timestamp":
+            aliases[f"car.{column}"] = entry["ecs"]
+    for path in constants:
+        concrete.setdefault(path, "constant_keyword" if path.startswith("data_stream.") else "keyword")
+    concrete.update(_LOADER_STAMPED)
+    return concrete, aliases
+
+
+def render_header(contract: dict, header: dict, constants: dict, ecs_types: dict) -> tuple[dict, set[str]]:
+    concrete, aliases = header_targets(header, constants, ecs_types)
+    flat: dict[str, dict] = {p: {"type": t} for p, t in concrete.items()}
+    for alias_path, target in aliases.items():
         flat[alias_path] = {"type": "alias", "path": target}
     body = {
         "template": {
@@ -200,10 +192,9 @@ def render_header(contract: dict) -> tuple[dict, set[str]]:
                 "properties": _nest(flat),
             },
         },
-        "_meta": _component_meta(contract, []),
+        "_meta": _component_meta(contract, ["SSOT/model/car/header.yaml"]),
     }
-    header_paths = set(_HEADER_CONCRETE) | set(_HEADER_ALIASES)
-    return body, header_paths
+    return body, set(concrete) | set(aliases)
 
 
 # --------------------------------------------------------------------------- #
@@ -274,8 +265,8 @@ def render_object_component(name: str, doc: dict, ecs_types: dict, header_paths:
 
 
 # --------------------------------------------------------------------------- #
-# relationships.yml / inferred.yml component templates — every field entry
-# already carries its own explicit type: (no ecs_types.yml lookup needed).
+# The relationship, inferred-node and content-node component templates —
+# every column states its own type in the schema (no ecs_types.yml lookup).
 # --------------------------------------------------------------------------- #
 def render_edge_component(doc: dict, header_paths: set[str], contract: dict,
                           source_path: str) -> dict:
@@ -526,17 +517,17 @@ def render_all() -> tuple[dict[str, str], list[str]]:
     conventions = _load(CONVENTIONS_PATH)
     contract = conventions.get("contract") or {}
     with open(PROJECTION_PATH, encoding="utf-8") as fh:
-        objects: dict[str, dict] = dict(sorted(json.load(fh)["objects"].items()))
-    relationships = _load(RELATIONSHIPS_PATH)
-    inferred = _load(INFERRED_PATH)
-    content = _load(CONTENT_PATH)
+        generated = json.load(fh)
+    header: dict[str, dict] = generated["header"]
+    objects: dict[str, dict] = dict(sorted(generated["objects"].items()))
+    relationships, inferred, content = (generated["rows"][name] for name in ("relationships", "inferred", "content"))
     rel_lookup = _load(REL_LOOKUP_PATH)
     ecs_types = (_load(ECS_TYPES_PATH) or {}).get("types") or {}
 
     files: dict[str, str] = {}
     warnings: list[str] = []
 
-    header_body, header_paths = render_header(contract)
+    header_body, header_paths = render_header(contract, header, conventions.get("constants") or {}, ecs_types)
     files[f"templates/component/{HEADER_COMPONENT}.json"] = _dump_json(header_body)
 
     for name, doc in objects.items():
@@ -547,9 +538,10 @@ def render_all() -> tuple[dict[str, str], list[str]]:
         files[f"templates/index/logs-car-{name}.json"] = _dump_json(
             render_index_template(f"logs-car.{name}-*", f"logs-car@{name}", extra_sources, contract))
 
-    for stream, doc, source in (("rel", relationships, "SSOT/model/projection/relationships.yml"),
-                                ("inferred", inferred, "SSOT/model/projection/inferred.yml"),
-                                ("content", content, "SSOT/model/projection/content.yml")):
+    rows_source = "SSOT/model/relationships/rows.yaml"
+    for stream, doc, source in (("rel", relationships, rows_source),
+                                ("inferred", inferred, rows_source),
+                                ("content", content, rows_source)):
         files[f"templates/component/logs-car@{stream}.json"] = _dump_json(
             render_edge_component(doc, header_paths, contract, source))
         files[f"templates/index/logs-car-{stream}.json"] = _dump_json(render_index_template(

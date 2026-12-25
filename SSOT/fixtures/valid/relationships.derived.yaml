@@ -1,0 +1,16 @@
+# A derived edge: two rows share a strong identity, and the rows that say so are listed.
+timestamp: '2020-01-01T00:00:00.0000000Z'
+source_host: HOST01
+relationship: created
+source_object: user_account
+source_guid: sid:S-1-5-21-1-2-3-1000
+target_object: user_session
+target_guid: user_session-HOST01-Security-1234
+confidence: definitive
+method: actor_sid
+class: derived
+identity_key: uid
+inferred_end: null
+corroborated_by:
+- user_session-HOST01-Security-1234
+properties: null

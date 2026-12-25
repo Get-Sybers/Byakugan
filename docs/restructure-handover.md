@@ -192,20 +192,23 @@ Built as the design doc describes, in the repository's own layout:
 | the annotation vocabulary, and the lint that rejects unknown keys | `VOCABULARY` in `build.py`; the table in `SSOT/model/README.md` |
 | CI: lint, fixtures, build, consumer tests | `make drift`, a CI step, `tests/test_schema.py` |
 
-What is in the schema: the row header (11 columns), the 13 objects with their
-219 fields and their actions, and where each field goes in Elasticsearch
-(its ECS field, its copies, or that it is native and why; each action's
-`event.type`).
+What is in the schema: every row the engine writes. The row header (11
+columns), the 13 objects with their 219 fields and their actions, and the
+relationship, inferred-node and content-node rows (14, 11 and 8 columns),
+with where each column and field goes in Elasticsearch (its ECS field, its
+copies, or that it is native and why; each action's `event.type`).
 
 What is generated from it, and who uses it:
 
-- `go/internal/carmodel/car_model.json`: the Go engine embeds it. The header
-  and the object list that were written out in Go code (`store.Header`,
-  `verify.Objects`) are gone: both come from this file. The Python tools read
-  the same file (`SSOT/utils/tree.py`).
+- `go/internal/carmodel/car_model.json`: the Go engine embeds it. The header,
+  the object list and the three column lists that were written out in Go code
+  (`store.Header`, `verify.Objects`, `superset.RelColumns` and its two
+  siblings) are gone: all come from this file. The Python tools read the same
+  file (`SSOT/utils/tree.py`).
 - `elastic/loader/car_projection.json`: the loader projects by it, the
   projection's validator checks it, and `render_elastic.py` renders the
-  `logs-car@<object>` templates from it.
+  `logs-car@header`, `logs-car@<object>`, `@rel`, `@inferred` and `@content`
+  templates from it.
 
 What it replaced, all deleted: the 13 generated object files
 (`SSOT/model/car/objects/*.yml`), the 13 hand-written projection files
@@ -232,8 +235,23 @@ Things to know:
   event log and `100` from a memory image). The schema says so: such a field
   is `any_of` the two. Making the engine write one kind is a change to what
   it writes, to make on purpose.
-- **The header's Elasticsearch homes are still in `conventions.yml`**, keyed
-  by column. The columns themselves are the schema's.
+- **The header's Elasticsearch homes are on its columns**, in
+  `car/header.yaml`, and the process object's two additions to them are in
+  its own module. The `common_header` block of `conventions.yml` and the
+  header tables that were written out again in `render_elastic.py` are gone;
+  the generated header was compared with the block before it was deleted,
+  and the header template's mappings did not change. `link_confidence` is an
+  enum (`LinkConfidence`), whose values carry the number each is stored as.
+- **The relationship, inferred-node and content-node rows are in the
+  schema** (`SSOT/model/relationships/rows.yaml`), with their Elasticsearch
+  homes. The engine's three column lists are generated into `car_model.json`
+  (`rows`) and no longer written in Go. The three hand-written projection
+  files, the copies of the lists in `validate.py`, the test that compared the
+  copies and the generated snapshot `superset/relationship-schema.yml` are
+  gone. Each generated projection was compared with its hand-written file
+  before the file was deleted, and every relationship and node the engine
+  builds in the tests (about 3,900) is valid against the schema. The
+  constants a stream is stamped with are written once, in `conventions.yml`.
 - **MITRE is upstream, not the source.** `build_data_model.py` still reads
   the pinned files, for the superset, and `tests/test_schema.py` fails when
   the schema's objects, fields or actions differ from them.
@@ -575,8 +593,8 @@ What 9c settled:
   every import against the package and lists the files outside the engine
   that reach in. It lists none.
 - **Model facts the generators took from engine code come from the model.**
-  The stored header is the key order of `common_header` in
-  `SSOT/model/projection/conventions.yml`; the relationship columns are the
+  The stored header is the schema's (`SSOT/model/car/header.yaml`, read as
+  the generated `car_model.json`); the relationship columns are the
   `fields` of `projection/relationships.yml`; the relationship and cascade
   rules are the YAML files themselves. `tree.py` reads them all.
 - **Four pieces of the old package were generator code all along**, and
@@ -786,7 +804,7 @@ updated. What is worth knowing afterwards:
 
 - **A check that cannot fail.** `make drift` runs
   `python SSOT/model/generate.py --check`, but the script has no check mode:
-  it rewrites its outputs and exits 0. Hand edits to the 5 files it still
+  it rewrites its outputs and exits 0. Hand edits to the 4 files it still
   writes under `SSOT/model/superset/` and `SSOT/model/relationships/` pass
   every check and the whole test suite. (The 13 object files it wrote are
   gone: the schema replaced them, and `build.py --check` is a real check.)

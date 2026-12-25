@@ -6,7 +6,7 @@
 # The fields and their descriptions began as MITRE's (SSOT/model/sources/car, pinned).
 #
 # CAR to ECS:
-#   CAR `registry` -> ECS 8.x registry.*. Header: ../conventions.yml.
+#   CAR `registry` -> ECS 8.x registry.*. Header: ../header.yaml.
 
 id: https://github.com/Get-Sybers/Byakugan/model/car/objects/registry
 name: car_registry

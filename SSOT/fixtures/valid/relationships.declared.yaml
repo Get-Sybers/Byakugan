@@ -1,0 +1,17 @@
+# A declared edge: a process did something to a file, and the link is one the records state.
+# All of its columns are written, the empty ones too.
+timestamp: '2024-06-01T00:00:06Z'
+source_host: WORKSTATION1
+relationship: loaded
+source_object: process
+source_guid: proc-fffff8a000002080
+target_object: module
+target_guid: mod-fffff8a000003000
+confidence: definitive
+method: native_guid
+class: declared
+identity_key: null
+inferred_end: null
+corroborated_by: null
+properties:
+  base_address: '0x7ffe0000'

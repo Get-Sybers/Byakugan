@@ -16,10 +16,13 @@ A projection is a *decision* (which ECS field is the honest home for
 `thread.start_address`? none — so it stays native), and decisions are
 authored, reviewed and versioned by hand.
 
-**Where each field of an object goes is written on the field itself, in the
-schema** (`SSOT/model/car/objects/<object>.yaml`), so a field and its home
-cannot drift apart: there is one list of fields. What is written in this
-folder is what is not per field. `validate.py` holds all of it to the model
+**Where each column and field goes is written on it, in the schema**: the
+header's columns (`SSOT/model/car/header.yaml`), each object's fields
+(`SSOT/model/car/objects/<object>.yaml`), and the columns of the
+relationship, inferred-node and content-node rows
+(`SSOT/model/relationships/rows.yaml`). So a column and its home cannot drift
+apart: there is one list of each. What is written in this folder is what is
+not per column or per field. `validate.py` holds all of it to the model
 and fails the build on drift.
 
 ## Layout
@@ -27,14 +30,14 @@ and fails the build on drift.
 ```text
 SSOT/model/projection/
 ├── README.md                      this file
-├── conventions.yml                cross-cutting rules: the common header, data-stream shape,
+├── conventions.yml                cross-cutting rules: data-stream shape, the constants,
 │                                  the car.* custom namespace, precedence/coercion rules
-│                                  (each object's fields are in the schema: ../car/objects/<object>.yaml)
-├── relationships.yml              relationship-timeline row (REL_COLUMNS) -> logs-car.rel-* (the edge timeline)
-├── inferred.yml                   inferred-node row (INFERRED_COLUMNS) -> logs-car.inferred-*
-├── content.yml                    content-node row (CONTENT_COLUMNS) -> logs-car.content-*
+│                                  (the header, each object's fields and the relationship,
+│                                  inferred-node and content-node rows are in the schema:
+│                                  ../car/header.yaml, ../car/objects/<object>.yaml,
+│                                  ../relationships/rows.yaml)
 ├── rel_lookup.yml                 the car-relationships LOOKUP index (one row per edge-endpoint) — a
-│                                  NATIVE-Elastic ES|QL LOOKUP JOIN layer over relationships.yml's edges
+│                                  NATIVE-Elastic ES|QL LOOKUP JOIN layer over the relationship rows
 ├── ecs_types.yml                  mapping-type overrides (date/long/ip/float/boolean) for the
 │                                  non-keyword targets the objects' fields and the rows here use
 ├── validate.py                    the drift check (pyyaml only) — exit 1 on any problem
@@ -50,33 +53,42 @@ elastic/                           GENERATED, committed (see elastic/README.md)
 
 ## The shape of the contract
 
-### `conventions.yml`
+### The header: in the schema
+
+Each column's home is on the column, in `SSOT/model/car/header.yaml`
+(`ecs_field`, `es_type`, `ecs_also`, `ecs_note`). The decisions:
 
 - **Identity.** `timestamp → @timestamp`, `car_action → event.action` (the CAR
   verb, verbatim), `guid → event.id` (and, for `process`, `process.entity_id`),
   `owning_guid → process.entity_id` (the owning/acting process — in ECS the
   `process.*` block on a file/registry/module/… event *is* the process that
-  acted), `parent_guid → process.parent.entity_id` (a MITRE `process` field, in
-  `objects/process.yml`).
+  acted), `parent_guid → process.parent.entity_id` (a MITRE `process` field, on
+  the process object). The process object's addition to `guid`'s home is in its
+  own module, on `guid`.
 - **Provenance / scope.** `source_artefact → event.provider`,
   `source_host → host.name`; `event.dataset` / `data_stream.dataset` are the
   constant `car.<object>`.
 - **Confidence.** `link_confidence → car.link_confidence` (float:
-  `definitive = 1.0`, `heuristic = 0.5`) plus the verbatim word in
-  `labels.link_confidence`. Deliberately *not* `event.risk_score` — it measures
+  `definitive = 1.0`, `heuristic = 0.5`, the `es_value` of each value of the
+  `LinkConfidence` enum) plus the verbatim word in `labels.link_confidence`. Deliberately *not* `event.risk_score` — it measures
   the owner/parent join, not event risk, and the Detection Engine's
   `risk_score_mapping` would otherwise read it as such.
 - **Native.** `native → car.native` (ECS `flattened`): the source-evidence bag,
   keys verbatim. CAR *object* fields ECS cannot home land at
   `car.<object>.<field>` with a declared type. **Nothing homeless is dropped.**
-- **Rules** the object files rely on: `one_home`, `fallback` (explicit
+
+### `conventions.yml`
+
+- **The custom namespace**: every `car.*` path, declared. A header column whose
+  home is a `car.*` path must be declared there, with the same type.
+- **Rules** the projection relies on: `one_home`, `fallback` (explicit
   precedence when two CAR fields share an ECS target), `coercion` (an
   unparseable value for a typed ECS field is kept verbatim under `car.*`),
   `verbatim` (only ECS-demanded normalisations, each called out on its entry),
   `nulls`, `event_action`.
 - The **data-stream shape** (`logs-car.<object>-<namespace>`, the constants
-  stamped on every document, a recommended deterministic `_id`) and the default
-  `event.category` per object.
+  stamped on every document, a recommended deterministic `_id`). Each object's
+  `event.category` is on its class, in the schema (`ecs_category`).
 
 ### An object's fields: in the schema
 
@@ -151,7 +163,7 @@ a bad mapping is worse than an honest `native`.
 
 ```sh
 python SSOT/model/projection/validate.py      # exit 1 + a problem list on drift; one-line summary on success
-pytest -q tests/test_projection_contract.py tests/test_projection_rel_drift.py tests/test_projection_rel_lookup.py   # the same, as tests
+pytest -q tests/test_projection_contract.py tests/test_projection_rel_lookup.py tests/test_schema.py   # the same, as tests
 ```
 
 `validate.py` asserts: every CAR object has a file and there is no orphan
@@ -160,7 +172,7 @@ object does not have; every common-header field is projected; `ecs:` paths are
 ECS-shaped (a known ECS 8.x top-level field set — `car.*` homes must be
 `native: true`, never an `ecs:` path); shared targets declare `fallback: true`;
 `event_defaults` cover every `car_action` and only those; `derived:` sources
-exist. The same run also checks `relationships.yml` / `inferred.yml`: their
+exist. The same run also checks the projections of the relationship, inferred-node and content-node rows: their
 `fields:` cover exactly the exported `relationship` / `inferred_node`
 column lists (no dup, no unknown key), every entry's `type:` (or an
 `ecs_types.yml` match) is explicit, the `document_id.recipe` names real source
@@ -177,8 +189,9 @@ index would reject any drift).
 ## Rendered assets
 
 `render_elastic.py` (pyyaml only, like `validate.py`) renders the contract —
-`conventions.yml` + the objects' fields (generated from the schema) + `relationships.yml` + `inferred.yml` +
-`content.yml` + `ecs_types.yml` — into the repo-root **`elastic/`** config
+what the schema generates (the header, the objects' fields, the relationship,
+inferred-node and content-node rows) + `conventions.yml` + `ecs_types.yml` +
+`rel_lookup.yml` — into the repo-root **`elastic/`** config
 tree (committed output, drift-gated), laid out the way DX_DFIR's own
 `elastic/` tree is so either deployer can walk it — `byakugan load --setup`
 (from the engine's checkout or the baked image) or a stack role that deploys
@@ -238,17 +251,17 @@ manifest is (only `templates/` and `dashboards/` are the renderer's;
 assets' own internal consistency (every column/sort/timeField resolves against
 the rendered mappings of the streams its data view matches, references resolve
 within the space, ids are unique, `space.json` is API-shaped);
-`tests/test_projection_rel_drift.py` checks
-`relationships.yml`/`inferred.yml`/`content.yml` against the *live* superset.py
-row shapes, not just their own declared coverage.
+`tests/test_schema.py` holds the rows the engine really writes (their keys,
+their order and their values) to the schema's relationship, inferred-node and
+content-node rows.
 
 ## Changing it
 
 - **A new field** is added to its object in the schema, with its decision on
   it: the build fails on a field that has neither an `ecs_field` nor
   `es_native`.
-- **A mapping decision** changes on the field in the schema (or, for the
-  header, in `conventions.yml`), followed by `make regen`; bump `contract.version` in `conventions.yml` when a target
+- **A mapping decision** changes on the field or the header column in the
+  schema, followed by `make regen`; bump `contract.version` in `conventions.yml` when a target
   field *path* changes — the loader and any rule written against the old path
   need to know.
 - Do not add a `car.*` path as an `ecs:` target; mark the field `native: true`

@@ -6,7 +6,7 @@
 # The fields and their descriptions began as MITRE's (SSOT/model/sources/car, pinned).
 #
 # CAR to ECS:
-#   CAR `module` -> ECS 8.x dll.* (+ a file.* copy). Header: ../conventions.yml.
+#   CAR `module` -> ECS 8.x dll.* (+ a file.* copy). Header: ../header.yaml.
 #   ECS dll.* is the loaded library; Elastic's Sysmon 7 mapping double-homes it
 #   as file.* too, and prebuilt rules query both — so `also:` copies keep the
 #   module queryable either way. process.* is the process that loaded it.

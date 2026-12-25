@@ -6,7 +6,7 @@
 # The fields and their descriptions began as MITRE's (SSOT/model/sources/car, pinned).
 #
 # CAR to ECS:
-#   CAR `email` -> ECS 8.x email.* (ECS >= 8.1). Header fields: see ../conventions.yml.
+#   CAR `email` -> ECS 8.x email.* (ECS >= 8.1). Header: ../header.yaml.
 #   ECS distinguishes envelope sender (email.sender) from header From (email.from)
 #   but has ONE recipient list (email.to): the envelope recipient wins it, the
 #   header To falls back / overflows.

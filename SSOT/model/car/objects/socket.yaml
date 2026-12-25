@@ -6,7 +6,7 @@
 # The fields and their descriptions began as MITRE's (SSOT/model/sources/car, pinned).
 #
 # CAR to ECS:
-#   CAR `socket` -> ECS 8.x network.* / source.* / destination.*. Header: ../conventions.yml.
+#   CAR `socket` -> ECS 8.x network.* / source.* / destination.*. Header: ../header.yaml.
 #   Perspective (host-centric, as Sysmon 3 / auditd): the LOCAL end of the
 #   socket is source.*, the REMOTE end is destination.* — so a bind/listen row
 #   carries only source.ip/port.

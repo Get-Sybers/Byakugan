@@ -1,8 +1,8 @@
 # `elastic/` — Byakugan's Elastic config tree
 
 **Generated. Committed. Drift-gated.** Rendered from the model: where each
-field of an object goes is written on the field in the schema
-([`SSOT/model/car/objects/`](../SSOT/model/README.md#the-schema)), and the rest
+header column and each field of an object goes is written on it in the schema
+([`SSOT/model/car/`](../SSOT/model/README.md#the-schema)), and the rest
 of the CAR → ECS contract is in [`SSOT/model/projection/`](../SSOT/model/projection/README.md).
 `python -m SSOT.utils.generator.build` writes the objects' projection
 (`loader/car_projection.json`), and
@@ -55,7 +55,7 @@ The relationships Byakugan derives reach Elastic two ways, and the second is
 `dx byakugan export-timeline` (`byakugan timeline`) writes:
 
 - **`logs-car.rel-<namespace>`** — the relationship *timeline* stream
-  (`relationships.yml`): one flat `source →verb→ target` edge document per
+  (the schema's `Relationship` row, `SSOT/model/relationships/rows.yaml`): one flat `source →verb→ target` edge document per
   edge, interleaved with the object events on the `@timestamp` axis. What the
   export-timeline union reads.
 - **`car-relationships-<namespace>`** — a native-Elastic **lookup index**
@@ -160,8 +160,9 @@ python SSOT/model/projection/render_elastic.py --check    # CI: byte-compare aga
 pytest -q tests/test_projection_contract.py tests/test_kibana_assets.py
 ```
 
-A projection decision changes on a field in the schema (`SSOT/model/car/objects/`),
-or in `SSOT/model/projection/` for what is not per field (see its README); this
+A projection decision changes on a header column or a field in the schema
+(`SSOT/model/car/`), or in `SSOT/model/projection/` for what is not per column
+or per field (see its README); this
 tree is re-rendered and committed with it. `--check` refuses a missing,
 drifted or orphan file under `templates/` and `dashboards/` (this README is the
 one hand-written file here). The live proof — real templates, the real space,

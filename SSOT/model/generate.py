@@ -12,9 +12,6 @@ runs — nothing here re-implements the schema:
 
     SSOT/model/superset/model-objects.yml       the CAR+ATT&CK object catalogue (~38)
     SSOT/model/superset/relationship-types.yml  the ATT&CK relationship vocabulary (~243)
-    SSOT/model/superset/relationship-schema.yml the relationship-instance row shape
-                                     (the columns SSOT/model/projection/relationships.yml
-                                     declares, which are the engine's own)
     SSOT/model/spindle/identity.yml       the spindle row-identity registry (the IR's
                                      spindle section + the spindle.yml notes) resolved against the maps
     SSOT/model/spindle/record.yml         the shape of a spindle — a minted-identity CAR row
@@ -171,26 +168,6 @@ def gen_relationship_types() -> int:
                "# cascade vocabulary; cascade_relationships.yml maps our joins onto it."),
            _yaml({"relationship_types": ordered}))
     return len(rels)
-
-
-def gen_relationship_schema() -> None:
-    """The relationship-instance row shape: the columns the projection
-    contract declares (SSOT/model/projection/relationships.yml), which are
-    the ones the engine writes (go/internal/superset, RelColumns). The column
-    list itself IS the schema."""
-    cols = [{"name": name} for name in tree.relationship_columns()]
-    schema = {"relationship_instance": {
-        "columns": cols,
-        "description": ("One row per materialized edge: a source_object "
-                        "--relationship--> target_object instance, timestamped and "
-                        "pointing back at the object events by guid. See "
-                        "go/internal/superset (RelColumns)."),
-    }}
-    _write(os.path.join(_HERE, "superset", "relationship-schema.yml"),
-           _superset_yaml_header(
-               "The relationship-instance row shape: the columns the engine writes\n"
-               "# (go/internal/superset), as SSOT/model/projection/relationships.yml declares them."),
-           _yaml(schema))
 
 
 # --------------------------------------------------------------------------- #
@@ -423,13 +400,12 @@ def gen_l1_physical() -> str:
 def main() -> int:
     n_obj = gen_model_objects()
     n_rel = gen_relationship_types()
-    gen_relationship_schema()
     n_pairs, n_edges = gen_relationships()
     n_sp = gen_spindle()
     ddl = gen_l1_physical()
     print(f"SSOT/model/ materialized: "
           f"{n_obj} superset model-objects | {n_rel} relationship-types | "
-          f"relationship-schema | declared/derived relationships "
+          f"declared/derived relationships "
           f"({n_pairs} (object, action) pairs, {n_edges} special edges) | "
           f"{n_sp} spindle files")
     print(f"L1-physical DDL: {os.path.relpath(ddl, _ROOT)}")

@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
 """Validate the CAR->ECS projection contract against the CAR model.
 
-Each object's projection is written on its fields in the schema
-(SSOT/model/car/objects/<object>.yaml) and reaches this script as the file
-generated from it (elastic/loader/car_projection.json), in the shape the
-`objects/<object>.yml` files had. The conventions, the ECS type table and the
-relationship, inferred and content projections are still written by hand
-here. This script holds them all to the model — any drift is a non-zero exit:
+The header's projection and each object's are written in the schema, on the
+header's columns (SSOT/model/car/header.yaml), on each object's fields
+(SSOT/model/car/objects/<object>.yaml) and on the columns of the relationship,
+inferred-node and content-node rows (SSOT/model/relationships/rows.yaml), and
+reach this script as the file generated from them
+(elastic/loader/car_projection.json), in the shape the hand-written files
+had. The conventions, the ECS type table and the relationship lookup index are
+still written by hand here. This script holds them all to the model — any
+drift is a non-zero exit:
 
   * every CAR object has an objects/<object>.yml, and there is no orphan file;
   * every object_field of every object has exactly ONE projection entry —
     mapped (`ecs: <path>`) or explicitly homeless (`native: true` + `rationale`
     + `type`) — and no entry names a CAR field the object does not have;
-  * conventions.yml projects every common_header field exactly once, and its
-    per-object overrides / custom-namespace roots name real objects / fields;
+  * every header column is projected exactly once, and its per-object
+    overrides / custom-namespace roots name real objects / fields;
   * every `ecs:` path looks like ECS (lower-case dotted, a known ECS 8.x
     top-level field set); custom homes are expressed as `native: true`, never
     as an `ecs:` path under `car.`;
@@ -23,22 +26,22 @@ here. This script holds them all to the model — any drift is a non-zero exit:
     object (and only those); outcome sources name real actions / fields;
   * `derived:` entries build from real header / object fields.
 
-relationships.yml / inferred.yml (the superset.db `relationship` /
-`inferred_node` projections) and ecs_types.yml (the non-keyword mapping-type
-overrides) are checked too, on their own terms (validate_edges):
+The projections of the relationship, inferred-node and content-node rows and
+ecs_types.yml (the non-keyword mapping-type overrides) are checked too, on
+their own terms (validate_edges):
 
-  * their `fields:` cover exactly the source table's column list — no
-    duplicate, no unknown key, no column left unprojected;
+  * their `fields:` cover exactly the row's columns, as the model has them —
+    no duplicate, no unknown key, no column left unprojected;
   * every field entry names an `ecs:` target and a `type:` (or an
     `ecs_types.yml` match) — `also:`/`also_type:` come in pairs;
-  * `document_id.recipe` names only real source columns; `constants:` carries
-    the data_stream identity (event.kind/module/dataset, data_stream.type/
-    dataset, ecs.version), consistent with `dataset:`;
+  * `document_id.recipe` names only real source columns; conventions.yml's
+    `constants:` carries the data_stream identity every stream is stamped
+    with (event.kind/module/dataset, data_stream.type/dataset, ecs.version);
   * rel_lookup.yml (the car-relationships LOOKUP-index projection — a DERIVED
-    view of relationships.yml's edges) declares a coherent output shape:
+    view of the relationship rows) declares a coherent output shape:
     index.mode=lookup, join keys that are ECS-shaped AND mapped, each field a
-    path+type, and a document_id recipe over REL_COLUMNS + its declared
-    synthetics;
+    path+type, and a document_id recipe over the relationship columns + its
+    declared synthetics;
   * every ecs_types.yml path is ECS- or car.*-shaped, and every non-keyword
     override is actually used by some contract file — no dead overrides.
 
@@ -63,9 +66,6 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 GO_MODEL_PATH = os.path.join(REPO_ROOT, "go", "internal", "carmodel", "car_model.json")
 PROJECTION_PATH = os.path.join(REPO_ROOT, "elastic", "loader", "car_projection.json")
 CONVENTIONS_PATH = os.path.join(HERE, "conventions.yml")
-RELATIONSHIPS_PATH = os.path.join(HERE, "relationships.yml")
-INFERRED_PATH = os.path.join(HERE, "inferred.yml")
-CONTENT_PATH = os.path.join(HERE, "content.yml")
 REL_LOOKUP_PATH = os.path.join(HERE, "rel_lookup.yml")
 ECS_TYPES_PATH = os.path.join(HERE, "ecs_types.yml")
 
@@ -87,20 +87,6 @@ NATIVE_TYPES = {"keyword", "text", "long", "double", "float", "boolean", "date",
 ENTRY_KEYS = {"car", "ecs", "also", "fallback", "note", "native", "rationale", "type"}
 OUTCOMES = {"success", "failure", "unknown"}
 
-# relationships.yml / inferred.yml: the superset.db `relationship` / `inferred_node`
-# columns (go/internal/superset SupersetStore._create), minus the SQLite `id`
-# autoincrement. Hardcoded here (validate.py stays pyyaml-only, no byakugan
-# import) — tests/test_projection_rel_drift.py cross-checks this pair against
-# the LIVE engine schema via PRAGMA table_info, so a schema change fails there
-# until these two contract files (and this list) get a decision.
-REL_COLUMNS = ["timestamp", "source_host", "relationship", "source_object", "source_guid",
-              "target_object", "target_guid", "confidence", "method", "class",
-              "identity_key", "inferred_end", "corroborated_by", "properties"]
-INFERRED_COLUMNS = ["node_id", "source_host", "object", "identity_key", "identity_value",
-                    "reason", "method", "corroborated_by", "properties", "first_seen",
-                    "last_seen"]
-CONTENT_COLUMNS = ["node_id", "kind", "identity_key", "identity_value", "ref_count",
-                   "properties", "first_seen", "last_seen"]
 EDGE_ENTRY_KEYS = {"car", "ecs", "type", "also", "also_type", "note"}
 # rel_lookup.yml field entries declare an output mapping path + type (+ prose
 # `from:` recording which REL_COLUMN / synthetic supplies it), not a car->ecs map.
@@ -130,10 +116,12 @@ def load_car_model() -> dict[str, dict]:
             for o in doc["objects"]}
 
 
-def load_contract() -> tuple[dict, dict[str, dict]]:
-    """(conventions, {object: its projection}). The objects' projection is
-    generated from the schema (elastic/loader/car_projection.json)."""
-    return _load(CONVENTIONS_PATH), dict(sorted(_generated(PROJECTION_PATH)["objects"].items()))
+def load_contract() -> tuple[dict, dict[str, dict], dict[str, dict]]:
+    """(conventions, {header column: its projection}, {object: its projection}).
+    The header's projection and the objects' are generated from the schema
+    (elastic/loader/car_projection.json)."""
+    generated = _generated(PROJECTION_PATH)
+    return _load(CONVENTIONS_PATH), generated["header"], dict(sorted(generated["objects"].items()))
 
 
 def _check_path(path, where: str, errors: list[str], allow_custom: bool = False) -> None:
@@ -152,30 +140,35 @@ def _check_path(path, where: str, errors: list[str], allow_custom: bool = False)
         errors.append(f"{where}: '{path}' — '{root}' is not an ECS 8.x top-level field set")
 
 
-def _validate_conventions(conv: dict, car: dict[str, dict], errors: list[str]) -> None:
+def _validate_header(conv: dict, entries: dict, car: dict[str, dict], errors: list[str]) -> None:
+    """The header's projection (written on the header's columns in the schema),
+    held to the model's header and to conventions.yml's custom namespace."""
     if not isinstance(conv, dict):
         errors.append("conventions.yml: top-level document must be a mapping")
         return
     header_union: set[str] = set()
     for m in car.values():
         header_union |= set(m["header"])
-    entries = conv.get("common_header")
     if not isinstance(entries, dict):
-        errors.append("conventions.yml: common_header: must be a mapping of header field -> entry")
+        errors.append("header: must be a mapping of header column -> entry")
         return
     for h in sorted(header_union - set(entries)):
-        errors.append(f"conventions.yml common_header: CAR header field '{h}' has no projection")
+        errors.append(f"header: CAR header field '{h}' has no projection")
     for h in sorted(set(entries) - header_union):
-        errors.append(f"conventions.yml common_header.{h}: orphan — not a CAR header field")
+        errors.append(f"header.{h}: orphan — not a CAR header field")
     custom = conv.get("custom_namespace") or {}
     for h, entry in entries.items():
-        where = f"conventions.yml common_header.{h}"
+        where = f"header.{h}"
         if not isinstance(entry, dict) or not entry.get("ecs"):
             errors.append(f"{where}: needs an ecs: target")
             continue
         _check_path(entry["ecs"], where, errors, allow_custom=True)
         if str(entry["ecs"]).startswith(CUSTOM_ROOT + ".") and entry["ecs"] not in custom:
             errors.append(f"{where}: custom target '{entry['ecs']}' is not declared in custom_namespace")
+        declared = (custom.get(entry["ecs"]) or {}).get("type")
+        if declared is not None and declared != entry.get("type"):
+            errors.append(f"{where}: its type is {entry.get('type')!r}, but conventions.yml custom_namespace "
+                          f"declares {entry['ecs']} as {declared!r}")
         for a in entry.get("also") or []:
             _check_path(a, f"{where} also", errors, allow_custom=True)
         for obj, override in (entry.get("per_object") or {}).items():
@@ -183,9 +176,6 @@ def _validate_conventions(conv: dict, car: dict[str, dict], errors: list[str]) -
                 errors.append(f"{where}.per_object: '{obj}' is not a CAR object")
             for a in (override or {}).get("also") or []:
                 _check_path(a, f"{where}.per_object.{obj} also", errors, allow_custom=True)
-    for obj in conv.get("event_categorisation") or {}:
-        if obj not in car:
-            errors.append(f"conventions.yml event_categorisation: '{obj}' is not a CAR object")
 
 
 def _validate_object(name: str, model: dict, doc: dict, header_union: set[str],
@@ -212,7 +202,7 @@ def _validate_object(name: str, model: dict, doc: dict, header_union: set[str],
         f = e["car"]
         ew = f"{where} fields[{f}]"
         if f not in model["fields"]:
-            hint = (" (a common_header field — projected by conventions.yml)"
+            hint = (" (a header column — projected on the column, in car/header.yaml)"
                     if f in header_union else "")
             errors.append(f"{ew}: orphan — CAR object '{name}' has no field '{f}'{hint}")
             continue
@@ -283,27 +273,29 @@ def _validate_object(name: str, model: dict, doc: dict, header_union: set[str],
 
 def _recipe_components(recipe: str) -> list[str]:
     """The column names a document_id.recipe names: the `|`-joined args of a
-    sha1(...) call, or (inferred.yml's `node_id`) the bare recipe itself."""
+    sha1(...) call, or (a node's `node_id`) the bare recipe itself."""
     m = _RECIPE_SHA1.match(recipe.strip())
     if m:
         return [c.strip() for c in m.group(1).split("|")]
     return [recipe.strip()]
 
 
-def _validate_edge_constants(where: str, doc: dict, errors: list[str]) -> None:
-    constants = doc.get("constants")
+def _validate_constants(conv: dict, errors: list[str]) -> None:
+    """conventions.yml's constants: the data_stream identity every stream is
+    stamped with. Written once; a stream that is not an object's takes the same
+    values with its own dataset (the loader's stream_constants)."""
+    where = "conventions.yml constants"
+    constants = conv.get("constants")
     if not isinstance(constants, dict):
-        errors.append(f"{where} constants: must be a mapping")
+        errors.append(f"{where}: must be a mapping")
         return
     for k in ("event.kind", "event.module", "event.dataset",
              "data_stream.type", "data_stream.dataset", "ecs.version"):
         if k not in constants:
-            errors.append(f"{where} constants: missing the data_stream identity key '{k}'")
-    dataset = doc.get("dataset")
-    if dataset:
-        for k in ("event.dataset", "data_stream.dataset"):
-            if k in constants and constants[k] != dataset:
-                errors.append(f"{where} constants.{k}: {constants[k]!r} does not match dataset: {dataset!r}")
+            errors.append(f"{where}: missing the data_stream identity key '{k}'")
+    for k in ("event.dataset", "data_stream.dataset"):
+        if k in constants and constants[k] != "car.<object>":
+            errors.append(f"{where}.{k}: {constants[k]!r} is not the dataset of a stream, 'car.<object>'")
 
 
 def _validate_edge_fields(where: str, doc: dict, columns: list[str], ecs_types: dict,
@@ -355,8 +347,8 @@ def _validate_edge_fields(where: str, doc: dict, columns: list[str], ecs_types: 
 def _validate_edge(where: str, doc: dict, expected_object: str, expected_stream: str,
                    expected_dataset: str, columns: list[str], ecs_types: dict,
                    errors: list[str], used_paths: set[str]) -> None:
-    """relationships.yml / inferred.yml: a simplified objects/*.yml-shaped contract
-    projecting a superset.db table (not a CAR object) onto its own logs-car.* stream."""
+    """The projection of a relationship, an inferred node or a content node (not
+    a CAR object) onto its own logs-car.* stream, as generated from the schema."""
     if not isinstance(doc, dict):
         errors.append(f"{where}: top-level document must be a mapping")
         return
@@ -366,7 +358,6 @@ def _validate_edge(where: str, doc: dict, expected_object: str, expected_stream:
         errors.append(f"{where}: stream: must be '{expected_stream}'")
     if doc.get("dataset") != expected_dataset:
         errors.append(f"{where}: dataset: must be '{expected_dataset}'")
-    _validate_edge_constants(where, doc, errors)
     dr = doc.get("document_id") or {}
     recipe = dr.get("recipe")
     if not isinstance(recipe, str) or not recipe.strip():
@@ -382,7 +373,7 @@ def _validate_edge(where: str, doc: dict, expected_object: str, expected_stream:
 
 def _validate_rel_lookup(where: str, doc: dict, rel_columns: list[str], errors: list[str]) -> None:
     """rel_lookup.yml — the car-relationships LOOKUP-index projection. Unlike
-    relationships.yml this is a DERIVED view of the SAME edges (REL_COLUMNS), not
+    the relationship rows' own projection this is a DERIVED view of the SAME edges, not
     a straight column->field map: elastic.loader.projection.project_relationship_lookup
     owns the per-endpoint fan-out (the mapping is data, the transform is code). So
     this checks the declared OUTPUT shape the renderer and the projector both read
@@ -457,13 +448,13 @@ def _validate_rel_lookup(where: str, doc: dict, rel_columns: list[str], errors: 
         errors.append(f"{where} document_id: needs a note:")
 
 
-def _collect_used_ecs_paths(conventions: dict, objects: dict[str, dict],
+def _collect_used_ecs_paths(conventions: dict, header: dict, objects: dict[str, dict],
                             rel_doc: dict, inferred_doc: dict,
                             content_doc: dict | None = None) -> set[str]:
     """Every ECS/car.* target path any contract file actually names — what
     ecs_types.yml's dead-override check treats as 'used'."""
     used: set[str] = set()
-    for entry in (conventions.get("common_header") or {}).values():
+    for entry in (header or {}).values():
         if not isinstance(entry, dict):
             continue
         if "ecs" in entry:
@@ -507,34 +498,44 @@ def _validate_ecs_types(ecs_types: dict, used_paths: set[str], errors: list[str]
             continue
         if spec["type"] != "keyword" and path not in used_paths:
             errors.append(f"{where}: type override '{spec['type']}' is not used by any contract file "
-                          "(conventions.yml, objects/*.yml, relationships.yml, inferred.yml) — dead override")
+                          "(the schema's header, objects and rows, conventions.yml) — dead override")
+
+
+def load_row_columns() -> dict[str, list[str]]:
+    """The columns, in stored order, of the rows that are not an object's, as
+    generated from the schema (go/internal/carmodel/car_model.json):
+    {"relationships" | "inferred" | "content": [column, ...]}."""
+    return {name: list(columns) for name, columns in _generated(GO_MODEL_PATH)["rows"].items()}
 
 
 def load_edge_docs() -> tuple[dict, dict, dict, dict, dict]:
-    """(relationships.yml, inferred.yml, content.yml, rel_lookup.yml docs,
-    ecs_types.yml {path: {type, note}})."""
+    """(the relationship, inferred-node and content-node projections, as
+    generated from the schema; rel_lookup.yml; ecs_types.yml {path: {type, note}})."""
     ecs_types = (_load(ECS_TYPES_PATH) or {}).get("types") or {}
-    return (_load(RELATIONSHIPS_PATH), _load(INFERRED_PATH), _load(CONTENT_PATH),
-            _load(REL_LOOKUP_PATH), ecs_types)
+    rows = _generated(PROJECTION_PATH)["rows"]
+    return (rows["relationships"], rows["inferred"], rows["content"], _load(REL_LOOKUP_PATH), ecs_types)
 
 
-def validate_edges(conventions: dict, objects: dict[str, dict], rel_doc: dict,
+def validate_edges(conventions: dict, header: dict, objects: dict[str, dict], rel_doc: dict,
                    inferred_doc: dict, content_doc: dict, rel_lookup_doc: dict,
                    ecs_types: dict) -> list[str]:
-    """Every relationships.yml / inferred.yml / content.yml / rel_lookup.yml /
-    ecs_types.yml problem; [] means in step. Kept separate from validate() (which
-    stays exactly the objects/*.yml <-> CAR-model check it always was) so neither
-    check's signature or behaviour disturbs the other."""
+    """Every problem of the relationship, inferred-node and content-node
+    projections, rel_lookup.yml and ecs_types.yml; [] means in step. Kept
+    separate from validate() (which stays exactly the objects <-> CAR-model
+    check it always was) so neither check's signature or behaviour disturbs
+    the other."""
     errors: list[str] = []
     used_paths: set[str] = set()
-    _validate_edge("relationships.yml", rel_doc, "rel", "logs-car.rel-*", "car.rel",
-                  REL_COLUMNS, ecs_types, errors, used_paths)
-    _validate_edge("inferred.yml", inferred_doc, "inferred", "logs-car.inferred-*", "car.inferred",
-                  INFERRED_COLUMNS, ecs_types, errors, used_paths)
-    _validate_edge("content.yml", content_doc, "content", "logs-car.content-*", "car.content",
-                  CONTENT_COLUMNS, ecs_types, errors, used_paths)
-    _validate_rel_lookup("rel_lookup.yml", rel_lookup_doc, REL_COLUMNS, errors)
-    used_paths |= _collect_used_ecs_paths(conventions, objects, rel_doc, inferred_doc,
+    columns = load_row_columns()
+    _validate_constants(conventions, errors)
+    _validate_edge("relationships rows", rel_doc, "rel", "logs-car.rel-*", "car.rel",
+                  columns["relationships"], ecs_types, errors, used_paths)
+    _validate_edge("inferred rows", inferred_doc, "inferred", "logs-car.inferred-*", "car.inferred",
+                  columns["inferred"], ecs_types, errors, used_paths)
+    _validate_edge("content rows", content_doc, "content", "logs-car.content-*", "car.content",
+                  columns["content"], ecs_types, errors, used_paths)
+    _validate_rel_lookup("rel_lookup.yml", rel_lookup_doc, columns["relationships"], errors)
+    used_paths |= _collect_used_ecs_paths(conventions, header, objects, rel_doc, inferred_doc,
                                           content_doc)
     _validate_ecs_types(ecs_types, used_paths, errors)
     return errors
@@ -547,14 +548,15 @@ def edge_summary(rel_doc: dict, inferred_doc: dict, content_doc: dict, rel_looku
             f"rel_lookup: {len(rel_lookup_doc.get('fields') or [])} fields")
 
 
-def validate(car: dict[str, dict], conventions: dict, objects: dict[str, dict]) -> list[str]:
+def validate(car: dict[str, dict], conventions: dict, header: dict,
+             objects: dict[str, dict]) -> list[str]:
     """Every contract problem as a message; an empty list means the contract is in step."""
     errors: list[str] = []
     for o in sorted(set(car) - set(objects)):
         errors.append(f"objects/{o}.yml: missing — CAR object '{o}' has no projection")
     for o in sorted(set(objects) - set(car)):
         errors.append(f"objects/{o}.yml: orphan — there is no CAR object '{o}'")
-    _validate_conventions(conventions, car, errors)
+    _validate_header(conventions, header, car, errors)
     header_union: set[str] = set()
     for m in car.values():
         header_union |= set(m["header"])
@@ -563,7 +565,7 @@ def validate(car: dict[str, dict], conventions: dict, objects: dict[str, dict]) 
     return errors
 
 
-def summary(car: dict[str, dict], conventions: dict, objects: dict[str, dict]) -> str:
+def summary(car: dict[str, dict], conventions: dict, header: dict, objects: dict[str, dict]) -> str:
     n_fields = sum(len(m["fields"]) for m in car.values())
     entries = [e for o in objects.values() for e in o.get("fields") or []]
     n_native = sum(1 for e in entries if e.get("native") is True)
@@ -573,7 +575,7 @@ def summary(car: dict[str, dict], conventions: dict, objects: dict[str, dict]) -
     return (f"car-ecs projection OK: {len(car)} objects | {n_fields} CAR fields -> "
             f"{n_fields - n_native} ECS-mapped, {n_native} native (car.<object>.*) | "
             f"{len(targets)} distinct ECS targets | header: "
-            f"{len(conventions.get('common_header') or {})} fields | "
+            f"{len(header)} fields | "
             f"ECS {conventions.get('contract', {}).get('ecs_version', '?')}")
 
 
@@ -582,17 +584,17 @@ def main() -> int:
     if not car:
         print(f"no CAR objects in {GO_MODEL_PATH}", file=sys.stderr)
         return 1
-    conventions, objects = load_contract()
+    conventions, header, objects = load_contract()
     rel_doc, inferred_doc, content_doc, rel_lookup_doc, ecs_types = load_edge_docs()
-    errors = validate(car, conventions, objects)
-    errors += validate_edges(conventions, objects, rel_doc, inferred_doc, content_doc,
+    errors = validate(car, conventions, header, objects)
+    errors += validate_edges(conventions, header, objects, rel_doc, inferred_doc, content_doc,
                              rel_lookup_doc, ecs_types)
     if errors:
         print(f"car-ecs projection DRIFT: {len(errors)} problem(s)", file=sys.stderr)
         for e in errors:
             print(f"  - {e}", file=sys.stderr)
         return 1
-    print(summary(car, conventions, objects)
+    print(summary(car, conventions, header, objects)
           + edge_summary(rel_doc, inferred_doc, content_doc, rel_lookup_doc))
     return 0
 

@@ -6,7 +6,7 @@
 # The fields and their descriptions began as MITRE's (SSOT/model/sources/car, pinned).
 #
 # CAR to ECS:
-#   CAR `authentication` -> ECS 8.x. Header fields: see ../conventions.yml.
+#   CAR `authentication` -> ECS 8.x. Header: ../header.yaml.
 #   Decision: user.* is the account being AUTHENTICATED (Windows Target*, or
 #   the only account on sources with no subject/target split); source.user.*
 #   is always the INITIATING account (Windows Subject*). Both pivot via related.user.
