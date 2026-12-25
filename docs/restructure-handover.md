@@ -260,6 +260,14 @@ Things to know:
   (`projection/ecs_types.yml`) is gone: the table the loader and the renderer
   look types up in is generated, and was compared with the hand-written one
   before that was deleted. The build holds one path to one type.
+- **Anamnesis takes the model from here.** It imports
+  `github.com/Get-Sybers/Byakugan/go/carmodel`, a Go module with no
+  dependency that carries the generated `car_model.json`, at the version its
+  `go.mod` pins. Its vendored copy of the model is gone, and so is this
+  repository's copy of that copy. The shape of a `car.db` (the key, the 12
+  header columns, the side table) is in the schema too
+  (`SSOT/model/car/car_db.yaml`): the reader here and Anamnesis's store both
+  take it from what is generated.
 - **MITRE is upstream, not the source.** `build_data_model.py` still reads
   the pinned files, for the superset, and `tests/test_schema.py` fails when
   the schema's objects, fields or actions differ from them.

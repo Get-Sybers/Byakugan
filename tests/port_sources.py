@@ -73,7 +73,7 @@ def anamnesis_source(root) -> str:
     image_dir = root / "memory" / "IMG-7"
     image_dir.mkdir(parents=True)
     car_db = str(image_dir / "car.db")
-    mem._make_anamnesis_car_db(car_db, mem._load_fixture_model(), mem._fixture_tables())
+    mem._make_anamnesis_car_db(car_db, mem._fixture_tables())
     return car_db
 
 
@@ -231,7 +231,7 @@ def memory_source(root) -> str:
          "pid": 999, "module_name": "hidden.dll", "image_path": r"C:\Users\bob\hidden.dll",
          "base_address": "0x7ffd0000", "hostname": "WORKSTATION1"})
     car_db = str(image_dir / "car.db")
-    mem._make_anamnesis_car_db(car_db, mem._load_fixture_model(), tables)
+    mem._make_anamnesis_car_db(car_db, tables)
     return car_db
 
 

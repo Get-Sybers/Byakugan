@@ -31,6 +31,12 @@ func TestTheEmbeddedModel(t *testing.T) {
 			t.Errorf("Rows(%q): the model has no columns for them", rows)
 		}
 	}
+	if CarDBKey() == "" || slices.Contains(CarDBHeader(), CarDBKey()) {
+		t.Errorf("a car.db row: key %q, header %v: want a key that is not in the header", CarDBKey(), CarDBHeader())
+	}
+	if !slices.Contains(CarDBHeader(), "owning_offset") || len(CarDBTable("image_context")) == 0 {
+		t.Errorf("a car.db: header %v, image_context %v", CarDBHeader(), CarDBTable("image_context"))
+	}
 }
 
 func TestAnUnknownNameIsNil(t *testing.T) {
@@ -40,6 +46,9 @@ func TestAnUnknownNameIsNil(t *testing.T) {
 	if Rows("no_such_rows") != nil {
 		t.Error(`Rows("no_such_rows"): reported present`)
 	}
+	if CarDBTable("no_such_table") != nil {
+		t.Error(`CarDBTable("no_such_table"): reported present`)
+	}
 }
 
 func TestACallerCannotChangeTheModel(t *testing.T) {
@@ -47,8 +56,11 @@ func TestACallerCannotChangeTheModel(t *testing.T) {
 	Fields("process")[0] = "changed"
 	Actions("process")[0] = "changed"
 	Rows("relationships")[0] = "changed"
+	CarDBHeader()[0] = "changed"
+	CarDBTable("image_context")[0] = "changed"
 	for what, got := range map[string][]string{
 		"Header": Header(), "Fields": Fields("process"), "Actions": Actions("process"), "Rows": Rows("relationships"),
+		"CarDBHeader": CarDBHeader(), "CarDBTable": CarDBTable("image_context"),
 	} {
 		if got[0] == "changed" {
 			t.Errorf("%s: a caller's edit reached the model", what)

@@ -5,8 +5,9 @@ the one place a field, a closed set of values or the Elasticsearch home of a
 field is written. This writes what each consumer uses of it:
 
     go/internal/carmodel/car_model.json     the Go engine's model: the header, each object's
-                                            fields and actions, and the columns of the
-                                            relationship, inferred-node and content-node rows
+                                            fields and actions, the columns of the
+                                            relationship, inferred-node and content-node
+                                            rows, and the tables of a car.db
     go/carmodel/car_model.json              the same model, in the Go module that programs
                                             outside the engine import at a pinned version
     elastic/loader/car_projection.json      the loader's projection to ECS of the header, of
@@ -43,6 +44,7 @@ GO_SHARED_MODEL = os.path.join("go", "carmodel", "car_model.json")
 PROJECTION = os.path.join("elastic", "loader", "car_projection.json")
 GENERATED_BY = "python -m SSOT.utils.generator.build (from SSOT/model/byakugan.yaml). DO NOT EDIT."
 HEADER_CLASS = "CarRow"
+CAR_DB_CLASS = "CarDbRow"
 
 # Every annotation the schema may carry, by what it sits on, and what it means.
 VOCABULARY = {
@@ -53,6 +55,7 @@ VOCABULARY = {
         "es_dataset": "for a row that is not an object's: its dataset, car.<short name>",
         "es_document_id": "for a row that is not an object's: how a document's id is made from its columns",
         "es_document_id_note": "why the document id is made that way",
+        "car_db_table": "for a table of a car.db that is not an object's: its name",
         "ecs_category": "its `event.category`: one value, or several separated by commas",
         "ecs_outcome_from_field": "the field whose value decides `event.outcome`",
     },
@@ -116,6 +119,11 @@ class Model:
         # by the name in their file's name, in the order the schema declares them
         self.rows = {str(_annotations(cls)["car_rows"]): cname
                      for cname, cls in self.view.all_classes().items() if "car_rows" in _annotations(cls)}
+        # a car.db, finished CAR from another producer: the start of a row in an object's table (its
+        # key, then its header), and the tables that are not an object's, by name
+        self.car_db = self.view.get_class(CAR_DB_CLASS).attributes
+        self.car_db_tables = {str(_annotations(cls)["car_db_table"]): cname
+                              for cname, cls in self.view.all_classes().items() if "car_db_table" in _annotations(cls)}
 
     def cls(self, obj: str):
         return self.view.get_class(self.objects[obj])
@@ -135,6 +143,10 @@ class Model:
     def columns(self, rows: str) -> list[str]:
         """The columns of a row that is not an object's, in stored order."""
         return list(self.view.get_class(self.rows[rows]).attributes)
+
+    def car_db_key(self) -> list[str]:
+        """The key of a row in an object's table of a car.db: one column (`problems` holds it to that)."""
+        return [name for name, slot in self.car_db.items() if slot.identifier]
 
     def header_slot(self, name: str):
         return self.view.get_class(HEADER_CLASS).attributes[name]
@@ -262,6 +274,19 @@ def problems(model: Model) -> list[str]:
             for key in sorted(set(a) - {"ecs_field", "es_type", "ecs_also", "es_also_type", "ecs_note"}):
                 if key in VOCABULARY["slot"]:
                     found.append(f"{where}: `{key}` is not for a column of a row that is not an object's")
+    if len(model.car_db_key()) != 1:
+        found.append(f"{CAR_DB_CLASS}: a row has one key, an `identifier`: it has {len(model.car_db_key())}")
+    for cname in [CAR_DB_CLASS, *model.car_db_tables.values()]:
+        cls = model.view.get_class(cname)
+        check(cname, cls, "class")
+        for fname, slot in cls.attributes.items():
+            where = f"{cname}.{fname}"
+            if not _SNAKE.match(fname):
+                found.append(f"{where}: a name is lowercase snake_case")
+            if not slot.description:
+                found.append(f"{where}: a column has a description")
+            if check(where, slot, "slot"):
+                found.append(f"{where}: a car.db is read, not loaded into Elasticsearch: its columns state no home")
     for where, es_type in _stated_types(model):
         if es_type not in ES_TYPES:
             found.append(f"{where}: `es_type` {es_type} is not one of {', '.join(ES_TYPES)}")
@@ -344,7 +369,11 @@ def go_model(model: Model) -> str:
            "header": model.header,
            "objects": [{"name": obj, "fields": model.fields(obj), "actions": model.actions(obj)}
                        for obj in model.objects],
-           "rows": {rows: model.columns(rows) for rows in model.rows}}
+           "rows": {rows: model.columns(rows) for rows in model.rows},
+           "car_db": {"key": model.car_db_key()[0],
+                      "header": [name for name in model.car_db if name not in model.car_db_key()],
+                      "tables": {table: list(model.view.get_class(cname).attributes)
+                                 for table, cname in model.car_db_tables.items()}}}
     return json.dumps(doc, indent=1) + "\n"
 
 

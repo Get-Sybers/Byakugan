@@ -11,7 +11,7 @@ import os
 import yaml
 
 from engine import pipeline
-from test_anamnesis_interchange import _fixture_tables, _load_fixture_model, _make_anamnesis_car_db
+from test_anamnesis_interchange import _fixture_tables, _make_anamnesis_car_db
 
 
 def test_a_build_writes_and_validates_its_sources_manifests(tmp_path):
@@ -39,7 +39,7 @@ def test_a_build_writes_and_validates_its_sources_manifests(tmp_path):
 def test_the_memory_passthrough_is_the_memory_source(tmp_path):
     image = tmp_path / "memory" / "IMG-7"
     image.mkdir(parents=True)
-    _make_anamnesis_car_db(str(image / "car.db"), _load_fixture_model(), _fixture_tables())
+    _make_anamnesis_car_db(str(image / "car.db"), _fixture_tables())
     built = pipeline.process_file(str(image / "car.db"), str(tmp_path / "out"))
     assert built["artefacts"] == ["memory (passthrough)"] and built["sources"] == ["memory"]
     with open(built["source_manifests"], encoding="utf-8") as fh:

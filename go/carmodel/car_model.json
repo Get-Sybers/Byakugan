@@ -439,5 +439,29 @@
    "first_seen",
    "last_seen"
   ]
+ },
+ "car_db": {
+  "key": "event_id",
+  "header": [
+   "timestamp",
+   "car_action",
+   "guid",
+   "owning_pid",
+   "owning_offset",
+   "owning_guid",
+   "parent_pid",
+   "parent_guid",
+   "link_confidence",
+   "source_plugin",
+   "source_image",
+   "native"
+  ],
+  "tables": {
+   "image_context": [
+    "source_image",
+    "source_plugin",
+    "record"
+   ]
+  }
  }
 }

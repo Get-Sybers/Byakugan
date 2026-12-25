@@ -10,7 +10,9 @@
   agrees on the ones it can tell apart;
 - every row the engine builds from the test sources is valid against it: the
   rows of the objects, and the relationship, inferred-node and content-node
-  rows, whose columns are the schema's.
+  rows, whose columns are the schema's;
+- the rows of a car.db, the finished CAR Anamnesis hands over, start as it
+  says.
 """
 from __future__ import annotations
 
@@ -18,6 +20,7 @@ import functools
 import glob
 import json
 import os
+import re
 import shutil
 import subprocess
 
@@ -26,6 +29,7 @@ import yaml
 from linkml.generators.jsonschemagen import JsonSchemaGenerator
 
 import port_sources
+import test_anamnesis_interchange as interchange
 from engine import superset
 from go_engine import _REPO, _binary
 from SSOT.utils import tree
@@ -115,6 +119,15 @@ def test_the_schema_keeps_its_own_rules(tmp_path):
                          "          ecs_field: process.command_line\n          es_type: long\n")
     assert "Process.command_line: its `es_type` is a number, so it is `any_of` a number and a string" in found
     assert len(found) == 2      # and the service object's command line goes to the same path, as a keyword
+    # a row in an object's table of a car.db has one key, and its columns have no Elasticsearch home
+    assert _broken_copy(tmp_path, "car/car_db.yaml", "        identifier: true\n", "") == [
+        "CarDbRow: a row has one key, an `identifier`: it has 0"]
+    found = _broken_copy(tmp_path, "car/car_db.yaml",
+                         "        description: The producer's plugin that gave the record.\n      source_image:\n",
+                         "        description: The producer's plugin that gave the record.\n"
+                         "        annotations:\n          ecs_field: event.provider\n      source_image:\n")
+    assert found == ["CarDbRow.source_plugin: a car.db is read, not loaded into Elasticsearch: "
+                     "its columns state no home"]
     # a document id is made from columns the row has
     assert _broken_copy(tmp_path, "relationships/rows.yaml",
                         "      es_document_id: sha1(source_host | source_guid |",
@@ -253,3 +266,26 @@ def test_every_row_the_engine_builds_is_valid_against_the_schema(tmp_path):
     # the claim is about real rows, of most of the objects and of each other kind of row
     assert rows >= 3000 and len(objects) >= 9, (rows, sorted(objects))
     assert others["relationships"] >= 3000 and others["inferred"] >= 5 and others["content"] >= 20, others
+
+
+def test_the_rows_of_a_car_db_start_as_the_schema_says():
+    """A car.db is written by Anamnesis and read by the engine, and both take
+    its shape from the schema. The rows the interchange tests are made of are
+    valid against it, and a column it does not have is not."""
+    with open(tree.GO_MODEL, encoding="utf-8") as fh:
+        shape = json.load(fh)["car_db"]
+    assert list(_model().car_db) == [shape["key"]] + shape["header"]
+    validator = _validator(build.CAR_DB_CLASS)
+    rows = [row for table in interchange._fixture_tables().values() for row in table]
+    assert len(rows) == 4
+    for n, row in enumerate(rows, 1):
+        start = {shape["key"]: n, **{column: row.get(column) for column in shape["header"]}}
+        assert [e.message for e in validator.iter_errors(start)] == [], row
+        assert list(validator.iter_errors({**start, "source_plugins": "pslist"}))
+        assert list(validator.iter_errors({**start, "link_confidence": "probably"}))
+    # the parser profile's seed lists the same columns, with where Anamnesis sets each
+    with open(os.path.join(_REPO, "SSOT", "model", "schema", "profiles-seed.yaml"), encoding="utf-8") as fh:
+        seed = fh.read()
+    listed = seed[seed.index("    # the CAR-event interchange record"):seed.index("  godaemonhunter:")]
+    names = re.findall(r"- \{name: ([a-z_]+),", listed)
+    assert sorted(names) == sorted(["car_object", *shape["header"]])

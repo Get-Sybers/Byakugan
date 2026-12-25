@@ -148,6 +148,16 @@ All notable changes are documented here, following
   columns of the relationship, inferred-node and content-node rows. A
   program that writes or reads CAR rows imports it at a pinned version
   instead of keeping its own copy of the model.
+- **The shape of a `car.db` is in the schema** (`SSOT/model/car/car_db.yaml`):
+  the key and the 12 header columns each object's table starts with, what
+  each may hold, and the `image_context` side table. The reader
+  (`go/anamnesis`) takes its column list from the model the engine embeds,
+  and the shared Go module gives it to the producer (`CarDBKey`,
+  `CarDBHeader`, `CarDBTable`). What the reader gives is unchanged.
+  - Deleted: the column list written out in the reader, the one written out in
+    the interchange test, and `tests/fixtures/anamnesis_car_data_model.json`,
+    a copy of the copy of the model Anamnesis used to embed, with the test
+    that compared them. Anamnesis imports the model now.
 - **`byakugan/` is deleted: the engine is Go.** The 16 Python engine
   modules, the package's own two files and its 20 links are gone. The
   command is the Go binary `go/bin/byakugan`; `python -m byakugan` and the
