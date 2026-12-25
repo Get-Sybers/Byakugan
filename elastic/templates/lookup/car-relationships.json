@@ -3,7 +3,7 @@
     "contract": "car-ecs-projection",
     "description": "Byakugan car-relationships lookup index: one row per (edge, endpoint) over the same declared+derived edges logs-car.rel-* holds. ES|QL `LOOKUP JOIN car-relationships-<namespace> ON event.id` stamps each CAR object row with its relationships (car.related.*) inline \u2014 the tagged-evidence-line model (rules/car-detections) applied to the CAR graph. index.mode=lookup is what makes it joinable (single shard, enforced by Elasticsearch). IN ADDITION to logs-car.rel-* and `byakugan timeline`, never replacing them. See rel_lookup.yml.",
     "document_id": "sha1(local_guid | direction | relationship | related_guid | timestamp | class | identity_key)",
-    "generated_by": "python SSOT/model/projection/render_elastic.py",
+    "generated_by": "python -m SSOT.utils.generator.render_elastic",
     "join_keys": [
       "event.id",
       "process.entity_id"

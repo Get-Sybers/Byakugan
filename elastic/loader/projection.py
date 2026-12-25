@@ -7,7 +7,7 @@ read those first; this module is deliberately silent on WHY a field lands where
 it does, since the contract already says so at length).
 
 Pure and import-light (stdlib + pyyaml only, like the contract's own
-validate.py/render_elastic.py) so `elastic.loader.load` — and any other
+validate_elastic.py/render_elastic.py) so `elastic.loader.load` — and any other
 consumer — can import it without pulling in sqlite3, argparse or the rest of
 the engine. `load_contract()` resolves `SSOT/model/projection/` relative to the
 package the way `SSOT.utils.generator.build_data_model` resolves `SSOT/model/sources/` (its
@@ -90,7 +90,7 @@ from SSOT.utils.tree import parse_ts, projection_header, projection_objects, pro
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(os.path.dirname(_HERE))
 MODEL_DIR = os.path.join(_ROOT, "SSOT", "model", "projection")
-# the rendered config tree (SSOT/model/projection/render_elastic.py -> elastic/):
+# the rendered config tree (SSOT/utils/generator/render_elastic.py -> elastic/):
 # what `byakugan load --setup` PUTs / imports
 ELASTIC_DIR = os.path.join(_ROOT, "elastic")
 CONVENTIONS_PATH = os.path.join(MODEL_DIR, "conventions.yml")
@@ -361,7 +361,7 @@ def _compile_object(doc: dict, ecs_types: dict) -> dict:
     """objects/<object>.yml -> {"groups": {target: {"primary", "fallbacks"}},
     "natives": [...], "derived": [...], "event_defaults": {...}}. `groups`
     keys every mapped (`ecs:`) entry by its primary target, `fallback: true`
-    entries filed as fallbacks (rules.fallback: validate.py already proves
+    entries filed as fallbacks (rules.fallback: validate_elastic.py already proves
     exactly one primary per shared target, so this never needs to guess).
     `event.outcome` is excluded from `groups` even when an entry maps to it
     (socket.success, user_session.login_successful): rules.event_action says
@@ -437,7 +437,7 @@ def load_contract() -> dict:
         # the car-relationships-<ns> lookup index is a DERIVED view of the same
         # edges the relationship projection projects (project_relationship_lookup owns the
         # per-endpoint fan-out transform; the mapping is data, the transform is
-        # code). Loaded raw — only `index` is read at runtime; validate.py and
+        # code). Loaded raw — only `index` is read at runtime; validate_elastic.py and
         # render_elastic.py read the rest of the declared shape.
         "rel_lookup": _yaml(REL_LOOKUP_PATH),
     }

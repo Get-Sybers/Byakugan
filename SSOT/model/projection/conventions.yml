@@ -1,4 +1,4 @@
-# HAND-AUTHORED contract — validated by `python SSOT/model/projection/validate.py`.
+# HAND-AUTHORED contract — validated by `python -m SSOT.utils.generator.validate_elastic`.
 # This file is NOT generated: it records the boundary DECISIONS that are not
 # about one column or one field (the shape of the Elastic data streams that
 # hold CAR events, the constants on every document, the custom namespace, the
@@ -8,7 +8,7 @@
 # Where a header column goes is written on the column, and where a field of an
 # object goes is written on the field, in the schema: SSOT/model/car/header.yaml
 # and SSOT/model/car/objects/<object>.yaml. So is each object's event.category.
-# Change a decision here, then re-run validate.py.
+# Change a decision here, then re-run validate_elastic.py.
 
 contract:
   name: car-ecs-projection
@@ -22,8 +22,8 @@ contract:
                                  #    templates/index logs-car-<stream>, the byakugan space)
   ecs_version: '8.11.0'          # the ECS 8.x field set the `ecs:` paths are authored against
   car_model: SSOT/model/byakugan.yaml # the schema: the header and the 13 CAR objects this contract must cover exactly
-  validated_by: SSOT/model/projection/validate.py
-  rendered_by: SSOT/model/projection/render_elastic.py   # -> the repo-root elastic/ config tree
+  validated_by: SSOT/utils/generator/validate_elastic.py
+  rendered_by: SSOT/utils/generator/render_elastic.py   # -> the repo-root elastic/ config tree
 
 # ---------------------------------------------------------------------------
 # Data-stream / index shape: one data stream per CAR object, one ECS document

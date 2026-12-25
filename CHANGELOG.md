@@ -127,6 +127,19 @@ All notable changes are documented here, following
   holds one path to one type. The templates' mappings are unchanged.
   - Deleted: `SSOT/model/projection/ecs_types.yml`, and the validator's checks
     that existed only for it.
+- **`SSOT/model/` holds only the model.** Its five scripts moved to
+  `SSOT/utils/`:
+  - `SSOT/model/projection/validate.py` is
+    `python -m SSOT.utils.generator.validate_elastic`, and
+    `SSOT/model/projection/render_elastic.py` is
+    `python -m SSOT.utils.generator.render_elastic`.
+  - `SSOT/model/generate.py` is `python -m SSOT.utils.generator.snapshots`.
+    Its `--check` was accepted and ignored: the script rewrote its files and
+    exited 0, so a hand edit to a snapshot passed `make drift`. It is a real
+    check now.
+  - `SSOT/model/ingest_wellknown_guids.py` and
+    `ingest_forensicartifacts.py` are `SSOT/utils/import/wellknown_guids.py`
+    and `forensicartifacts.py`.
 - **`byakugan/` is deleted: the engine is Go.** The 16 Python engine
   modules, the package's own two files and its 20 links are gone. The
   command is the Go binary `go/bin/byakugan`; `python -m byakugan` and the

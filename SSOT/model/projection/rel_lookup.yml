@@ -1,5 +1,5 @@
-# HAND-AUTHORED contract — validated by `python SSOT/model/projection/validate.py`,
-# rendered by `python SSOT/model/projection/render_elastic.py`.
+# HAND-AUTHORED contract — validated by `python -m SSOT.utils.generator.validate_elastic`,
+# rendered by `python -m SSOT.utils.generator.render_elastic`.
 #
 # The `car-relationships-<namespace>` LOOKUP INDEX: a NATIVE-Elastic join layer
 # over the same declared + derived edges the schema's Relationship row projects to the
@@ -77,7 +77,7 @@ document_id:
     (car.related.timestamp), never the normalised one, for the same id-reproducibility reason.
 
 # The per-endpoint values the projector derives that are NOT car_relationships.jsonl
-# columns — named so validate.py accepts them as legitimate document_id components:
+# columns — named so validate_elastic.py accepts them as legitimate document_id components:
 #   local_guid   — the endpoint this row keys on (source_guid on the `out` row, target_guid on `in`)
 #   related_guid — the OTHER endpoint (target_guid on `out`, source_guid on `in`)
 #   direction    — out | in

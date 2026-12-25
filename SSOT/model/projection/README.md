@@ -1,7 +1,7 @@
 # `SSOT/model/projection/` — the CAR → ECS boundary contract
 
-**Hand-authored. Validated by `validate.py`. Rendered to `elastic/` by
-`render_elastic.py`. Owned by Byakugan.**
+**Hand-authored. Validated by `validate_elastic.py` and rendered to `elastic/`
+by `render_elastic.py`, both in `SSOT/utils/generator/`. Owned by Byakugan.**
 
 This directory is the one place that decides *how a finished MITRE CAR event
 lands in Elastic*: the mapping of every CAR object and every CAR field onto
@@ -22,7 +22,7 @@ header's columns (`SSOT/model/car/header.yaml`), each object's fields
 relationship, inferred-node and content-node rows
 (`SSOT/model/relationships/rows.yaml`). So a column and its home cannot drift
 apart: there is one list of each. What is written in this folder is what is
-not per column or per field. `validate.py` holds all of it to the model
+not per column or per field. `validate_elastic.py` holds all of it to the model
 and fails the build on drift.
 
 ## Layout
@@ -36,9 +36,11 @@ SSOT/model/projection/
 │                                  inferred-node and content-node rows are in the schema:
 │                                  ../car/header.yaml, ../car/objects/<object>.yaml,
 │                                  ../relationships/rows.yaml)
-├── rel_lookup.yml                 the car-relationships LOOKUP index (one row per edge-endpoint) — a
-│                                  NATIVE-Elastic ES|QL LOOKUP JOIN layer over the relationship rows
-├── validate.py                    the drift check (pyyaml only) — exit 1 on any problem
+└── rel_lookup.yml                 the car-relationships LOOKUP index (one row per edge-endpoint) — a
+                                   NATIVE-Elastic ES|QL LOOKUP JOIN layer over the relationship rows
+
+SSOT/utils/generator/              the scripts (the model folder holds only the model)
+├── validate_elastic.py            the drift check (pyyaml only) — exit 1 on any problem
 └── render_elastic.py              renders the repo-root elastic/ tree from the contract (pyyaml only)
                                    — --check for drift
 
@@ -128,7 +130,7 @@ enums:
 `python -m SSOT.utils.generator.build` writes these as
 `elastic/loader/car_projection.json`, in the shape the `objects/<object>.yml`
 files had (`fields:` entries with `car`, `ecs`, `also`, `fallback`, `native`,
-`type`, `rationale`), which is what the loader, `validate.py` and
+`type`, `rationale`), which is what the loader, `validate_elastic.py` and
 `render_elastic.py` read.
 
 An entry is **mapped** (`ecs:`) or **native** (`native: true` + `rationale` +
@@ -160,11 +162,11 @@ a bad mapping is worse than an honest `native`.
 ## Validating
 
 ```sh
-python SSOT/model/projection/validate.py      # exit 1 + a problem list on drift; one-line summary on success
+python -m SSOT.utils.generator.validate_elastic      # exit 1 + a problem list on drift; one-line summary on success
 pytest -q tests/test_projection_contract.py tests/test_projection_rel_lookup.py tests/test_schema.py   # the same, as tests
 ```
 
-`validate.py` asserts: every CAR object has a file and there is no orphan
+`validate_elastic.py` asserts: every CAR object has a file and there is no orphan
 file; every `object_field` has exactly one entry and no entry names a field the
 object does not have; every common-header field is projected; `ecs:` paths are
 ECS-shaped (a known ECS 8.x top-level field set — `car.*` homes must be
@@ -185,7 +187,7 @@ index would reject any drift).
 
 ## Rendered assets
 
-`render_elastic.py` (pyyaml only, like `validate.py`) renders the contract —
+`render_elastic.py` (pyyaml only, like `validate_elastic.py`) renders the contract —
 what the schema generates (the header, the objects' fields, the relationship,
 inferred-node and content-node rows, the type of each path) +
 `conventions.yml` + `rel_lookup.yml` — into the repo-root **`elastic/`** config
@@ -234,8 +236,8 @@ such a tree verbatim:
   space directory is imported as one payload, so a reference may cross files.
 
 ```sh
-python SSOT/model/projection/render_elastic.py           # write elastic/templates + elastic/dashboards
-python SSOT/model/projection/render_elastic.py --check    # verify elastic/ is in sync; write nothing
+python -m SSOT.utils.generator.render_elastic           # write elastic/templates + elastic/dashboards
+python -m SSOT.utils.generator.render_elastic --check    # verify elastic/ is in sync; write nothing
 ```
 
 `--check` is the drift guard (the same idea as `SSOT.utils.generator.gen_sources --check`):

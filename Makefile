@@ -23,7 +23,7 @@ build: ## the Go engine and its two SQLite readers (go/bin/)
 	$(MAKE) -C go/anamnesis build
 	$(MAKE) -C go/l1physical build
 
-# SSOT/model/generate.py comes before schema_gen: schema_gen reads the SSOT/model/car,
+# SSOT/utils/generator/snapshots.py comes before schema_gen: schema_gen reads the SSOT/model/car,
 # SSOT/model/superset and SSOT/model/relationships snapshots it writes.
 regen: ## regenerate every generated layer, in dependency order, then run drift
 	$(PYTHON) -m SSOT.utils.generator.build
@@ -31,9 +31,9 @@ regen: ## regenerate every generated layer, in dependency order, then run drift
 	$(PYTHON) SSOT/utils/generator/go_inputs.py
 	$(MAKE) -C go gen-ir
 	$(PYTHON) SSOT/utils/generator/sigma_fields.py
-	$(PYTHON) SSOT/model/generate.py
+	$(PYTHON) -m SSOT.utils.generator.snapshots
 	$(PYTHON) -m SSOT.utils.generator.schema_gen
-	$(PYTHON) SSOT/model/projection/render_elastic.py
+	$(PYTHON) -m SSOT.utils.generator.render_elastic
 	$(MAKE) drift
 
 # Not part of regen: the record is what the engine is held to, so it moves only
@@ -51,11 +51,11 @@ drift: ## every drift gate and validator: the generated layers match their sourc
 	$(PYTHON) SSOT/utils/generator/go_inputs.py --check
 	$(PYTHON) SSOT/utils/generator/sigma_fields.py --check
 	$(PYTHON) -m SSOT.utils.generator.spindle --check
-	$(PYTHON) SSOT/model/generate.py --check
+	$(PYTHON) -m SSOT.utils.generator.snapshots --check
 	$(PYTHON) -m SSOT.utils.generator.schema_gen --check
 	$(PYTHON) -m SSOT.utils.generator.conform --strict
-	$(PYTHON) SSOT/model/projection/validate.py
-	$(PYTHON) SSOT/model/projection/render_elastic.py --check
+	$(PYTHON) -m SSOT.utils.generator.validate_elastic
+	$(PYTHON) -m SSOT.utils.generator.render_elastic --check
 	$(PYTHON) SSOT/utils/stix_validator/validate.py
 	$(PYTHON) rules/validate.py > /dev/null
 

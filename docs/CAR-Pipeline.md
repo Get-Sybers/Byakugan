@@ -238,7 +238,7 @@ and maps cannot drift: `spindle.verify_registry()` holds registry ↔ maps ↔
 engine in step; `SSOT/model/spindle/identity.yml` is the resolved snapshot,
 `SSOT/model/spindle/record.yml` the spindle's shape and `SSOT/model/spindle/golden.yml`
 the golden vectors — per entry the key and the guid the engine mints for its
-sample (all `python SSOT/model/generate.py`; `python -m SSOT.utils.generator.spindle
+sample (all `python -m SSOT.utils.generator.snapshots`; `python -m SSOT.utils.generator.spindle
 --check` in CI). Each source manifest (built by `SSOT.utils.generator.sources_model`; `<out>/sources.yaml` on every build, `python -m SSOT.utils.generator.gen_sources --out DIR` for the whole set) states
 the identity its guid carries — the registry entries with their kind, scope
 and version, or the external form. The registry today:
@@ -313,7 +313,7 @@ and the predicate only, `crosssource.py` is untouched.
 
 **Change protocol.** An entry's identity fields, names, rendering or golden
 sample change only with a `version` bump: edit → bump `version` →
-`python SSOT/model/generate.py` → commit `SSOT/model/spindle/` (golden.yml included) and
+`python -m SSOT.utils.generator.snapshots` → commit `SSOT/model/spindle/` (golden.yml included) and
 the regenerated `SSOT/model/spindle/` → rebuild the stores (`--batch --force`; every guid
 of that entry re-mints — a remint/audit tool is a follow-up). `spindle --check`
 and the generator refuse a golden guid that moved without its version, a

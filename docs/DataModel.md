@@ -49,7 +49,7 @@ The objects, their fields and actions, and the row header are written in the
 schema (`SSOT/model/byakugan.yaml`), and what the engine and the loader use is
 generated from it (`python -m SSOT.utils.generator.build`). The superset and
 the readable relationship model under `SSOT/model/` are still snapshots
-generated from the pinned sources (`python SSOT/model/generate.py`), never
+generated from the pinned sources (`python -m SSOT.utils.generator.snapshots`), never
 hand-edited. To export the upstream models for inspection:
 
 ```sh
@@ -59,7 +59,7 @@ python -m SSOT.utils.generator.build_data_model --write out/
 
 A refresh of the upstream model is a **submodule-pin bump** (CAR) or a refresh
 of the vendored file with its header pin (ATT&CK data sources), then
-`python SSOT/model/generate.py`. If the bump changes an object, a field or an
+`python -m SSOT.utils.generator.snapshots`. If the bump changes an object, a field or an
 action, `tests/test_schema.py` fails until the schema takes the change.
 
 ## The stored header

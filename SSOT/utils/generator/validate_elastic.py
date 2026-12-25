@@ -47,7 +47,7 @@ The type of a path is the `es_type` its field states in the schema; the build
 
 Dependencies: pyyaml only.
 
-    python SSOT/model/projection/validate.py
+    python -m SSOT.utils.generator.validate_elastic
 """
 from __future__ import annotations
 
@@ -65,8 +65,9 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 # generated from the schema (python -m SSOT.utils.generator.build)
 GO_MODEL_PATH = os.path.join(REPO_ROOT, "go", "internal", "carmodel", "car_model.json")
 PROJECTION_PATH = os.path.join(REPO_ROOT, "elastic", "loader", "car_projection.json")
-CONVENTIONS_PATH = os.path.join(HERE, "conventions.yml")
-REL_LOOKUP_PATH = os.path.join(HERE, "rel_lookup.yml")
+PROJECTION_DIR = os.path.join(REPO_ROOT, "SSOT", "model", "projection")
+CONVENTIONS_PATH = os.path.join(PROJECTION_DIR, "conventions.yml")
+REL_LOOKUP_PATH = os.path.join(PROJECTION_DIR, "rel_lookup.yml")
 
 # ECS 8.x top-level field sets (+ the base fields). A cheap guard against
 # typos (`proccess.name`) — the full ECS schema is deliberately not vendored.

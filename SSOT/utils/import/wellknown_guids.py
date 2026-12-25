@@ -4,8 +4,8 @@
 # Refresh-time only: engines and tests read the committed file, never the
 # corpora, so a refresh is the one moment a checkout of each is needed.
 #
-#   python SSOT/model/ingest_wellknown_guids.py --guidmapping DIR --win32json DIR
-#   python SSOT/model/ingest_wellknown_guids.py --guidmapping DIR --win32json DIR --check
+#   python SSOT/utils/import/wellknown_guids.py --guidmapping DIR --win32json DIR
+#   python SSOT/utils/import/wellknown_guids.py --guidmapping DIR --win32json DIR --check
 """Build the node set of the well-known version-1 GUIDs."""
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ import subprocess
 import sys
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-_ROOT = os.path.normpath(os.path.join(_HERE, "..", ".."))
+_ROOT = os.path.normpath(os.path.join(_HERE, "..", "..", ".."))
 _OUT = os.path.join(_ROOT, "SSOT", "model", "sources", "wellknown_guid_nodes.json")
 _GUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 FORMAT = 1
@@ -82,7 +82,7 @@ def build(guidmapping: str, win32json: str) -> dict:
     v1 = sorted(g for g in union if g[14] == "1")
     return {
         "format": FORMAT,
-        "generated_by": "SSOT/model/ingest_wellknown_guids.py",
+        "generated_by": "SSOT/utils/import/wellknown_guids.py",
         "what": "the node (last 12 hex digits) of every version-1-shaped GUID in the "
                 "well-known corpora: a node listed here minted a published constant, "
                 "so it is never an evidence host's hardware MAC",

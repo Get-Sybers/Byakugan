@@ -379,7 +379,6 @@ def render_enrichment() -> str:
 # --------------------------------------------------------------------------- #
 RELTYPES_PATH = os.path.join(_ROOT, "SSOT", "model", "superset", "relationship-types.yml")
 STIX_OBJECTS_PATH = os.path.join(_ROOT, "SSOT", "model", "stix", "objects.yml")
-GENERATE_PY = os.path.join(_ROOT, "SSOT", "model", "generate.py")
 VENDOR_DIR = os.path.join(SCHEMA_DIR, "vendor", "oasis")
 _GITHUB_RAW = "https://raw.githubusercontent.com/Get-Sybers/Byakugan/main/model/schema/"
 # x_car_* names ride the wire from exactly these files (F1: conventions.yml
@@ -425,12 +424,9 @@ def harvest_wire_types() -> list[str]:
 def _element_prefixes() -> dict[str, set[str]]:
     """ATT&CK vocabulary element -> the id prefixes a wire end may carry,
     resolved through SSOT/model/stix/objects.yml (sco / sro_end) and the element
-    aliasing in SSOT/model/generate.py — one aliasing table, imported, never
+    aliasing in SSOT/utils/generator/snapshots.py — one aliasing table, imported, never
     retyped."""
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("_model_generate", GENERATE_PY)
-    gen = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(gen)
+    from SSOT.utils.generator import snapshots as gen
     stix_objects = yaml.safe_load(open(STIX_OBJECTS_PATH, encoding="utf-8"))["objects"]
     out: dict[str, set[str]] = {}
     for car_obj, decl in stix_objects.items():

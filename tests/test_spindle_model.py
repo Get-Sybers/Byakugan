@@ -4,7 +4,7 @@ The IR's spindle + golden sections (go/internal/authoring/ir_sections.go), joine
 with the notes in SSOT/model/spindle/spindle.yml, are the single source of the per-artefact identity
 rules the engine mints disk-image guids from (the relationships.yml discipline:
 rules are data, the engine is mechanics); SSOT/model/spindle/ holds its deterministic
-snapshot plus the spindle record's shape, generated like SSOT/model/generate.py
+snapshot plus the spindle record's shape, generated like SSOT/utils/generator/snapshots.py
 generates the CAR objects. These tests hold the three — registry, maps/engine,
 committed snapshot — in step, the way test_car_sources holds sources/ to the maps.
 """
@@ -543,13 +543,13 @@ def test_every_minted_row_of_a_full_pipeline_run_remints_from_its_own_key(tmp_pa
 
 
 # --------------------------------------------------------------------------- #
-# the generator wiring: the CLI --check (CI) and SSOT/model/generate.py
+# the generator wiring: the CLI --check (CI) and SSOT/utils/generator/snapshots.py
 # --------------------------------------------------------------------------- #
 def test_check_cli_passes_and_model_generate_wires_the_same_writer():
     r = subprocess.run([sys.executable, "-m", "SSOT.utils.generator.spindle", "--check"],
                        capture_output=True, text=True, check=False, cwd=str(ROOT))
     assert r.returncode == 0 and "OK" in r.stdout, r.stdout + r.stderr
-    src = (ROOT / "SSOT" / "model" / "generate.py").read_text(encoding="utf-8")
+    src = (ROOT / "SSOT" / "utils" / "generator" / "snapshots.py").read_text(encoding="utf-8")
     assert "spindle.write_snapshot" in src and "spindle.verify_registry" in src
     # the committed snapshot is exactly the CLI's rendering (the --check contract)
     assert json.dumps(yaml.safe_load(spindle.render("identity.yml")), sort_keys=True) == \
