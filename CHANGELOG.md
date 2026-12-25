@@ -352,6 +352,11 @@ All notable changes are documented here, following
   `cti.index-template.json`) is in `SSOT/utils/import/cti_stix/`. Each old
   path is a link to the new file, so the engine, the commands and the built
   package are unchanged.
+- `elastic/` has a folder for each Elastic product: `elastic/templates/` is
+  `elastic/elasticsearch/templates/` and `elastic/dashboards/` is
+  `elastic/kibana/dashboards/`. The files are unchanged. A `load --setup` that
+  finds no template or no Kibana space in the tree now reports it as an error
+  in place of a setup that applied nothing.
 - CI also runs for pull requests into `SSOT` and pushes to it, the integration
   branch of the repository restructure.
 - The workflows run with a read-only token that is never persisted in the

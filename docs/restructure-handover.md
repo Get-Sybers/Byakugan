@@ -77,7 +77,7 @@ SSOT/                 the source: nothing generated lives here
     stix_validator/
     import/           CTI STIX, Sigma detections, YARA detections
 go/                   the engine, once ported, plus generated Go types
-elastic/              elasticsearch/, kibana/, loader/ (logstash/ and beats/ when a generator can write them)
+elastic/              elasticsearch/, kibana/, loader/ (done; logstash/ and beats/ when a generator can write them)
 docs/                 architecture, datamodel, ingest-sources, authoritative-sources, research/
 tests/
 ```
@@ -159,9 +159,11 @@ Done: every tool and the model tree have moved (section 3), the engine is
 ported to Go and its Python deleted (section 5), the tools are named by
 their paths, and CI runs and passes on `SSOT` (section 6).
 
-1. **Change the image** (GoDFIR-toolz), as section 3 says. Until it does, an
-   image built from `SSOT` has no entry point: `python -m byakugan` is gone.
-   This is the one thing that must happen before `SSOT` replaces `main`.
+1. **Change the image** (GoDFIR-toolz), as section 3 says. Its pull request 137
+   builds the image from this branch, with the Go command as the entry point;
+   the same evidence through both images gives the same files. The image is
+   published by hand after it merges. That must happen before `SSOT` replaces
+   `main`: the published image still starts `python -m byakugan`, which is gone.
 2. **Let the STIX import stand alone.** `indicators.py` and `opencti.py` are in
    `SSOT/utils/import/cti_stix/`, but `indicators.py` still imports
    `exchange.config`, `export`, `hits` and `objects`, and `opencti.py` is the
@@ -840,6 +842,11 @@ updated. What is worth knowing afterwards:
   per class with the `stix2` library. Byakugan maps one row to several
   standard objects and does not use `stix2`. The STIX homes in
   `SSOT/model/stix/objects.yml` are prose and need a structured form first.
+- **A failed `--setup` does not fail a load.** When Elasticsearch refuses a
+  template, or Kibana cannot be reached, `load` writes the error in its report
+  and still ends with status `ok`, so the documents after it can be stored
+  without their types. It has always been so. Making it a failure changes what
+  the container reports, so it is a decision, not part of the restructure.
 - **Documentation restates facts in many places.** The regeneration commands
   appear in about 15 documents and the repository layout in about 10. Three
   places still say the row header has eight columns; it has eleven.

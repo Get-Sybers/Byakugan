@@ -94,7 +94,7 @@ each directory is):
 | the cascade rules, the relationship-verb bridge | `SSOT/model/relationships/relationships.yml`, `SSOT/model/relationships/cascade_relationships.yml` | `python -m SSOT.utils.generator.snapshots` (→ `SSOT/model/relationships/`) |
 | the Artefact Class / Parser Profile seeds | `SSOT/model/schema/classes-seed.yaml`, `SSOT/model/schema/profiles-seed.yaml` | `python -m SSOT.utils.generator.schema_gen` |
 | a source's provenance (tool, parser, URL, what it is derived from) | `DERIVATIONS` in `SSOT/utils/generator/sources_model.py` | nothing — the manifests are built from the maps on demand (every build writes its `sources.yaml`; `python -m SSOT.utils.generator.gen_sources --out DIR` exports the set for reading) |
-| the rest of the CAR → ECS projection: the type of an ECS path, the constants, the custom namespace, the relationship lookup index | `SSOT/model/projection/*.yml` (hand-authored) | `python -m SSOT.utils.generator.validate_elastic`, then `python -m SSOT.utils.generator.render_elastic` (→ the repo-root `elastic/` tree: `templates/`, `dashboards/byakugan/`) |
+| the rest of the CAR → ECS projection: the type of an ECS path, the constants, the custom namespace, the relationship lookup index | `SSOT/model/projection/*.yml` (hand-authored) | `python -m SSOT.utils.generator.validate_elastic`, then `python -m SSOT.utils.generator.render_elastic` (→ the repo-root `elastic/` tree: `elasticsearch/`, `kibana/`) |
 | the CAR → STIX projection | `SSOT/model/stix/*.yml` (hand-authored) | `python SSOT/utils/stix_validator/validate.py` |
 | a detection rule | `rules/<id>.yml` (+ `PINNED_IDS` in `rules/validate.py`) | `python rules/validate.py` |
 
@@ -102,7 +102,7 @@ Generated — never hand-edited, always committed: `go/internal/ir/ir.json`,
 `SSOT/model/car/`, `SSOT/model/superset/`, `SSOT/model/relationships/`,
 `SSOT/model/spindle/`, `SSOT/model/schema/{classes,mappings,profiles,vocab,wire}/`,
 `SSOT/model/schema/conformance.json`, `SSOT/model/schema/constants.yaml`,
-`elastic/templates/` and `elastic/dashboards/`.
+`elastic/elasticsearch/` and `elastic/kibana/`.
 
 ## Dependencies
 

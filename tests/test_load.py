@@ -427,7 +427,7 @@ def test_setup_applies_templates_then_reports_unchanged(tmp_path, es_stub):
 
 
 def test_setup_with_kibana_url_creates_the_space_and_imports_into_it(tmp_path, es_stub):
-    """The Kibana half of --setup is the rendered elastic/dashboards/ tree:
+    """The Kibana half of --setup is the rendered elastic/kibana/dashboards/ tree:
     the byakugan space created from its space.json, then that directory's
     *.ndjson imported INTO the space (/s/byakugan/...) as one payload — the
     data view first, the dashboard last."""
@@ -468,7 +468,7 @@ def test_setup_updates_a_space_whose_fields_drifted(tmp_path, es_stub):
 
 def test_discover_spaces_reads_the_dashboards_tree(tmp_path):
     """discover_spaces walks <dir>/<id>/space.json + that dir's sorted *.ndjson
-    — the DX_DFIR elastic/dashboards/ shape — and ignores a dir without one."""
+    — the DX_DFIR elastic/kibana/dashboards/ shape — and ignores a dir without one."""
     d = tmp_path / "dashboards"
     (d / "alpha").mkdir(parents=True)
     (d / "alpha" / "space.json").write_text(json.dumps({"id": "alpha", "name": "A"}))
@@ -479,6 +479,18 @@ def test_discover_spaces_reads_the_dashboards_tree(tmp_path):
     spaces = load.discover_spaces(str(d))
     assert [s["id"] for s, _ in spaces] == ["alpha"]
     assert [os.path.basename(f) for f in spaces[0][1]] == ["00-a.ndjson", "10-b.ndjson"]
+
+
+def test_setup_that_finds_nothing_to_apply_fails(tmp_path, es_stub, monkeypatch):
+    """A tree that is not where the loader looks (moved, or left out of an image)
+    must not read as a setup that worked: the documents would load untyped."""
+    es_url, _ = es_stub
+    kibana = load.run_kibana_setup(es_url, {}, None, dashboards_dir=str(tmp_path / "nowhere"))
+    assert kibana["ok"] is False and "no Kibana space or saved objects under" in kibana["error"]
+    monkeypatch.setattr(load, "TEMPLATES_DIR", str(tmp_path / "nowhere"))
+    setup = load.run_setup(es_url, {}, None, kibana_url=None)
+    assert setup["ok"] is False
+    assert [e.split(" under ")[0] for e in setup["errors"]] == ["no component templates", "no index templates", "no lookup templates"]
 
 
 def test_run_with_setup_true_runs_setup_before_loading(tmp_path, es_stub):
