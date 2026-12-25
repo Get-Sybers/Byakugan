@@ -71,6 +71,14 @@ All notable changes are documented here, following
   or `--car-dir` (the behaviour hits). The bundles are byte-identical.
   `scripts/e2e_elastic.py` builds its tree and its timelines with the engine
   too, and its workflow builds the engine first.
+- The behaviour tests run against the Go engine. `tests/engine.py` gives
+  the engine's stages the names the tests have always used, over its
+  binary, so each test kept its expectations and changed its import (46
+  test files). So that a test can ask one stage for what it makes, the
+  stage binary prints it: `resolve`, `native-ids --values`,
+  `relationships --print`, `derive --stage`, `analytics --filter`,
+  `sigma --catalogue` and `--in`. A test of a Python private was carried
+  over case for case as a Go test, or restated on what the engine writes.
 - The generators no longer import the Python engine either. The stored
   header and the relationship columns come from the projection contract, the
   relationship rules from `SSOT/model/relationships/`, the routes from the

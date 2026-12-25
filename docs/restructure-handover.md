@@ -560,6 +560,35 @@ What 9c settled:
   `timeline`, `crosssource`, `l1physical` (its read side), `analytics`,
   `sigma`, `cli`, `__main__`, `normalize`.
 
+Where 9d stands:
+
+- **Every behaviour test runs against the Go engine.** `tests/engine.py`
+  is a facade: one namespace for each stage (`enrich`, `pipeline`,
+  `store`, `superset`, `derive`, `timeline`, `verify`, `crosssource`,
+  `native_ids`, `analytics`, `sigma`, `normalize`, `readers`,
+  `l1physical`, `cli`, `carmodel`), each over `byakugan-parse`, the
+  sibling binaries or `go/bin/byakugan`. A test changed its import from
+  `byakugan` to `engine` and kept its expectations: 46 files.
+- **The stage binary prints what a test asks one stage for**: `resolve`,
+  `native-ids --values`, `relationships --print`, `derive --stage`,
+  `analytics --filter`, `sigma --catalogue` and `--in`.
+- **A test of a Python private was not dropped.** Either its cases are in
+  the vectors the Go tests replay (checked case by case), or they became a
+  Go test with the same cases (the reconstruct scope, a stamp out of range,
+  the run-through's helpers and row loading, a default output directory
+  that is a file or read-only, two machine names for one host id, the
+  object and action words of a search), or it was restated on what the
+  engine writes (the stored columns, the source manifests, the order of
+  tied timestamps, the Sigma grammar as rules).
+- **What still imports the engine**: the parity layer only. 13 recorders
+  (`tests/gen_go_*_vectors.py`), 16 parity files (`tests/test_go_*.py`) and
+  `tests/port_sources.py`. Each parity file has four kinds of test: the
+  recorder's check (goes), the binary against the recorded vectors (stays,
+  reading the committed JSON), Go against Python on real builds (goes with
+  Python), and tests of the command itself (stay). The recorders go, and
+  with them their lines in `make regen` and `make drift`; the vectors stay
+  as they are.
+
 The parse stage was ported this way before: the Go code was proven
 byte-identical to the Python path, the vectors were committed under
 `go/internal/*/testdata/`, and only then was the Python deleted.

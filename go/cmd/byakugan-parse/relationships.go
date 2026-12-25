@@ -21,9 +21,9 @@ func cmdRelationships(args []string) int {
 	in := fs.String("in", "", "enriched events, one JSON object per line; - reads stdin (required)")
 	outDir := fs.String("out-dir", "", "directory the files are written to (required, but for --print)")
 	derived := fs.Bool("derive", false, "add the derived pass: links on a shared identity, inferred and content nodes")
-	print := fs.Bool("print", false, "write nothing: print the declared edges the events imply, one a line, as they are made")
+	printOnly := fs.Bool("print", false, "write nothing: print the declared edges the events imply, one a line, as they are made")
 	_ = fs.Parse(args)
-	if *print && *in != "" && *outDir == "" && !*derived {
+	if *printOnly && *in != "" && *outDir == "" && !*derived {
 		events, err := readEvents(*in)
 		var edges []*pyjson.Object
 		if err == nil {
@@ -35,7 +35,7 @@ func cmdRelationships(args []string) int {
 		}
 		return writeEvents("relationships", edges)
 	}
-	if *in == "" || *outDir == "" || *print {
+	if *in == "" || *outDir == "" || *printOnly {
 		fmt.Fprintln(os.Stderr, "byakugan-parse relationships: --in and --out-dir are required (--print takes --in alone)")
 		return 2
 	}
@@ -131,11 +131,11 @@ func printStage(stage, in, observedJSON string) int {
 	}
 	switch stage {
 	case "links", "actors":
-		make := derive.LinkEdges
+		edgesOf := derive.LinkEdges
 		if stage == "actors" {
-			make = derive.ActorEdges
+			edgesOf = derive.ActorEdges
 		}
-		edges, err := make(events)
+		edges, err := edgesOf(events)
 		if err != nil {
 			return fail(err)
 		}

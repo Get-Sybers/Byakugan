@@ -650,15 +650,39 @@ column is an error (Python would hand the bytes on), and a missing file is
 an error (Python would create an empty database). The file is opened
 read-only.
 
+## Asking a stage what it makes
+
+A stage command writes its files, or prints a summary. Each can also be
+asked for what it makes of an input by itself, with nothing written:
+
+```sh
+byakugan-parse resolve --spec MARKER_JSON --in RECORDS.jsonl     # a map's marker over records
+byakugan-parse native-ids --values --in VALUES.jsonl             # what each identifier's reading makes of a value
+byakugan-parse relationships --print --in EVENTS.jsonl           # the declared edges, as made
+byakugan-parse derive --stage links|actors|reconstruct --in EVENTS.jsonl [--observed JSON]
+byakugan-parse derive --content (--car-dir DIR | --in EVENTS.jsonl)
+byakugan-parse analytics --filter EXPR --in ROWS.jsonl           # a filter expression, row by row
+byakugan-parse analytics --catalogue | --in ROWS.jsonl
+byakugan-parse sigma --rules-json RULES --catalogue | --in ROWS.jsonl --hits
+```
+
+They are how a test states what it expects of one stage, and how the STIX
+export gets the content entities, the analytics and the behaviour hits.
+`tests/engine.py` gives them the names the tests use (`enrich.enrich`,
+`superset.edges_from_events`, `sigma.compile_rule` and so on): a behaviour
+test asks the engine through it.
+
 ## Tests
 
 `make -C go test` replays the committed vectors under each package's
 `testdata/` — recorded from the Python reference engine before it was retired,
 so they are the byte-level spec now — and `TestRegistryAgainstIR` /
 `TestEveryRegisteredPredicateHasAVector` hold the predicate registry complete
-against the IR. The CAR behaviour is exercised end to end by the Python map
-tests (`pytest -q`), which drive this binary through `tests/go_engine.py`;
-there is no second engine to compare against any more.
+against the IR. The CAR behaviour is exercised end to end by the Python
+tests (`pytest -q`), which drive this binary through `tests/go_engine.py`
+(the maps) and `tests/engine.py` (every other stage); the parse stage has no
+second engine to compare against any more, and the later stages are held to
+theirs by the `tests/test_go_*.py` files until it is deleted.
 
 ## Benchmark
 
