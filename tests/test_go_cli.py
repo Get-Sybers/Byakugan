@@ -1,10 +1,11 @@
-"""The Go `byakugan` command (go/cmd/byakugan, go/internal/contract) against byakugan/cli.py.
+"""The Go `byakugan` command (go/cmd/byakugan, go/internal/contract) against
+the record of the Python one it replaced (byakugan/cli.py).
 
 The command is the container contract: a sub-tool named by the first
 argument, driven by its BYAKUGAN_<SUBTOOL>_* variables, one JSON summary line
 on stdout, an exit code of 0, 1, 2 or 3. For the same variables and the same
-input, the two commands print the same summary (but for when it started and
-how long it took), write the same files and exit the same way:
+input, the command prints the summary the record holds (but for when it
+started and how long it took), writes the same files and exits the same way:
 
 - `build`, `timeline` and `verify` from their variables, in each of their
   outcomes: done, skipped, forced, nothing to do, partly done, a check failed,
@@ -26,10 +27,11 @@ import sys
 
 import pytest
 
-import gen_go_verify_vectors
+import golden
 import test_timeline_elastic as es
-from byakugan import cli, pipeline
+import vectors
 from byakugan.elastic import load as loader
+from engine import pipeline
 from go_engine import _REPO, _binary
 from port_trees import write_tree
 from processed_fixtures import write_framework_tree
@@ -69,26 +71,6 @@ def _go(argv: list[str], env: dict[str, str], cwd: str | None = None) -> tuple[i
     return proc.returncode, proc.stdout, proc.stderr
 
 
-def _python(argv: list[str], env: dict[str, str], monkeypatch, capfd) -> tuple[int, str, str]:
-    """byakugan/cli.py with the same arguments and variables, in this process."""
-    with monkeypatch.context() as m:
-        for key in [k for k in os.environ if k.startswith("BYAKUGAN_")]:
-            m.delenv(key)
-        for key, value in {**VERSION, **env}.items():
-            m.setenv(key, value)
-        capfd.readouterr()
-        try:
-            code = cli.main(list(argv))
-        except SystemExit as exc:
-            code = exc.code if isinstance(exc.code, int) else (0 if exc.code is None else 1)
-            if isinstance(exc.code, str):
-                sys.stderr.write(exc.code + "\n")
-        sys.stdout.flush()
-        sys.stderr.flush()
-        out = capfd.readouterr()
-    return code, out.out, out.err
-
-
 def _summary(stdout: str, *roots) -> dict:
     """The summary line, without when it ran and for how long, with each
     engine's own directory stood in for, and a failure's text reduced to its
@@ -107,50 +89,66 @@ def _summary(stdout: str, *roots) -> dict:
     return summary
 
 
-class Both:
-    """The two commands side by side: each has a directory of its own to
-    write under, and reads what the other reads."""
+class Recorded:
+    """The command, held to the record: it has a directory of its own to write
+    under, and each run is recorded under the test's name and the run's place
+    in it."""
 
-    def __init__(self, tmp_path, monkeypatch, capfd):
-        self.py, self.go = tmp_path / "py", tmp_path / "go"
-        self.py.mkdir()
+    def __init__(self, tmp_path, name: str):
+        self.tmp, self.go, self.name, self.runs = tmp_path, tmp_path / "go", name, 0
         self.go.mkdir()
-        self.monkeypatch, self.capfd = monkeypatch, capfd
+        self.aliases = [(str(self.go), "ROOT"), (str(tmp_path), "TMP"), (sys.executable, "PYTHON"), (_REPO, "REPO")]
+
+    def stand_in(self, text: str) -> str:
+        """Text with what differs from one run or machine to the next stood in for."""
+        for value, alias in self.aliases:
+            text = text.replace(value, alias)
+        return text
+
+    def _key(self, argv: list[str]) -> str:
+        self.runs += 1
+        return f"{self.name} #{self.runs}: {self.stand_in(' '.join(argv)) or '(no arguments)'}"
 
     def run(self, argv: list[str], env: dict[str, str], logs: bool = False) -> dict:
-        """Run both with `{root}` in a value standing for each one's own
-        directory; hold them to each other and return the summary."""
-        fill = lambda root: ({k: v.replace("{root}", str(root)) for k, v in env.items()},      # noqa: E731
-                             [a.replace("{root}", str(root)) for a in argv])
-        py_env, py_argv = fill(self.py)
-        go_env, go_argv = fill(self.go)
-        py_code, py_out, py_err = _python(py_argv, py_env, self.monkeypatch, self.capfd)
-        go_code, go_out, go_err = _go(go_argv, go_env)
-        assert go_code == py_code, (go_err, py_err)
-        want, got = _summary(py_out, self.py), _summary(go_out, self.go)
-        assert got == want
-        assert len(go_out.strip().splitlines()) == len(py_out.strip().splitlines()) == 1
+        """Run the command with `{root}` in a value standing for its own
+        directory; hold it to the record and return the summary."""
+        code, out, err = _go([a.replace("{root}", str(self.go)) for a in argv],
+                             {k: v.replace("{root}", str(self.go)) for k, v in env.items()})
+        assert len(out.strip().splitlines()) == 1
+        recorded = _summary(self.stand_in(out))
+        for failure in recorded.get("failures", []):        # a failure's text is the platform's
+            failure["error"] = "<error>"
+        if str(recorded.get("error", "")).startswith("--elastic http"):
+            recorded["error"] = recorded["error"].split(": ")[0] + ": <error>"
+        entry = {"code": code, "summary": recorded}
         if logs:
-            assert go_err.replace(str(self.go), "ROOT") == py_err.replace(str(self.py), "ROOT")
-        return got
+            entry["stderr"] = self.stand_in(err)
+        golden.check("cli", self._key(argv), entry)
+        return _summary(out, self.go)
+
+    def command(self, argv: list[str], env: dict[str, str] | None = None) -> tuple[int, str, str]:
+        """Run the command as typed; hold its exit code and what it printed to the record."""
+        code, out, err = _go([a.replace("{root}", str(self.go)) for a in argv], env or {})
+        golden.check("cli", self._key(argv), {"code": code, "stdout": self.stand_in(out)})
+        return code, out, err
 
     def files(self, below: str) -> dict[str, bytes]:
-        """What each wrote under its directory, which has to be the same."""
-        found = []
-        for root in (self.py, self.go):
-            tree = {}
-            for cur, _dirs, names in os.walk(root / below):
-                for name in names:
-                    with open(os.path.join(cur, name), "rb") as fh:
-                        tree[os.path.relpath(os.path.join(cur, name), root)] = fh.read().replace(str(root).encode(), b"ROOT")
-            found.append(tree)
-        assert found[0] == found[1], sorted(set(found[0]) ^ set(found[1]))
-        return found[1]
+        """What the command wrote under its directory, held to the record."""
+        tree = {}
+        for cur, _dirs, names in os.walk(self.go / below):
+            for name in names:
+                with open(os.path.join(cur, name), "rb") as fh:
+                    tree[os.path.relpath(os.path.join(cur, name), self.go)] = fh.read().replace(str(self.go).encode(), b"ROOT")
+        self.runs += 1
+        golden.check("cli", f"{self.name} #{self.runs}: files under {below or 'its directory'}",
+                     {name: golden.digest(self.stand_in(data.decode("utf-8", "surrogateescape")).encode("utf-8", "surrogateescape"))
+                      for name, data in sorted(tree.items())})
+        return tree
 
 
 @pytest.fixture
-def both(tmp_path, monkeypatch, capfd):
-    return Both(tmp_path, monkeypatch, capfd)
+def both(tmp_path, request):
+    return Recorded(tmp_path, request.node.name)
 
 
 @pytest.fixture
@@ -213,8 +211,7 @@ def test_build_that_does_part_or_nothing(both, processed, tmp_path):
     {"BYAKUGAN_BUILD_ARGS": "stray"},
 ], ids=lambda e: " ".join(f"{k[15:]}={v}" for k, v in e.items()))
 def test_a_bad_variable_or_mount_is_a_config_error(both, processed, env):
-    for root in (both.py, both.go):
-        (root / "a-file").write_text("in the way", encoding="utf-8")
+    (both.go / "a-file").write_text("in the way", encoding="utf-8")
     summary = both.run(["build"], {"BYAKUGAN_BUILD_INPUT_DIR": str(processed), "BYAKUGAN_BUILD_OUT_DIR": "{root}/car", **env})
     assert (summary["status"], summary["exit"]) == ("config_error", 2) and summary["error"]
 
@@ -251,7 +248,8 @@ def test_timeline_from_its_variables(both, car, tmp_path):
 def test_verify_from_its_variables(both, car, tmp_path):
     clean = tmp_path / "clean"                    # a tree in which every check passes
     clean.mkdir()
-    write_tree(str(clean), gen_go_verify_vectors._every_object())                # noqa: SLF001
+    write_tree(str(clean), next(t for t in vectors.load("verify")["trees"]
+                                if t["name"] == "every object, every check passing")["entries"])
     env = {"BYAKUGAN_VERIFY_INPUT_DIR": str(clean)}
     passed = both.run(["verify"], {**env, "BYAKUGAN_VERIFY_OUT_DIR": "{root}/out"}, logs=True)
     assert (passed["status"], passed["exit"], passed["failed"]) == ("ok", 0, 0) and passed["records"] >= 13
@@ -282,9 +280,9 @@ def test_verify_from_its_variables(both, car, tmp_path):
     assert (nothing["status"], nothing["exit"], nothing["inputs"]) == ("nothing", 1, 0)
 
 
-def test_the_small_commands(both, tmp_path, monkeypatch, capfd):
+def test_the_small_commands(both, tmp_path):
     for argv in (["car-vocab"], ["--version"], ["version"], ["-version"]):
-        assert _go(argv, {}) == _python(argv, {}, monkeypatch, capfd)
+        both.command(argv)
     assert _go(["--version"], {})[1] == "byakugan 9.9.9 (abc1234)\n"
     assert _go(["--version"], {"BYAKUGAN_REF": ""})[1] == "byakugan 9.9.9 (unpinned)\n"
 
@@ -292,18 +290,17 @@ def test_the_small_commands(both, tmp_path, monkeypatch, capfd):
     contract.write_text("tool: byakugan\nsubtools: [build]\n", encoding="utf-8")
     for env in ({"BYAKUGAN_CONTRACT": str(contract)}, {"BYAKUGAN_CONTRACT": str(tmp_path / "absent.yml")}):
         for argv in (["--print-contract"], ["print-contract"]):
-            assert _go(argv, env) == _python(argv, env, monkeypatch, capfd)
+            both.command(argv, env)
     assert _go(["--print-contract"], {"BYAKUGAN_CONTRACT": str(contract)})[:2] == (0, contract.read_text(encoding="utf-8"))
 
     # no sub-tool: the usage, and a summary that says so
-    py_code, py_out, py_err = _python([], {}, monkeypatch, capfd)
     go_code, go_out, go_err = _go([], {})
-    assert (go_code, go_err) == (py_code, py_err) == (2, py_err) and "usage: byakugan" in go_err
-    assert _summary(go_out) == _summary(py_out)
-    assert _go(["car-vocab", "extra"], {}) == _python(["car-vocab", "extra"], {}, monkeypatch, capfd)
+    assert go_code == 2 and "usage: byakugan" in go_err
+    golden.check("cli", "no sub-tool", {"summary": _summary(go_out), "stderr": go_err})
+    both.command(["car-vocab", "extra"])
 
 
-def test_a_subtool_with_arguments_is_the_engines_own_command(both, car, processed, tmp_path, monkeypatch, capfd):
+def test_a_subtool_with_arguments_is_the_engines_own_command(both, car, processed, tmp_path):
     source = sorted(p for p in car.iterdir() if p.is_dir())[0]
     for argv in (["timeline", str(source), "--out", "{root}/t.jsonl"],
                  ["timeline", "--objects-only", str(car), "--out", "{root}/all.jsonl", "--host", "nobody"],
@@ -312,12 +309,7 @@ def test_a_subtool_with_arguments_is_the_engines_own_command(both, car, processe
                  ["build", "--batch", str(processed), "--out", "{root}/car"],
                  ["--batch", str(processed), "--out", "{root}/car", "--force", "--derive"],
                  ["build", "--batch", str(processed), "--out", "{root}/car"]):
-        py_argv = [a.replace("{root}", str(both.py)) for a in argv]
-        go_argv = [a.replace("{root}", str(both.go)) for a in argv]
-        py_code, py_out, py_err = _python(py_argv, {}, monkeypatch, capfd)
-        go_code, go_out, go_err = _go(go_argv, {})
-        assert go_code == py_code, (argv, go_err, py_err)
-        assert go_out.replace(str(both.go), "ROOT") == py_out.replace(str(both.py), "ROOT"), argv
+        both.command(argv)
     both.files("")
     for argv in (["build"], ["timeline"], ["build", "--in", "only"], ["timeline", "a", "b"]):
         assert _go(argv + (["--bogus"] if len(argv) == 1 else []), {})[0] == 2, argv
@@ -366,7 +358,7 @@ def test_load_that_pushes_keeps_its_secrets_off_the_command_line(both, car):
     seen = []
     with pytest.MonkeyPatch.context() as m:
         m.setenv(loader.API_KEY_ENV, "from-the-environment")
-        m.setattr(loader, "run", lambda *a, **kw: seen.append(kw["es_api_key"]) or {"out_dir": str(both.py)})
+        m.setattr(loader, "run", lambda *a, **kw: seen.append(kw["es_api_key"]) or {"out_dir": str(both.go)})
         m.setattr(loader, "render_report", lambda summary: "")
         loader.main([str(car), "--es-url", "http://127.0.0.1:9"])
         loader.main([str(car), "--es-url", "http://127.0.0.1:9", "--es-api-key", "from-the-flag"])
@@ -421,27 +413,23 @@ def test_the_exchange_from_its_variables(both, car, tmp_path):
                                  "BYAKUGAN_CTI_SIGHTINGS_CASE": "CASE-7"})
 
 
-def test_a_python_subtool_with_arguments_is_the_tools_own_command(both, car, monkeypatch, capfd):
+def test_a_python_subtool_with_arguments_is_the_tools_own_command(both, car):
     for argv in (["load", str(car), "--out", "{root}/out", "--namespace", "default"],
                  ["load", str(car), "--out", "{root}/out", "--namespace", "default"],        # complete already
                  ["load", "{root}/absent"], ["load"] + ["--no-such-flag"],
                  ["cti-pull", "--since", "yesterday"], ["stix-export"] + ["--no-such-flag"]):
-        py_argv = [a.replace("{root}", str(both.py)) for a in argv]
-        go_argv = [a.replace("{root}", str(both.go)) for a in argv]
-        py_code, py_out, py_err = _python(py_argv, {}, monkeypatch, capfd)
-        go_code, go_out, go_err = _go(go_argv, {})
-        assert go_code == py_code, (argv, go_err, py_err)
-        assert go_out.replace(str(both.go), "ROOT") == py_out.replace(str(both.py), "ROOT"), argv
+        both.command(argv)
     both.files("out")
     code, out, err = _go(["load", str(car)], {"BYAKUGAN_PYTHON": str(both.go / "no-python")})
     assert (code, out) == (2, "") and "could not be started" in err
 
 
 def test_a_timeline_from_elasticsearch(both, tmp_path, es_stub):  # noqa: F811 (the fixture)
-    """The same timeline, byte for byte, as the tree's own and as the Python
-    command's: the loader's reader pages the documents, and Go filters, orders
-    and writes them."""
+    """The same timeline, byte for byte, as the tree's own and as the record's:
+    the loader's reader pages the documents, and Go filters, orders and writes
+    them."""
     es_url, state = es_stub
+    both.aliases.insert(0, (es_url, "ES"))        # the stand-in listens on a port of its own choosing
     car = str(tmp_path / "car")
     es._build_tree(car)                                                           # noqa: SLF001
     assert loader.run(car, str(tmp_path / "bundles"), es.NAMESPACE)["status"] == "ok"
@@ -465,7 +453,8 @@ def test_a_timeline_from_elasticsearch(both, tmp_path, es_stub):  # noqa: F811 (
 
     # nothing listens here: one line, a config error, never a traceback; a bad bound is found after it
     for args in ("--elastic http://127.0.0.1:9", "--elastic http://127.0.0.1:9 --after soon"):
-        refused = both.run(["timeline"], {**env, "BYAKUGAN_TIMELINE_FORCE": "1", "BYAKUGAN_TIMELINE_ARGS": args}, logs=True)
+        # (its log is not held to the record: what refused the connection is worded by the platform)
+        refused = both.run(["timeline"], {**env, "BYAKUGAN_TIMELINE_FORCE": "1", "BYAKUGAN_TIMELINE_ARGS": args})
         assert (refused["status"], refused["exit"]) == ("config_error", 2) and refused["error"].startswith("--elastic http://127.0.0.1:9: ")
     late = both.run(["timeline"], {**env, "BYAKUGAN_TIMELINE_FORCE": "1", "BYAKUGAN_TIMELINE_ARGS": env["BYAKUGAN_TIMELINE_ARGS"] + " --after soon"})
     assert late["error"] == "--after: not an ISO-8601 timestamp: 'soon'"
@@ -479,7 +468,7 @@ def test_a_build_with_the_stix_step(both, processed):
 
 
 def test_a_bad_switch_inside_a_subtool_is_a_config_error_too(processed, tmp_path):
-    """cli.py stops on a traceback here; its own contract says exit 2 and never one."""
+    """The Python command stopped on a traceback here; the contract says exit 2 and never one."""
     code, out, _err = _go(["build"], {"BYAKUGAN_BUILD_INPUT_DIR": str(processed), "BYAKUGAN_BUILD_OUT_DIR": str(tmp_path / "car"),
                                       "BYAKUGAN_BUILD_DERIVE": "perhaps"})
     summary = _summary(out)

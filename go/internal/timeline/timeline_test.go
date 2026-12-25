@@ -12,7 +12,7 @@ import (
 )
 
 // vectors loads testdata/timeline_vectors.json: what byakugan/timeline.py
-// answers, recorded by tests/gen_go_timeline_vectors.py.
+// answers, recorded before it was retired.
 func vectors(t *testing.T) *pyjson.Object {
 	t.Helper()
 	raw, err := os.ReadFile("testdata/timeline_vectors.json")

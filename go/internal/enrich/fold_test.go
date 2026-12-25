@@ -9,7 +9,7 @@ import (
 )
 
 // vectors loads testdata/fold_vectors.json: the rows fold in byakugan/enrich.py
-// returns for each list of events, recorded by tests/gen_go_fold_vectors.py.
+// returns for each list of events, recorded before it was retired.
 func vectors(t *testing.T) *pyjson.Object {
 	t.Helper()
 	return loadVectors(t, "testdata/fold_vectors.json")

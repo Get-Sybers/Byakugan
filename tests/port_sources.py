@@ -1,5 +1,5 @@
 """Sources written to make the engine's later stages do everything they can do,
-and the Python builds of them the Go port is compared against.
+and the engine's builds of them.
 
 The shared fixtures make few links, so a whole build that agrees on them proves
 little about a link they never make. These three go through the real maps and
@@ -16,9 +16,12 @@ between them make every link, edge and node a real source can:
 from __future__ import annotations
 
 import json
+import subprocess
 
-from byakugan import enrich, pipeline
-from test_go_store import _real_sources, _sysmon
+import golden
+from engine import pipeline
+from go_engine import _binary
+from processed_fixtures import write_framework_tree
 
 FP = "bac9e9e2d4e38c7716fc17dcd701dd45e226cd9b623f21e9a145921fb5b6dc4d"
 _HASHES = "SHA256=" + "a" * 64 + ",MD5=" + "b" * 32
@@ -33,44 +36,95 @@ def evtx(eid: int, rid: int, channel: str, data: dict, when: str, user_data: boo
             "TimeCreated": when, "Payload": json.dumps(body)}
 
 
+def sysmon(eid: int, rid: int, data: dict) -> dict:
+    """One Sysmon record as EvtxECmd writes it."""
+    payload = {"EventData": {"Data": [{"@Name": k, "#text": v} for k, v in data.items()]}}
+    return {"EventId": eid, "Channel": "Microsoft-Windows-Sysmon/Operational", "Computer": "HOSTA",
+            "Provider": "Microsoft-Windows-Sysmon", "EventRecordId": rid,
+            "TimeCreated": f"2020-01-01T00:00:0{rid}Z", "Payload": json.dumps(payload)}
+
+
+def sysmon_source(root) -> str:
+    src = root / "sysmon"
+    src.mkdir()
+    proc = {"ProcessGuid": "{P-1}", "ProcessId": "100", "Image": r"C:\evil.exe"}
+    recs = [
+        sysmon(1, 1, {**proc, "UtcTime": "2020-01-01 00:00:01.000", "CommandLine": "evil.exe /x",
+                       "User": r"CORP\alice", "Hashes": "SHA256=" + "a" * 64 + ",MD5=" + "b" * 32,
+                       "ParentProcessGuid": "{LOST}", "ParentProcessId": "4",
+                       "ParentImage": r"C:\Windows\explorer.exe"}),
+        sysmon(7, 2, {**proc, "UtcTime": "2020-01-01 00:00:02.000", "ImageLoaded": r"C:\x.dll",
+                       "Hashes": "SHA256=" + "a" * 64, "Signed": "false"}),
+        sysmon(3, 3, {**proc, "UtcTime": "2020-01-01 00:00:03.000", "User": r"CORP\alice",
+                       "Protocol": "tcp", "SourceIp": "10.0.0.5", "SourcePort": "49152",
+                       "DestinationIp": "203.0.113.9", "DestinationPort": "443"}),
+        sysmon(11, 4, {**proc, "UtcTime": "2020-01-01 00:00:04.000",
+                        "TargetFilename": r"C:\Users\alice\caf\u00e9.txt"}),
+        sysmon(13, 5, {**proc, "UtcTime": "2020-01-01 00:00:05.000", "EventType": "SetValue",
+                        "TargetObject": r"HKLM\Software\Run\evil", "Details": r"C:\evil.exe"}),
+    ]
+    (src / "Sysmon_EvtxECmd_Output.json").write_text(
+        "\n".join(json.dumps(r) for r in recs) + "\n", encoding="utf-8")
+    return str(src)
+
+
+def anamnesis_source(root) -> str:
+    import test_anamnesis_interchange as mem
+    image_dir = root / "memory" / "IMG-7"
+    image_dir.mkdir(parents=True)
+    car_db = str(image_dir / "car.db")
+    mem._make_anamnesis_car_db(car_db, mem._load_fixture_model(), mem._fixture_tables())
+    return car_db
+
+
+def real_sources(root) -> list[tuple[str, str, str | None]]:
+    tree = root / "processed"
+    tree.mkdir()
+    write_framework_tree(tree)
+    sources = pipeline.discover_sources(str(tree))
+    assert len(sources) >= 5, sources
+    return sources + [("sysmon", sysmon_source(root), None),
+                      ("anamnesis", anamnesis_source(root), None)]
+
+
 def _sysmon_records() -> list[dict]:
     explorer = {"ProcessGuid": "{P-1}", "ProcessId": "100", "Image": r"C:\Windows\explorer.exe"}
     evil = {"ProcessGuid": "{P-2}", "ProcessId": "200", "Image": r"C:\evil.exe"}
     return [
-        _sysmon(1, 1, {**explorer, "UtcTime": "2020-01-01 00:00:01.000", "User": r"CORP\alice",
+        sysmon(1, 1, {**explorer, "UtcTime": "2020-01-01 00:00:01.000", "User": r"CORP\alice",
                        "CommandLine": "explorer.exe", "LogonId": "0x18846"}),
-        _sysmon(1, 2, {**evil, "UtcTime": "2020-01-01 00:00:02.000", "CommandLine": "evil.exe /x",
+        sysmon(1, 2, {**evil, "UtcTime": "2020-01-01 00:00:02.000", "CommandLine": "evil.exe /x",
                        "ParentProcessGuid": "{P-1}", "ParentProcessId": "100"}),
-        _sysmon(1, 3, {"ProcessGuid": "{P-3}", "ProcessId": "300", "Image": r"C:\orphan.exe",
+        sysmon(1, 3, {"ProcessGuid": "{P-3}", "ProcessId": "300", "Image": r"C:\orphan.exe",
                        "UtcTime": "2020-01-01 00:00:03.000", "ParentProcessGuid": "{LOST}",
                        "ParentProcessId": "100"}),
-        _sysmon(7, 4, {**evil, "UtcTime": "2020-01-01 00:00:04.000", "ImageLoaded": r"C:\x.dll"}),
-        _sysmon(3, 5, {**evil, "UtcTime": "2020-01-01 00:00:05.000", "Protocol": "tcp",
+        sysmon(7, 4, {**evil, "UtcTime": "2020-01-01 00:00:04.000", "ImageLoaded": r"C:\x.dll"}),
+        sysmon(3, 5, {**evil, "UtcTime": "2020-01-01 00:00:05.000", "Protocol": "tcp",
                        "SourceIp": "10.0.0.5", "SourcePort": "49152",
                        "DestinationIp": "203.0.113.9", "DestinationPort": "443"}),
-        _sysmon(11, 6, {**explorer, "UtcTime": "2020-01-01 00:00:06.000", "TargetFilename": r"C:\EVIL.exe"}),
-        _sysmon(8, 7, {"UtcTime": "2020-01-01 00:00:07.000", "SourceProcessGuid": "{P-2}",
+        sysmon(11, 6, {**explorer, "UtcTime": "2020-01-01 00:00:06.000", "TargetFilename": r"C:\EVIL.exe"}),
+        sysmon(8, 7, {"UtcTime": "2020-01-01 00:00:07.000", "SourceProcessGuid": "{P-2}",
                        "SourceProcessId": "200", "SourceImage": r"C:\evil.exe",
                        "TargetProcessGuid": "{P-1}", "TargetProcessId": "100",
                        "TargetImage": r"C:\Windows\explorer.exe", "NewThreadId": "4242",
                        "StartAddress": "0x00007FF6A0000000"}),
-        _sysmon(5, 8, {**evil, "UtcTime": "2020-01-01 00:00:08.000"}),
-        _sysmon(13, 9, {**evil, "UtcTime": "2020-01-01 00:00:09.000", "EventType": "SetValue",
+        sysmon(5, 8, {**evil, "UtcTime": "2020-01-01 00:00:08.000"}),
+        sysmon(13, 9, {**evil, "UtcTime": "2020-01-01 00:00:09.000", "EventType": "SetValue",
                         "TargetObject": r"HKLM\Software\Run\evil", "Details": r"C:\evil.exe"}),
         # a process of known bytes whose parent no record shows, and the file of those bytes
-        _sysmon(1, 50, {"ProcessGuid": "{P-5}", "ProcessId": "500", "Image": r"C:\dropped.exe",
+        sysmon(1, 50, {"ProcessGuid": "{P-5}", "ProcessId": "500", "Image": r"C:\dropped.exe",
                         "Hashes": _HASHES, "UtcTime": "2020-01-01 00:00:14.000",
                         "ParentProcessGuid": "{P-GONE}", "ParentProcessId": "998", "ParentImage": r"C:\gone.exe"}),
-        _sysmon(23, 51, {**explorer, "UtcTime": "2020-01-01 00:00:15.000", "TargetFilename": r"C:\dropped.exe",
+        sysmon(23, 51, {**explorer, "UtcTime": "2020-01-01 00:00:15.000", "TargetFilename": r"C:\dropped.exe",
                          "Hashes": _HASHES}),
-        _sysmon(10, 52, {"UtcTime": "2020-01-01 00:00:16.000", "SourceProcessGUID": "{P-1}",
+        sysmon(10, 52, {"UtcTime": "2020-01-01 00:00:16.000", "SourceProcessGUID": "{P-1}",
                          "SourceProcessId": "100", "SourceImage": r"C:\Windows\explorer.exe",
                          "TargetProcessGUID": "{P-5}", "TargetProcessId": "500",
                          "TargetImage": r"C:\dropped.exe", "GrantedAccess": "0x1010", "CallTrace": "ntdll.dll+a"}),
         # rows that name processes no record shows: an owner, and an injection target
-        _sysmon(11, 53, {"ProcessGuid": "{P-LOST}", "ProcessId": "999", "Image": r"C:\lost.exe",
+        sysmon(11, 53, {"ProcessGuid": "{P-LOST}", "ProcessId": "999", "Image": r"C:\lost.exe",
                          "UtcTime": "2020-01-01 00:00:17.000", "TargetFilename": r"C:\written-by-lost.txt"}),
-        _sysmon(8, 54, {"UtcTime": "2020-01-01 00:00:18.000", "SourceProcessGuid": "{P-1}",
+        sysmon(8, 54, {"UtcTime": "2020-01-01 00:00:18.000", "SourceProcessGuid": "{P-1}",
                         "SourceProcessId": "100", "SourceImage": r"C:\Windows\explorer.exe",
                         "TargetProcessGuid": "{P-VICTIM}", "TargetProcessId": "777",
                         "TargetImage": r"C:\victim.exe", "NewThreadId": "5", "StartAddress": "0x1"}),
@@ -228,35 +282,35 @@ def bulk_source(root, seed: int, records: int = 3000) -> str:
             if rng.random() < 0.6:
                 data["Hashes"] = rng.choice(hashes)
             procs.append(p)
-            out.append(_sysmon(1, rid, data))
+            out.append(sysmon(1, rid, data))
         elif kind == "file":
-            out.append(_sysmon(11, rid, {**proc(gone=True), "UtcTime": utc, "TargetFilename": rng.choice(
+            out.append(sysmon(11, rid, {**proc(gone=True), "UtcTime": utc, "TargetFilename": rng.choice(
                 [r"C:\bin\TOOL%d.exe" % rng.randrange(12), r"C:\Users\u\f%d.txt" % rng.randrange(30)])}))
         elif kind == "delete":
-            out.append(_sysmon(23, rid, {**proc(), "UtcTime": utc, "Hashes": rng.choice(hashes),
+            out.append(sysmon(23, rid, {**proc(), "UtcTime": utc, "Hashes": rng.choice(hashes),
                                          "TargetFilename": r"C:\bin\tool%d.exe" % rng.randrange(12)}))
         elif kind == "module":
-            out.append(_sysmon(7, rid, {**proc(gone=True), "UtcTime": utc, "ImageLoaded": r"C:\lib%d.dll" % rng.randrange(9),
+            out.append(sysmon(7, rid, {**proc(gone=True), "UtcTime": utc, "ImageLoaded": r"C:\lib%d.dll" % rng.randrange(9),
                                         "Hashes": rng.choice(hashes)}))
         elif kind == "flow":
-            out.append(_sysmon(3, rid, {**proc(), "UtcTime": utc, "Protocol": "tcp", "SourceIp": "10.0.0.5",
+            out.append(sysmon(3, rid, {**proc(), "UtcTime": utc, "Protocol": "tcp", "SourceIp": "10.0.0.5",
                                         "SourcePort": str(rng.randrange(49152, 49160)),
                                         "DestinationIp": f"203.0.113.{rng.randrange(1, 9)}", "DestinationPort": "443"}))
         elif kind == "registry":
-            out.append(_sysmon(13, rid, {**proc(), "UtcTime": utc, "EventType": "SetValue",
+            out.append(sysmon(13, rid, {**proc(), "UtcTime": utc, "EventType": "SetValue",
                                          "TargetObject": r"HKLM\Software\Run\v%d" % rng.randrange(9),
                                          "Details": f"value {rid}"}))
         elif kind == "end":
-            out.append(_sysmon(5, rid, {**proc(), "UtcTime": utc}))
+            out.append(sysmon(5, rid, {**proc(), "UtcTime": utc}))
         elif kind in ("access", "thread"):
             a, b = proc(), proc(gone=True)
             if kind == "access":
-                out.append(_sysmon(10, rid, {
+                out.append(sysmon(10, rid, {
                     "UtcTime": utc, "SourceProcessGUID": a["ProcessGuid"], "SourceProcessId": a["ProcessId"],
                     "SourceImage": a["Image"], "TargetProcessGUID": b["ProcessGuid"],
                     "TargetProcessId": b["ProcessId"], "TargetImage": b["Image"], "GrantedAccess": "0x1010"}))
             else:
-                out.append(_sysmon(8, rid, {
+                out.append(sysmon(8, rid, {
                     "UtcTime": utc, "SourceProcessGuid": a["ProcessGuid"], "SourceProcessId": a["ProcessId"],
                     "SourceImage": a["Image"], "TargetProcessGuid": b["ProcessGuid"],
                     "TargetProcessId": b["ProcessId"], "TargetImage": b["Image"],
@@ -278,42 +332,40 @@ def bulk_source(root, seed: int, records: int = 3000) -> str:
 
 def sources(root) -> list[tuple[str, str, str | None]]:
     """The shared real sources, then the three written here."""
-    return _real_sources(root) + [("links-host", host_source(root), None),
+    return real_sources(root) + [("links-host", host_source(root), None),
                                   ("links-zeek", zeek_source(root), "cap"),
                                   ("links-memory", memory_source(root), None)]
 
 
 class Build:
-    """One source built by the Python pipeline, with what was handed between
-    its stages: the events enrichment was given and the events it returned."""
+    """One source built by the engine: its tree, the summary the build
+    printed, and the events its files parse to, before enrichment."""
 
-    def __init__(self, name: str, car_dir: str, result: dict, given: list[dict], enriched: list[dict]):
-        self.name, self.car_dir, self.result = name, car_dir, result
-        self.given, self.enriched = given, enriched
+    def __init__(self, name: str, path: str, host: str | None, car_dir: str, result: dict, parsed: str):
+        self.name, self.path, self.host, self.car_dir, self.result = name, path, host, car_dir, result
+        self.parsed = parsed
+
+    def record(self, root) -> dict:
+        """The build as the record holds it: what was printed, with the
+        directories it names stood in for, and every file of the tree."""
+        printed = json.dumps(self.result).replace(self.car_dir, "OUT").replace(str(root), "ROOT")
+        return {"printed": printed, "tree": golden.tree(self.car_dir)}
 
 
-def python_builds(tmp_path, monkeypatch, derive_pass: bool = False) -> list[Build]:
-    """Build every source with the Python pipeline. The events are kept as the
-    Go binary will read them: through json.dumps, a value JSON cannot carry
-    written as str()."""
-    calls: list[tuple[list[dict], list[dict]]] = []
-    real_enrich = enrich.enrich
+def build(name: str, path: str, host: str | None, car_dir: str, derive_pass: bool = False) -> Build:
+    """One source, built by the engine."""
+    args = ["--in", path] + (["--host", host] if host is not None else [])
+    parsed = subprocess.run([_binary(), "build", *args, "--out", car_dir + "-parsed", "--parsed"],
+                            capture_output=True, text=True, encoding="utf-8")
+    assert parsed.returncode == 0, (name, parsed.stderr)
+    result = pipeline.process_file(path, car_dir, default_host=host, derive_pass=derive_pass)
+    return Build(name, path, host, car_dir, result, parsed.stdout)
 
-    def recording_enrich(events):
-        given = json.loads(json.dumps(events, default=str))
-        out = real_enrich(events)
-        calls.append((given, json.loads(json.dumps(out, default=str))))
-        return out
 
-    monkeypatch.setattr(enrich, "enrich", recording_enrich)
-    builds = []
-    for n, (name, path, host) in enumerate(sources(tmp_path)):
-        calls.clear()
-        car_dir = str(tmp_path / f"py-{n}")
-        result = pipeline.process_file(path, car_dir, default_host=host, derive_pass=derive_pass)
-        assert len(calls) == 1, name
-        builds.append(Build(name, car_dir, result, *calls[0]))
-    return builds
+def builds(root, derive_pass: bool = False) -> list[Build]:
+    """Every source, built by the engine."""
+    return [build(name, path, host, str(root / f"car-{n}"), derive_pass)
+            for n, (name, path, host) in enumerate(sources(root))]
 
 
 def lines(events: list[dict]) -> str:

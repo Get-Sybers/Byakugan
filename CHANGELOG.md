@@ -71,6 +71,17 @@ All notable changes are documented here, following
   or `--car-dir` (the behaviour hits). The bundles are byte-identical.
   `scripts/e2e_elastic.py` builds its tree and its timelines with the engine
   too, and its workflow builds the engine first.
+- No test needs the Python engine. The 15 files that compared the two
+  engines (`tests/test_go_*.py`) now hold the Go engine to two records: the
+  vectors recorded from each Python stage, now frozen, and `tests/golden/`,
+  what the engine writes for real sources (460 entries: an exit code and a
+  summary as written, every file by its line count and digest). The record
+  was made again by the Python engine, entry by entry, before this change:
+  all 460 were the same. The 13 recorders (`tests/gen_go_*_vectors.py`) are
+  deleted, with their lines in `make regen` and `make drift`. `make golden`
+  records `tests/golden/` again after a change that is meant.
+  `byakugan-parse build --parsed` prints the events a source parses to, so
+  that the stages can be chained against the build without Python.
 - The behaviour tests run against the Go engine. `tests/engine.py` gives
   the engine's stages the names the tests have always used, over its
   binary, so each test kept its expectations and changed its import (46

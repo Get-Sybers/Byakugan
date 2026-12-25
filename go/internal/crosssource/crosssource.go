@@ -18,8 +18,8 @@
 //
 // The two tiers that need a machine take it from the host scope (hosts.go).
 //
-// tests/gen_go_crosssource_vectors.py records what the Python module answers
-// and crosssource_test.go replays it.
+// What the Python module answered was recorded before it was retired
+// (testdata/), and crosssource_test.go replays it.
 package crosssource
 
 import (

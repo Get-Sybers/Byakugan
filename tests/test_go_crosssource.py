@@ -1,15 +1,13 @@
-"""The Go crosssource package (go/internal/crosssource) against the Python stage it ports.
+"""The Go cross-source stage against the record of the Python one it replaced.
 
-- the committed vectors are what byakugan/crosssource.py answers today;
-- the Go binary's crosssource command writes, for every recorded case, the
-  convergences the Python stage writes, line for line, with the same summary
-  and exit code, reading a case's registry through byakugan-l1physical as the
-  Python stage reads it through sqlite3;
-- it stops where the Python stage raises;
-- for every test source built by the Python pipeline and read as one case,
-  the two write the same file.
+- the binary converges every case recorded from the Python stage before it
+  was retired, written to disk here, and stops where that stage raised;
+- a real case (the port sources' builds, and two large ones) converges as the
+  record holds, with and without a registry that joins two of its sources;
+- the registry is the case's own or the one named, and needs its reader.
 
-`go test ./internal/crosssource` replays the vectors without Python.
+The Go unit tests replay the same vectors against the package; these drive the
+built binary.
 """
 from __future__ import annotations
 
@@ -20,13 +18,14 @@ import subprocess
 
 import pytest
 
-import gen_go_crosssource_vectors as gen
+import golden
 import port_sources
-from byakugan import crosssource, l1physical, pipeline
+import vectors
+from engine import l1physical
 from go_engine import _REPO, _binary
-from port_trees import write_tree
+from port_trees import ROOT, write_tree
 
-_DOC = gen.build()
+_DOC = vectors.load("crosssource")
 _reader_path: str | None = None
 
 
@@ -56,13 +55,6 @@ def _go(*argv: str) -> subprocess.CompletedProcess:
     return subprocess.run([_binary(), "crosssource", *argv], capture_output=True, text=True, encoding="utf-8")
 
 
-def _python(argv: list[str], capsys) -> tuple[int, str]:
-    """python -m byakugan.crosssource ARGV: its exit code and its summary line."""
-    capsys.readouterr()
-    code = crosssource.main(argv)
-    return code, capsys.readouterr().out
-
-
 def _read(path: str) -> str:
     with open(path, encoding="utf-8", newline="") as fh:
         return fh.read()
@@ -74,13 +66,8 @@ def _case(tmp_path, case: dict) -> str:
     os.makedirs(root)
     write_tree(root, case["entries"])
     if case.get("registry") is not None:
-        gen.write_registry(os.path.join(root, l1physical.DB_FILE_NAME), case["registry"])
+        vectors.write_registry(os.path.join(root, l1physical.DB_FILE_NAME), case["registry"])
     return root
-
-
-def test_committed_vectors_are_what_the_python_stage_answers():
-    with open(gen.VECTORS, encoding="utf-8") as fh:
-        assert fh.read() == gen.render(), "run python tests/gen_go_crosssource_vectors.py"
 
 
 @pytest.mark.parametrize("case", _DOC["cases"], ids=lambda c: c["name"])
@@ -93,52 +80,52 @@ def test_binary_converges_the_recorded_cases(case, tmp_path):
 
 
 @pytest.mark.parametrize("case", _DOC["error_cases"], ids=lambda c: c["name"])
-def test_binary_stops_where_the_python_stage_raises(case, tmp_path):
+def test_binary_stops_where_the_python_stage_raised(case, tmp_path):
     proc = _go(_case(tmp_path, case), "--out", str(tmp_path / "out.jsonl"))
     assert (proc.returncode, proc.stdout) == (1, "")
     assert proc.stderr.startswith("byakugan-parse crosssource: ")
 
 
-def test_a_real_case_converges_the_same_in_both(tmp_path, monkeypatch, capsys):
-    builds = port_sources.python_builds(tmp_path, monkeypatch, derive_pass=True)
+def _converged(name: str, proc: subprocess.CompletedProcess, out: str, tmp_path) -> dict:
+    """Hold a convergence to the record; return its summary."""
+    assert proc.returncode == 0, proc.stderr
+    golden.check("crosssource", name, {"printed": proc.stdout.replace(out, "OUT").replace(str(tmp_path), ROOT),
+                                       "written": golden.digest(_read(out))})
+    return json.loads(proc.stdout)
+
+
+def test_a_real_case_converges_as_recorded(tmp_path):
     case = tmp_path / "case"
     case.mkdir()
-    for n, b in enumerate(builds):
+    for n, b in enumerate(port_sources.builds(tmp_path, derive_pass=True)):
         os.rename(b.car_dir, case / f"src-{n}")
     for seed in (1, 2):
-        pipeline.process_file(port_sources.bulk_source(tmp_path, seed, records=500), str(case / f"bulk-{seed}"), derive_pass=True)
-    py_out, go_out = str(tmp_path / "py.jsonl"), str(tmp_path / "go.jsonl")
-    code, summary = _python([str(case), "--out", py_out], capsys)
-    proc = _go(str(case), "--out", go_out)
-    assert proc.returncode == code == 0, proc.stderr
-    assert _read(go_out) == _read(py_out)
-    assert proc.stdout.replace(go_out, "OUT") == summary.replace(py_out, "OUT")
-    tiers = json.loads(summary)["by_tier"]
-    # the comparison ran on real convergences, of more than one tier
-    assert json.loads(summary)["convergences"] >= 100 and len(tiers) >= 2, tiers
+        port_sources.build(f"bulk-{seed}", port_sources.bulk_source(tmp_path, seed, records=500), None,
+                           str(case / f"bulk-{seed}"), derive_pass=True)
+    out = str(tmp_path / "go.jsonl")
+    summary = _converged("real case", _go(str(case), "--out", out), out, tmp_path)
+    # the record is of real convergences, of more than one tier
+    assert summary["convergences"] >= 100 and len(summary["by_tier"]) >= 2, summary["by_tier"]
 
     # the same case with a registry that names the machine two of its sources were taken from
-    gen.write_registry(str(case / l1physical.DB_FILE_NAME),
-                       [gen.reg("bulk-1", gen.MACHINE, "BULK"), gen.reg("bulk-2", gen.MACHINE, "BULK")])
-    code, summary = _python([str(case), "--out", py_out], capsys)
-    proc = _go(str(case), "--out", go_out)
-    assert proc.returncode == code == 0, proc.stderr
-    assert _read(go_out) == _read(py_out) and gen.MACHINE in _read(go_out)
+    vectors.write_registry(str(case / l1physical.DB_FILE_NAME),
+                           [vectors.reg("bulk-1", vectors.MACHINE, "BULK"), vectors.reg("bulk-2", vectors.MACHINE, "BULK")])
+    _converged("real case, with a registry", _go(str(case), "--out", out), out, tmp_path)
+    assert vectors.MACHINE in _read(out)
 
 
-def test_the_registry_is_the_cases_own_or_the_one_named(tmp_path, capsys):
+def test_the_registry_is_the_cases_own_or_the_one_named(tmp_path):
     lanes = next(c for c in _DOC["cases"] if c["name"] == "three names of one machine, and no registry")
     root = _case(tmp_path, lanes)
     elsewhere = tmp_path / "elsewhere"
     elsewhere.mkdir()
     db = str(elsewhere / "registry.db")
-    gen.write_registry(db, [gen.reg("a", gen.MACHINE, "WIN-1M3263ACE5D"), gen.reg("b", gen.MACHINE, "DESKTOP-PM6C56D")])
+    vectors.write_registry(db, [vectors.reg("a", vectors.MACHINE, "WIN-1M3263ACE5D"), vectors.reg("b", vectors.MACHINE, "DESKTOP-PM6C56D")])
     out = str(tmp_path / "out.jsonl")
     assert _go(root, "--out", out).returncode == 1 and _read(out) == ""           # no registry: three machines
     named = _go(root, "--out", out, "--registry", db)
-    assert named.returncode == 0 and json.loads(_read(out))["join_key"][0] == gen.MACHINE
-    code, _summary = _python([root, "--out", str(tmp_path / "py.jsonl"), "--registry", db], capsys)
-    assert code == 0 and _read(str(tmp_path / "py.jsonl")) == _read(out)
+    assert named.returncode == 0 and json.loads(_read(out))["join_key"][0] == vectors.MACHINE
+    golden.check("crosssource", "a registry named", golden.digest(_read(out)))
     absent = _go(root, "--out", out, "--registry", str(elsewhere / "absent.db"))    # a registry that is not there: none
     assert absent.returncode == 1 and _read(out) == ""
     default = _go(root, "--registry", db)                                         # the default output, beside the case

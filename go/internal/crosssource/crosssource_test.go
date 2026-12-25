@@ -12,8 +12,8 @@ import (
 )
 
 // vectors loads testdata/crosssource_vectors.json: what byakugan/crosssource.py
-// and the modules it reads through answer, recorded by
-// tests/gen_go_crosssource_vectors.py.
+// and the modules it reads through answer,
+// recorded before it was retired.
 func vectors(t *testing.T) *pyjson.Object {
 	t.Helper()
 	raw, err := os.ReadFile("testdata/crosssource_vectors.json")

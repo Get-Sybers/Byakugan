@@ -311,6 +311,8 @@ func Build(args []string, stdout, stderr io.Writer) Result {
 	force := fs.Bool("force", false, "batch: build again a source that is built already")
 	derived := fs.Bool("derive", false, "add the derived pass: links on a shared identity, inferred and content nodes")
 	stix := fs.Bool("stix", false, "also write the STIX 2.1 bundle of each finished tree (python -m byakugan.stix export)")
+	parsed := fs.Bool("parsed", false,
+		"one source: build nothing; print the events its files parse to, one a line, as enrichment is handed them")
 	if err := fs.Parse(args); err != nil {
 		return unparsed(err)
 	}
@@ -318,6 +320,9 @@ func Build(args []string, stdout, stderr io.Writer) Result {
 		return refused(stderr, "byakugan build: unrecognized arguments: %s", strings.Join(fs.Args(), " "))
 	}
 	failed := func(err error) Result { return stopped("byakugan build: " + err.Error()) }
+	if *parsed && (*batch != "" || *derived || *stix) {
+		return refused(stderr, "byakugan build: --parsed prints one source's events: not with --batch, --derive or --stix")
+	}
 
 	opts := pipeline.Options{Derive: *derived}
 	if *batch != "" {
@@ -358,6 +363,18 @@ func Build(args []string, stdout, stderr io.Writer) Result {
 	opts.Artefacts = splitNames(*artefacts)
 	if h := given(fs, "host", host); h != nil {
 		opts.Host = *h
+	}
+	if *parsed {
+		events, err := pipeline.Parsed(*in, *out, opts)
+		if err != nil {
+			return failed(err)
+		}
+		for _, ev := range events {
+			if err := printJSON(stdout, ev); err != nil {
+				return failed(err)
+			}
+		}
+		return Result{}
 	}
 	summary, err := pipeline.ProcessFile(*in, *out, opts)
 	if err != nil {

@@ -206,6 +206,17 @@ func rowCounts(counts []store.Count) (*pyjson.Object, int) {
 // tree is written: a car_<object>.jsonl for each object that has rows, the
 // manifests of the sources that contributed, and the relationships between
 // the rows. Nothing but that tree is written. It is pipeline.process_file.
+// Parsed is the events a source's files parse to, as the build hands them to
+// enrichment. Nothing is written under outDir but what splitting a raw
+// log2timeline container writes there.
+func Parsed(inPath, outDir string, opts Options) ([]*pyjson.Object, error) {
+	if err := os.MkdirAll(outDir, 0o777); err != nil {
+		return nil, fmt.Errorf("pipeline: %w", err)
+	}
+	events, _, err := collect(inPath, outDir, opts)
+	return events, err
+}
+
 func ProcessFile(inPath, outDir string, opts Options) (*pyjson.Object, error) {
 	if err := os.MkdirAll(outDir, 0o777); err != nil {
 		return nil, fmt.Errorf("pipeline: %w", err)

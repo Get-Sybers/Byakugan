@@ -7,8 +7,8 @@
 // names both its ends and a verb the model declares.
 //
 // The report, its tally and the exit code are the Python module's, line for
-// line. tests/gen_go_verify_vectors.py records them and verify_test.go
-// replays them.
+// line. They were recorded before that module was retired (testdata/), and
+// verify_test.go replays them.
 package verify
 
 import (

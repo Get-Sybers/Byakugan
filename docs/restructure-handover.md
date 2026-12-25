@@ -251,8 +251,9 @@ How a stage is ported, as stage 1 did it:
    process, files to tree, and the subcommands remain as the seams the
    parity tests use.
 3. Record vectors from the Python module with a recorder that has a `--check`
-   mode (`tests/gen_go_store_vectors.py`), commit them under the package's
-   `testdata/`, and replay them with `go test`.
+   mode, commit them under the package's `testdata/`, and replay them with
+   `go test`. (The 13 recorders, `tests/gen_go_*_vectors.py`, were deleted in
+   stage 9d with the engine they recorded from; they are in the history.)
 4. Add a pytest file (`tests/test_go_store.py`) that checks the vectors are
    current, drives the binary over them, and runs whole builds through both
    implementations by wrapping the Python function and capturing what the
@@ -580,14 +581,34 @@ Where 9d stands:
   object and action words of a search), or it was restated on what the
   engine writes (the stored columns, the source manifests, the order of
   tied timestamps, the Sigma grammar as rules).
-- **What still imports the engine**: the parity layer only. 13 recorders
-  (`tests/gen_go_*_vectors.py`), 16 parity files (`tests/test_go_*.py`) and
-  `tests/port_sources.py`. Each parity file has four kinds of test: the
-  recorder's check (goes), the binary against the recorded vectors (stays,
-  reading the committed JSON), Go against Python on real builds (goes with
-  Python), and tests of the command itself (stay). The recorders go, and
-  with them their lines in `make regen` and `make drift`; the vectors stay
-  as they are.
+- **The parity layer no longer needs Python either.** Each of the 15
+  `tests/test_go_*.py` files had four kinds of test:
+  - the recorder's check that the vectors are current: gone, with the 13
+    recorders and their 26 lines in `make regen` and `make drift`. The
+    vectors are frozen;
+  - the binary against the recorded vectors: kept, reading the committed
+    JSON (`tests/vectors.py`);
+  - Go against Python on real builds: now Go against a record of what both
+    made (`tests/golden/`, 460 entries: an exit code and a summary as
+    written, every file by its line count and digest);
+  - tests of the command itself: kept.
+- **The record is the Python engine's.** It was recorded from the Go engine,
+  and then, before anything was deleted, made again by the Python engine
+  entry by entry: 369 directly (every build, fold, enrichment, relationship
+  file, read-back, re-derivation, report, timeline, route, convergence and
+  hit), and the 91 of the command line by running the same tests with
+  `python -m byakugan` in the Go command's place. All 460 were the same. So
+  were the events each source parses to, which is what the stage-by-stage
+  tests now start from (`byakugan-parse build --parsed`).
+- **The stages are still chained against the build.** The tests that fed
+  Go's stages the events Python's pipeline handed its own now take the
+  events the build parses, run `enrich`, `store-export` and
+  `relationships --derive` one after another, and hold the result to the
+  tree the build wrote.
+- **`make golden`** records `tests/golden/` again after a change that is
+  meant. It is not part of `make regen`: the record moves only on purpose.
+- **Nothing outside `byakugan/` imports the engine now**: not a tool, not a
+  generator, not a test. Stage 9e can delete it.
 
 The parse stage was ported this way before: the Go code was proven
 byte-identical to the Python path, the vectors were committed under
@@ -737,6 +758,14 @@ updated. What is worth knowing afterwards:
 - What replaces the published addresses at the swap? They name
   `.../main/model/...` and, for the `dxdfir` extension schema,
   `.../main/byakugan/exchange/extension/...`.
+- How is a vector changed when a change to a stage is meant? The vectors
+  under `go/**/testdata/` were recorded from the Python engine, and nothing
+  records them again. A change to the model that moves what a stage returns
+  (a new field in an object, say, which the store writes as a column) fails
+  the Go tests that replay them, and today the vector is then edited by hand.
+  The alternative is an update mode in the Go tests, which writes what the
+  engine returns back into the vector; that makes each vector a second
+  golden file. `tests/golden/` already works that way (`make golden`).
 
 ## How to prove a checkout
 

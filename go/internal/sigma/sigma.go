@@ -22,8 +22,8 @@
 // Sigma rules are YAML and this module reads none. They arrive as JSON, one
 // rule a line, from SSOT/utils/import/detections_sigma/rules.py.
 //
-// tests/gen_go_sigma_vectors.py records what the Python module answers and
-// sigma_test.go replays it.
+// What the Python module answered was recorded before it was retired
+// (testdata/), and sigma_test.go replays it.
 package sigma
 
 import (

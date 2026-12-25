@@ -1,14 +1,12 @@
-"""The Go pipeline package (go/internal/pipeline) against the Python pipeline it ports.
+"""The Go routing and source discovery against the record of the Python ones.
 
-- the committed vectors are what byakugan/pipeline.py answers today;
-- the Go binary's discover command finds, in every recorded tree and in the
-  trees the discovery tests write, the sources the Python pipeline finds, with
-  the same names, paths and fallback hosts, in the same order;
-- the Go binary's route command reads each source as the Python pipeline
-  does: the same files, each routed to the same maps, each recognised or not
-  as a raw log2timeline container.
+- the binary discovers the trees recorded from the Python pipeline before it
+  was retired (go/internal/pipeline/testdata), written to disk here;
+- over the trees the discovery tests write, and over the port sources, it
+  finds the sources and reads each file the way the record holds.
 
-`go test ./internal/pipeline` replays the vectors without Python.
+The Go unit tests replay the same vectors against the package; these drive the
+built binary.
 """
 from __future__ import annotations
 
@@ -18,12 +16,15 @@ import subprocess
 
 import pytest
 
-import gen_go_pipeline_vectors as gen
+import golden
 import port_sources
-from byakugan import pipeline
+import vectors
 from go_engine import _binary
+from port_trees import ROOT, write_tree
 from processed_fixtures import write_framework_tree
 from test_pipeline_discovery import _write_tool_tree
+
+_DOC = vectors.load("pipeline")
 
 
 def _go(*argv: str) -> subprocess.CompletedProcess:
@@ -42,24 +43,19 @@ def _go_route(source: str) -> list[dict]:
     return [json.loads(line) for line in proc.stdout.splitlines()]
 
 
-def _python_route(source: str) -> list[dict]:
-    return [{"file": f, "artefacts": pipeline.route(f), "raw_l2t": pipeline._is_raw_l2t(f)}  # noqa: SLF001
-            for f in pipeline._iter_source_files(source)]  # noqa: SLF001
+def _stood_in(value, root) -> object:
+    """A value with the directory it was made under stood in for."""
+    return json.loads(json.dumps(value).replace(json.dumps(str(root))[1:-1], ROOT))
 
 
-def test_committed_vectors_are_what_the_python_pipeline_answers():
-    with open(gen.VECTORS, encoding="utf-8") as fh:
-        assert fh.read() == gen.render(), "run python tests/gen_go_pipeline_vectors.py"
-
-
-@pytest.mark.parametrize("tree", gen.build()["trees"], ids=lambda t: t["name"])
+@pytest.mark.parametrize("tree", _DOC["trees"], ids=lambda t: t["name"])
 def test_binary_discovers_the_recorded_trees(tree, tmp_path):
     root = str(tmp_path / "processed")
     if tree["entries"] is not None:
         os.makedirs(root)
-        gen.write_tree(root, tree["entries"])
+        write_tree(root, tree["entries"])
     found = _go_discover(root + tree["root_suffix"])
-    assert [[name, gen.ROOT + path[len(root):], host] for name, path, host in found] == tree["sources"]
+    assert [[name, ROOT + path[len(root):], host] for name, path, host in found] == tree["sources"]
 
 
 def _discovery_trees(root) -> list[str]:
@@ -76,24 +72,24 @@ def _discovery_trees(root) -> list[str]:
     return trees
 
 
-def test_binary_discovers_what_python_discovers_and_reads_it_the_same(tmp_path):
+def test_binary_discovers_and_reads_the_discovery_trees_as_recorded(tmp_path):
     sources = 0
     for tree in _discovery_trees(tmp_path):
-        python = [list(src) for src in pipeline.discover_sources(tree)]
-        assert _go_discover(tree) == python, tree
-        for _name, path, _host in python:
-            assert _go_route(path) == _python_route(path), path
-        sources += len(python)
+        found = _go_discover(tree)
+        golden.check("pipeline", f"discover/{os.path.basename(tree)}", _stood_in(found, tmp_path))
+        for name, path, _host in found:
+            golden.check("pipeline", f"route/{os.path.basename(tree)}/{name}", _stood_in(_go_route(path), tmp_path))
+        sources += len(found)
     assert sources >= 15
 
 
-def test_binary_reads_the_port_sources_the_same(tmp_path):
+def test_binary_reads_the_port_sources_as_recorded(tmp_path):
     files = raw = 0
-    for _name, path, _host in port_sources.sources(tmp_path):
-        python = _python_route(path)
-        assert _go_route(path) == python, path
-        files += len(python)
-        raw += sum(f["raw_l2t"] for f in python)
+    for name, path, _host in port_sources.sources(tmp_path):
+        routed = _go_route(path)
+        golden.check("pipeline", f"route/{name}", _stood_in(routed, tmp_path))
+        files += len(routed)
+        raw += sum(f["raw_l2t"] for f in routed)
     # a raw container among them, so that recognising one is not left to the vectors alone
     assert files >= 15 and raw >= 1
 

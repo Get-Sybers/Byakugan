@@ -173,21 +173,19 @@ byakugan-parse store-read --car-dir CAR_DIR [--objects process,file]
 
 `store-export` takes one event per line (what `parse` writes, or `-` for
 stdin) and prints `{"exported": {object: rows}}`. `store-read` prints the
-events of a written tree, one per line. The Python pipeline does not call
-either yet: it still stores rows itself, and switches over when the stages
-around the store are ported.
+events of a written tree, one per line.
 
 The store lays rows out by the CAR model in `internal/carmodel/car_model.json`,
 which is generated from the pinned CAR sources:
 
 ```sh
 python -m byakugan.build_data_model --write-go-model
-python tests/gen_go_store_vectors.py
 ```
 
-The second command records `internal/store/testdata/store_vectors.json` from
-the Python store. `make regen` runs both, `make drift` checks both, and
-`tests/test_go_store.py` compares the two stores on whole builds.
+`make regen` runs it and `make drift` checks it.
+`internal/store/testdata/store_vectors.json` was recorded from the Python
+store before it was retired, and `tests/test_go_store.py` reads whole builds
+back as the record holds them.
 
 ## Enrichment, step by step
 
@@ -229,23 +227,23 @@ evidence host:
 | a remote thread to its target | the target's guid | `native` |
 
 A well-known account (`S-1-5-18` and its like) also gets one name everywhere.
-`python tests/gen_go_enrich_vectors.py` records the vectors from the Python
-enrichment, and `tests/test_go_enrich.py` compares the two on whole builds,
-two of which are written to make every link in the table.
+The vectors were recorded from the Python enrichment before it was retired,
+and `tests/test_go_enrich.py` holds whole builds to the record, two of which
+are written to make every link in the table.
 
 `native-ids` prints, for each event, what its native record carries. The
 nodes that well-known GUIDs bear, which are never a host's MAC, come from
 `byakugan/wellknown_guid_nodes.json`; `go_inputs.py` copies that file beside
-the Go code. `python tests/gen_go_nativeids_vectors.py` records the vectors
-and `tests/test_go_nativeids.py` compares both on whole builds.
+the Go code. The vectors were recorded from the Python module before it was
+retired, and `tests/test_go_nativeids.py` holds whole builds to the record.
 
 The rules it folds by are data, in
 `SSOT/model/relationships/relationships.yml`. This module has no YAML
 reader, so `python SSOT/utils/generator/go_inputs.py` writes that file as
 `internal/rules/relationships.json`, which is embedded. `make regen` runs it
-and `make drift` checks it. `python tests/gen_go_fold_vectors.py` records
-the vectors from the Python fold, and `tests/test_go_fold.py` compares the
-two on whole builds.
+and `make drift` checks it. The vectors were recorded from the Python fold
+before it was retired, and `tests/test_go_fold.py` holds whole builds to the
+record.
 
 Python's own rules decide what folds and what counts as a disagreement:
 `1`, `1.0` and `True` are one key, and two values disagree only if they
@@ -309,11 +307,11 @@ it was found and the rows that corroborate it:
 An inferred node is never written as a row of an object: it is a
 reconstruction, not evidence.
 
-`python tests/gen_go_superset_vectors.py` and
-`python tests/gen_go_derive_vectors.py` record the vectors from the Python
-modules. `tests/test_go_superset.py` and `tests/test_go_derive.py` compare
-whole builds, and chain the Go stages: `enrich`, then `store-export` and
-`relationships --derive`, write the tree the Python pipeline writes.
+The vectors were recorded from the Python modules before they were retired.
+`tests/test_go_superset.py` and `tests/test_go_derive.py` hold whole builds
+to the record, and chain the stages: the events a source parses to
+(`build --parsed`), through `enrich`, then `store-export` and
+`relationships --derive`, write the tree the build writes.
 `tests/port_sources.py` holds the sources those builds use, which between
 them make every edge and node a real map can lead to.
 
@@ -380,17 +378,16 @@ Three things the build needs that are not Go code of this module:
   `--stix`: whatever runs a build calls `python -m byakugan.stix export`
   after it.
 
-How it is held to the Python pipeline:
+How it is held to the Python pipeline it replaced:
 
-- `python tests/gen_go_pipeline_vectors.py` records what the Python module
-  answers for 316 file names, 26 files that are or are not raw containers,
+- the vectors record what the Python module answered for 316 file names, 26 files that are or are not raw containers,
   and trees written from a list of their files, directories and links;
-  `tests/test_go_pipeline.py` compares discovery and routing on the trees
-  the discovery tests write.
-- `tests/test_go_build.py` builds every source of `tests/port_sources.py`
-  with both, with and without `--derive`, and compares the trees file for
-  file and byte for byte, the summaries and the exit codes; then the same
-  for a batch, for maps and hosts named by the caller, and for three sources
+  `tests/test_go_pipeline.py` holds discovery and routing on the trees the
+  discovery tests write to the record.
+- `tests/test_go_build.py` builds every source of `tests/port_sources.py`,
+  with and without `--derive`, and holds each tree to the record file by
+  file (a line count and a digest), with its summary and its exit code;
+  then the same for a batch, for maps and hosts named by the caller, and for three sources
   of about 3,000 events each, written at random from a seed so that many
   rows share a time, a pid, a hash or an account.
 
@@ -451,23 +448,22 @@ prints is the path the other prints, and a tree is found the same way: by
 real path, through links to directories for the timeline and not through
 them for the run-through, never into a hidden directory for the timeline.
 
-How they are held to the Python modules:
+How they are held to the Python modules they replaced:
 
-- `python tests/gen_go_verify_vectors.py` records what the run-through
-  answers for 492 values of every kind a row can hold, for 3,900 strings
+- the verify vectors record what the Python run-through answered for 492
+  values of every kind a row can hold, for 3,900 strings
   that are or are not IP addresses (well-formed ones, and the same with a
   character dropped, doubled or changed), and for 19 trees written from a
   list of their files: every check passing, every check failing, lines that
   are not rows, bytes that are not UTF-8, links, and the four it raises on.
-- `python tests/gen_go_timeline_vectors.py` records the lines the timeline
-  writes for 13 trees under up to 17 sets of filters each, the order it
+- the timeline vectors record the lines the Python timeline wrote for 13
+  trees under up to 17 sets of filters each, the order it
   puts 23 lists of entries in (or that it cannot order them), and which
   timestamps are in range.
 - `tests/test_go_verify.py` and `tests/test_go_timeline.py` put the
   recorded trees through the binary, then every source of
-  `tests/port_sources.py` built by the Python pipeline through both, tree by
-  tree and all of them as one: the same report, the same file byte for
-  byte, the same summary, the same exit code.
+  `tests/port_sources.py`, built, tree by tree and all of them as one: the
+  report, the file, the summary and the exit code the record holds.
 
 Deliberate differences from the Python modules:
 
@@ -531,18 +527,16 @@ they are stored, and the engine reconciles them. The engine runs the one
 one on `PATH`; `make -C go/l1physical build` builds it. A case with no
 registry never asks for it.
 
-How it is held to the Python stage:
+How it is held to the Python stage it replaced:
 
-- `python tests/gen_go_crosssource_vectors.py` records the convergences of
-  18 cases written as the store writes them (each tier, noise that must not
+- the vectors record what the Python stage made of 18 cases written as the store writes them (each tier, noise that must not
   join, hosts that name no machine, sources that disagree, six of them with
   a registry), the five it raises on, 81 rows that may or may not be
   equated across sources, and three registries with the machines they
   reconcile to and the machine of 26 rows each.
 - `tests/test_go_crosssource.py` puts the recorded cases through the two
-  binaries, registry and all, then every source of `tests/port_sources.py`
-  built by the Python pipeline, read as one case, through both: the same
-  file byte for byte and the same summary.
+  binaries, registry and all, then every source of `tests/port_sources.py`,
+  built and read as one case: the file and the summary the record holds.
 
 Deliberate differences from the Python stage:
 
@@ -593,21 +587,20 @@ give (generated by `SSOT/utils/generator/sigma_fields.py`), and its tags are
 its coverage. `sigma` prints the Python module's report, and with
 `--car-dir` what the rules scored; `--hits` prints the hits themselves.
 
-How they are held to the Python modules:
+How they are held to the Python modules they replaced:
 
-- `python tests/gen_go_analytics_vectors.py` records the whole corpus as it
-  compiles, 30 pieces of pseudocode written to reach every branch, 50
+- the analytics vectors record the whole corpus as the Python module
+  compiled it, 30 pieces of pseudocode written to reach every branch, 50
   expressions over 20 rows, 3,000 comparisons, and every hit over 1,300 rows
   built from the corpus's own literals: 42 of the 43 runnable analytics fire
   on them. (The 43rd cannot fire: its pattern begins with `$`.)
-- `python tests/gen_go_sigma_vectors.py` records 65 conditions with their
-  tokens, 9,000 tests of a value under a modifier, and 302 rules (82 written
+- the Sigma vectors record 65 conditions with their tokens, 9,000 tests of a value under a modifier, and 302 rules (82 written
   to reach every branch, 220 generated from the rows' own values) as they
   compile, with the report and every hit, hayabusa's lists honoured and not.
-- `tests/test_go_analytics.py` and `tests/test_go_sigma.py` hold the vectors
-  current and put real trees through both: every test source's build for
-  the analytics, and for Sigma a rules directory read by the rule reader
-  against `python -m byakugan.sigma` on the same directory.
+- `tests/test_go_analytics.py` and `tests/test_go_sigma.py` put real trees
+  through the binary: every test source's build for the analytics, and for
+  Sigma a rules directory read by the rule reader, with the recorded report
+  and every recorded hit.
 
 Deliberate differences from the Python modules:
 
@@ -640,10 +633,9 @@ byakugan-anamnesis --in car.db [--image NAME]
 ```
 
 It prints one event per line, which `byakugan-parse store-export --in -`
-takes as they are. `python tests/gen_go_anamnesis_vectors.py` records
-`go/anamnesis/testdata/anamnesis_vectors.json` from the Python reader
-(`make regen` runs it, `make drift` checks it), and
-`tests/test_go_anamnesis.py` compares the two readers.
+takes as they are. `go/anamnesis/testdata/anamnesis_vectors.json` was
+recorded from the Python reader before it was retired, and
+`tests/test_go_anamnesis.py` holds the reader to it and to the record.
 
 Two deliberate differences from the Python reader, both refusals: a BLOB
 column is an error (Python would hand the bytes on), and a missing file is
@@ -656,6 +648,7 @@ A stage command writes its files, or prints a summary. Each can also be
 asked for what it makes of an input by itself, with nothing written:
 
 ```sh
+byakugan-parse build --in FILE|DIR --out DIR --parsed            # the events a source parses to, before enrichment
 byakugan-parse resolve --spec MARKER_JSON --in RECORDS.jsonl     # a map's marker over records
 byakugan-parse native-ids --values --in VALUES.jsonl             # what each identifier's reading makes of a value
 byakugan-parse relationships --print --in EVENTS.jsonl           # the declared edges, as made
@@ -680,9 +673,26 @@ so they are the byte-level spec now — and `TestRegistryAgainstIR` /
 `TestEveryRegisteredPredicateHasAVector` hold the predicate registry complete
 against the IR. The CAR behaviour is exercised end to end by the Python
 tests (`pytest -q`), which drive this binary through `tests/go_engine.py`
-(the maps) and `tests/engine.py` (every other stage); the parse stage has no
-second engine to compare against any more, and the later stages are held to
-theirs by the `tests/test_go_*.py` files until it is deleted.
+(the maps) and `tests/engine.py` (every other stage).
+
+There is no second engine to compare against any more. Two records hold this
+one to the Python engine it replaced:
+
+- **The vectors** under each package's `testdata/`: what each Python stage
+  returned for inputs written to reach every branch. They are frozen:
+  nothing records them again. `go test` replays them against the packages
+  and `tests/test_go_*.py` against the binaries.
+- **`tests/golden/`**: what the engine writes for real sources, whole builds
+  and every command that reads one: an exit code and a summary as written,
+  every file by its line count and digest. It was recorded from this engine
+  and, before the Python engine was deleted, made again by that engine entry
+  by entry: all 460 were the same.
+
+A change to what the engine writes fails `tests/test_go_*.py`. When the
+change is meant, `make golden` records it again, and the diff of
+`tests/golden/` says which files of which builds moved. A vector that a
+meant change moves has to be changed with it, by hand: see the open decisions
+in `docs/restructure-handover.md`.
 
 ## Benchmark
 

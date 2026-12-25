@@ -72,6 +72,7 @@ func usage() {
   byakugan-parse discover --processed DIR
   byakugan-parse route --in FILE|DIR
   byakugan-parse build --in FILE|DIR --out DIR [--artefacts k1,k2] [--host H] [--derive] [--stix]
+  byakugan-parse build --in FILE|DIR --out DIR [--artefacts k1,k2] [--host H] --parsed
   byakugan-parse build --batch DIR [--out ROOT] [--force] [--derive] [--stix]
   byakugan-parse verify [CAR_DIR]
   byakugan-parse timeline CAR_DIR [--out FILE] [--host H] [--after ISO] [--before ISO]

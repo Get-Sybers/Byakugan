@@ -1,0 +1,39 @@
+{
+ "hits/anamnesis": [],
+ "hits/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat": [],
+ "hits/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms": [],
+ "hits/godfir_toolz_gomft_img_MFT": [],
+ "hits/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf": [],
+ "hits/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE": [],
+ "hits/l2t_M57-JO.E01": [],
+ "hits/links-host": [
+  {
+   "analytic_id": "CAR-2013-02-003",
+   "title": "Processes Spawning cmd.exe",
+   "clause": "cmd",
+   "car_object": "process",
+   "car_action": "create",
+   "guid": "process-HOSTA-Security-24",
+   "timestamp": "2020-01-01T00:00:12Z",
+   "source_host": "HOSTA",
+   "coverage": [
+    {
+     "technique": "T1059",
+     "subtechniques": [
+      "T1059.003"
+     ],
+     "tactics": [
+      "TA0002"
+     ],
+     "grade": "Moderate"
+    }
+   ]
+  }
+ ],
+ "hits/links-memory": [],
+ "hits/links-zeek": [],
+ "hits/sysmon": [],
+ "hits/windows_logs_HOST01_Security.evtx": [],
+ "the fuzz rows, through the store": "284 lines, sha256 b39241e14522b15202d4e3c5c844a99cf53d1b1cba97b0b96d32e53db60a8554",
+ "the report as text": "3 lines, sha256 b8bb5c0a66be2ba9d4269ec9b23f46159cead9c1ae1ae2a38c9a258cb0471710"
+}

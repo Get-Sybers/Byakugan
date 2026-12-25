@@ -1,0 +1,2935 @@
+{
+ "no sub-tool": {
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "config_error",
+   "inputs": 0,
+   "processed": 0,
+   "skipped": 0,
+   "failed": 0,
+   "records": 0,
+   "outputs": [],
+   "exit": 2,
+   "error": "no sub-tool named (build|timeline|verify|car-vocab|load|stix-export|stix-behaviour|cti-pull|cti-sightings)"
+  },
+  "stderr": "usage: byakugan build|timeline|verify|load   (env-driven batch: BYAKUGAN_<SUBTOOL>_*)\n       byakugan stix-export|stix-behaviour|cti-pull|cti-sightings   (the exchange, same env contract)\n       byakugan car-vocab                   (the car_action vocabulary, one JSON line)\n       byakugan timeline <car_dir> [flags] | byakugan verify [car_dir] | byakugan load <car_dir> [flags] |\n       byakugan stix-export|stix-behaviour|cti-pull|cti-sightings <flags...> | byakugan [build] <pipeline flags...>   (pass-through)\n       byakugan --version | --print-contract\n"
+ },
+ "test_a_bad_variable_or_mount_is_a_config_error[ARGS=--no-such-flag] #1: build": {
+  "code": 2,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "build",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "config_error",
+   "inputs": 0,
+   "processed": 0,
+   "skipped": 0,
+   "failed": 0,
+   "records": 0,
+   "outputs": [],
+   "exit": 2,
+   "error": "engine exited 2 (rejected arguments: --batch TMP/processed --out ROOT/car --no-such-flag)"
+  }
+ },
+ "test_a_bad_variable_or_mount_is_a_config_error[ARGS=stray] #1: build": {
+  "code": 2,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "build",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "config_error",
+   "inputs": 0,
+   "processed": 0,
+   "skipped": 0,
+   "failed": 0,
+   "records": 0,
+   "outputs": [],
+   "exit": 2,
+   "error": "engine exited 2 (rejected arguments: --batch TMP/processed --out ROOT/car stray)"
+  }
+ },
+ "test_a_bad_variable_or_mount_is_a_config_error[FORCE=maybe] #1: build": {
+  "code": 2,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "build",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "config_error",
+   "inputs": 0,
+   "processed": 0,
+   "skipped": 0,
+   "failed": 0,
+   "records": 0,
+   "outputs": [],
+   "exit": 2,
+   "error": "BYAKUGAN_BUILD_FORCE: 'maybe' is not a boolean (1/true/yes/on or 0/false/no/off)"
+  }
+ },
+ "test_a_bad_variable_or_mount_is_a_config_error[INPUT_DIR={root}/absent] #1: build": {
+  "code": 2,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "build",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "config_error",
+   "inputs": 0,
+   "processed": 0,
+   "skipped": 0,
+   "failed": 0,
+   "records": 0,
+   "outputs": [],
+   "exit": 2,
+   "error": "BYAKUGAN_BUILD_INPUT_DIR ROOT/absent: not a readable directory"
+  }
+ },
+ "test_a_bad_variable_or_mount_is_a_config_error[LOG_LEVEL=loud] #1: build": {
+  "code": 2,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "build",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "config_error",
+   "inputs": 0,
+   "processed": 0,
+   "skipped": 0,
+   "failed": 0,
+   "records": 0,
+   "outputs": [],
+   "exit": 2,
+   "error": "BYAKUGAN_BUILD_LOG_LEVEL: 'loud' is not one of error|warn|info|debug"
+  }
+ },
+ "test_a_bad_variable_or_mount_is_a_config_error[OUT_DIR={root}/a-file/below] #1: build": {
+  "code": 2,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "build",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "config_error",
+   "inputs": 0,
+   "processed": 0,
+   "skipped": 0,
+   "failed": 0,
+   "records": 0,
+   "outputs": [],
+   "exit": 2,
+   "error": "BYAKUGAN_BUILD_OUT_DIR ROOT/a-file/below: not writable: [Errno 20] Not a directory: 'ROOT/a-file/below'"
+  }
+ },
+ "test_a_bad_variable_or_mount_is_a_config_error[OUT_DIR={root}/a-file] #1: build": {
+  "code": 2,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "build",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "config_error",
+   "inputs": 0,
+   "processed": 0,
+   "skipped": 0,
+   "failed": 0,
+   "records": 0,
+   "outputs": [],
+   "exit": 2,
+   "error": "BYAKUGAN_BUILD_OUT_DIR ROOT/a-file: not writable: [Errno 17] File exists: 'ROOT/a-file'"
+  }
+ },
+ "test_a_build_with_the_stix_step #1: build": {
+  "code": 0,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "build",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "ok",
+   "inputs": 7,
+   "processed": 7,
+   "skipped": 0,
+   "failed": 0,
+   "records": 7,
+   "outputs": [
+    "ROOT/car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat",
+    "ROOT/car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+    "ROOT/car/godfir_toolz_gomft_img_MFT",
+    "ROOT/car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+    "ROOT/car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE",
+    "ROOT/car/l2t_M57-JO.E01",
+    "ROOT/car/windows_logs_HOST01_Security.evtx"
+   ],
+   "exit": 0,
+   "engine": [
+    {
+     "input": "TMP/processed/windows_logs/HOST01_Security.evtx",
+     "artefacts": [
+      "evtx_security",
+      "evtx_security_sessions",
+      "evtx_process",
+      "evtx_services",
+      "evtx_sysmon",
+      "evtx_bits",
+      "evtx_rdp",
+      "evtx_more",
+      "evtx_kerberos_ntlm"
+     ],
+     "events": 2,
+     "objects": {
+      "authentication": 1,
+      "user_session": 1
+     },
+     "exported": {
+      "authentication": 1,
+      "user_session": 1
+     },
+     "car_dir": "ROOT/car/windows_logs_HOST01_Security.evtx",
+     "sources": [
+      "evtx_security",
+      "evtx_security_sessions",
+      "evtx_process",
+      "evtx_services",
+      "evtx_sysmon",
+      "evtx_bits",
+      "evtx_rdp",
+      "evtx_more",
+      "evtx_kerberos_ntlm"
+     ],
+     "source_manifests": "ROOT/car/windows_logs_HOST01_Security.evtx/sources.yaml",
+     "source_issues": [],
+     "relationships": 1,
+     "relationships_exported": 1,
+     "source": "windows_logs_HOST01_Security.evtx",
+     "stix": {
+      "case": "windows_logs_HOST01_Security.evtx",
+      "as_of": "2020-01-01T00:00:00.000Z",
+      "objects": 7,
+      "by_type": {
+       "extension-definition": 1,
+       "identity": 1,
+       "observed-data": 2,
+       "relationship": 1,
+       "user-account": 2
+      },
+      "content_conflicts_tallied": 1,
+      "relationships_declared": 1,
+      "rows": 2,
+      "bundle": "ROOT/car/windows_logs_HOST01_Security.evtx/stix_bundle.json",
+      "bundle_id": "bundle--dc941b27-bf3d-569b-b328-ec2b2f3cdc2b"
+     }
+    },
+    {
+     "input": "TMP/processed/log2timeline/jsonl/M57-JO.E01/timeline.jsonl",
+     "artefacts": [
+      "plaso_exec_prefetch"
+     ],
+     "events": 1,
+     "objects": {
+      "process": 1
+     },
+     "exported": {
+      "process": 1
+     },
+     "car_dir": "ROOT/car/l2t_M57-JO.E01",
+     "sources": [
+      "plaso_exec_prefetch"
+     ],
+     "source_manifests": "ROOT/car/l2t_M57-JO.E01/sources.yaml",
+     "source_issues": [],
+     "relationships": 0,
+     "relationships_exported": 0,
+     "source": "l2t_M57-JO.E01",
+     "stix": {
+      "case": "l2t_M57-JO.E01",
+      "as_of": "2009-11-20T09:31:29.671Z",
+      "objects": 5,
+      "by_type": {
+       "extension-definition": 1,
+       "file": 1,
+       "identity": 1,
+       "observed-data": 1,
+       "process": 1
+      },
+      "rows": 1,
+      "bundle": "ROOT/car/l2t_M57-JO.E01/stix_bundle.json",
+      "bundle_id": "bundle--1f37c48e-eea6-5cf8-83a7-86ce3731a631"
+     }
+    },
+    {
+     "input": "TMP/processed/godfir-toolz/goese/img_Windows_System32_sru_SRUDB.dat",
+     "artefacts": [
+      "esedump_srum"
+     ],
+     "events": 1,
+     "objects": {
+      "flow": 1
+     },
+     "exported": {
+      "flow": 1
+     },
+     "car_dir": "ROOT/car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat",
+     "sources": [
+      "esedump_srum"
+     ],
+     "source_manifests": "ROOT/car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/sources.yaml",
+     "source_issues": [],
+     "relationships": 0,
+     "relationships_exported": 0,
+     "source": "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat",
+     "stix": {
+      "case": "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat",
+      "as_of": "2020-01-01T00:00:00.000Z",
+      "objects": 4,
+      "by_type": {
+       "extension-definition": 1,
+       "identity": 1,
+       "network-traffic": 1,
+       "observed-data": 1
+      },
+      "rows": 1,
+      "bundle": "ROOT/car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/stix_bundle.json",
+      "bundle_id": "bundle--3153c8c0-f9c2-5155-93f6-8448d5809cc8"
+     }
+    },
+    {
+     "input": "TMP/processed/godfir-toolz/gojle/img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+     "artefacts": [
+      "jlecmd_dest"
+     ],
+     "events": 1,
+     "objects": {
+      "file": 1
+     },
+     "exported": {
+      "file": 1
+     },
+     "car_dir": "ROOT/car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+     "sources": [
+      "jlecmd_dest"
+     ],
+     "source_manifests": "ROOT/car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/sources.yaml",
+     "source_issues": [],
+     "relationships": 0,
+     "relationships_exported": 0,
+     "source": "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+     "stix": {
+      "case": "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+      "as_of": "2018-04-05T08:32:48.677Z",
+      "objects": 5,
+      "by_type": {
+       "directory": 1,
+       "extension-definition": 1,
+       "file": 1,
+       "identity": 1,
+       "observed-data": 1
+      },
+      "rows": 1,
+      "bundle": "ROOT/car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/stix_bundle.json",
+      "bundle_id": "bundle--43a73f47-3ec2-5809-86d4-ff99cc97db3f"
+     }
+    },
+    {
+     "input": "TMP/processed/godfir-toolz/gomft/img_MFT",
+     "artefacts": [],
+     "events": 0,
+     "objects": {},
+     "exported": {},
+     "car_dir": "ROOT/car/godfir_toolz_gomft_img_MFT",
+     "sources": [],
+     "source_manifests": "ROOT/car/godfir_toolz_gomft_img_MFT/sources.yaml",
+     "source_issues": [],
+     "relationships": 0,
+     "relationships_exported": 0,
+     "source": "godfir_toolz_gomft_img_MFT",
+     "stix": {
+      "case": "godfir_toolz_gomft_img_MFT",
+      "as_of": "1970-01-01T00:00:00.000Z",
+      "objects": 2,
+      "by_type": {
+       "extension-definition": 1,
+       "identity": 1
+      },
+      "bundle": "ROOT/car/godfir_toolz_gomft_img_MFT/stix_bundle.json",
+      "bundle_id": "bundle--8ff02ee6-7744-50d4-a3f0-5072ec61d75e"
+     }
+    },
+    {
+     "input": "TMP/processed/godfir-toolz/goprefetch/img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+     "artefacts": [
+      "prefetch_dump"
+     ],
+     "events": 1,
+     "objects": {
+      "process": 1
+     },
+     "exported": {
+      "process": 1
+     },
+     "car_dir": "ROOT/car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+     "sources": [
+      "prefetch_dump"
+     ],
+     "source_manifests": "ROOT/car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/sources.yaml",
+     "source_issues": [],
+     "relationships": 0,
+     "relationships_exported": 0,
+     "source": "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+     "stix": {
+      "case": "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+      "as_of": "2020-01-01T00:00:02.000Z",
+      "objects": 6,
+      "by_type": {
+       "directory": 1,
+       "extension-definition": 1,
+       "file": 1,
+       "identity": 1,
+       "observed-data": 1,
+       "process": 1
+      },
+      "rows": 1,
+      "bundle": "ROOT/car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/stix_bundle.json",
+      "bundle_id": "bundle--dcad6057-4e64-562f-a062-5ec46de04821"
+     }
+    },
+    {
+     "input": "TMP/processed/godfir-toolz/gore/img_Windows_System32_config_SOFTWARE",
+     "artefacts": [
+      "recmd_batch"
+     ],
+     "events": 1,
+     "objects": {
+      "registry": 1
+     },
+     "exported": {
+      "registry": 1
+     },
+     "car_dir": "ROOT/car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE",
+     "sources": [
+      "recmd_batch"
+     ],
+     "source_manifests": "ROOT/car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/sources.yaml",
+     "source_issues": [],
+     "relationships": 0,
+     "relationships_exported": 0,
+     "source": "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE",
+     "stix": {
+      "case": "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE",
+      "as_of": "2020-01-01T00:00:03.000Z",
+      "objects": 4,
+      "by_type": {
+       "extension-definition": 1,
+       "identity": 1,
+       "observed-data": 1,
+       "windows-registry-key": 1
+      },
+      "rows": 1,
+      "bundle": "ROOT/car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/stix_bundle.json",
+      "bundle_id": "bundle--ca1aa8d3-1e88-5281-abf1-7a478acbc145"
+     }
+    }
+   ]
+  }
+ },
+ "test_a_build_with_the_stix_step #2: files under car": {
+  "car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/car_flow.jsonl": "1 lines, sha256 3b05a6ca71b09e49ff65fedf345c7ab84e771a2f00a06c0442240644c354c01a",
+  "car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/sources.yaml": "48 lines, sha256 ef63be41e2490bce46f422e15126d6906bd5df8d09fcc3cf579f046951399033",
+  "car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/stix_bundle.json": "1 lines, sha256 528294c673883d6817d624917ff887af84dc8f7c4b691596eaac9f112dcabe83",
+  "car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/car_file.jsonl": "1 lines, sha256 501d40a8b0b0ea806075c757a0459199d41fa60ccdb8ea46a60472a642bc5c48",
+  "car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/sources.yaml": "34 lines, sha256 1ac6ae65c9cf5da82bde7c4fee2f4bd1d95983c6abc2d2844a26e1078373bf24",
+  "car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/stix_bundle.json": "1 lines, sha256 62f7adeb47c90ea1d9deaf44acc649bd033ac1e3e3b119c433966b92c3f80452",
+  "car/godfir_toolz_gomft_img_MFT/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_gomft_img_MFT/sources.yaml": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_gomft_img_MFT/stix_bundle.json": "1 lines, sha256 8b9ef59bef360196a0e419dd1b5365e2ea17ca56176fd66deef517f0b9d80fe1",
+  "car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_process.jsonl": "1 lines, sha256 54c8246b29acb85b64d8150e4223212f976caab34e23dafdd009779588a491cf",
+  "car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/sources.yaml": "30 lines, sha256 b1de354295e20364f0378b7ac97c631319a5787c3f628a9ed97b72f181b9ad21",
+  "car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/stix_bundle.json": "1 lines, sha256 494f2fdc5277ee33dc26ce5a1ee2b99f7e52cc0c10ce67b2de82c021ea0c0d03",
+  "car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_registry.jsonl": "1 lines, sha256 02d1f5c5df5f3c0b29ccb88a9369afce7f6ca61be73952be3c8f1343a6e4e331",
+  "car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/sources.yaml": "41 lines, sha256 3693d9631dcdb7beb6895d05afaa89795041417865c476ca1591acea03ee9d64",
+  "car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/stix_bundle.json": "1 lines, sha256 936688f5af070a5505378b4ecd01c9c0de0e7b3b792427b42f9f0a320af7416b",
+  "car/l2t_M57-JO.E01/car_process.jsonl": "1 lines, sha256 d8d9b09c6070f080ad1da52ffa35580b77c2f9eb203d021f926cff7408d5967d",
+  "car/l2t_M57-JO.E01/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/l2t_M57-JO.E01/sources.yaml": "39 lines, sha256 71c69f523147d7dad82b8862a2bd5bba23b5d1c6be852525c9b1d80e8104aa82",
+  "car/l2t_M57-JO.E01/stix_bundle.json": "1 lines, sha256 c163a834987de4bd42656b512c7f59f584c9cf65b5cccea2a2d7185ae138cee8",
+  "car/windows_logs_HOST01_Security.evtx/car_authentication.jsonl": "1 lines, sha256 b8f5bc7a00497ca2a76f420cfec40768e23f82fe57696d3325632c0726bb98f7",
+  "car/windows_logs_HOST01_Security.evtx/car_relationships.jsonl": "1 lines, sha256 3d92dd32012cdc265107951cc0350cd26f362cc888f7def75c456f5f51224ca5",
+  "car/windows_logs_HOST01_Security.evtx/car_user_session.jsonl": "1 lines, sha256 14e02fae464a1ac51a9fafd90e23072693e33a89a705af397ed13d017fea29fc",
+  "car/windows_logs_HOST01_Security.evtx/sources.yaml": "1013 lines, sha256 6b49d7e84310a42fe5a44886fa30c0d6c210c1d9c2c580d92f895121e2125b7b",
+  "car/windows_logs_HOST01_Security.evtx/stix_bundle.json": "1 lines, sha256 a53689b2ae1b6b55f0a5974766c73cbd47948f5eac192988d69eda6e66c9597b"
+ },
+ "test_a_python_subtool_with_arguments_is_the_tools_own_command #1: load TMP/car --out {root}/out --namespace default": {
+  "code": 0,
+  "stdout": "{\"car_dir\": \"TMP/car\", \"out_dir\": \"ROOT/out\", \"namespace\": \"default\", \"mode\": \"bundle\", \"sources\": [\"godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat\", \"godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms\", \"godfir_toolz_gomft_img_MFT\", \"godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf\", \"godfir_toolz_gore_img_Windows_System32_config_SOFTWARE\", \"l2t_M57-JO.E01\", \"windows_logs_HOST01_Security.evtx\"], \"streams\": {\"car-relationships-default\": {\"bundle\": \"elastic/car-relationships-default.ndjson\", \"documents\": 4, \"sha256\": \"0d4d338f96721e5831f3f6a46207b114ed35c85a049f2ec551ed206b3173a921\"}, \"logs-car.authentication-default\": {\"bundle\": \"elastic/logs-car.authentication-default.ndjson\", \"documents\": 1, \"sha256\": \"e9db11b338abd85cd6ecfd3d456f8581acc6bcd1a4dea90fe6fc2dbac982087a\"}, \"logs-car.content-default\": {\"bundle\": \"elastic/logs-car.content-default.ndjson\", \"documents\": 1, \"sha256\": \"b23f84f68e8c88ca65c051048b5236d0145f2a9eff46c19c127c490fd1c8c836\"}, \"logs-car.file-default\": {\"bundle\": \"elastic/logs-car.file-default.ndjson\", \"documents\": 1, \"sha256\": \"60a964f6499ba57b823cd305d1c69916782be2952279612fe63f9f51583e6e26\"}, \"logs-car.flow-default\": {\"bundle\": \"elastic/logs-car.flow-default.ndjson\", \"documents\": 1, \"sha256\": \"0b922e93196e58fccd34090c6eb251c82d64f74e050931096e9943ee4778c263\"}, \"logs-car.process-default\": {\"bundle\": \"elastic/logs-car.process-default.ndjson\", \"documents\": 2, \"sha256\": \"e493f6ccf2b1e6af2f9fa4e4c740f987ab3c78fd034a0fb60789b6eb0b530ae5\"}, \"logs-car.registry-default\": {\"bundle\": \"elastic/logs-car.registry-default.ndjson\", \"documents\": 1, \"sha256\": \"1cc44f0b47167bf927d8e47dcef10329359f0a9a309fa9e71dabccf2ae3b3623\"}, \"logs-car.rel-default\": {\"bundle\": \"elastic/logs-car.rel-default.ndjson\", \"documents\": 2, \"sha256\": \"25b0743cdc4caeb7344043c23e6e5faef32f5755dc6903fde6fb3d1ba57e60c1\"}, \"logs-car.user_session-default\": {\"bundle\": \"elastic/logs-car.user_session-default.ndjson\", \"documents\": 1, \"sha256\": \"2bd5ac3146fe360a6fcd395a3994621f82f84fc3e73004387e11762d324c8041\"}}, \"per_source\": {\"godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat\": {\"records\": 1, \"skipped\": 0, \"failed\": 0}, \"godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms\": {\"records\": 1, \"skipped\": 0, \"failed\": 0}, \"godfir_toolz_gomft_img_MFT\": {\"records\": 0, \"skipped\": 0, \"failed\": 0}, \"godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf\": {\"records\": 1, \"skipped\": 0, \"failed\": 0}, \"godfir_toolz_gore_img_Windows_System32_config_SOFTWARE\": {\"records\": 1, \"skipped\": 0, \"failed\": 0}, \"l2t_M57-JO.E01\": {\"records\": 1, \"skipped\": 0, \"failed\": 0}, \"windows_logs_HOST01_Security.evtx\": {\"records\": 9, \"skipped\": 0, \"failed\": 0}}, \"skip_reasons\": {}, \"failures\": [], \"nonconforming\": {}, \"records\": 14, \"processed\": 14, \"skipped\": 0, \"failed\": 0, \"status\": \"ok\"}\n"
+ },
+ "test_a_python_subtool_with_arguments_is_the_tools_own_command #2: load TMP/car --out {root}/out --namespace default": {
+  "code": 0,
+  "stdout": "{\"car_dir\": \"TMP/car\", \"out_dir\": \"ROOT/out\", \"namespace\": \"default\", \"mode\": \"bundle\", \"sources\": [\"godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat\", \"godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms\", \"godfir_toolz_gomft_img_MFT\", \"godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf\", \"godfir_toolz_gore_img_Windows_System32_config_SOFTWARE\", \"l2t_M57-JO.E01\", \"windows_logs_HOST01_Security.evtx\"], \"streams\": {\"car-relationships-default\": {\"bundle\": \"elastic/car-relationships-default.ndjson\", \"documents\": 4, \"sha256\": \"0d4d338f96721e5831f3f6a46207b114ed35c85a049f2ec551ed206b3173a921\"}, \"logs-car.authentication-default\": {\"bundle\": \"elastic/logs-car.authentication-default.ndjson\", \"documents\": 1, \"sha256\": \"e9db11b338abd85cd6ecfd3d456f8581acc6bcd1a4dea90fe6fc2dbac982087a\"}, \"logs-car.content-default\": {\"bundle\": \"elastic/logs-car.content-default.ndjson\", \"documents\": 1, \"sha256\": \"b23f84f68e8c88ca65c051048b5236d0145f2a9eff46c19c127c490fd1c8c836\"}, \"logs-car.file-default\": {\"bundle\": \"elastic/logs-car.file-default.ndjson\", \"documents\": 1, \"sha256\": \"60a964f6499ba57b823cd305d1c69916782be2952279612fe63f9f51583e6e26\"}, \"logs-car.flow-default\": {\"bundle\": \"elastic/logs-car.flow-default.ndjson\", \"documents\": 1, \"sha256\": \"0b922e93196e58fccd34090c6eb251c82d64f74e050931096e9943ee4778c263\"}, \"logs-car.process-default\": {\"bundle\": \"elastic/logs-car.process-default.ndjson\", \"documents\": 2, \"sha256\": \"e493f6ccf2b1e6af2f9fa4e4c740f987ab3c78fd034a0fb60789b6eb0b530ae5\"}, \"logs-car.registry-default\": {\"bundle\": \"elastic/logs-car.registry-default.ndjson\", \"documents\": 1, \"sha256\": \"1cc44f0b47167bf927d8e47dcef10329359f0a9a309fa9e71dabccf2ae3b3623\"}, \"logs-car.rel-default\": {\"bundle\": \"elastic/logs-car.rel-default.ndjson\", \"documents\": 2, \"sha256\": \"25b0743cdc4caeb7344043c23e6e5faef32f5755dc6903fde6fb3d1ba57e60c1\"}, \"logs-car.user_session-default\": {\"bundle\": \"elastic/logs-car.user_session-default.ndjson\", \"documents\": 1, \"sha256\": \"2bd5ac3146fe360a6fcd395a3994621f82f84fc3e73004387e11762d324c8041\"}}, \"per_source\": {\"godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat\": {\"failed\": 0, \"records\": 1, \"skipped\": 0}, \"godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms\": {\"failed\": 0, \"records\": 1, \"skipped\": 0}, \"godfir_toolz_gomft_img_MFT\": {\"failed\": 0, \"records\": 0, \"skipped\": 0}, \"godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf\": {\"failed\": 0, \"records\": 1, \"skipped\": 0}, \"godfir_toolz_gore_img_Windows_System32_config_SOFTWARE\": {\"failed\": 0, \"records\": 1, \"skipped\": 0}, \"l2t_M57-JO.E01\": {\"failed\": 0, \"records\": 1, \"skipped\": 0}, \"windows_logs_HOST01_Security.evtx\": {\"failed\": 0, \"records\": 9, \"skipped\": 0}}, \"skip_reasons\": {}, \"failures\": [], \"records\": 0, \"processed\": 0, \"skipped\": 14, \"failed\": 0, \"status\": \"ok\", \"skipped_run\": true}\n"
+ },
+ "test_a_python_subtool_with_arguments_is_the_tools_own_command #3: load {root}/absent": {
+  "code": 1,
+  "stdout": ""
+ },
+ "test_a_python_subtool_with_arguments_is_the_tools_own_command #4: load --no-such-flag": {
+  "code": 2,
+  "stdout": ""
+ },
+ "test_a_python_subtool_with_arguments_is_the_tools_own_command #5: cti-pull --since yesterday": {
+  "code": 2,
+  "stdout": ""
+ },
+ "test_a_python_subtool_with_arguments_is_the_tools_own_command #6: stix-export --no-such-flag": {
+  "code": 2,
+  "stdout": ""
+ },
+ "test_a_python_subtool_with_arguments_is_the_tools_own_command #7: files under out": {
+  "out/elastic/car-relationships-default.ndjson": "8 lines, sha256 0d4d338f96721e5831f3f6a46207b114ed35c85a049f2ec551ed206b3173a921",
+  "out/elastic/logs-car.authentication-default.ndjson": "2 lines, sha256 e9db11b338abd85cd6ecfd3d456f8581acc6bcd1a4dea90fe6fc2dbac982087a",
+  "out/elastic/logs-car.content-default.ndjson": "2 lines, sha256 b23f84f68e8c88ca65c051048b5236d0145f2a9eff46c19c127c490fd1c8c836",
+  "out/elastic/logs-car.file-default.ndjson": "2 lines, sha256 60a964f6499ba57b823cd305d1c69916782be2952279612fe63f9f51583e6e26",
+  "out/elastic/logs-car.flow-default.ndjson": "2 lines, sha256 0b922e93196e58fccd34090c6eb251c82d64f74e050931096e9943ee4778c263",
+  "out/elastic/logs-car.process-default.ndjson": "4 lines, sha256 e493f6ccf2b1e6af2f9fa4e4c740f987ab3c78fd034a0fb60789b6eb0b530ae5",
+  "out/elastic/logs-car.registry-default.ndjson": "2 lines, sha256 1cc44f0b47167bf927d8e47dcef10329359f0a9a309fa9e71dabccf2ae3b3623",
+  "out/elastic/logs-car.rel-default.ndjson": "4 lines, sha256 25b0743cdc4caeb7344043c23e6e5faef32f5755dc6903fde6fb3d1ba57e60c1",
+  "out/elastic/logs-car.user_session-default.ndjson": "2 lines, sha256 2bd5ac3146fe360a6fcd395a3994621f82f84fc3e73004387e11762d324c8041",
+  "out/elastic/manifest.json": "92 lines, sha256 4bf08c8a41ac339a1fea6919ede02d7fd7dc1ff4bdd2df834889f7d820a32f0a",
+  "out/load.txt": "24 lines, sha256 bbbb4f9a0c72d211f35dcab9a02a5b4f6a0e21319fde17d75db599e79442dd0e"
+ },
+ "test_a_subtool_with_arguments_is_the_engines_own_command #1: timeline TMP/car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat --out {root}/t.jsonl": {
+  "code": 0,
+  "stdout": "{\"car_dir\": \"TMP/car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat\", \"timeline\": \"ROOT/t.jsonl\", \"entries\": 1, \"objects\": 1, \"relationships\": 0, \"first\": \"2020-01-01T00:00:00Z\", \"last\": \"2020-01-01T00:00:00Z\", \"out_of_range\": 0}\n"
+ },
+ "test_a_subtool_with_arguments_is_the_engines_own_command #2: timeline --objects-only TMP/car --out {root}/all.jsonl --host nobody": {
+  "code": 1,
+  "stdout": "{\"car_dir\": \"TMP/car\", \"timeline\": \"ROOT/all.jsonl\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n"
+ },
+ "test_a_subtool_with_arguments_is_the_engines_own_command #3: timeline TMP/absent --out {root}/none.jsonl": {
+  "code": 1,
+  "stdout": ""
+ },
+ "test_a_subtool_with_arguments_is_the_engines_own_command #4: verify TMP/car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat": {
+  "code": 0,
+  "stdout": "\n── Preflight\n    ✓ materialised CAR present under TMP/car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat (1 car_<object>.jsonl file(s))\n    ✓ the cross-object CAR timeline (union of the objects) has rows (1 >= 1)\n    ○ authentication (object not exercised)\n    ○ driver (object not exercised)\n    ○ email (object not exercised)\n    ○ file (object not exercised)\n\n── flow (car_flow.jsonl)\n    ✓ flow: every row traces to one artefact (source_artefact) (0)\n    ✓ flow: every row has a car_action (0)\n    ✓ flow: car_action in the model's flow vocabulary (0)\n    ○ http (object not exercised)\n    ○ module (object not exercised)\n    ○ process (object not exercised)\n    ○ registry (object not exercised)\n    ○ service (object not exercised)\n    ○ socket (object not exercised)\n    ○ thread (object not exercised)\n    ○ user_session (object not exercised)\n\n── flow — value sanity\n    ✓ flow: src_ip is a valid IP literal (0)\n    ✓ flow: dest_ip is a valid IP literal (0)\n    ✓ flow: dest_port within 0..65535 (0)\n    ○ relationships (car_relationships empty) (object not exercised)\n\n── OS-family coverage (what this run actually exercised)\n    ○ Windows (event logs: Sysmon/Security)\n    ○ Windows (memory: Anamnesis)\n    ○ Linux/Unix (utmp/ssh/cron)\n    ○ macOS (utmpx/fseventsd)\n    ○ Network capture (Zeek)\n\n===========================================\n  passed: 8    failed: 0    not-exercised: 13\n===========================================\n  ✅ CAR run-through passed — populated, value-sane, traceable materialised CAR.\n"
+ },
+ "test_a_subtool_with_arguments_is_the_engines_own_command #5: verify TMP/absent": {
+  "code": 2,
+  "stdout": ""
+ },
+ "test_a_subtool_with_arguments_is_the_engines_own_command #6: build --batch TMP/processed --out {root}/car": {
+  "code": 0,
+  "stdout": "[{\"input\": \"TMP/processed/windows_logs/HOST01_Security.evtx\", \"artefacts\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"events\": 2, \"objects\": {\"authentication\": 1, \"user_session\": 1}, \"exported\": {\"authentication\": 1, \"user_session\": 1}, \"car_dir\": \"ROOT/car/windows_logs_HOST01_Security.evtx\", \"sources\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"source_manifests\": \"ROOT/car/windows_logs_HOST01_Security.evtx/sources.yaml\", \"source_issues\": [], \"relationships\": 1, \"relationships_exported\": 1, \"source\": \"windows_logs_HOST01_Security.evtx\"}, {\"input\": \"TMP/processed/log2timeline/jsonl/M57-JO.E01/timeline.jsonl\", \"artefacts\": [\"plaso_exec_prefetch\"], \"events\": 1, \"objects\": {\"process\": 1}, \"exported\": {\"process\": 1}, \"car_dir\": \"ROOT/car/l2t_M57-JO.E01\", \"sources\": [\"plaso_exec_prefetch\"], \"source_manifests\": \"ROOT/car/l2t_M57-JO.E01/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0, \"source\": \"l2t_M57-JO.E01\"}, {\"input\": \"TMP/processed/godfir-toolz/goese/img_Windows_System32_sru_SRUDB.dat\", \"artefacts\": [\"esedump_srum\"], \"events\": 1, \"objects\": {\"flow\": 1}, \"exported\": {\"flow\": 1}, \"car_dir\": \"ROOT/car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat\", \"sources\": [\"esedump_srum\"], \"source_manifests\": \"ROOT/car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0, \"source\": \"godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat\"}, {\"input\": \"TMP/processed/godfir-toolz/gojle/img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms\", \"artefacts\": [\"jlecmd_dest\"], \"events\": 1, \"objects\": {\"file\": 1}, \"exported\": {\"file\": 1}, \"car_dir\": \"ROOT/car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms\", \"sources\": [\"jlecmd_dest\"], \"source_manifests\": \"ROOT/car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0, \"source\": \"godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms\"}, {\"input\": \"TMP/processed/godfir-toolz/gomft/img_MFT\", \"artefacts\": [], \"events\": 0, \"objects\": {}, \"exported\": {}, \"car_dir\": \"ROOT/car/godfir_toolz_gomft_img_MFT\", \"sources\": [], \"source_manifests\": \"ROOT/car/godfir_toolz_gomft_img_MFT/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0, \"source\": \"godfir_toolz_gomft_img_MFT\"}, {\"input\": \"TMP/processed/godfir-toolz/goprefetch/img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf\", \"artefacts\": [\"prefetch_dump\"], \"events\": 1, \"objects\": {\"process\": 1}, \"exported\": {\"process\": 1}, \"car_dir\": \"ROOT/car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf\", \"sources\": [\"prefetch_dump\"], \"source_manifests\": \"ROOT/car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0, \"source\": \"godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf\"}, {\"input\": \"TMP/processed/godfir-toolz/gore/img_Windows_System32_config_SOFTWARE\", \"artefacts\": [\"recmd_batch\"], \"events\": 1, \"objects\": {\"registry\": 1}, \"exported\": {\"registry\": 1}, \"car_dir\": \"ROOT/car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE\", \"sources\": [\"recmd_batch\"], \"source_manifests\": \"ROOT/car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0, \"source\": \"godfir_toolz_gore_img_Windows_System32_config_SOFTWARE\"}]\n"
+ },
+ "test_a_subtool_with_arguments_is_the_engines_own_command #7: --batch TMP/processed --out {root}/car --force --derive": {
+  "code": 0,
+  "stdout": "[{\"input\": \"TMP/processed/windows_logs/HOST01_Security.evtx\", \"artefacts\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"events\": 2, \"objects\": {\"authentication\": 1, \"user_session\": 1}, \"exported\": {\"authentication\": 1, \"user_session\": 1}, \"car_dir\": \"ROOT/car/windows_logs_HOST01_Security.evtx\", \"sources\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"source_manifests\": \"ROOT/car/windows_logs_HOST01_Security.evtx/sources.yaml\", \"source_issues\": [], \"relationships\": 2, \"relationships_exported\": 2, \"derived\": 1, \"inferred_nodes\": 0, \"content_nodes\": 1, \"entity_refs\": 2, \"inferred_exported\": 0, \"content_exported\": 1, \"source\": \"windows_logs_HOST01_Security.evtx\"}, {\"input\": \"TMP/processed/log2timeline/jsonl/M57-JO.E01/timeline.jsonl\", \"artefacts\": [\"plaso_exec_prefetch\"], \"events\": 1, \"objects\": {\"process\": 1}, \"exported\": {\"process\": 1}, \"car_dir\": \"ROOT/car/l2t_M57-JO.E01\", \"sources\": [\"plaso_exec_prefetch\"], \"source_manifests\": \"ROOT/car/l2t_M57-JO.E01/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"inferred_exported\": 0, \"content_exported\": 0, \"source\": \"l2t_M57-JO.E01\"}, {\"input\": \"TMP/processed/godfir-toolz/goese/img_Windows_System32_sru_SRUDB.dat\", \"artefacts\": [\"esedump_srum\"], \"events\": 1, \"objects\": {\"flow\": 1}, \"exported\": {\"flow\": 1}, \"car_dir\": \"ROOT/car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat\", \"sources\": [\"esedump_srum\"], \"source_manifests\": \"ROOT/car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"inferred_exported\": 0, \"content_exported\": 0, \"source\": \"godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat\"}, {\"input\": \"TMP/processed/godfir-toolz/gojle/img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms\", \"artefacts\": [\"jlecmd_dest\"], \"events\": 1, \"objects\": {\"file\": 1}, \"exported\": {\"file\": 1}, \"car_dir\": \"ROOT/car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms\", \"sources\": [\"jlecmd_dest\"], \"source_manifests\": \"ROOT/car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"inferred_exported\": 0, \"content_exported\": 0, \"source\": \"godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms\"}, {\"input\": \"TMP/processed/godfir-toolz/gomft/img_MFT\", \"artefacts\": [], \"events\": 0, \"objects\": {}, \"exported\": {}, \"car_dir\": \"ROOT/car/godfir_toolz_gomft_img_MFT\", \"sources\": [], \"source_manifests\": \"ROOT/car/godfir_toolz_gomft_img_MFT/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"inferred_exported\": 0, \"content_exported\": 0, \"source\": \"godfir_toolz_gomft_img_MFT\"}, {\"input\": \"TMP/processed/godfir-toolz/goprefetch/img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf\", \"artefacts\": [\"prefetch_dump\"], \"events\": 1, \"objects\": {\"process\": 1}, \"exported\": {\"process\": 1}, \"car_dir\": \"ROOT/car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf\", \"sources\": [\"prefetch_dump\"], \"source_manifests\": \"ROOT/car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"inferred_exported\": 0, \"content_exported\": 0, \"source\": \"godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf\"}, {\"input\": \"TMP/processed/godfir-toolz/gore/img_Windows_System32_config_SOFTWARE\", \"artefacts\": [\"recmd_batch\"], \"events\": 1, \"objects\": {\"registry\": 1}, \"exported\": {\"registry\": 1}, \"car_dir\": \"ROOT/car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE\", \"sources\": [\"recmd_batch\"], \"source_manifests\": \"ROOT/car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"inferred_exported\": 0, \"content_exported\": 0, \"source\": \"godfir_toolz_gore_img_Windows_System32_config_SOFTWARE\"}]\n"
+ },
+ "test_a_subtool_with_arguments_is_the_engines_own_command #8: build --batch TMP/processed --out {root}/car": {
+  "code": 0,
+  "stdout": "[{\"source\": \"windows_logs_HOST01_Security.evtx\", \"skipped\": \"exists\"}, {\"source\": \"l2t_M57-JO.E01\", \"skipped\": \"exists\"}, {\"source\": \"godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat\", \"skipped\": \"exists\"}, {\"source\": \"godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms\", \"skipped\": \"exists\"}, {\"source\": \"godfir_toolz_gomft_img_MFT\", \"skipped\": \"exists\"}, {\"source\": \"godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf\", \"skipped\": \"exists\"}, {\"source\": \"godfir_toolz_gore_img_Windows_System32_config_SOFTWARE\", \"skipped\": \"exists\"}]\n"
+ },
+ "test_a_subtool_with_arguments_is_the_engines_own_command #9: files under its directory": {
+  "all.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/car_flow.jsonl": "1 lines, sha256 3b05a6ca71b09e49ff65fedf345c7ab84e771a2f00a06c0442240644c354c01a",
+  "car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/sources.yaml": "48 lines, sha256 ef63be41e2490bce46f422e15126d6906bd5df8d09fcc3cf579f046951399033",
+  "car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/car_file.jsonl": "1 lines, sha256 501d40a8b0b0ea806075c757a0459199d41fa60ccdb8ea46a60472a642bc5c48",
+  "car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/sources.yaml": "34 lines, sha256 1ac6ae65c9cf5da82bde7c4fee2f4bd1d95983c6abc2d2844a26e1078373bf24",
+  "car/godfir_toolz_gomft_img_MFT/car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_gomft_img_MFT/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_gomft_img_MFT/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_gomft_img_MFT/sources.yaml": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_process.jsonl": "1 lines, sha256 54c8246b29acb85b64d8150e4223212f976caab34e23dafdd009779588a491cf",
+  "car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/sources.yaml": "30 lines, sha256 b1de354295e20364f0378b7ac97c631319a5787c3f628a9ed97b72f181b9ad21",
+  "car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_registry.jsonl": "1 lines, sha256 02d1f5c5df5f3c0b29ccb88a9369afce7f6ca61be73952be3c8f1343a6e4e331",
+  "car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/sources.yaml": "41 lines, sha256 3693d9631dcdb7beb6895d05afaa89795041417865c476ca1591acea03ee9d64",
+  "car/l2t_M57-JO.E01/car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/l2t_M57-JO.E01/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/l2t_M57-JO.E01/car_process.jsonl": "1 lines, sha256 d8d9b09c6070f080ad1da52ffa35580b77c2f9eb203d021f926cff7408d5967d",
+  "car/l2t_M57-JO.E01/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/l2t_M57-JO.E01/sources.yaml": "39 lines, sha256 71c69f523147d7dad82b8862a2bd5bba23b5d1c6be852525c9b1d80e8104aa82",
+  "car/windows_logs_HOST01_Security.evtx/car_authentication.jsonl": "1 lines, sha256 b8f5bc7a00497ca2a76f420cfec40768e23f82fe57696d3325632c0726bb98f7",
+  "car/windows_logs_HOST01_Security.evtx/car_content.jsonl": "1 lines, sha256 1d06f77f461fd067753ca38a1b64d7f413a07d778d04d57b07abff4ce7008137",
+  "car/windows_logs_HOST01_Security.evtx/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/windows_logs_HOST01_Security.evtx/car_relationships.jsonl": "2 lines, sha256 e5bb07bdd38f219e9364a5cc15407d59f11eb0fdfd9bb283aebf4cdb9898e7f7",
+  "car/windows_logs_HOST01_Security.evtx/car_user_session.jsonl": "1 lines, sha256 14e02fae464a1ac51a9fafd90e23072693e33a89a705af397ed13d017fea29fc",
+  "car/windows_logs_HOST01_Security.evtx/sources.yaml": "1013 lines, sha256 6b49d7e84310a42fe5a44886fa30c0d6c210c1d9c2c580d92f895121e2125b7b",
+  "t.jsonl": "1 lines, sha256 5655d916d2f0f7b5ff99911ed6f24d5ef610f2e3b6a593ca32bc6fde27c36b29"
+ },
+ "test_a_timeline_from_elasticsearch #1: timeline": {
+  "code": 0,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "timeline",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "ok",
+   "inputs": 1,
+   "processed": 1,
+   "skipped": 0,
+   "failed": 0,
+   "records": 26,
+   "outputs": [
+    "ROOT/local"
+   ],
+   "exit": 0,
+   "engine": {
+    "car_dir": "TMP/car",
+    "timeline": "ROOT/local/timeline.jsonl",
+    "entries": 26,
+    "objects": 14,
+    "relationships": 12,
+    "first": "2020-01-01T00:00:00Z",
+    "last": "2020-01-01T00:00:06Z",
+    "out_of_range": 0
+   }
+  }
+ },
+ "test_a_timeline_from_elasticsearch #2: timeline": {
+  "code": 0,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "timeline",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "ok",
+   "inputs": 1,
+   "processed": 1,
+   "skipped": 0,
+   "failed": 0,
+   "records": 26,
+   "outputs": [
+    "ROOT/es"
+   ],
+   "exit": 0,
+   "engine": {
+    "car_dir": "TMP",
+    "timeline": "ROOT/es/timeline.jsonl",
+    "entries": 26,
+    "objects": 14,
+    "relationships": 12,
+    "first": "2020-01-01T00:00:00Z",
+    "last": "2020-01-01T00:00:06Z",
+    "out_of_range": 0
+   }
+  },
+  "stderr": "byakugan timeline: timeline ROOT/es/timeline.jsonl: 26 entries\n"
+ },
+ "test_a_timeline_from_elasticsearch #3: files under es": {
+  "es/timeline.jsonl": "26 lines, sha256 9f44482363e91821fa4c29025fdb95acaecaff92c3ef9388398270e560b673bb"
+ },
+ "test_a_timeline_from_elasticsearch #4: files under local": {
+  "local/timeline.jsonl": "26 lines, sha256 9f44482363e91821fa4c29025fdb95acaecaff92c3ef9388398270e560b673bb"
+ },
+ "test_a_timeline_from_elasticsearch #5: timeline": {
+  "code": 0,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "timeline",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "ok",
+   "inputs": 1,
+   "processed": 1,
+   "skipped": 0,
+   "failed": 0,
+   "records": 7,
+   "outputs": [
+    "ROOT/es"
+   ],
+   "exit": 0,
+   "engine": {
+    "car_dir": "TMP",
+    "timeline": "ROOT/es/timeline.jsonl",
+    "entries": 7,
+    "objects": 7,
+    "relationships": 0,
+    "first": "2020-01-01T00:00:00Z",
+    "last": "2020-01-01T00:00:06Z",
+    "out_of_range": 0
+   }
+  }
+ },
+ "test_a_timeline_from_elasticsearch #6: files under es": {
+  "es/timeline.jsonl": "7 lines, sha256 89b38cec2fa67853af8203aacaa4807b4845183c1c67a67ebcb7ebcb5b6f544d"
+ },
+ "test_a_timeline_from_elasticsearch #7: timeline": {
+  "code": 2,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "timeline",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "config_error",
+   "inputs": 1,
+   "processed": 0,
+   "skipped": 0,
+   "failed": 0,
+   "records": 0,
+   "outputs": [
+    "ROOT/es"
+   ],
+   "exit": 2,
+   "error": "--elastic http://127.0.0.1:9: <error>"
+  }
+ },
+ "test_a_timeline_from_elasticsearch #8: timeline": {
+  "code": 2,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "timeline",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "config_error",
+   "inputs": 1,
+   "processed": 0,
+   "skipped": 0,
+   "failed": 0,
+   "records": 0,
+   "outputs": [
+    "ROOT/es"
+   ],
+   "exit": 2,
+   "error": "--elastic http://127.0.0.1:9: <error>"
+  }
+ },
+ "test_a_timeline_from_elasticsearch #9: timeline": {
+  "code": 2,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "timeline",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "config_error",
+   "inputs": 1,
+   "processed": 0,
+   "skipped": 0,
+   "failed": 0,
+   "records": 0,
+   "outputs": [
+    "ROOT/es"
+   ],
+   "exit": 2,
+   "error": "--after: not an ISO-8601 timestamp: 'soon'"
+  }
+ },
+ "test_build_from_its_variables #1: build": {
+  "code": 0,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "build",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "ok",
+   "inputs": 7,
+   "processed": 7,
+   "skipped": 0,
+   "failed": 0,
+   "records": 7,
+   "outputs": [
+    "ROOT/car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat",
+    "ROOT/car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+    "ROOT/car/godfir_toolz_gomft_img_MFT",
+    "ROOT/car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+    "ROOT/car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE",
+    "ROOT/car/l2t_M57-JO.E01",
+    "ROOT/car/windows_logs_HOST01_Security.evtx"
+   ],
+   "exit": 0,
+   "engine": [
+    {
+     "input": "TMP/processed/windows_logs/HOST01_Security.evtx",
+     "artefacts": [
+      "evtx_security",
+      "evtx_security_sessions",
+      "evtx_process",
+      "evtx_services",
+      "evtx_sysmon",
+      "evtx_bits",
+      "evtx_rdp",
+      "evtx_more",
+      "evtx_kerberos_ntlm"
+     ],
+     "events": 2,
+     "objects": {
+      "authentication": 1,
+      "user_session": 1
+     },
+     "exported": {
+      "authentication": 1,
+      "user_session": 1
+     },
+     "car_dir": "ROOT/car/windows_logs_HOST01_Security.evtx",
+     "sources": [
+      "evtx_security",
+      "evtx_security_sessions",
+      "evtx_process",
+      "evtx_services",
+      "evtx_sysmon",
+      "evtx_bits",
+      "evtx_rdp",
+      "evtx_more",
+      "evtx_kerberos_ntlm"
+     ],
+     "source_manifests": "ROOT/car/windows_logs_HOST01_Security.evtx/sources.yaml",
+     "source_issues": [],
+     "relationships": 1,
+     "relationships_exported": 1,
+     "source": "windows_logs_HOST01_Security.evtx"
+    },
+    {
+     "input": "TMP/processed/log2timeline/jsonl/M57-JO.E01/timeline.jsonl",
+     "artefacts": [
+      "plaso_exec_prefetch"
+     ],
+     "events": 1,
+     "objects": {
+      "process": 1
+     },
+     "exported": {
+      "process": 1
+     },
+     "car_dir": "ROOT/car/l2t_M57-JO.E01",
+     "sources": [
+      "plaso_exec_prefetch"
+     ],
+     "source_manifests": "ROOT/car/l2t_M57-JO.E01/sources.yaml",
+     "source_issues": [],
+     "relationships": 0,
+     "relationships_exported": 0,
+     "source": "l2t_M57-JO.E01"
+    },
+    {
+     "input": "TMP/processed/godfir-toolz/goese/img_Windows_System32_sru_SRUDB.dat",
+     "artefacts": [
+      "esedump_srum"
+     ],
+     "events": 1,
+     "objects": {
+      "flow": 1
+     },
+     "exported": {
+      "flow": 1
+     },
+     "car_dir": "ROOT/car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat",
+     "sources": [
+      "esedump_srum"
+     ],
+     "source_manifests": "ROOT/car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/sources.yaml",
+     "source_issues": [],
+     "relationships": 0,
+     "relationships_exported": 0,
+     "source": "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat"
+    },
+    {
+     "input": "TMP/processed/godfir-toolz/gojle/img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+     "artefacts": [
+      "jlecmd_dest"
+     ],
+     "events": 1,
+     "objects": {
+      "file": 1
+     },
+     "exported": {
+      "file": 1
+     },
+     "car_dir": "ROOT/car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+     "sources": [
+      "jlecmd_dest"
+     ],
+     "source_manifests": "ROOT/car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/sources.yaml",
+     "source_issues": [],
+     "relationships": 0,
+     "relationships_exported": 0,
+     "source": "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms"
+    },
+    {
+     "input": "TMP/processed/godfir-toolz/gomft/img_MFT",
+     "artefacts": [],
+     "events": 0,
+     "objects": {},
+     "exported": {},
+     "car_dir": "ROOT/car/godfir_toolz_gomft_img_MFT",
+     "sources": [],
+     "source_manifests": "ROOT/car/godfir_toolz_gomft_img_MFT/sources.yaml",
+     "source_issues": [],
+     "relationships": 0,
+     "relationships_exported": 0,
+     "source": "godfir_toolz_gomft_img_MFT"
+    },
+    {
+     "input": "TMP/processed/godfir-toolz/goprefetch/img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+     "artefacts": [
+      "prefetch_dump"
+     ],
+     "events": 1,
+     "objects": {
+      "process": 1
+     },
+     "exported": {
+      "process": 1
+     },
+     "car_dir": "ROOT/car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+     "sources": [
+      "prefetch_dump"
+     ],
+     "source_manifests": "ROOT/car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/sources.yaml",
+     "source_issues": [],
+     "relationships": 0,
+     "relationships_exported": 0,
+     "source": "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf"
+    },
+    {
+     "input": "TMP/processed/godfir-toolz/gore/img_Windows_System32_config_SOFTWARE",
+     "artefacts": [
+      "recmd_batch"
+     ],
+     "events": 1,
+     "objects": {
+      "registry": 1
+     },
+     "exported": {
+      "registry": 1
+     },
+     "car_dir": "ROOT/car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE",
+     "sources": [
+      "recmd_batch"
+     ],
+     "source_manifests": "ROOT/car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/sources.yaml",
+     "source_issues": [],
+     "relationships": 0,
+     "relationships_exported": 0,
+     "source": "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE"
+    }
+   ]
+  },
+  "stderr": "byakugan build: 7 sources: 7 processed, 0 skipped, 0 failed\n"
+ },
+ "test_build_from_its_variables #2: files under car": {
+  "car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/car_flow.jsonl": "1 lines, sha256 3b05a6ca71b09e49ff65fedf345c7ab84e771a2f00a06c0442240644c354c01a",
+  "car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/sources.yaml": "48 lines, sha256 ef63be41e2490bce46f422e15126d6906bd5df8d09fcc3cf579f046951399033",
+  "car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/car_file.jsonl": "1 lines, sha256 501d40a8b0b0ea806075c757a0459199d41fa60ccdb8ea46a60472a642bc5c48",
+  "car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/sources.yaml": "34 lines, sha256 1ac6ae65c9cf5da82bde7c4fee2f4bd1d95983c6abc2d2844a26e1078373bf24",
+  "car/godfir_toolz_gomft_img_MFT/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_gomft_img_MFT/sources.yaml": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_process.jsonl": "1 lines, sha256 54c8246b29acb85b64d8150e4223212f976caab34e23dafdd009779588a491cf",
+  "car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/sources.yaml": "30 lines, sha256 b1de354295e20364f0378b7ac97c631319a5787c3f628a9ed97b72f181b9ad21",
+  "car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_registry.jsonl": "1 lines, sha256 02d1f5c5df5f3c0b29ccb88a9369afce7f6ca61be73952be3c8f1343a6e4e331",
+  "car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/sources.yaml": "41 lines, sha256 3693d9631dcdb7beb6895d05afaa89795041417865c476ca1591acea03ee9d64",
+  "car/l2t_M57-JO.E01/car_process.jsonl": "1 lines, sha256 d8d9b09c6070f080ad1da52ffa35580b77c2f9eb203d021f926cff7408d5967d",
+  "car/l2t_M57-JO.E01/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/l2t_M57-JO.E01/sources.yaml": "39 lines, sha256 71c69f523147d7dad82b8862a2bd5bba23b5d1c6be852525c9b1d80e8104aa82",
+  "car/windows_logs_HOST01_Security.evtx/car_authentication.jsonl": "1 lines, sha256 b8f5bc7a00497ca2a76f420cfec40768e23f82fe57696d3325632c0726bb98f7",
+  "car/windows_logs_HOST01_Security.evtx/car_relationships.jsonl": "1 lines, sha256 3d92dd32012cdc265107951cc0350cd26f362cc888f7def75c456f5f51224ca5",
+  "car/windows_logs_HOST01_Security.evtx/car_user_session.jsonl": "1 lines, sha256 14e02fae464a1ac51a9fafd90e23072693e33a89a705af397ed13d017fea29fc",
+  "car/windows_logs_HOST01_Security.evtx/sources.yaml": "1013 lines, sha256 6b49d7e84310a42fe5a44886fa30c0d6c210c1d9c2c580d92f895121e2125b7b"
+ },
+ "test_build_from_its_variables #3: build": {
+  "code": 0,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "build",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "ok",
+   "inputs": 7,
+   "processed": 0,
+   "skipped": 7,
+   "failed": 0,
+   "records": 0,
+   "outputs": [
+    "ROOT/car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat",
+    "ROOT/car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+    "ROOT/car/godfir_toolz_gomft_img_MFT",
+    "ROOT/car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+    "ROOT/car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE",
+    "ROOT/car/l2t_M57-JO.E01",
+    "ROOT/car/windows_logs_HOST01_Security.evtx"
+   ],
+   "exit": 0,
+   "engine": [
+    {
+     "source": "windows_logs_HOST01_Security.evtx",
+     "skipped": "exists"
+    },
+    {
+     "source": "l2t_M57-JO.E01",
+     "skipped": "exists"
+    },
+    {
+     "source": "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat",
+     "skipped": "exists"
+    },
+    {
+     "source": "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+     "skipped": "exists"
+    },
+    {
+     "source": "godfir_toolz_gomft_img_MFT",
+     "skipped": "exists"
+    },
+    {
+     "source": "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+     "skipped": "exists"
+    },
+    {
+     "source": "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE",
+     "skipped": "exists"
+    }
+   ]
+  },
+  "stderr": "byakugan build: 7 sources: 0 processed, 7 skipped, 0 failed\n"
+ },
+ "test_build_from_its_variables #4: build": {
+  "code": 0,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "build",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "ok",
+   "inputs": 7,
+   "processed": 7,
+   "skipped": 0,
+   "failed": 0,
+   "records": 7,
+   "outputs": [
+    "ROOT/car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat",
+    "ROOT/car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+    "ROOT/car/godfir_toolz_gomft_img_MFT",
+    "ROOT/car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+    "ROOT/car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE",
+    "ROOT/car/l2t_M57-JO.E01",
+    "ROOT/car/windows_logs_HOST01_Security.evtx"
+   ],
+   "exit": 0,
+   "engine": [
+    {
+     "input": "TMP/processed/windows_logs/HOST01_Security.evtx",
+     "artefacts": [
+      "evtx_security",
+      "evtx_security_sessions",
+      "evtx_process",
+      "evtx_services",
+      "evtx_sysmon",
+      "evtx_bits",
+      "evtx_rdp",
+      "evtx_more",
+      "evtx_kerberos_ntlm"
+     ],
+     "events": 2,
+     "objects": {
+      "authentication": 1,
+      "user_session": 1
+     },
+     "exported": {
+      "authentication": 1,
+      "user_session": 1
+     },
+     "car_dir": "ROOT/car/windows_logs_HOST01_Security.evtx",
+     "sources": [
+      "evtx_security",
+      "evtx_security_sessions",
+      "evtx_process",
+      "evtx_services",
+      "evtx_sysmon",
+      "evtx_bits",
+      "evtx_rdp",
+      "evtx_more",
+      "evtx_kerberos_ntlm"
+     ],
+     "source_manifests": "ROOT/car/windows_logs_HOST01_Security.evtx/sources.yaml",
+     "source_issues": [],
+     "relationships": 2,
+     "relationships_exported": 2,
+     "derived": 1,
+     "inferred_nodes": 0,
+     "content_nodes": 1,
+     "entity_refs": 2,
+     "inferred_exported": 0,
+     "content_exported": 1,
+     "source": "windows_logs_HOST01_Security.evtx"
+    },
+    {
+     "input": "TMP/processed/log2timeline/jsonl/M57-JO.E01/timeline.jsonl",
+     "artefacts": [
+      "plaso_exec_prefetch"
+     ],
+     "events": 1,
+     "objects": {
+      "process": 1
+     },
+     "exported": {
+      "process": 1
+     },
+     "car_dir": "ROOT/car/l2t_M57-JO.E01",
+     "sources": [
+      "plaso_exec_prefetch"
+     ],
+     "source_manifests": "ROOT/car/l2t_M57-JO.E01/sources.yaml",
+     "source_issues": [],
+     "relationships": 0,
+     "relationships_exported": 0,
+     "derived": 0,
+     "inferred_nodes": 0,
+     "content_nodes": 0,
+     "entity_refs": 0,
+     "inferred_exported": 0,
+     "content_exported": 0,
+     "source": "l2t_M57-JO.E01"
+    },
+    {
+     "input": "TMP/processed/godfir-toolz/goese/img_Windows_System32_sru_SRUDB.dat",
+     "artefacts": [
+      "esedump_srum"
+     ],
+     "events": 1,
+     "objects": {
+      "flow": 1
+     },
+     "exported": {
+      "flow": 1
+     },
+     "car_dir": "ROOT/car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat",
+     "sources": [
+      "esedump_srum"
+     ],
+     "source_manifests": "ROOT/car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/sources.yaml",
+     "source_issues": [],
+     "relationships": 0,
+     "relationships_exported": 0,
+     "derived": 0,
+     "inferred_nodes": 0,
+     "content_nodes": 0,
+     "entity_refs": 0,
+     "inferred_exported": 0,
+     "content_exported": 0,
+     "source": "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat"
+    },
+    {
+     "input": "TMP/processed/godfir-toolz/gojle/img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+     "artefacts": [
+      "jlecmd_dest"
+     ],
+     "events": 1,
+     "objects": {
+      "file": 1
+     },
+     "exported": {
+      "file": 1
+     },
+     "car_dir": "ROOT/car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+     "sources": [
+      "jlecmd_dest"
+     ],
+     "source_manifests": "ROOT/car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/sources.yaml",
+     "source_issues": [],
+     "relationships": 0,
+     "relationships_exported": 0,
+     "derived": 0,
+     "inferred_nodes": 0,
+     "content_nodes": 0,
+     "entity_refs": 0,
+     "inferred_exported": 0,
+     "content_exported": 0,
+     "source": "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms"
+    },
+    {
+     "input": "TMP/processed/godfir-toolz/gomft/img_MFT",
+     "artefacts": [],
+     "events": 0,
+     "objects": {},
+     "exported": {},
+     "car_dir": "ROOT/car/godfir_toolz_gomft_img_MFT",
+     "sources": [],
+     "source_manifests": "ROOT/car/godfir_toolz_gomft_img_MFT/sources.yaml",
+     "source_issues": [],
+     "relationships": 0,
+     "relationships_exported": 0,
+     "derived": 0,
+     "inferred_nodes": 0,
+     "content_nodes": 0,
+     "entity_refs": 0,
+     "inferred_exported": 0,
+     "content_exported": 0,
+     "source": "godfir_toolz_gomft_img_MFT"
+    },
+    {
+     "input": "TMP/processed/godfir-toolz/goprefetch/img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+     "artefacts": [
+      "prefetch_dump"
+     ],
+     "events": 1,
+     "objects": {
+      "process": 1
+     },
+     "exported": {
+      "process": 1
+     },
+     "car_dir": "ROOT/car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+     "sources": [
+      "prefetch_dump"
+     ],
+     "source_manifests": "ROOT/car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/sources.yaml",
+     "source_issues": [],
+     "relationships": 0,
+     "relationships_exported": 0,
+     "derived": 0,
+     "inferred_nodes": 0,
+     "content_nodes": 0,
+     "entity_refs": 0,
+     "inferred_exported": 0,
+     "content_exported": 0,
+     "source": "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf"
+    },
+    {
+     "input": "TMP/processed/godfir-toolz/gore/img_Windows_System32_config_SOFTWARE",
+     "artefacts": [
+      "recmd_batch"
+     ],
+     "events": 1,
+     "objects": {
+      "registry": 1
+     },
+     "exported": {
+      "registry": 1
+     },
+     "car_dir": "ROOT/car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE",
+     "sources": [
+      "recmd_batch"
+     ],
+     "source_manifests": "ROOT/car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/sources.yaml",
+     "source_issues": [],
+     "relationships": 0,
+     "relationships_exported": 0,
+     "derived": 0,
+     "inferred_nodes": 0,
+     "content_nodes": 0,
+     "entity_refs": 0,
+     "inferred_exported": 0,
+     "content_exported": 0,
+     "source": "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE"
+    }
+   ]
+  },
+  "stderr": "byakugan build: engine argv: --batch TMP/processed --out ROOT/car --force --derive\nbyakugan build: 7 sources: 7 processed, 0 skipped, 0 failed\n"
+ },
+ "test_build_from_its_variables #5: files under car": {
+  "car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/car_flow.jsonl": "1 lines, sha256 3b05a6ca71b09e49ff65fedf345c7ab84e771a2f00a06c0442240644c354c01a",
+  "car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/sources.yaml": "48 lines, sha256 ef63be41e2490bce46f422e15126d6906bd5df8d09fcc3cf579f046951399033",
+  "car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/car_file.jsonl": "1 lines, sha256 501d40a8b0b0ea806075c757a0459199d41fa60ccdb8ea46a60472a642bc5c48",
+  "car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/sources.yaml": "34 lines, sha256 1ac6ae65c9cf5da82bde7c4fee2f4bd1d95983c6abc2d2844a26e1078373bf24",
+  "car/godfir_toolz_gomft_img_MFT/car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_gomft_img_MFT/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_gomft_img_MFT/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_gomft_img_MFT/sources.yaml": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_process.jsonl": "1 lines, sha256 54c8246b29acb85b64d8150e4223212f976caab34e23dafdd009779588a491cf",
+  "car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/sources.yaml": "30 lines, sha256 b1de354295e20364f0378b7ac97c631319a5787c3f628a9ed97b72f181b9ad21",
+  "car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_registry.jsonl": "1 lines, sha256 02d1f5c5df5f3c0b29ccb88a9369afce7f6ca61be73952be3c8f1343a6e4e331",
+  "car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/sources.yaml": "41 lines, sha256 3693d9631dcdb7beb6895d05afaa89795041417865c476ca1591acea03ee9d64",
+  "car/l2t_M57-JO.E01/car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/l2t_M57-JO.E01/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/l2t_M57-JO.E01/car_process.jsonl": "1 lines, sha256 d8d9b09c6070f080ad1da52ffa35580b77c2f9eb203d021f926cff7408d5967d",
+  "car/l2t_M57-JO.E01/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/l2t_M57-JO.E01/sources.yaml": "39 lines, sha256 71c69f523147d7dad82b8862a2bd5bba23b5d1c6be852525c9b1d80e8104aa82",
+  "car/windows_logs_HOST01_Security.evtx/car_authentication.jsonl": "1 lines, sha256 b8f5bc7a00497ca2a76f420cfec40768e23f82fe57696d3325632c0726bb98f7",
+  "car/windows_logs_HOST01_Security.evtx/car_content.jsonl": "1 lines, sha256 1d06f77f461fd067753ca38a1b64d7f413a07d778d04d57b07abff4ce7008137",
+  "car/windows_logs_HOST01_Security.evtx/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/windows_logs_HOST01_Security.evtx/car_relationships.jsonl": "2 lines, sha256 e5bb07bdd38f219e9364a5cc15407d59f11eb0fdfd9bb283aebf4cdb9898e7f7",
+  "car/windows_logs_HOST01_Security.evtx/car_user_session.jsonl": "1 lines, sha256 14e02fae464a1ac51a9fafd90e23072693e33a89a705af397ed13d017fea29fc",
+  "car/windows_logs_HOST01_Security.evtx/sources.yaml": "1013 lines, sha256 6b49d7e84310a42fe5a44886fa30c0d6c210c1d9c2c580d92f895121e2125b7b"
+ },
+ "test_build_from_its_variables #6: build": {
+  "code": 0,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "build",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "ok",
+   "inputs": 7,
+   "processed": 0,
+   "skipped": 7,
+   "failed": 0,
+   "records": 0,
+   "outputs": [
+    "ROOT/car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat",
+    "ROOT/car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+    "ROOT/car/godfir_toolz_gomft_img_MFT",
+    "ROOT/car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+    "ROOT/car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE",
+    "ROOT/car/l2t_M57-JO.E01",
+    "ROOT/car/windows_logs_HOST01_Security.evtx"
+   ],
+   "exit": 0,
+   "engine": [
+    {
+     "source": "windows_logs_HOST01_Security.evtx",
+     "skipped": "exists"
+    },
+    {
+     "source": "l2t_M57-JO.E01",
+     "skipped": "exists"
+    },
+    {
+     "source": "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat",
+     "skipped": "exists"
+    },
+    {
+     "source": "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+     "skipped": "exists"
+    },
+    {
+     "source": "godfir_toolz_gomft_img_MFT",
+     "skipped": "exists"
+    },
+    {
+     "source": "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+     "skipped": "exists"
+    },
+    {
+     "source": "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE",
+     "skipped": "exists"
+    }
+   ]
+  },
+  "stderr": ""
+ },
+ "test_build_that_does_part_or_nothing #1: build": {
+  "code": 3,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "build",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "partial",
+   "inputs": 8,
+   "processed": 7,
+   "skipped": 0,
+   "failed": 1,
+   "records": 7,
+   "outputs": [
+    "ROOT/car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat",
+    "ROOT/car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+    "ROOT/car/godfir_toolz_gomft_img_MFT",
+    "ROOT/car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+    "ROOT/car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE",
+    "ROOT/car/l2t_M57-JO.E01",
+    "ROOT/car/windows_logs_HOST01_Security.evtx"
+   ],
+   "exit": 3,
+   "engine": [
+    {
+     "source": "windows_logs_BROKEN",
+     "error": "<error>"
+    },
+    {
+     "input": "TMP/processed/windows_logs/HOST01_Security.evtx",
+     "artefacts": [
+      "evtx_security",
+      "evtx_security_sessions",
+      "evtx_process",
+      "evtx_services",
+      "evtx_sysmon",
+      "evtx_bits",
+      "evtx_rdp",
+      "evtx_more",
+      "evtx_kerberos_ntlm"
+     ],
+     "events": 2,
+     "objects": {
+      "authentication": 1,
+      "user_session": 1
+     },
+     "exported": {
+      "authentication": 1,
+      "user_session": 1
+     },
+     "car_dir": "ROOT/car/windows_logs_HOST01_Security.evtx",
+     "sources": [
+      "evtx_security",
+      "evtx_security_sessions",
+      "evtx_process",
+      "evtx_services",
+      "evtx_sysmon",
+      "evtx_bits",
+      "evtx_rdp",
+      "evtx_more",
+      "evtx_kerberos_ntlm"
+     ],
+     "source_manifests": "ROOT/car/windows_logs_HOST01_Security.evtx/sources.yaml",
+     "source_issues": [],
+     "relationships": 1,
+     "relationships_exported": 1,
+     "source": "windows_logs_HOST01_Security.evtx"
+    },
+    {
+     "input": "TMP/processed/log2timeline/jsonl/M57-JO.E01/timeline.jsonl",
+     "artefacts": [
+      "plaso_exec_prefetch"
+     ],
+     "events": 1,
+     "objects": {
+      "process": 1
+     },
+     "exported": {
+      "process": 1
+     },
+     "car_dir": "ROOT/car/l2t_M57-JO.E01",
+     "sources": [
+      "plaso_exec_prefetch"
+     ],
+     "source_manifests": "ROOT/car/l2t_M57-JO.E01/sources.yaml",
+     "source_issues": [],
+     "relationships": 0,
+     "relationships_exported": 0,
+     "source": "l2t_M57-JO.E01"
+    },
+    {
+     "input": "TMP/processed/godfir-toolz/goese/img_Windows_System32_sru_SRUDB.dat",
+     "artefacts": [
+      "esedump_srum"
+     ],
+     "events": 1,
+     "objects": {
+      "flow": 1
+     },
+     "exported": {
+      "flow": 1
+     },
+     "car_dir": "ROOT/car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat",
+     "sources": [
+      "esedump_srum"
+     ],
+     "source_manifests": "ROOT/car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/sources.yaml",
+     "source_issues": [],
+     "relationships": 0,
+     "relationships_exported": 0,
+     "source": "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat"
+    },
+    {
+     "input": "TMP/processed/godfir-toolz/gojle/img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+     "artefacts": [
+      "jlecmd_dest"
+     ],
+     "events": 1,
+     "objects": {
+      "file": 1
+     },
+     "exported": {
+      "file": 1
+     },
+     "car_dir": "ROOT/car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+     "sources": [
+      "jlecmd_dest"
+     ],
+     "source_manifests": "ROOT/car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/sources.yaml",
+     "source_issues": [],
+     "relationships": 0,
+     "relationships_exported": 0,
+     "source": "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms"
+    },
+    {
+     "input": "TMP/processed/godfir-toolz/gomft/img_MFT",
+     "artefacts": [],
+     "events": 0,
+     "objects": {},
+     "exported": {},
+     "car_dir": "ROOT/car/godfir_toolz_gomft_img_MFT",
+     "sources": [],
+     "source_manifests": "ROOT/car/godfir_toolz_gomft_img_MFT/sources.yaml",
+     "source_issues": [],
+     "relationships": 0,
+     "relationships_exported": 0,
+     "source": "godfir_toolz_gomft_img_MFT"
+    },
+    {
+     "input": "TMP/processed/godfir-toolz/goprefetch/img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+     "artefacts": [
+      "prefetch_dump"
+     ],
+     "events": 1,
+     "objects": {
+      "process": 1
+     },
+     "exported": {
+      "process": 1
+     },
+     "car_dir": "ROOT/car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+     "sources": [
+      "prefetch_dump"
+     ],
+     "source_manifests": "ROOT/car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/sources.yaml",
+     "source_issues": [],
+     "relationships": 0,
+     "relationships_exported": 0,
+     "source": "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf"
+    },
+    {
+     "input": "TMP/processed/godfir-toolz/gore/img_Windows_System32_config_SOFTWARE",
+     "artefacts": [
+      "recmd_batch"
+     ],
+     "events": 1,
+     "objects": {
+      "registry": 1
+     },
+     "exported": {
+      "registry": 1
+     },
+     "car_dir": "ROOT/car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE",
+     "sources": [
+      "recmd_batch"
+     ],
+     "source_manifests": "ROOT/car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/sources.yaml",
+     "source_issues": [],
+     "relationships": 0,
+     "relationships_exported": 0,
+     "source": "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE"
+    }
+   ],
+   "failures": [
+    {
+     "item": "windows_logs_BROKEN",
+     "error": "<error>"
+    }
+   ]
+  }
+ },
+ "test_build_that_does_part_or_nothing #2: files under car": {
+  "car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/car_flow.jsonl": "1 lines, sha256 3b05a6ca71b09e49ff65fedf345c7ab84e771a2f00a06c0442240644c354c01a",
+  "car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/sources.yaml": "48 lines, sha256 ef63be41e2490bce46f422e15126d6906bd5df8d09fcc3cf579f046951399033",
+  "car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/car_file.jsonl": "1 lines, sha256 501d40a8b0b0ea806075c757a0459199d41fa60ccdb8ea46a60472a642bc5c48",
+  "car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/sources.yaml": "34 lines, sha256 1ac6ae65c9cf5da82bde7c4fee2f4bd1d95983c6abc2d2844a26e1078373bf24",
+  "car/godfir_toolz_gomft_img_MFT/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_gomft_img_MFT/sources.yaml": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_process.jsonl": "1 lines, sha256 54c8246b29acb85b64d8150e4223212f976caab34e23dafdd009779588a491cf",
+  "car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/sources.yaml": "30 lines, sha256 b1de354295e20364f0378b7ac97c631319a5787c3f628a9ed97b72f181b9ad21",
+  "car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_registry.jsonl": "1 lines, sha256 02d1f5c5df5f3c0b29ccb88a9369afce7f6ca61be73952be3c8f1343a6e4e331",
+  "car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/sources.yaml": "41 lines, sha256 3693d9631dcdb7beb6895d05afaa89795041417865c476ca1591acea03ee9d64",
+  "car/l2t_M57-JO.E01/car_process.jsonl": "1 lines, sha256 d8d9b09c6070f080ad1da52ffa35580b77c2f9eb203d021f926cff7408d5967d",
+  "car/l2t_M57-JO.E01/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "car/l2t_M57-JO.E01/sources.yaml": "39 lines, sha256 71c69f523147d7dad82b8862a2bd5bba23b5d1c6be852525c9b1d80e8104aa82",
+  "car/windows_logs_HOST01_Security.evtx/car_authentication.jsonl": "1 lines, sha256 b8f5bc7a00497ca2a76f420cfec40768e23f82fe57696d3325632c0726bb98f7",
+  "car/windows_logs_HOST01_Security.evtx/car_relationships.jsonl": "1 lines, sha256 3d92dd32012cdc265107951cc0350cd26f362cc888f7def75c456f5f51224ca5",
+  "car/windows_logs_HOST01_Security.evtx/car_user_session.jsonl": "1 lines, sha256 14e02fae464a1ac51a9fafd90e23072693e33a89a705af397ed13d017fea29fc",
+  "car/windows_logs_HOST01_Security.evtx/sources.yaml": "1013 lines, sha256 6b49d7e84310a42fe5a44886fa30c0d6c210c1d9c2c580d92f895121e2125b7b"
+ },
+ "test_build_that_does_part_or_nothing #3: build": {
+  "code": 1,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "build",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "nothing",
+   "inputs": 0,
+   "processed": 0,
+   "skipped": 0,
+   "failed": 0,
+   "records": 0,
+   "outputs": [
+    "ROOT/none"
+   ],
+   "exit": 1,
+   "engine": []
+  }
+ },
+ "test_load_from_its_variables #10: load": {
+  "code": 2,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "load",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "config_error",
+   "inputs": 0,
+   "processed": 0,
+   "skipped": 0,
+   "failed": 0,
+   "records": 0,
+   "outputs": [],
+   "exit": 2,
+   "error": "engine exited 2 (rejected arguments: TMP/car --out ROOT/load --namespace case-7 --no-such-flag)"
+  }
+ },
+ "test_load_from_its_variables #11: load": {
+  "code": 2,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "load",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "config_error",
+   "inputs": 0,
+   "processed": 0,
+   "skipped": 0,
+   "failed": 0,
+   "records": 0,
+   "outputs": [],
+   "exit": 2,
+   "error": "BYAKUGAN_LOAD_INPUT_DIR TMP/absent: not a readable directory"
+  }
+ },
+ "test_load_from_its_variables #1: load": {
+  "code": 0,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "load",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "ok",
+   "inputs": 7,
+   "processed": 14,
+   "skipped": 0,
+   "failed": 0,
+   "records": 14,
+   "outputs": [
+    "ROOT/load/elastic"
+   ],
+   "exit": 0,
+   "engine": {
+    "car_dir": "TMP/car",
+    "out_dir": "ROOT/load",
+    "namespace": "case-7",
+    "mode": "bundle",
+    "sources": [
+     "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat",
+     "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+     "godfir_toolz_gomft_img_MFT",
+     "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+     "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE",
+     "l2t_M57-JO.E01",
+     "windows_logs_HOST01_Security.evtx"
+    ],
+    "streams": {
+     "car-relationships-case-7": {
+      "bundle": "elastic/car-relationships-case-7.ndjson",
+      "documents": 4,
+      "sha256": "0d4d338f96721e5831f3f6a46207b114ed35c85a049f2ec551ed206b3173a921"
+     },
+     "logs-car.authentication-case-7": {
+      "bundle": "elastic/logs-car.authentication-case-7.ndjson",
+      "documents": 1,
+      "sha256": "ef6dda0d6073096a92da9bbab5f4c02a55af7e2b989ab1bbfef73f40d1ee48a5"
+     },
+     "logs-car.content-case-7": {
+      "bundle": "elastic/logs-car.content-case-7.ndjson",
+      "documents": 1,
+      "sha256": "d811a1d5b64b73cbaee79c62615562e15c7b466745ddfcc66bf3ac0111cec94f"
+     },
+     "logs-car.file-case-7": {
+      "bundle": "elastic/logs-car.file-case-7.ndjson",
+      "documents": 1,
+      "sha256": "10befe0154666d86d87a1f99ac30b728b965184069a2ba1d8418c20ce4a42af9"
+     },
+     "logs-car.flow-case-7": {
+      "bundle": "elastic/logs-car.flow-case-7.ndjson",
+      "documents": 1,
+      "sha256": "c2ae57f638d2563d6cbdcf6fb0e4a631fca594a25b6b82c9781b494fbcda7b5a"
+     },
+     "logs-car.process-case-7": {
+      "bundle": "elastic/logs-car.process-case-7.ndjson",
+      "documents": 2,
+      "sha256": "c1f5e517c808c1f025321a371e9092f1b98c3b2bbed42e544fbc41f95079a4ff"
+     },
+     "logs-car.registry-case-7": {
+      "bundle": "elastic/logs-car.registry-case-7.ndjson",
+      "documents": 1,
+      "sha256": "21a26023ea8111c70d14d9e2bd11f15a9d68fc53869f75fef98627b73eaa7d3c"
+     },
+     "logs-car.rel-case-7": {
+      "bundle": "elastic/logs-car.rel-case-7.ndjson",
+      "documents": 2,
+      "sha256": "a5d24fc48fd94528a9d52ff11cd43becff98033f3e2b1d0808484fb3eaa1da91"
+     },
+     "logs-car.user_session-case-7": {
+      "bundle": "elastic/logs-car.user_session-case-7.ndjson",
+      "documents": 1,
+      "sha256": "ac8571a53ef49e4e9f1e974332bc5fedaad44593186378b7324ebd0d29a8e698"
+     }
+    },
+    "per_source": {
+     "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat": {
+      "records": 1,
+      "skipped": 0,
+      "failed": 0
+     },
+     "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms": {
+      "records": 1,
+      "skipped": 0,
+      "failed": 0
+     },
+     "godfir_toolz_gomft_img_MFT": {
+      "records": 0,
+      "skipped": 0,
+      "failed": 0
+     },
+     "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf": {
+      "records": 1,
+      "skipped": 0,
+      "failed": 0
+     },
+     "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE": {
+      "records": 1,
+      "skipped": 0,
+      "failed": 0
+     },
+     "l2t_M57-JO.E01": {
+      "records": 1,
+      "skipped": 0,
+      "failed": 0
+     },
+     "windows_logs_HOST01_Security.evtx": {
+      "records": 9,
+      "skipped": 0,
+      "failed": 0
+     }
+    },
+    "skip_reasons": {},
+    "failures": [],
+    "nonconforming": {},
+    "records": 14,
+    "processed": 14,
+    "skipped": 0,
+    "failed": 0,
+    "status": "ok"
+   }
+  },
+  "stderr": "byakugan load: TMP/car -> ROOT/load/elastic (namespace=case-7, mode=bundle, status=ok)\n\nstreams:\n  car-relationships-case-7: 4 document(s)\n  logs-car.authentication-case-7: 1 document(s)\n  logs-car.content-case-7: 1 document(s)\n  logs-car.file-case-7: 1 document(s)\n  logs-car.flow-case-7: 1 document(s)\n  logs-car.process-case-7: 2 document(s)\n  logs-car.registry-case-7: 1 document(s)\n  logs-car.rel-case-7: 2 document(s)\n  logs-car.user_session-case-7: 1 document(s)\n\nsources:\n  godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat: 1 record(s), 0 skipped, 0 failed\n  godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms: 1 record(s), 0 skipped, 0 failed\n  godfir_toolz_gomft_img_MFT: 0 record(s), 0 skipped, 0 failed\n  godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf: 1 record(s), 0 skipped, 0 failed\n  godfir_toolz_gore_img_Windows_System32_config_SOFTWARE: 1 record(s), 0 skipped, 0 failed\n  l2t_M57-JO.E01: 1 record(s), 0 skipped, 0 failed\n  windows_logs_HOST01_Security.evtx: 9 record(s), 0 skipped, 0 failed\n\nrecords=14 processed=14 skipped=0 failed=0\nbyakugan load: 7 source(s), 14 record(s): bundle mode, status ok\n"
+ },
+ "test_load_from_its_variables #2: files under load": {
+  "load/elastic/car-relationships-case-7.ndjson": "8 lines, sha256 0d4d338f96721e5831f3f6a46207b114ed35c85a049f2ec551ed206b3173a921",
+  "load/elastic/logs-car.authentication-case-7.ndjson": "2 lines, sha256 ef6dda0d6073096a92da9bbab5f4c02a55af7e2b989ab1bbfef73f40d1ee48a5",
+  "load/elastic/logs-car.content-case-7.ndjson": "2 lines, sha256 d811a1d5b64b73cbaee79c62615562e15c7b466745ddfcc66bf3ac0111cec94f",
+  "load/elastic/logs-car.file-case-7.ndjson": "2 lines, sha256 10befe0154666d86d87a1f99ac30b728b965184069a2ba1d8418c20ce4a42af9",
+  "load/elastic/logs-car.flow-case-7.ndjson": "2 lines, sha256 c2ae57f638d2563d6cbdcf6fb0e4a631fca594a25b6b82c9781b494fbcda7b5a",
+  "load/elastic/logs-car.process-case-7.ndjson": "4 lines, sha256 c1f5e517c808c1f025321a371e9092f1b98c3b2bbed42e544fbc41f95079a4ff",
+  "load/elastic/logs-car.registry-case-7.ndjson": "2 lines, sha256 21a26023ea8111c70d14d9e2bd11f15a9d68fc53869f75fef98627b73eaa7d3c",
+  "load/elastic/logs-car.rel-case-7.ndjson": "4 lines, sha256 a5d24fc48fd94528a9d52ff11cd43becff98033f3e2b1d0808484fb3eaa1da91",
+  "load/elastic/logs-car.user_session-case-7.ndjson": "2 lines, sha256 ac8571a53ef49e4e9f1e974332bc5fedaad44593186378b7324ebd0d29a8e698",
+  "load/elastic/manifest.json": "92 lines, sha256 597458d4da2bdbb4e5c365c30395198acc965c59cc39d59403a7f665f135c504",
+  "load/load.txt": "23 lines, sha256 319dc0a7f55cf44aba64fe97846185e616192b85f5bf459bafc8f0a2da6164b5"
+ },
+ "test_load_from_its_variables #3: load": {
+  "code": 0,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "load",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "ok",
+   "inputs": 7,
+   "processed": 0,
+   "skipped": 14,
+   "failed": 0,
+   "records": 0,
+   "outputs": [
+    "ROOT/load/elastic"
+   ],
+   "exit": 0,
+   "engine": {
+    "car_dir": "TMP/car",
+    "out_dir": "ROOT/load",
+    "namespace": "case-7",
+    "mode": "bundle",
+    "sources": [
+     "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat",
+     "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+     "godfir_toolz_gomft_img_MFT",
+     "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+     "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE",
+     "l2t_M57-JO.E01",
+     "windows_logs_HOST01_Security.evtx"
+    ],
+    "streams": {
+     "car-relationships-case-7": {
+      "bundle": "elastic/car-relationships-case-7.ndjson",
+      "documents": 4,
+      "sha256": "0d4d338f96721e5831f3f6a46207b114ed35c85a049f2ec551ed206b3173a921"
+     },
+     "logs-car.authentication-case-7": {
+      "bundle": "elastic/logs-car.authentication-case-7.ndjson",
+      "documents": 1,
+      "sha256": "ef6dda0d6073096a92da9bbab5f4c02a55af7e2b989ab1bbfef73f40d1ee48a5"
+     },
+     "logs-car.content-case-7": {
+      "bundle": "elastic/logs-car.content-case-7.ndjson",
+      "documents": 1,
+      "sha256": "d811a1d5b64b73cbaee79c62615562e15c7b466745ddfcc66bf3ac0111cec94f"
+     },
+     "logs-car.file-case-7": {
+      "bundle": "elastic/logs-car.file-case-7.ndjson",
+      "documents": 1,
+      "sha256": "10befe0154666d86d87a1f99ac30b728b965184069a2ba1d8418c20ce4a42af9"
+     },
+     "logs-car.flow-case-7": {
+      "bundle": "elastic/logs-car.flow-case-7.ndjson",
+      "documents": 1,
+      "sha256": "c2ae57f638d2563d6cbdcf6fb0e4a631fca594a25b6b82c9781b494fbcda7b5a"
+     },
+     "logs-car.process-case-7": {
+      "bundle": "elastic/logs-car.process-case-7.ndjson",
+      "documents": 2,
+      "sha256": "c1f5e517c808c1f025321a371e9092f1b98c3b2bbed42e544fbc41f95079a4ff"
+     },
+     "logs-car.registry-case-7": {
+      "bundle": "elastic/logs-car.registry-case-7.ndjson",
+      "documents": 1,
+      "sha256": "21a26023ea8111c70d14d9e2bd11f15a9d68fc53869f75fef98627b73eaa7d3c"
+     },
+     "logs-car.rel-case-7": {
+      "bundle": "elastic/logs-car.rel-case-7.ndjson",
+      "documents": 2,
+      "sha256": "a5d24fc48fd94528a9d52ff11cd43becff98033f3e2b1d0808484fb3eaa1da91"
+     },
+     "logs-car.user_session-case-7": {
+      "bundle": "elastic/logs-car.user_session-case-7.ndjson",
+      "documents": 1,
+      "sha256": "ac8571a53ef49e4e9f1e974332bc5fedaad44593186378b7324ebd0d29a8e698"
+     }
+    },
+    "per_source": {
+     "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat": {
+      "failed": 0,
+      "records": 1,
+      "skipped": 0
+     },
+     "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms": {
+      "failed": 0,
+      "records": 1,
+      "skipped": 0
+     },
+     "godfir_toolz_gomft_img_MFT": {
+      "failed": 0,
+      "records": 0,
+      "skipped": 0
+     },
+     "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf": {
+      "failed": 0,
+      "records": 1,
+      "skipped": 0
+     },
+     "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE": {
+      "failed": 0,
+      "records": 1,
+      "skipped": 0
+     },
+     "l2t_M57-JO.E01": {
+      "failed": 0,
+      "records": 1,
+      "skipped": 0
+     },
+     "windows_logs_HOST01_Security.evtx": {
+      "failed": 0,
+      "records": 9,
+      "skipped": 0
+     }
+    },
+    "skip_reasons": {},
+    "failures": [],
+    "records": 0,
+    "processed": 0,
+    "skipped": 14,
+    "failed": 0,
+    "status": "ok",
+    "skipped_run": true
+   }
+  },
+  "stderr": "byakugan load: TMP/car -> ROOT/load/elastic (namespace=case-7, mode=bundle, status=ok)\nskipped: a complete manifest already covers this tree (ROOT/load/elastic/manifest.json); set FORCE to re-render/re-push\n\nstreams:\n  car-relationships-case-7: 4 document(s)\n  logs-car.authentication-case-7: 1 document(s)\n  logs-car.content-case-7: 1 document(s)\n  logs-car.file-case-7: 1 document(s)\n  logs-car.flow-case-7: 1 document(s)\n  logs-car.process-case-7: 2 document(s)\n  logs-car.registry-case-7: 1 document(s)\n  logs-car.rel-case-7: 2 document(s)\n  logs-car.user_session-case-7: 1 document(s)\n\nsources:\n  godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat: 1 record(s), 0 skipped, 0 failed\n  godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms: 1 record(s), 0 skipped, 0 failed\n  godfir_toolz_gomft_img_MFT: 0 record(s), 0 skipped, 0 failed\n  godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf: 1 record(s), 0 skipped, 0 failed\n  godfir_toolz_gore_img_Windows_System32_config_SOFTWARE: 1 record(s), 0 skipped, 0 failed\n  l2t_M57-JO.E01: 1 record(s), 0 skipped, 0 failed\n  windows_logs_HOST01_Security.evtx: 9 record(s), 0 skipped, 0 failed\n\nrecords=0 processed=0 skipped=14 failed=0\nbyakugan load: 7 source(s), 0 record(s): bundle mode, status ok\n"
+ },
+ "test_load_from_its_variables #4: load": {
+  "code": 0,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "load",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "ok",
+   "inputs": 7,
+   "processed": 14,
+   "skipped": 0,
+   "failed": 0,
+   "records": 14,
+   "outputs": [
+    "ROOT/load/elastic"
+   ],
+   "exit": 0,
+   "engine": {
+    "car_dir": "TMP/car",
+    "out_dir": "ROOT/load",
+    "namespace": "case-7",
+    "mode": "bundle",
+    "sources": [
+     "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat",
+     "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+     "godfir_toolz_gomft_img_MFT",
+     "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+     "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE",
+     "l2t_M57-JO.E01",
+     "windows_logs_HOST01_Security.evtx"
+    ],
+    "streams": {
+     "car-relationships-case-7": {
+      "bundle": "elastic/car-relationships-case-7.ndjson",
+      "documents": 4,
+      "sha256": "0d4d338f96721e5831f3f6a46207b114ed35c85a049f2ec551ed206b3173a921"
+     },
+     "logs-car.authentication-case-7": {
+      "bundle": "elastic/logs-car.authentication-case-7.ndjson",
+      "documents": 1,
+      "sha256": "ef6dda0d6073096a92da9bbab5f4c02a55af7e2b989ab1bbfef73f40d1ee48a5"
+     },
+     "logs-car.content-case-7": {
+      "bundle": "elastic/logs-car.content-case-7.ndjson",
+      "documents": 1,
+      "sha256": "d811a1d5b64b73cbaee79c62615562e15c7b466745ddfcc66bf3ac0111cec94f"
+     },
+     "logs-car.file-case-7": {
+      "bundle": "elastic/logs-car.file-case-7.ndjson",
+      "documents": 1,
+      "sha256": "10befe0154666d86d87a1f99ac30b728b965184069a2ba1d8418c20ce4a42af9"
+     },
+     "logs-car.flow-case-7": {
+      "bundle": "elastic/logs-car.flow-case-7.ndjson",
+      "documents": 1,
+      "sha256": "c2ae57f638d2563d6cbdcf6fb0e4a631fca594a25b6b82c9781b494fbcda7b5a"
+     },
+     "logs-car.process-case-7": {
+      "bundle": "elastic/logs-car.process-case-7.ndjson",
+      "documents": 2,
+      "sha256": "c1f5e517c808c1f025321a371e9092f1b98c3b2bbed42e544fbc41f95079a4ff"
+     },
+     "logs-car.registry-case-7": {
+      "bundle": "elastic/logs-car.registry-case-7.ndjson",
+      "documents": 1,
+      "sha256": "21a26023ea8111c70d14d9e2bd11f15a9d68fc53869f75fef98627b73eaa7d3c"
+     },
+     "logs-car.rel-case-7": {
+      "bundle": "elastic/logs-car.rel-case-7.ndjson",
+      "documents": 2,
+      "sha256": "a5d24fc48fd94528a9d52ff11cd43becff98033f3e2b1d0808484fb3eaa1da91"
+     },
+     "logs-car.user_session-case-7": {
+      "bundle": "elastic/logs-car.user_session-case-7.ndjson",
+      "documents": 1,
+      "sha256": "ac8571a53ef49e4e9f1e974332bc5fedaad44593186378b7324ebd0d29a8e698"
+     }
+    },
+    "per_source": {
+     "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat": {
+      "records": 1,
+      "skipped": 0,
+      "failed": 0
+     },
+     "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms": {
+      "records": 1,
+      "skipped": 0,
+      "failed": 0
+     },
+     "godfir_toolz_gomft_img_MFT": {
+      "records": 0,
+      "skipped": 0,
+      "failed": 0
+     },
+     "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf": {
+      "records": 1,
+      "skipped": 0,
+      "failed": 0
+     },
+     "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE": {
+      "records": 1,
+      "skipped": 0,
+      "failed": 0
+     },
+     "l2t_M57-JO.E01": {
+      "records": 1,
+      "skipped": 0,
+      "failed": 0
+     },
+     "windows_logs_HOST01_Security.evtx": {
+      "records": 9,
+      "skipped": 0,
+      "failed": 0
+     }
+    },
+    "skip_reasons": {},
+    "failures": [],
+    "nonconforming": {},
+    "records": 14,
+    "processed": 14,
+    "skipped": 0,
+    "failed": 0,
+    "status": "ok"
+   }
+  },
+  "stderr": "byakugan load: engine argv: TMP/car --out ROOT/load --namespace case-7 --force\nbyakugan load: TMP/car -> ROOT/load/elastic (namespace=case-7, mode=bundle, status=ok)\n\nstreams:\n  car-relationships-case-7: 4 document(s)\n  logs-car.authentication-case-7: 1 document(s)\n  logs-car.content-case-7: 1 document(s)\n  logs-car.file-case-7: 1 document(s)\n  logs-car.flow-case-7: 1 document(s)\n  logs-car.process-case-7: 2 document(s)\n  logs-car.registry-case-7: 1 document(s)\n  logs-car.rel-case-7: 2 document(s)\n  logs-car.user_session-case-7: 1 document(s)\n\nsources:\n  godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat: 1 record(s), 0 skipped, 0 failed\n  godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms: 1 record(s), 0 skipped, 0 failed\n  godfir_toolz_gomft_img_MFT: 0 record(s), 0 skipped, 0 failed\n  godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf: 1 record(s), 0 skipped, 0 failed\n  godfir_toolz_gore_img_Windows_System32_config_SOFTWARE: 1 record(s), 0 skipped, 0 failed\n  l2t_M57-JO.E01: 1 record(s), 0 skipped, 0 failed\n  windows_logs_HOST01_Security.evtx: 9 record(s), 0 skipped, 0 failed\n\nrecords=14 processed=14 skipped=0 failed=0\nbyakugan load: 7 source(s), 14 record(s): bundle mode, status ok\n"
+ },
+ "test_load_from_its_variables #5: files under load": {
+  "load/elastic/car-relationships-case-7.ndjson": "8 lines, sha256 0d4d338f96721e5831f3f6a46207b114ed35c85a049f2ec551ed206b3173a921",
+  "load/elastic/logs-car.authentication-case-7.ndjson": "2 lines, sha256 ef6dda0d6073096a92da9bbab5f4c02a55af7e2b989ab1bbfef73f40d1ee48a5",
+  "load/elastic/logs-car.content-case-7.ndjson": "2 lines, sha256 d811a1d5b64b73cbaee79c62615562e15c7b466745ddfcc66bf3ac0111cec94f",
+  "load/elastic/logs-car.file-case-7.ndjson": "2 lines, sha256 10befe0154666d86d87a1f99ac30b728b965184069a2ba1d8418c20ce4a42af9",
+  "load/elastic/logs-car.flow-case-7.ndjson": "2 lines, sha256 c2ae57f638d2563d6cbdcf6fb0e4a631fca594a25b6b82c9781b494fbcda7b5a",
+  "load/elastic/logs-car.process-case-7.ndjson": "4 lines, sha256 c1f5e517c808c1f025321a371e9092f1b98c3b2bbed42e544fbc41f95079a4ff",
+  "load/elastic/logs-car.registry-case-7.ndjson": "2 lines, sha256 21a26023ea8111c70d14d9e2bd11f15a9d68fc53869f75fef98627b73eaa7d3c",
+  "load/elastic/logs-car.rel-case-7.ndjson": "4 lines, sha256 a5d24fc48fd94528a9d52ff11cd43becff98033f3e2b1d0808484fb3eaa1da91",
+  "load/elastic/logs-car.user_session-case-7.ndjson": "2 lines, sha256 ac8571a53ef49e4e9f1e974332bc5fedaad44593186378b7324ebd0d29a8e698",
+  "load/elastic/manifest.json": "92 lines, sha256 597458d4da2bdbb4e5c365c30395198acc965c59cc39d59403a7f665f135c504",
+  "load/load.txt": "23 lines, sha256 319dc0a7f55cf44aba64fe97846185e616192b85f5bf459bafc8f0a2da6164b5"
+ },
+ "test_load_from_its_variables #6: load": {
+  "code": 1,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "load",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "nothing",
+   "inputs": 0,
+   "processed": 0,
+   "skipped": 0,
+   "failed": 0,
+   "records": 0,
+   "outputs": [],
+   "exit": 1
+  },
+  "stderr": "byakugan load: nothing to load under TMP/empty\n"
+ },
+ "test_load_from_its_variables #7: load": {
+  "code": 2,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "load",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "config_error",
+   "inputs": 0,
+   "processed": 0,
+   "skipped": 0,
+   "failed": 0,
+   "records": 0,
+   "outputs": [],
+   "exit": 2,
+   "error": "BYAKUGAN_LOAD_NAMESPACE: '!!!' has no usable slug"
+  }
+ },
+ "test_load_from_its_variables #8: load": {
+  "code": 2,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "load",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "config_error",
+   "inputs": 0,
+   "processed": 0,
+   "skipped": 0,
+   "failed": 0,
+   "records": 0,
+   "outputs": [],
+   "exit": 2,
+   "error": "BYAKUGAN_LOAD_NAMESPACE: '_under' has no usable slug"
+  }
+ },
+ "test_load_from_its_variables #9: load": {
+  "code": 2,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "load",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "config_error",
+   "inputs": 0,
+   "processed": 0,
+   "skipped": 0,
+   "failed": 0,
+   "records": 0,
+   "outputs": [],
+   "exit": 2,
+   "error": "BYAKUGAN_LOAD_LOG_LEVEL: 'bogus' is not one of error|warn|info|debug"
+  }
+ },
+ "test_load_that_pushes_keeps_its_secrets_off_the_command_line #1: load": {
+  "code": 1,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "load",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "failed",
+   "inputs": 7,
+   "processed": 0,
+   "skipped": 0,
+   "failed": 14,
+   "records": 14,
+   "outputs": [
+    "ROOT/push/elastic"
+   ],
+   "exit": 1,
+   "engine": {
+    "car_dir": "TMP/car",
+    "out_dir": "ROOT/push",
+    "namespace": "default",
+    "mode": "push",
+    "sources": [
+     "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat",
+     "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+     "godfir_toolz_gomft_img_MFT",
+     "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+     "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE",
+     "l2t_M57-JO.E01",
+     "windows_logs_HOST01_Security.evtx"
+    ],
+    "streams": {
+     "car-relationships-default": {
+      "bundle": "elastic/car-relationships-default.ndjson",
+      "documents": 4,
+      "sha256": "0d4d338f96721e5831f3f6a46207b114ed35c85a049f2ec551ed206b3173a921",
+      "created": 0,
+      "already_present": 0,
+      "failed": 4,
+      "errors": [
+       "chunk of 4: <urlopen error [Errno 111] Connection refused>"
+      ],
+      "verified": false,
+      "verify_error": "<urlopen error [Errno 111] Connection refused>"
+     },
+     "logs-car.authentication-default": {
+      "bundle": "elastic/logs-car.authentication-default.ndjson",
+      "documents": 1,
+      "sha256": "e9db11b338abd85cd6ecfd3d456f8581acc6bcd1a4dea90fe6fc2dbac982087a",
+      "created": 0,
+      "already_present": 0,
+      "failed": 1,
+      "errors": [
+       "chunk of 1: <urlopen error [Errno 111] Connection refused>"
+      ],
+      "verified": false,
+      "verify_error": "<urlopen error [Errno 111] Connection refused>"
+     },
+     "logs-car.content-default": {
+      "bundle": "elastic/logs-car.content-default.ndjson",
+      "documents": 1,
+      "sha256": "b23f84f68e8c88ca65c051048b5236d0145f2a9eff46c19c127c490fd1c8c836",
+      "created": 0,
+      "already_present": 0,
+      "failed": 1,
+      "errors": [
+       "chunk of 1: <urlopen error [Errno 111] Connection refused>"
+      ],
+      "verified": false,
+      "verify_error": "<urlopen error [Errno 111] Connection refused>"
+     },
+     "logs-car.file-default": {
+      "bundle": "elastic/logs-car.file-default.ndjson",
+      "documents": 1,
+      "sha256": "60a964f6499ba57b823cd305d1c69916782be2952279612fe63f9f51583e6e26",
+      "created": 0,
+      "already_present": 0,
+      "failed": 1,
+      "errors": [
+       "chunk of 1: <urlopen error [Errno 111] Connection refused>"
+      ],
+      "verified": false,
+      "verify_error": "<urlopen error [Errno 111] Connection refused>"
+     },
+     "logs-car.flow-default": {
+      "bundle": "elastic/logs-car.flow-default.ndjson",
+      "documents": 1,
+      "sha256": "0b922e93196e58fccd34090c6eb251c82d64f74e050931096e9943ee4778c263",
+      "created": 0,
+      "already_present": 0,
+      "failed": 1,
+      "errors": [
+       "chunk of 1: <urlopen error [Errno 111] Connection refused>"
+      ],
+      "verified": false,
+      "verify_error": "<urlopen error [Errno 111] Connection refused>"
+     },
+     "logs-car.process-default": {
+      "bundle": "elastic/logs-car.process-default.ndjson",
+      "documents": 2,
+      "sha256": "e493f6ccf2b1e6af2f9fa4e4c740f987ab3c78fd034a0fb60789b6eb0b530ae5",
+      "created": 0,
+      "already_present": 0,
+      "failed": 2,
+      "errors": [
+       "chunk of 2: <urlopen error [Errno 111] Connection refused>"
+      ],
+      "verified": false,
+      "verify_error": "<urlopen error [Errno 111] Connection refused>"
+     },
+     "logs-car.registry-default": {
+      "bundle": "elastic/logs-car.registry-default.ndjson",
+      "documents": 1,
+      "sha256": "1cc44f0b47167bf927d8e47dcef10329359f0a9a309fa9e71dabccf2ae3b3623",
+      "created": 0,
+      "already_present": 0,
+      "failed": 1,
+      "errors": [
+       "chunk of 1: <urlopen error [Errno 111] Connection refused>"
+      ],
+      "verified": false,
+      "verify_error": "<urlopen error [Errno 111] Connection refused>"
+     },
+     "logs-car.rel-default": {
+      "bundle": "elastic/logs-car.rel-default.ndjson",
+      "documents": 2,
+      "sha256": "25b0743cdc4caeb7344043c23e6e5faef32f5755dc6903fde6fb3d1ba57e60c1",
+      "created": 0,
+      "already_present": 0,
+      "failed": 2,
+      "errors": [
+       "chunk of 2: <urlopen error [Errno 111] Connection refused>"
+      ],
+      "verified": false,
+      "verify_error": "<urlopen error [Errno 111] Connection refused>"
+     },
+     "logs-car.user_session-default": {
+      "bundle": "elastic/logs-car.user_session-default.ndjson",
+      "documents": 1,
+      "sha256": "2bd5ac3146fe360a6fcd395a3994621f82f84fc3e73004387e11762d324c8041",
+      "created": 0,
+      "already_present": 0,
+      "failed": 1,
+      "errors": [
+       "chunk of 1: <urlopen error [Errno 111] Connection refused>"
+      ],
+      "verified": false,
+      "verify_error": "<urlopen error [Errno 111] Connection refused>"
+     }
+    },
+    "per_source": {
+     "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat": {
+      "records": 1,
+      "skipped": 0,
+      "failed": 0
+     },
+     "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms": {
+      "records": 1,
+      "skipped": 0,
+      "failed": 0
+     },
+     "godfir_toolz_gomft_img_MFT": {
+      "records": 0,
+      "skipped": 0,
+      "failed": 0
+     },
+     "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf": {
+      "records": 1,
+      "skipped": 0,
+      "failed": 0
+     },
+     "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE": {
+      "records": 1,
+      "skipped": 0,
+      "failed": 0
+     },
+     "l2t_M57-JO.E01": {
+      "records": 1,
+      "skipped": 0,
+      "failed": 0
+     },
+     "windows_logs_HOST01_Security.evtx": {
+      "records": 9,
+      "skipped": 0,
+      "failed": 0
+     }
+    },
+    "skip_reasons": {},
+    "failures": [],
+    "nonconforming": {},
+    "records": 14,
+    "processed": 0,
+    "skipped": 0,
+    "failed": 14,
+    "status": "failed"
+   },
+   "failures": [
+    {
+     "item": "car-relationships-default",
+     "error": "<error>"
+    },
+    {
+     "item": "logs-car.authentication-default",
+     "error": "<error>"
+    },
+    {
+     "item": "logs-car.content-default",
+     "error": "<error>"
+    },
+    {
+     "item": "logs-car.file-default",
+     "error": "<error>"
+    },
+    {
+     "item": "logs-car.flow-default",
+     "error": "<error>"
+    },
+    {
+     "item": "logs-car.process-default",
+     "error": "<error>"
+    },
+    {
+     "item": "logs-car.registry-default",
+     "error": "<error>"
+    },
+    {
+     "item": "logs-car.rel-default",
+     "error": "<error>"
+    },
+    {
+     "item": "logs-car.user_session-default",
+     "error": "<error>"
+    }
+   ]
+  }
+ },
+ "test_the_exchange_from_its_variables #10: cti-sightings": {
+  "code": 2,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "cti-sightings",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "config_error",
+   "inputs": 0,
+   "processed": 0,
+   "skipped": 0,
+   "failed": 0,
+   "records": 0,
+   "outputs": [],
+   "exit": 2,
+   "engine": {},
+   "error": "engine exited 2 (rejected arguments: cti-sightings --case CASE-7 --out ROOT/sightings/sightings.json --compact)"
+  }
+ },
+ "test_the_exchange_from_its_variables #1: stix-export": {
+  "code": 0,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "stix-export",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "ok",
+   "inputs": 1,
+   "processed": 1,
+   "skipped": 0,
+   "failed": 0,
+   "records": 4,
+   "outputs": [
+    "ROOT/stix"
+   ],
+   "exit": 0,
+   "engine": {
+    "tool": "stix-export",
+    "config": {
+     "case_id": "CASE-7",
+     "producer": "DX_DFIR",
+     "contact": "https://github.com/Get-Sybers/Byakugan/issues",
+     "tlp": "amber",
+     "confidence": null,
+     "out": "ROOT/stix/bundle.json",
+     "rules_dir": "TMP/rules",
+     "attack_index": null,
+     "stack_version": "9.4.3",
+     "push": false,
+     "timeout": 60.0,
+     "opencti_url": null,
+     "opencti_token": null,
+     "opencti_connector_id": null,
+     "cti_index": "cti-opencti"
+    },
+    "inputs": [
+     {
+      "path": "TMP/hits/detections.jsonl",
+      "kind": "hits",
+      "documents": 1,
+      "hits": 1,
+      "skipped": 0
+     }
+    ],
+    "bundle": "ROOT/stix/bundle.json",
+    "validation": {
+     "errors": [],
+     "warnings": []
+    },
+    "push": null,
+    "ok": true,
+    "hits": {
+     "hits": 1,
+     "sightings": 1,
+     "skipped": {},
+     "techniques": {
+      "resolved": {},
+      "substituted": {},
+      "unresolved": []
+     }
+    },
+    "merge": [],
+    "attack_version": "19.2",
+    "summary": {
+     "objects": 4,
+     "by_type": {
+      "extension-definition": 1,
+      "identity": 1,
+      "indicator": 1,
+      "sighting": 1
+     },
+     "sightings": 1,
+     "indicators": 1,
+     "relationship_classes": {}
+    },
+    "bundle_id": "bundle--288c4ea5-c0ad-5787-9fa2-27daabe07b45"
+   }
+  },
+  "stderr": "byakugan stix-export: stix-export: ok (4 objects)\n"
+ },
+ "test_the_exchange_from_its_variables #2: files under stix": {
+  "stix/bundle.json": "103 lines, sha256 7b8a4580bbd60ec5101bea584638a59d0a5846bc9c7d6a093a5eb9ec7f35cbb3"
+ },
+ "test_the_exchange_from_its_variables #3: stix-behaviour": {
+  "code": 0,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "stix-behaviour",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "ok",
+   "inputs": 1,
+   "processed": 1,
+   "skipped": 0,
+   "failed": 0,
+   "records": 2,
+   "outputs": [
+    "ROOT/behaviour"
+   ],
+   "exit": 0,
+   "engine": {
+    "tool": "stix-behaviour",
+    "case_id": "CASE-7",
+    "car_stores": [
+     "TMP/quiet/srcA"
+    ],
+    "detections_dir": "TMP/det",
+    "report": {
+     "detections": 0,
+     "sightings": 0,
+     "entities": 0,
+     "skipped": {},
+     "techniques": {
+      "resolved": {},
+      "substituted": {},
+      "unresolved": []
+     }
+    },
+    "attack_version": "19.2",
+    "summary": {
+     "objects": 2,
+     "by_type": {
+      "extension-definition": 1,
+      "identity": 1
+     },
+     "sightings": 0,
+     "indicators": 0,
+     "relationship_classes": {}
+    },
+    "bundle_id": "bundle--ddb82a06-ddbf-5e40-9b05-d0f66ce93196",
+    "validation": {
+     "errors": [],
+     "warnings": []
+    },
+    "bundle": "ROOT/behaviour/behaviour-sightings.json",
+    "ok": true
+   }
+  },
+  "stderr": "byakugan stix-behaviour: engine argv: stix-behaviour --car TMP/quiet --detections TMP/det --case CASE-7 --out ROOT/behaviour/behaviour-sightings.json --compact\nbyakugan stix-behaviour: stix-behaviour: ok (2 objects)\n"
+ },
+ "test_the_exchange_from_its_variables #4: files under behaviour": {
+  "behaviour/behaviour-sightings.json": "39 lines, sha256 e84d31dbcf1410a4b96f1b28aa45de0dd65197f9afe483bce10371e091a3f240"
+ },
+ "test_the_exchange_from_its_variables #5: stix-behaviour": {
+  "code": 2,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "stix-behaviour",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "config_error",
+   "inputs": 0,
+   "processed": 0,
+   "skipped": 0,
+   "failed": 0,
+   "records": 0,
+   "outputs": [],
+   "exit": 2,
+   "error": "BYAKUGAN_STIX_BEHAVIOUR_DETECTIONS_DIR and BYAKUGAN_STIX_BEHAVIOUR_CASE are required"
+  }
+ },
+ "test_the_exchange_from_its_variables #6: stix-export": {
+  "code": 2,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "stix-export",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "config_error",
+   "inputs": 0,
+   "processed": 0,
+   "skipped": 0,
+   "failed": 0,
+   "records": 0,
+   "outputs": [],
+   "exit": 2,
+   "error": "BYAKUGAN_STIX_EXPORT_BUNDLES_DIR TMP/absent: not a readable directory"
+  }
+ },
+ "test_the_exchange_from_its_variables #7: stix-export": {
+  "code": 2,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "stix-export",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "config_error",
+   "inputs": 0,
+   "processed": 0,
+   "skipped": 0,
+   "failed": 0,
+   "records": 0,
+   "outputs": [],
+   "exit": 2,
+   "engine": {},
+   "error": "engine exited 2 (rejected arguments: stix-export --hits TMP/hits/detections.jsonl --rules-dir TMP/rules --case CASE-7 --tlp amber --out ROOT/stix/bundle.json --compact --no-such-flag)"
+  }
+ },
+ "test_the_exchange_from_its_variables #8: cti-pull": {
+  "code": 2,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "cti-pull",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "config_error",
+   "inputs": 0,
+   "processed": 0,
+   "skipped": 0,
+   "failed": 0,
+   "records": 0,
+   "outputs": [],
+   "exit": 2,
+   "engine": {},
+   "error": "engine exited 2 (rejected arguments: cti-pull --out ROOT/pull/cti-bulk.ndjson --compact)"
+  }
+ },
+ "test_the_exchange_from_its_variables #9: cti-sightings": {
+  "code": 2,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "cti-sightings",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "config_error",
+   "inputs": 0,
+   "processed": 0,
+   "skipped": 0,
+   "failed": 0,
+   "records": 0,
+   "outputs": [],
+   "exit": 2,
+   "error": "BYAKUGAN_CTI_SIGHTINGS_INPUT_DIR TMP/absent: not a readable directory"
+  }
+ },
+ "test_the_small_commands #1: car-vocab": {
+  "code": 0,
+  "stdout": "{\"authentication\": [\"error\", \"failure\", \"success\"], \"driver\": [\"load\", \"metadata\", \"unload\"], \"email\": [\"block\", \"delete\", \"deliver\", \"quarantine\", \"redirect\"], \"file\": [\"access\", \"acl_modify\", \"content\", \"create\", \"delete\", \"metadata\", \"modify\", \"read\", \"timestomp\", \"write\"], \"flow\": [\"content\", \"create\", \"end\", \"flow\", \"message\", \"start\"], \"http\": [\"get\", \"post\", \"put\", \"tunnel\"], \"module\": [\"content\", \"load\", \"metadata\", \"unload\"], \"process\": [\"access\", \"create\", \"execute\", \"metadata\", \"modify\", \"terminate\"], \"registry\": [\"access\", \"add\", \"create\", \"delete\", \"key_edit\", \"modify\", \"remove\", \"value_edit\"], \"service\": [\"access\", \"create\", \"delete\", \"enumerate\", \"metadata\", \"modify\", \"pause\", \"start\", \"stop\"], \"socket\": [\"bind\", \"close\", \"listen\"], \"thread\": [\"create\", \"remote_create\", \"suspend\", \"terminate\"], \"user_session\": [\"create\", \"lock\", \"login\", \"logout\", \"metadata\", \"reconnect\", \"terminate\", \"unlock\"]}\n"
+ },
+ "test_the_small_commands #2: --version": {
+  "code": 0,
+  "stdout": "byakugan 9.9.9 (abc1234)\n"
+ },
+ "test_the_small_commands #3: version": {
+  "code": 0,
+  "stdout": "byakugan 9.9.9 (abc1234)\n"
+ },
+ "test_the_small_commands #4: -version": {
+  "code": 0,
+  "stdout": "byakugan 9.9.9 (abc1234)\n"
+ },
+ "test_the_small_commands #5: --print-contract": {
+  "code": 0,
+  "stdout": "tool: byakugan\nsubtools: [build]\n"
+ },
+ "test_the_small_commands #6: print-contract": {
+  "code": 0,
+  "stdout": "tool: byakugan\nsubtools: [build]\n"
+ },
+ "test_the_small_commands #7: --print-contract": {
+  "code": 2,
+  "stdout": ""
+ },
+ "test_the_small_commands #8: print-contract": {
+  "code": 2,
+  "stdout": ""
+ },
+ "test_the_small_commands #9: car-vocab extra": {
+  "code": 2,
+  "stdout": ""
+ },
+ "test_timeline_from_its_variables #1: timeline": {
+  "code": 0,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "timeline",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "ok",
+   "inputs": 1,
+   "processed": 1,
+   "skipped": 0,
+   "failed": 0,
+   "records": 9,
+   "outputs": [
+    "ROOT/out"
+   ],
+   "exit": 0,
+   "engine": {
+    "car_dir": "TMP/car",
+    "timeline": "ROOT/out/timeline.jsonl",
+    "entries": 9,
+    "objects": 7,
+    "relationships": 2,
+    "first": "2009-11-20T09:31:29.671875Z",
+    "last": "2020-01-01T00:00:03.0000000",
+    "out_of_range": 0
+   }
+  },
+  "stderr": "byakugan timeline: timeline ROOT/out/timeline.jsonl: 9 entries\n"
+ },
+ "test_timeline_from_its_variables #2: files under out": {
+  "out/timeline.jsonl": "9 lines, sha256 bd88ebf3a1c8c7bf454044602acda4773bad7c130f493674f6571a46c8039a71"
+ },
+ "test_timeline_from_its_variables #3: timeline": {
+  "code": 0,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "timeline",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "ok",
+   "inputs": 1,
+   "processed": 0,
+   "skipped": 1,
+   "failed": 0,
+   "records": 0,
+   "outputs": [
+    "ROOT/out"
+   ],
+   "exit": 0
+  },
+  "stderr": "byakugan timeline: skip TMP/car (output exists: ROOT/out/timeline.jsonl)\n"
+ },
+ "test_timeline_from_its_variables #4: timeline": {
+  "code": 0,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "timeline",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "ok",
+   "inputs": 1,
+   "processed": 1,
+   "skipped": 0,
+   "failed": 0,
+   "records": 1,
+   "outputs": [
+    "ROOT/out"
+   ],
+   "exit": 0,
+   "engine": {
+    "car_dir": "TMP/car",
+    "timeline": "ROOT/out/timeline.jsonl",
+    "entries": 1,
+    "objects": 1,
+    "relationships": 0,
+    "first": "2009-11-20T09:31:29.671875Z",
+    "last": "2009-11-20T09:31:29.671875Z",
+    "out_of_range": 0
+   }
+  },
+  "stderr": "byakugan timeline: engine argv: TMP/car --out ROOT/out/timeline.jsonl --host M57-JO --after 2000-01-01T00:00:00Z --before 2100-01-01 00:00:00 --objects-only --in-range-only\nbyakugan timeline: timeline ROOT/out/timeline.jsonl: 1 entries\n"
+ },
+ "test_timeline_from_its_variables #5: files under out": {
+  "out/timeline.jsonl": "1 lines, sha256 607943a23c9b0c4ff35ee400df47db7846af52d6d1a2cccd58cf02e87838083b"
+ },
+ "test_timeline_from_its_variables #6: timeline": {
+  "code": 1,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "timeline",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "nothing",
+   "inputs": 1,
+   "processed": 0,
+   "skipped": 0,
+   "failed": 0,
+   "records": 0,
+   "outputs": [
+    "ROOT/none"
+   ],
+   "exit": 1,
+   "error": "no materialised CAR under 'TMP/empty'"
+  },
+  "stderr": "byakugan timeline: engine: no materialised CAR under 'TMP/empty'\n"
+ },
+ "test_timeline_from_its_variables #7: timeline": {
+  "code": 2,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "timeline",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "config_error",
+   "inputs": 1,
+   "processed": 0,
+   "skipped": 0,
+   "failed": 0,
+   "records": 0,
+   "outputs": [
+    "ROOT/out"
+   ],
+   "exit": 2,
+   "error": "--after: not an ISO-8601 timestamp: 'yesterday'"
+  }
+ },
+ "test_timeline_from_its_variables #8: timeline": {
+  "code": 2,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "timeline",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "config_error",
+   "inputs": 1,
+   "processed": 0,
+   "skipped": 0,
+   "failed": 0,
+   "records": 0,
+   "outputs": [
+    "ROOT/out"
+   ],
+   "exit": 2,
+   "error": "engine exited 2 (rejected arguments: TMP/car --out ROOT/out/timeline.jsonl --no-such-flag)"
+  }
+ },
+ "test_timeline_from_its_variables #9: timeline": {
+  "code": 2,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "timeline",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "config_error",
+   "inputs": 1,
+   "processed": 0,
+   "skipped": 0,
+   "failed": 0,
+   "records": 0,
+   "outputs": [
+    "ROOT/out"
+   ],
+   "exit": 2,
+   "error": "engine exited 2 (rejected arguments: TMP/car --out ROOT/out/timeline.jsonl --objects-only --edges-only)"
+  }
+ },
+ "test_verify_from_its_variables #1: verify": {
+  "code": 0,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "verify",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "ok",
+   "inputs": 1,
+   "processed": 1,
+   "skipped": 0,
+   "failed": 0,
+   "records": 13,
+   "outputs": [
+    "ROOT/out"
+   ],
+   "exit": 0,
+   "engine": {
+    "passed": 58,
+    "failed": 0,
+    "not_exercised": 0,
+    "os_families_covered": 5,
+    "os_families_total": 5
+   }
+  },
+  "stderr": "\n── Preflight\n    ✓ materialised CAR present under TMP/clean (13 car_<object>.jsonl file(s))\n    ✓ the cross-object CAR timeline (union of the objects) has rows (13 >= 1)\n\n── authentication (car_authentication.jsonl)\n    ✓ authentication: every row traces to one artefact (source_artefact) (0)\n    ✓ authentication: every row has a car_action (0)\n    ✓ authentication: car_action in the model's authentication vocabulary (0)\n\n── driver (car_driver.jsonl)\n    ✓ driver: every row traces to one artefact (source_artefact) (0)\n    ✓ driver: every row has a car_action (0)\n    ✓ driver: car_action in the model's driver vocabulary (0)\n\n── email (car_email.jsonl)\n    ✓ email: every row traces to one artefact (source_artefact) (0)\n    ✓ email: every row has a car_action (0)\n    ✓ email: car_action in the model's email vocabulary (0)\n\n── file (car_file.jsonl)\n    ✓ file: every row traces to one artefact (source_artefact) (0)\n    ✓ file: every row has a car_action (0)\n    ✓ file: car_action in the model's file vocabulary (0)\n\n── flow (car_flow.jsonl)\n    ✓ flow: every row traces to one artefact (source_artefact) (0)\n    ✓ flow: every row has a car_action (0)\n    ✓ flow: car_action in the model's flow vocabulary (0)\n\n── http (car_http.jsonl)\n    ✓ http: every row traces to one artefact (source_artefact) (0)\n    ✓ http: every row has a car_action (0)\n    ✓ http: car_action in the model's http vocabulary (0)\n\n── module (car_module.jsonl)\n    ✓ module: every row traces to one artefact (source_artefact) (0)\n    ✓ module: every row has a car_action (0)\n    ✓ module: car_action in the model's module vocabulary (0)\n\n── process (car_process.jsonl)\n    ✓ process: every row traces to one artefact (source_artefact) (0)\n    ✓ process: every row has a car_action (0)\n    ✓ process: car_action in the model's process vocabulary (0)\n\n── registry (car_registry.jsonl)\n    ✓ registry: every row traces to one artefact (source_artefact) (0)\n    ✓ registry: every row has a car_action (0)\n    ✓ registry: car_action in the model's registry vocabulary (0)\n\n── service (car_service.jsonl)\n    ✓ service: every row traces to one artefact (source_artefact) (0)\n    ✓ service: every row has a car_action (0)\n    ✓ service: car_action in the model's service vocabulary (0)\n\n── socket (car_socket.jsonl)\n    ✓ socket: every row traces to one artefact (source_artefact) (0)\n    ✓ socket: every row has a car_action (0)\n    ✓ socket: car_action in the model's socket vocabulary (0)\n\n── thread (car_thread.jsonl)\n    ✓ thread: every row traces to one artefact (source_artefact) (0)\n    ✓ thread: every row has a car_action (0)\n    ✓ thread: car_action in the model's thread vocabulary (0)\n\n── user_session (car_user_session.jsonl)\n    ✓ user_session: every row traces to one artefact (source_artefact) (0)\n    ✓ user_session: every row has a car_action (0)\n    ✓ user_session: car_action in the model's user_session vocabulary (0)\n\n── process — value sanity\n    ✓ process: command_line populated on create (1 >= 1)\n    ✓ process: sid is a Windows SID (S-1-...) (0)\n    ✓ process: pid is numeric where present (0)\n\n── flow — value sanity\n    ✓ flow: src_ip is a valid IP literal (0)\n    ✓ flow: dest_ip is a valid IP literal (0)\n    ✓ flow: dest_port within 0..65535 (0)\n\n── registry — value sanity\n    ✓ registry: key populated (1 >= 1)\n\n── user_session — value sanity\n    ✓ user_session: user populated (1 >= 1)\n\n── file — value sanity\n    ✓ file: file_path populated (1 >= 1)\n\n── relationships (superset edges)\n    ✓ relationships: every edge names a source and target guid (0)\n    ✓ relationships: every edge has a verb (0)\n    ✓ relationships: class in {declared, derived} (0)\n    ✓ relationships: declared confidence in {definitive, heuristic} (0)\n    ✓ relationships: a derived edge names its confidence word (0)\n    ✓ relationships: every verb is one the model declares (0)\n    ✓ relationships: properties is a mapping or null (0)\n    ✓ relationships: association property names are registry-declared (0)\n\n── OS-family coverage (what this run actually exercised)\n    ● Windows (event logs: Sysmon/Security)\n    ● Windows (memory: Anamnesis)\n    ● Linux/Unix (utmp/ssh/cron)\n    ● macOS (utmpx/fseventsd)\n    ● Network capture (Zeek)\n\n===========================================\n  passed: 58   failed: 0    not-exercised: 0\n===========================================\n  ✅ CAR run-through passed — populated, value-sane, traceable materialised CAR.\nbyakugan verify: 1 source(s), 13 rows: 58 passed, 0 failed, 0 not exercised\n"
+ },
+ "test_verify_from_its_variables #2: files under out": {
+  "out/verify.txt": "110 lines, sha256 40ed5418e9611ae7ea06a04868e5962adf10482be859f400f69a20569b31cf2f"
+ },
+ "test_verify_from_its_variables #3: verify": {
+  "code": 0,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "verify",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "ok",
+   "inputs": 1,
+   "processed": 1,
+   "skipped": 0,
+   "failed": 0,
+   "records": 13,
+   "outputs": [],
+   "exit": 0,
+   "engine": {
+    "passed": 58,
+    "failed": 0,
+    "not_exercised": 0,
+    "os_families_covered": 5,
+    "os_families_total": 5
+   }
+  },
+  "stderr": "\n── Preflight\n    ✓ materialised CAR present under TMP/clean (13 car_<object>.jsonl file(s))\n    ✓ the cross-object CAR timeline (union of the objects) has rows (13 >= 1)\n\n── authentication (car_authentication.jsonl)\n    ✓ authentication: every row traces to one artefact (source_artefact) (0)\n    ✓ authentication: every row has a car_action (0)\n    ✓ authentication: car_action in the model's authentication vocabulary (0)\n\n── driver (car_driver.jsonl)\n    ✓ driver: every row traces to one artefact (source_artefact) (0)\n    ✓ driver: every row has a car_action (0)\n    ✓ driver: car_action in the model's driver vocabulary (0)\n\n── email (car_email.jsonl)\n    ✓ email: every row traces to one artefact (source_artefact) (0)\n    ✓ email: every row has a car_action (0)\n    ✓ email: car_action in the model's email vocabulary (0)\n\n── file (car_file.jsonl)\n    ✓ file: every row traces to one artefact (source_artefact) (0)\n    ✓ file: every row has a car_action (0)\n    ✓ file: car_action in the model's file vocabulary (0)\n\n── flow (car_flow.jsonl)\n    ✓ flow: every row traces to one artefact (source_artefact) (0)\n    ✓ flow: every row has a car_action (0)\n    ✓ flow: car_action in the model's flow vocabulary (0)\n\n── http (car_http.jsonl)\n    ✓ http: every row traces to one artefact (source_artefact) (0)\n    ✓ http: every row has a car_action (0)\n    ✓ http: car_action in the model's http vocabulary (0)\n\n── module (car_module.jsonl)\n    ✓ module: every row traces to one artefact (source_artefact) (0)\n    ✓ module: every row has a car_action (0)\n    ✓ module: car_action in the model's module vocabulary (0)\n\n── process (car_process.jsonl)\n    ✓ process: every row traces to one artefact (source_artefact) (0)\n    ✓ process: every row has a car_action (0)\n    ✓ process: car_action in the model's process vocabulary (0)\n\n── registry (car_registry.jsonl)\n    ✓ registry: every row traces to one artefact (source_artefact) (0)\n    ✓ registry: every row has a car_action (0)\n    ✓ registry: car_action in the model's registry vocabulary (0)\n\n── service (car_service.jsonl)\n    ✓ service: every row traces to one artefact (source_artefact) (0)\n    ✓ service: every row has a car_action (0)\n    ✓ service: car_action in the model's service vocabulary (0)\n\n── socket (car_socket.jsonl)\n    ✓ socket: every row traces to one artefact (source_artefact) (0)\n    ✓ socket: every row has a car_action (0)\n    ✓ socket: car_action in the model's socket vocabulary (0)\n\n── thread (car_thread.jsonl)\n    ✓ thread: every row traces to one artefact (source_artefact) (0)\n    ✓ thread: every row has a car_action (0)\n    ✓ thread: car_action in the model's thread vocabulary (0)\n\n── user_session (car_user_session.jsonl)\n    ✓ user_session: every row traces to one artefact (source_artefact) (0)\n    ✓ user_session: every row has a car_action (0)\n    ✓ user_session: car_action in the model's user_session vocabulary (0)\n\n── process — value sanity\n    ✓ process: command_line populated on create (1 >= 1)\n    ✓ process: sid is a Windows SID (S-1-...) (0)\n    ✓ process: pid is numeric where present (0)\n\n── flow — value sanity\n    ✓ flow: src_ip is a valid IP literal (0)\n    ✓ flow: dest_ip is a valid IP literal (0)\n    ✓ flow: dest_port within 0..65535 (0)\n\n── registry — value sanity\n    ✓ registry: key populated (1 >= 1)\n\n── user_session — value sanity\n    ✓ user_session: user populated (1 >= 1)\n\n── file — value sanity\n    ✓ file: file_path populated (1 >= 1)\n\n── relationships (superset edges)\n    ✓ relationships: every edge names a source and target guid (0)\n    ✓ relationships: every edge has a verb (0)\n    ✓ relationships: class in {declared, derived} (0)\n    ✓ relationships: declared confidence in {definitive, heuristic} (0)\n    ✓ relationships: a derived edge names its confidence word (0)\n    ✓ relationships: every verb is one the model declares (0)\n    ✓ relationships: properties is a mapping or null (0)\n    ✓ relationships: association property names are registry-declared (0)\n\n── OS-family coverage (what this run actually exercised)\n    ● Windows (event logs: Sysmon/Security)\n    ● Windows (memory: Anamnesis)\n    ● Linux/Unix (utmp/ssh/cron)\n    ● macOS (utmpx/fseventsd)\n    ● Network capture (Zeek)\n\n===========================================\n  passed: 58   failed: 0    not-exercised: 0\n===========================================\n  ✅ CAR run-through passed — populated, value-sane, traceable materialised CAR.\nbyakugan verify: no writable output dir (/output: no such directory): report on stderr only\nbyakugan verify: 1 source(s), 13 rows: 58 passed, 0 failed, 0 not exercised\n"
+ },
+ "test_verify_from_its_variables #4: verify": {
+  "code": 1,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "verify",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "failed",
+   "inputs": 7,
+   "processed": 7,
+   "skipped": 0,
+   "failed": 1,
+   "records": 7,
+   "outputs": [
+    "ROOT/real"
+   ],
+   "exit": 1,
+   "engine": {
+    "passed": 36,
+    "failed": 1,
+    "not_exercised": 7,
+    "os_families_covered": 1,
+    "os_families_total": 5
+   },
+   "failures": [
+    {
+     "item": "process: command_line populated on create (got 0, wanted >= 1)",
+     "error": "<error>"
+    }
+   ]
+  },
+  "stderr": "\n── Preflight\n    ✓ materialised CAR present under TMP/car (7 car_<object>.jsonl file(s))\n    ✓ the cross-object CAR timeline (union of the objects) has rows (7 >= 1)\n\n── authentication (car_authentication.jsonl)\n    ✓ authentication: every row traces to one artefact (source_artefact) (0)\n    ✓ authentication: every row has a car_action (0)\n    ✓ authentication: car_action in the model's authentication vocabulary (0)\n    ○ driver (object not exercised)\n    ○ email (object not exercised)\n\n── file (car_file.jsonl)\n    ✓ file: every row traces to one artefact (source_artefact) (0)\n    ✓ file: every row has a car_action (0)\n    ✓ file: car_action in the model's file vocabulary (0)\n\n── flow (car_flow.jsonl)\n    ✓ flow: every row traces to one artefact (source_artefact) (0)\n    ✓ flow: every row has a car_action (0)\n    ✓ flow: car_action in the model's flow vocabulary (0)\n    ○ http (object not exercised)\n    ○ module (object not exercised)\n\n── process (car_process.jsonl)\n    ✓ process: every row traces to one artefact (source_artefact) (0)\n    ✓ process: every row has a car_action (0)\n    ✓ process: car_action in the model's process vocabulary (0)\n\n── registry (car_registry.jsonl)\n    ✓ registry: every row traces to one artefact (source_artefact) (0)\n    ✓ registry: every row has a car_action (0)\n    ✓ registry: car_action in the model's registry vocabulary (0)\n    ○ service (object not exercised)\n    ○ socket (object not exercised)\n    ○ thread (object not exercised)\n\n── user_session (car_user_session.jsonl)\n    ✓ user_session: every row traces to one artefact (source_artefact) (0)\n    ✓ user_session: every row has a car_action (0)\n    ✓ user_session: car_action in the model's user_session vocabulary (0)\n\n── process — value sanity\n    ✗ process: command_line populated on create (got 0, wanted >= 1)\n    ✓ process: sid is a Windows SID (S-1-...) (0)\n    ✓ process: pid is numeric where present (0)\n\n── flow — value sanity\n    ✓ flow: src_ip is a valid IP literal (0)\n    ✓ flow: dest_ip is a valid IP literal (0)\n    ✓ flow: dest_port within 0..65535 (0)\n\n── registry — value sanity\n    ✓ registry: key populated (1 >= 1)\n\n── user_session — value sanity\n    ✓ user_session: user populated (1 >= 1)\n\n── file — value sanity\n    ✓ file: file_path populated (1 >= 1)\n\n── relationships (superset edges)\n    ✓ relationships: every edge names a source and target guid (0)\n    ✓ relationships: every edge has a verb (0)\n    ✓ relationships: class in {declared, derived} (0)\n    ✓ relationships: declared confidence in {definitive, heuristic} (0)\n    ✓ relationships: a derived edge names its confidence word (0)\n    ✓ relationships: every verb is one the model declares (0)\n    ✓ relationships: properties is a mapping or null (0)\n    ✓ relationships: association property names are registry-declared (0)\n\n── OS-family coverage (what this run actually exercised)\n    ● Windows (event logs: Sysmon/Security)\n    ○ Windows (memory: Anamnesis)\n    ○ Linux/Unix (utmp/ssh/cron)\n    ○ macOS (utmpx/fseventsd)\n    ○ Network capture (Zeek)\n\n===========================================\n  passed: 36   failed: 1    not-exercised: 7\n===========================================\n  ❌ CAR run-through FAILED — a CAR field held a wrong/unpopulated/out-of-vocabulary value.\nbyakugan verify: 7 source(s), 7 rows: 36 passed, 1 failed, 7 not exercised\n"
+ },
+ "test_verify_from_its_variables #5: verify": {
+  "code": 1,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "verify",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "failed",
+   "inputs": 1,
+   "processed": 1,
+   "skipped": 0,
+   "failed": 3,
+   "records": 14,
+   "outputs": [
+    "ROOT/failed"
+   ],
+   "exit": 1,
+   "engine": {
+    "passed": 55,
+    "failed": 3,
+    "not_exercised": 0,
+    "os_families_covered": 5,
+    "os_families_total": 5
+   },
+   "failures": [
+    {
+     "item": "process: every row traces to one artefact (source_artefact) (got 1, wanted 0)",
+     "error": "<error>"
+    },
+    {
+     "item": "process: car_action in the model's process vocabulary (got 1, wanted 0)",
+     "error": "<error>"
+    },
+    {
+     "item": "process: pid is numeric where present (got 1, wanted 0)",
+     "error": "<error>"
+    }
+   ]
+  },
+  "stderr": "\n── Preflight\n    ✓ materialised CAR present under TMP/broken (13 car_<object>.jsonl file(s))\n    ✓ the cross-object CAR timeline (union of the objects) has rows (14 >= 1)\n\n── authentication (car_authentication.jsonl)\n    ✓ authentication: every row traces to one artefact (source_artefact) (0)\n    ✓ authentication: every row has a car_action (0)\n    ✓ authentication: car_action in the model's authentication vocabulary (0)\n\n── driver (car_driver.jsonl)\n    ✓ driver: every row traces to one artefact (source_artefact) (0)\n    ✓ driver: every row has a car_action (0)\n    ✓ driver: car_action in the model's driver vocabulary (0)\n\n── email (car_email.jsonl)\n    ✓ email: every row traces to one artefact (source_artefact) (0)\n    ✓ email: every row has a car_action (0)\n    ✓ email: car_action in the model's email vocabulary (0)\n\n── file (car_file.jsonl)\n    ✓ file: every row traces to one artefact (source_artefact) (0)\n    ✓ file: every row has a car_action (0)\n    ✓ file: car_action in the model's file vocabulary (0)\n\n── flow (car_flow.jsonl)\n    ✓ flow: every row traces to one artefact (source_artefact) (0)\n    ✓ flow: every row has a car_action (0)\n    ✓ flow: car_action in the model's flow vocabulary (0)\n\n── http (car_http.jsonl)\n    ✓ http: every row traces to one artefact (source_artefact) (0)\n    ✓ http: every row has a car_action (0)\n    ✓ http: car_action in the model's http vocabulary (0)\n\n── module (car_module.jsonl)\n    ✓ module: every row traces to one artefact (source_artefact) (0)\n    ✓ module: every row has a car_action (0)\n    ✓ module: car_action in the model's module vocabulary (0)\n\n── process (car_process.jsonl)\n    ✗ process: every row traces to one artefact (source_artefact) (got 1, wanted 0)\n    ✓ process: every row has a car_action (0)\n    ✗ process: car_action in the model's process vocabulary (got 1, wanted 0)\n\n── registry (car_registry.jsonl)\n    ✓ registry: every row traces to one artefact (source_artefact) (0)\n    ✓ registry: every row has a car_action (0)\n    ✓ registry: car_action in the model's registry vocabulary (0)\n\n── service (car_service.jsonl)\n    ✓ service: every row traces to one artefact (source_artefact) (0)\n    ✓ service: every row has a car_action (0)\n    ✓ service: car_action in the model's service vocabulary (0)\n\n── socket (car_socket.jsonl)\n    ✓ socket: every row traces to one artefact (source_artefact) (0)\n    ✓ socket: every row has a car_action (0)\n    ✓ socket: car_action in the model's socket vocabulary (0)\n\n── thread (car_thread.jsonl)\n    ✓ thread: every row traces to one artefact (source_artefact) (0)\n    ✓ thread: every row has a car_action (0)\n    ✓ thread: car_action in the model's thread vocabulary (0)\n\n── user_session (car_user_session.jsonl)\n    ✓ user_session: every row traces to one artefact (source_artefact) (0)\n    ✓ user_session: every row has a car_action (0)\n    ✓ user_session: car_action in the model's user_session vocabulary (0)\n\n── process — value sanity\n    ✓ process: command_line populated on create (1 >= 1)\n    ✓ process: sid is a Windows SID (S-1-...) (0)\n    ✗ process: pid is numeric where present (got 1, wanted 0)\n\n── flow — value sanity\n    ✓ flow: src_ip is a valid IP literal (0)\n    ✓ flow: dest_ip is a valid IP literal (0)\n    ✓ flow: dest_port within 0..65535 (0)\n\n── registry — value sanity\n    ✓ registry: key populated (1 >= 1)\n\n── user_session — value sanity\n    ✓ user_session: user populated (1 >= 1)\n\n── file — value sanity\n    ✓ file: file_path populated (1 >= 1)\n\n── relationships (superset edges)\n    ✓ relationships: every edge names a source and target guid (0)\n    ✓ relationships: every edge has a verb (0)\n    ✓ relationships: class in {declared, derived} (0)\n    ✓ relationships: declared confidence in {definitive, heuristic} (0)\n    ✓ relationships: a derived edge names its confidence word (0)\n    ✓ relationships: every verb is one the model declares (0)\n    ✓ relationships: properties is a mapping or null (0)\n    ✓ relationships: association property names are registry-declared (0)\n\n── OS-family coverage (what this run actually exercised)\n    ● Windows (event logs: Sysmon/Security)\n    ● Windows (memory: Anamnesis)\n    ● Linux/Unix (utmp/ssh/cron)\n    ● macOS (utmpx/fseventsd)\n    ● Network capture (Zeek)\n\n===========================================\n  passed: 55   failed: 3    not-exercised: 0\n===========================================\n  ❌ CAR run-through FAILED — a CAR field held a wrong/unpopulated/out-of-vocabulary value.\nbyakugan verify: 1 source(s), 14 rows: 55 passed, 3 failed, 0 not exercised\n"
+ },
+ "test_verify_from_its_variables #6: files under failed": {
+  "failed/verify.txt": "110 lines, sha256 76a91e5874384417ad106766e8babf378b77eed7e48f012bc46ee64db6ebf84d"
+ },
+ "test_verify_from_its_variables #7: verify": {
+  "code": 1,
+  "summary": {
+   "tool": "byakugan",
+   "subtool": "verify",
+   "version": "9.9.9",
+   "engine_ref": "abc1234",
+   "status": "nothing",
+   "inputs": 0,
+   "processed": 0,
+   "skipped": 0,
+   "failed": 0,
+   "records": 0,
+   "outputs": [],
+   "exit": 1
+  },
+  "stderr": "byakugan verify: no materialised CAR under TMP/empty — build the CAR first\n"
+ }
+}

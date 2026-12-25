@@ -12,8 +12,8 @@
 // somewhere else than the tree (Elasticsearch, through the Python loader's
 // inverse projection) and give the same file.
 //
-// tests/gen_go_timeline_vectors.py records what the Python module answers and
-// timeline_test.go replays it.
+// What the Python module answered was recorded before it was retired
+// (testdata/), and timeline_test.go replays it.
 package timeline
 
 import (

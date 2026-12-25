@@ -1,26 +1,27 @@
-"""The Go analytics package (go/internal/analytics) against the Python behaviour layer it ports.
+"""The Go behaviour analytics against the record of the Python ones.
 
-- the committed vectors are what byakugan/analytics.py answers today;
-- the embedded corpus is the pinned MITRE CAR analytics, as the generator renders them;
-- the Go binary's analytics command prints the coverage report the Python
-  module prints, as text and as JSON;
-- over the trees the Python pipeline builds from every test source, and over
-  a tree of rows written to trigger the corpus, it scores the hits the Python
-  analytics score, in the same order.
+- the binary prints the coverage report recorded from the Python module before
+  it was retired;
+- real builds (tests/port_sources.py) score the hits the record holds;
+- a tree written to trigger the corpus scores the recorded hits, as lines and
+  through the store.
 
-`go test ./internal/analytics` replays the vectors without Python.
+The Go unit tests replay the same vectors against the package; these drive the
+built binary.
 """
 from __future__ import annotations
 
-import dataclasses
 import json
 import os
 import subprocess
 
-import gen_go_analytics_vectors as gen
+import golden
 import port_sources
-from byakugan import analytics, store
+import vectors
 from go_engine import _binary
+from test_go_store import _go_export
+
+_DOC = vectors.load("analytics")
 
 
 def _go(*argv: str) -> subprocess.CompletedProcess:
@@ -33,54 +34,40 @@ def _go_hits(car_dir: str) -> list[dict]:
     return [json.loads(line) for line in proc.stdout.splitlines()]
 
 
-def _python_hits(car_dir: str) -> list[dict]:
-    return json.loads(json.dumps([dataclasses.asdict(h) for h in analytics.flag_store(car_dir)]))
-
-
-def test_committed_vectors_are_what_the_python_module_answers():
-    with open(gen.VECTORS, encoding="utf-8") as fh:
-        assert fh.read() == gen.render(), "run python tests/gen_go_analytics_vectors.py"
-
-
-def test_binary_prints_the_python_coverage_report(capsys):
-    capsys.readouterr()
-    assert analytics.main([]) == 0
-    text = capsys.readouterr().out
-    assert analytics.main(["--json"]) == 0
-    as_json = capsys.readouterr().out
-    assert (_go().returncode, _go().stdout) == (0, text)
-    assert (_go("--json").returncode, _go("--json").stdout) == (0, as_json)
-    assert json.loads(as_json)["runnable"] >= 40
+def test_binary_prints_the_coverage_report_recorded():
+    as_json = _go("--json")
+    assert as_json.returncode == 0 and json.loads(as_json.stdout) == _DOC["report"]
+    assert _DOC["report"]["runnable"] >= 40
+    as_text = _go()
+    assert as_text.returncode == 0
+    golden.check("analytics", "the report as text", golden.digest(as_text.stdout))
     assert _go("unexpected").returncode == 2
 
 
-def test_real_builds_score_the_same_hits_in_both(tmp_path, monkeypatch):
-    builds = port_sources.python_builds(tmp_path, monkeypatch, derive_pass=True)
+def test_real_builds_score_the_hits_recorded(tmp_path):
     hits = 0
-    for b in builds:
-        want = _python_hits(b.car_dir)
-        assert _go_hits(b.car_dir) == want, b.name
-        hits += len(want)
-    assert _go_hits(str(tmp_path / "absent")) == _python_hits(str(tmp_path / "absent")) == []
-    assert hits >= 1, "no test source triggers any analytic: the comparison ran on nothing"
+    for b in port_sources.builds(tmp_path, derive_pass=True):
+        found = _go_hits(b.car_dir)
+        golden.check("analytics", f"hits/{b.name}", found)
+        hits += len(found)
+    assert _go_hits(str(tmp_path / "absent")) == []
+    assert hits >= 1, "no test source triggers any analytic: the record is of nothing"
 
 
-def test_a_tree_written_to_trigger_the_corpus_scores_the_same_hits(tmp_path):
-    fuzz = gen.build()["fuzz"]
+def test_a_tree_written_to_trigger_the_corpus_scores_the_hits_recorded(tmp_path):
+    fuzz = _DOC["fuzz"]
     tree = str(tmp_path / "tree")
     os.makedirs(tree)
     for obj, rows in fuzz["rows"].items():        # as lines, the way a build leaves them
         with open(os.path.join(tree, f"car_{obj}.jsonl"), "w", encoding="utf-8") as fh:
             fh.write("".join(json.dumps(r) + "\n" for r in rows))
-    want = _python_hits(tree)
-    assert _go_hits(tree) == want
-    assert len({h["analytic_id"] for h in want}) >= 40
+    found = _go_hits(tree)
+    assert found == fuzz["hits"]
+    assert len({h["analytic_id"] for h in found}) == fuzz["analytics_hit"] >= 40
     # and the same rows through the store, which lays them out by the model
-    st = store.CarStore()
-    st.insert_events([{**{k: v for k, v in r.items() if k != "native"}, "_native": r.get("native") or {}}
-                      for rows in fuzz["rows"].values() for r in rows])
     written = str(tmp_path / "written")
-    os.makedirs(written)
-    st.export_jsonl(written)
-    want = _python_hits(written)
-    assert _go_hits(written) == want and len(want) >= 100
+    _go_export([{**{k: v for k, v in r.items() if k != "native"}, "_native": r.get("native") or {}}
+                for rows in fuzz["rows"].values() for r in rows], written)
+    stored = _go("--car-dir", written)
+    assert stored.returncode == 0 and len(stored.stdout.splitlines()) >= 100
+    golden.check("analytics", "the fuzz rows, through the store", golden.digest(stored.stdout))

@@ -10,7 +10,7 @@ import (
 )
 
 // vectors loads testdata/analytics_vectors.json: what byakugan/analytics.py
-// answers, recorded by tests/gen_go_analytics_vectors.py.
+// answers, recorded before it was retired.
 func vectors(t *testing.T) *pyjson.Object {
 	t.Helper()
 	raw, err := os.ReadFile("testdata/analytics_vectors.json")

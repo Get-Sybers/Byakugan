@@ -14,7 +14,7 @@ import (
 )
 
 // vectors loads testdata/verify_vectors.json: what byakugan/verify.py
-// answers, recorded by tests/gen_go_verify_vectors.py.
+// answers, recorded before it was retired.
 func vectors(t *testing.T) *pyjson.Object {
 	t.Helper()
 	raw, err := os.ReadFile("testdata/verify_vectors.json")

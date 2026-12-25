@@ -1,0 +1,8 @@
+{
+ "compiled, honouring the lists": "24 lines, sha256 7ddb460a5bbf77871a17d7a1ea53743d3f3508345f5b01e386f853556c4ffd19",
+ "compiled, with the noisy rules": "22 lines, sha256 466e9b3d2228d336d557b58a335703bea78bc6c18b932bf21fc6c9ccf4d4ea2a",
+ "hits, honouring the lists": "148 lines, sha256 f09aca1539208aafd8a53e3a6e91bc1f8c0f39bce9ed89f5fc699b35f4425619",
+ "hits, with the noisy rules": "160 lines, sha256 323502963d5c63e62dae27edc88f2738bb86d8fad94026def6c9ec79b7285bee",
+ "run, honouring the lists": "33 lines, sha256 e7be98bd70dcaba25a0ffa419c368b20106f7702d0aa70e95779d2796428d9e9",
+ "run, with the noisy rules": "31 lines, sha256 f27b7b24f3a8c5e9e22b0015693e4af94a80d7252375be139b23d093e24a7269"
+}

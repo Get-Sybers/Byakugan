@@ -22,8 +22,8 @@
 // not parse, is recognised and not run, with the reason kept: never dropped
 // silently and never forced into a wrong match.
 //
-// tests/gen_go_analytics_vectors.py records what the Python module answers
-// and analytics_test.go replays it.
+// What the Python module answered was recorded before it was retired
+// (testdata/), and analytics_test.go replays it.
 package analytics
 
 import (

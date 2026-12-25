@@ -11,7 +11,7 @@ import (
 )
 
 // vectors loads testdata/anamnesis_vectors.json: the events byakugan/readers.py
-// returns for each car.db, recorded by tests/gen_go_anamnesis_vectors.py.
+// returns for each car.db, recorded before it was retired.
 func vectors(t *testing.T) *pyjson.Object {
 	t.Helper()
 	raw, err := os.ReadFile("testdata/anamnesis_vectors.json")

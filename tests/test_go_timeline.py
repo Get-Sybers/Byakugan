@@ -1,16 +1,15 @@
-"""The Go timeline package (go/internal/timeline) against the Python timeline it ports.
+"""The Go timeline against the record of the Python one it replaced.
 
-- the committed vectors are what byakugan/timeline.py answers today;
-- the Go binary's timeline command writes, for every recorded tree under
-  every recorded set of filters, the lines the Python module writes, and
-  stops with the same message where it stops;
-- given entries that were made elsewhere (--entries), it puts them in the
-  order the Python module puts them in;
-- for the trees the Python pipeline builds from every test source, and for
-  all of them read as one, the two write the same file and print the same
-  summary under a dozen sets of filters.
+- the binary writes the timelines recorded from the Python stage before it was
+  retired for every tree and filter in the vectors, and orders entries made
+  elsewhere as recorded;
+- real builds (tests/port_sources.py), under every filter, get the timeline
+  the record holds;
+- stamps no event can carry are counted, and left out on request;
+- the arguments come in any order.
 
-`go test ./internal/timeline` replays the vectors without Python.
+The Go unit tests replay the same vectors against the package; these drive the
+built binary.
 """
 from __future__ import annotations
 
@@ -20,13 +19,13 @@ import subprocess
 
 import pytest
 
-import gen_go_timeline_vectors as gen
+import golden
 import port_sources
-from byakugan import pipeline, timeline
+import vectors
 from go_engine import _binary
 from port_trees import ROOT, write_tree
 
-_DOC = gen.build()
+_DOC = vectors.load("timeline")
 
 
 def _go(*argv: str, stdin: str | None = None) -> subprocess.CompletedProcess:
@@ -36,17 +35,6 @@ def _go(*argv: str, stdin: str | None = None) -> subprocess.CompletedProcess:
 def _flags(o: dict) -> list[str]:
     flags = [x for name in ("host", "after", "before") if o[name] is not None for x in (f"--{name}", o[name])]
     return flags + ["--objects-only"] * o["objects_only"] + ["--edges-only"] * o["edges_only"]
-
-
-def _python(argv: list[str], capsys) -> tuple[int, str, str]:
-    """python -m byakugan.timeline ARGV: its exit code and what it printed."""
-    capsys.readouterr()
-    try:
-        code, stopped = timeline.main(argv), ""
-    except SystemExit as exc:                 # a message is what the interpreter prints, and exits 1 on
-        code, stopped = (exc.code, "") if isinstance(exc.code, int) else (1, f"{exc.code}\n")
-    out = capsys.readouterr()
-    return code, out.out, out.err + stopped
 
 
 def _read(path: str) -> str | None:
@@ -59,11 +47,6 @@ def _read(path: str) -> str | None:
 
 def _written(lines: list[str]) -> str:
     return "".join(line + "\n" for line in lines)
-
-
-def test_committed_vectors_are_what_the_python_timeline_answers():
-    with open(gen.VECTORS, encoding="utf-8") as fh:
-        assert fh.read() == gen.render(), "run python tests/gen_go_timeline_vectors.py"
 
 
 @pytest.mark.parametrize("tree", _DOC["trees"], ids=lambda t: t["name"])
@@ -111,48 +94,47 @@ FILTERS = [[], ["--objects-only"], ["--edges-only"], ["--host", "HOST-A"], ["--h
            ["--after", "yesterday"], ["--before", ""], ["--in-range-only"], ["--in-range-only", "--objects-only"]]
 
 
-def _both(tree: str, flags: list[str], tmp_path, capsys) -> tuple[str | None, dict | None]:
-    """Run both on a tree and hold them to each other; return the file and the summary."""
-    py_out, go_out = str(tmp_path / "py.jsonl"), str(tmp_path / "go.jsonl")
-    for stale in (py_out, go_out):
-        if os.path.exists(stale):
-            os.remove(stale)
-    code, out, err = _python([tree, "--out", py_out, *flags], capsys)
-    proc = _go(tree, "--out", go_out, *flags)
-    assert proc.returncode == code, (tree, flags, proc.stderr)
-    assert proc.stderr == err, (tree, flags)
-    assert proc.stdout.replace(go_out, "OUT") == out.replace(py_out, "OUT"), (tree, flags)
-    assert _read(go_out) == _read(py_out), (tree, flags)
-    return _read(go_out), json.loads(out) if out else None
+def _recorded(name: str, tree: str, flags: list[str], tmp_path) -> tuple[str | None, dict | None]:
+    """Run the timeline of a tree and hold it to the record; return the file and the summary."""
+    out = str(tmp_path / "go.jsonl")
+    if os.path.exists(out):
+        os.remove(out)
+    proc = _go(tree, "--out", out, *flags)
+    stood_in = [text.replace(out, "OUT").replace(str(tmp_path), ROOT) for text in (proc.stdout, proc.stderr)]
+    written = _read(out)
+    golden.check("timeline", f"{name} {' '.join(flags) or '(no filter)'}",
+                 {"code": proc.returncode, "printed": stood_in[0], "stderr": stood_in[1],
+                  "written": None if written is None else golden.digest(written)})
+    return written, json.loads(proc.stdout) if proc.stdout else None
 
 
-def test_real_builds_get_the_same_timeline_from_both(tmp_path, monkeypatch, capsys):
-    builds = port_sources.python_builds(tmp_path, monkeypatch, derive_pass=True)
-    bulk = str(tmp_path / "py-bulk")
-    pipeline.process_file(port_sources.bulk_source(tmp_path, 5, records=600), bulk, derive_pass=True)
-    trees = [b.car_dir for b in builds] + [bulk, str(tmp_path), str(tmp_path / "absent")]
+def test_real_builds_get_the_timeline_recorded(tmp_path):
+    builds = port_sources.builds(tmp_path, derive_pass=True)
+    bulk = port_sources.build("bulk", port_sources.bulk_source(tmp_path, 5, records=600), None,
+                              str(tmp_path / "car-bulk"), derive_pass=True)
+    trees = [(b.name, b.car_dir) for b in [*builds, bulk]] + [("every-tree", str(tmp_path)), ("absent", str(tmp_path / "absent"))]
     entries = objects = edges = 0
-    for tree in trees:
+    for name, tree in trees:
         for flags in FILTERS:
-            written, summary = _both(tree, flags, tmp_path, capsys)
+            _written_file, summary = _recorded(name, tree, flags, tmp_path)
             if summary and not flags:
                 entries += summary["entries"]
                 objects += summary["objects"]
                 edges += summary["relationships"]
-    # the comparison ran on real timelines: every source's, and all of them as one
+    # the record is of real timelines: every source's, and all of them as one
     assert objects >= 1000 and edges >= 1000 and entries == objects + edges
 
 
-def test_stamps_no_event_can_carry_are_counted_and_left_out_on_request(tmp_path, capsys):
+def test_stamps_no_event_can_carry_are_counted_and_left_out_on_request(tmp_path):
     stamps = ["1970-01-01T00:00:00Z", "1979-12-31T23:59:59Z", "1980-01-01T00:00:00Z", "2020-06-01T12:00:00Z",
               "2106-02-07T06:28:15Z", "9999-12-31T23:59:59Z", "soon", "12", "2020-13-01T00:00:00Z"]
     tree = str(tmp_path / "tree")
     write_tree(tree, [{"file": "car_process.jsonl", "text": _written(
         [json.dumps({"timestamp": ts, "car_object": "process", "guid": f"p-{n}"}) for n, ts in enumerate(stamps)])}])
-    written, summary = _both(tree, [], tmp_path, capsys)
+    written, summary = _recorded("stamps", tree, [], tmp_path)
     assert (summary["entries"], summary["first"], summary["last"], summary["out_of_range"]) == (
         9, "1980-01-01T00:00:00Z", "2020-06-01T12:00:00Z", 7)
-    kept, summary = _both(tree, ["--in-range-only"], tmp_path, capsys)
+    kept, summary = _recorded("stamps", tree, ["--in-range-only"], tmp_path)
     assert (summary["entries"], summary["out_of_range"]) == (2, 7) and len(kept.splitlines()) == 2
 
 

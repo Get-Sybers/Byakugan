@@ -10,7 +10,7 @@ import (
 )
 
 // vectors loads testdata/derive_vectors.json: what each part of
-// byakugan/derive.py returns, recorded by tests/gen_go_derive_vectors.py.
+// byakugan/derive.py returns, recorded before it was retired.
 func vectors(t *testing.T) *pyjson.Object {
 	t.Helper()
 	raw, err := os.ReadFile("testdata/derive_vectors.json")

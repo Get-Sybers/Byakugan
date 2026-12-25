@@ -1,0 +1,1094 @@
+{
+ "absent (no filter)": {
+  "code": 1,
+  "printed": "",
+  "stderr": "no materialised CAR under 'ROOT/absent'\n",
+  "written": null
+ },
+ "absent --after 2020-01-01T00:00:05+00:00 --before 2020-01-01T00:00:20Z": {
+  "code": 1,
+  "printed": "",
+  "stderr": "no materialised CAR under 'ROOT/absent'\n",
+  "written": null
+ },
+ "absent --after 2020-01-01T00:00:10Z": {
+  "code": 1,
+  "printed": "",
+  "stderr": "no materialised CAR under 'ROOT/absent'\n",
+  "written": null
+ },
+ "absent --after yesterday": {
+  "code": 1,
+  "printed": "",
+  "stderr": "no materialised CAR under 'ROOT/absent'\n",
+  "written": null
+ },
+ "absent --before ": {
+  "code": 1,
+  "printed": "",
+  "stderr": "no materialised CAR under 'ROOT/absent'\n",
+  "written": null
+ },
+ "absent --before 2020-01-01 00:00:10.5": {
+  "code": 1,
+  "printed": "",
+  "stderr": "no materialised CAR under 'ROOT/absent'\n",
+  "written": null
+ },
+ "absent --edges-only": {
+  "code": 1,
+  "printed": "",
+  "stderr": "no materialised CAR under 'ROOT/absent'\n",
+  "written": null
+ },
+ "absent --host ": {
+  "code": 1,
+  "printed": "",
+  "stderr": "no materialised CAR under 'ROOT/absent'\n",
+  "written": null
+ },
+ "absent --host HOST-A": {
+  "code": 1,
+  "printed": "",
+  "stderr": "no materialised CAR under 'ROOT/absent'\n",
+  "written": null
+ },
+ "absent --in-range-only": {
+  "code": 1,
+  "printed": "",
+  "stderr": "no materialised CAR under 'ROOT/absent'\n",
+  "written": null
+ },
+ "absent --in-range-only --objects-only": {
+  "code": 1,
+  "printed": "",
+  "stderr": "no materialised CAR under 'ROOT/absent'\n",
+  "written": null
+ },
+ "absent --objects-only": {
+  "code": 1,
+  "printed": "",
+  "stderr": "no materialised CAR under 'ROOT/absent'\n",
+  "written": null
+ },
+ "anamnesis (no filter)": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-8\", \"timeline\": \"OUT\", \"entries\": 6, \"objects\": 4, \"relationships\": 2, \"first\": \"2024-06-01T00:00:00Z\", \"last\": \"2024-06-01T00:00:06Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "6 lines, sha256 f5059ed387d25d2602be037924ed63007a098c1db3beefe908232008e5a43378"
+ },
+ "anamnesis --after 2020-01-01T00:00:05+00:00 --before 2020-01-01T00:00:20Z": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-8\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "anamnesis --after 2020-01-01T00:00:10Z": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-8\", \"timeline\": \"OUT\", \"entries\": 6, \"objects\": 4, \"relationships\": 2, \"first\": \"2024-06-01T00:00:00Z\", \"last\": \"2024-06-01T00:00:06Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "6 lines, sha256 f5059ed387d25d2602be037924ed63007a098c1db3beefe908232008e5a43378"
+ },
+ "anamnesis --after yesterday": {
+  "code": 1,
+  "printed": "",
+  "stderr": "--after: not an ISO-8601 timestamp: 'yesterday'\n",
+  "written": null
+ },
+ "anamnesis --before ": {
+  "code": 1,
+  "printed": "",
+  "stderr": "--before: not an ISO-8601 timestamp: ''\n",
+  "written": null
+ },
+ "anamnesis --before 2020-01-01 00:00:10.5": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-8\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "anamnesis --edges-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-8\", \"timeline\": \"OUT\", \"entries\": 2, \"objects\": 0, \"relationships\": 2, \"first\": \"2024-06-01T00:00:05Z\", \"last\": \"2024-06-01T00:00:06Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "2 lines, sha256 1225bfd5406f319901f02276b13125d58e19a9d97197af395c5f4957633ec1f5"
+ },
+ "anamnesis --host ": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-8\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "anamnesis --host HOST-A": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-8\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "anamnesis --in-range-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-8\", \"timeline\": \"OUT\", \"entries\": 6, \"objects\": 4, \"relationships\": 2, \"first\": \"2024-06-01T00:00:00Z\", \"last\": \"2024-06-01T00:00:06Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "6 lines, sha256 f5059ed387d25d2602be037924ed63007a098c1db3beefe908232008e5a43378"
+ },
+ "anamnesis --in-range-only --objects-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-8\", \"timeline\": \"OUT\", \"entries\": 4, \"objects\": 4, \"relationships\": 0, \"first\": \"2024-06-01T00:00:00Z\", \"last\": \"2024-06-01T00:00:06Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "4 lines, sha256 c58af16f5c5eab64db9f8f6e7e3464899e9b8c9c9348e61f2f4db0442dc7f9f3"
+ },
+ "anamnesis --objects-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-8\", \"timeline\": \"OUT\", \"entries\": 4, \"objects\": 4, \"relationships\": 0, \"first\": \"2024-06-01T00:00:00Z\", \"last\": \"2024-06-01T00:00:06Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "4 lines, sha256 c58af16f5c5eab64db9f8f6e7e3464899e9b8c9c9348e61f2f4db0442dc7f9f3"
+ },
+ "bulk (no filter)": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-bulk\", \"timeline\": \"OUT\", \"entries\": 1408, \"objects\": 640, \"relationships\": 768, \"first\": \"2020-01-01T00:00:01Z\", \"last\": \"2020-01-01T00:00:39Z\", \"out_of_range\": 1071}\n",
+  "stderr": "",
+  "written": "1408 lines, sha256 c8f869ccb9a14b1924065655c39feb8925b25fcaf9379275bc1f358783008e31"
+ },
+ "bulk --after 2020-01-01T00:00:05+00:00 --before 2020-01-01T00:00:20Z": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-bulk\", \"timeline\": \"OUT\", \"entries\": 165, \"objects\": 72, \"relationships\": 93, \"first\": \"2020-01-01T00:00:05Z\", \"last\": \"2020-01-01T00:00:20Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "165 lines, sha256 8aa703fd56e693290722b004ba2ba26bc3a8f21bbcba49656bc554d68d5f7844"
+ },
+ "bulk --after 2020-01-01T00:00:10Z": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-bulk\", \"timeline\": \"OUT\", \"entries\": 226, \"objects\": 104, \"relationships\": 122, \"first\": \"2020-01-01T00:00:10Z\", \"last\": \"2020-01-01T00:00:39Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "226 lines, sha256 9722cb371c0723e746a4e983fa03c82b5bccac9c154e5b6abf08585632d8be5c"
+ },
+ "bulk --after yesterday": {
+  "code": 1,
+  "printed": "",
+  "stderr": "--after: not an ISO-8601 timestamp: 'yesterday'\n",
+  "written": null
+ },
+ "bulk --before ": {
+  "code": 1,
+  "printed": "",
+  "stderr": "--before: not an ISO-8601 timestamp: ''\n",
+  "written": null
+ },
+ "bulk --before 2020-01-01 00:00:10.5": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-bulk\", \"timeline\": \"OUT\", \"entries\": 122, \"objects\": 53, \"relationships\": 69, \"first\": \"2020-01-01T00:00:01Z\", \"last\": \"2020-01-01T00:00:10Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "122 lines, sha256 78c73bbcba384efa22540ba1d1541f4698b77aa46b9f17b6881372bfd795c1ad"
+ },
+ "bulk --edges-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-bulk\", \"timeline\": \"OUT\", \"entries\": 768, \"objects\": 0, \"relationships\": 768, \"first\": \"2020-01-01T00:00:01Z\", \"last\": \"2020-01-01T00:00:39Z\", \"out_of_range\": 584}\n",
+  "stderr": "",
+  "written": "768 lines, sha256 f6f23442af3ce7daf873a7815f4d9ca5f331139ae2e7ed4d8b5c51ae267a38d5"
+ },
+ "bulk --host ": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-bulk\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "bulk --host HOST-A": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-bulk\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "bulk --in-range-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-bulk\", \"timeline\": \"OUT\", \"entries\": 337, \"objects\": 153, \"relationships\": 184, \"first\": \"2020-01-01T00:00:01Z\", \"last\": \"2020-01-01T00:00:39Z\", \"out_of_range\": 1071}\n",
+  "stderr": "",
+  "written": "337 lines, sha256 dcb623ff2b2d683cf7af520757168fdbb9509927b33385a1527c7150f09a9088"
+ },
+ "bulk --in-range-only --objects-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-bulk\", \"timeline\": \"OUT\", \"entries\": 153, \"objects\": 153, \"relationships\": 0, \"first\": \"2020-01-01T00:00:01Z\", \"last\": \"2020-01-01T00:00:39Z\", \"out_of_range\": 487}\n",
+  "stderr": "",
+  "written": "153 lines, sha256 d40c541c9b985ae0c2378a81328b3b76ea75fa1edda1f41d258958b246fd748d"
+ },
+ "bulk --objects-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-bulk\", \"timeline\": \"OUT\", \"entries\": 640, \"objects\": 640, \"relationships\": 0, \"first\": \"2020-01-01T00:00:01Z\", \"last\": \"2020-01-01T00:00:39Z\", \"out_of_range\": 487}\n",
+  "stderr": "",
+  "written": "640 lines, sha256 f29d7399bb0a2450673174a7570f2e9d2a0f23fab760df918c4e2b6d8fdf935d"
+ },
+ "every-tree (no filter)": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT\", \"timeline\": \"OUT\", \"entries\": 1510, \"objects\": 698, \"relationships\": 812, \"first\": \"2009-11-20T09:31:29.671875Z\", \"last\": \"2024-06-01T00:00:09Z\", \"out_of_range\": 1084}\n",
+  "stderr": "",
+  "written": "1510 lines, sha256 007ae200f2d69c773965854ffbb89554795016b696043cba43aed34c6cad4c43"
+ },
+ "every-tree --after 2020-01-01T00:00:05+00:00 --before 2020-01-01T00:00:20Z": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT\", \"timeline\": \"OUT\", \"entries\": 191, \"objects\": 84, \"relationships\": 107, \"first\": \"2020-01-01T00:00:05Z\", \"last\": \"2020-01-01T00:00:20Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "191 lines, sha256 36479e54937f272c0e03ca6cdc9c10dda352bbc5047cc248b2d33a6f92b85496"
+ },
+ "every-tree --after 2020-01-01T00:00:10Z": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT\", \"timeline\": \"OUT\", \"entries\": 274, \"objects\": 134, \"relationships\": 140, \"first\": \"2020-01-01T00:00:10Z\", \"last\": \"2024-06-01T00:00:09Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "274 lines, sha256 15bdc5350f9b7f36fde999cf8df57a055a347fdd1f7afb269c806d94e32a3f3a"
+ },
+ "every-tree --after yesterday": {
+  "code": 1,
+  "printed": "",
+  "stderr": "--after: not an ISO-8601 timestamp: 'yesterday'\n",
+  "written": null
+ },
+ "every-tree --before ": {
+  "code": 1,
+  "printed": "",
+  "stderr": "--before: not an ISO-8601 timestamp: ''\n",
+  "written": null
+ },
+ "every-tree --before 2020-01-01 00:00:10.5": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT\", \"timeline\": \"OUT\", \"entries\": 168, \"objects\": 78, \"relationships\": 90, \"first\": \"2009-11-20T09:31:29.671875Z\", \"last\": \"2020-01-01T00:00:10Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "168 lines, sha256 dc6eb4832146e63d78f2cba295d8815c2b15e8a1ed0c56850282eeab4b8617ec"
+ },
+ "every-tree --edges-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT\", \"timeline\": \"OUT\", \"entries\": 812, \"objects\": 0, \"relationships\": 812, \"first\": \"2020-01-01T00:00:00.0000000Z\", \"last\": \"2024-06-01T00:00:09Z\", \"out_of_range\": 592}\n",
+  "stderr": "",
+  "written": "812 lines, sha256 c8cb18ad9f18e3919f347d872434a0965803909b5e8688b6e55edb1c23792942"
+ },
+ "every-tree --host ": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "every-tree --host HOST-A": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "every-tree --in-range-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT\", \"timeline\": \"OUT\", \"entries\": 426, \"objects\": 206, \"relationships\": 220, \"first\": \"2009-11-20T09:31:29.671875Z\", \"last\": \"2024-06-01T00:00:09Z\", \"out_of_range\": 1084}\n",
+  "stderr": "",
+  "written": "426 lines, sha256 19a8df6d5c4a7d396692a60bcbebb7519e2f6d6710cbfa674a6fa480552cc644"
+ },
+ "every-tree --in-range-only --objects-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT\", \"timeline\": \"OUT\", \"entries\": 206, \"objects\": 206, \"relationships\": 0, \"first\": \"2009-11-20T09:31:29.671875Z\", \"last\": \"2024-06-01T00:00:09Z\", \"out_of_range\": 492}\n",
+  "stderr": "",
+  "written": "206 lines, sha256 647269b81980157c8634b07a123680d7d31e70b35662d01dfe03dccd7c84e94f"
+ },
+ "every-tree --objects-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT\", \"timeline\": \"OUT\", \"entries\": 698, \"objects\": 698, \"relationships\": 0, \"first\": \"2009-11-20T09:31:29.671875Z\", \"last\": \"2024-06-01T00:00:09Z\", \"out_of_range\": 492}\n",
+  "stderr": "",
+  "written": "698 lines, sha256 a57337166f90fd478e29d78cb79d4eb1561463b0d57206e8b34f50a15d945e69"
+ },
+ "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat (no filter)": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-2\", \"timeline\": \"OUT\", \"entries\": 1, \"objects\": 1, \"relationships\": 0, \"first\": \"2020-01-01T00:00:00Z\", \"last\": \"2020-01-01T00:00:00Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "1 lines, sha256 5655d916d2f0f7b5ff99911ed6f24d5ef610f2e3b6a593ca32bc6fde27c36b29"
+ },
+ "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat --after 2020-01-01T00:00:05+00:00 --before 2020-01-01T00:00:20Z": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-2\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat --after 2020-01-01T00:00:10Z": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-2\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat --after yesterday": {
+  "code": 1,
+  "printed": "",
+  "stderr": "--after: not an ISO-8601 timestamp: 'yesterday'\n",
+  "written": null
+ },
+ "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat --before ": {
+  "code": 1,
+  "printed": "",
+  "stderr": "--before: not an ISO-8601 timestamp: ''\n",
+  "written": null
+ },
+ "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat --before 2020-01-01 00:00:10.5": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-2\", \"timeline\": \"OUT\", \"entries\": 1, \"objects\": 1, \"relationships\": 0, \"first\": \"2020-01-01T00:00:00Z\", \"last\": \"2020-01-01T00:00:00Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "1 lines, sha256 5655d916d2f0f7b5ff99911ed6f24d5ef610f2e3b6a593ca32bc6fde27c36b29"
+ },
+ "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat --edges-only": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-2\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat --host ": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-2\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat --host HOST-A": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-2\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat --in-range-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-2\", \"timeline\": \"OUT\", \"entries\": 1, \"objects\": 1, \"relationships\": 0, \"first\": \"2020-01-01T00:00:00Z\", \"last\": \"2020-01-01T00:00:00Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "1 lines, sha256 5655d916d2f0f7b5ff99911ed6f24d5ef610f2e3b6a593ca32bc6fde27c36b29"
+ },
+ "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat --in-range-only --objects-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-2\", \"timeline\": \"OUT\", \"entries\": 1, \"objects\": 1, \"relationships\": 0, \"first\": \"2020-01-01T00:00:00Z\", \"last\": \"2020-01-01T00:00:00Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "1 lines, sha256 5655d916d2f0f7b5ff99911ed6f24d5ef610f2e3b6a593ca32bc6fde27c36b29"
+ },
+ "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat --objects-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-2\", \"timeline\": \"OUT\", \"entries\": 1, \"objects\": 1, \"relationships\": 0, \"first\": \"2020-01-01T00:00:00Z\", \"last\": \"2020-01-01T00:00:00Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "1 lines, sha256 5655d916d2f0f7b5ff99911ed6f24d5ef610f2e3b6a593ca32bc6fde27c36b29"
+ },
+ "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms (no filter)": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-3\", \"timeline\": \"OUT\", \"entries\": 1, \"objects\": 1, \"relationships\": 0, \"first\": \"2018-04-05T08:32:48.677000+00:00\", \"last\": \"2018-04-05T08:32:48.677000+00:00\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "1 lines, sha256 bf8df593687c82ba0b3918aa5c3ccfb960c445831efb097fe1b71ee8710d141d"
+ },
+ "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms --after 2020-01-01T00:00:05+00:00 --before 2020-01-01T00:00:20Z": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-3\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms --after 2020-01-01T00:00:10Z": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-3\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms --after yesterday": {
+  "code": 1,
+  "printed": "",
+  "stderr": "--after: not an ISO-8601 timestamp: 'yesterday'\n",
+  "written": null
+ },
+ "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms --before ": {
+  "code": 1,
+  "printed": "",
+  "stderr": "--before: not an ISO-8601 timestamp: ''\n",
+  "written": null
+ },
+ "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms --before 2020-01-01 00:00:10.5": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-3\", \"timeline\": \"OUT\", \"entries\": 1, \"objects\": 1, \"relationships\": 0, \"first\": \"2018-04-05T08:32:48.677000+00:00\", \"last\": \"2018-04-05T08:32:48.677000+00:00\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "1 lines, sha256 bf8df593687c82ba0b3918aa5c3ccfb960c445831efb097fe1b71ee8710d141d"
+ },
+ "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms --edges-only": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-3\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms --host ": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-3\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms --host HOST-A": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-3\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms --in-range-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-3\", \"timeline\": \"OUT\", \"entries\": 1, \"objects\": 1, \"relationships\": 0, \"first\": \"2018-04-05T08:32:48.677000+00:00\", \"last\": \"2018-04-05T08:32:48.677000+00:00\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "1 lines, sha256 bf8df593687c82ba0b3918aa5c3ccfb960c445831efb097fe1b71ee8710d141d"
+ },
+ "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms --in-range-only --objects-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-3\", \"timeline\": \"OUT\", \"entries\": 1, \"objects\": 1, \"relationships\": 0, \"first\": \"2018-04-05T08:32:48.677000+00:00\", \"last\": \"2018-04-05T08:32:48.677000+00:00\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "1 lines, sha256 bf8df593687c82ba0b3918aa5c3ccfb960c445831efb097fe1b71ee8710d141d"
+ },
+ "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms --objects-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-3\", \"timeline\": \"OUT\", \"entries\": 1, \"objects\": 1, \"relationships\": 0, \"first\": \"2018-04-05T08:32:48.677000+00:00\", \"last\": \"2018-04-05T08:32:48.677000+00:00\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "1 lines, sha256 bf8df593687c82ba0b3918aa5c3ccfb960c445831efb097fe1b71ee8710d141d"
+ },
+ "godfir_toolz_gomft_img_MFT (no filter)": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-4\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "godfir_toolz_gomft_img_MFT --after 2020-01-01T00:00:05+00:00 --before 2020-01-01T00:00:20Z": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-4\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "godfir_toolz_gomft_img_MFT --after 2020-01-01T00:00:10Z": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-4\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "godfir_toolz_gomft_img_MFT --after yesterday": {
+  "code": 1,
+  "printed": "",
+  "stderr": "--after: not an ISO-8601 timestamp: 'yesterday'\n",
+  "written": null
+ },
+ "godfir_toolz_gomft_img_MFT --before ": {
+  "code": 1,
+  "printed": "",
+  "stderr": "--before: not an ISO-8601 timestamp: ''\n",
+  "written": null
+ },
+ "godfir_toolz_gomft_img_MFT --before 2020-01-01 00:00:10.5": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-4\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "godfir_toolz_gomft_img_MFT --edges-only": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-4\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "godfir_toolz_gomft_img_MFT --host ": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-4\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "godfir_toolz_gomft_img_MFT --host HOST-A": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-4\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "godfir_toolz_gomft_img_MFT --in-range-only": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-4\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "godfir_toolz_gomft_img_MFT --in-range-only --objects-only": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-4\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "godfir_toolz_gomft_img_MFT --objects-only": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-4\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf (no filter)": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-5\", \"timeline\": \"OUT\", \"entries\": 1, \"objects\": 1, \"relationships\": 0, \"first\": \"2020-01-01T00:00:02Z\", \"last\": \"2020-01-01T00:00:02Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "1 lines, sha256 c5e7beb22277da478797ea22a6c8342e0b9cb564ffd007fa356aa62463573049"
+ },
+ "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf --after 2020-01-01T00:00:05+00:00 --before 2020-01-01T00:00:20Z": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-5\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf --after 2020-01-01T00:00:10Z": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-5\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf --after yesterday": {
+  "code": 1,
+  "printed": "",
+  "stderr": "--after: not an ISO-8601 timestamp: 'yesterday'\n",
+  "written": null
+ },
+ "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf --before ": {
+  "code": 1,
+  "printed": "",
+  "stderr": "--before: not an ISO-8601 timestamp: ''\n",
+  "written": null
+ },
+ "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf --before 2020-01-01 00:00:10.5": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-5\", \"timeline\": \"OUT\", \"entries\": 1, \"objects\": 1, \"relationships\": 0, \"first\": \"2020-01-01T00:00:02Z\", \"last\": \"2020-01-01T00:00:02Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "1 lines, sha256 c5e7beb22277da478797ea22a6c8342e0b9cb564ffd007fa356aa62463573049"
+ },
+ "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf --edges-only": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-5\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf --host ": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-5\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf --host HOST-A": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-5\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf --in-range-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-5\", \"timeline\": \"OUT\", \"entries\": 1, \"objects\": 1, \"relationships\": 0, \"first\": \"2020-01-01T00:00:02Z\", \"last\": \"2020-01-01T00:00:02Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "1 lines, sha256 c5e7beb22277da478797ea22a6c8342e0b9cb564ffd007fa356aa62463573049"
+ },
+ "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf --in-range-only --objects-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-5\", \"timeline\": \"OUT\", \"entries\": 1, \"objects\": 1, \"relationships\": 0, \"first\": \"2020-01-01T00:00:02Z\", \"last\": \"2020-01-01T00:00:02Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "1 lines, sha256 c5e7beb22277da478797ea22a6c8342e0b9cb564ffd007fa356aa62463573049"
+ },
+ "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf --objects-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-5\", \"timeline\": \"OUT\", \"entries\": 1, \"objects\": 1, \"relationships\": 0, \"first\": \"2020-01-01T00:00:02Z\", \"last\": \"2020-01-01T00:00:02Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "1 lines, sha256 c5e7beb22277da478797ea22a6c8342e0b9cb564ffd007fa356aa62463573049"
+ },
+ "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE (no filter)": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-6\", \"timeline\": \"OUT\", \"entries\": 1, \"objects\": 1, \"relationships\": 0, \"first\": \"2020-01-01T00:00:03.0000000\", \"last\": \"2020-01-01T00:00:03.0000000\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "1 lines, sha256 78e75cab1d62989e3ed4e68ac0cb4aa02b8c08d790cba807c646b56423d41163"
+ },
+ "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE --after 2020-01-01T00:00:05+00:00 --before 2020-01-01T00:00:20Z": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-6\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE --after 2020-01-01T00:00:10Z": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-6\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE --after yesterday": {
+  "code": 1,
+  "printed": "",
+  "stderr": "--after: not an ISO-8601 timestamp: 'yesterday'\n",
+  "written": null
+ },
+ "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE --before ": {
+  "code": 1,
+  "printed": "",
+  "stderr": "--before: not an ISO-8601 timestamp: ''\n",
+  "written": null
+ },
+ "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE --before 2020-01-01 00:00:10.5": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-6\", \"timeline\": \"OUT\", \"entries\": 1, \"objects\": 1, \"relationships\": 0, \"first\": \"2020-01-01T00:00:03.0000000\", \"last\": \"2020-01-01T00:00:03.0000000\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "1 lines, sha256 78e75cab1d62989e3ed4e68ac0cb4aa02b8c08d790cba807c646b56423d41163"
+ },
+ "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE --edges-only": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-6\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE --host ": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-6\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE --host HOST-A": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-6\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE --in-range-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-6\", \"timeline\": \"OUT\", \"entries\": 1, \"objects\": 1, \"relationships\": 0, \"first\": \"2020-01-01T00:00:03.0000000\", \"last\": \"2020-01-01T00:00:03.0000000\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "1 lines, sha256 78e75cab1d62989e3ed4e68ac0cb4aa02b8c08d790cba807c646b56423d41163"
+ },
+ "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE --in-range-only --objects-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-6\", \"timeline\": \"OUT\", \"entries\": 1, \"objects\": 1, \"relationships\": 0, \"first\": \"2020-01-01T00:00:03.0000000\", \"last\": \"2020-01-01T00:00:03.0000000\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "1 lines, sha256 78e75cab1d62989e3ed4e68ac0cb4aa02b8c08d790cba807c646b56423d41163"
+ },
+ "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE --objects-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-6\", \"timeline\": \"OUT\", \"entries\": 1, \"objects\": 1, \"relationships\": 0, \"first\": \"2020-01-01T00:00:03.0000000\", \"last\": \"2020-01-01T00:00:03.0000000\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "1 lines, sha256 78e75cab1d62989e3ed4e68ac0cb4aa02b8c08d790cba807c646b56423d41163"
+ },
+ "l2t_M57-JO.E01 (no filter)": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-1\", \"timeline\": \"OUT\", \"entries\": 1, \"objects\": 1, \"relationships\": 0, \"first\": \"2009-11-20T09:31:29.671875Z\", \"last\": \"2009-11-20T09:31:29.671875Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "1 lines, sha256 607943a23c9b0c4ff35ee400df47db7846af52d6d1a2cccd58cf02e87838083b"
+ },
+ "l2t_M57-JO.E01 --after 2020-01-01T00:00:05+00:00 --before 2020-01-01T00:00:20Z": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-1\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "l2t_M57-JO.E01 --after 2020-01-01T00:00:10Z": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-1\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "l2t_M57-JO.E01 --after yesterday": {
+  "code": 1,
+  "printed": "",
+  "stderr": "--after: not an ISO-8601 timestamp: 'yesterday'\n",
+  "written": null
+ },
+ "l2t_M57-JO.E01 --before ": {
+  "code": 1,
+  "printed": "",
+  "stderr": "--before: not an ISO-8601 timestamp: ''\n",
+  "written": null
+ },
+ "l2t_M57-JO.E01 --before 2020-01-01 00:00:10.5": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-1\", \"timeline\": \"OUT\", \"entries\": 1, \"objects\": 1, \"relationships\": 0, \"first\": \"2009-11-20T09:31:29.671875Z\", \"last\": \"2009-11-20T09:31:29.671875Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "1 lines, sha256 607943a23c9b0c4ff35ee400df47db7846af52d6d1a2cccd58cf02e87838083b"
+ },
+ "l2t_M57-JO.E01 --edges-only": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-1\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "l2t_M57-JO.E01 --host ": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-1\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "l2t_M57-JO.E01 --host HOST-A": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-1\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "l2t_M57-JO.E01 --in-range-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-1\", \"timeline\": \"OUT\", \"entries\": 1, \"objects\": 1, \"relationships\": 0, \"first\": \"2009-11-20T09:31:29.671875Z\", \"last\": \"2009-11-20T09:31:29.671875Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "1 lines, sha256 607943a23c9b0c4ff35ee400df47db7846af52d6d1a2cccd58cf02e87838083b"
+ },
+ "l2t_M57-JO.E01 --in-range-only --objects-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-1\", \"timeline\": \"OUT\", \"entries\": 1, \"objects\": 1, \"relationships\": 0, \"first\": \"2009-11-20T09:31:29.671875Z\", \"last\": \"2009-11-20T09:31:29.671875Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "1 lines, sha256 607943a23c9b0c4ff35ee400df47db7846af52d6d1a2cccd58cf02e87838083b"
+ },
+ "l2t_M57-JO.E01 --objects-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-1\", \"timeline\": \"OUT\", \"entries\": 1, \"objects\": 1, \"relationships\": 0, \"first\": \"2009-11-20T09:31:29.671875Z\", \"last\": \"2009-11-20T09:31:29.671875Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "1 lines, sha256 607943a23c9b0c4ff35ee400df47db7846af52d6d1a2cccd58cf02e87838083b"
+ },
+ "links-host (no filter)": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-9\", \"timeline\": \"OUT\", \"entries\": 58, \"objects\": 28, \"relationships\": 30, \"first\": \"2020-01-01T00:00:00Z\", \"last\": \"2020-01-01T00:00:50Z\", \"out_of_range\": 13}\n",
+  "stderr": "",
+  "written": "58 lines, sha256 5480fdf46d78db340ecb534582591d39b9044ab0e6e037ca15c1d9ffdb92cbd0"
+ },
+ "links-host --after 2020-01-01T00:00:05+00:00 --before 2020-01-01T00:00:20Z": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-9\", \"timeline\": \"OUT\", \"entries\": 24, \"objects\": 11, \"relationships\": 13, \"first\": \"2020-01-01T00:00:05Z\", \"last\": \"2020-01-01T00:00:20Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "24 lines, sha256 301053a3fd6b1b6b902db1f456acffbf0fa9d1cdd3e7a5c368e9e9ad5c247dcf"
+ },
+ "links-host --after 2020-01-01T00:00:10Z": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-9\", \"timeline\": \"OUT\", \"entries\": 23, \"objects\": 12, \"relationships\": 11, \"first\": \"2020-01-01T00:00:10Z\", \"last\": \"2020-01-01T00:00:50Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "23 lines, sha256 44552b4bf6fa2fb8c1b76e44adfd7e568720df3b4583868813b3fef7a9244e64"
+ },
+ "links-host --after yesterday": {
+  "code": 1,
+  "printed": "",
+  "stderr": "--after: not an ISO-8601 timestamp: 'yesterday'\n",
+  "written": null
+ },
+ "links-host --before ": {
+  "code": 1,
+  "printed": "",
+  "stderr": "--before: not an ISO-8601 timestamp: ''\n",
+  "written": null
+ },
+ "links-host --before 2020-01-01 00:00:10.5": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-9\", \"timeline\": \"OUT\", \"entries\": 27, \"objects\": 13, \"relationships\": 14, \"first\": \"2020-01-01T00:00:00Z\", \"last\": \"2020-01-01T00:00:10Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "27 lines, sha256 76389993c4b3259aa3132a2a003d54e46bd2ffa807f362ce9965eb150fddcbb7"
+ },
+ "links-host --edges-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-9\", \"timeline\": \"OUT\", \"entries\": 30, \"objects\": 0, \"relationships\": 30, \"first\": \"2020-01-01T00:00:00Z\", \"last\": \"2020-01-01T00:00:21Z\", \"out_of_range\": 8}\n",
+  "stderr": "",
+  "written": "30 lines, sha256 b43815790f5052d2f92c18230bdd0fcfc5387968cd3bed13f9fee9fa33aba212"
+ },
+ "links-host --host ": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-9\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "links-host --host HOST-A": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-9\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "links-host --in-range-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-9\", \"timeline\": \"OUT\", \"entries\": 45, \"objects\": 23, \"relationships\": 22, \"first\": \"2020-01-01T00:00:00Z\", \"last\": \"2020-01-01T00:00:50Z\", \"out_of_range\": 13}\n",
+  "stderr": "",
+  "written": "45 lines, sha256 768154e52a9a3993a91a5275e8703cb5c65465b0b31004737fa4bcc7adadb463"
+ },
+ "links-host --in-range-only --objects-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-9\", \"timeline\": \"OUT\", \"entries\": 23, \"objects\": 23, \"relationships\": 0, \"first\": \"2020-01-01T00:00:00Z\", \"last\": \"2020-01-01T00:00:50Z\", \"out_of_range\": 5}\n",
+  "stderr": "",
+  "written": "23 lines, sha256 427acb5759dbe01d085a62651bffaadea33094ce8ca5d2a05fac27ddeb8318d7"
+ },
+ "links-host --objects-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-9\", \"timeline\": \"OUT\", \"entries\": 28, \"objects\": 28, \"relationships\": 0, \"first\": \"2020-01-01T00:00:00Z\", \"last\": \"2020-01-01T00:00:50Z\", \"out_of_range\": 5}\n",
+  "stderr": "",
+  "written": "28 lines, sha256 6cc70003953f8be0bab2ccb2bc0b9cccc54562abdcba74be9bf007d143993fc2"
+ },
+ "links-memory (no filter)": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-11\", \"timeline\": \"OUT\", \"entries\": 8, \"objects\": 5, \"relationships\": 3, \"first\": \"2024-06-01T00:00:00Z\", \"last\": \"2024-06-01T00:00:09Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "8 lines, sha256 3159406cd0f148dbabd71678db80bf313bf448787ffea0e32d506d1aec5acbaa"
+ },
+ "links-memory --after 2020-01-01T00:00:05+00:00 --before 2020-01-01T00:00:20Z": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-11\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "links-memory --after 2020-01-01T00:00:10Z": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-11\", \"timeline\": \"OUT\", \"entries\": 8, \"objects\": 5, \"relationships\": 3, \"first\": \"2024-06-01T00:00:00Z\", \"last\": \"2024-06-01T00:00:09Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "8 lines, sha256 3159406cd0f148dbabd71678db80bf313bf448787ffea0e32d506d1aec5acbaa"
+ },
+ "links-memory --after yesterday": {
+  "code": 1,
+  "printed": "",
+  "stderr": "--after: not an ISO-8601 timestamp: 'yesterday'\n",
+  "written": null
+ },
+ "links-memory --before ": {
+  "code": 1,
+  "printed": "",
+  "stderr": "--before: not an ISO-8601 timestamp: ''\n",
+  "written": null
+ },
+ "links-memory --before 2020-01-01 00:00:10.5": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-11\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "links-memory --edges-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-11\", \"timeline\": \"OUT\", \"entries\": 3, \"objects\": 0, \"relationships\": 3, \"first\": \"2024-06-01T00:00:05Z\", \"last\": \"2024-06-01T00:00:09Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "3 lines, sha256 35a15767491772f1e722cc79ff5fee8a84e0b220e9cb52385a27d9736d13f913"
+ },
+ "links-memory --host ": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-11\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "links-memory --host HOST-A": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-11\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "links-memory --in-range-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-11\", \"timeline\": \"OUT\", \"entries\": 8, \"objects\": 5, \"relationships\": 3, \"first\": \"2024-06-01T00:00:00Z\", \"last\": \"2024-06-01T00:00:09Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "8 lines, sha256 3159406cd0f148dbabd71678db80bf313bf448787ffea0e32d506d1aec5acbaa"
+ },
+ "links-memory --in-range-only --objects-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-11\", \"timeline\": \"OUT\", \"entries\": 5, \"objects\": 5, \"relationships\": 0, \"first\": \"2024-06-01T00:00:00Z\", \"last\": \"2024-06-01T00:00:09Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "5 lines, sha256 50470dead5a29d487b410468dd7478a304548407cb6f6a19f1aa0e216f86b23d"
+ },
+ "links-memory --objects-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-11\", \"timeline\": \"OUT\", \"entries\": 5, \"objects\": 5, \"relationships\": 0, \"first\": \"2024-06-01T00:00:00Z\", \"last\": \"2024-06-01T00:00:09Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "5 lines, sha256 50470dead5a29d487b410468dd7478a304548407cb6f6a19f1aa0e216f86b23d"
+ },
+ "links-zeek (no filter)": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-10\", \"timeline\": \"OUT\", \"entries\": 11, \"objects\": 9, \"relationships\": 2, \"first\": \"2024-04-21T06:34:47.141718Z\", \"last\": \"2024-04-21T06:35:01.000000Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "11 lines, sha256 dccf7398b172eb052d6d7029e20068f3a9fcce05b357428ccd1deeed98b24386"
+ },
+ "links-zeek --after 2020-01-01T00:00:05+00:00 --before 2020-01-01T00:00:20Z": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-10\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "links-zeek --after 2020-01-01T00:00:10Z": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-10\", \"timeline\": \"OUT\", \"entries\": 11, \"objects\": 9, \"relationships\": 2, \"first\": \"2024-04-21T06:34:47.141718Z\", \"last\": \"2024-04-21T06:35:01.000000Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "11 lines, sha256 dccf7398b172eb052d6d7029e20068f3a9fcce05b357428ccd1deeed98b24386"
+ },
+ "links-zeek --after yesterday": {
+  "code": 1,
+  "printed": "",
+  "stderr": "--after: not an ISO-8601 timestamp: 'yesterday'\n",
+  "written": null
+ },
+ "links-zeek --before ": {
+  "code": 1,
+  "printed": "",
+  "stderr": "--before: not an ISO-8601 timestamp: ''\n",
+  "written": null
+ },
+ "links-zeek --before 2020-01-01 00:00:10.5": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-10\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "links-zeek --edges-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-10\", \"timeline\": \"OUT\", \"entries\": 2, \"objects\": 0, \"relationships\": 2, \"first\": \"2024-04-21T06:35:00.593202Z\", \"last\": \"2024-04-21T06:35:01.000000Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "2 lines, sha256 0751deb90ecf11e030a165d519a20dc2680be6513bd12c27b04e1ab933d7accc"
+ },
+ "links-zeek --host ": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-10\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "links-zeek --host HOST-A": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-10\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "links-zeek --in-range-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-10\", \"timeline\": \"OUT\", \"entries\": 11, \"objects\": 9, \"relationships\": 2, \"first\": \"2024-04-21T06:34:47.141718Z\", \"last\": \"2024-04-21T06:35:01.000000Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "11 lines, sha256 dccf7398b172eb052d6d7029e20068f3a9fcce05b357428ccd1deeed98b24386"
+ },
+ "links-zeek --in-range-only --objects-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-10\", \"timeline\": \"OUT\", \"entries\": 9, \"objects\": 9, \"relationships\": 0, \"first\": \"2024-04-21T06:34:47.141718Z\", \"last\": \"2024-04-21T06:35:01.000000Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "9 lines, sha256 83f6502fce5d9b344d73a1c6a0234dc0c2cacd6186f5b440618f8c6af656da77"
+ },
+ "links-zeek --objects-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-10\", \"timeline\": \"OUT\", \"entries\": 9, \"objects\": 9, \"relationships\": 0, \"first\": \"2024-04-21T06:34:47.141718Z\", \"last\": \"2024-04-21T06:35:01.000000Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "9 lines, sha256 83f6502fce5d9b344d73a1c6a0234dc0c2cacd6186f5b440618f8c6af656da77"
+ },
+ "stamps (no filter)": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/tree\", \"timeline\": \"OUT\", \"entries\": 9, \"objects\": 9, \"relationships\": 0, \"first\": \"1980-01-01T00:00:00Z\", \"last\": \"2020-06-01T12:00:00Z\", \"out_of_range\": 7}\n",
+  "stderr": "",
+  "written": "9 lines, sha256 07dfdaf35c404688dfacd54e52b8df3ee3c6e31aecfc58d41837926dfac96d88"
+ },
+ "stamps --in-range-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/tree\", \"timeline\": \"OUT\", \"entries\": 2, \"objects\": 2, \"relationships\": 0, \"first\": \"1980-01-01T00:00:00Z\", \"last\": \"2020-06-01T12:00:00Z\", \"out_of_range\": 7}\n",
+  "stderr": "",
+  "written": "2 lines, sha256 e7d697cddc102ea51106e2057b67753f013929dcc598c25ab2f3680140d93883"
+ },
+ "sysmon (no filter)": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-7\", \"timeline\": \"OUT\", \"entries\": 10, \"objects\": 5, \"relationships\": 5, \"first\": \"2020-01-01T00:00:01Z\", \"last\": \"2020-01-01T00:00:05Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "10 lines, sha256 b558a4d2b9f40cdf050798b3902ed244b738cd4f6b614c463f4b7062550c2b75"
+ },
+ "sysmon --after 2020-01-01T00:00:05+00:00 --before 2020-01-01T00:00:20Z": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-7\", \"timeline\": \"OUT\", \"entries\": 2, \"objects\": 1, \"relationships\": 1, \"first\": \"2020-01-01T00:00:05Z\", \"last\": \"2020-01-01T00:00:05Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "2 lines, sha256 92c918e6b49d0a2d1b69055547b13ae291f7f60af6e3cc4003e7b8b852b043b8"
+ },
+ "sysmon --after 2020-01-01T00:00:10Z": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-7\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "sysmon --after yesterday": {
+  "code": 1,
+  "printed": "",
+  "stderr": "--after: not an ISO-8601 timestamp: 'yesterday'\n",
+  "written": null
+ },
+ "sysmon --before ": {
+  "code": 1,
+  "printed": "",
+  "stderr": "--before: not an ISO-8601 timestamp: ''\n",
+  "written": null
+ },
+ "sysmon --before 2020-01-01 00:00:10.5": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-7\", \"timeline\": \"OUT\", \"entries\": 10, \"objects\": 5, \"relationships\": 5, \"first\": \"2020-01-01T00:00:01Z\", \"last\": \"2020-01-01T00:00:05Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "10 lines, sha256 b558a4d2b9f40cdf050798b3902ed244b738cd4f6b614c463f4b7062550c2b75"
+ },
+ "sysmon --edges-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-7\", \"timeline\": \"OUT\", \"entries\": 5, \"objects\": 0, \"relationships\": 5, \"first\": \"2020-01-01T00:00:01Z\", \"last\": \"2020-01-01T00:00:05Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "5 lines, sha256 7839420f917284e55a60bbf8027739d20dfe8573517cc3d04621186c6da5a20a"
+ },
+ "sysmon --host ": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-7\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "sysmon --host HOST-A": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-7\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "sysmon --in-range-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-7\", \"timeline\": \"OUT\", \"entries\": 10, \"objects\": 5, \"relationships\": 5, \"first\": \"2020-01-01T00:00:01Z\", \"last\": \"2020-01-01T00:00:05Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "10 lines, sha256 b558a4d2b9f40cdf050798b3902ed244b738cd4f6b614c463f4b7062550c2b75"
+ },
+ "sysmon --in-range-only --objects-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-7\", \"timeline\": \"OUT\", \"entries\": 5, \"objects\": 5, \"relationships\": 0, \"first\": \"2020-01-01T00:00:01Z\", \"last\": \"2020-01-01T00:00:05Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "5 lines, sha256 515f756fda7bff107c1b144b1bc1c3007f1b2dd6d43fc639d8700a5fe6efd56e"
+ },
+ "sysmon --objects-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-7\", \"timeline\": \"OUT\", \"entries\": 5, \"objects\": 5, \"relationships\": 0, \"first\": \"2020-01-01T00:00:01Z\", \"last\": \"2020-01-01T00:00:05Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "5 lines, sha256 515f756fda7bff107c1b144b1bc1c3007f1b2dd6d43fc639d8700a5fe6efd56e"
+ },
+ "windows_logs_HOST01_Security.evtx (no filter)": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-0\", \"timeline\": \"OUT\", \"entries\": 4, \"objects\": 2, \"relationships\": 2, \"first\": \"2020-01-01T00:00:00.0000000Z\", \"last\": \"2020-01-01T00:00:00.0000000Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "4 lines, sha256 361d66fff19d0c7df465ccf49b0ba36ba61fd4e72d539719146de7be6fbb1539"
+ },
+ "windows_logs_HOST01_Security.evtx --after 2020-01-01T00:00:05+00:00 --before 2020-01-01T00:00:20Z": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-0\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "windows_logs_HOST01_Security.evtx --after 2020-01-01T00:00:10Z": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-0\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "windows_logs_HOST01_Security.evtx --after yesterday": {
+  "code": 1,
+  "printed": "",
+  "stderr": "--after: not an ISO-8601 timestamp: 'yesterday'\n",
+  "written": null
+ },
+ "windows_logs_HOST01_Security.evtx --before ": {
+  "code": 1,
+  "printed": "",
+  "stderr": "--before: not an ISO-8601 timestamp: ''\n",
+  "written": null
+ },
+ "windows_logs_HOST01_Security.evtx --before 2020-01-01 00:00:10.5": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-0\", \"timeline\": \"OUT\", \"entries\": 4, \"objects\": 2, \"relationships\": 2, \"first\": \"2020-01-01T00:00:00.0000000Z\", \"last\": \"2020-01-01T00:00:00.0000000Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "4 lines, sha256 361d66fff19d0c7df465ccf49b0ba36ba61fd4e72d539719146de7be6fbb1539"
+ },
+ "windows_logs_HOST01_Security.evtx --edges-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-0\", \"timeline\": \"OUT\", \"entries\": 2, \"objects\": 0, \"relationships\": 2, \"first\": \"2020-01-01T00:00:00.0000000Z\", \"last\": \"2020-01-01T00:00:00.0000000Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "2 lines, sha256 cc33846fbc4e3ec4469c2b473bc75447825cc35a6238a5c1b3ebd826db34a0ed"
+ },
+ "windows_logs_HOST01_Security.evtx --host ": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-0\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "windows_logs_HOST01_Security.evtx --host HOST-A": {
+  "code": 1,
+  "printed": "{\"car_dir\": \"ROOT/car-0\", \"timeline\": \"OUT\", \"entries\": 0, \"objects\": 0, \"relationships\": 0, \"first\": null, \"last\": null, \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "windows_logs_HOST01_Security.evtx --in-range-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-0\", \"timeline\": \"OUT\", \"entries\": 4, \"objects\": 2, \"relationships\": 2, \"first\": \"2020-01-01T00:00:00.0000000Z\", \"last\": \"2020-01-01T00:00:00.0000000Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "4 lines, sha256 361d66fff19d0c7df465ccf49b0ba36ba61fd4e72d539719146de7be6fbb1539"
+ },
+ "windows_logs_HOST01_Security.evtx --in-range-only --objects-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-0\", \"timeline\": \"OUT\", \"entries\": 2, \"objects\": 2, \"relationships\": 0, \"first\": \"2020-01-01T00:00:00.0000000Z\", \"last\": \"2020-01-01T00:00:00.0000000Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "2 lines, sha256 0585d76ffdba0cc46fcda652496ad2df3f6cc84fb80aa74837f47440022c38ce"
+ },
+ "windows_logs_HOST01_Security.evtx --objects-only": {
+  "code": 0,
+  "printed": "{\"car_dir\": \"ROOT/car-0\", \"timeline\": \"OUT\", \"entries\": 2, \"objects\": 2, \"relationships\": 0, \"first\": \"2020-01-01T00:00:00.0000000Z\", \"last\": \"2020-01-01T00:00:00.0000000Z\", \"out_of_range\": 0}\n",
+  "stderr": "",
+  "written": "2 lines, sha256 0585d76ffdba0cc46fcda652496ad2df3f6cc84fb80aa74837f47440022c38ce"
+ }
+}

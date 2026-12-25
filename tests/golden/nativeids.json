@@ -1,0 +1,22 @@
+{
+ "anamnesis": "4 lines, sha256 01b2e4450579cdd62eeb6245bf21801fe5c8e80bf5ff4c992624c77778b4c785",
+ "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat": "1 lines, sha256 1972005348582e63dbe5d0c1a8281edc82b41345928c3164524a3e616796ebf9",
+ "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms": "1 lines, sha256 1497cf5300aab9ba4705997964ae3af80b17e80285bbd6cc00ce91c1b3b67513",
+ "godfir_toolz_gomft_img_MFT": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf": "1 lines, sha256 1972005348582e63dbe5d0c1a8281edc82b41345928c3164524a3e616796ebf9",
+ "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE": "1 lines, sha256 1972005348582e63dbe5d0c1a8281edc82b41345928c3164524a3e616796ebf9",
+ "identifiers": "3 lines, sha256 9f67ed2573d1e33e89baee75d0ce058dbdadc99d177c2e9fa8f43f030b4d185e",
+ "identifiers/build": {
+  "printed": "{\"input\": \"ROOT/identifiers\", \"artefacts\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"events\": 3, \"objects\": {\"file\": 1, \"process\": 1, \"registry\": 1}, \"exported\": {\"file\": 1, \"process\": 1, \"registry\": 1}, \"car_dir\": \"OUT\", \"sources\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 2, \"relationships_exported\": 2}",
+  "tree": {
+   "car_file.jsonl": "1 lines, sha256 caacbd512ded5c904aa184aa144e3427cb996ec205bfaa21de738e7f70de1cd9",
+   "car_process.jsonl": "1 lines, sha256 8168f69ffded3f81d325d9ab835217a46b555ad58ae67e7654749eae090233e7",
+   "car_registry.jsonl": "1 lines, sha256 e557a6eedbeb1a6c2b2c0289c3d1611b83f9bfbf7e865a5cbdad53d7070737bc",
+   "car_relationships.jsonl": "2 lines, sha256 3e97c4b394258cc2d14966444da3beb034eef53928f6163474691f380205b99e",
+   "sources.yaml": "1013 lines, sha256 6b49d7e84310a42fe5a44886fa30c0d6c210c1d9c2c580d92f895121e2125b7b"
+  }
+ },
+ "l2t_M57-JO.E01": "1 lines, sha256 1972005348582e63dbe5d0c1a8281edc82b41345928c3164524a3e616796ebf9",
+ "sysmon": "5 lines, sha256 e235f93867677ecdaef9f3b96f0537d2e5fed240b15af239806c412554f09125",
+ "windows_logs_HOST01_Security.evtx": "2 lines, sha256 0a71c3ecc359dad4fd924438e6995f3fdc0bd0bc81c97dcde2ee4b93a704c38f"
+}
