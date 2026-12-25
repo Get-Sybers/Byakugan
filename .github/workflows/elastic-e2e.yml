@@ -116,12 +116,13 @@ jobs:
           curl -sf -X POST -u "elastic:${ELASTIC_PASSWORD}" -H 'Content-Type: application/json' \
             "${ES_URL}/_security/user/kibana_system/_password" \
             -d "{\"password\":\"${KIBANA_SYSTEM_PASSWORD}\"}"
-          # create_doc/create_index/read/view_index_metadata on logs-car.* and the
-          # car-relationships-* LOOKUP index (SSOT/model/relationships/lookup.yaml) only —
-          # evidence immutability at the credential layer (step D authenticates as it)
+          # create_doc/create_index/auto_configure/read/view_index_metadata on logs-car.* and
+          # the car-relationships-* LOOKUP index (SSOT/model/relationships/lookup.yaml) only —
+          # evidence immutability at the credential layer (steps D, F and G authenticate as
+          # it). auto_configure: the first document of a new case sets its streams' constants
           curl -sf -X PUT -u "elastic:${ELASTIC_PASSWORD}" -H 'Content-Type: application/json' \
             "${ES_URL}/_security/role/logs_car_writer" \
-            -d '{"indices":[{"names":["logs-car.*","car-relationships-*"],"privileges":["create_doc","create_index","read","view_index_metadata"]}]}'
+            -d '{"indices":[{"names":["logs-car.*","car-relationships-*"],"privileges":["create_doc","create_index","auto_configure","read","view_index_metadata"]}]}'
           curl -sf -X PUT -u "elastic:${ELASTIC_PASSWORD}" -H 'Content-Type: application/json' \
             "${ES_URL}/_security/user/byakugan_loader" \
             -d "{\"password\":\"${BYAKUGAN_LOADER_PASSWORD}\",\"roles\":[\"logs_car_writer\"],\"full_name\":\"byakugan load (CAR to logs-car.*)\"}"

@@ -320,10 +320,25 @@ def _chunk_docs(docs: list[tuple[str, dict]], max_actions: int, max_bytes: int):
         yield chunk
 
 
+def types_guessed(es_url: str, stream: str, headers: dict, context: ssl.SSLContext | None) -> bool:
+    """Whether a stream was made without the contract's templates. Elasticsearch
+    makes it at the first document, guesses the type of every field when no
+    template says, and keeps the guess. Each template here closes the mapping
+    (`dynamic`), or leaves its `_meta` where a site's own component opens it
+    again. No answer, for an identity that may not read it, is no failure."""
+    try:
+        status, parsed, _raw = http_json(f"{es_url}/{stream}/_mapping", "GET", None, headers, context)
+    except OSError:
+        return False
+    mappings = [index.get("mappings") or {} for index in (parsed or {}).values()] if status == 200 else []
+    return any("_meta" not in m and str(m.get("dynamic")).lower() not in ("false", "strict") for m in mappings)
+
+
 def push_stream(es_url: str, stream: str, docs: list[tuple[str, dict]], headers: dict,
                 context: ssl.SSLContext | None) -> dict:
     created = already_present = failed = 0
     errors: list[str] = []
+    looked = False
     for chunk in _chunk_docs(docs, BULK_MAX_ACTIONS, BULK_MAX_BYTES):
         # refresh=wait_for: a bulk write is not SEARCHABLE until a refresh,
         # and the ids-query verification runs immediately after the push —
@@ -358,6 +373,11 @@ def push_stream(es_url: str, stream: str, docs: list[tuple[str, dict]], headers:
                 failed += 1
                 if len(errors) < 5:
                     errors.append(f"{doc_id}: {result.get('error') or st}")
+        if not looked and types_guessed(es_url, stream, headers, context):
+            return {"created": created, "already_present": already_present, "failed": len(docs), "verified": False,
+                    "errors": [f"{stream} was made without this contract's templates, so Elasticsearch guessed "
+                               "the types of its fields: delete it, then load again with --setup"]}
+        looked = True
     return {"created": created, "already_present": already_present, "failed": failed,
            "errors": errors[:5]}
 
@@ -385,7 +405,9 @@ def push_all(es_url: str, streams: dict, headers: dict, context: ssl.SSLContext 
     out = {}
     for stream in sorted(streams):
         docs = streams[stream]
-        result = push_stream(es_url, stream, docs, headers, context)
+        result = out[stream] = push_stream(es_url, stream, docs, headers, context)
+        if result.get("verified") is False:          # the stream itself is wrong: no use counting what is in it
+            continue
         ids = list(dict.fromkeys(doc_id for doc_id, _ in docs))     # two rows of one id are one document
         try:
             total = verify_stream(es_url, stream, ids, headers, context)
@@ -398,7 +420,6 @@ def push_all(es_url: str, streams: dict, headers: dict, context: ssl.SSLContext 
             if not result["verified"]:
                 # a document that was refused is one of those that are not there: count it once
                 result["failed"] = max(result["failed"], len(ids) - total)
-        out[stream] = result
     return out
 
 

@@ -406,6 +406,14 @@ All notable changes are documented here, following
 
 ### Fixed
 
+- The least-privilege account `byakugan_loader` can load a new case. Its role
+  needs `auto_configure`, because the first document of a case sets the constants
+  of its stream. The stack creates the role, so DX_DFIR's deploy has the same
+  change. The live gate starts a case as this account, and checks that it still
+  cannot change or delete what is in it.
+- `byakugan load` fails on a stream that was made without this contract's
+  templates, stops writing to it, and says what to do. Elasticsearch had guessed
+  the types of its fields, and such a load could end as `ok`.
 - The edge from a logon to its session is written once when the session it opened
   is the one it was asked from, as when a service of the system starts another. It
   was written twice, the same both times.

@@ -206,6 +206,9 @@ class _StubES(http.server.BaseHTTPRequestHandler):
             else:
                 self._json(404, {"error": "not_found"})
             return
+        if len(parts) == 2 and parts[1] == "_mapping" and parts[0] in st["mappings"]:
+            self._json(200, {f".ds-{parts[0]}-000001": {"mappings": st["mappings"][parts[0]]}})
+            return
         self._json(404, {"error": "not_found"})
 
     def do_PUT(self):
@@ -286,7 +289,7 @@ class _StubES(http.server.BaseHTTPRequestHandler):
 def es_stub():
     state = {"component": {}, "index": {}, "indices": {}, "bulk_calls": [], "bulk_queries": [],
             "puts": [], "kibana_imports": [], "spaces": {}, "space_calls": [], "fail_streams": set(),
-            "drop_bulk_items_when_filter_path": False}
+            "drop_bulk_items_when_filter_path": False, "mappings": {}}
     server = http.server.HTTPServer(("127.0.0.1", 0), _StubES)
     server.state = state
     t = threading.Thread(target=server.serve_forever, daemon=True)
@@ -400,8 +403,8 @@ def test_push_mode_one_stream_failing_is_partial(tmp_path, es_stub):
 
 
 def test_two_rows_of_one_id_are_one_document(tmp_path, es_stub):
-    """The engine writes the edge of a logon twice when the session that asked for
-    it is the one it opened. One document is right, and nothing failed."""
+    """A tree of an older engine has the edge of a logon twice when the session that
+    asked for it is the one it opened. One document is right, and nothing failed."""
     es_url, _state = es_stub
     car = str(tmp_path / "car")
     _build_tree(car, sources=("s1",))
@@ -415,6 +418,32 @@ def test_two_rows_of_one_id_are_one_document(tmp_path, es_stub):
     assert rel["documents"] == 2 * rel["created"] and rel["already_present"] == rel["created"] > 0
     assert rel["verified"] is True and rel["failed"] == 0
     assert summary["status"] == "ok" and summary["failed"] == 0
+
+
+@pytest.mark.parametrize(("mapping", "guessed"), [
+    ({"properties": {}}, True),                                                 # no template at all
+    ({"dynamic": "true", "properties": {}}, True),
+    ({"dynamic": "false", "_meta": {"note": "n"}, "properties": {}}, False),     # a stream of the contract
+    ({"dynamic": "strict", "properties": {}}, False),                           # its lookup index
+    ({"dynamic": "true", "_meta": {"note": "n"}, "properties": {}}, False),      # a site's logs-car@custom opened it
+])
+def test_a_stream_made_without_the_templates_is_a_failure(tmp_path, es_stub, mapping, guessed):
+    """Elasticsearch makes a stream at its first document, by the templates it has
+    then. Without the contract's it guesses the types, and takes every document:
+    the load has to say so, and to stop writing there."""
+    es_url, state = es_stub
+    _big_tree(str(tmp_path / "car"), 2500)
+    stream = "logs-car.process-default"
+    state["mappings"][stream] = mapping
+    summary = load.run(str(tmp_path / "car"), str(tmp_path / "out"), "default", es_url=es_url)
+    got = summary["streams"][stream]
+    if not guessed:
+        assert summary["status"] == "ok" and got["created"] == 2500 and got["verified"] is True
+        return
+    assert summary["status"] == "failed" and summary["processed"] == 0
+    assert got["failed"] == got["documents"] == 2500 and got["verified"] is False
+    assert got["created"] == 1000 and state["bulk_calls"] == [stream]           # the first chunk, and no more
+    assert "without this contract's templates" in got["errors"][0] and "--setup" in got["errors"][0]
 
 
 def test_push_mode_every_stream_failing_is_failed(tmp_path, es_stub):

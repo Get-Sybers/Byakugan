@@ -905,17 +905,20 @@ updated. What is worth knowing afterwards:
   and still ends with status `ok`, so the documents after it can be stored
   without their types. It has always been so. Making it a failure changes what
   the container reports, so it is a decision, not part of the restructure.
-- **The least-privilege loader cannot start a new case.** The first document of
-  a data stream fills in its `data_stream.*` constants, which Elasticsearch
-  counts as a change of the mapping, and the role `logs_car_writer`
-  (`create_doc`, `create_index`, `read`, `view_index_metadata`) may not make one:
-  every document of a new namespace is refused, in every stream but the lookup
-  index. A first load as the superuser works, and so do the loads into that
-  namespace after it, which is all the live gate used to try. The privilege
-  `auto_configure` fixes it: with it the loader starts a namespace, and still
-  cannot delete a document, overwrite one, or add a field to a mapping (tried on
-  Elasticsearch 9.5.4). The role is written in DX_DFIR
-  (`dxdfir_stack/vars/main.yml`) and in the `elastic-e2e` workflow.
+- **The least-privilege loader could not start a new case.** The first document
+  of a data stream fills in its `data_stream.*` constants, which Elasticsearch
+  counts as a change of the mapping, and the role `logs_car_writer` had no
+  privilege for one: every document of a new namespace was refused, in every
+  stream but the lookup index. It has `auto_configure` now, in the `elastic-e2e`
+  workflow and in DX_DFIR (`dxdfir_stack/vars/main.yml`). The live gate starts a
+  case as that account, and then tries what it must not do (steps F and G). Two
+  things to know:
+  - Without the templates, that role has every document stored in streams whose
+    types Elasticsearch guessed, where the old one lost most of them. So the
+    loader fails on such a stream and says what to do (step A2).
+  - The lookup index is a plain index, and there Elasticsearch lets whoever has
+    `create_doc` add a field to the mapping. The old role could do that too. It
+    changes no document.
 - **Documentation restates facts in many places.** The regeneration commands
   appear in about 15 documents and the repository layout in about 10. Three
   places still say the row header has eight columns; it has eleven.

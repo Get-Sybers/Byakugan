@@ -266,7 +266,8 @@ documents.
    one addition: permitting `--network <stack network>` when the tool's
    contract declares `network: optional` and the run enables it.
 2. **A least-privilege writer identity** (`byakugan_loader`), uSaid-style:
-   `create_doc` + `create_index` + `read`/`view_index_metadata` on
+   `create_doc` + `create_index` + `auto_configure` (a case's first document
+   sets its streams' constants) + `read`/`view_index_metadata` on
    `logs-car.*`, nothing else — evidence immutability enforced at the
    credential layer, not by convention. Template/saved-object setup runs once
    with the setup superuser, not with the loader identity. (Also retires a
