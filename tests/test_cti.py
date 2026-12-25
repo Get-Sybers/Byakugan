@@ -13,11 +13,11 @@ import uuid
 
 import pytest
 
-from byakugan.exchange import cli as stix_cli
-from byakugan.exchange import config, export, objects, opencti
-from byakugan.exchange.cti import indicators as ind
-from byakugan.exchange.cti import sightings as sg
-from byakugan.exchange.hits import flatten
+from SSOT.utils.stix_export.exchange import cli as stix_cli
+from SSOT.utils.stix_export.exchange import config, export, objects, opencti
+from SSOT.utils.stix_export.exchange.cti import indicators as ind
+from SSOT.utils.stix_export.exchange.cti import sightings as sg
+from SSOT.utils.stix_export.exchange.hits import flatten
 
 NOW = "2026-09-02T10:00:00.000Z"
 SCO_NS = uuid.UUID("00abedb4-aa42-466c-9c01-fed23315a9b7")

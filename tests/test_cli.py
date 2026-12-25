@@ -1,7 +1,7 @@
-"""The `byakugan` command (cli.py): the env-driven sub-tools the container
-contract drives — build, timeline, verify, car-vocab — each printing exactly
-one JSON summary line on stdout with the framework's exit codes, and the argv
-pass-through to the engine's own CLIs."""
+"""The `byakugan` command (go/cmd/byakugan): the env-driven sub-tools the
+container contract drives — build, timeline, verify, car-vocab — each printing
+exactly one JSON summary line on stdout with the framework's exit codes, and
+the argv pass-through to the engine's own CLIs."""
 import json
 import os
 import subprocess
@@ -9,7 +9,7 @@ import sys
 
 import pytest
 
-from byakugan import cli, verify
+from engine import carmodel, cli, command_binary
 from go_engine import _binary
 from processed_fixtures import write_framework_tree
 
@@ -35,19 +35,14 @@ def _summary(capsys):
 
 
 def _model_present() -> bool:
-    try:
-        from byakugan import carmodel
-        carmodel.load()
-    except Exception:                                        # noqa: BLE001 — submodule absent
-        return False
-    return True
+    return bool(carmodel.load())                             # the engine embeds its model
 
 
 @pytest.fixture
 def env(monkeypatch, tmp_path):
-    """A clean BYAKUGAN_* environment whose default output dir is a path that
-    does not exist (the host's /output is never touched)."""
-    monkeypatch.setattr(cli, "DEFAULT_OUT_DIR", str(tmp_path / "no-such-output"))
+    """A clean BYAKUGAN_* environment. The command's default output directory
+    is /output, which a test machine does not have: a test that leans on its
+    absence says so."""
     for key in list(os.environ):
         if key.startswith("BYAKUGAN_"):
             monkeypatch.delenv(key)
@@ -55,11 +50,9 @@ def env(monkeypatch, tmp_path):
 
 
 @pytest.fixture
-def vocab(monkeypatch):
-    # the vocabulary comes from the engine's own model (a submodule); the
-    # sub-tool's tally is tested without it, as test_verify does
-    monkeypatch.setattr(verify, "_model_actions",
-                        lambda: {"process": {"create", "terminate"}, "registry": {"add"}})
+def vocab():
+    """The vocabulary is the engine's own model: a row's action is held to it."""
+    assert {"create", "terminate"} <= set(carmodel.actions("process")) and "add" in carmodel.actions("registry")
 
 
 # --- verify -----------------------------------------------------------------
@@ -75,7 +68,7 @@ def test_verify_passes_a_sane_tree(tmp_path, env, vocab, capsys):
     assert (s["tool"], s["subtool"], s["status"], s["exit"]) == ("byakugan", "verify", "ok", 0)
     assert s["inputs"] == 1 and s["processed"] == 1 and s["failed"] == 0 and s["records"] == 1
     assert s["engine"]["passed"] > 0 and s["engine"]["failed"] == 0
-    assert s["engine"]["not_exercised"] == len(verify._OBJECTS)       # 12 objects + relationships
+    assert s["engine"]["not_exercised"] == len(carmodel.objects())       # 12 objects + relationships
     assert s["engine"]["os_families_total"] == 5
     assert "failures" not in s
     # the report: stderr, and verify.txt in the output dir
@@ -131,36 +124,19 @@ def test_verify_runs_without_a_writable_output_dir(tmp_path, env, vocab, capsys)
     """The output mount is optional for verify: an absent, read-only or
     not-a-directory default /output never stops the gate — it runs, reports on
     stderr only and lists no outputs."""
+    if os.path.exists(cli.DEFAULT_OUT_DIR):
+        pytest.skip(f"this machine has a {cli.DEFAULT_OUT_DIR}: the absent default cannot be shown here")
     env.setenv("BYAKUGAN_VERIFY_INPUT_DIR", str(_sane_tree(tmp_path)))
 
-    # absent: the env fixture's default does not exist (and is never created)
+    # absent: the default does not exist (and is never created)
     assert cli.main(["verify"]) == 0
     s, err = _summary(capsys)
     assert s["status"] == "ok" and s["outputs"] == []
     assert "CAR run-through passed" in err and "report on stderr only" in err
     assert not os.path.exists(cli.DEFAULT_OUT_DIR)
 
-    # read-only: the default exists (a mounted /output) but nothing can be
-    # written under it — the probe fails as it does on a read-only bind mount
-    ro = tmp_path / "ro-output"
-    ro.mkdir()
-    probe = cli._probe_writable
-    env.setattr(cli, "DEFAULT_OUT_DIR", str(ro))
-    env.setattr(cli, "_probe_writable",
-                lambda path: "Read-only file system" if path == str(ro) else probe(path))
-    assert cli.main(["verify"]) == 0
-    s, err = _summary(capsys)
-    assert s["status"] == "ok" and s["outputs"] == []
-    assert "Read-only file system" in err and "report on stderr only" in err
-    assert not (ro / "verify.txt").exists()
-    env.setattr(cli, "_probe_writable", probe)
-
-    # not a directory: the default path is a file
-    env.setattr(cli, "DEFAULT_OUT_DIR", str(tmp_path / "output-file"))
-    (tmp_path / "output-file").write_text("")
-    assert cli.main(["verify"]) == 0
-    s, err = _summary(capsys)
-    assert s["status"] == "ok" and s["outputs"] == [] and "report on stderr only" in err
+    # a default that is there but read-only, or that is a file, is the same:
+    # go/internal/contract, TestVerifyRunsWithoutAWritableOutputDir
 
 
 def test_verify_named_output_dir_must_be_writable(tmp_path, env, vocab, capsys):
@@ -175,8 +151,8 @@ def test_verify_named_output_dir_must_be_writable(tmp_path, env, vocab, capsys):
 
 def test_verify_is_dispatchable_from_the_command(tmp_path):
     """`byakugan verify` with nothing else — what the container ENTRYPOINT runs —
-    dispatches through __main__ to the env-driven sub-tool; `byakugan verify
-    <dir>` is the pass-through to the engine's own CLI."""
+    is the env-driven sub-tool of the Go command; `byakugan verify <dir>` is
+    the pass-through to the engine's own CLI."""
     if not _model_present():
         pytest.skip("the pinned CAR model (SSOT/model/sources/car) is not checked out")
     car = tmp_path / "car"
@@ -185,8 +161,7 @@ def test_verify_is_dispatchable_from_the_command(tmp_path):
     env = {k: v for k, v in os.environ.items() if not k.startswith("BYAKUGAN_")}
     env["BYAKUGAN_VERIFY_INPUT_DIR"] = str(car)
     env["BYAKUGAN_VERIFY_OUT_DIR"] = str(tmp_path / "out")
-    r = subprocess.run([sys.executable, "-m", "byakugan", "verify"], env=env,
-                       capture_output=True, text=True)
+    r = subprocess.run([command_binary(), "verify"], env=env, capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     lines = [line for line in r.stdout.splitlines() if line.strip()]
     assert len(lines) == 1, r.stdout
@@ -195,7 +170,7 @@ def test_verify_is_dispatchable_from_the_command(tmp_path):
     assert "CAR run-through passed" in r.stderr
     assert (tmp_path / "out" / "verify.txt").is_file()
 
-    r = subprocess.run([sys.executable, "-m", "byakugan", "verify", str(car)], env=env,
+    r = subprocess.run([command_binary(), "verify", str(car)], env=env,
                        capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     assert "CAR run-through passed" in r.stdout                     # the engine CLI's own stdout
@@ -255,26 +230,6 @@ def test_engine_rejecting_its_arguments_is_a_config_error(tmp_path, env, capsys)
     assert s["status"] == "config_error" and "exited 2" in s["error"]
 
 
-def test_run_engine_maps_system_exit():
-    def raising(code):
-        def main(_argv):
-            raise SystemExit(code)
-        return main
-
-    assert cli.run_engine(lambda _argv: 1, [])[0::2] == (1, None)     # the engine's own verdict
-    assert cli.run_engine(raising(0), [])[0::2] == (0, None)          # SystemExit(0): success
-    assert cli.run_engine(raising(None), [])[0::2] == (0, None)       # SystemExit(): success
-    rc, _out, message = cli.run_engine(raising(2), ["--bad"])
-    assert rc == 2 and message == "engine exited 2 (rejected arguments: --bad)"
-    rc, _out, message = cli.run_engine(raising("byakugan-parse not found"), [])
-    assert rc is None and message == "byakugan-parse not found"       # the engine's fail-fast message
-
-    def prints(_argv):
-        print('{"ok": true}')
-        return 0
-    assert cli.run_engine(prints, []) == (0, '{"ok": true}\n', None)  # stdout captured
-
-
 # --- the dispatcher ---------------------------------------------------------
 
 def test_no_subtool_is_a_config_error(env, capsys):
@@ -297,7 +252,7 @@ def test_car_vocab_is_the_model_vocabulary(env, capsys):
         pytest.skip("the pinned CAR model (SSOT/model/sources/car) is not checked out")
     assert cli.main(["car-vocab"]) == 0
     vocab, _err = _summary(capsys)
-    assert set(vocab) >= set(verify._OBJECTS)
+    assert set(vocab) >= set(carmodel.objects())
     assert "create" in vocab["process"]
 
 
@@ -367,6 +322,4 @@ def test_cti_pull_batch_needs_no_input_mount(env, tmp_path, capsys):
 
 
 def test_exchange_passthrough_uses_the_exchange_cli(env):
-    with pytest.raises(SystemExit) as e:
-        cli.main(["cti-pull", "--since", "yesterday"])   # the exchange's own argv validation
-    assert e.value.code == 2
+    assert cli.main(["cti-pull", "--since", "yesterday"]) == 2   # the exchange's own argv validation

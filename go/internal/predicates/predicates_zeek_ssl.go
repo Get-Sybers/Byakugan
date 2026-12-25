@@ -1,4 +1,4 @@
-// The byakugan/mappings/zeek_ssl.py gate — zeek_ssl_is_tls.
+// The SSOT/utils/generator/mappings/zeek_ssl.py gate — zeek_ssl_is_tls.
 //
 // An ssl.log row is CAR-worthy once it identifies the TLS connection it
 // observed — a `uid` (the flow it IS) or the requested `server_name` (the SNI).

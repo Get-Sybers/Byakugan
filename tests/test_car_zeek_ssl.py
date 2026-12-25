@@ -8,7 +8,7 @@ the bare conn flow of the same uid, so the connection to 100.101.0.42 reads as
 scoring-c2.berylia.org from its own TLS handshake (the other half of the DNS
 work: DNS gives domain↔IP, the SNI gives the domain directly on the flow).
 """
-from byakugan import enrich
+from engine import enrich
 from go_engine import go_normalize
 
 # a real ssl.json record shape (DFIRdump FOR_200 capture): the berylia.org C2

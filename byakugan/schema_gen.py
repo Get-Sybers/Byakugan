@@ -1,1 +1,0 @@
-../SSOT/utils/generator/schema_gen.py

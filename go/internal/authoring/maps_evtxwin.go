@@ -1,7 +1,7 @@
 package authoring
 
 // evtx_windows — Windows event logs beyond Sysmon → user_session / service /
-// process (Go-native port of byakugan/mappings/evtx_windows.py):
+// process (Go-native port of SSOT/utils/generator/mappings/evtx_windows.py):
 //   - evtx_security_sessions : Security 4624/4634/4647/4779/4778/4800/4801 → user_session
 //   - evtx_services          : System 7045 / Security 4697 → service/create
 //   - evtx_process           : Security 4688 → process/create

@@ -3,7 +3,7 @@ import os
 
 import pytest
 
-from byakugan import pipeline
+from engine import pipeline
 # phase 4c: the CAR assertions run against the GO engine (byakugan-parse), the
 # same path pipeline.parse_events drives — not the retired Python normalize().
 from go_engine import go_normalize, iter_jsonl

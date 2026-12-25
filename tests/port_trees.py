@@ -1,7 +1,7 @@
-"""Trees described as data, for the parity vectors of the stages that read a
-written tree. A recorder writes a tree from its entries, asks the Python
-engine about it, and stores the entries with the answer; the Go test writes
-the same tree (go/internal/treetest) and asks the Go engine.
+"""Trees described as data, for the vectors of the stages that read a written
+tree. A recorder wrote a tree from its entries, asked the Python engine about
+it, and stored the entries with the answer; a test writes the same tree (here,
+and go/internal/treetest in Go) and asks the Go engine.
 
 An entry is one of:
 
@@ -32,7 +32,7 @@ def write_tree(root: str, entries: list[dict]) -> None:
                 fh.write(bytes.fromhex(e["hex"]))
         else:
             with open(path, "w", encoding="utf-8", newline="") as fh:
-                fh.write(e["text"])
+                fh.write(e.get("text", ""))       # a file that only has to be there is empty
 
 
 def jsonl(*rows) -> str:

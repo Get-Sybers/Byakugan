@@ -1,8 +1,8 @@
 """A1 — user-from-path across the disk maps that previously left `user` null.
 
 The Vista+ per-user convention: an artefact read out of ``\\Users\\<name>\\``
-belongs to that account. ``recmd.py`` already mined the hive path this way; A1
-adds the shared ``_common.user_from_path`` marker to the plaso registry,
+belongs to that account. The RECmd map already mined the hive path this way; A1
+adds the same marker (the first group of a pattern over the path) to the plaso registry,
 userassist, shellbag/MRU shell-item, LNK and Recycle-Bin maps so the account
 that was sitting in the path is now the canonical ``user`` — the pipeline's #1
 disk-artefact win (userassist ~151 rows, registry ~31k rows on LoneWolf).

@@ -1,14 +1,12 @@
-"""The Go verify package (go/internal/verify) against the Python run-through it ports.
+"""The Go run-through against the record of the Python one it replaced.
 
-- the committed vectors are what byakugan/verify.py answers today;
-- the Go binary's verify command gives, for every recorded tree, the report
-  the Python module gives, with the same exit code: 0 when every check passed,
-  1 when one failed, 2 when the directory holds no tree;
-- it stops where the Python module raises;
-- for the trees the Python pipeline builds from every test source, and for
-  all of them read as one, the two print the same report.
+- the binary gives the report recorded from the Python run-through before it
+  was retired for every tree in the vectors, and stops where that one raised;
+- real builds (tests/port_sources.py) get the report the record holds;
+- the tree is named anywhere on the command line.
 
-`go test ./internal/verify` replays the vectors without Python.
+The Go unit tests replay the same vectors against the package; these drive the
+built binary.
 """
 from __future__ import annotations
 
@@ -17,30 +15,17 @@ import subprocess
 
 import pytest
 
-import gen_go_verify_vectors as gen
+import golden
 import port_sources
-from byakugan import verify
+import vectors
 from go_engine import _binary
 from port_trees import ROOT, write_tree
 
-_DOC = gen.build()
+_DOC = vectors.load("verify")
 
 
 def _go(*argv: str) -> subprocess.CompletedProcess:
     return subprocess.run([_binary(), "verify", *argv], capture_output=True, text=True, encoding="utf-8")
-
-
-def _python(tree: str, capsys) -> tuple[int, str, str]:
-    """python -m byakugan.verify TREE: its exit code and what it printed."""
-    capsys.readouterr()
-    code = verify.main([tree])
-    out = capsys.readouterr()
-    return code, out.out, out.err
-
-
-def test_committed_vectors_are_what_the_python_run_through_answers():
-    with open(gen.VECTORS, encoding="utf-8") as fh:
-        assert fh.read() == gen.render(), "run python tests/gen_go_verify_vectors.py"
 
 
 @pytest.mark.parametrize("tree", _DOC["trees"], ids=lambda t: t["name"])
@@ -57,22 +42,23 @@ def test_binary_reports_the_recorded_trees(tree, tmp_path):
 
 
 @pytest.mark.parametrize("tree", _DOC["error_trees"], ids=lambda t: t["name"])
-def test_binary_stops_where_the_python_run_through_raises(tree, tmp_path):
+def test_binary_stops_where_the_python_run_through_raised(tree, tmp_path):
     write_tree(str(tmp_path), tree["entries"])
     proc = _go(str(tmp_path))
     assert (proc.returncode, proc.stdout) == (1, "")
     assert "unhashable type" in proc.stderr
 
 
-def test_real_builds_get_the_same_report_from_both(tmp_path, monkeypatch, capsys):
-    builds = port_sources.python_builds(tmp_path, monkeypatch, derive_pass=True)
-    trees = [b.car_dir for b in builds] + [str(tmp_path), str(tmp_path / "absent")]
+def test_real_builds_get_the_report_recorded(tmp_path):
+    builds = port_sources.builds(tmp_path, derive_pass=True)
+    trees = [(b.name, b.car_dir) for b in builds] + [("no-tree", str(tmp_path)), ("absent", str(tmp_path / "absent"))]
     exercised = set()
-    for tree in trees:
-        code, out, err = _python(tree, capsys)
+    for name, tree in trees:
         proc = _go(tree)
-        assert (proc.returncode, proc.stdout, proc.stderr) == (code, out, err), tree
-        exercised.update(line.split()[1] for line in out.splitlines() if line.startswith("── ") and "(car_" in line)
+        stood_in = [text.replace(os.path.realpath(str(tmp_path)), ROOT).replace(str(tmp_path), ROOT)
+                    for text in (proc.stdout, proc.stderr)]
+        golden.check("verify", name, {"code": proc.returncode, "report": stood_in[0], "stderr": stood_in[1]})
+        exercised.update(line.split()[1] for line in proc.stdout.splitlines() if line.startswith("── ") and "(car_" in line)
     # the sources between them put rows in most of the objects, so most checks ran on real rows
     assert len(exercised) >= 9, sorted(exercised)
 

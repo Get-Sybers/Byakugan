@@ -9,8 +9,8 @@ import urllib.parse
 
 import pytest
 
-from byakugan import cli, store, superset
-from byakugan.elastic import load, projection
+from engine import cli, superset, write_events, write_rows
+from elastic.loader import load, projection
 
 
 # --------------------------------------------------------------------------- #
@@ -41,20 +41,14 @@ def _build_tree(root, sources=("sysmon1", "sysmon2")):
         d = os.path.join(root, name)
         os.makedirs(d, exist_ok=True)
         events = _events(f"HOST{i}", f"{name}-")
-        st = store.CarStore()
-        st.insert_events(events)
-        st.export_jsonl(d)
-        sup = superset.SupersetStore()
-        sup.insert_edges(superset.edges_from_events(events))
-        sup.insert_inferred_nodes([
+        write_events(d, events)
+        superset.build_from_events(d, events)                # the declared edges, written by the engine
+        write_rows(os.path.join(d, "car_inferred.jsonl"), [    # an inferred node made up for the loader to read
             {"node_id": f"{name}-inferred-1", "source_host": f"HOST{i}", "object": "process",
              "identity_key": "guid", "identity_value": f"{name}-ghost",
              "reason": "reconstructed", "method": "native_guid",
              "corroborated_by": [f"{name}-P1"], "properties": {"pid": 42},
-             "first_seen": "2020-01-01T00:00:02Z", "last_seen": "2020-01-01T00:00:02Z"}])
-        sup.export_jsonl(d)
-        sup.export_inferred_jsonl(d)
-        sup.close()
+             "first_seen": "2020-01-01T00:00:02Z", "last_seen": "2020-01-01T00:00:02Z"}], superset.INFERRED_COLUMNS)
     return root
 
 
@@ -345,8 +339,8 @@ def test_push_mode_es_url_scheme_is_plain_http_not_https(tmp_path, es_stub):
     makes that contract explicit rather than incidental: every `es_stub` push
     test above already runs over http (the stub only ever serves plain HTTP),
     proving it end to end; this test just names why that is safe. `load.run`
-    always builds a TLS `ssl_context` (`byakugan.elastic._http.ssl_context`, shared
-    with `byakugan.timeline --elastic`) regardless of `--es-url`'s scheme —
+    always builds a TLS `ssl_context` (`elastic.loader._http.ssl_context`, shared
+    with `go/internal/timeline --elastic`) regardless of `--es-url`'s scheme —
     `urllib` simply never consults an SSL context for a plain http:// request,
     so passing one is harmless and pushing to an http:// stack works exactly
     like pushing to an https:// one would."""
@@ -520,7 +514,6 @@ def _summary(capsys):
 
 @pytest.fixture
 def env(monkeypatch, tmp_path):
-    monkeypatch.setattr(cli, "DEFAULT_OUT_DIR", str(tmp_path / "no-such-output"))
     for key in list(os.environ):
         if key.startswith("BYAKUGAN_"):
             monkeypatch.delenv(key)

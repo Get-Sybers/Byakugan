@@ -13,7 +13,7 @@ produces for the same event.
 import json
 import os
 
-from byakugan import enrich
+from engine import enrich
 from go_engine import go_normalize
 
 _FIX = os.path.join(os.path.dirname(__file__), "fixtures")

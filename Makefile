@@ -8,7 +8,7 @@ PREK_CONFIG := .github/.pre-commit-config.yaml
 GO_MODULES := go go/l1physical go/anamnesis
 
 .DEFAULT_GOAL := help
-.PHONY: help setup build regen drift test test-py test-go conform lint docs-lint check ci clean
+.PHONY: help setup build regen drift golden test test-py test-go conform lint docs-lint check ci clean
 
 help: ## list the targets
 	@awk -F':.*## ' '/^[a-z-]+:.*## /{printf "  %-10s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -26,53 +26,33 @@ build: ## the Go engine and its two SQLite readers (go/bin/)
 # SSOT/model/generate.py comes before schema_gen: schema_gen reads the SSOT/model/car,
 # SSOT/model/superset and SSOT/model/relationships snapshots it writes.
 regen: ## regenerate every generated layer, in dependency order, then run drift
-	$(PYTHON) -m byakugan.build_data_model --write-go-model
-	$(PYTHON) -m byakugan.gen_sources --write-go
+	$(PYTHON) -m SSOT.utils.generator.build_data_model --write-go-model
+	$(PYTHON) -m SSOT.utils.generator.gen_sources --write-go
 	$(PYTHON) SSOT/utils/generator/go_inputs.py
 	$(MAKE) -C go gen-ir
 	$(PYTHON) SSOT/utils/generator/sigma_fields.py
-	$(PYTHON) tests/gen_go_store_vectors.py
-	$(PYTHON) tests/gen_go_anamnesis_vectors.py
-	$(PYTHON) tests/gen_go_fold_vectors.py
-	$(PYTHON) tests/gen_go_nativeids_vectors.py
-	$(PYTHON) tests/gen_go_enrich_vectors.py
-	$(PYTHON) tests/gen_go_superset_vectors.py
-	$(PYTHON) tests/gen_go_derive_vectors.py
-	$(PYTHON) tests/gen_go_pipeline_vectors.py
-	$(PYTHON) tests/gen_go_verify_vectors.py
-	$(PYTHON) tests/gen_go_timeline_vectors.py
-	$(PYTHON) tests/gen_go_crosssource_vectors.py
-	$(PYTHON) tests/gen_go_analytics_vectors.py
-	$(PYTHON) tests/gen_go_sigma_vectors.py
 	$(PYTHON) SSOT/model/generate.py
-	$(PYTHON) -m byakugan.schema_gen
+	$(PYTHON) -m SSOT.utils.generator.schema_gen
 	$(PYTHON) SSOT/model/projection/render_elastic.py
 	$(MAKE) drift
+
+# Not part of regen: the record is what the engine is held to, so it moves only
+# when a change to what the engine writes is meant. Review the diff it leaves.
+golden: build ## record again what the engine writes for the real sources (tests/golden/), after a change that is meant
+	rm -rf tests/golden
+	BYAKUGAN_RECORD_GOLDEN=1 $(PYTHON) -m pytest -q -p no:cacheprovider tests/test_go_*.py
 
 drift: ## every drift gate and validator: the generated layers match their sources
 	$(MAKE) -C go gen-ir-check ir-check
 	$(MAKE) -C go/l1physical ddl-check
-	$(PYTHON) -m byakugan.build_data_model --check-go-model
-	$(PYTHON) -m byakugan.gen_sources --check-go
+	$(PYTHON) -m SSOT.utils.generator.build_data_model --check-go-model
+	$(PYTHON) -m SSOT.utils.generator.gen_sources --check-go
 	$(PYTHON) SSOT/utils/generator/go_inputs.py --check
 	$(PYTHON) SSOT/utils/generator/sigma_fields.py --check
-	$(PYTHON) tests/gen_go_store_vectors.py --check
-	$(PYTHON) tests/gen_go_anamnesis_vectors.py --check
-	$(PYTHON) tests/gen_go_fold_vectors.py --check
-	$(PYTHON) tests/gen_go_nativeids_vectors.py --check
-	$(PYTHON) tests/gen_go_enrich_vectors.py --check
-	$(PYTHON) tests/gen_go_superset_vectors.py --check
-	$(PYTHON) tests/gen_go_derive_vectors.py --check
-	$(PYTHON) tests/gen_go_pipeline_vectors.py --check
-	$(PYTHON) tests/gen_go_verify_vectors.py --check
-	$(PYTHON) tests/gen_go_timeline_vectors.py --check
-	$(PYTHON) tests/gen_go_crosssource_vectors.py --check
-	$(PYTHON) tests/gen_go_analytics_vectors.py --check
-	$(PYTHON) tests/gen_go_sigma_vectors.py --check
-	$(PYTHON) -m byakugan.spindle --check
+	$(PYTHON) -m SSOT.utils.generator.spindle --check
 	$(PYTHON) SSOT/model/generate.py --check
-	$(PYTHON) -m byakugan.schema_gen --check
-	$(PYTHON) -m byakugan.conform --strict
+	$(PYTHON) -m SSOT.utils.generator.schema_gen --check
+	$(PYTHON) -m SSOT.utils.generator.conform --strict
 	$(PYTHON) SSOT/model/projection/validate.py
 	$(PYTHON) SSOT/model/projection/render_elastic.py --check
 	$(PYTHON) SSOT/utils/stix_validator/validate.py

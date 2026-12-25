@@ -6,7 +6,7 @@ source's properties superset-filled, the homeless values in `native`);
 car_relationships.jsonl holds the RELATIONSHIP instances in both classes
 (declared cascade edges, derived strong-identity links), and car_inferred.jsonl
 the reconstructed `inferred_node` rows (the content-keyed attribution layer is
-recomputed from the events themselves — derive.content_entities). This module
+recomputed from the events themselves by the engine: tree.content_entities). This module
 reads those — and nothing else, no SQLite anywhere — and projects them as STIX
 2.1 at export time: there is no second extraction path, no parser-side STIX,
 nothing a re-export could disagree with.
@@ -29,7 +29,7 @@ nothing a re-export could disagree with.
                     recovery): flagged, corroborated, referenced by derived SROs
                     only — never an SCO, never inside an observed-data
 
-The BEHAVIOUR layer (analytics.py, the third pillar — flag TTPs) is projected
+The BEHAVIOUR layer (the engine's analytics, the third pillar — flag TTPs) is projected
 into the same id space: the finished events are read back through the runnable
 MITRE CAR analytics, and each hit becomes STIX:
 
@@ -70,7 +70,7 @@ owning_guid -> process.entity_id (the acting process; on a process row the guid
 itself unless owning_guid is set), parent_guid -> the parent, native ->
 car.native (here x_car_native). The contract is SSOT/model/stix/.
 
-    python -m byakugan.stix export <car-dir> [--out FILE] [--case ID]
+    python -m SSOT.utils.stix_export.stix export <car-dir> [--out FILE] [--case ID]
 """
 from __future__ import annotations
 
@@ -84,7 +84,9 @@ import sys
 import uuid
 from collections import Counter, defaultdict
 
-from . import derive, enrich, store, superset
+# the built tree and the published model, and what only the engine computes
+# (content entities, the analytics, behaviour hits), asked of its binary
+from .. import tree
 # the ATT&CK airway: techniques are REFERENCED by MITRE's authoritative
 # attack-pattern ids (revoked-by substitution included), never minted here
 from .exchange.attack_index import load_attack_index
@@ -93,11 +95,26 @@ from .exchange.attack_index import load_attack_index
 # top-level property list
 from .exchange.objects import (EVIDENCE_EXTENSION_ID, EVIDENCE_EXTENSION_OBJECTS,
                                EVIDENCE_PROPERTIES, evidence_extension_definition)
-# the id recipe — the §2.9 namespace, the project namespace, canonical JSON — is
-# SHARED with the CAR row identity (ids.py); re-exported here so stix.STIX_NS /
-# stix.CAR_NS / stix.canonical_json keep their meaning for every consumer
-from .ids import CAR_NS, STIX_NS, canonical_json  # noqa: F401
-from .normalize import parse_ts as _parse_ts  # the one tolerant ISO-8601 parser
+
+_parse_ts = tree.parse_ts  # the one tolerant ISO-8601 parser
+
+# The id recipe: the §2.9 namespace, the project namespace, canonical JSON.
+# The engine mints the CAR row identity the same way, one level under CAR_NS
+# (go/internal/ids); SSOT/utils/generator/conform.py holds the two in step.
+# STIX 2.1 §2.9: the namespace every spec-deterministic SCO id is minted under
+STIX_NS = uuid.UUID("00abedb4-aa42-466c-9c01-fed23315a9b7")
+# the project namespace: case-scoped STIX ids hang off it (case_ns = uuid5(CAR_NS, "case|<case>"))
+# This string SEEDS every deterministic id that is minted: changing it re-mints
+# every id ever issued, so it only moves with a major version. A seed, not a link.
+CAR_NS_URL = "https://github.com/Get-Sybers/Byakugan/stix"
+CAR_NS = uuid.uuid5(uuid.NAMESPACE_URL, CAR_NS_URL)
+
+
+def canonical_json(props: dict) -> str:
+    """The ID-contributing properties as §2.9 canonical JSON (sorted keys, no
+    whitespace, UTF-8): RFC 8785 for the string values this export contributes."""
+    return json.dumps(props, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
 
 SPEC = "2.1"
 EPOCH = "1970-01-01T00:00:00.000Z"
@@ -172,7 +189,9 @@ OBJECTS = {
 }
 
 _MISSING = (None, "")
-_HEADER = set(store.HEADER) | {"car_object", "native", "event_id"}
+_HEADER = set(tree.header()) | {"car_object", "native", "event_id"}
+# a relationship row that names no class is one the build declared
+DECLARED = "declared"
 # bundle ordering: identity, the extension definition, SCOs (default 1),
 # observations, inferred nodes, SROs, then the BEHAVIOUR layer — the detection
 # catalogue (indicator) and the behaviour timeline (sighting). ATT&CK
@@ -277,12 +296,11 @@ def behaviour_catalogue(analytics_list) -> dict:
 
 
 def _load_runnable_analytics() -> list:
-    """The pinned CAR analytics, or [] when the submodule / pyyaml is unavailable
-    (the behaviour layer is additive — a missing corpus must not break export)."""
+    """The pinned CAR analytics as the engine compiled them, or [] when its
+    binary is not there (the behaviour layer is additive)."""
     try:
-        from . import analytics as _an
-        return _an.load_analytics()
-    except (ImportError, SystemExit):
+        return list(tree.analytics_catalogue())
+    except SystemExit:
         return []
 
 
@@ -386,7 +404,7 @@ class _Row:
         return v
 
     def int(self, f: str):
-        i = enrich._to_int(self.ev.get(f))  # noqa: SLF001 — hex-tolerant, as the cascade reads pids
+        i = tree.to_int(self.ev.get(f))          # hex-tolerant, as the engine reads pids
         if i is not None:
             self.used.add(f)
         return i                                 # unparseable: stays verbatim under x_car_fields
@@ -419,13 +437,13 @@ class _Ctx:
 
 def _hashes(r: _Row) -> dict:
     """The row's accepted hash fields as STIX `hashes` (lower-case hex), by the
-    same identity rule derive.py keys content nodes with."""
-    rule = derive.rules()["identities"]["hash"]
+    same identity rule the engine keys content nodes with."""
+    rule = tree.identity("hash")
     out = {}
     for f, algo in HASH_FIELDS.items():
         v = r.peek(f)
-        if v is not None and derive._accepts(rule, v):  # noqa: SLF001
-            out[algo] = derive._normalize(rule, v)      # noqa: SLF001
+        if v is not None and tree.accepts(rule, v):
+            out[algo] = tree.normalize(rule, v)
             r.used.add(f)
     return out
 
@@ -521,9 +539,9 @@ class Projection:
         REAL account SID by derive's identity rule; else a per-host instance."""
         if ident is None and name is None:
             return None
-        rule = derive.rules()["identities"]["sid"]
-        if ident is not None and derive._accepts(rule, ident):  # noqa: SLF001
-            sid = derive._normalize(rule, ident)                 # noqa: SLF001
+        rule = tree.identity("sid")
+        if ident is not None and tree.accepts(rule, ident):
+            sid = tree.normalize(rule, ident)
             uid = global_id("user-account", {"user_id": sid})
             # PURE (contract v6): the global SID-keyed account carries core
             # properties only; login aggregates stay case-scoped.
@@ -615,12 +633,11 @@ class Projection:
         return rid
 
     # -- the content layer (superset content_node / entity_ref, from the events)
-    def content(self, events: list[dict]) -> None:
-        """The content-keyed entities: derive's content pass over the same
+    def content(self, nodes: list[dict], refs: list[dict]) -> None:
+        """The content-keyed entities: the engine's content pass over the same
         events (one node per algorithm/value), the hash nodes one record
         co-references UNIONED into one file carrying all its hashes, whose id is
         the §2.9 one; real-SID nodes become the global user-accounts."""
-        nodes, refs = derive.content_entities(events)
         by_id = {n["node_id"]: n for n in nodes}
         parent: dict[str, str] = {}
 
@@ -817,7 +834,7 @@ class Projection:
         if not verb:
             self.stats["relationships_unmapped"] += 1
             return
-        cls = e.get("class") or superset.DECLARED
+        cls = e.get("class") or DECLARED
         inf = e.get("inferred_end")
         host = e.get("source_host")
         s = self._end(host, e.get("source_object"), e.get("source_guid"), inf == "source", e)
@@ -1158,9 +1175,24 @@ def _b_thread(p: Projection, r: _Row, c: _Ctx) -> str:
     return tid
 
 
+def _values(v) -> list:
+    """A column's value as a list: a real list, a list written as JSON text,
+    or the one scalar. What is missing is left out."""
+    if v in _MISSING:
+        return []
+    if isinstance(v, str) and v.startswith("["):
+        try:
+            v = json.loads(v)
+        except ValueError:
+            return [v]
+    if isinstance(v, (list, tuple)):
+        return [x for x in v if x not in _MISSING]
+    return [v]
+
+
 def _split(v) -> list:
     out = []
-    for x in derive._values(v):  # noqa: SLF001 — a list column, JSON text or scalar
+    for x in _values(v):
         out.extend(s.strip() for s in re.split(r"[;,]", str(x)) if s.strip())
     return out
 
@@ -1199,13 +1231,17 @@ _BUILDERS = {"authentication": _b_authentication, "driver": _b_driver, "email": 
 # --------------------------------------------------------------------------- #
 def project(events: list[dict], edges: list[dict] = (), inferred_nodes: list[dict] = (),
             case: str = "default", as_of: str | None = None,
-            behaviour_hits: list | None = None, analytics_list: list | None = None) -> tuple[dict, dict]:
+            behaviour_hits: list | None = None, analytics_list: list | None = None,
+            content: tuple[list[dict], list[dict]] | None = None) -> tuple[dict, dict]:
     """The bundle + a summary from in-memory stores: the enriched events (native
     as _native), superset relationship rows, inferred_node rows. `as_of` is the
     `created` stamp for objects that carry no evidence time (default: the
     latest evidence time, so a re-export is byte-identical).
 
-    `behaviour_hits` (analytics.BehaviourHit list, computed from the same events)
+    `content` is the events' content entities, (nodes, references), where the
+    caller has them already; otherwise the engine is asked for them.
+
+    `behaviour_hits` (the engine's behaviour hits, computed from the same events)
     add the behaviour layer — the attack-pattern / indicator catalogue and the
     sightings; the timeline is projected only when hits are supplied (the SCO /
     observation / relationship projection is unchanged when they are not)."""
@@ -1213,7 +1249,7 @@ def project(events: list[dict], edges: list[dict] = (), inferred_nodes: list[dic
         stamps = [stix_ts(x.get("timestamp")) for x in list(events) + list(edges)]
         as_of = max([s for s in stamps if s], default=EPOCH)
     p = Projection(case, as_of)
-    p.content(events)
+    p.content(*(content if content is not None else tree.content_entities(events=events)))
     for ev in events:
         p.row(ev)
     for n in inferred_nodes:
@@ -1241,27 +1277,21 @@ def load(car_dir: str) -> tuple[list[dict], list[dict], list[dict]]:
     tree is still exportable)."""
     if not glob.glob(os.path.join(car_dir, "car_*.jsonl")):
         raise SystemExit(f"no materialised CAR under {car_dir!r}")
-    events = derive.load_events(car_dir)
-    edges = list(store.read_jsonl(os.path.join(car_dir, "car_relationships.jsonl")))
-    nodes = list(store.read_jsonl(os.path.join(car_dir, "car_inferred.jsonl")))
+    events = tree.read_events(car_dir)
+    edges = list(tree.read_jsonl(os.path.join(car_dir, "car_relationships.jsonl")))
+    nodes = list(tree.read_jsonl(os.path.join(car_dir, "car_inferred.jsonl")))
     return events, edges, nodes
 
 
-def _behaviour_pass(events: list[dict]) -> tuple[list | None, list | None]:
-    """(runnable analytics, behaviour hits) over the events `load()` already
-    read — the third pillar, projected from the SAME in-memory events this
-    export is adjacent to (analytics.flag_rows, not a second read of the
-    materialised tree via flag_store). Both None when the corpus is
-    unavailable: the behaviour layer is additive and must never break a STIX
-    export."""
+def _behaviour_pass(events: list[dict] | None = None,
+                    car_dir: str | None = None) -> tuple[list | None, list | None]:
+    """(the analytics, the behaviour hits) over the events, or over the tree
+    they were read from: the third pillar. The analytics are the engine's, and
+    its binary runs them. Both None when it cannot: the behaviour layer is
+    additive and must never break a STIX export."""
     try:
-        from . import analytics as _an
-        ans = _an.load_analytics()
-        rows_by_object: dict[str, list[dict]] = defaultdict(list)
-        for ev in events:
-            rows_by_object[ev["car_object"]].append(ev)
-        return ans, _an.flag_rows(rows_by_object, ans)
-    except (ImportError, SystemExit):
+        return list(tree.analytics_catalogue()), tree.behaviour_hits(events=events, car_dir=car_dir)
+    except SystemExit:
         return None, None
 
 
@@ -1271,9 +1301,11 @@ def export(car_dir: str, out_path: str | None = None, case: str | None = None,
     tree. `case` scopes the instance ids (default: the car directory's name)."""
     case = case or os.path.basename(os.path.abspath(car_dir.rstrip("/\\"))) or "default"
     events, edges, nodes = load(car_dir)
-    ans, hits = _behaviour_pass(events)
+    # the engine reads the same tree for what it computes
+    ans, hits = _behaviour_pass(car_dir=car_dir)
     bundle, summary = project(events, edges, nodes, case=case, as_of=as_of,
-                              behaviour_hits=hits, analytics_list=ans)
+                              behaviour_hits=hits, analytics_list=ans,
+                              content=tree.content_entities(car_dir=car_dir))
     out_path = out_path or os.path.join(car_dir, "stix_bundle.json")
     with open(out_path, "w", encoding="utf-8") as fh:
         json.dump(bundle, fh, ensure_ascii=False, default=str)
@@ -1284,7 +1316,7 @@ def export(car_dir: str, out_path: str | None = None, case: str | None = None,
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="byakugan.stix",
+    ap = argparse.ArgumentParser(prog="SSOT.utils.stix_export.stix",
                                  description="STIX 2.1, derived from a source's stores at export")
     sub = ap.add_subparsers(dest="cmd", required=True)
     ex = sub.add_parser("export", help="derive <car-dir>/stix_bundle.json from the materialised CAR tree")

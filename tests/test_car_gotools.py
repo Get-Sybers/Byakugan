@@ -9,7 +9,7 @@ source paths are rewritten, to the shape a mounted image gives them.
 import json
 import os
 
-from byakugan import pipeline
+from engine import pipeline
 from go_engine import go_events, go_normalize
 
 _RB = {"SourceName": "/input/_Recycle.Bin/S-1-5-21-1-2-3-1001/_IQ3K5N7.docx", "FileType": "$I",

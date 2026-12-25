@@ -1,7 +1,7 @@
 package authoring
 
 // plaso_fs_extra — Plaso filesystem/file artefacts → CAR file (Go-native port of
-// byakugan/mappings/plaso_fs_extra.py). Three keys:
+// SSOT/utils/generator/mappings/plaso_fs_extra.py). Three keys:
 //   - plaso_fseventsd : macos:fseventsd:record → file/modify
 //   - plaso_pecoff    : pe_coff:file → time-free file ENTITY (every PE stamp is
 //                       internal to the binary); up to three variants per PE

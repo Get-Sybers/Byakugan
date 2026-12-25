@@ -34,7 +34,7 @@ image, or DX_DFIR's `dxdfir_stack` role, which deploys such a tree verbatim).
 This is a RENDERER, not a decision-maker: every field, type and rationale
 comes from the contract files above (validate.py is what keeps THOSE in step
 with the CAR model — run it first). Nothing here talks to a live cluster;
-`byakugan.elastic.load` is what PUTs the templates and creates the space.
+`elastic.loader.load` is what PUTs the templates and creates the space.
 
 Dependencies: pyyaml only.
 
@@ -131,7 +131,7 @@ def _component_meta(contract: dict, extra_sources: list[str]) -> dict:
 
 
 # --------------------------------------------------------------------------- #
-# The common header — byakugan/store.py HEADER, conventions.yml common_header.
+# The common header — go/internal/store HEADER, conventions.yml common_header.
 # Hardcoded (rather than derived) because the CAR-name aliases and the
 # verbatim-timestamp companion (car.timestamp) are RENDERING conventions this
 # phase introduces, not structured data conventions.yml itself carries; every
@@ -355,7 +355,7 @@ def render_rel_lookup(doc: dict, contract: dict) -> dict:
 # search + Lens histogram + the dashboard, the dashboard LAST in its file —
 # test_kibana_assets.py enforces it). A space directory is imported as one
 # payload (every *.ndjson concatenated, the way DX_DFIR's dxdfir_stack role
-# and byakugan.elastic.load both do it), so a reference may cross files.
+# and elastic.loader.load both do it), so a reference may cross files.
 # typeMigrationVersion 8.9.0 + coreMigrationVersion 8.8.0 go on the LENS
 # object only: without them Kibana 9.5.3 runs the legacy lens migration
 # chain over this modern hand-authored state and the import 500s (falsified

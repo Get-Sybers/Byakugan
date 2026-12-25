@@ -1,7 +1,7 @@
 # Spindle — the row-identity registry
 
 The engine mints a disk-image row's guid from the **row-identity registry**
-(`go/internal/spindle`, via `go/internal/ids` — the recipe `byakugan/ids.py`
+(`go/internal/spindle`, via `go/internal/ids` — the recipe `SSOT/utils/generator/ids.py`
 shares). Like `relationships.yml`, the registry is **data**: *which* fields
 identify a row is a rule declared there; the engine only implements the
 mechanics. The rules are authored with the maps, in Go — the `spindle` and
@@ -9,19 +9,19 @@ mechanics. The rules are authored with the maps, in Go — the `spindle` and
 `go/internal/ir/ir.json` — and `SSOT/model/spindle/spindle.yml` carries the notes the
 engine does not need: what each key holds across and what it was validated
 against, the scope/kind vocabulary, the cross-source equality rule, and the
-external forms the Anamnesis passthrough brings in. `byakugan.spindle` reads
+external forms the Anamnesis passthrough brings in. `SSOT.utils.generator.spindle` reads
 the two halves as one registry. A map references an entry by name
 (`Guid: GuidSpindle("<name>")` in `go/internal/authoring/maps_*.go`) and never
 spells identity fields itself, so the registry and the maps cannot drift
-(`byakugan.spindle.verify_registry` — `tests/test_spindle_model.py` and
-`python -m byakugan.spindle --check`, which also re-mints every golden vector
+(`SSOT.utils.generator.spindle.verify_registry` — `tests/test_spindle_model.py` and
+`python -m SSOT.utils.generator.spindle --check`, which also re-mints every golden vector
 the IR pins). The resolved, materialized snapshot is
 `SSOT/model/spindle/identity.yml`; the shape of a spindle row is
 `SSOT/model/spindle/record.yml` (both `python SSOT/model/generate.py`).
 
 ## The recipe
 
-`byakugan/ids.py` — the same minting `stix.py` uses for STIX 2.1 §2.9 ids:
+`SSOT/utils/generator/ids.py` — the same minting `stix.py` uses for STIX 2.1 §2.9 ids:
 
 ```text
 guid       = uuid5(SPINDLE_NS, canonical_json({"_obj": <car_object>, "_v": <version>,
@@ -74,7 +74,7 @@ values where a real row exists, `source: real`; otherwise a labelled
 synthetic sample, `source: synthetic` — with the key and the guid the recipe
 mints for them; each sample's provenance is the comment above it in
 `ir_sections.go`). Pins, not derivations: the Go tests replay them and
-`python -m byakugan.spindle --check` re-mints them through `byakugan.ids`,
+`python -m SSOT.utils.generator.spindle --check` re-mints them through `SSOT.utils.generator.ids`,
 so a stale pin fails on both sides. `SSOT/model/spindle/golden.yml` is the
 **generated** vector table: per entry the rendered key and the guid, the
 positional vector, and the recipe vector (`canonical_json` + the
@@ -89,7 +89,7 @@ guid the recipe now yields), `make -C go gen-ir`, regenerate
 `SSOT/model/spindle/` (`python SSOT/model/generate.py`), commit the snapshot
 (`golden.yml` included); every guid of that entry re-mints, so existing
 stores are rebuilt (`--batch --force`).
-`python -m byakugan.spindle --check` (and the generator itself) refuse an
+`python -m SSOT.utils.generator.spindle --check` (and the generator itself) refuse an
 entry whose golden guid moved without a version bump — or whose version
 moved without the guid — and a change of the recipe vector, which would
 move every guid at once.

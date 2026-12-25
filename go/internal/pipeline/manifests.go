@@ -15,7 +15,7 @@ import (
 // Python pipeline writes for it, and the problems its model check reports. A
 // manifest says how a source's rows were derived: the tool, the parser, and
 // for each object and action the fields a map fills. It depends only on the
-// maps, so `python -m byakugan.gen_sources --write-go` renders it when they
+// maps, so `python -m SSOT.utils.generator.gen_sources --write-go` renders it when they
 // change and `make drift` holds it in step: the engine has no YAML writer.
 //
 //go:embed source_manifests.json

@@ -22,58 +22,32 @@ dev = ["pytest>=8", "yamale>=4", "yamllint>=1.30"]
 Repository = "https://github.com/Get-Sybers/Byakugan"
 Issues = "https://github.com/Get-Sybers/Byakugan/issues"
 
-[project.scripts]
-# the multi-tool entry point: `byakugan build|timeline|verify|car-vocab` driven
-# by BYAKUGAN_<SUBTOOL>_* (the container contract), or the engine's own argv
-byakugan = "byakugan.cli:main"
-
 [tool.pytest.ini_options]
 # every test lives under tests/; the vendored SSOT/model/sources/ is never walked
 testpaths = ["tests"]
-# shared helpers in tests/ are imported as top-level modules (`from go_engine
-# import ...`), whatever pytest's import mode or working directory
-pythonpath = ["tests"]
+# tests/ for the shared helpers (`from go_engine import ...`); the root for
+# the Python tools, which are modules named by their path
+pythonpath = ["tests", "."]
 # stop at the vendored catalogues' own test suites; norecursedirs REPLACES
 # pytest's default list, so the stock entries are restated
 norecursedirs = [".*", "build", "dist", "*.egg", "node_modules", "venv", "_darcs", "CVS", "{arch}",
                  "sources"]
 
 [tool.setuptools]
-# byakugan.elastic is the Elastic runtime; the projection contract
-# (SSOT/model/projection/) and the rendered elastic/ tree are read from the
-# checkout, like the CAR model, not packaged. Its files live in
-# elastic/loader/: byakugan/elastic is a link to that folder (as
-# byakugan/_schema is to SSOT/model/schema), and the build copies the resolved
-# files. The generators and checks work the same way: schema_gen, conform,
-# gen_sources, sources_model, build_data_model and schemadata live in
-# SSOT/utils/generator/, and byakugan/<name>.py is a link to each, so they
-# are still imported and run as byakugan.<name>.
-packages = ["byakugan", "byakugan.mappings", "byakugan.elastic",
-            "byakugan.exchange", "byakugan.exchange.cti"]
+# The engine is Go (go/): `byakugan` is its binary, not a script of this
+# project. The Python left is tools that run from a checkout, each a module
+# named by its path (`python -m SSOT.utils.generator.spindle`): see
+# SSOT/utils/README.md. They read the model beside them (SSOT/model/), which
+# a wheel does not carry.
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["SSOT.utils*", "elastic.loader*"]
+namespaces = true
 
 [tool.setuptools.package-data]
-# the CAR/superset models + ATT&CK relationships are reconstructed live from the
-# pinned submodules, so they are not shipped; only the owned data files are.
-byakugan = ["cascade_relationships.yml", "relationships.yml", "spindle.yml",
-            "car_source_schema.yaml",
-            # the node set of the well-known v1 GUIDs (native_ids' MAC gate),
-            # written by SSOT/model/ingest_wellknown_guids.py
-            "wellknown_guid_nodes.json",
-            # SSOT/model/schema — the schema authority, shipped as package data
-            # (byakugan/_schema is a symlink into SSOT/model/schema; the build
-            # copies the resolved files). byakugan.schemadata resolves the
-            # live dir: env override -> repo checkout -> this packaged copy.
-            "_schema/*.json", "_schema/*.yaml",
-            "_schema/classes/*.yaml", "_schema/enrichment/*.yaml",
-            "_schema/identity/*.yaml", "_schema/mappings/*.yaml",
-            "_schema/profiles/*.yaml", "_schema/vocab/*.json",
-            "_schema/wire/*.json", "_schema/vendor/oasis/*.md",
-            "_schema/vendor/oasis/common/*.json",
-            "_schema/vendor/oasis/observables/*.json",
-            "_schema/vendor/oasis/sdos/*.json",
-            "_schema/vendor/oasis/sros/*.json"]
 # the exchange's committed ATT&CK index, CTI field mapping/template and the
 # extension schema ride the package (attack_index/objects resolve them by file)
-"byakugan.exchange" = ["data/attack-index.json", "cti/pattern-mapping.yml",
-                       "cti/cti.index-template.json",
-                       "extension/dxdfir-extension.schema.json"]
+"SSOT.utils.stix_export.exchange" = ["data/attack-index.json", "cti/pattern-mapping.yml",
+                                     "cti/cti.index-template.json",
+                                     "extension/dxdfir-extension.schema.json"]

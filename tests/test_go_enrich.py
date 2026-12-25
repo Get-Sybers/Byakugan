@@ -1,17 +1,15 @@
-"""The Go enrichment (go/internal/enrich) against the Python enrichment it ports.
+"""The Go enrichment against the record of the Python one it replaced.
 
-- the committed vectors are what enrich in byakugan/enrich.py returns today;
-- the Go binary's enrich command reproduces every vector and refuses what the
-  Python enrichment refuses;
-- on real builds, the Go enrichment of the pipeline's own events gives the
-  events the Python enrichment gave. Some of the sources (tests/port_sources.py)
-  are written to make every kind of link, and the test fails if one goes
-  unmade;
-- the Go stages chained (enrich, then the store) write the object files the
-  Python pipeline writes, and for a memory image so do the Go reader, the Go
-  enrichment and the Go store with no Python between them.
+- the binary reproduces the vectors recorded from the Python enrichment before
+  it was retired, and refuses what that enrichment refused;
+- real sources enrich to what the record holds, and between them make the
+  enrichment write every column and native key it can write. Some of the
+  sources (tests/port_sources.py) are written for that;
+- the stages chained (the events a source parses to, enriched, stored) write
+  the object files the build writes.
 
-`go test ./internal/enrich` replays the same vectors without Python.
+The Go unit tests replay the same vectors against the package; these drive the
+built binary.
 """
 from __future__ import annotations
 
@@ -20,12 +18,14 @@ import subprocess
 
 import pytest
 
-import gen_go_enrich_vectors as gen
+import golden
 import port_sources
-from byakugan import pipeline
+import vectors
 from go_engine import _binary
 from test_go_anamnesis import _go_lines as _go_reader_lines
-from test_go_store import _anamnesis_source, _go, _go_export, _object_files
+from test_go_store import _go, _object_files
+
+_DOC = vectors.load("enrich")
 
 
 def _go_enrich(events: list[dict]) -> subprocess.CompletedProcess:
@@ -33,20 +33,15 @@ def _go_enrich(events: list[dict]) -> subprocess.CompletedProcess:
                           capture_output=True, text=True, encoding="utf-8")
 
 
-def test_committed_vectors_are_what_the_python_enrichment_returns():
-    with open(gen.VECTORS, encoding="utf-8") as fh:
-        assert fh.read() == gen.render(), "run python tests/gen_go_enrich_vectors.py"
-
-
-@pytest.mark.parametrize("case", gen.build()["cases"], ids=lambda c: c["name"])
+@pytest.mark.parametrize("case", _DOC["cases"], ids=lambda c: c["name"])
 def test_binary_reproduces_vectors(case):
     proc = _go_enrich(case["events"])
     assert proc.returncode == 0, proc.stderr
     assert proc.stdout.splitlines() == case["enriched"]
 
 
-def test_binary_refuses_what_the_python_enrichment_refuses():
-    for case in gen.build()["error_cases"]:
+def test_binary_refuses_what_the_python_enrichment_refused():
+    for case in _DOC["error_cases"]:
         proc = _go_enrich(case["events"])
         assert proc.returncode == 1, case["name"]
         assert "enrich:" in proc.stderr, case["name"]
@@ -75,31 +70,31 @@ def _written(given: list[dict], out: list[dict]) -> set[str]:
     return seen
 
 
-def test_real_builds_enrich_the_same(tmp_path, monkeypatch):
+def test_real_builds_enrich_as_recorded(tmp_path):
     written: set[str] = set()
-    for n, build in enumerate(port_sources.python_builds(tmp_path, monkeypatch)):
-        proc = _go_enrich(build.given)
-        assert proc.returncode == 0, (build.name, proc.stderr)
-        assert proc.stdout.splitlines() == [json.dumps(ev) for ev in build.enriched], build.name
-        written |= _written(build.given, build.enriched)
+    for n, build in enumerate(port_sources.builds(tmp_path)):
+        enriched = _go("enrich", "--in", "-", stdin=build.parsed).stdout
+        golden.check("enrich", build.name, golden.digest(enriched))
+        written |= _written([json.loads(line) for line in build.parsed.splitlines()],
+                            [json.loads(line) for line in enriched.splitlines()])
 
-        # the Go stages chained: enrich, then the store, write the same tree
-        go_dir = str(tmp_path / f"go-{n}")
-        _go_export([json.loads(line) for line in proc.stdout.splitlines()], go_dir)
+        # the stages chained: enrich, then the store, write the files the build wrote
+        go_dir = str(tmp_path / f"chain-{n}")
+        _go("store-export", "--in", "-", "--out-dir", go_dir, stdin=enriched)
         assert _object_files(go_dir) == _object_files(build.car_dir), build.name
     missing = set(_COLUMNS + _NATIVE) - written
     assert not missing, f"no real build made the enrichment write {sorted(missing)}"
 
 
-def test_a_memory_image_becomes_the_same_rows_with_no_python_between(tmp_path):
-    car_db = _anamnesis_source(tmp_path)
-    py_dir, go_dir = str(tmp_path / "py"), str(tmp_path / "go")
-    result = pipeline.process_file(car_db, py_dir)
+def test_a_memory_image_becomes_its_rows_stage_by_stage(tmp_path):
+    car_db = port_sources.anamnesis_source(tmp_path)
+    build = port_sources.build("anamnesis", car_db, None, str(tmp_path / "built"))
 
     read = "".join(line + "\n" for line in _go_reader_lines(car_db))
     enriched = _go("enrich", "--in", "-", stdin=read).stdout
-    summary = json.loads(_go("store-export", "--in", "-", "--out-dir", go_dir, stdin=enriched).stdout)
+    chain_dir = str(tmp_path / "chain")
+    summary = json.loads(_go("store-export", "--in", "-", "--out-dir", chain_dir, stdin=enriched).stdout)
 
-    assert summary["exported"] == result["exported"]
-    assert _object_files(go_dir) == _object_files(py_dir)
-    assert len(_object_files(go_dir)) >= 3
+    assert summary["exported"] == build.result["exported"]
+    assert _object_files(chain_dir) == _object_files(build.car_dir)
+    assert len(_object_files(chain_dir)) >= 3

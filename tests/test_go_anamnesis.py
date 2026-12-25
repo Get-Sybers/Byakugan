@@ -1,13 +1,12 @@
-"""The Go Anamnesis reader (go/anamnesis) against the Python one it ports.
+"""The Go car.db reader against the record of the Python one it replaced.
 
-- the committed vectors are what load_anamnesis_car in byakugan/readers.py
-  returns today;
-- the byakugan-anamnesis binary reproduces every vector, and refuses what the
-  Python reader refuses;
-- on the car.db the interchange tests build, both readers return the same
-  events, and those events build the same tree through either store.
+- the binary reproduces the vectors recorded from the Python reader before it
+  was retired, over real SQLite files, and refuses what that reader refused;
+- the interchange fixture (a real build_car_schema shape) is read as the record
+  holds, and its rows through the store are the object files of the build.
 
-`go test` in go/anamnesis replays the same vectors without Python.
+The Go unit tests replay the same vectors against the package; these drive the
+built binary.
 """
 from __future__ import annotations
 
@@ -18,11 +17,12 @@ import subprocess
 
 import pytest
 
-import gen_go_anamnesis_vectors as gen
-import test_anamnesis_interchange as mem
-from byakugan import readers, store
+import golden
+import port_sources
+import vectors
 from go_engine import _binary as _engine_binary
 
+_DOC = vectors.load("anamnesis")
 _REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 _binary_path: str | None = None
 
@@ -59,22 +59,17 @@ def _go_lines(car_db: str, image_name: str | None = None) -> list[str]:
     return proc.stdout.splitlines()
 
 
-def test_committed_vectors_are_what_the_python_reader_returns():
-    with open(gen.VECTORS, encoding="utf-8") as fh:
-        assert fh.read() == gen.render(), "run python tests/gen_go_anamnesis_vectors.py"
-
-
-@pytest.mark.parametrize("case", gen.build()["cases"], ids=lambda c: c["name"])
+@pytest.mark.parametrize("case", _DOC["cases"], ids=lambda c: c["name"])
 def test_binary_reproduces_vectors(case, tmp_path):
-    car_db = gen._build_db(str(tmp_path), case)
+    car_db = vectors.anamnesis_db(str(tmp_path), case)
     assert _go_lines(car_db, case["image_name"]) == case["events"]
 
 
-def test_binary_refuses_what_the_python_reader_refuses(tmp_path):
-    for n, case in enumerate(gen.build()["error_cases"]):
+def test_binary_refuses_what_the_python_reader_refused(tmp_path):
+    for n, case in enumerate(_DOC["error_cases"]):
         root = tmp_path / str(n)
         root.mkdir()
-        proc = subprocess.run([_binary(), "--in", gen._build_db(str(root), case)],
+        proc = subprocess.run([_binary(), "--in", vectors.anamnesis_db(str(root), case)],
                               capture_output=True, text=True)
         assert proc.returncode == 1, case["name"]
         assert "anamnesis:" in proc.stderr, case["name"]
@@ -84,28 +79,16 @@ def test_binary_refuses_what_the_python_reader_refuses(tmp_path):
     assert missing.returncode == 1 and not (tmp_path / "absent").exists()
 
 
-def test_the_interchange_database_reads_the_same_and_builds_the_same_tree(tmp_path):
-    image_dir = tmp_path / "memory" / "IMG-7"
-    image_dir.mkdir(parents=True)
-    car_db = str(image_dir / "car.db")
-    mem._make_anamnesis_car_db(car_db, mem._load_fixture_model(), mem._fixture_tables())
-
-    python_events = readers.load_anamnesis_car(car_db)
+def test_the_interchange_database_reads_as_recorded_and_stores_as_the_build_does(tmp_path):
+    car_db = port_sources.anamnesis_source(tmp_path)
     go_lines = _go_lines(car_db)
-    assert go_lines == [json.dumps(ev) for ev in python_events]
+    golden.check("anamnesis", "interchange", golden.digest("".join(line + "\n" for line in go_lines)))
     assert len(go_lines) >= 4
 
-    # the Go reader's events through the Go store, against Python end to end
-    py_dir, go_dir = str(tmp_path / "py"), str(tmp_path / "go")
-    st = store.CarStore()
-    st.insert_events(python_events)
-    written = st.export_jsonl(py_dir)
+    # the reader's events through the store: the files the store wrote for the record
+    go_dir = str(tmp_path / "go")
     proc = subprocess.run([_engine_binary(), "store-export", "--in", "-", "--out-dir", go_dir],
                           input="".join(line + "\n" for line in go_lines),
                           capture_output=True, text=True, encoding="utf-8")
     assert proc.returncode == 0, proc.stderr
-    assert json.loads(proc.stdout) == {"exported": written}
-    assert sorted(os.listdir(go_dir)) == sorted(os.listdir(py_dir))
-    for name in os.listdir(py_dir):
-        with open(os.path.join(py_dir, name), "rb") as a, open(os.path.join(go_dir, name), "rb") as b:
-            assert a.read() == b.read(), name
+    golden.check("anamnesis", "interchange/stored", {"printed": proc.stdout, "tree": golden.tree(go_dir)})

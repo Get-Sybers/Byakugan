@@ -1,4 +1,4 @@
-// Variant predicates of byakugan/mappings/core.py — the evtx_security and
+// Variant predicates of SSOT/utils/generator/mappings/core.py — the evtx_security and
 // zeek_http families, ported clause by clause.
 package predicates
 

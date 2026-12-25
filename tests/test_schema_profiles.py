@@ -9,8 +9,8 @@ import os
 
 import yaml
 
-from byakugan import conform as c
-from byakugan import schema_gen
+from SSOT.utils.generator import conform as c
+from SSOT.utils.generator import schema_gen
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROFILES = os.path.join(_ROOT, "SSOT", "model", "schema", "profiles")

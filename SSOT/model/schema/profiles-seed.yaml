@@ -151,7 +151,7 @@ tools:
       reads the car.db interchange (readers.load_anamnesis_car), not a lane
     # the CAR-event interchange record byakugan actually reads (anamnesis
     # internal/normalize/normalize.go:288 + internal/store/store.go:81;
-    # byakugan/readers.py:47-52 _ANAMNESIS_HEADER)
+    # go/anamnesis:47-52 _ANAMNESIS_HEADER)
     fields:
     - {name: car_object, type: string, at: "anamnesis internal/normalize/normalize.go:296"}
     - {name: car_action, type: string, at: "anamnesis internal/normalize/normalize.go:297"}

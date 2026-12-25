@@ -1,4 +1,4 @@
-// The byakugan/mappings/zeek_extra.py gates — zeek_is_smtp_message (smtp.log →
+// The SSOT/utils/generator/mappings/zeek_extra.py gates — zeek_is_smtp_message (smtp.log →
 // email) and zeek_is_file (files.log → file).
 //
 // Python:

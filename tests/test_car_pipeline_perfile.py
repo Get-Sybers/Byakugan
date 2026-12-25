@@ -3,7 +3,7 @@ database (owner's isolation rule — no cross-source dependence)."""
 import json
 import os
 
-from byakugan import pipeline
+from engine import pipeline
 
 _SEC = os.path.join(os.path.dirname(__file__), "..", "..",
                     "data_store/processed/windows_logs/lonewolf/Windows/System32/winevt/Logs/Security_EvtxECmd_Output.json")
@@ -28,7 +28,7 @@ def test_one_file_one_enriched_db(tmp_path):
     assert os.path.isfile(tmp_path / "car_authentication.jsonl")
     assert not os.path.isfile(tmp_path / "car.db")            # no SQLite anywhere
     # the in-file LUID join is self-contained and fires for every auth row
-    from byakugan import store
+    from engine import store
     linked = sum(1 for row in store.read_object_jsonl(str(tmp_path), "authentication")
                 if "session_guid" in json.dumps(row.get("native") or {}))
     assert linked == 1616   # 4624 (target LUID) + 4672 (subject LUID) all cascade-linked
@@ -38,7 +38,7 @@ def test_one_file_one_enriched_db(tmp_path):
 
 def test_batch_discovery_and_isolation(tmp_path):
     import json as _json
-    from byakugan import pipeline
+    from engine import pipeline
     # a mini processed tree: one evtx host dir + one zeek capture dir + one
     # godfir-toolz Go-parser dir (DX_DFIR's data_store/processed lane leaf)
     (tmp_path / "windows_logs" / "hostA").mkdir(parents=True)

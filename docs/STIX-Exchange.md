@@ -2,7 +2,7 @@
 
 The engine's exchange interface ([`SSOT/utils/stix_export/exchange`](../SSOT/utils/stix_export/exchange)):
 detections out as STIX 2.1, the engine's own STIX projection
-(`byakugan.stix`, the D4 layer) passed through, OpenCTI as the wire. The
+(`SSOT.utils.stix_export.stix`, the D4 layer) passed through, OpenCTI as the wire. The
 engine stays Elastic; the exchange never re-derives what the projection
 already projected. What it emits follows the OASIS *STIX Best Practices
 Guide v1.0* (cn01) — the section references below are to it (BP) and to the
@@ -15,7 +15,7 @@ byakugan stix-export --hits alerts.json --bundle stix_bundle.json --case CASE-17
 
 In the container the same verbs run env-driven (the multi-tool batch
 contract): `BYAKUGAN_STIX_EXPORT_*`, `BYAKUGAN_STIX_BEHAVIOUR_*`,
-`BYAKUGAN_CTI_PULL_*`, `BYAKUGAN_CTI_SIGHTINGS_*` — see `byakugan/cli.py`'s
+`BYAKUGAN_CTI_PULL_*`, `BYAKUGAN_CTI_SIGHTINGS_*` — see `go/internal/contract`'s
 module docstring for each block; the flags below are their pass-through
 equivalents.
 
@@ -102,7 +102,7 @@ against — a deployment pins its own).
 ## Pass-through (`--bundle`, repeatable)
 
 The engine projects its CAR stores (the materialised CAR JSONL + native) to
-STIX itself (`byakugan.stix`, `stix_bundle.json` per source) — SCOs,
+STIX itself (`SSOT.utils.stix_export.stix`, `stix_bundle.json` per source) — SCOs,
 observed-data, and SROs for both relationship classes, labelled `declared` /
 `derived`. A projection bundle is merged object-for-object with ids
 untouched; a duplicate id keeps the newest `modified`. The summary counts
@@ -161,7 +161,7 @@ export can reference the authoritative objects offline. Regenerate it from a
 downloaded bundle:
 
 ```bash
-python -m byakugan.exchange.attack_index enterprise-attack.json
+python -m SSOT.utils.stix_export.exchange.attack_index enterprise-attack.json
 ```
 
 `BYAKUGAN_STIX_ATTACK_INDEX` / config `attack_index` points at another index

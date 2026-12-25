@@ -1,17 +1,17 @@
-"""The behaviour layer (analytics.py) — the CAR-analytic pseudocode compiler,
-the honest runnable/deferred gate, and end-to-end flagging over car.db rows.
+"""The behaviour layer (go/internal/analytics) — the CAR-analytic pseudocode
+compiler, the honest runnable/deferred gate, and end-to-end flagging over rows.
 
 The analytics are reconstructed live from the pinned car submodule, so the
 count assertions are thresholds + membership (a pin bump may add analytics),
 never a brittle exact equality.
 """
-from byakugan import analytics as A
+from engine import analytics as A
 
 
 # -- the expression compiler --------------------------------------------------
 
 def _pred(expr):
-    return A._compile_expr(expr)
+    return A.compile_expr(expr)
 
 
 def test_equality_both_spellings():
@@ -89,15 +89,9 @@ def test_native_bag_field_resolution():
 
 
 # -- object / action normalisation --------------------------------------------
-
-def test_object_action_normalisation():
-    assert A._car_object("Process") == "process"
-    assert A._car_object("UserSession") == "user_session"
-    assert A._car_object("User_Session") == "user_session"
-    assert A._car_object("SystemLogs") is None        # not a CAR object
-    assert A._car_action("Create", "process") == "create"
-    assert A._car_action("RemoteCreate", "thread") == "remote_create"
-    assert A._car_action("BootUp", "process") is None  # not a process action
+# How a search's object and action words name the model's (Process, UserSession,
+# RemoteCreate; SystemLogs and BootUp name nothing) is the engine's own test:
+# go/internal/analytics, TestObjectAndActionNormalisation.
 
 
 # -- loading the pinned analytics --------------------------------------------

@@ -1,5 +1,5 @@
 {
- "generated_by": "python -m byakugan.build_data_model --write-go-model",
+ "generated_by": "python -m SSOT.utils.generator.build_data_model --write-go-model",
  "objects": [
   {
    "name": "authentication",

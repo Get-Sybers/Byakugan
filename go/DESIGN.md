@@ -190,7 +190,7 @@ branch, checkout, stash, rebase): the orchestrator commits.
 
 Steps, start to finish:
 
-1. Read the Python family module `byakugan/mappings/<family>.py` and, for every marker kind it
+1. Read the Python family module `SSOT/utils/generator/mappings/<family>.py` and, for every marker kind it
    uses, the matching branch of `byakugan/normalize.py`. The Python source wins over this doc.
 2. Write `go/internal/predicates/predicates_<family>.go`: one `func <name>(r *record.Record) bool`
    per gate in that module's `PREDICATES`, plus a single

@@ -12,7 +12,7 @@ import (
 )
 
 // vectors loads testdata/timeline_vectors.json: what byakugan/timeline.py
-// answers, recorded by tests/gen_go_timeline_vectors.py.
+// answers, recorded before it was retired.
 func vectors(t *testing.T) *pyjson.Object {
 	t.Helper()
 	raw, err := os.ReadFile("testdata/timeline_vectors.json")
@@ -217,5 +217,22 @@ func TestWriteJSONLWritesOneLineForEachEntry(t *testing.T) {
 	}
 	if err := WriteJSONL(nil, t.TempDir()+"/absent/"+File); err == nil {
 		t.Error("writing under a directory that is not there did not fail")
+	}
+}
+
+// A stamp after the run is out of range, once it is further ahead than a
+// clock may run: the skew is a year.
+func TestAStampAfterTheRunIsOutOfRange(t *testing.T) {
+	at := time.Date(2024, 6, 1, 0, 0, 0, 0, time.UTC)
+	for stamp, want := range map[string]bool{
+		"2025-05-31T00:00:00Z": true, // within the skew
+		"2025-06-03T00:00:00Z": false,
+		"not a time":           false,
+	} {
+		entry := pyjson.NewObject()
+		entry.Set("timestamp", stamp)
+		if InRange(entry, at) != want {
+			t.Errorf("InRange(%q) for a run at %s = %v, want %v", stamp, at.Format(time.RFC3339), !want, want)
+		}
 	}
 }

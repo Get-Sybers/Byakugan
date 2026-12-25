@@ -121,7 +121,7 @@ rules:
     in objects/<object>.yml; they are ECS categorisation, not CAR data.
 
 # ---------------------------------------------------------------------------
-# The common header (byakugan/store.py HEADER) — the eight fields every
+# The common header (go/internal/store HEADER) — the eight fields every
 # CAR event row shares. `per_object` overrides name a CAR object explicitly.
 common_header:
   timestamp:

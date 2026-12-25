@@ -1,0 +1,14 @@
+{
+ "anamnesis": "4 lines, sha256 4c3153a9d89e18ffa19328e87de56a32fcf96b1e32d062f597c6bea8f2922cea",
+ "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat": "1 lines, sha256 0168ea8b82ca3c9c002ff3ba43e773ac64ada7bea16055d098f8617193cb29b8",
+ "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms": "1 lines, sha256 82c849035e4ed646c8e11ab47ab49aec4928661464441d6801251f686a6e14b7",
+ "godfir_toolz_gomft_img_MFT": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf": "1 lines, sha256 17fe94f81bb31226520eafbc72dc523c13670de5b78eb1d0653b0b193bd0b458",
+ "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE": "1 lines, sha256 a562ff868dca7a536db8604737a6dc3290da78c6d9e145176d16aaf86328eb24",
+ "l2t_M57-JO.E01": "1 lines, sha256 ef94ac16e70f96d05b0ca927cf48b8e11f27b028ad39cef37097aea1d3cf7a5e",
+ "links-host": "28 lines, sha256 3a208fac86262a9511809d75d08797463f38c29d4a1d11916f025669eb465484",
+ "links-memory": "5 lines, sha256 5f2449cebdd799feda9ac72067a4609082f578c5d13533bad3beb321798730a7",
+ "links-zeek": "9 lines, sha256 9f4222f7b8875c0edd4dc50132e10d280a88af56437503548a281e6ca8471db2",
+ "sysmon": "5 lines, sha256 22295016c760648bc0ac2a4fcdcd6a4fb024a5a449f067803df786f6de378882",
+ "windows_logs_HOST01_Security.evtx": "2 lines, sha256 52e73f876e0cb56e5de652425f824fef691da87087e9474b297e2734ae0395d5"
+}

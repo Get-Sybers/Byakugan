@@ -29,15 +29,28 @@ not just the events a single detection cares about.
 
 ## How it runs
 
-Byakugan is a **hybrid**. `go/bin/byakugan-parse` is the parse engine — build
-it once (`make -C go build`; prerequisite: **Go >= 1.27.5**) — and everything
-else — routing, enrichment, the relationship cascade, the CAR→ECS projection,
-the CLI itself — is the **Python package** you actually run, as
-`python -m byakugan`, `python -m byakugan.<module>`, or the `byakugan` console
-script. Building the binary is a one-time setup step, not a second program to
-operate day to day: every real invocation below is Python, and the pipeline
-finds the binary itself (`$BYAKUGAN_PARSE_BIN`, then `go/bin/byakugan-parse`,
-then `PATH`) — see [go/README.md](go/README.md) for the engine.
+The engine is **Go**. `make build` (prerequisite: **Go >= 1.27.5**) puts four
+binaries in `go/bin/`:
+
+- `byakugan`, the command you run;
+- `byakugan-parse`, the same engine one stage at a time (for a test, or for
+  looking at what one stage makes);
+- `byakugan-anamnesis` and `byakugan-l1physical`, which the engine starts when
+  a source is a memory image's `car.db` or a case has a registry. They are
+  separate because they read SQLite, and the engine's own module uses the Go
+  standard library only.
+
+Three things are **Python**, as tools the command starts with `python -m`:
+the Elastic loader ([elastic/loader/](elastic/README.md)), the STIX export
+and exchange (`SSOT/utils/stix_export/`), and the generators that write the
+model's layers (`SSOT/utils/generator/`). Each is a module named by its path
+(`python -m elastic.loader.load`), so it needs the repository's root on the
+Python path: the working directory, `PYTHONPATH`, or `pip install -e .`. The
+command looks for the interpreter in `$BYAKUGAN_PYTHON`, then `python3`, then
+`python`.
+
+See [go/README.md](go/README.md) for the engine and
+[SSOT/utils/README.md](SSOT/utils/README.md) for the tools.
 
 ## Three ways to run it
 
@@ -71,32 +84,34 @@ Byakugan works as an individual component in three shapes:
 ## Quickstart
 
 ```sh
-make setup                                       # the CAR submodule, the dev install and the Go parse engine (Go >= 1.27.5)
+make setup                                       # the CAR submodule, the dev install and the Go engine (Go >= 1.27.5)
+export PATH="$PWD/go/bin:$PATH"
 
-python -m byakugan --in <file-or-dir> --out <dir>   # build: one source
-python -m byakugan --batch <processed_dir>          # build: every source, isolated
+byakugan build --in <file-or-dir> --out <dir>    # build: one source
+byakugan build --batch <processed_dir>           # build: every source, isolated
 
-python -m byakugan.timeline <car-dir>               # timeline: from the local materialised JSONL tree
-python -m byakugan.timeline <car-dir> --elastic <es-url> --namespace <ns>   # timeline: from logs-car.* instead
+byakugan timeline <car-dir>                      # timeline: from the local materialised JSONL tree
+byakugan timeline <car-dir> --elastic <es-url> --namespace <ns>   # timeline: from logs-car.* instead
 
-python -m byakugan.verify <car-dir>                 # verify: the CAR run-through (correctness gate)
+byakugan verify <car-dir>                        # verify: the CAR run-through (correctness gate)
 
-python -m byakugan.elastic.load <car-dir>                   # load: bundle mode — offline _bulk NDJSON, no network
-python -m byakugan.elastic.load <car-dir> --es-url <url> --es-user <u> --es-password <p>   # load: push mode — also POSTs it
+byakugan load <car-dir>                          # load: bundle mode — offline _bulk NDJSON, no network
+byakugan load <car-dir> --es-url <url> --es-user <u> --es-password <p>   # load: push mode — also POSTs it
 
-byakugan car-vocab                                  # the canonical car_action vocabulary, one JSON line
-byakugan build|timeline|verify|car-vocab|load       # env-driven (BYAKUGAN_<SUBTOOL>_*): one JSON summary line
+byakugan car-vocab                               # the canonical car_action vocabulary, one JSON line
+byakugan build|timeline|verify|car-vocab|load    # env-driven (BYAKUGAN_<SUBTOOL>_*): one JSON summary line
 ```
 
 `byakugan <sub-tool>` with nothing else is the container entry point
-(`byakugan/cli.py`): `build`, `timeline`, `verify` and `load` each read their
+(`go/internal/contract`): `build`, `timeline`, `verify` and `load` each read their
 own `BYAKUGAN_<SUBTOOL>_INPUT_DIR` / `_OUT_DIR` / `_FORCE` / `_LOG_LEVEL`
 block, print exactly one JSON summary line on stdout and exit by the uniform
 table (0 ok, 1 nothing — or the verify gate failed, 2 config error, 3
 partial); `car-vocab` takes no env block — it just prints the vocabulary and
 exits. A sub-tool followed by arguments is instead the pass-through to that
-module's own CLI, exactly as in the Quickstart above (`byakugan timeline
-<car_dir> [flags]`, `byakugan load <car_dir> [flags]`, ...).
+stage's own command line, exactly as in the Quickstart above (`byakugan
+timeline <car_dir> [flags]`, `byakugan load <car_dir> [flags]`, ...). `load`
+and the STIX sub-tools are the Python tools: the command starts them.
 
 `--batch` discovers the processed tree's sources by the files each tool
 writes, at any depth under the tool-named leaf — DX_DFIR's
@@ -111,12 +126,14 @@ under `windowlicker/`, `daemonhunter/` or the older `godfir-toolz/` (and
 collections never share a store. `_`-prefixed staging (the image exports),
 the engine's own leaves and `detections/` are never sources.
 
-**The parse stage is Go-accelerated.** Everything from a raw processor file to
-the pre-enrichment CAR event stream — line reading, raw-l2t container splitting,
-the format adapters, the marker resolver, the spindle identity — runs in
-`go/bin/byakugan-parse`, byte-for-byte identical to the Python path it replaced
-([go/README.md](go/README.md)). Routing, enrichment, the relationship cascade,
-STIX, the CAR→ECS projection and every mapping table stay Python.
+**Every stage is Go.** From a raw processor file to the finished tree — line
+reading, raw-l2t container splitting, the format adapters, the marker
+resolver, the spindle identity, enrichment, the store, the relationship
+cascade and the derived pass — runs in one process (`byakugan build`). Each
+stage was ported from the Python engine it replaced and held to it byte for
+byte before that engine was deleted ([go/README.md](go/README.md)). The CAR→ECS
+projection and loader, the STIX export, and the generators of the model's
+layers stay Python.
 
 ## The materialised CAR tree
 
@@ -128,9 +145,9 @@ holds that source's finished CAR events and relationship edges **in memory**
 always written, even empty — the build's done-marker), plus
 `car_inferred.jsonl` with `--derive` — no SQLite anywhere. That JSONL tree is
 **the interchange every consumer reads**: downstream ingestion,
-`byakugan.timeline`, `byakugan.verify`, `byakugan.crosssource`, `byakugan.stix`,
-`byakugan.exchange` and `byakugan.elastic.load` all read it, never the in-memory stores behind it
-(the one exception: `byakugan/readers.py` reads an Anamnesis `car.db` — that
+`go/internal/timeline`, `go/internal/verify`, `go/internal/crosssource`, `SSOT.utils.stix_export.stix`,
+`SSOT.utils.stix_export.exchange` and `elastic.loader.load` all read it, never the in-memory stores behind it
+(the one exception: `go/anamnesis` reads an Anamnesis `car.db` — that
 file is Anamnesis's own output format, a component boundary, not Byakugan's
 store).
 
@@ -141,11 +158,11 @@ data streams — the **served, queryable tier**: bundle mode renders the
 DX_DFIR's integrated stack or any other Elasticsearch — `--setup` first
 installs the contract's rendered [elastic/](elastic/README.md) tree there
 (the `logs-car.*` component/index templates and, with a Kibana URL, the
-**Byakugan Kibana space** with its CAR timeline). `byakugan.timeline
+**Byakugan Kibana space** with its CAR timeline). `go/internal/timeline
 --elastic` reads that served tier back into the exact same `timeline.jsonl`
 shape a local JSONL-backed run produces.
 
-**The STIX/CTI exchange is the engine's too** (`byakugan.exchange`, sub-tools
+**The STIX/CTI exchange is the engine's too** (`SSOT.utils.stix_export.exchange`, sub-tools
 `stix-export` / `stix-behaviour` / `cti-pull` / `cti-sightings`): detections
 out as STIX 2.1 sightings + indicators with the projection's bundles merged
 through, the detection lanes joined to CAR entities as behaviour sightings
@@ -158,11 +175,10 @@ What each top-level directory is, and whether anything runs from it:
 
 | path | what | status |
 | --- | --- | --- |
-| `byakugan/` | the Python engine, which is being ported to Go (`go/`): the CLI, source discovery and routing, enrichment, the relationship cascade and the identity generator (`spindle`). Everything else that is imported as `byakugan.<name>` is a link here to a file that lives elsewhere: the Elastic runtime (`elastic/loader/`), the generators and checks, the STIX bundle check, the CAR→STIX projection and the STIX/CTI exchange (`stix.py`, `exchange/`) and the OpenCTI import (all under `SSOT/utils/`), and the hand-written rule files (`SSOT/model/`) | **live** — what `pip install -e .` installs and what the image runs from `/opt/byakugan` |
-| `SSOT/` | the single source of truth, being built up: `model/` (next row) and `utils/` — `generator/`, the code that generates and checks the model, `stix_validator/`, the two STIX checks, `stix_export/`, the CAR→STIX projection and the STIX/CTI exchange, and `import/`, the OpenCTI indicator import; the modules the engine imports are still `byakugan.<name>` through the links in `byakugan/` ([SSOT/utils/README.md](SSOT/utils/README.md)) | **live** — `python -m byakugan.schema_gen`, `python -m byakugan.conform --strict`, `python SSOT/utils/stix_validator/validate.py` |
-| `go/` | the parse engine (`go/bin/byakugan-parse`) and the map tables, authored in Go (`go/internal/authoring/maps_<family>.go`) and serialised to the embedded `go/internal/ir/ir.json` | **live** — the single source of truth for every map and predicate; `make -C go build test` |
-| `SSOT/model/` | the materialised model: `schema/` (the JSON Schema authority the engine validates against — read at run time — with its curated inputs `classes-seed.yaml`, `profiles-seed.yaml` and `matched-evidences.yaml`), `car/`, `superset/`, `relationships/`, `spindle/` (readable snapshots), the two hand-authored boundary contracts — `projection/` (CAR→ECS: what `byakugan load` projects by, and what `elastic/` is rendered from) and `stix/` (CAR→STIX) — and `sources/` (the upstream inputs, all three: the pinned CAR submodule, the vendored ATT&CK data-sources file, the ForensicArtifacts submodule, plus `forensicartifacts.index.json`, the refresh-time index `SSOT/model/ingest_forensicartifacts.py` writes from it — nothing reads it at run time) | **live** — `schema/` and `projection/` are read at run time; the snapshots are written by `python SSOT/model/generate.py` / `python -m byakugan.schema_gen` and drift-gated in CI |
-| `elastic/` | Byakugan's Elastic config tree, **rendered from `SSOT/model/projection/`** in the shape of DX_DFIR's own `elastic/`: `templates/component/` (`logs-car@<model>`), `templates/index/` (`logs-car-<stream>`) and `dashboards/byakugan/` — the Byakugan Kibana space (`space.json`) with its data view and CAR timeline. Beside them, hand-written: `loader/`, the Python that projects CAR rows to ECS and loads them (imported as `byakugan.elastic`) | **live** — `byakugan load` runs `loader/`, and `--setup` applies the tree to whatever Elasticsearch + Kibana it is pointed at; the `elastic-e2e` workflow proves it against a live cluster |
+| `SSOT/` | the single source of truth: `model/` (below) and `utils/`, the Python tools around it — `generator/`, the code that generates and checks the model, `stix_validator/`, the two STIX checks, `stix_export/`, the CAR→STIX projection and the STIX/CTI exchange, and `import/`, the OpenCTI indicator import and the Sigma rule reader. Each tool is a module named by its path ([SSOT/utils/README.md](SSOT/utils/README.md)) | **live** — `python -m SSOT.utils.generator.schema_gen`, `python -m SSOT.utils.generator.conform --strict`, `python SSOT/utils/stix_validator/validate.py` |
+| `go/` | the engine: the `byakugan` command and its stages (`go/internal/`), the two SQLite readers (`go/anamnesis`, `go/l1physical`), and the map tables, authored in Go (`go/internal/authoring/maps_<family>.go`) and serialised to the embedded `go/internal/ir/ir.json` | **live** — what the image runs, and the single source of truth for every map and predicate; `make build`, `make -C go test` |
+| `SSOT/model/` | the materialised model: `schema/` (the JSON Schema authority the engine validates against — read at run time — with its curated inputs `classes-seed.yaml`, `profiles-seed.yaml` and `matched-evidences.yaml`), `car/`, `superset/`, `relationships/`, `spindle/` (readable snapshots), the two hand-authored boundary contracts — `projection/` (CAR→ECS: what `byakugan load` projects by, and what `elastic/` is rendered from) and `stix/` (CAR→STIX) — and `sources/` (the upstream inputs, all three: the pinned CAR submodule, the vendored ATT&CK data-sources file, the ForensicArtifacts submodule, plus `forensicartifacts.index.json`, the refresh-time index `SSOT/model/ingest_forensicartifacts.py` writes from it — nothing reads it at run time) | **live** — `schema/` and `projection/` are read at run time; the snapshots are written by `python SSOT/model/generate.py` / `python -m SSOT.utils.generator.schema_gen` and drift-gated in CI |
+| `elastic/` | Byakugan's Elastic config tree, **rendered from `SSOT/model/projection/`** in the shape of DX_DFIR's own `elastic/`: `templates/component/` (`logs-car@<model>`), `templates/index/` (`logs-car-<stream>`) and `dashboards/byakugan/` — the Byakugan Kibana space (`space.json`) with its data view and CAR timeline. Beside them, hand-written: `loader/`, the Python that projects CAR rows to ECS and loads them (`python -m elastic.loader.load`) | **live** — `byakugan load` runs `loader/`, and `--setup` applies the tree to whatever Elasticsearch + Kibana it is pointed at; the `elastic-e2e` workflow proves it against a live cluster |
 | `rules/` | the Elastic detection rules-as-code | **live** — baked into the image at `/rules`; `rules/validate.py` gates the pinned set |
 | `scripts/` | `e2e_elastic.py`, the live-Elasticsearch gate the `elastic-e2e` workflow runs | **live (CI)** |
 | `tests/` | the pytest suite; the CAR map tests drive the Go engine through `tests/go_engine.py` | **live** |
@@ -183,7 +199,7 @@ CI gate: `SSOT/model/spindle/` (`spindle --check`), `SSOT/model/schema/` (`schem
 | [docs/CAR-Relations.md](docs/CAR-Relations.md) | per-object rules and the enrichment-cascade reasoning |
 | [docs/Anamnesis-Interchange.md](docs/Anamnesis-Interchange.md) | the Anamnesis car.db contract: schema, the translation, what the second enrich pass does (and does not) do to it |
 | [docs/CAR-Extraction-Rules.md](docs/CAR-Extraction-Rules.md) | the four extraction principles every CAR object is built by |
-| [docs/CAR-CrossSource.md](docs/CAR-CrossSource.md) | the cross-source aggregate stage (`byakugan.crosssource`): the analysis behind it, the four join tiers and what is still open |
+| [docs/CAR-CrossSource.md](docs/CAR-CrossSource.md) | the cross-source aggregate stage (`go/internal/crosssource`): the analysis behind it, the four join tiers and what is still open |
 | [docs/L1-Physical-Registry.md](docs/L1-Physical-Registry.md) | the artefact spindle-identity registry (`L1-physical.db`): the per-asset host→disk→volume→image object, host-identity reconciliation, and the Go module + Python read path |
 | [docs/Elastic-Store-Plan.md](docs/Elastic-Store-Plan.md) | the served-store decision (SQLite → Elasticsearch, not a graph DB) and the cross-repo migration plan |
 | [docs/STIX-Exchange.md](docs/STIX-Exchange.md) | the STIX 2.1 / OpenCTI exchange: what a hit becomes, ids and versioning, the property extension, the CTI round-trip |

@@ -1,7 +1,7 @@
 """Unit tests for the DX_DFIR CAR normalization engine (epic #86)."""
 import json
 
-from byakugan import carmodel, enrich, normalize, readers as sources, store
+from engine import carmodel, enrich, readers as sources, store
 from go_engine import go_normalize
 
 _SEC_4624 = {
@@ -109,24 +109,6 @@ def test_canonicalization_never_overwrites_native_evidence():
     by = {e.get("guid"): e for e in out}
     assert by["a3"]["user"] == "DESKTOP-X$"        # native evidence untouched
     assert by["us-2"]["user"] == "SYSTEM"          # alias of the SAME account unified (canonical token)
-
-
-def test_ts_before_marker_compares_instants_not_strings():
-    from byakugan.normalize import parse_ts, ts_before
-    rec = {"a": "2020-02-10 08:20:00.000",           # Sysmon rendering
-           "b": "2020-02-10T08:28:12.876Z",          # ISO, Z
-           "c": "2020-02-10T09:28:12.876+01:00",     # the SAME instant as b, offset form
-           "junk": "not a time", "blank": "-"}
-    r = normalize._resolve
-    assert r(ts_before("a", "b"), rec) is True
-    assert r(ts_before("b", "a"), rec) is False
-    assert r(ts_before("b", "c"), rec) is False and r(ts_before("c", "b"), rec) is False
-    # either side missing/unparseable: no verdict (never a faked False)
-    for other in ("junk", "blank", "absent"):
-        assert r(ts_before("a", other), rec) is None
-        assert r(ts_before(other, "a"), rec) is None
-    assert parse_ts("2020-02-10 08:20:00.1234567").microsecond == 123456
-    assert parse_ts("2020-02-10T08:20:00+02:00").hour == 6          # normalised to UTC
 
 
 def test_hex_pid_join():

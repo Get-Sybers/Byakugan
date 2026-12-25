@@ -1,0 +1,499 @@
+{
+ "discover/flat": [
+  [
+   "windowlicker_goevtx_HOST01_Security.evtx",
+   "ROOT/flat/windowlicker/goevtx/HOST01/Security.evtx",
+   null
+  ],
+  [
+   "zeek_cap.pcap",
+   "ROOT/flat/zeek/cap.pcap",
+   "cap.pcap"
+  ],
+  [
+   "l2t_img.E01",
+   "ROOT/flat/log2timeline/img.E01/timeline.jsonl",
+   null
+  ],
+  [
+   "windowlicker_goese_img.E01_img_Windows_System32_sru_SRUDB.dat",
+   "ROOT/flat/windowlicker/goese/img.E01/img_Windows_System32_sru_SRUDB.dat",
+   null
+  ],
+  [
+   "windowlicker_gore_img.E01_Windows_System32_config_SOFTWARE",
+   "ROOT/flat/windowlicker/gore/img.E01/Windows_System32_config_SOFTWARE",
+   null
+  ],
+  [
+   "daemonhunter_gojournal_srv.E01_var_log_journal_x.journal",
+   "ROOT/flat/daemonhunter/gojournal/srv.E01/var_log_journal_x.journal",
+   null
+  ],
+  [
+   "anamnesis_dump.raw",
+   "ROOT/flat/anamnesis/dump.raw/car.db",
+   null
+  ]
+ ],
+ "discover/framework": [
+  [
+   "windows_logs_HOST01_Security.evtx",
+   "ROOT/framework/windows_logs/HOST01_Security.evtx",
+   null
+  ],
+  [
+   "l2t_M57-JO.E01",
+   "ROOT/framework/log2timeline/jsonl/M57-JO.E01/timeline.jsonl",
+   null
+  ],
+  [
+   "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat",
+   "ROOT/framework/godfir-toolz/goese/img_Windows_System32_sru_SRUDB.dat",
+   null
+  ],
+  [
+   "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+   "ROOT/framework/godfir-toolz/gojle/img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+   null
+  ],
+  [
+   "godfir_toolz_gomft_img_MFT",
+   "ROOT/framework/godfir-toolz/gomft/img_MFT",
+   null
+  ],
+  [
+   "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+   "ROOT/framework/godfir-toolz/goprefetch/img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+   null
+  ],
+  [
+   "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE",
+   "ROOT/framework/godfir-toolz/gore/img_Windows_System32_config_SOFTWARE",
+   null
+  ]
+ ],
+ "discover/scoped": [
+  [
+   "windowlicker_case-7_goevtx_HOST01_Security.evtx",
+   "ROOT/scoped/windowlicker/case-7/goevtx/HOST01/Security.evtx",
+   null
+  ],
+  [
+   "zeek_case-7_cap.pcap",
+   "ROOT/scoped/zeek/case-7/cap.pcap",
+   "cap.pcap"
+  ],
+  [
+   "l2t_case-7_img.E01",
+   "ROOT/scoped/log2timeline/case-7/img.E01/timeline.jsonl",
+   null
+  ],
+  [
+   "windowlicker_case-7_goese_img.E01_img_Windows_System32_sru_SRUDB.dat",
+   "ROOT/scoped/windowlicker/case-7/goese/img.E01/img_Windows_System32_sru_SRUDB.dat",
+   null
+  ],
+  [
+   "windowlicker_case-7_gore_img.E01_Windows_System32_config_SOFTWARE",
+   "ROOT/scoped/windowlicker/case-7/gore/img.E01/Windows_System32_config_SOFTWARE",
+   null
+  ],
+  [
+   "daemonhunter_case-7_gojournal_srv.E01_var_log_journal_x.journal",
+   "ROOT/scoped/daemonhunter/case-7/gojournal/srv.E01/var_log_journal_x.journal",
+   null
+  ],
+  [
+   "anamnesis_case-7_dump.raw",
+   "ROOT/scoped/anamnesis/case-7/dump.raw/car.db",
+   null
+  ]
+ ],
+ "route/anamnesis": [
+  {
+   "file": "ROOT/memory/IMG-7/car.db",
+   "artefacts": [],
+   "raw_l2t": false
+  }
+ ],
+ "route/flat/anamnesis_dump.raw": [
+  {
+   "file": "ROOT/flat/anamnesis/dump.raw/car.db",
+   "artefacts": [],
+   "raw_l2t": false
+  }
+ ],
+ "route/flat/daemonhunter_gojournal_srv.E01_var_log_journal_x.journal": [
+  {
+   "file": "ROOT/flat/daemonhunter/gojournal/srv.E01/var_log_journal_x.journal/gojournal.jsonl",
+   "artefacts": [],
+   "raw_l2t": false
+  }
+ ],
+ "route/flat/l2t_img.E01": [
+  {
+   "file": "ROOT/flat/log2timeline/img.E01/timeline.jsonl",
+   "artefacts": [],
+   "raw_l2t": true
+  }
+ ],
+ "route/flat/windowlicker_goese_img.E01_img_Windows_System32_sru_SRUDB.dat": [
+  {
+   "file": "ROOT/flat/windowlicker/goese/img.E01/img_Windows_System32_sru_SRUDB.dat/NetworkDataUsage.jsonl",
+   "artefacts": [
+    "esedump_srum"
+   ],
+   "raw_l2t": false
+  },
+  {
+   "file": "ROOT/flat/windowlicker/goese/img.E01/img_Windows_System32_sru_SRUDB.dat/goese.jsonl",
+   "artefacts": [],
+   "raw_l2t": false
+  }
+ ],
+ "route/flat/windowlicker_goevtx_HOST01_Security.evtx": [
+  {
+   "file": "ROOT/flat/windowlicker/goevtx/HOST01/Security.evtx/goevtx.jsonl",
+   "artefacts": [
+    "evtx_security",
+    "evtx_security_sessions",
+    "evtx_process",
+    "evtx_services",
+    "evtx_sysmon",
+    "evtx_bits",
+    "evtx_rdp",
+    "evtx_more",
+    "evtx_kerberos_ntlm"
+   ],
+   "raw_l2t": false
+  }
+ ],
+ "route/flat/windowlicker_gore_img.E01_Windows_System32_config_SOFTWARE": [
+  {
+   "file": "ROOT/flat/windowlicker/gore/img.E01/Windows_System32_config_SOFTWARE/gore.jsonl",
+   "artefacts": [
+    "recmd_batch"
+   ],
+   "raw_l2t": false
+  }
+ ],
+ "route/flat/zeek_cap.pcap": [
+  {
+   "file": "ROOT/flat/zeek/cap.pcap/conn.json",
+   "artefacts": [
+    "zeek_conn"
+   ],
+   "raw_l2t": false
+  },
+  {
+   "file": "ROOT/flat/zeek/cap.pcap/zeek.jsonl",
+   "artefacts": [],
+   "raw_l2t": false
+  }
+ ],
+ "route/framework/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat": [
+  {
+   "file": "ROOT/framework/godfir-toolz/goese/img_Windows_System32_sru_SRUDB.dat/NetworkDataUsage.jsonl",
+   "artefacts": [
+    "esedump_srum"
+   ],
+   "raw_l2t": false
+  },
+  {
+   "file": "ROOT/framework/godfir-toolz/goese/img_Windows_System32_sru_SRUDB.dat/goese.jsonl",
+   "artefacts": [],
+   "raw_l2t": false
+  }
+ ],
+ "route/framework/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms": [
+  {
+   "file": "ROOT/framework/godfir-toolz/gojle/img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/gojle.jsonl",
+   "artefacts": [
+    "jlecmd_dest"
+   ],
+   "raw_l2t": false
+  }
+ ],
+ "route/framework/godfir_toolz_gomft_img_MFT": [
+  {
+   "file": "ROOT/framework/godfir-toolz/gomft/img_MFT/gomft.jsonl",
+   "artefacts": [],
+   "raw_l2t": false
+  }
+ ],
+ "route/framework/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf": [
+  {
+   "file": "ROOT/framework/godfir-toolz/goprefetch/img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/goprefetch.jsonl",
+   "artefacts": [
+    "prefetch_dump"
+   ],
+   "raw_l2t": false
+  }
+ ],
+ "route/framework/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE": [
+  {
+   "file": "ROOT/framework/godfir-toolz/gore/img_Windows_System32_config_SOFTWARE/gore.jsonl",
+   "artefacts": [
+    "recmd_batch"
+   ],
+   "raw_l2t": false
+  }
+ ],
+ "route/framework/l2t_M57-JO.E01": [
+  {
+   "file": "ROOT/framework/log2timeline/jsonl/M57-JO.E01/timeline.jsonl",
+   "artefacts": [],
+   "raw_l2t": true
+  }
+ ],
+ "route/framework/windows_logs_HOST01_Security.evtx": [
+  {
+   "file": "ROOT/framework/windows_logs/HOST01_Security.evtx/goevtx.jsonl",
+   "artefacts": [
+    "evtx_security",
+    "evtx_security_sessions",
+    "evtx_process",
+    "evtx_services",
+    "evtx_sysmon",
+    "evtx_bits",
+    "evtx_rdp",
+    "evtx_more",
+    "evtx_kerberos_ntlm"
+   ],
+   "raw_l2t": false
+  }
+ ],
+ "route/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat": [
+  {
+   "file": "ROOT/processed/godfir-toolz/goese/img_Windows_System32_sru_SRUDB.dat/NetworkDataUsage.jsonl",
+   "artefacts": [
+    "esedump_srum"
+   ],
+   "raw_l2t": false
+  },
+  {
+   "file": "ROOT/processed/godfir-toolz/goese/img_Windows_System32_sru_SRUDB.dat/goese.jsonl",
+   "artefacts": [],
+   "raw_l2t": false
+  }
+ ],
+ "route/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms": [
+  {
+   "file": "ROOT/processed/godfir-toolz/gojle/img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/gojle.jsonl",
+   "artefacts": [
+    "jlecmd_dest"
+   ],
+   "raw_l2t": false
+  }
+ ],
+ "route/godfir_toolz_gomft_img_MFT": [
+  {
+   "file": "ROOT/processed/godfir-toolz/gomft/img_MFT/gomft.jsonl",
+   "artefacts": [],
+   "raw_l2t": false
+  }
+ ],
+ "route/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf": [
+  {
+   "file": "ROOT/processed/godfir-toolz/goprefetch/img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/goprefetch.jsonl",
+   "artefacts": [
+    "prefetch_dump"
+   ],
+   "raw_l2t": false
+  }
+ ],
+ "route/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE": [
+  {
+   "file": "ROOT/processed/godfir-toolz/gore/img_Windows_System32_config_SOFTWARE/gore.jsonl",
+   "artefacts": [
+    "recmd_batch"
+   ],
+   "raw_l2t": false
+  }
+ ],
+ "route/l2t_M57-JO.E01": [
+  {
+   "file": "ROOT/processed/log2timeline/jsonl/M57-JO.E01/timeline.jsonl",
+   "artefacts": [],
+   "raw_l2t": true
+  }
+ ],
+ "route/links-host": [
+  {
+   "file": "ROOT/links-host/All_EvtxECmd_Output.json",
+   "artefacts": [
+    "evtx_security",
+    "evtx_security_sessions",
+    "evtx_process",
+    "evtx_services",
+    "evtx_sysmon",
+    "evtx_bits",
+    "evtx_rdp",
+    "evtx_more",
+    "evtx_kerberos_ntlm"
+   ],
+   "raw_l2t": false
+  }
+ ],
+ "route/links-memory": [
+  {
+   "file": "ROOT/links-memory/IMG-9/car.db",
+   "artefacts": [],
+   "raw_l2t": false
+  }
+ ],
+ "route/links-zeek": [
+  {
+   "file": "ROOT/links-zeek/conn.json",
+   "artefacts": [
+    "zeek_conn"
+   ],
+   "raw_l2t": false
+  },
+  {
+   "file": "ROOT/links-zeek/dns.json",
+   "artefacts": [
+    "zeek_dns"
+   ],
+   "raw_l2t": false
+  },
+  {
+   "file": "ROOT/links-zeek/files.json",
+   "artefacts": [
+    "zeek_files"
+   ],
+   "raw_l2t": false
+  },
+  {
+   "file": "ROOT/links-zeek/http.json",
+   "artefacts": [
+    "zeek_http"
+   ],
+   "raw_l2t": false
+  },
+  {
+   "file": "ROOT/links-zeek/ssl.json",
+   "artefacts": [
+    "zeek_ssl"
+   ],
+   "raw_l2t": false
+  },
+  {
+   "file": "ROOT/links-zeek/x509.json",
+   "artefacts": [
+    "zeek_x509"
+   ],
+   "raw_l2t": false
+  }
+ ],
+ "route/scoped/anamnesis_case-7_dump.raw": [
+  {
+   "file": "ROOT/scoped/anamnesis/case-7/dump.raw/car.db",
+   "artefacts": [],
+   "raw_l2t": false
+  }
+ ],
+ "route/scoped/daemonhunter_case-7_gojournal_srv.E01_var_log_journal_x.journal": [
+  {
+   "file": "ROOT/scoped/daemonhunter/case-7/gojournal/srv.E01/var_log_journal_x.journal/gojournal.jsonl",
+   "artefacts": [],
+   "raw_l2t": false
+  }
+ ],
+ "route/scoped/l2t_case-7_img.E01": [
+  {
+   "file": "ROOT/scoped/log2timeline/case-7/img.E01/timeline.jsonl",
+   "artefacts": [],
+   "raw_l2t": true
+  }
+ ],
+ "route/scoped/windowlicker_case-7_goese_img.E01_img_Windows_System32_sru_SRUDB.dat": [
+  {
+   "file": "ROOT/scoped/windowlicker/case-7/goese/img.E01/img_Windows_System32_sru_SRUDB.dat/NetworkDataUsage.jsonl",
+   "artefacts": [
+    "esedump_srum"
+   ],
+   "raw_l2t": false
+  },
+  {
+   "file": "ROOT/scoped/windowlicker/case-7/goese/img.E01/img_Windows_System32_sru_SRUDB.dat/goese.jsonl",
+   "artefacts": [],
+   "raw_l2t": false
+  }
+ ],
+ "route/scoped/windowlicker_case-7_goevtx_HOST01_Security.evtx": [
+  {
+   "file": "ROOT/scoped/windowlicker/case-7/goevtx/HOST01/Security.evtx/goevtx.jsonl",
+   "artefacts": [
+    "evtx_security",
+    "evtx_security_sessions",
+    "evtx_process",
+    "evtx_services",
+    "evtx_sysmon",
+    "evtx_bits",
+    "evtx_rdp",
+    "evtx_more",
+    "evtx_kerberos_ntlm"
+   ],
+   "raw_l2t": false
+  }
+ ],
+ "route/scoped/windowlicker_case-7_gore_img.E01_Windows_System32_config_SOFTWARE": [
+  {
+   "file": "ROOT/scoped/windowlicker/case-7/gore/img.E01/Windows_System32_config_SOFTWARE/gore.jsonl",
+   "artefacts": [
+    "recmd_batch"
+   ],
+   "raw_l2t": false
+  }
+ ],
+ "route/scoped/zeek_case-7_cap.pcap": [
+  {
+   "file": "ROOT/scoped/zeek/case-7/cap.pcap/conn.json",
+   "artefacts": [
+    "zeek_conn"
+   ],
+   "raw_l2t": false
+  },
+  {
+   "file": "ROOT/scoped/zeek/case-7/cap.pcap/zeek.jsonl",
+   "artefacts": [],
+   "raw_l2t": false
+  }
+ ],
+ "route/sysmon": [
+  {
+   "file": "ROOT/sysmon/Sysmon_EvtxECmd_Output.json",
+   "artefacts": [
+    "evtx_security",
+    "evtx_security_sessions",
+    "evtx_process",
+    "evtx_services",
+    "evtx_sysmon",
+    "evtx_bits",
+    "evtx_rdp",
+    "evtx_more",
+    "evtx_kerberos_ntlm"
+   ],
+   "raw_l2t": false
+  }
+ ],
+ "route/windows_logs_HOST01_Security.evtx": [
+  {
+   "file": "ROOT/processed/windows_logs/HOST01_Security.evtx/goevtx.jsonl",
+   "artefacts": [
+    "evtx_security",
+    "evtx_security_sessions",
+    "evtx_process",
+    "evtx_services",
+    "evtx_sysmon",
+    "evtx_bits",
+    "evtx_rdp",
+    "evtx_more",
+    "evtx_kerberos_ntlm"
+   ],
+   "raw_l2t": false
+  }
+ ]
+}

@@ -7,8 +7,8 @@
 // names both its ends and a verb the model declares.
 //
 // The report, its tally and the exit code are the Python module's, line for
-// line. tests/gen_go_verify_vectors.py records them and verify_test.go
-// replays them.
+// line. They were recorded before that module was retired (testdata/), and
+// verify_test.go replays them.
 package verify
 
 import (
@@ -208,6 +208,9 @@ func (c *Checker) objectRows(obj string) []*pyjson.Object {
 	}
 	return rows
 }
+
+// RowCount is how many rows the run-through read: those of every object.
+func (c *Checker) RowCount() int { return len(c.objectRows(all)) }
 
 func (c *Checker) count(obj string, p pred) (int, error) {
 	n := 0

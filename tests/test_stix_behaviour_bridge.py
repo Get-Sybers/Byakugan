@@ -15,7 +15,7 @@ import uuid
 
 import pytest
 
-from byakugan.exchange import attack_index, behaviour, export, objects
+from SSOT.utils.stix_export.exchange import attack_index, behaviour, export, objects
 
 # Real techniques that resolve in the committed ATT&CK index.
 T_SCAN = "T1046"        # Network Service Discovery — the masscan-style suricata alert
@@ -260,7 +260,7 @@ def test_car_source_dirs_fails_fast_on_user_mistakes(tmp_path):
     materialised CAR are hard errors; the marker file itself resolves to
     its own source directory."""
     import pytest
-    from byakugan.exchange import behaviour as b
+    from SSOT.utils.stix_export.exchange import behaviour as b
     with pytest.raises(SystemExit, match="no such directory"):
         b._car_source_dirs([str(tmp_path / "nope")])
     stray = tmp_path / "stray.txt"

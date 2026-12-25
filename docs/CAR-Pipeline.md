@@ -53,32 +53,35 @@ never a source.
 
 No source ever depends on another being present, and nothing is mixed.
 Cross-source ("final") enrichment is a **separate, optional end-stage** over the
-aggregate — never part of the per-source product (`byakugan.crosssource`, §9).
+aggregate — never part of the per-source product (`go/internal/crosssource`, §9).
 
 Run it:
 
 ```sh
-python -m byakugan --in <file-or-dir> --out <dir> [--host NAME] [--artefacts k1,k2]
+byakugan build --in <file-or-dir> --out <dir> [--host NAME] [--artefacts k1,k2]
 # → <dir>/car_<object>.jsonl (one JSONL per populated object) + car_relationships.jsonl
 ```
 
-## 3. Components (`byakugan/`)
+## 3. Components
 
-| module | role |
+The engine is Go (`go/`); the generators that write the model's layers are
+Python (`SSOT/utils/generator/`).
+
+| where | role |
 | --- | --- |
-| `carmodel.py` | the 13 CAR objects, reconstructed live via `build_data_model` from the pinned CAR model — no committed copy |
-| `build_data_model.py` | builds the CAR (13) + the CAR+ATT&CK superset (~38) + the relationship catalogue live from the pinned CAR + ATT&CK model — no committed copy |
-| `mappings/` | decodes the per-artefact map tables from `go/internal/ir/ir.json` (authored in `go/internal/authoring/`) for the Python introspection consumers |
-| `normalize.py` | the marker DSL constructors and value normalisers (introspection substrate for `sources_model` / `spindle` / `sigma`); the engine that resolves them is `go/internal/markers` |
+| `go/internal/carmodel` | the 13 CAR objects, embedded as `car_model.json`, which `build_data_model` writes from the pinned CAR model (`make drift` holds the two together) |
+| `SSOT/utils/generator/build_data_model.py` | builds the CAR (13) + the CAR+ATT&CK superset (~38) + the relationship catalogue live from the pinned CAR + ATT&CK model — no committed copy |
+| `SSOT/utils/generator/mappings/` | decodes the per-artefact map tables from `go/internal/ir/ir.json` (authored in `go/internal/authoring/`) for the generators that walk them. It runs no map |
+| `go/internal/markers`, `go/internal/normalize` | the marker DSL a map is written in, the resolver that runs it over a record, and the value normalisers |
 | `../go/` (`byakugan-parse`) | the **parse engine**: raw file → pre-enrichment CAR events. Holds the line reader, the winevt adapter (Plaso winevt(x) record → EvtxECmd shape, so the evtx maps run unchanged), the jlecmd flatten, the l2t container splitter (→ per-parser wrapped tables: `SourceImage`, `RecordId`, `Timestamp`, `Parser`, `Record`), the marker resolver and the spindle identity — reading the mapping tables through the embedded `internal/ir/ir.json` (authored in `internal/authoring`, serialised by `make -C go gen-ir`) |
-| `ids.py` | the one id recipe — canonical JSON + the namespaces (`STIX_NS`, `CAR_NS`, `SPINDLE_NS`) — shared by the STIX projection and the spindle row guid |
-| `enrich.py` | the relationship + inheritance cascade (identity, joins, inheritance, dedupe, canonical accounts) |
-| `native_ids.py` | the one miner of the native join keys no CAR field carries — a `Volume{GUID}`, a hardware MAC, a USB serial — shared by `enrich` (which lifts them to header columns) and `crosssource` (which joins on them) |
-| `crosssource.py` | the optional end-stage over a whole case: converges rows of different sources that describe one entity, by tier (§9) |
-| `store.py` | the in-memory per-object `CarStore` + `export_jsonl()`/`read_object_jsonl()`/`read_events()` (the downstream ingest contract and its read-back) |
-| `superset.py` | the in-memory `SupersetStore`: the relationship-instance timeline linking the object rows, exported as `car_relationships.jsonl`/`car_inferred.jsonl` |
-| `readers.py` | `load_anamnesis_car()` — the memory passthrough (the only source that is not parsed; the one place this repo still reads a `car.db` — Anamnesis's own output format) |
-| `pipeline.py` | orchestration: route source → normalize → enrich (self-contained) → in-memory store → JSONL |
+| `go/internal/ids`, `SSOT/utils/generator/ids.py` | the one id recipe — canonical JSON + the namespaces (`STIX_NS`, `CAR_NS`, `SPINDLE_NS`) — shared by the STIX projection and the spindle row guid |
+| `go/internal/enrich` | the relationship + inheritance cascade (identity, joins, inheritance, dedupe, canonical accounts) |
+| `go/internal/nativeids` | the one miner of the native join keys no CAR field carries — a `Volume{GUID}`, a hardware MAC, a USB serial — shared by `enrich` (which lifts them to header columns) and `crosssource` (which joins on them) |
+| `go/internal/crosssource` | the optional end-stage over a whole case: converges rows of different sources that describe one entity, by tier (§9) |
+| `go/internal/store` | the in-memory per-object store, its JSONL export (the downstream ingest contract) and the read-back (`byakugan-parse store-export`, `store-read`) |
+| `go/internal/superset`, `go/internal/derive` | the relationship-instance timeline linking the object rows, exported as `car_relationships.jsonl`, and the derived pass that adds `car_inferred.jsonl` and `car_content.jsonl` |
+| `go/anamnesis` (`byakugan-anamnesis`) | the memory passthrough (the only source that is not parsed; the one place this repo reads a `car.db` — Anamnesis's own output format) |
+| `go/internal/pipeline` | orchestration: route source → normalize → enrich (self-contained) → in-memory store → JSONL (`byakugan build`) |
 
 ## 4. The CAR data model (13 objects)
 
@@ -230,13 +233,13 @@ field's canonical value, `timestamp`, `owning_pid`, or `native.<key>` — the
 path convention `relationships.yml` already uses); and a **golden** sample
 (real M57-JO / dualserver values where a real row exists, a labelled
 synthetic sample otherwise). A map only names its entry
-(`"guid": _common.spindle("l2t_mft")`) and never spells fields, so registry
+(`{"spindle": "l2t_mft"}` as its guid) and never spells fields, so registry
 and maps cannot drift: `spindle.verify_registry()` holds registry ↔ maps ↔
 engine in step; `SSOT/model/spindle/identity.yml` is the resolved snapshot,
 `SSOT/model/spindle/record.yml` the spindle's shape and `SSOT/model/spindle/golden.yml`
 the golden vectors — per entry the key and the guid the engine mints for its
-sample (all `python SSOT/model/generate.py`; `python -m byakugan.spindle
---check` in CI). Each source manifest (built by `byakugan.sources_model`; `<out>/sources.yaml` on every build, `python -m byakugan.gen_sources --out DIR` for the whole set) states
+sample (all `python SSOT/model/generate.py`; `python -m SSOT.utils.generator.spindle
+--check` in CI). Each source manifest (built by `SSOT.utils.generator.sources_model`; `<out>/sources.yaml` on every build, `python -m SSOT.utils.generator.gen_sources --out DIR` for the whole set) states
 the identity its guid carries — the registry entries with their kind, scope
 and version, or the external form. The registry today:
 
@@ -334,7 +337,7 @@ ingest contract: a downstream consumer — e.g. DX_DFIR, which ships it to Elast
 reads the files additive next to the existing raw evidence, so nothing already
 built changes.
 
-**Correctness gate.** `python -m byakugan.verify <car-dir>` is the run-through
+**Correctness gate.** `byakugan verify <car-dir>` is the run-through
 over a materialised CAR tree: each exercised object populated, values sane
 (IPs/ports/SIDs, `car_action` in the model's own vocabulary), every row traceable
 to one artefact, relationship edges naming real endpoints. It exits non-zero on a
@@ -349,7 +352,7 @@ when the gate passed, 1 when it failed or no CAR is present, 2 on a config error
 ## 9. The cross-source stage, and what is not done yet
 
 **Cross-source convergence** — the optional aggregate stage over the
-per-source trees — is `python -m byakugan.crosssource <case-dir>`
+per-source trees — is `byakugan-parse crosssource <case-dir>`
 ([CAR-CrossSource.md](CAR-CrossSource.md)). It joins rows of different
 sources at four tiers (the same record, the same content hash, a shared
 native id, the same binary on one host) and never mutates a per-source tree.

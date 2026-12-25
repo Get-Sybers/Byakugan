@@ -5,7 +5,7 @@ CAR objects (from SSOT/model/sources/car), and superset_data_model.json = CAR 13
 data-source objects (from the vendored SSOT/model/sources/attack-datasources file), plus the ATT&CK
 relationship edge catalogue. These tests keep that derivation honest.
 """
-from byakugan import build_data_model
+from SSOT.utils.generator import build_data_model
 
 _CAR_13 = {"authentication", "driver", "email", "file", "flow", "http", "module",
            "process", "registry", "service", "socket", "thread", "user_session"}

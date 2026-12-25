@@ -11,7 +11,8 @@ import sqlite3
 
 import pytest
 
-from byakugan import crosssource, ids, l1physical, store
+from SSOT.utils.generator import ids, l1physical_ddl as l1physical
+from engine import crosssource, store
 
 
 def _store(case_dir, source, events):

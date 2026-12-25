@@ -4,7 +4,7 @@
 projection contract lives in `SSOT/model/projection/` and renders the repo-root
 `elastic/` config tree (component/index templates + the Byakugan Kibana
 space, in the shape of DX_DFIR's own `elastic/`), the Elastic runtime is
-`elastic/loader/` (imported as `byakugan.elastic`), the standalone tool is the GoDFIR-toolz-built
+`elastic/loader/` (imported as `elastic.loader`), the standalone tool is the GoDFIR-toolz-built
 `get-sybers/byakugan` image loading into any Elasticsearch — this repo ships
 no stack of its own — and the engine no longer writes SQLite at all). The
 text below is the original decision record, kept as written — path and store
@@ -212,7 +212,8 @@ in the existing dispatcher, the first-class extension shape the framework
 documents.
 
 - **Where the code lives:** Byakugan (`byakugan/load.py` + `cli.py` gaining
-  `load`), because the projection contract lives here and the dispatcher is
+  `load`, as planned; the loader is `elastic/loader/load.py` now, and `load`
+  a sub-tool of the Go command), because the projection contract lives here and the dispatcher is
   engine-side — GoDFIR-toolz's own docs note the byakugan env contract is
   implemented in this repo. **The container stays owned by GoDFIR-toolz**
   (same image, same pin-bump flow via `BYAKUGAN_REF`); DX_DFIR keeps driving

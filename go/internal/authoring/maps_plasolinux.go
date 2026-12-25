@@ -1,7 +1,7 @@
 package authoring
 
 // plaso_linux — Plaso filesystem + Linux session data sources (Go-native port of
-// byakugan/mappings/plaso_linux.py). The wrapped l2t row: payload(<field>,
+// SSOT/utils/generator/mappings/plaso_linux.py). The wrapped l2t row: payload(<field>,
 // "Record") reads the raw Plaso event under "Record". Predicates l2t_td_* /
 // l2t_usn_* / l2t_utmp_* / l2t_text_ssh_login are already in go/internal/predicates.
 

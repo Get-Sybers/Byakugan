@@ -1,6 +1,6 @@
 """Zeek smtp -> email (gated) and files -> file, and zeek-as-one-source (epic #86)."""
 import json, os
-from byakugan import pipeline
+from engine import pipeline
 from go_engine import go_normalize
 
 

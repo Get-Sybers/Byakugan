@@ -11,10 +11,10 @@ the STIX 2.1 specification text (`docs/standards/`) and the ATT&CK data-sources
 file (`SSOT/model/sources/attack-datasources/`, pin in its header). The CAR and
 ForensicArtifacts catalogues are submodules, fetched with their own licences.
 
-## Well-known GUID node set — `byakugan/wellknown_guid_nodes.json`
+## Well-known GUID node set — `SSOT/model/sources/wellknown_guid_nodes.json`
 
 The node (the last 12 hex digits) of every version-1 GUID in two published
-GUID tables. `byakugan/native_ids.py` reads it to tell a hardware MAC from the
+GUID tables. `go/internal/nativeids` reads it to tell a hardware MAC from the
 node of a published constant. Rebuilt by `SSOT/model/ingest_wellknown_guids.py`
 from a checkout of each source; neither source is redistributed, only the
 node set derived from them.

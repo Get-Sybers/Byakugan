@@ -1,4 +1,4 @@
-// Variant predicates of byakugan/mappings/plaso_fs_extra.py — the filesystem/
+// Variant predicates of SSOT/utils/generator/mappings/plaso_fs_extra.py — the filesystem/
 // file family (plaso_fseventsd / plaso_pecoff / plaso_olecf), ported clause by
 // clause.
 //

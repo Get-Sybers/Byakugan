@@ -16,6 +16,16 @@ func Dumps(v Value) (string, error) {
 	return b.String(), nil
 }
 
+// DumpsCompact encodes v byte-identically to Python
+// json.dumps(v, separators=(",", ":")): Dumps with nothing between its parts.
+func DumpsCompact(v Value) (string, error) {
+	var b strings.Builder
+	if err := encode(&b, v, ",", ":", true, false); err != nil {
+		return "", err
+	}
+	return b.String(), nil
+}
+
 // DumpsSorted encodes v byte-identically to Python
 // json.dumps(v, sort_keys=True): Dumps with the keys of every object in
 // order.

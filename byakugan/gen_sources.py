@@ -1,1 +1,0 @@
-../SSOT/utils/generator/gen_sources.py

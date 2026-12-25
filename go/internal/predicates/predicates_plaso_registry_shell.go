@@ -1,9 +1,9 @@
 // The variant gates of the three wrapped-plaso disk-artefact mapping modules
 // that share one family here:
 //
-//	byakugan/mappings/plaso_registry.py   → plaso_is_registry        (plaso_registry)
-//	byakugan/mappings/plaso_shellitem.py  → plasoshell_create/modify/read
-//	byakugan/mappings/plaso_artifacts.py  → plasoart_lnk_create/modify/read,
+//	SSOT/utils/generator/mappings/plaso_registry.py   → plaso_is_registry        (plaso_registry)
+//	SSOT/utils/generator/mappings/plaso_shellitem.py  → plasoshell_create/modify/read
+//	SSOT/utils/generator/mappings/plaso_artifacts.py  → plasoart_lnk_create/modify/read,
 //	                                        plasoart_recycle_delete
 //
 // All eight gates read the WRAPPED row's nested plaso `Record` dict, never the

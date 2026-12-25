@@ -29,7 +29,7 @@
 # deterministic _id) — the single source the renderer and the projector agree on,
 # which tests/test_projection_rel_lookup.py binds them to.
 #
-# Source: a car_relationships.jsonl row (byakugan/superset.py REL_COLUMNS — the
+# Source: a car_relationships.jsonl row (go/internal/superset REL_COLUMNS — the
 # same rows relationships.yml projects). No new CAR data, no new source column.
 
 object: rel_lookup
@@ -129,7 +129,7 @@ fields:
   - path: car.related.class
     type: keyword
     from: class
-    note: declared | derived — the edge's provenance tier (byakugan.superset DECLARED/DERIVED), verbatim.
+    note: declared | derived — the edge's provenance tier (go/internal/superset DECLARED/DERIVED), verbatim.
   - path: car.related.confidence
     type: keyword
     from: confidence

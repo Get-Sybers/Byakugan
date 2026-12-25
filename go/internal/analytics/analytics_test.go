@@ -10,7 +10,7 @@ import (
 )
 
 // vectors loads testdata/analytics_vectors.json: what byakugan/analytics.py
-// answers, recorded by tests/gen_go_analytics_vectors.py.
+// answers, recorded before it was retired.
 func vectors(t *testing.T) *pyjson.Object {
 	t.Helper()
 	raw, err := os.ReadFile("testdata/analytics_vectors.json")
@@ -92,8 +92,20 @@ func TestThePinnedCorpusCompilesAsPythonCompilesIt(t *testing.T) {
 		got.Set("clauses", clauses(an.Clauses))
 		hit := Hit{Analytic: an}
 		got.Set("coverage", get(hit.JSON(), "coverage"))
+		got.Set("pseudocode", optional(an.Pseudocode))
+		got.Set("severity", an.Severity)
 		if g, w := dumps(t, got), dumps(t, want[i]); g != w {
 			t.Errorf("analytic %d differs\n--- go ---\n%.900s\n--- python ---\n%.900s", i, g, w)
+		}
+		// as one object, it is the same analytic without its clauses
+		entry := an.JSON()
+		for _, key := range entry.Keys() {
+			if g, w := dumps(t, get(entry, key)), dumps(t, get(want[i], key)); g != w {
+				t.Errorf("analytic %d as JSON: %s = %s, the Python module has %s", i, key, g, w)
+			}
+		}
+		if len(entry.Keys()) != len(want[i].Keys())-1 {
+			t.Errorf("analytic %d as JSON has the fields %v", i, entry.Keys())
 		}
 	}
 	if g, w := dumps(t, CoverageReport(corpus)), dumps(t, get(doc, "report")); g != w {
@@ -246,6 +258,32 @@ func TestLowerCaseIsPythons(t *testing.T) {
 		pair := p.([]pyjson.Value)
 		if got := record.PyLower(pair[0].(string)); got != pair[1].(string) {
 			t.Errorf("PyLower(%q) = %q, str.lower() gives %q", pair[0], got, pair[1])
+		}
+	}
+}
+
+// The words of a search name an object and an action of the model however
+// they are spelled, and name none where the model has none.
+func TestObjectAndActionNormalisation(t *testing.T) {
+	model, err := carmodel.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for word, want := range map[string]string{"Process": "process", "UserSession": "user_session", "User_Session": "user_session"} {
+		if obj, ok := carObject(model, word); !ok || obj != want {
+			t.Errorf("carObject(%q) = %q, %v, want %q", word, obj, ok, want)
+		}
+	}
+	if obj, ok := carObject(model, "SystemLogs"); ok { // not a CAR object
+		t.Errorf("carObject(SystemLogs) = %q", obj)
+	}
+	for _, c := range []struct{ word, object, want string }{
+		{"Create", "process", "create"},
+		{"RemoteCreate", "thread", "remote_create"},
+		{"BootUp", "process", ""}, // not a process action
+	} {
+		if act, ok := carAction(model, c.word, c.object); ok != (c.want != "") || act != c.want {
+			t.Errorf("carAction(%q, %s) = %q, %v, want %q", c.word, c.object, act, ok, c.want)
 		}
 	}
 }

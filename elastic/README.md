@@ -8,11 +8,11 @@ kind, a Kibana space as a directory — so the same walk deploys either.
 
 One folder here is not generated: [`loader/`](loader/__init__.py) is the hand-written
 Python that projects CAR rows to ECS and loads them (`byakugan load`). It is
-imported as `byakugan.elastic`, through the `byakugan/elastic` link.
+the package `elastic.loader`, named by its path.
 
 ```text
 elastic/
-├── loader/                    # hand-written, not generated: the Elastic runtime (byakugan.elastic):
+├── loader/                    # hand-written, not generated: the Elastic runtime (elastic.loader):
 │                              #   projection.py, inverse_projection.py, load.py, _http.py
 ├── templates/
 │   ├── component/             # component templates, one logs-car@<model> each:
@@ -40,7 +40,7 @@ operator-owned customization slot every index template composes last, with
 (DX_DFIR's risk-gate remedy hook — retention, `lifecycle: {}`).
 
 There are no ingest pipelines: the CAR → ECS projection happens engine-side
-(`byakugan.elastic.projection`), so a `logs-car.*` document arrives already
+(`elastic.loader.projection`), so a `logs-car.*` document arrives already
 shaped. There is no Filebeat config: `byakugan load` is the only writer.
 
 ## The relationship lookup join (`car-relationships-<namespace>`)
@@ -88,7 +88,7 @@ stream reads (deterministic `_id`, 409-tolerant, like every other stream), and
 
 `byakugan load` reads this tree out of the engine's own checkout — or, in the
 `get-sybers/byakugan` image [GoDFIR-toolz](https://github.com/Get-Sybers/GoDFIR-toolz/tree/main/byakugan)
-builds from this repository, out of the baked `/opt/byakugan/elastic/` — and
+builds from this repository, out of the baked `/opt/elastic/loader/` — and
 applies it on a push-mode run with `--setup` (`BYAKUGAN_LOAD_SETUP=1`):
 
 1. every `templates/component/*.json` is PUT as `_component_template/<name>`,
@@ -110,7 +110,7 @@ reads the same streams back into `timeline.jsonl`.
 
 ```sh
 # from a checkout (any Elasticsearch + Kibana, http or https):
-python -m byakugan.elastic.load <car-tree> \
+python -m elastic.loader.load <car-tree> \
     --es-url https://127.0.0.1:9200 --es-ca-file <ca.crt> \
     --es-user elastic --es-password "$ELASTIC_PASSWORD" \
     --setup --kibana-url http://127.0.0.1:5601 --namespace <case>

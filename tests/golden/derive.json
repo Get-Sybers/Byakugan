@@ -1,0 +1,90 @@
+{
+ "again/anamnesis": {
+  "printed": "{\"relationships\": 2, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"relationships_exported\": 2, \"inferred_exported\": 0, \"content_exported\": 0}\n",
+  "files": {
+   "car_relationships.jsonl": "2 lines, sha256 8fb0cddf805fa0447f8a90adaba7b8caf71982b27bf0dfb44fa1731be4950465",
+   "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ },
+ "again/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat": {
+  "printed": "{\"relationships\": 0, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"relationships_exported\": 0, \"inferred_exported\": 0, \"content_exported\": 0}\n",
+  "files": {
+   "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ },
+ "again/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms": {
+  "printed": "{\"relationships\": 0, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"relationships_exported\": 0, \"inferred_exported\": 0, \"content_exported\": 0}\n",
+  "files": {
+   "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ },
+ "again/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf": {
+  "printed": "{\"relationships\": 0, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"relationships_exported\": 0, \"inferred_exported\": 0, \"content_exported\": 0}\n",
+  "files": {
+   "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ },
+ "again/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE": {
+  "printed": "{\"relationships\": 0, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"relationships_exported\": 0, \"inferred_exported\": 0, \"content_exported\": 0}\n",
+  "files": {
+   "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ },
+ "again/l2t_M57-JO.E01": {
+  "printed": "{\"relationships\": 0, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"relationships_exported\": 0, \"inferred_exported\": 0, \"content_exported\": 0}\n",
+  "files": {
+   "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ },
+ "again/links-host": {
+  "printed": "{\"relationships\": 29, \"derived\": 7, \"inferred_nodes\": 2, \"content_nodes\": 5, \"entity_refs\": 12, \"relationships_exported\": 29, \"inferred_exported\": 2, \"content_exported\": 5}\n",
+  "files": {
+   "car_relationships.jsonl": "29 lines, sha256 4564636cd29d6637eb10943195b4028fb593cca2b924e973f713e29f1536d460",
+   "car_inferred.jsonl": "2 lines, sha256 8547f267b718a98bbb7e60b7a8b11c447ffdbd78ed09156871b48511a3cfbd3e",
+   "car_content.jsonl": "5 lines, sha256 b2cf4e4a5c181894201da77a162d934814105782d47efc7fc284daa16282a859"
+  }
+ },
+ "again/links-memory": {
+  "printed": "{\"relationships\": 2, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"relationships_exported\": 2, \"inferred_exported\": 0, \"content_exported\": 0}\n",
+  "files": {
+   "car_relationships.jsonl": "2 lines, sha256 8fb0cddf805fa0447f8a90adaba7b8caf71982b27bf0dfb44fa1731be4950465",
+   "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ },
+ "again/links-zeek": {
+  "printed": "{\"relationships\": 2, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 3, \"entity_refs\": 3, \"relationships_exported\": 2, \"inferred_exported\": 0, \"content_exported\": 3}\n",
+  "files": {
+   "car_relationships.jsonl": "2 lines, sha256 05f79fc5c2c588d08b56d1359e90a1c13c7a960bddf85fa831a346350c25502d",
+   "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_content.jsonl": "3 lines, sha256 263f6a4f58f95a1eb4cf67b687cecf563f504278534988134f09ff3dfbd92d8b"
+  }
+ },
+ "again/sysmon": {
+  "printed": "{\"relationships\": 5, \"derived\": 1, \"inferred_nodes\": 1, \"content_nodes\": 2, \"entity_refs\": 3, \"relationships_exported\": 5, \"inferred_exported\": 1, \"content_exported\": 2}\n",
+  "files": {
+   "car_relationships.jsonl": "5 lines, sha256 91e1764312fdc7442d03ad47d0f715a1de5a5a7d8ba71ce5cdad0d15515214c2",
+   "car_inferred.jsonl": "1 lines, sha256 220ffc434d8b926ff6644e8f1b716254eb1ae80de08d6613c637585316a759e9",
+   "car_content.jsonl": "2 lines, sha256 13638bb8fcb3a7c54459f5dff226bb8ad21223d73409ca776d530d27ec5276c6"
+  }
+ },
+ "again/windows_logs_HOST01_Security.evtx": {
+  "printed": "{\"relationships\": 2, \"derived\": 1, \"inferred_nodes\": 0, \"content_nodes\": 1, \"entity_refs\": 2, \"relationships_exported\": 2, \"inferred_exported\": 0, \"content_exported\": 1}\n",
+  "files": {
+   "car_relationships.jsonl": "2 lines, sha256 e5bb07bdd38f219e9364a5cc15407d59f11eb0fdfd9bb283aebf4cdb9898e7f7",
+   "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_content.jsonl": "1 lines, sha256 1d06f77f461fd067753ca38a1b64d7f413a07d778d04d57b07abff4ce7008137"
+  }
+ }
+}

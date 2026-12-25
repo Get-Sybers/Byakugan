@@ -1,20 +1,20 @@
 """`byakugan load` — a materialised CAR tree -> an Elastic stack's
 `logs-car.*` data streams (epic #99 phase 2), per the projection contract
-`byakugan.elastic.projection` implements — the DX_DFIR-integrated stack,
+`elastic.loader.projection` implements — the DX_DFIR-integrated stack,
 Byakugan's own standalone one (`elastic/`), or any other Elasticsearch that
 serves the same contract; push mode dials whatever `--es-url` names, over
 that URL's own scheme (http or https). Runtime dependencies stay stdlib +
-pyyaml (via `byakugan.elastic.projection`) + jsonschema (the schema-authority
+pyyaml (via `elastic.loader.projection`) + jsonschema (the schema-authority
 load gate below) — no elasticsearch client library; every network call is
 stdlib `urllib`.
 
 Schema authority at load (epic &1 phase 7): every consumed row is validated
 against the generated engine-input schema (SSOT/model/schema/wire/row.schema.json,
-resolved through byakugan.schemadata) — count-and-carry: a nonconforming row
+resolved through SSOT.utils.generator.schemadata) — count-and-carry: a nonconforming row
 is TALLIED (per-source `nonconforming` + per-message reasons in the manifest)
 and still loads exactly as before; the gate reports, the contract decides.
 
-    python -m byakugan.elastic.load <car-tree> [--out DIR] [--namespace NS] [--force]
+    python -m elastic.loader.load <car-tree> [--out DIR] [--namespace NS] [--force]
         [--es-url URL] [--es-api-key KEY] [--es-user USER]
         [--es-password PASS | --es-password-file FILE] [--es-ca-file FILE]
         [--setup] [--kibana-url URL]
@@ -40,12 +40,12 @@ framework's `network: optional` requires):
           before loading, and — with `--kibana-url` — creates the Byakugan Kibana
           space and imports its saved objects (elastic/dashboards/byakugan/).
 
-Discovery mirrors byakugan/timeline.py's `_find_stores`, keyed on the JSONL
+Discovery mirrors go/internal/timeline's `_find_stores`, keyed on the JSONL
 export (`car_*.jsonl` — the engine's only on-disk product, no SQLite anywhere):
 the input dir itself if it holds any, else every directory beneath it that
 does. A row with no parseable
 timestamp, or a stream this contract has no home for, is what
-`byakugan.elastic.projection` already decides (SKIP_NO_TIMESTAMP / a raised
+`elastic.loader.projection` already decides (SKIP_NO_TIMESTAMP / a raised
 exception) — this module just counts the outcome.
 
 Deterministic by construction: the same input tree renders byte-identical
@@ -68,6 +68,11 @@ import sys
 from . import projection
 from ._http import auth_headers, http_json, ssl_context
 
+# the container contract's variables for the two secrets (BYAKUGAN_LOAD_*): read
+# here when the flag is not given, so the command that starts the loader never
+# has to put a secret on a command line
+API_KEY_ENV = "BYAKUGAN_LOAD_ES_API_KEY"
+PASSWORD_ENV = "BYAKUGAN_LOAD_ES_PASSWORD"
 BULK_MAX_ACTIONS = 1000
 BULK_MAX_BYTES = 4 * 1024 * 1024
 VERIFY_BATCH = 1000
@@ -76,7 +81,7 @@ _TEMPLATE_META_KEYS = ("template", "composed_of", "index_patterns", "data_stream
 
 
 # --------------------------------------------------------------------------- #
-# Discovery (mirrors byakugan/timeline.py's _find_stores, keyed on the JSONL).
+# Discovery (mirrors go/internal/timeline's _find_stores, keyed on the JSONL).
 # --------------------------------------------------------------------------- #
 def find_sources(path: str) -> list[str]:
     """Source directories under `path`: `path` itself if it holds any
@@ -95,12 +100,12 @@ _ROW_VALIDATORS: dict | None = None
 
 def _row_validators() -> dict:
     """The engine-input load gate: one compiled validator per row kind, from
-    the generated SSOT/model/schema/wire/row.schema.json (byakugan.schemadata
+    the generated SSOT/model/schema/wire/row.schema.json (SSOT.utils.generator.schemadata
     resolves the live schema dir — env override / repo / packaged copy)."""
     global _ROW_VALIDATORS
     if _ROW_VALIDATORS is None:
         import jsonschema
-        from ..schemadata import schema_dir
+        from SSOT.utils.generator.schemadata import schema_dir
         doc = json.load(open(os.path.join(schema_dir(), "wire", "row.schema.json"),
                              encoding="utf-8"))
         _ROW_VALIDATORS = {kind: jsonschema.Draft202012Validator(doc["$defs"][kind])
@@ -181,7 +186,7 @@ def project_tree(car_dir: str, sources: list[str], namespace: str) -> dict:
     within a source, per stream — a re-render is byte-identical), per-source
     record/skip/failed counts, skip reasons and failures (JSON parse errors,
     an unrecognised car_object, a node_id-less inferred row — see
-    byakugan.elastic.projection's per-function docstrings)."""
+    elastic.loader.projection's per-function docstrings)."""
     streams: dict[str, list] = {}
     per_source: dict[str, dict] = {}
     skip_reasons: dict[str, int] = {}
@@ -292,7 +297,7 @@ def _manifest_is_reusable(manifest: dict | None, sources: list[str], car_dir: st
 
 # --------------------------------------------------------------------------- #
 # HTTP: auth, TLS, the one request primitive every ES/Kibana call in this
-# module goes through — `byakugan.elastic._http` (shared with byakugan.timeline's
+# module goes through — `elastic.loader._http` (shared with go/internal/timeline's
 # own --elastic fetch; imported above, re-exported here unchanged).
 # --------------------------------------------------------------------------- #
 
@@ -738,7 +743,7 @@ def run(car_dir: str, out_dir: str, namespace: str, *, es_url: str = "", es_api_
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
-        prog="byakugan.elastic.load",
+        prog="elastic.loader.load",
         description="project a materialised CAR tree into Elasticsearch _bulk NDJSON bundles "
                     "(bundle mode), or also push them (push mode, --es-url)")
     ap.add_argument("car_dir", help="a source's car directory, or a tree to aggregate")
@@ -746,9 +751,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--namespace", default="default", help="the Elastic data-stream namespace")
     ap.add_argument("--force", action="store_true", help="re-render/re-push even if already complete")
     ap.add_argument("--es-url", default="", help="Elasticsearch base URL (push mode; empty = bundle only)")
-    ap.add_argument("--es-api-key", default="")
+    # the two secrets may come from the container contract's own variables instead of the
+    # command line, where every process on the machine can read them
+    ap.add_argument("--es-api-key", default=os.environ.get(API_KEY_ENV, ""),
+                    help=f"(default: ${API_KEY_ENV})")
     ap.add_argument("--es-user", default="")
-    ap.add_argument("--es-password", default="")
+    ap.add_argument("--es-password", default=os.environ.get(PASSWORD_ENV, ""),
+                    help=f"(default: ${PASSWORD_ENV})")
     ap.add_argument("--es-password-file", default="")
     ap.add_argument("--es-ca-file", default="", help="CA bundle for the Elasticsearch TLS certificate")
     ap.add_argument("--kibana-url", default="",

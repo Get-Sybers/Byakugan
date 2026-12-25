@@ -1,7 +1,7 @@
 package authoring
 
 // plaso_srum — Plaso-parsed SRUM (System Resource Usage Monitor) data source
-// (Go-native port of byakugan/mappings/plaso_srum.py). Two sub-keyed spindle
+// (Go-native port of SSOT/utils/generator/mappings/plaso_srum.py). Two sub-keyed spindle
 // variants: network_usage → flow/message, application_usage → process/create.
 // Predicates srum_is_network_usage / srum_is_application_usage are already in
 // go/internal/predicates. (plr is defined in maps_plasolinux.go.)

@@ -158,7 +158,7 @@ top-level rule set rather than in it. `validate.py` validates it standalone;
 the deep cross-checks — every `threat_mapping` value a field the copy
 fills, every `threat_index` pattern one the template covers — run in this
 repository's own suite (`tests/test_rules.py` hands
-`validate_indicator_match()` the real `byakugan.exchange.cti` template),
+`validate_indicator_match()` the real `SSOT.utils.stix_export.exchange.cti` template),
 now that rule and template share a home.
 
 ## Coverage: KQL -> ES|QL / EQL

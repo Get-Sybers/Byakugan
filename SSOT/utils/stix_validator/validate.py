@@ -3,7 +3,8 @@
 
 Asserts that SSOT/model/stix/{conventions,objects}.yml stay in step with the
 materialized CAR model (SSOT/model/car/objects) and with the rules the engine
-declares (SSOT/model/relationships/relationships.yml, enrich.py, derive.py):
+declares (SSOT/model/relationships/relationships.yml, and its own sources
+under go/internal):
 
 - objects.yml covers the 13 CAR objects exactly, no orphan;
 - every object_field has exactly one projection entry, no entry names a field
@@ -12,8 +13,8 @@ declares (SSOT/model/relationships/relationships.yml, enrich.py, derive.py):
 - `hash_subject` names a path column of the object iff the object carries hash
   fields, and equals engine_declarations.hash_subject;
 - `acting` columns exist on the object;
-- the inheritance-trace native keys are ones enrich.py / derive.py / normalize.py
-  write (the spindle keys are named in spindle.py);
+- the inheritance-trace native keys are ones the engine writes: each is a
+  literal in go/internal/enrich, derive, normalize or spindle;
 - the two native-only join keys name rules relationships.yml declares, and the
   key is the rule's join/reference.
 
@@ -32,10 +33,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 STIX_DIR = os.path.join(ROOT, "SSOT", "model", "stix")
 CAR_OBJECTS = os.path.join(ROOT, "SSOT", "model", "car", "objects")
 RULES = os.path.join(ROOT, "SSOT", "model", "relationships", "relationships.yml")
-ENGINES = [os.path.join(ROOT, "byakugan", "enrich.py"),
-           os.path.join(ROOT, "byakugan", "derive.py"),
-           os.path.join(ROOT, "byakugan", "normalize.py"),
-           os.path.join(ROOT, "byakugan", "spindle.py")]
+# the engine's packages that write native keys: enrichment, the derived pass,
+# the map resolver and the row identities
+ENGINE_PACKAGES = ("enrich", "derive", "normalize", "spindle")
+ENGINES = sorted(path for package in ENGINE_PACKAGES
+                 for path in glob.glob(os.path.join(ROOT, "go", "internal", package, "*.go"))
+                 if not path.endswith("_test.go"))
 
 SCO_TYPES = {"artifact", "autonomous-system", "directory", "domain-name", "email-addr",
              "email-message", "file", "ipv4-addr", "ipv6-addr", "mac-addr", "mutex",
@@ -115,8 +118,8 @@ def validate(car: dict, conventions: dict, objects: dict) -> list[str]:
             engine_src += fh.read()
     for key in (decl.get("inheritance_trace") or {}).get("native_keys") or []:
         if f'"{key}"' not in engine_src:
-            errors.append(f"inheritance_trace.native_keys: {key!r} is not written by enrich.py / derive.py / "
-                          "normalize.py (spindle.py)")
+            errors.append(f"inheritance_trace.native_keys: {key!r} is not written by the engine "
+                          f"(go/internal/{{{','.join(ENGINE_PACKAGES)}}})")
 
     rules = _derived_rules()
     joins = decl.get("native_only_join_keys") or []

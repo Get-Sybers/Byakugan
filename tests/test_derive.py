@@ -3,7 +3,7 @@
 import json
 import os
 
-from byakugan import derive, enrich, store, superset
+from engine import derive, enrich, store, superset
 
 _H = "H"
 _T0 = "2020-01-01T00:00:00Z"
@@ -142,7 +142,7 @@ def test_prefer_field_still_ambiguous_makes_no_edge():
 def test_all_derived_verbs_are_attack_vocabulary():
     """Every verb the derived rules can emit is a real ATT&CK verb — the same
     typed-edge contract the declared cascade is held to."""
-    from byakugan import build_data_model
+    from SSOT.utils.generator import build_data_model
     _, rels = build_data_model.build_superset()
     vocab = {r["relationship"] for r in rels}
     verbs = {r["relationship"] for r in derive.rules()["links"]}
@@ -264,18 +264,13 @@ def test_reconstruction_creates_flagged_inferred_node_not_car_row(tmp_path):
 
 
 def test_reconstruct_rules_carry_a_working_scope():
-    """Every reconstruct rule's scope survives YAML loading as the string key
-    "on" (unquoted `on:` is YAML-1.1 boolean True — the loader re-keys it),
-    and _in_scope actually discriminates on it."""
+    """Every reconstruct rule's scope is in the model as the string key "on"
+    (unquoted `on:` is YAML-1.1 boolean True, so the model writes it quoted).
+    That the scope discriminates is the engine's own test:
+    go/internal/derive, TestReconstructRulesCarryAWorkingScope."""
     recs = derive.rules()["reconstruct"]
     assert recs and all(isinstance(r.get("on"), str) and True not in r for r in recs)
-    by_name = {r["name"]: r for r in recs}
-    assert not derive._in_scope(by_name["auth_session_target"]["on"],
-                                {"car_object": "authentication", "car_action": "failure"})
-    assert not derive._in_scope(by_name["parent_process"]["on"],
-                                {"car_object": "process", "car_action": "terminate"})
-    assert not derive._in_scope(by_name["owning_process"]["on"],
-                                {"car_object": "process", "car_action": "create"})
+    assert {"auth_session_target", "parent_process", "owning_process"} <= {r["name"] for r in recs}
 
 
 def test_auth_session_reconstruct_by_luid():
@@ -335,7 +330,7 @@ def test_rederive_over_a_store_is_idempotent(tmp_path):
 
 
 def test_pipeline_derive_stage_is_optional(tmp_path):
-    from byakugan import pipeline
+    from engine import pipeline
     src = tmp_path / "in"
     src.mkdir()
     rec = {"EventId": 7, "Channel": "Microsoft-Windows-Sysmon/Operational", "Computer": "HOSTA",

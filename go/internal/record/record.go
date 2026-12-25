@@ -1,6 +1,6 @@
 // Package record is the input-record type the parse engine resolves markers
 // against — an ordered pyjson object plus the EvtxECmd Payload access paths
-// (byakugan/normalize.py _parsed_payload, byakugan/mappings/_common.py
+// (byakugan/normalize.py _parsed_payload, SSOT/utils/generator/mappings/_common.py
 // evtx_payload_field) and the Python value semantics (blank rule, str(),
 // truthiness, strip) the resolver depends on.
 package record

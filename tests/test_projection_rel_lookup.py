@@ -1,7 +1,7 @@
 """SSOT/model/projection/rel_lookup.yml — the `car-relationships-<ns>` LOOKUP index:
 a native-Elastic join layer over the same declared+derived edges logs-car.rel-*
 holds (in ADDITION to that stream and to `byakugan timeline`, never replacing
-them). byakugan.elastic.projection.project_relationship_lookup fans one edge out
+them). elastic.loader.projection.project_relationship_lookup fans one edge out
 to one lookup row PER ENDPOINT so an ES|QL `LOOKUP JOIN car-relationships-<ns>
 ON event.id` resolves an object to its relationships from either end.
 
@@ -15,7 +15,7 @@ import pathlib
 
 import yaml
 
-from byakugan.elastic import projection as pj
+from elastic.loader import projection as pj
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 REL_LOOKUP = yaml.safe_load(
@@ -24,7 +24,7 @@ REL_LOOKUP = yaml.safe_load(
 
 def _edge(**over):
     """A declared process--loaded-->module edge (every REL_COLUMNS column), the
-    shape byakugan.superset exports to car_relationships.jsonl."""
+    shape go/internal/superset exports to car_relationships.jsonl."""
     row = {"timestamp": "2024-01-01T00:00:05Z", "source_host": "H", "relationship": "loaded",
            "source_object": "process", "source_guid": "P1", "target_object": "module",
            "target_guid": "M1", "confidence": "definitive", "method": "native_guid",

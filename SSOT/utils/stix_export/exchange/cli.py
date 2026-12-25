@@ -1,5 +1,5 @@
 """The exchange verbs (stdlib argparse) — `byakugan`'s STIX/CTI sub-tools pass
-argv through here verbatim (`python -m byakugan.exchange` runs it directly).
+argv through here verbatim (`python -m SSOT.utils.stix_export.exchange` runs it directly).
 
     byakugan stix-export --hits detections.jsonl [--bundle stix_bundle.json] --out bundle.json [--push]
     byakugan stix-behaviour --car CAR_TREE --detections DIR --case CASE-17 --out bundle.json
@@ -22,7 +22,7 @@ from .cti import run_pull, run_sightings
 from .objects import TLP_LEVELS
 from .opencti import DEFAULT_PAGE_SIZE
 
-PROG = "python -m byakugan.exchange"
+PROG = "python -m SSOT.utils.stix_export.exchange"
 
 
 def _err(message: str) -> None:

@@ -1,10 +1,10 @@
 // The variant gates of the three per-tool mapping modules that share one
 // family here — each owns exactly one artefact key and one map:
 //
-//	byakugan/mappings/plaso_srum.py  → srum_is_network_usage,
+//	SSOT/utils/generator/mappings/plaso_srum.py  → srum_is_network_usage,
 //	                                   srum_is_application_usage   (l2t_srum)
-//	byakugan/mappings/recmd.py       → recmd_is_value_record       (recmd_batch)
-//	byakugan/mappings/jlecmd.py      → jl_is_dest_entry            (jlecmd_dest)
+//	SSOT/utils/generator/mappings/recmd.py       → recmd_is_value_record       (recmd_batch)
+//	SSOT/utils/generator/mappings/jlecmd.py      → jl_is_dest_entry            (jlecmd_dest)
 //
 // The two SRUM gates read the WRAPPED plaso row's nested `Record` dict (an
 // `or {}` fold, not mappings._common.plaso_rec's isinstance check); the RECmd

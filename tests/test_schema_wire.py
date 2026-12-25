@@ -9,11 +9,13 @@ import copy
 import json
 import os
 
-from byakugan import stix, wirecheck
-from byakugan import conform as c
-from byakugan import schema_gen
-from byakugan.exchange.attack_index import load_attack_index
-from byakugan.exchange.objects import EVIDENCE_PROPERTIES
+from SSOT.utils.stix_export import stix
+
+from SSOT.utils.stix_validator import wirecheck
+from SSOT.utils.generator import conform as c
+from SSOT.utils.generator import schema_gen
+from SSOT.utils.stix_export.exchange.attack_index import load_attack_index
+from SSOT.utils.stix_export.exchange.objects import EVIDENCE_PROPERTIES
 
 from test_stix import _H, _ev, _proc
 

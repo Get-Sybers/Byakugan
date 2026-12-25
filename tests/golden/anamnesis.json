@@ -1,0 +1,11 @@
+{
+ "interchange": "4 lines, sha256 4dcca723e1671cfafb38293286ef5849113cc5266c86f5b11213b41c289879a7",
+ "interchange/stored": {
+  "printed": "{\"exported\": {\"driver\": 1, \"module\": 1, \"process\": 2}}\n",
+  "tree": {
+   "car_driver.jsonl": "1 lines, sha256 f14e59de4e100ec231b5946bcb7b10b9d44cc1514db67a6bb823757930f5bd6a",
+   "car_module.jsonl": "1 lines, sha256 c16d8ca9654cf95e71c3dbb97efa5991e2376c112520ab2d2150341f4e00d1d9",
+   "car_process.jsonl": "2 lines, sha256 d03d95f12744c7c8e4cfddcbd0a9b48fe678d504da224dd966b1cf3086eee115"
+  }
+ }
+}

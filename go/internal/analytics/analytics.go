@@ -22,8 +22,8 @@
 // not parse, is recognised and not run, with the reason kept: never dropped
 // silently and never forced into a wrong match.
 //
-// tests/gen_go_analytics_vectors.py records what the Python module answers
-// and analytics_test.go replays it.
+// What the Python module answered was recorded before it was retired
+// (testdata/), and analytics_test.go replays it.
 package analytics
 
 import (
@@ -77,6 +77,10 @@ type Analytic struct {
 	// AnyAction makes the analytic run over every row of its object, not
 	// only those of CarAction: a rule scoped by object alone.
 	AnyAction bool
+	// Pseudocode is the CAR-native implementation the analytic was compiled
+	// from, as written: what the STIX indicator of the analytic gives as its
+	// pattern. It is empty for an analytic that has none.
+	Pseudocode string
 }
 
 // A Hit is one row showing one clause's behaviour: an entry of the behaviour
@@ -285,6 +289,11 @@ func (p *parser) value() (pyjson.Value, bool) {
 
 // compileExpr compiles a filter's expression. ok is false for one that does
 // not read.
+// CompileFilter compiles a filter expression of the pseudocode by itself, as
+// what follows `where` in `filter x where (...)`: a test of a row. ok is false
+// for text that is not one.
+func CompileFilter(text string) (holds func(*pyjson.Object) bool, ok bool) { return compileExpr(text) }
+
 func compileExpr(text string) (func(*pyjson.Object) bool, bool) {
 	tokens, ok := lex(text)
 	if !ok {
@@ -469,6 +478,7 @@ func FromDoc(model *carmodel.Model, v pyjson.Value) (an *Analytic, ok bool) {
 		an.SkipReason = "no CAR-native pseudocode implementation"
 		return an, true
 	}
+	an.Pseudocode = code
 	objWord, actWord, clauses, reason := CompilePseudocode(code)
 	if reason != "" {
 		an.SkipReason = reason
@@ -588,18 +598,49 @@ func values(vs []pyjson.Value) []pyjson.Value {
 	return vs
 }
 
-// JSON is a hit as one object, with the fields of the Python module's
-// BehaviourHit in their order.
-func (h Hit) JSON() *pyjson.Object {
-	covered := make([]pyjson.Value, len(h.Analytic.Coverage))
-	for i, c := range h.Analytic.Coverage {
+// covered is a coverage list as JSON: each mapping an object.
+func covered(coverage []Coverage) []pyjson.Value {
+	out := make([]pyjson.Value, len(coverage))
+	for i, c := range coverage {
 		o := pyjson.NewObject()
 		o.Set("technique", c.Technique)
 		o.Set("subtechniques", values(c.Subtechniques))
 		o.Set("tactics", values(c.Tactics))
 		o.Set("grade", c.Grade)
-		covered[i] = o
+		out[i] = o
 	}
+	return out
+}
+
+// absent is a word as JSON: null when there is none.
+func absent(s string) pyjson.Value {
+	if s == "" {
+		return nil
+	}
+	return s
+}
+
+// JSON is an analytic as one object, for a reader that does not run it: what
+// it is, what it covers, whether it runs and, if not, why. The STIX export
+// makes its behaviour catalogue of these.
+func (an *Analytic) JSON() *pyjson.Object {
+	out := pyjson.NewObject()
+	out.Set("id", an.ID)
+	out.Set("title", an.Title)
+	out.Set("coverage", covered(an.Coverage))
+	out.Set("car_object", absent(an.CarObject))
+	out.Set("car_action", absent(an.CarAction))
+	out.Set("runnable", an.Runnable)
+	out.Set("skip_reason", absent(an.SkipReason))
+	out.Set("pseudocode", absent(an.Pseudocode))
+	out.Set("severity", an.Severity)
+	return out
+}
+
+// JSON is a hit as one object, with the fields of the Python module's
+// BehaviourHit in their order.
+func (h Hit) JSON() *pyjson.Object {
+	covered := covered(h.Analytic.Coverage)
 	out := pyjson.NewObject()
 	out.Set("analytic_id", h.Analytic.ID)
 	out.Set("title", h.Analytic.Title)

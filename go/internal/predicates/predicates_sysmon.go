@@ -1,4 +1,4 @@
-// Variant predicates of byakugan/mappings/sysmon.py — the thirteen per-EID
+// Variant predicates of SSOT/utils/generator/mappings/sysmon.py — the thirteen per-EID
 // gates of the single `evtx_sysmon` artefact key, ported clause by clause.
 //
 // Every gate is `_is_sysmon(rec) and _eid(rec) == <EID>`; the three registry

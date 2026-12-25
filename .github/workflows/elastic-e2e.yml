@@ -2,7 +2,7 @@ name: elastic-e2e
 
 # The live-Elasticsearch end-to-end gate (epic #99 phase 8): proves the
 # rendered elastic/ tree (SSOT/model/projection/render_elastic.py) and
-# byakugan.elastic.load against a REAL Elasticsearch + Kibana — see
+# elastic.loader.load against a REAL Elasticsearch + Kibana — see
 # scripts/e2e_elastic.py's module docstring for the 5 steps. The cluster is a
 # throwaway pair of docker.elastic.co containers started here with plain
 # `docker run`: this repository ships no compose file, Dockerfile or stack of
@@ -21,8 +21,9 @@ on:
     paths:
       - elastic/**
       - SSOT/model/projection/**
-      - byakugan/**
+      - go/**
       - SSOT/utils/generator/**
+      - SSOT/utils/tree.py
       - scripts/e2e_elastic.py
       - .github/workflows/elastic-e2e.yml
   push:
@@ -31,8 +32,9 @@ on:
     paths:
       - elastic/**
       - SSOT/model/projection/**
-      - byakugan/**
+      - go/**
       - SSOT/utils/generator/**
+      - SSOT/utils/tree.py
       - scripts/e2e_elastic.py
       - .github/workflows/elastic-e2e.yml
 
@@ -54,10 +56,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # scripts/e2e_elastic.py builds a real CarStore (byakugan.store),
-          # whose carmodel.load() reads SSOT/model/sources/car/data_model/*.yaml —
-          # the pinned CAR submodule — for every invocation, including
-          # --offline-selftest. Recursive matches ci.yml's python job.
+          # Recursive, as in ci.yml's python job: the pinned CAR submodule
+          # (SSOT/model/sources/car) is part of the model the generators read.
+          # scripts/e2e_elastic.py builds its tree with the Go engine, which
+          # embeds the model.
           submodules: recursive
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -66,6 +68,15 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -e .
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go/go.mod
+          cache: false
+      # the gate's tree is written by the engine, and both of its timelines are the engine's
+      - name: Build the engine
+        working-directory: go
+        run: go build -o bin/byakugan-parse ./cmd/byakugan-parse
       - name: Host prerequisite for a single-node Elasticsearch container
         run: sudo sysctl -w vm.max_map_count=262144
       - name: Start a throwaway single-node Elasticsearch (security on, HTTP TLS off, loopback only)

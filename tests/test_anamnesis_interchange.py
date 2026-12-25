@@ -3,8 +3,9 @@ object model both repos must agree on, and the `readers.load_anamnesis_car`
 translation from Anamnesis's own `car.db` schema into this store's event
 shape. Two drift guards:
 
-  (a) the CAR object model — `byakugan.carmodel.load()` (reconstructed LIVE
-      from the pinned `SSOT/model/sources/car` submodule) vs.
+  (a) the CAR object model — the one the engine embeds
+      (`go/internal/carmodel/car_model.json`, written from the pinned
+      `SSOT/model/sources/car` submodule) vs.
       `tests/fixtures/anamnesis_car_data_model.json` (a committed COPY of
       Anamnesis's own embedded, statically-compiled copy of the same model,
       `internal/carmodel/car_data_model.json`) — must match exactly, in
@@ -33,7 +34,7 @@ import json
 import os
 import sqlite3
 
-from byakugan import carmodel, pipeline, readers, superset
+from engine import carmodel, pipeline, readers, superset
 
 _FIXTURES = os.path.join(os.path.dirname(__file__), "fixtures")
 _MODEL_FIXTURE = os.path.join(_FIXTURES, "anamnesis_car_data_model.json")
@@ -145,7 +146,7 @@ def test_car_model_matches_the_anamnesis_fixture_exactly():
 
     live_objs, fixture_objs = set(live), set(fixture)
     assert live_objs == fixture_objs, (
-        "byakugan.carmodel.load() and tests/fixtures/anamnesis_car_data_model.json disagree "
+        "the engine's embedded CAR model and tests/fixtures/anamnesis_car_data_model.json disagree "
         f"on the CAR OBJECT SET — byakugan-only: {sorted(live_objs - fixture_objs)}, "
         f"fixture-only: {sorted(fixture_objs - live_objs)}. Refresh "
         "tests/fixtures/anamnesis_car_data_model.json from a current Anamnesis checkout "
@@ -164,7 +165,7 @@ def test_car_model_matches_the_anamnesis_fixture_exactly():
             problems.append(f"{obj}: ACTIONS differ — byakugan-only {sorted(la - fa)}, "
                             f"fixture-only {sorted(fa - la)}")
     assert not problems, (
-        "byakugan.carmodel.load() and the Anamnesis fixture disagree per-object:\n  "
+        "the engine's embedded CAR model and the Anamnesis fixture disagree per-object:\n  "
         + "\n  ".join(problems) +
         "\nRefresh tests/fixtures/anamnesis_car_data_model.json from a current Anamnesis "
         "checkout (internal/carmodel/car_data_model.json) — see "
@@ -301,15 +302,15 @@ def test_anamnesis_passthrough_survives_the_full_pipeline(tmp_path):
     # the superset edges reference the SAME (unchanged) guids, and their
     # `method` reflects the tier that actually resolved them (native_guid,
     # not pid_window) now that confidence survives
-    assert superset._method({"link_confidence": "definitive"}) == "native_guid"   # noqa: SLF001
     rel_path = os.path.join(out_dir, "car_relationships.jsonl")
     with open(rel_path, encoding="utf-8") as fh:
         edges = [json.loads(line) for line in fh]
     by_pair = {(e["source_object"], e["source_guid"], e["target_object"], e["target_guid"]): e
               for e in edges}
 
-    parent_verb = superset._edge_verb("parent_process")           # noqa: SLF001
-    owner_verb = superset._spoke_verb("module", "load")           # noqa: SLF001
+    verbs = superset.rules()                    # the cascade's verbs, as the model writes them
+    parent_verb = verbs["edges"]["parent_process"]
+    owner_verb = (verbs["spoke_owner"].get("module") or {}).get("load") or verbs["default_spoke_verb"]
     assert ("process", _P1_GUID, "process", _P2_GUID) in by_pair
     parent_edge = by_pair[("process", _P1_GUID, "process", _P2_GUID)]
     assert parent_edge["relationship"] == parent_verb

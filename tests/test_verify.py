@@ -1,11 +1,8 @@
-"""Unit coverage for the CAR run-through over a materialised CAR tree (no
-backend, no submodule — the gate reads car_<object>.jsonl; the vocabulary the
-engine model supplies is stubbed here so the tally logic is tested in isolation)."""
+"""The CAR run-through over a materialised CAR tree (no backend: the gate reads
+car_<object>.jsonl, and holds each row's action to the engine's own model)."""
 import json
 
-import pytest
-
-from byakugan import verify
+from engine import carmodel, verify
 
 
 def _write(car_dir, source, obj, rows):
@@ -24,14 +21,6 @@ def _failures(c):
     return [line for line in c.lines if line.strip().startswith("✗")]
 
 
-@pytest.fixture(autouse=True)
-def _vocab(monkeypatch):
-    # the vocabulary comes from the engine's own model (carmodel, a submodule);
-    # the tally logic is tested without it.
-    monkeypatch.setattr(verify, "_model_actions",
-                        lambda: {"process": {"create", "terminate"}, "flow": {"start", "end"}})
-
-
 def test_populated_sane_tree_passes(tmp_path):
     _write(tmp_path, "sysmon", "process", [
         _row("process", "create", command_line="cmd.exe /c whoami", sid="S-1-5-18", pid="4536"),
@@ -47,7 +36,7 @@ def test_populated_sane_tree_passes(tmp_path):
     assert c.failed == 0, _failures(c)
     assert c.passed > 0
     # every object without rows is reported NOT EXERCISED, never failed
-    assert c.skipped == len(verify._OBJECTS) - 2
+    assert c.skipped == len(carmodel.objects()) - 2
     assert c.os_families_covered == 1 and c.os_families_total == 5
 
 
@@ -122,9 +111,9 @@ def test_relationship_derived_class_confidence_is_open_but_never_empty(tmp_path)
 
 
 def test_empty_tree_fails_preflight_and_main_exits_2(tmp_path):
-    c = verify.run(str(tmp_path))
-    assert c.passed == 0 and c.failed == 2                     # no files, no timeline rows
-    assert c.skipped == len(verify._OBJECTS) + 1               # every object + relationships
+    # what the run-through tallies over a directory with no tree (nothing passed,
+    # two checks failed, every object and the relationships not exercised) is in
+    # the engine's recorded vectors: go/internal/verify, "an empty directory"
     assert verify.main([str(tmp_path)]) == 2
 
 
@@ -135,22 +124,3 @@ def test_main_exit_codes(tmp_path, capsys):
     _write(tmp_path, "s", "registry", [_row("registry", "add", artefact="")])
     assert verify.main([str(tmp_path)]) == 1
     assert "FAILED" in capsys.readouterr().out
-
-
-def test_load_rows_spans_sources_and_skips_bad_lines(tmp_path):
-    (tmp_path / "a").mkdir()
-    (tmp_path / "a" / "car_file.jsonl").write_text('{"guid": "1"}\n\nnot json\n[1, 2]\n')
-    (tmp_path / "b").mkdir()
-    (tmp_path / "b" / "car_file.jsonl").write_text('{"guid": "2"}\n')
-    assert [r["guid"] for r in verify.load_rows(str(tmp_path), "file")] == ["1", "2"]
-    assert verify.load_rows(str(tmp_path), "flow") == []
-
-
-def test_value_helpers():
-    assert verify._int("4536") == 4536 and verify._int("0x11b8") == 4536
-    assert verify._int("abc") is None and verify._int("") is None
-    assert verify.empty(None) and verify.empty("  ") and not verify.empty("0")
-    assert verify.has_term("anamnesis_memory_pslist", "memory")
-    assert not verify.has_term("memoryless", "memory")
-    assert verify._is_ip_literal("10.0.0.1") and verify._is_ip_literal("fe80::1")
-    assert not verify._is_ip_literal("999.999.999.999") and not verify._is_ip_literal("12345")

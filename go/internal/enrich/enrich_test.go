@@ -9,8 +9,8 @@ import (
 )
 
 // enrichVectors loads testdata/enrich_vectors.json: the events enrich in
-// byakugan/enrich.py returns for each list of events, recorded by
-// tests/gen_go_enrich_vectors.py.
+// byakugan/enrich.py returns for each list of events,
+// recorded before it was retired.
 func enrichVectors(t *testing.T) *pyjson.Object {
 	t.Helper()
 	return loadVectors(t, "testdata/enrich_vectors.json")

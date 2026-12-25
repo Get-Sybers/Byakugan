@@ -54,6 +54,78 @@ All notable changes are documented here, following
   log2timeline container. Both answer as the Python pipeline does, which
   still runs. The sub-directories of a source are read in name order, where
   Python read them in the order the file system listed them.
+- The engine's command is in Go: `go/cmd/byakugan` is the port of
+  `byakugan/cli.py`, the container contract. `build`, `timeline`, `verify`
+  and `car-vocab` run in Go from end to end, with the summary line, the
+  logs and the exit codes of the Python command. `load` and the four
+  exchange sub-tools drive tools that stay Python: the contract is the Go
+  command's for them too, and it starts each tool's own command line
+  (`python -m byakugan.elastic.load`, `python -m byakugan.exchange`, by
+  `$BYAKUGAN_PYTHON`, `python3` or `python`). `make build` builds it into
+  `go/bin/`. The image still runs the Python command.
+- The STIX export and the Elastic loader no longer import the Python engine.
+  They read the built tree and the published model through
+  `SSOT/utils/tree.py`, and the export asks the engine's binary for what only
+  the engine computes: `byakugan-parse derive --content` (the content
+  entities), `analytics --catalogue` (the analytics) and `analytics --in`
+  or `--car-dir` (the behaviour hits). The bundles are byte-identical.
+  `scripts/e2e_elastic.py` builds its tree and its timelines with the engine
+  too, and its workflow builds the engine first.
+- **`byakugan/` is deleted: the engine is Go.** The 16 Python engine
+  modules, the package's own two files and its 20 links are gone. The
+  command is the Go binary `go/bin/byakugan`; `python -m byakugan` and the
+  `byakugan` console script no longer exist.
+  - The Python tools are modules named by their paths, run with the
+    repository's root on the Python path (the working directory,
+    `PYTHONPATH`, or `pip install -e .`): `python -m elastic.loader.load`,
+    `python -m SSOT.utils.stix_export.stix`,
+    `python -m SSOT.utils.stix_export.exchange`,
+    `python -m SSOT.utils.generator.<name>`,
+    `python -m SSOT.utils.stix_validator.wirecheck`. Before, each was
+    `byakugan.<name>` through a link.
+  - Nothing the engine or a tool writes changed. The extension schema's
+    published address is kept as published.
+  - The node set of the well-known GUIDs moved to
+    `SSOT/model/sources/wellknown_guid_nodes.json`.
+  - The image (GoDFIR-toolz) has to change with this: its entry point and
+    its import check named the Python engine.
+- No test needs the Python engine. The 15 files that compared the two
+  engines (`tests/test_go_*.py`) now hold the Go engine to two records: the
+  vectors recorded from each Python stage, now frozen, and `tests/golden/`,
+  what the engine writes for real sources (460 entries: an exit code and a
+  summary as written, every file by its line count and digest). The record
+  was made again by the Python engine, entry by entry, before this change:
+  all 460 were the same. The 13 recorders (`tests/gen_go_*_vectors.py`) are
+  deleted, with their lines in `make regen` and `make drift`. `make golden`
+  records `tests/golden/` again after a change that is meant.
+  `byakugan-parse build --parsed` prints the events a source parses to, so
+  that the stages can be chained against the build without Python.
+- The behaviour tests run against the Go engine. `tests/engine.py` gives
+  the engine's stages the names the tests have always used, over its
+  binary, so each test kept its expectations and changed its import (46
+  test files). So that a test can ask one stage for what it makes, the
+  stage binary prints it: `resolve`, `native-ids --values`,
+  `relationships --print`, `derive --stage`, `analytics --filter`,
+  `sigma --catalogue` and `--in`. A test of a Python private was carried
+  over case for case as a Go test, or restated on what the engine writes.
+- The generators no longer import the Python engine either. The stored
+  header and the relationship columns come from the projection contract, the
+  relationship rules from `SSOT/model/relationships/`, the routes from the
+  IR. The generators' own support code moved under `SSOT/utils/generator/`:
+  the id recipe (`ids.py`), the IR map reader (`mappings/`), the spindle
+  registry and its snapshot (`spindle.py`), and the L1-physical DDL
+  renderer, split out of `l1physical.py` as `l1physical_ddl.py`
+  (`python -m byakugan.l1physical_ddl --check`). The STIX contract check
+  reads the Go engine's sources. Generated files are unchanged but for the
+  comments that name their sources.
+- `python -m byakugan.elastic.entries` prints the timeline entries of the
+  `logs-car.*` data streams, one JSON object a line. It is the timeline's
+  Elasticsearch source, moved out of the engine to the loader, and what the
+  Go `timeline --elastic` reads. `BYAKUGAN_ES_PAGE_SIZE` sets its page size.
+- The Elastic loader takes its API key and password from
+  `BYAKUGAN_LOAD_ES_API_KEY` and `BYAKUGAN_LOAD_ES_PASSWORD` when no flag
+  gives them, so the command that starts it never puts a secret on a
+  command line.
 - The Go engine can flag behaviour: `byakugan-parse analytics` compiles the
   pinned MITRE CAR analytics as `python -m byakugan.analytics` does (the same
   43 of 102 run) and scores the same hits over a tree, and

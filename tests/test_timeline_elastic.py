@@ -6,7 +6,7 @@ source.
 
 A: the LOCAL timeline (build_timeline + write_jsonl) over a synthetic
    materialised tree.
-B: `byakugan.elastic.load` bundle mode over the SAME tree, served from a
+B: `elastic.loader.load` bundle mode over the SAME tree, served from a
    stdlib http.server ES stub (point-in-time + search_after, 2+ pages),
    fetched with `timeline.build_timeline_from_elastic` + write_jsonl.
 
@@ -24,8 +24,8 @@ import threading
 
 import pytest
 
-from byakugan import derive, store, superset, timeline
-from byakugan.elastic import load
+from engine import derive, superset, timeline, write_events, write_rows
+from elastic.loader import load
 
 NAMESPACE = "default"
 
@@ -91,29 +91,23 @@ def _build_tree(root: str, sources=("sysmon1", "sysmon2")) -> str:
         d = os.path.join(root, name)
         os.makedirs(d, exist_ok=True)
         events = _events(f"HOST{i}", f"{name}-")
-        st = store.CarStore()
-        st.insert_events(events)
-        st.export_jsonl(d)
-        sup = superset.SupersetStore()
-        sup.insert_edges(superset.edges_from_events(events))
-        sup.insert_inferred_nodes([
+        write_events(d, events)
+        superset.build_from_events(d, events)                # the declared edges, written by the engine
+        write_rows(os.path.join(d, "car_inferred.jsonl"), [    # an inferred node made up for the loader to read
             {"node_id": f"{name}-inferred-1", "source_host": f"HOST{i}", "object": "process",
              "identity_key": "guid", "identity_value": f"{name}-ghost",
              "reason": "reconstructed", "method": "native_guid",
              "corroborated_by": [f"{name}-P1"], "properties": {"pid": 42},
-             "first_seen": "2020-01-01T00:00:07Z", "last_seen": "2020-01-01T00:00:07Z"}])
-        cnodes, _refs = derive.content_entities(events)
-        sup.insert_content_nodes(cnodes)
-        sup.export_jsonl(d)
-        sup.export_inferred_jsonl(d)
-        sup.export_content_jsonl(d)
-        sup.close()
+             "first_seen": "2020-01-01T00:00:07Z", "last_seen": "2020-01-01T00:00:07Z"}], superset.INFERRED_COLUMNS)
+        cnodes, _refs = derive.content_entities(events)      # the events' content nodes, as the engine makes them
+        write_rows(os.path.join(d, "car_content.jsonl"), sorted(cnodes, key=lambda n: n["node_id"]),
+                   superset.CONTENT_COLUMNS)
     return root
 
 
 # --------------------------------------------------------------------------- #
 # The ES stub: point-in-time open/close + search_after paging, serving the
-# EXACT (doc_id, doc) pairs `byakugan.elastic.load` bundle mode rendered (no _bulk
+# EXACT (doc_id, doc) pairs `elastic.loader.load` bundle mode rendered (no _bulk
 # round-trip needed -- bundle mode already produced the real projected
 # bytes; this just loads them into the stub's per-stream store).
 # --------------------------------------------------------------------------- #
@@ -262,13 +256,13 @@ def test_elastic_timeline_matches_local_byte_for_byte(tmp_path, es_stub, monkeyp
     out_a = str(tmp_path / "local.jsonl")
     timeline.write_jsonl(rows_a, out_a)
 
-    # B: byakugan.elastic.load bundle mode over the SAME tree -> the exact
+    # B: elastic.loader.load bundle mode over the SAME tree -> the exact
     # bulk (doc_id, doc) pairs a push would have sent -> the stub's own indices.
     out_dir = str(tmp_path / "out")
     summary = load.run(car, out_dir, NAMESPACE)
     assert summary["status"] == "ok"
     state["indices"] = _seed_from_bundles(os.path.join(out_dir, "elastic"))
-    assert state["indices"], "byakugan.elastic.load produced no bundles to seed the stub with"
+    assert state["indices"], "elastic.loader.load produced no bundles to seed the stub with"
 
     rows_b = timeline.build_timeline_from_elastic(es_url, NAMESPACE)
     out_b = str(tmp_path / "elastic.jsonl")
@@ -317,7 +311,7 @@ def test_elastic_timeline_host_filter_matches_local(tmp_path, es_stub, monkeypat
 
 
 def test_elastic_fetch_never_touches_the_non_timeline_streams_even_populated(tmp_path, es_stub):
-    """byakugan.elastic.projection.SKIP_NO_TIMESTAMP-independent sanity check: the
+    """elastic.loader.projection.SKIP_NO_TIMESTAMP-independent sanity check: the
     inferred AND content streams genuinely hold documents in this fixture
     (so their absence from streams_seen in the tests above is not just
     because there was nothing there to find)."""
@@ -341,16 +335,17 @@ def test_elastic_fetch_never_touches_the_non_timeline_streams_even_populated(tmp
 def test_elastic_connection_failure_is_a_clean_system_exit_not_a_traceback():
     """A connection failure (here: nothing listening) is reported the same
     way build_timeline's own --after/--before checks are: SystemExit, which
-    byakugan/cli.py's run_engine already turns into a clean config_error
+    go/internal/contract's run_engine already turns into a clean config_error
     summary — never an uncaught OSError crashing the container sub-tool."""
     with pytest.raises(SystemExit, match="--elastic"):
         timeline.build_timeline_from_elastic("http://127.0.0.1:1", NAMESPACE)
 
 
-def test_sort_rows_matches_sort_key():
-    """_sort_rows (the collision-only tiebreak path) orders exactly as the
-    per-row composite _sort_key: tied instants, tied instant+kind, an
-    object/edge tie at one instant, unparseable and absent timestamps."""
+def test_tied_and_unreadable_timestamps_have_one_order(tmp_path):
+    """Tied instants, a tied instant and kind, an object and an edge at one
+    instant, unparseable and absent timestamps: the engine puts them in one
+    order, whatever order they arrive in. An edge follows the objects of its
+    instant, and what cannot be read as a time comes last, by its text."""
     rows = [
         {"timestamp": "2024-01-01T00:00:01", "kind": "object", "object": "b"},
         {"timestamp": "2024-01-01T00:00:01", "kind": "object", "object": "a"},
@@ -362,5 +357,13 @@ def test_sort_rows_matches_sort_key():
         {"timestamp": None, "kind": "object", "object": "w"},
         {"timestamp": "2024-01-01T00:00:01", "kind": "object", "object": "a"},
     ]
-    expect = sorted(rows, key=timeline._sort_key)
-    assert timeline._sort_rows(list(rows)) == expect
+    expect = [("2024-01-01T00:00:00", "object", "z"), ("2024-01-01T00:00:01", "object", "a"),
+              ("2024-01-01T00:00:01", "object", "a"), ("2024-01-01T00:00:01", "object", "b"),
+              ("2024-01-01T00:00:01", "relationship", None), (None, "object", "w"),
+              ("not-a-time", "object", "x"), ("not-a-time", "object", "y")]
+    for n, arrival in enumerate((rows, list(reversed(rows)), rows[3:] + rows[:3])):
+        out = str(tmp_path / f"order-{n}.jsonl")
+        assert timeline.write_jsonl(arrival, out) == len(rows)
+        with open(out, encoding="utf-8") as fh:
+            written = [json.loads(line) for line in fh]
+        assert [(r["timestamp"], r["kind"], r.get("object")) for r in written] == expect

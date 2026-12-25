@@ -1,5 +1,5 @@
-// Variant predicates of byakugan/mappings/evtx_extra.py (evtx_bits, evtx_rdp)
-// and byakugan/mappings/evtx_more.py (evtx_more), ported clause by clause.
+// Variant predicates of SSOT/utils/generator/mappings/evtx_extra.py (evtx_bits, evtx_rdp)
+// and SSOT/utils/generator/mappings/evtx_more.py (evtx_more), ported clause by clause.
 //
 // The two modules gate their EventId DIFFERENTLY, and the difference is
 // observable, so it is reproduced exactly:
@@ -19,7 +19,7 @@ import (
 )
 
 func init() {
-	// --- byakugan/mappings/evtx_extra.py ---------------------------------
+	// --- SSOT/utils/generator/mappings/evtx_extra.py ---------------------------------
 	Register("evtxx_is_bits_transfer", func(r *record.Record) bool {
 		return (numEq(r.Get("EventId"), 59) || numEq(r.Get("EventId"), 60)) &&
 			strings.Contains(getStr(r, "Channel"), "Bits-Client")
@@ -31,7 +31,7 @@ func init() {
 				"TerminalServices-LocalSessionManager")
 	})
 
-	// --- byakugan/mappings/evtx_more.py ----------------------------------
+	// --- SSOT/utils/generator/mappings/evtx_more.py ----------------------------------
 	Register("em_is_4907_file", func(r *record.Record) bool {
 		return emEIDIs(r, 4907) && emChannelHas(r, "Security") &&
 			r.EvtxPayloadField("ObjectType") == "File"

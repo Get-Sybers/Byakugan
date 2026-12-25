@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/Get-Sybers/Byakugan/go/internal/commands"
 	"github.com/Get-Sybers/Byakugan/go/internal/crosssource"
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
 	"github.com/Get-Sybers/Byakugan/go/internal/pypath"
@@ -19,7 +20,7 @@ func cmdCrossSource(args []string) int {
 	out := fs.String("out", "", "output path (default: <case_dir>/crosssource.jsonl)")
 	registry := fs.String("registry", "",
 		"the case's L1-physical registry (default: <case_dir>/"+crosssource.RegistryFile+", when it is there)")
-	positional, err := parseInterleaved(fs, args)
+	positional, err := commands.ParseInterleaved(fs, args)
 	if err != nil {
 		return 2
 	}

@@ -1,7 +1,7 @@
 package authoring
 
 // evtx_extra — additional Windows operational-channel grabs (Go-native port of
-// byakugan/mappings/evtx_extra.py):
+// SSOT/utils/generator/mappings/evtx_extra.py):
 //   - evtx_bits : BITS-Client 59/60 → http/get (a download is an HTTP GET)
 //   - evtx_rdp  : TerminalServices-LocalSessionManager 21/24/25 → user_session
 //

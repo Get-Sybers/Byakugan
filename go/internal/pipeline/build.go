@@ -29,6 +29,10 @@ type Options struct {
 	// Derive adds the derived pass: links on a shared identity, inferred
 	// nodes and content nodes.
 	Derive bool
+	// After, when set, is called for each source a batch has built, with its
+	// tree, its name and its summary, which it may add to. An error from it
+	// makes the source one that failed. The STIX step of a build is one.
+	After func(carDir, source string, summary *pyjson.Object) error
 }
 
 // AnamnesisBinEnv names the car.db reader to run, where it is not beside this
@@ -202,6 +206,17 @@ func rowCounts(counts []store.Count) (*pyjson.Object, int) {
 // tree is written: a car_<object>.jsonl for each object that has rows, the
 // manifests of the sources that contributed, and the relationships between
 // the rows. Nothing but that tree is written. It is pipeline.process_file.
+// Parsed is the events a source's files parse to, as the build hands them to
+// enrichment. Nothing is written under outDir but what splitting a raw
+// log2timeline container writes there.
+func Parsed(inPath, outDir string, opts Options) ([]*pyjson.Object, error) {
+	if err := os.MkdirAll(outDir, 0o777); err != nil {
+		return nil, fmt.Errorf("pipeline: %w", err)
+	}
+	events, _, err := collect(inPath, outDir, opts)
+	return events, err
+}
+
 func ProcessFile(inPath, outDir string, opts Options) (*pyjson.Object, error) {
 	if err := os.MkdirAll(outDir, 0o777); err != nil {
 		return nil, fmt.Errorf("pipeline: %w", err)
@@ -290,13 +305,18 @@ func RunBatch(processedDir, outRoot string, force bool, opts Options) ([]*pyjson
 			result.Set("skipped", "exists")
 		default:
 			built, err := ProcessFile(src.Path, dst, Options{Host: src.Host, Derive: opts.Derive})
+			if err == nil {
+				built.Set("source", src.Name)
+				if opts.After != nil {
+					err = opts.After(dst, src.Name, built)
+				}
+			}
 			if err != nil {
 				result.Set("source", src.Name)
 				result.Set("error", err.Error())
 				break
 			}
 			result = built
-			result.Set("source", src.Name)
 		}
 		results = append(results, result)
 	}

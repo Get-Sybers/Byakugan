@@ -11,7 +11,7 @@ import (
 )
 
 // vectors loads testdata/superset_vectors.json: what byakugan/superset.py
-// returns and writes, recorded by tests/gen_go_superset_vectors.py.
+// returns and writes, recorded before it was retired.
 func vectors(t *testing.T) *pyjson.Object {
 	t.Helper()
 	raw, err := os.ReadFile("testdata/superset_vectors.json")

@@ -1,0 +1,1735 @@
+{
+ "batch/declared/framework": {
+  "code": 0,
+  "results": [
+   {
+    "input": "ROOT/framework/windows_logs/HOST01_Security.evtx",
+    "artefacts": [
+     "evtx_security",
+     "evtx_security_sessions",
+     "evtx_process",
+     "evtx_services",
+     "evtx_sysmon",
+     "evtx_bits",
+     "evtx_rdp",
+     "evtx_more",
+     "evtx_kerberos_ntlm"
+    ],
+    "events": 2,
+    "objects": {
+     "authentication": 1,
+     "user_session": 1
+    },
+    "exported": {
+     "authentication": 1,
+     "user_session": 1
+    },
+    "car_dir": "OUT/windows_logs_HOST01_Security.evtx",
+    "sources": [
+     "evtx_security",
+     "evtx_security_sessions",
+     "evtx_process",
+     "evtx_services",
+     "evtx_sysmon",
+     "evtx_bits",
+     "evtx_rdp",
+     "evtx_more",
+     "evtx_kerberos_ntlm"
+    ],
+    "source_manifests": "OUT/windows_logs_HOST01_Security.evtx/sources.yaml",
+    "source_issues": [],
+    "relationships": 1,
+    "relationships_exported": 1,
+    "source": "windows_logs_HOST01_Security.evtx"
+   },
+   {
+    "input": "ROOT/framework/log2timeline/jsonl/M57-JO.E01/timeline.jsonl",
+    "artefacts": [
+     "plaso_exec_prefetch"
+    ],
+    "events": 1,
+    "objects": {
+     "process": 1
+    },
+    "exported": {
+     "process": 1
+    },
+    "car_dir": "OUT/l2t_M57-JO.E01",
+    "sources": [
+     "plaso_exec_prefetch"
+    ],
+    "source_manifests": "OUT/l2t_M57-JO.E01/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "source": "l2t_M57-JO.E01"
+   },
+   {
+    "input": "ROOT/framework/godfir-toolz/goese/img_Windows_System32_sru_SRUDB.dat",
+    "artefacts": [
+     "esedump_srum"
+    ],
+    "events": 1,
+    "objects": {
+     "flow": 1
+    },
+    "exported": {
+     "flow": 1
+    },
+    "car_dir": "OUT/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat",
+    "sources": [
+     "esedump_srum"
+    ],
+    "source_manifests": "OUT/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "source": "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat"
+   },
+   {
+    "input": "ROOT/framework/godfir-toolz/gojle/img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+    "artefacts": [
+     "jlecmd_dest"
+    ],
+    "events": 1,
+    "objects": {
+     "file": 1
+    },
+    "exported": {
+     "file": 1
+    },
+    "car_dir": "OUT/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+    "sources": [
+     "jlecmd_dest"
+    ],
+    "source_manifests": "OUT/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "source": "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms"
+   },
+   {
+    "input": "ROOT/framework/godfir-toolz/gomft/img_MFT",
+    "artefacts": [],
+    "events": 0,
+    "objects": {},
+    "exported": {},
+    "car_dir": "OUT/godfir_toolz_gomft_img_MFT",
+    "sources": [],
+    "source_manifests": "OUT/godfir_toolz_gomft_img_MFT/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "source": "godfir_toolz_gomft_img_MFT"
+   },
+   {
+    "input": "ROOT/framework/godfir-toolz/goprefetch/img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+    "artefacts": [
+     "prefetch_dump"
+    ],
+    "events": 1,
+    "objects": {
+     "process": 1
+    },
+    "exported": {
+     "process": 1
+    },
+    "car_dir": "OUT/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+    "sources": [
+     "prefetch_dump"
+    ],
+    "source_manifests": "OUT/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "source": "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf"
+   },
+   {
+    "input": "ROOT/framework/godfir-toolz/gore/img_Windows_System32_config_SOFTWARE",
+    "artefacts": [
+     "recmd_batch"
+    ],
+    "events": 1,
+    "objects": {
+     "registry": 1
+    },
+    "exported": {
+     "registry": 1
+    },
+    "car_dir": "OUT/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE",
+    "sources": [
+     "recmd_batch"
+    ],
+    "source_manifests": "OUT/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "source": "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE"
+   }
+  ],
+  "tree": {
+   "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/car_flow.jsonl": "1 lines, sha256 3b05a6ca71b09e49ff65fedf345c7ab84e771a2f00a06c0442240644c354c01a",
+   "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/sources.yaml": "48 lines, sha256 ef63be41e2490bce46f422e15126d6906bd5df8d09fcc3cf579f046951399033",
+   "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/car_file.jsonl": "1 lines, sha256 501d40a8b0b0ea806075c757a0459199d41fa60ccdb8ea46a60472a642bc5c48",
+   "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/sources.yaml": "34 lines, sha256 1ac6ae65c9cf5da82bde7c4fee2f4bd1d95983c6abc2d2844a26e1078373bf24",
+   "godfir_toolz_gomft_img_MFT/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_gomft_img_MFT/sources.yaml": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_process.jsonl": "1 lines, sha256 54c8246b29acb85b64d8150e4223212f976caab34e23dafdd009779588a491cf",
+   "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/sources.yaml": "30 lines, sha256 b1de354295e20364f0378b7ac97c631319a5787c3f628a9ed97b72f181b9ad21",
+   "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_registry.jsonl": "1 lines, sha256 02d1f5c5df5f3c0b29ccb88a9369afce7f6ca61be73952be3c8f1343a6e4e331",
+   "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/sources.yaml": "41 lines, sha256 3693d9631dcdb7beb6895d05afaa89795041417865c476ca1591acea03ee9d64",
+   "l2t_M57-JO.E01/car_process.jsonl": "1 lines, sha256 d8d9b09c6070f080ad1da52ffa35580b77c2f9eb203d021f926cff7408d5967d",
+   "l2t_M57-JO.E01/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "l2t_M57-JO.E01/sources.yaml": "39 lines, sha256 71c69f523147d7dad82b8862a2bd5bba23b5d1c6be852525c9b1d80e8104aa82",
+   "windows_logs_HOST01_Security.evtx/car_authentication.jsonl": "1 lines, sha256 b8f5bc7a00497ca2a76f420cfec40768e23f82fe57696d3325632c0726bb98f7",
+   "windows_logs_HOST01_Security.evtx/car_relationships.jsonl": "1 lines, sha256 3d92dd32012cdc265107951cc0350cd26f362cc888f7def75c456f5f51224ca5",
+   "windows_logs_HOST01_Security.evtx/car_user_session.jsonl": "1 lines, sha256 14e02fae464a1ac51a9fafd90e23072693e33a89a705af397ed13d017fea29fc",
+   "windows_logs_HOST01_Security.evtx/sources.yaml": "1013 lines, sha256 6b49d7e84310a42fe5a44886fa30c0d6c210c1d9c2c580d92f895121e2125b7b"
+  }
+ },
+ "batch/declared/scoped": {
+  "code": 0,
+  "results": [
+   {
+    "input": "ROOT/scoped/windowlicker/case-7/goevtx/HOST01/Security.evtx",
+    "artefacts": [
+     "evtx_security",
+     "evtx_security_sessions",
+     "evtx_process",
+     "evtx_services",
+     "evtx_sysmon",
+     "evtx_bits",
+     "evtx_rdp",
+     "evtx_more",
+     "evtx_kerberos_ntlm"
+    ],
+    "events": 2,
+    "objects": {
+     "authentication": 1,
+     "user_session": 1
+    },
+    "exported": {
+     "authentication": 1,
+     "user_session": 1
+    },
+    "car_dir": "OUT/windowlicker_case-7_goevtx_HOST01_Security.evtx",
+    "sources": [
+     "evtx_security",
+     "evtx_security_sessions",
+     "evtx_process",
+     "evtx_services",
+     "evtx_sysmon",
+     "evtx_bits",
+     "evtx_rdp",
+     "evtx_more",
+     "evtx_kerberos_ntlm"
+    ],
+    "source_manifests": "OUT/windowlicker_case-7_goevtx_HOST01_Security.evtx/sources.yaml",
+    "source_issues": [],
+    "relationships": 1,
+    "relationships_exported": 1,
+    "source": "windowlicker_case-7_goevtx_HOST01_Security.evtx"
+   },
+   {
+    "input": "ROOT/scoped/zeek/case-7/cap.pcap",
+    "artefacts": [
+     "zeek_conn"
+    ],
+    "events": 0,
+    "objects": {},
+    "exported": {},
+    "car_dir": "OUT/zeek_case-7_cap.pcap",
+    "sources": [
+     "zeek_conn"
+    ],
+    "source_manifests": "OUT/zeek_case-7_cap.pcap/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "source": "zeek_case-7_cap.pcap"
+   },
+   {
+    "input": "ROOT/scoped/log2timeline/case-7/img.E01/timeline.jsonl",
+    "artefacts": [
+     "plaso_exec_prefetch"
+    ],
+    "events": 1,
+    "objects": {
+     "process": 1
+    },
+    "exported": {
+     "process": 1
+    },
+    "car_dir": "OUT/l2t_case-7_img.E01",
+    "sources": [
+     "plaso_exec_prefetch"
+    ],
+    "source_manifests": "OUT/l2t_case-7_img.E01/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "source": "l2t_case-7_img.E01"
+   },
+   {
+    "input": "ROOT/scoped/windowlicker/case-7/goese/img.E01/img_Windows_System32_sru_SRUDB.dat",
+    "artefacts": [
+     "esedump_srum"
+    ],
+    "events": 1,
+    "objects": {
+     "flow": 1
+    },
+    "exported": {
+     "flow": 1
+    },
+    "car_dir": "OUT/windowlicker_case-7_goese_img.E01_img_Windows_System32_sru_SRUDB.dat",
+    "sources": [
+     "esedump_srum"
+    ],
+    "source_manifests": "OUT/windowlicker_case-7_goese_img.E01_img_Windows_System32_sru_SRUDB.dat/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "source": "windowlicker_case-7_goese_img.E01_img_Windows_System32_sru_SRUDB.dat"
+   },
+   {
+    "input": "ROOT/scoped/windowlicker/case-7/gore/img.E01/Windows_System32_config_SOFTWARE",
+    "artefacts": [
+     "recmd_batch"
+    ],
+    "events": 1,
+    "objects": {
+     "registry": 1
+    },
+    "exported": {
+     "registry": 1
+    },
+    "car_dir": "OUT/windowlicker_case-7_gore_img.E01_Windows_System32_config_SOFTWARE",
+    "sources": [
+     "recmd_batch"
+    ],
+    "source_manifests": "OUT/windowlicker_case-7_gore_img.E01_Windows_System32_config_SOFTWARE/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "source": "windowlicker_case-7_gore_img.E01_Windows_System32_config_SOFTWARE"
+   },
+   {
+    "input": "ROOT/scoped/daemonhunter/case-7/gojournal/srv.E01/var_log_journal_x.journal",
+    "artefacts": [],
+    "events": 0,
+    "objects": {},
+    "exported": {},
+    "car_dir": "OUT/daemonhunter_case-7_gojournal_srv.E01_var_log_journal_x.journal",
+    "sources": [],
+    "source_manifests": "OUT/daemonhunter_case-7_gojournal_srv.E01_var_log_journal_x.journal/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "source": "daemonhunter_case-7_gojournal_srv.E01_var_log_journal_x.journal"
+   },
+   {
+    "input": "ROOT/scoped/anamnesis/case-7/dump.raw/car.db",
+    "artefacts": [
+     "memory (passthrough)"
+    ],
+    "events": 0,
+    "objects": {},
+    "exported": {},
+    "car_dir": "OUT/anamnesis_case-7_dump.raw",
+    "sources": [
+     "memory"
+    ],
+    "source_manifests": "OUT/anamnesis_case-7_dump.raw/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "source": "anamnesis_case-7_dump.raw"
+   }
+  ],
+  "tree": {
+   "anamnesis_case-7_dump.raw/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "anamnesis_case-7_dump.raw/sources.yaml": "22 lines, sha256 bafd112147b3bd4a75f65f703b15a1e80b9de099992430b810179a293ead072e",
+   "daemonhunter_case-7_gojournal_srv.E01_var_log_journal_x.journal/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "daemonhunter_case-7_gojournal_srv.E01_var_log_journal_x.journal/sources.yaml": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "l2t_case-7_img.E01/car_process.jsonl": "1 lines, sha256 d8d9b09c6070f080ad1da52ffa35580b77c2f9eb203d021f926cff7408d5967d",
+   "l2t_case-7_img.E01/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "l2t_case-7_img.E01/sources.yaml": "39 lines, sha256 71c69f523147d7dad82b8862a2bd5bba23b5d1c6be852525c9b1d80e8104aa82",
+   "windowlicker_case-7_goese_img.E01_img_Windows_System32_sru_SRUDB.dat/car_flow.jsonl": "1 lines, sha256 3b05a6ca71b09e49ff65fedf345c7ab84e771a2f00a06c0442240644c354c01a",
+   "windowlicker_case-7_goese_img.E01_img_Windows_System32_sru_SRUDB.dat/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "windowlicker_case-7_goese_img.E01_img_Windows_System32_sru_SRUDB.dat/sources.yaml": "48 lines, sha256 ef63be41e2490bce46f422e15126d6906bd5df8d09fcc3cf579f046951399033",
+   "windowlicker_case-7_goevtx_HOST01_Security.evtx/car_authentication.jsonl": "1 lines, sha256 b8f5bc7a00497ca2a76f420cfec40768e23f82fe57696d3325632c0726bb98f7",
+   "windowlicker_case-7_goevtx_HOST01_Security.evtx/car_relationships.jsonl": "1 lines, sha256 3d92dd32012cdc265107951cc0350cd26f362cc888f7def75c456f5f51224ca5",
+   "windowlicker_case-7_goevtx_HOST01_Security.evtx/car_user_session.jsonl": "1 lines, sha256 14e02fae464a1ac51a9fafd90e23072693e33a89a705af397ed13d017fea29fc",
+   "windowlicker_case-7_goevtx_HOST01_Security.evtx/sources.yaml": "1013 lines, sha256 6b49d7e84310a42fe5a44886fa30c0d6c210c1d9c2c580d92f895121e2125b7b",
+   "windowlicker_case-7_gore_img.E01_Windows_System32_config_SOFTWARE/car_registry.jsonl": "1 lines, sha256 02d1f5c5df5f3c0b29ccb88a9369afce7f6ca61be73952be3c8f1343a6e4e331",
+   "windowlicker_case-7_gore_img.E01_Windows_System32_config_SOFTWARE/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "windowlicker_case-7_gore_img.E01_Windows_System32_config_SOFTWARE/sources.yaml": "41 lines, sha256 3693d9631dcdb7beb6895d05afaa89795041417865c476ca1591acea03ee9d64",
+   "zeek_case-7_cap.pcap/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "zeek_case-7_cap.pcap/sources.yaml": "107 lines, sha256 120ef832df6bafc1cb6b421e78f672f35a9243ae3602b369401dfe727c0a1c0a"
+  }
+ },
+ "batch/derived/framework": {
+  "code": 0,
+  "results": [
+   {
+    "input": "ROOT/framework/windows_logs/HOST01_Security.evtx",
+    "artefacts": [
+     "evtx_security",
+     "evtx_security_sessions",
+     "evtx_process",
+     "evtx_services",
+     "evtx_sysmon",
+     "evtx_bits",
+     "evtx_rdp",
+     "evtx_more",
+     "evtx_kerberos_ntlm"
+    ],
+    "events": 2,
+    "objects": {
+     "authentication": 1,
+     "user_session": 1
+    },
+    "exported": {
+     "authentication": 1,
+     "user_session": 1
+    },
+    "car_dir": "OUT/windows_logs_HOST01_Security.evtx",
+    "sources": [
+     "evtx_security",
+     "evtx_security_sessions",
+     "evtx_process",
+     "evtx_services",
+     "evtx_sysmon",
+     "evtx_bits",
+     "evtx_rdp",
+     "evtx_more",
+     "evtx_kerberos_ntlm"
+    ],
+    "source_manifests": "OUT/windows_logs_HOST01_Security.evtx/sources.yaml",
+    "source_issues": [],
+    "relationships": 2,
+    "relationships_exported": 2,
+    "derived": 1,
+    "inferred_nodes": 0,
+    "content_nodes": 1,
+    "entity_refs": 2,
+    "inferred_exported": 0,
+    "content_exported": 1,
+    "source": "windows_logs_HOST01_Security.evtx"
+   },
+   {
+    "input": "ROOT/framework/log2timeline/jsonl/M57-JO.E01/timeline.jsonl",
+    "artefacts": [
+     "plaso_exec_prefetch"
+    ],
+    "events": 1,
+    "objects": {
+     "process": 1
+    },
+    "exported": {
+     "process": 1
+    },
+    "car_dir": "OUT/l2t_M57-JO.E01",
+    "sources": [
+     "plaso_exec_prefetch"
+    ],
+    "source_manifests": "OUT/l2t_M57-JO.E01/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "derived": 0,
+    "inferred_nodes": 0,
+    "content_nodes": 0,
+    "entity_refs": 0,
+    "inferred_exported": 0,
+    "content_exported": 0,
+    "source": "l2t_M57-JO.E01"
+   },
+   {
+    "input": "ROOT/framework/godfir-toolz/goese/img_Windows_System32_sru_SRUDB.dat",
+    "artefacts": [
+     "esedump_srum"
+    ],
+    "events": 1,
+    "objects": {
+     "flow": 1
+    },
+    "exported": {
+     "flow": 1
+    },
+    "car_dir": "OUT/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat",
+    "sources": [
+     "esedump_srum"
+    ],
+    "source_manifests": "OUT/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "derived": 0,
+    "inferred_nodes": 0,
+    "content_nodes": 0,
+    "entity_refs": 0,
+    "inferred_exported": 0,
+    "content_exported": 0,
+    "source": "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat"
+   },
+   {
+    "input": "ROOT/framework/godfir-toolz/gojle/img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+    "artefacts": [
+     "jlecmd_dest"
+    ],
+    "events": 1,
+    "objects": {
+     "file": 1
+    },
+    "exported": {
+     "file": 1
+    },
+    "car_dir": "OUT/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+    "sources": [
+     "jlecmd_dest"
+    ],
+    "source_manifests": "OUT/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "derived": 0,
+    "inferred_nodes": 0,
+    "content_nodes": 0,
+    "entity_refs": 0,
+    "inferred_exported": 0,
+    "content_exported": 0,
+    "source": "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms"
+   },
+   {
+    "input": "ROOT/framework/godfir-toolz/gomft/img_MFT",
+    "artefacts": [],
+    "events": 0,
+    "objects": {},
+    "exported": {},
+    "car_dir": "OUT/godfir_toolz_gomft_img_MFT",
+    "sources": [],
+    "source_manifests": "OUT/godfir_toolz_gomft_img_MFT/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "derived": 0,
+    "inferred_nodes": 0,
+    "content_nodes": 0,
+    "entity_refs": 0,
+    "inferred_exported": 0,
+    "content_exported": 0,
+    "source": "godfir_toolz_gomft_img_MFT"
+   },
+   {
+    "input": "ROOT/framework/godfir-toolz/goprefetch/img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+    "artefacts": [
+     "prefetch_dump"
+    ],
+    "events": 1,
+    "objects": {
+     "process": 1
+    },
+    "exported": {
+     "process": 1
+    },
+    "car_dir": "OUT/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+    "sources": [
+     "prefetch_dump"
+    ],
+    "source_manifests": "OUT/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "derived": 0,
+    "inferred_nodes": 0,
+    "content_nodes": 0,
+    "entity_refs": 0,
+    "inferred_exported": 0,
+    "content_exported": 0,
+    "source": "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf"
+   },
+   {
+    "input": "ROOT/framework/godfir-toolz/gore/img_Windows_System32_config_SOFTWARE",
+    "artefacts": [
+     "recmd_batch"
+    ],
+    "events": 1,
+    "objects": {
+     "registry": 1
+    },
+    "exported": {
+     "registry": 1
+    },
+    "car_dir": "OUT/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE",
+    "sources": [
+     "recmd_batch"
+    ],
+    "source_manifests": "OUT/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "derived": 0,
+    "inferred_nodes": 0,
+    "content_nodes": 0,
+    "entity_refs": 0,
+    "inferred_exported": 0,
+    "content_exported": 0,
+    "source": "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE"
+   }
+  ],
+  "tree": {
+   "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/car_flow.jsonl": "1 lines, sha256 3b05a6ca71b09e49ff65fedf345c7ab84e771a2f00a06c0442240644c354c01a",
+   "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/sources.yaml": "48 lines, sha256 ef63be41e2490bce46f422e15126d6906bd5df8d09fcc3cf579f046951399033",
+   "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/car_file.jsonl": "1 lines, sha256 501d40a8b0b0ea806075c757a0459199d41fa60ccdb8ea46a60472a642bc5c48",
+   "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/sources.yaml": "34 lines, sha256 1ac6ae65c9cf5da82bde7c4fee2f4bd1d95983c6abc2d2844a26e1078373bf24",
+   "godfir_toolz_gomft_img_MFT/car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_gomft_img_MFT/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_gomft_img_MFT/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_gomft_img_MFT/sources.yaml": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_process.jsonl": "1 lines, sha256 54c8246b29acb85b64d8150e4223212f976caab34e23dafdd009779588a491cf",
+   "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/sources.yaml": "30 lines, sha256 b1de354295e20364f0378b7ac97c631319a5787c3f628a9ed97b72f181b9ad21",
+   "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_registry.jsonl": "1 lines, sha256 02d1f5c5df5f3c0b29ccb88a9369afce7f6ca61be73952be3c8f1343a6e4e331",
+   "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/sources.yaml": "41 lines, sha256 3693d9631dcdb7beb6895d05afaa89795041417865c476ca1591acea03ee9d64",
+   "l2t_M57-JO.E01/car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "l2t_M57-JO.E01/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "l2t_M57-JO.E01/car_process.jsonl": "1 lines, sha256 d8d9b09c6070f080ad1da52ffa35580b77c2f9eb203d021f926cff7408d5967d",
+   "l2t_M57-JO.E01/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "l2t_M57-JO.E01/sources.yaml": "39 lines, sha256 71c69f523147d7dad82b8862a2bd5bba23b5d1c6be852525c9b1d80e8104aa82",
+   "windows_logs_HOST01_Security.evtx/car_authentication.jsonl": "1 lines, sha256 b8f5bc7a00497ca2a76f420cfec40768e23f82fe57696d3325632c0726bb98f7",
+   "windows_logs_HOST01_Security.evtx/car_content.jsonl": "1 lines, sha256 1d06f77f461fd067753ca38a1b64d7f413a07d778d04d57b07abff4ce7008137",
+   "windows_logs_HOST01_Security.evtx/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "windows_logs_HOST01_Security.evtx/car_relationships.jsonl": "2 lines, sha256 e5bb07bdd38f219e9364a5cc15407d59f11eb0fdfd9bb283aebf4cdb9898e7f7",
+   "windows_logs_HOST01_Security.evtx/car_user_session.jsonl": "1 lines, sha256 14e02fae464a1ac51a9fafd90e23072693e33a89a705af397ed13d017fea29fc",
+   "windows_logs_HOST01_Security.evtx/sources.yaml": "1013 lines, sha256 6b49d7e84310a42fe5a44886fa30c0d6c210c1d9c2c580d92f895121e2125b7b"
+  }
+ },
+ "batch/derived/scoped": {
+  "code": 0,
+  "results": [
+   {
+    "input": "ROOT/scoped/windowlicker/case-7/goevtx/HOST01/Security.evtx",
+    "artefacts": [
+     "evtx_security",
+     "evtx_security_sessions",
+     "evtx_process",
+     "evtx_services",
+     "evtx_sysmon",
+     "evtx_bits",
+     "evtx_rdp",
+     "evtx_more",
+     "evtx_kerberos_ntlm"
+    ],
+    "events": 2,
+    "objects": {
+     "authentication": 1,
+     "user_session": 1
+    },
+    "exported": {
+     "authentication": 1,
+     "user_session": 1
+    },
+    "car_dir": "OUT/windowlicker_case-7_goevtx_HOST01_Security.evtx",
+    "sources": [
+     "evtx_security",
+     "evtx_security_sessions",
+     "evtx_process",
+     "evtx_services",
+     "evtx_sysmon",
+     "evtx_bits",
+     "evtx_rdp",
+     "evtx_more",
+     "evtx_kerberos_ntlm"
+    ],
+    "source_manifests": "OUT/windowlicker_case-7_goevtx_HOST01_Security.evtx/sources.yaml",
+    "source_issues": [],
+    "relationships": 2,
+    "relationships_exported": 2,
+    "derived": 1,
+    "inferred_nodes": 0,
+    "content_nodes": 1,
+    "entity_refs": 2,
+    "inferred_exported": 0,
+    "content_exported": 1,
+    "source": "windowlicker_case-7_goevtx_HOST01_Security.evtx"
+   },
+   {
+    "input": "ROOT/scoped/zeek/case-7/cap.pcap",
+    "artefacts": [
+     "zeek_conn"
+    ],
+    "events": 0,
+    "objects": {},
+    "exported": {},
+    "car_dir": "OUT/zeek_case-7_cap.pcap",
+    "sources": [
+     "zeek_conn"
+    ],
+    "source_manifests": "OUT/zeek_case-7_cap.pcap/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "derived": 0,
+    "inferred_nodes": 0,
+    "content_nodes": 0,
+    "entity_refs": 0,
+    "inferred_exported": 0,
+    "content_exported": 0,
+    "source": "zeek_case-7_cap.pcap"
+   },
+   {
+    "input": "ROOT/scoped/log2timeline/case-7/img.E01/timeline.jsonl",
+    "artefacts": [
+     "plaso_exec_prefetch"
+    ],
+    "events": 1,
+    "objects": {
+     "process": 1
+    },
+    "exported": {
+     "process": 1
+    },
+    "car_dir": "OUT/l2t_case-7_img.E01",
+    "sources": [
+     "plaso_exec_prefetch"
+    ],
+    "source_manifests": "OUT/l2t_case-7_img.E01/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "derived": 0,
+    "inferred_nodes": 0,
+    "content_nodes": 0,
+    "entity_refs": 0,
+    "inferred_exported": 0,
+    "content_exported": 0,
+    "source": "l2t_case-7_img.E01"
+   },
+   {
+    "input": "ROOT/scoped/windowlicker/case-7/goese/img.E01/img_Windows_System32_sru_SRUDB.dat",
+    "artefacts": [
+     "esedump_srum"
+    ],
+    "events": 1,
+    "objects": {
+     "flow": 1
+    },
+    "exported": {
+     "flow": 1
+    },
+    "car_dir": "OUT/windowlicker_case-7_goese_img.E01_img_Windows_System32_sru_SRUDB.dat",
+    "sources": [
+     "esedump_srum"
+    ],
+    "source_manifests": "OUT/windowlicker_case-7_goese_img.E01_img_Windows_System32_sru_SRUDB.dat/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "derived": 0,
+    "inferred_nodes": 0,
+    "content_nodes": 0,
+    "entity_refs": 0,
+    "inferred_exported": 0,
+    "content_exported": 0,
+    "source": "windowlicker_case-7_goese_img.E01_img_Windows_System32_sru_SRUDB.dat"
+   },
+   {
+    "input": "ROOT/scoped/windowlicker/case-7/gore/img.E01/Windows_System32_config_SOFTWARE",
+    "artefacts": [
+     "recmd_batch"
+    ],
+    "events": 1,
+    "objects": {
+     "registry": 1
+    },
+    "exported": {
+     "registry": 1
+    },
+    "car_dir": "OUT/windowlicker_case-7_gore_img.E01_Windows_System32_config_SOFTWARE",
+    "sources": [
+     "recmd_batch"
+    ],
+    "source_manifests": "OUT/windowlicker_case-7_gore_img.E01_Windows_System32_config_SOFTWARE/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "derived": 0,
+    "inferred_nodes": 0,
+    "content_nodes": 0,
+    "entity_refs": 0,
+    "inferred_exported": 0,
+    "content_exported": 0,
+    "source": "windowlicker_case-7_gore_img.E01_Windows_System32_config_SOFTWARE"
+   },
+   {
+    "input": "ROOT/scoped/daemonhunter/case-7/gojournal/srv.E01/var_log_journal_x.journal",
+    "artefacts": [],
+    "events": 0,
+    "objects": {},
+    "exported": {},
+    "car_dir": "OUT/daemonhunter_case-7_gojournal_srv.E01_var_log_journal_x.journal",
+    "sources": [],
+    "source_manifests": "OUT/daemonhunter_case-7_gojournal_srv.E01_var_log_journal_x.journal/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "derived": 0,
+    "inferred_nodes": 0,
+    "content_nodes": 0,
+    "entity_refs": 0,
+    "inferred_exported": 0,
+    "content_exported": 0,
+    "source": "daemonhunter_case-7_gojournal_srv.E01_var_log_journal_x.journal"
+   },
+   {
+    "input": "ROOT/scoped/anamnesis/case-7/dump.raw/car.db",
+    "artefacts": [
+     "memory (passthrough)"
+    ],
+    "events": 0,
+    "objects": {},
+    "exported": {},
+    "car_dir": "OUT/anamnesis_case-7_dump.raw",
+    "sources": [
+     "memory"
+    ],
+    "source_manifests": "OUT/anamnesis_case-7_dump.raw/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "derived": 0,
+    "inferred_nodes": 0,
+    "content_nodes": 0,
+    "entity_refs": 0,
+    "inferred_exported": 0,
+    "content_exported": 0,
+    "source": "anamnesis_case-7_dump.raw"
+   }
+  ],
+  "tree": {
+   "anamnesis_case-7_dump.raw/car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "anamnesis_case-7_dump.raw/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "anamnesis_case-7_dump.raw/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "anamnesis_case-7_dump.raw/sources.yaml": "22 lines, sha256 bafd112147b3bd4a75f65f703b15a1e80b9de099992430b810179a293ead072e",
+   "daemonhunter_case-7_gojournal_srv.E01_var_log_journal_x.journal/car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "daemonhunter_case-7_gojournal_srv.E01_var_log_journal_x.journal/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "daemonhunter_case-7_gojournal_srv.E01_var_log_journal_x.journal/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "daemonhunter_case-7_gojournal_srv.E01_var_log_journal_x.journal/sources.yaml": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "l2t_case-7_img.E01/car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "l2t_case-7_img.E01/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "l2t_case-7_img.E01/car_process.jsonl": "1 lines, sha256 d8d9b09c6070f080ad1da52ffa35580b77c2f9eb203d021f926cff7408d5967d",
+   "l2t_case-7_img.E01/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "l2t_case-7_img.E01/sources.yaml": "39 lines, sha256 71c69f523147d7dad82b8862a2bd5bba23b5d1c6be852525c9b1d80e8104aa82",
+   "windowlicker_case-7_goese_img.E01_img_Windows_System32_sru_SRUDB.dat/car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "windowlicker_case-7_goese_img.E01_img_Windows_System32_sru_SRUDB.dat/car_flow.jsonl": "1 lines, sha256 3b05a6ca71b09e49ff65fedf345c7ab84e771a2f00a06c0442240644c354c01a",
+   "windowlicker_case-7_goese_img.E01_img_Windows_System32_sru_SRUDB.dat/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "windowlicker_case-7_goese_img.E01_img_Windows_System32_sru_SRUDB.dat/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "windowlicker_case-7_goese_img.E01_img_Windows_System32_sru_SRUDB.dat/sources.yaml": "48 lines, sha256 ef63be41e2490bce46f422e15126d6906bd5df8d09fcc3cf579f046951399033",
+   "windowlicker_case-7_goevtx_HOST01_Security.evtx/car_authentication.jsonl": "1 lines, sha256 b8f5bc7a00497ca2a76f420cfec40768e23f82fe57696d3325632c0726bb98f7",
+   "windowlicker_case-7_goevtx_HOST01_Security.evtx/car_content.jsonl": "1 lines, sha256 1d06f77f461fd067753ca38a1b64d7f413a07d778d04d57b07abff4ce7008137",
+   "windowlicker_case-7_goevtx_HOST01_Security.evtx/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "windowlicker_case-7_goevtx_HOST01_Security.evtx/car_relationships.jsonl": "2 lines, sha256 e5bb07bdd38f219e9364a5cc15407d59f11eb0fdfd9bb283aebf4cdb9898e7f7",
+   "windowlicker_case-7_goevtx_HOST01_Security.evtx/car_user_session.jsonl": "1 lines, sha256 14e02fae464a1ac51a9fafd90e23072693e33a89a705af397ed13d017fea29fc",
+   "windowlicker_case-7_goevtx_HOST01_Security.evtx/sources.yaml": "1013 lines, sha256 6b49d7e84310a42fe5a44886fa30c0d6c210c1d9c2c580d92f895121e2125b7b",
+   "windowlicker_case-7_gore_img.E01_Windows_System32_config_SOFTWARE/car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "windowlicker_case-7_gore_img.E01_Windows_System32_config_SOFTWARE/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "windowlicker_case-7_gore_img.E01_Windows_System32_config_SOFTWARE/car_registry.jsonl": "1 lines, sha256 02d1f5c5df5f3c0b29ccb88a9369afce7f6ca61be73952be3c8f1343a6e4e331",
+   "windowlicker_case-7_gore_img.E01_Windows_System32_config_SOFTWARE/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "windowlicker_case-7_gore_img.E01_Windows_System32_config_SOFTWARE/sources.yaml": "41 lines, sha256 3693d9631dcdb7beb6895d05afaa89795041417865c476ca1591acea03ee9d64",
+   "zeek_case-7_cap.pcap/car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "zeek_case-7_cap.pcap/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "zeek_case-7_cap.pcap/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "zeek_case-7_cap.pcap/sources.yaml": "107 lines, sha256 120ef832df6bafc1cb6b421e78f672f35a9243ae3602b369401dfe727c0a1c0a"
+  }
+ },
+ "batch/one-fails": {
+  "code": 0,
+  "results": [
+   {
+    "source": "windows_logs_BROKEN",
+    "error": "<error>"
+   },
+   {
+    "input": "ROOT/go/windows_logs/HOST01_Security.evtx",
+    "artefacts": [
+     "evtx_security",
+     "evtx_security_sessions",
+     "evtx_process",
+     "evtx_services",
+     "evtx_sysmon",
+     "evtx_bits",
+     "evtx_rdp",
+     "evtx_more",
+     "evtx_kerberos_ntlm"
+    ],
+    "events": 2,
+    "objects": {
+     "authentication": 1,
+     "user_session": 1
+    },
+    "exported": {
+     "authentication": 1,
+     "user_session": 1
+    },
+    "car_dir": "OUT/windows_logs_HOST01_Security.evtx",
+    "sources": [
+     "evtx_security",
+     "evtx_security_sessions",
+     "evtx_process",
+     "evtx_services",
+     "evtx_sysmon",
+     "evtx_bits",
+     "evtx_rdp",
+     "evtx_more",
+     "evtx_kerberos_ntlm"
+    ],
+    "source_manifests": "OUT/windows_logs_HOST01_Security.evtx/sources.yaml",
+    "source_issues": [],
+    "relationships": 1,
+    "relationships_exported": 1,
+    "source": "windows_logs_HOST01_Security.evtx"
+   },
+   {
+    "input": "ROOT/go/log2timeline/jsonl/M57-JO.E01/timeline.jsonl",
+    "artefacts": [
+     "plaso_exec_prefetch"
+    ],
+    "events": 1,
+    "objects": {
+     "process": 1
+    },
+    "exported": {
+     "process": 1
+    },
+    "car_dir": "OUT/l2t_M57-JO.E01",
+    "sources": [
+     "plaso_exec_prefetch"
+    ],
+    "source_manifests": "OUT/l2t_M57-JO.E01/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "source": "l2t_M57-JO.E01"
+   },
+   {
+    "input": "ROOT/go/godfir-toolz/goese/img_Windows_System32_sru_SRUDB.dat",
+    "artefacts": [
+     "esedump_srum"
+    ],
+    "events": 1,
+    "objects": {
+     "flow": 1
+    },
+    "exported": {
+     "flow": 1
+    },
+    "car_dir": "OUT/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat",
+    "sources": [
+     "esedump_srum"
+    ],
+    "source_manifests": "OUT/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "source": "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat"
+   },
+   {
+    "input": "ROOT/go/godfir-toolz/gojle/img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+    "artefacts": [
+     "jlecmd_dest"
+    ],
+    "events": 1,
+    "objects": {
+     "file": 1
+    },
+    "exported": {
+     "file": 1
+    },
+    "car_dir": "OUT/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+    "sources": [
+     "jlecmd_dest"
+    ],
+    "source_manifests": "OUT/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "source": "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms"
+   },
+   {
+    "input": "ROOT/go/godfir-toolz/gomft/img_MFT",
+    "artefacts": [],
+    "events": 0,
+    "objects": {},
+    "exported": {},
+    "car_dir": "OUT/godfir_toolz_gomft_img_MFT",
+    "sources": [],
+    "source_manifests": "OUT/godfir_toolz_gomft_img_MFT/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "source": "godfir_toolz_gomft_img_MFT"
+   },
+   {
+    "input": "ROOT/go/godfir-toolz/goprefetch/img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+    "artefacts": [
+     "prefetch_dump"
+    ],
+    "events": 1,
+    "objects": {
+     "process": 1
+    },
+    "exported": {
+     "process": 1
+    },
+    "car_dir": "OUT/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+    "sources": [
+     "prefetch_dump"
+    ],
+    "source_manifests": "OUT/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "source": "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf"
+   },
+   {
+    "input": "ROOT/go/godfir-toolz/gore/img_Windows_System32_config_SOFTWARE",
+    "artefacts": [
+     "recmd_batch"
+    ],
+    "events": 1,
+    "objects": {
+     "registry": 1
+    },
+    "exported": {
+     "registry": 1
+    },
+    "car_dir": "OUT/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE",
+    "sources": [
+     "recmd_batch"
+    ],
+    "source_manifests": "OUT/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "source": "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE"
+   }
+  ],
+  "tree": {
+   "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/car_flow.jsonl": "1 lines, sha256 3b05a6ca71b09e49ff65fedf345c7ab84e771a2f00a06c0442240644c354c01a",
+   "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/sources.yaml": "48 lines, sha256 ef63be41e2490bce46f422e15126d6906bd5df8d09fcc3cf579f046951399033",
+   "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/car_file.jsonl": "1 lines, sha256 501d40a8b0b0ea806075c757a0459199d41fa60ccdb8ea46a60472a642bc5c48",
+   "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/sources.yaml": "34 lines, sha256 1ac6ae65c9cf5da82bde7c4fee2f4bd1d95983c6abc2d2844a26e1078373bf24",
+   "godfir_toolz_gomft_img_MFT/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_gomft_img_MFT/sources.yaml": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_process.jsonl": "1 lines, sha256 54c8246b29acb85b64d8150e4223212f976caab34e23dafdd009779588a491cf",
+   "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/sources.yaml": "30 lines, sha256 b1de354295e20364f0378b7ac97c631319a5787c3f628a9ed97b72f181b9ad21",
+   "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_registry.jsonl": "1 lines, sha256 02d1f5c5df5f3c0b29ccb88a9369afce7f6ca61be73952be3c8f1343a6e4e331",
+   "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/sources.yaml": "41 lines, sha256 3693d9631dcdb7beb6895d05afaa89795041417865c476ca1591acea03ee9d64",
+   "l2t_M57-JO.E01/car_process.jsonl": "1 lines, sha256 d8d9b09c6070f080ad1da52ffa35580b77c2f9eb203d021f926cff7408d5967d",
+   "l2t_M57-JO.E01/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "l2t_M57-JO.E01/sources.yaml": "39 lines, sha256 71c69f523147d7dad82b8862a2bd5bba23b5d1c6be852525c9b1d80e8104aa82",
+   "windows_logs_HOST01_Security.evtx/car_authentication.jsonl": "1 lines, sha256 b8f5bc7a00497ca2a76f420cfec40768e23f82fe57696d3325632c0726bb98f7",
+   "windows_logs_HOST01_Security.evtx/car_relationships.jsonl": "1 lines, sha256 3d92dd32012cdc265107951cc0350cd26f362cc888f7def75c456f5f51224ca5",
+   "windows_logs_HOST01_Security.evtx/car_user_session.jsonl": "1 lines, sha256 14e02fae464a1ac51a9fafd90e23072693e33a89a705af397ed13d017fea29fc",
+   "windows_logs_HOST01_Security.evtx/sources.yaml": "1013 lines, sha256 6b49d7e84310a42fe5a44886fa30c0d6c210c1d9c2c580d92f895121e2125b7b"
+  }
+ },
+ "batch/under-the-tree": {
+  "code": 0,
+  "results": [
+   {
+    "input": "ROOT/go/windows_logs/HOST01_Security.evtx",
+    "artefacts": [
+     "evtx_security",
+     "evtx_security_sessions",
+     "evtx_process",
+     "evtx_services",
+     "evtx_sysmon",
+     "evtx_bits",
+     "evtx_rdp",
+     "evtx_more",
+     "evtx_kerberos_ntlm"
+    ],
+    "events": 2,
+    "objects": {
+     "authentication": 1,
+     "user_session": 1
+    },
+    "exported": {
+     "authentication": 1,
+     "user_session": 1
+    },
+    "car_dir": "OUT/windows_logs_HOST01_Security.evtx",
+    "sources": [
+     "evtx_security",
+     "evtx_security_sessions",
+     "evtx_process",
+     "evtx_services",
+     "evtx_sysmon",
+     "evtx_bits",
+     "evtx_rdp",
+     "evtx_more",
+     "evtx_kerberos_ntlm"
+    ],
+    "source_manifests": "OUT/windows_logs_HOST01_Security.evtx/sources.yaml",
+    "source_issues": [],
+    "relationships": 1,
+    "relationships_exported": 1,
+    "source": "windows_logs_HOST01_Security.evtx"
+   },
+   {
+    "input": "ROOT/go/log2timeline/jsonl/M57-JO.E01/timeline.jsonl",
+    "artefacts": [
+     "plaso_exec_prefetch"
+    ],
+    "events": 1,
+    "objects": {
+     "process": 1
+    },
+    "exported": {
+     "process": 1
+    },
+    "car_dir": "OUT/l2t_M57-JO.E01",
+    "sources": [
+     "plaso_exec_prefetch"
+    ],
+    "source_manifests": "OUT/l2t_M57-JO.E01/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "source": "l2t_M57-JO.E01"
+   },
+   {
+    "input": "ROOT/go/godfir-toolz/goese/img_Windows_System32_sru_SRUDB.dat",
+    "artefacts": [
+     "esedump_srum"
+    ],
+    "events": 1,
+    "objects": {
+     "flow": 1
+    },
+    "exported": {
+     "flow": 1
+    },
+    "car_dir": "OUT/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat",
+    "sources": [
+     "esedump_srum"
+    ],
+    "source_manifests": "OUT/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "source": "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat"
+   },
+   {
+    "input": "ROOT/go/godfir-toolz/gojle/img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+    "artefacts": [
+     "jlecmd_dest"
+    ],
+    "events": 1,
+    "objects": {
+     "file": 1
+    },
+    "exported": {
+     "file": 1
+    },
+    "car_dir": "OUT/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms",
+    "sources": [
+     "jlecmd_dest"
+    ],
+    "source_manifests": "OUT/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "source": "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms"
+   },
+   {
+    "input": "ROOT/go/godfir-toolz/gomft/img_MFT",
+    "artefacts": [],
+    "events": 0,
+    "objects": {},
+    "exported": {},
+    "car_dir": "OUT/godfir_toolz_gomft_img_MFT",
+    "sources": [],
+    "source_manifests": "OUT/godfir_toolz_gomft_img_MFT/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "source": "godfir_toolz_gomft_img_MFT"
+   },
+   {
+    "input": "ROOT/go/godfir-toolz/goprefetch/img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+    "artefacts": [
+     "prefetch_dump"
+    ],
+    "events": 1,
+    "objects": {
+     "process": 1
+    },
+    "exported": {
+     "process": 1
+    },
+    "car_dir": "OUT/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf",
+    "sources": [
+     "prefetch_dump"
+    ],
+    "source_manifests": "OUT/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "source": "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf"
+   },
+   {
+    "input": "ROOT/go/godfir-toolz/gore/img_Windows_System32_config_SOFTWARE",
+    "artefacts": [
+     "recmd_batch"
+    ],
+    "events": 1,
+    "objects": {
+     "registry": 1
+    },
+    "exported": {
+     "registry": 1
+    },
+    "car_dir": "OUT/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE",
+    "sources": [
+     "recmd_batch"
+    ],
+    "source_manifests": "OUT/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/sources.yaml",
+    "source_issues": [],
+    "relationships": 0,
+    "relationships_exported": 0,
+    "source": "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE"
+   }
+  ],
+  "tree": {
+   "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/car_flow.jsonl": "1 lines, sha256 3b05a6ca71b09e49ff65fedf345c7ab84e771a2f00a06c0442240644c354c01a",
+   "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/sources.yaml": "48 lines, sha256 ef63be41e2490bce46f422e15126d6906bd5df8d09fcc3cf579f046951399033",
+   "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/car_file.jsonl": "1 lines, sha256 501d40a8b0b0ea806075c757a0459199d41fa60ccdb8ea46a60472a642bc5c48",
+   "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/sources.yaml": "34 lines, sha256 1ac6ae65c9cf5da82bde7c4fee2f4bd1d95983c6abc2d2844a26e1078373bf24",
+   "godfir_toolz_gomft_img_MFT/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_gomft_img_MFT/sources.yaml": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_process.jsonl": "1 lines, sha256 54c8246b29acb85b64d8150e4223212f976caab34e23dafdd009779588a491cf",
+   "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/sources.yaml": "30 lines, sha256 b1de354295e20364f0378b7ac97c631319a5787c3f628a9ed97b72f181b9ad21",
+   "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_registry.jsonl": "1 lines, sha256 02d1f5c5df5f3c0b29ccb88a9369afce7f6ca61be73952be3c8f1343a6e4e331",
+   "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/sources.yaml": "41 lines, sha256 3693d9631dcdb7beb6895d05afaa89795041417865c476ca1591acea03ee9d64",
+   "l2t_M57-JO.E01/car_process.jsonl": "1 lines, sha256 d8d9b09c6070f080ad1da52ffa35580b77c2f9eb203d021f926cff7408d5967d",
+   "l2t_M57-JO.E01/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "l2t_M57-JO.E01/sources.yaml": "39 lines, sha256 71c69f523147d7dad82b8862a2bd5bba23b5d1c6be852525c9b1d80e8104aa82",
+   "windows_logs_HOST01_Security.evtx/car_authentication.jsonl": "1 lines, sha256 b8f5bc7a00497ca2a76f420cfec40768e23f82fe57696d3325632c0726bb98f7",
+   "windows_logs_HOST01_Security.evtx/car_relationships.jsonl": "1 lines, sha256 3d92dd32012cdc265107951cc0350cd26f362cc888f7def75c456f5f51224ca5",
+   "windows_logs_HOST01_Security.evtx/car_user_session.jsonl": "1 lines, sha256 14e02fae464a1ac51a9fafd90e23072693e33a89a705af397ed13d017fea29fc",
+   "windows_logs_HOST01_Security.evtx/sources.yaml": "1013 lines, sha256 6b49d7e84310a42fe5a44886fa30c0d6c210c1d9c2c580d92f895121e2125b7b"
+  }
+ },
+ "bulk/1": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/bulk-1\", \"artefacts\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"events\": 3149, \"objects\": {\"authentication\": 203, \"file\": 669, \"flow\": 310, \"module\": 430, \"process\": 693, \"registry\": 322, \"thread\": 146, \"user_session\": 376}, \"exported\": {\"authentication\": 203, \"file\": 669, \"flow\": 310, \"module\": 430, \"process\": 693, \"registry\": 322, \"thread\": 146, \"user_session\": 376}, \"car_dir\": \"OUT\", \"sources\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 3796, \"relationships_exported\": 3796, \"derived\": 475, \"inferred_nodes\": 4, \"content_nodes\": 22, \"entity_refs\": 2220, \"inferred_exported\": 4, \"content_exported\": 22}\n",
+  "tree": {
+   "car_authentication.jsonl": "203 lines, sha256 781c270920e3c066c41aaaf8ecaee4fa95556ee4733c37c535498be0ce06f4a2",
+   "car_content.jsonl": "22 lines, sha256 600ef1d46d65be09e3275bcc74ad66a624d03fafeeed867fb70a236aa840e29d",
+   "car_file.jsonl": "669 lines, sha256 15d9ca97fcdc8d8a7e527032ea1fae171fcda8ec5f5c0334ecb825c3727533a6",
+   "car_flow.jsonl": "310 lines, sha256 9a6403802385ccebf4473d7090e0aab007cc907512757476cf593dd0a9092125",
+   "car_inferred.jsonl": "4 lines, sha256 ba3138e320d9f7bc5ae0ba91bf4809943fffe46e5b1f1a8914a917ab3009f3f0",
+   "car_module.jsonl": "430 lines, sha256 1d0b9870b180a7a9049dadd5ff897db1e282f0e93e51475c8d226396d70d72de",
+   "car_process.jsonl": "693 lines, sha256 361e623e9b2093e558327381bd1e68639b632ed15d5513e5b306d698266d5f83",
+   "car_registry.jsonl": "322 lines, sha256 14e934b8213f0dfd72010e48fd61761988de5a96f5ed7e9b90c0cb92ba100b36",
+   "car_relationships.jsonl": "3796 lines, sha256 a676412a2bbe6f77337cb5ecfb0ae2350b84bf310847c8b8727d80b6c05e8e00",
+   "car_thread.jsonl": "146 lines, sha256 1e04eed76447c27a4c61ac9119b8401da08924058c94a650d1cda22920e1f15b",
+   "car_user_session.jsonl": "376 lines, sha256 597e77d84bec80948c55fdf499f46cd606a6def14bf32f9bfe2894403609e600",
+   "sources.yaml": "1013 lines, sha256 6b49d7e84310a42fe5a44886fa30c0d6c210c1d9c2c580d92f895121e2125b7b"
+  }
+ },
+ "bulk/2": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/bulk-2\", \"artefacts\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"events\": 3160, \"objects\": {\"authentication\": 193, \"file\": 669, \"flow\": 324, \"module\": 416, \"process\": 676, \"registry\": 334, \"thread\": 175, \"user_session\": 373}, \"exported\": {\"authentication\": 193, \"file\": 669, \"flow\": 324, \"module\": 416, \"process\": 676, \"registry\": 334, \"thread\": 175, \"user_session\": 373}, \"car_dir\": \"OUT\", \"sources\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 3814, \"relationships_exported\": 3814, \"derived\": 488, \"inferred_nodes\": 5, \"content_nodes\": 22, \"entity_refs\": 2156, \"inferred_exported\": 5, \"content_exported\": 22}\n",
+  "tree": {
+   "car_authentication.jsonl": "193 lines, sha256 53289dafd3c3a0d551f3a7e2ad0de783efed6a7d0647278330e4adb4ce58d9e9",
+   "car_content.jsonl": "22 lines, sha256 f5d9caabc3104141d4a9669b10af6be2addb1814866eaf802779db4e773bcc66",
+   "car_file.jsonl": "669 lines, sha256 4f56c8eedfa25a6227e4580c09c9ab16ad369a0af2c16bf3a437de4c4b51e3fd",
+   "car_flow.jsonl": "324 lines, sha256 6bffa501904bcf5ba431d8abb08bdb889a24f48f9316b8e8e207434101850803",
+   "car_inferred.jsonl": "5 lines, sha256 f20417d3d1557feccf94b492866e3add6d2c1417648bbd49504312a8d415d7f4",
+   "car_module.jsonl": "416 lines, sha256 af8fdee64d1c305d47addf81d26f5b9722454cfc5aac276abedb46cbfa6da6fd",
+   "car_process.jsonl": "676 lines, sha256 520393b8b1c4ebb7d1aa54d94391a8e88a70c8302815f7d0683a211944389a20",
+   "car_registry.jsonl": "334 lines, sha256 bb3b8af89f9ba02f19e00ade812514d44975380d193ca4152efdb1e1a02bdfd5",
+   "car_relationships.jsonl": "3814 lines, sha256 ebd70485c7c1b6d8ab2df86583e9f7b8db180a1413994396f4f11d77c6325ecc",
+   "car_thread.jsonl": "175 lines, sha256 fe891039f902da29db435b77086ed235a8620151c19bec954caa5bb07a2ca798",
+   "car_user_session.jsonl": "373 lines, sha256 e93909def4c5de44d2df085ccc4c7b647f0925aaeb4bcf92be60365494fa43fc",
+   "sources.yaml": "1013 lines, sha256 6b49d7e84310a42fe5a44886fa30c0d6c210c1d9c2c580d92f895121e2125b7b"
+  }
+ },
+ "bulk/3": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/bulk-3\", \"artefacts\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"events\": 3155, \"objects\": {\"authentication\": 199, \"file\": 713, \"flow\": 319, \"module\": 402, \"process\": 699, \"registry\": 294, \"thread\": 157, \"user_session\": 372}, \"exported\": {\"authentication\": 199, \"file\": 713, \"flow\": 319, \"module\": 402, \"process\": 699, \"registry\": 294, \"thread\": 157, \"user_session\": 372}, \"car_dir\": \"OUT\", \"sources\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 3781, \"relationships_exported\": 3781, \"derived\": 446, \"inferred_nodes\": 4, \"content_nodes\": 22, \"entity_refs\": 2196, \"inferred_exported\": 4, \"content_exported\": 22}\n",
+  "tree": {
+   "car_authentication.jsonl": "199 lines, sha256 cba09d96108c605bb2a1b3f5c68cb3b7de2ca263c7f4ef3351f77a669e2ce5a4",
+   "car_content.jsonl": "22 lines, sha256 763ffbaf0d5a97cc764d12b7ebe082ae2d1a861de6e113a3eba42a3fa34ac051",
+   "car_file.jsonl": "713 lines, sha256 66269e1404a0c400251e432d969ae50b8b39023515137f75390d14f4ce05742f",
+   "car_flow.jsonl": "319 lines, sha256 723e3a93a257f43a963c3180b4c8a6d896306d0d4c7a8f6b412e253e84ec369c",
+   "car_inferred.jsonl": "4 lines, sha256 86dab04cb545be66cecd0908569d7828c126a8aef99d711ea60e15f3867547d9",
+   "car_module.jsonl": "402 lines, sha256 295929be8df34e898500542f2317a5a43690b44da7f989cb7e2803508a85cb1e",
+   "car_process.jsonl": "699 lines, sha256 9f17dc541f06682491b32465256c2e64aade2ae27dcf1f15541768bc44dc5d7a",
+   "car_registry.jsonl": "294 lines, sha256 be215687e0655387b711b8b4c4b62e03075a2739165a0467cc1ec9dea12be3dd",
+   "car_relationships.jsonl": "3781 lines, sha256 2de31893bdfff18aee489b1c7b420a4f10ee5e4b1a3cd0bb440524b1b43e78ad",
+   "car_thread.jsonl": "157 lines, sha256 6c88dcb4e7ba12bb91a9a896e26a037970a30f57b83cd5688c5a7cc4750a3bdd",
+   "car_user_session.jsonl": "372 lines, sha256 91f3400925d07a6751e0b6762cbd061fa586a60789269486bafa5baea3ee9b7f",
+   "sources.yaml": "1013 lines, sha256 6b49d7e84310a42fe5a44886fa30c0d6c210c1d9c2c580d92f895121e2125b7b"
+  }
+ },
+ "declared/anamnesis": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/memory/IMG-7/car.db\", \"artefacts\": [\"memory (passthrough)\"], \"events\": 4, \"objects\": {\"driver\": 1, \"module\": 1, \"process\": 2}, \"exported\": {\"driver\": 1, \"module\": 1, \"process\": 2}, \"car_dir\": \"OUT\", \"sources\": [\"memory\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 2, \"relationships_exported\": 2}\n",
+  "tree": {
+   "car_driver.jsonl": "1 lines, sha256 f14e59de4e100ec231b5946bcb7b10b9d44cc1514db67a6bb823757930f5bd6a",
+   "car_module.jsonl": "1 lines, sha256 c16d8ca9654cf95e71c3dbb97efa5991e2376c112520ab2d2150341f4e00d1d9",
+   "car_process.jsonl": "2 lines, sha256 f850f75ac0d755cbaddae41a008da9ca4f08b9a8a2061a00ae2a8a9f86f41a53",
+   "car_relationships.jsonl": "2 lines, sha256 8fb0cddf805fa0447f8a90adaba7b8caf71982b27bf0dfb44fa1731be4950465",
+   "sources.yaml": "22 lines, sha256 bafd112147b3bd4a75f65f703b15a1e80b9de099992430b810179a293ead072e"
+  }
+ },
+ "declared/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/processed/godfir-toolz/goese/img_Windows_System32_sru_SRUDB.dat\", \"artefacts\": [\"esedump_srum\"], \"events\": 1, \"objects\": {\"flow\": 1}, \"exported\": {\"flow\": 1}, \"car_dir\": \"OUT\", \"sources\": [\"esedump_srum\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0}\n",
+  "tree": {
+   "car_flow.jsonl": "1 lines, sha256 3b05a6ca71b09e49ff65fedf345c7ab84e771a2f00a06c0442240644c354c01a",
+   "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "sources.yaml": "48 lines, sha256 ef63be41e2490bce46f422e15126d6906bd5df8d09fcc3cf579f046951399033"
+  }
+ },
+ "declared/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/processed/godfir-toolz/gojle/img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms\", \"artefacts\": [\"jlecmd_dest\"], \"events\": 1, \"objects\": {\"file\": 1}, \"exported\": {\"file\": 1}, \"car_dir\": \"OUT\", \"sources\": [\"jlecmd_dest\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0}\n",
+  "tree": {
+   "car_file.jsonl": "1 lines, sha256 501d40a8b0b0ea806075c757a0459199d41fa60ccdb8ea46a60472a642bc5c48",
+   "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "sources.yaml": "34 lines, sha256 1ac6ae65c9cf5da82bde7c4fee2f4bd1d95983c6abc2d2844a26e1078373bf24"
+  }
+ },
+ "declared/godfir_toolz_gomft_img_MFT": {
+  "code": 1,
+  "printed": "{\"input\": \"ROOT/processed/godfir-toolz/gomft/img_MFT\", \"artefacts\": [], \"events\": 0, \"objects\": {}, \"exported\": {}, \"car_dir\": \"OUT\", \"sources\": [], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0}\n",
+  "tree": {
+   "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "sources.yaml": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ },
+ "declared/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/processed/godfir-toolz/goprefetch/img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf\", \"artefacts\": [\"prefetch_dump\"], \"events\": 1, \"objects\": {\"process\": 1}, \"exported\": {\"process\": 1}, \"car_dir\": \"OUT\", \"sources\": [\"prefetch_dump\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0}\n",
+  "tree": {
+   "car_process.jsonl": "1 lines, sha256 54c8246b29acb85b64d8150e4223212f976caab34e23dafdd009779588a491cf",
+   "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "sources.yaml": "30 lines, sha256 b1de354295e20364f0378b7ac97c631319a5787c3f628a9ed97b72f181b9ad21"
+  }
+ },
+ "declared/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/processed/godfir-toolz/gore/img_Windows_System32_config_SOFTWARE\", \"artefacts\": [\"recmd_batch\"], \"events\": 1, \"objects\": {\"registry\": 1}, \"exported\": {\"registry\": 1}, \"car_dir\": \"OUT\", \"sources\": [\"recmd_batch\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0}\n",
+  "tree": {
+   "car_registry.jsonl": "1 lines, sha256 02d1f5c5df5f3c0b29ccb88a9369afce7f6ca61be73952be3c8f1343a6e4e331",
+   "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "sources.yaml": "41 lines, sha256 3693d9631dcdb7beb6895d05afaa89795041417865c476ca1591acea03ee9d64"
+  }
+ },
+ "declared/l2t_M57-JO.E01": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/processed/log2timeline/jsonl/M57-JO.E01/timeline.jsonl\", \"artefacts\": [\"plaso_exec_prefetch\"], \"events\": 1, \"objects\": {\"process\": 1}, \"exported\": {\"process\": 1}, \"car_dir\": \"OUT\", \"sources\": [\"plaso_exec_prefetch\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0}\n",
+  "tree": {
+   "car_process.jsonl": "1 lines, sha256 d8d9b09c6070f080ad1da52ffa35580b77c2f9eb203d021f926cff7408d5967d",
+   "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "sources.yaml": "39 lines, sha256 71c69f523147d7dad82b8862a2bd5bba23b5d1c6be852525c9b1d80e8104aa82"
+  }
+ },
+ "declared/links-host": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/links-host\", \"artefacts\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"events\": 28, \"objects\": {\"authentication\": 4, \"file\": 3, \"flow\": 1, \"http\": 2, \"module\": 1, \"process\": 8, \"registry\": 1, \"thread\": 2, \"user_session\": 6}, \"exported\": {\"authentication\": 4, \"file\": 3, \"flow\": 1, \"http\": 2, \"module\": 1, \"process\": 8, \"registry\": 1, \"thread\": 2, \"user_session\": 6}, \"car_dir\": \"OUT\", \"sources\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 22, \"relationships_exported\": 22}\n",
+  "tree": {
+   "car_authentication.jsonl": "4 lines, sha256 60c827fd1f8a9ae8fd80ae8529d84fe1759786bad3ba28cab52c9175791d614e",
+   "car_file.jsonl": "3 lines, sha256 92366315ae6e42d31eacb03bb6ecbbed3aef366ef56c7aa71ac25567e3166d47",
+   "car_flow.jsonl": "1 lines, sha256 a81e794b61db9e96589d6bbb22231e8a39e9e1f96efaaec088dc5e804844b389",
+   "car_http.jsonl": "2 lines, sha256 231f16901cfa0950634316138897c9ce0ec80e231d7ff127e831c4255f417547",
+   "car_module.jsonl": "1 lines, sha256 dd8ad067c34fcd696f53abc510f66f05e6e43d664ea38c55fd2ee2167e3ccf81",
+   "car_process.jsonl": "8 lines, sha256 580f7c0b12db970596150c142ba258273712a8a7d45f1705348080d2948537de",
+   "car_registry.jsonl": "1 lines, sha256 a06618c75ce4d943c0ce5d4ed4d207f9c5ad59cc1d2bcd4f4b6752b2244a4257",
+   "car_relationships.jsonl": "22 lines, sha256 cd40890316e95a09648d4d7aad4c9fc3a8ea9de79405aa86570f5f75f1b16bb5",
+   "car_thread.jsonl": "2 lines, sha256 56980f191cc85ec8717dc59ca9bacaec597b4b17b2efeb71bb3ccafd8e793f59",
+   "car_user_session.jsonl": "6 lines, sha256 db7b356e4c1f816edf230729602961e63971213d193a9f6b3e76fe93ec637b70",
+   "sources.yaml": "1013 lines, sha256 6b49d7e84310a42fe5a44886fa30c0d6c210c1d9c2c580d92f895121e2125b7b"
+  }
+ },
+ "declared/links-memory": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/links-memory/IMG-9/car.db\", \"artefacts\": [\"memory (passthrough)\"], \"events\": 5, \"objects\": {\"driver\": 1, \"module\": 2, \"process\": 2}, \"exported\": {\"driver\": 1, \"module\": 2, \"process\": 2}, \"car_dir\": \"OUT\", \"sources\": [\"memory\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 2, \"relationships_exported\": 2}\n",
+  "tree": {
+   "car_driver.jsonl": "1 lines, sha256 de268ab3dff6a60a97c0a40c7209ead9099220cf185755df2c23088eba542422",
+   "car_module.jsonl": "2 lines, sha256 2a031a20bb0fda875b68e1391bc8c1559007c078f70fc82695a0b430c59c72d9",
+   "car_process.jsonl": "2 lines, sha256 f850f75ac0d755cbaddae41a008da9ca4f08b9a8a2061a00ae2a8a9f86f41a53",
+   "car_relationships.jsonl": "2 lines, sha256 8fb0cddf805fa0447f8a90adaba7b8caf71982b27bf0dfb44fa1731be4950465",
+   "sources.yaml": "22 lines, sha256 bafd112147b3bd4a75f65f703b15a1e80b9de099992430b810179a293ead072e"
+  }
+ },
+ "declared/links-zeek": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/links-zeek\", \"artefacts\": [\"zeek_conn\", \"zeek_dns\", \"zeek_files\", \"zeek_http\", \"zeek_ssl\", \"zeek_x509\"], \"events\": 9, \"objects\": {\"file\": 2, \"flow\": 6, \"http\": 1}, \"exported\": {\"file\": 2, \"flow\": 6, \"http\": 1}, \"car_dir\": \"OUT\", \"sources\": [\"zeek_conn\", \"zeek_dns\", \"zeek_files\", \"zeek_http\", \"zeek_ssl\", \"zeek_x509\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 2, \"relationships_exported\": 2}\n",
+  "tree": {
+   "car_file.jsonl": "2 lines, sha256 50adcec51867bab35994272acda867544acee83f0a6543c944c7d538d66e4584",
+   "car_flow.jsonl": "6 lines, sha256 0d07e72bb6c1c22ee41dbb904f46fae610d428b601ce105a3a9b15f8a1eaf1ca",
+   "car_http.jsonl": "1 lines, sha256 6241ec9f172e98e2d1ef4043a542eb965b2e4dc67b5101d0c191daedf8282890",
+   "car_relationships.jsonl": "2 lines, sha256 05f79fc5c2c588d08b56d1359e90a1c13c7a960bddf85fa831a346350c25502d",
+   "sources.yaml": "382 lines, sha256 d7e96b83b9b8f718e65bfab3f23b14870eda8f2b7e2940d67bfd0120c07c788f"
+  }
+ },
+ "declared/sysmon": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/sysmon\", \"artefacts\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"events\": 5, \"objects\": {\"file\": 1, \"flow\": 1, \"module\": 1, \"process\": 1, \"registry\": 1}, \"exported\": {\"file\": 1, \"flow\": 1, \"module\": 1, \"process\": 1, \"registry\": 1}, \"car_dir\": \"OUT\", \"sources\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 4, \"relationships_exported\": 4}\n",
+  "tree": {
+   "car_file.jsonl": "1 lines, sha256 f6d652c57e4c749f0d5c7a5a6dc6cda148a2731f4a84ad3da6a1ec0cc3534e13",
+   "car_flow.jsonl": "1 lines, sha256 4337dab400e8b2a216127ca961f8c2fd82f133936f67068c86e19bd6795b376a",
+   "car_module.jsonl": "1 lines, sha256 fa63104857a151e83071c59a401feb101c3b33668ee417953e39064e51981b62",
+   "car_process.jsonl": "1 lines, sha256 dbbead70172395819ec7b7cf463f7bf95265bfaa473171b25b6ad1528302c3ee",
+   "car_registry.jsonl": "1 lines, sha256 8ebb4a65892c45b85fae114e78adb25c9afb0ed2399822900df3d5cbd13427d4",
+   "car_relationships.jsonl": "4 lines, sha256 a448b1da04e9da0b725782ecb0ad8b27e85e54a562e32f7e40357b9120cb4e5e",
+   "sources.yaml": "1013 lines, sha256 6b49d7e84310a42fe5a44886fa30c0d6c210c1d9c2c580d92f895121e2125b7b"
+  }
+ },
+ "declared/windows_logs_HOST01_Security.evtx": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/processed/windows_logs/HOST01_Security.evtx\", \"artefacts\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"events\": 2, \"objects\": {\"authentication\": 1, \"user_session\": 1}, \"exported\": {\"authentication\": 1, \"user_session\": 1}, \"car_dir\": \"OUT\", \"sources\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 1, \"relationships_exported\": 1}\n",
+  "tree": {
+   "car_authentication.jsonl": "1 lines, sha256 b8f5bc7a00497ca2a76f420cfec40768e23f82fe57696d3325632c0726bb98f7",
+   "car_relationships.jsonl": "1 lines, sha256 3d92dd32012cdc265107951cc0350cd26f362cc888f7def75c456f5f51224ca5",
+   "car_user_session.jsonl": "1 lines, sha256 14e02fae464a1ac51a9fafd90e23072693e33a89a705af397ed13d017fea29fc",
+   "sources.yaml": "1013 lines, sha256 6b49d7e84310a42fe5a44886fa30c0d6c210c1d9c2c580d92f895121e2125b7b"
+  }
+ },
+ "derived/anamnesis": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/memory/IMG-7/car.db\", \"artefacts\": [\"memory (passthrough)\"], \"events\": 4, \"objects\": {\"driver\": 1, \"module\": 1, \"process\": 2}, \"exported\": {\"driver\": 1, \"module\": 1, \"process\": 2}, \"car_dir\": \"OUT\", \"sources\": [\"memory\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 2, \"relationships_exported\": 2, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"inferred_exported\": 0, \"content_exported\": 0}\n",
+  "tree": {
+   "car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_driver.jsonl": "1 lines, sha256 f14e59de4e100ec231b5946bcb7b10b9d44cc1514db67a6bb823757930f5bd6a",
+   "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_module.jsonl": "1 lines, sha256 c16d8ca9654cf95e71c3dbb97efa5991e2376c112520ab2d2150341f4e00d1d9",
+   "car_process.jsonl": "2 lines, sha256 f850f75ac0d755cbaddae41a008da9ca4f08b9a8a2061a00ae2a8a9f86f41a53",
+   "car_relationships.jsonl": "2 lines, sha256 8fb0cddf805fa0447f8a90adaba7b8caf71982b27bf0dfb44fa1731be4950465",
+   "sources.yaml": "22 lines, sha256 bafd112147b3bd4a75f65f703b15a1e80b9de099992430b810179a293ead072e"
+  }
+ },
+ "derived/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/processed/godfir-toolz/goese/img_Windows_System32_sru_SRUDB.dat\", \"artefacts\": [\"esedump_srum\"], \"events\": 1, \"objects\": {\"flow\": 1}, \"exported\": {\"flow\": 1}, \"car_dir\": \"OUT\", \"sources\": [\"esedump_srum\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"inferred_exported\": 0, \"content_exported\": 0}\n",
+  "tree": {
+   "car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_flow.jsonl": "1 lines, sha256 3b05a6ca71b09e49ff65fedf345c7ab84e771a2f00a06c0442240644c354c01a",
+   "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "sources.yaml": "48 lines, sha256 ef63be41e2490bce46f422e15126d6906bd5df8d09fcc3cf579f046951399033"
+  }
+ },
+ "derived/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/processed/godfir-toolz/gojle/img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms\", \"artefacts\": [\"jlecmd_dest\"], \"events\": 1, \"objects\": {\"file\": 1}, \"exported\": {\"file\": 1}, \"car_dir\": \"OUT\", \"sources\": [\"jlecmd_dest\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"inferred_exported\": 0, \"content_exported\": 0}\n",
+  "tree": {
+   "car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_file.jsonl": "1 lines, sha256 501d40a8b0b0ea806075c757a0459199d41fa60ccdb8ea46a60472a642bc5c48",
+   "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "sources.yaml": "34 lines, sha256 1ac6ae65c9cf5da82bde7c4fee2f4bd1d95983c6abc2d2844a26e1078373bf24"
+  }
+ },
+ "derived/godfir_toolz_gomft_img_MFT": {
+  "code": 1,
+  "printed": "{\"input\": \"ROOT/processed/godfir-toolz/gomft/img_MFT\", \"artefacts\": [], \"events\": 0, \"objects\": {}, \"exported\": {}, \"car_dir\": \"OUT\", \"sources\": [], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"inferred_exported\": 0, \"content_exported\": 0}\n",
+  "tree": {
+   "car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "sources.yaml": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ },
+ "derived/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/processed/godfir-toolz/goprefetch/img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf\", \"artefacts\": [\"prefetch_dump\"], \"events\": 1, \"objects\": {\"process\": 1}, \"exported\": {\"process\": 1}, \"car_dir\": \"OUT\", \"sources\": [\"prefetch_dump\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"inferred_exported\": 0, \"content_exported\": 0}\n",
+  "tree": {
+   "car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_process.jsonl": "1 lines, sha256 54c8246b29acb85b64d8150e4223212f976caab34e23dafdd009779588a491cf",
+   "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "sources.yaml": "30 lines, sha256 b1de354295e20364f0378b7ac97c631319a5787c3f628a9ed97b72f181b9ad21"
+  }
+ },
+ "derived/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/processed/godfir-toolz/gore/img_Windows_System32_config_SOFTWARE\", \"artefacts\": [\"recmd_batch\"], \"events\": 1, \"objects\": {\"registry\": 1}, \"exported\": {\"registry\": 1}, \"car_dir\": \"OUT\", \"sources\": [\"recmd_batch\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"inferred_exported\": 0, \"content_exported\": 0}\n",
+  "tree": {
+   "car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_registry.jsonl": "1 lines, sha256 02d1f5c5df5f3c0b29ccb88a9369afce7f6ca61be73952be3c8f1343a6e4e331",
+   "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "sources.yaml": "41 lines, sha256 3693d9631dcdb7beb6895d05afaa89795041417865c476ca1591acea03ee9d64"
+  }
+ },
+ "derived/l2t_M57-JO.E01": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/processed/log2timeline/jsonl/M57-JO.E01/timeline.jsonl\", \"artefacts\": [\"plaso_exec_prefetch\"], \"events\": 1, \"objects\": {\"process\": 1}, \"exported\": {\"process\": 1}, \"car_dir\": \"OUT\", \"sources\": [\"plaso_exec_prefetch\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"inferred_exported\": 0, \"content_exported\": 0}\n",
+  "tree": {
+   "car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_process.jsonl": "1 lines, sha256 d8d9b09c6070f080ad1da52ffa35580b77c2f9eb203d021f926cff7408d5967d",
+   "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "sources.yaml": "39 lines, sha256 71c69f523147d7dad82b8862a2bd5bba23b5d1c6be852525c9b1d80e8104aa82"
+  }
+ },
+ "derived/links-host": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/links-host\", \"artefacts\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"events\": 28, \"objects\": {\"authentication\": 4, \"file\": 3, \"flow\": 1, \"http\": 2, \"module\": 1, \"process\": 8, \"registry\": 1, \"thread\": 2, \"user_session\": 6}, \"exported\": {\"authentication\": 4, \"file\": 3, \"flow\": 1, \"http\": 2, \"module\": 1, \"process\": 8, \"registry\": 1, \"thread\": 2, \"user_session\": 6}, \"car_dir\": \"OUT\", \"sources\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 30, \"relationships_exported\": 30, \"derived\": 8, \"inferred_nodes\": 3, \"content_nodes\": 5, \"entity_refs\": 12, \"inferred_exported\": 3, \"content_exported\": 5}\n",
+  "tree": {
+   "car_authentication.jsonl": "4 lines, sha256 60c827fd1f8a9ae8fd80ae8529d84fe1759786bad3ba28cab52c9175791d614e",
+   "car_content.jsonl": "5 lines, sha256 ad6868a7ab27080bdaafd8a88644ba02350ff90d3a2aec01b6bd6109452f7188",
+   "car_file.jsonl": "3 lines, sha256 92366315ae6e42d31eacb03bb6ecbbed3aef366ef56c7aa71ac25567e3166d47",
+   "car_flow.jsonl": "1 lines, sha256 a81e794b61db9e96589d6bbb22231e8a39e9e1f96efaaec088dc5e804844b389",
+   "car_http.jsonl": "2 lines, sha256 231f16901cfa0950634316138897c9ce0ec80e231d7ff127e831c4255f417547",
+   "car_inferred.jsonl": "3 lines, sha256 600620cf83a089b6adb23ac0c360692d7b6e9e467f73bcc471a1f73696bbc2c2",
+   "car_module.jsonl": "1 lines, sha256 dd8ad067c34fcd696f53abc510f66f05e6e43d664ea38c55fd2ee2167e3ccf81",
+   "car_process.jsonl": "8 lines, sha256 580f7c0b12db970596150c142ba258273712a8a7d45f1705348080d2948537de",
+   "car_registry.jsonl": "1 lines, sha256 a06618c75ce4d943c0ce5d4ed4d207f9c5ad59cc1d2bcd4f4b6752b2244a4257",
+   "car_relationships.jsonl": "30 lines, sha256 051c51ad193fd4473570417749d7576fdb10cf6a219d41e69c6247daa585f53e",
+   "car_thread.jsonl": "2 lines, sha256 56980f191cc85ec8717dc59ca9bacaec597b4b17b2efeb71bb3ccafd8e793f59",
+   "car_user_session.jsonl": "6 lines, sha256 db7b356e4c1f816edf230729602961e63971213d193a9f6b3e76fe93ec637b70",
+   "sources.yaml": "1013 lines, sha256 6b49d7e84310a42fe5a44886fa30c0d6c210c1d9c2c580d92f895121e2125b7b"
+  }
+ },
+ "derived/links-memory": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/links-memory/IMG-9/car.db\", \"artefacts\": [\"memory (passthrough)\"], \"events\": 5, \"objects\": {\"driver\": 1, \"module\": 2, \"process\": 2}, \"exported\": {\"driver\": 1, \"module\": 2, \"process\": 2}, \"car_dir\": \"OUT\", \"sources\": [\"memory\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 3, \"relationships_exported\": 3, \"derived\": 1, \"inferred_nodes\": 1, \"content_nodes\": 0, \"entity_refs\": 0, \"inferred_exported\": 1, \"content_exported\": 0}\n",
+  "tree": {
+   "car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_driver.jsonl": "1 lines, sha256 de268ab3dff6a60a97c0a40c7209ead9099220cf185755df2c23088eba542422",
+   "car_inferred.jsonl": "1 lines, sha256 7fc7fa43c1ba8712af531697a9589c1aca9a24427e6005750bd756f69f27665a",
+   "car_module.jsonl": "2 lines, sha256 2a031a20bb0fda875b68e1391bc8c1559007c078f70fc82695a0b430c59c72d9",
+   "car_process.jsonl": "2 lines, sha256 f850f75ac0d755cbaddae41a008da9ca4f08b9a8a2061a00ae2a8a9f86f41a53",
+   "car_relationships.jsonl": "3 lines, sha256 dc7c885e4e4983a3f20e385b788717dfca1924c233c9107a0025ca60401a4178",
+   "sources.yaml": "22 lines, sha256 bafd112147b3bd4a75f65f703b15a1e80b9de099992430b810179a293ead072e"
+  }
+ },
+ "derived/links-zeek": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/links-zeek\", \"artefacts\": [\"zeek_conn\", \"zeek_dns\", \"zeek_files\", \"zeek_http\", \"zeek_ssl\", \"zeek_x509\"], \"events\": 9, \"objects\": {\"file\": 2, \"flow\": 6, \"http\": 1}, \"exported\": {\"file\": 2, \"flow\": 6, \"http\": 1}, \"car_dir\": \"OUT\", \"sources\": [\"zeek_conn\", \"zeek_dns\", \"zeek_files\", \"zeek_http\", \"zeek_ssl\", \"zeek_x509\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 2, \"relationships_exported\": 2, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 3, \"entity_refs\": 3, \"inferred_exported\": 0, \"content_exported\": 3}\n",
+  "tree": {
+   "car_content.jsonl": "3 lines, sha256 263f6a4f58f95a1eb4cf67b687cecf563f504278534988134f09ff3dfbd92d8b",
+   "car_file.jsonl": "2 lines, sha256 50adcec51867bab35994272acda867544acee83f0a6543c944c7d538d66e4584",
+   "car_flow.jsonl": "6 lines, sha256 0d07e72bb6c1c22ee41dbb904f46fae610d428b601ce105a3a9b15f8a1eaf1ca",
+   "car_http.jsonl": "1 lines, sha256 6241ec9f172e98e2d1ef4043a542eb965b2e4dc67b5101d0c191daedf8282890",
+   "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_relationships.jsonl": "2 lines, sha256 05f79fc5c2c588d08b56d1359e90a1c13c7a960bddf85fa831a346350c25502d",
+   "sources.yaml": "382 lines, sha256 d7e96b83b9b8f718e65bfab3f23b14870eda8f2b7e2940d67bfd0120c07c788f"
+  }
+ },
+ "derived/sysmon": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/sysmon\", \"artefacts\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"events\": 5, \"objects\": {\"file\": 1, \"flow\": 1, \"module\": 1, \"process\": 1, \"registry\": 1}, \"exported\": {\"file\": 1, \"flow\": 1, \"module\": 1, \"process\": 1, \"registry\": 1}, \"car_dir\": \"OUT\", \"sources\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 5, \"relationships_exported\": 5, \"derived\": 1, \"inferred_nodes\": 1, \"content_nodes\": 2, \"entity_refs\": 3, \"inferred_exported\": 1, \"content_exported\": 2}\n",
+  "tree": {
+   "car_content.jsonl": "2 lines, sha256 13638bb8fcb3a7c54459f5dff226bb8ad21223d73409ca776d530d27ec5276c6",
+   "car_file.jsonl": "1 lines, sha256 f6d652c57e4c749f0d5c7a5a6dc6cda148a2731f4a84ad3da6a1ec0cc3534e13",
+   "car_flow.jsonl": "1 lines, sha256 4337dab400e8b2a216127ca961f8c2fd82f133936f67068c86e19bd6795b376a",
+   "car_inferred.jsonl": "1 lines, sha256 220ffc434d8b926ff6644e8f1b716254eb1ae80de08d6613c637585316a759e9",
+   "car_module.jsonl": "1 lines, sha256 fa63104857a151e83071c59a401feb101c3b33668ee417953e39064e51981b62",
+   "car_process.jsonl": "1 lines, sha256 dbbead70172395819ec7b7cf463f7bf95265bfaa473171b25b6ad1528302c3ee",
+   "car_registry.jsonl": "1 lines, sha256 8ebb4a65892c45b85fae114e78adb25c9afb0ed2399822900df3d5cbd13427d4",
+   "car_relationships.jsonl": "5 lines, sha256 91e1764312fdc7442d03ad47d0f715a1de5a5a7d8ba71ce5cdad0d15515214c2",
+   "sources.yaml": "1013 lines, sha256 6b49d7e84310a42fe5a44886fa30c0d6c210c1d9c2c580d92f895121e2125b7b"
+  }
+ },
+ "derived/windows_logs_HOST01_Security.evtx": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/processed/windows_logs/HOST01_Security.evtx\", \"artefacts\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"events\": 2, \"objects\": {\"authentication\": 1, \"user_session\": 1}, \"exported\": {\"authentication\": 1, \"user_session\": 1}, \"car_dir\": \"OUT\", \"sources\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 2, \"relationships_exported\": 2, \"derived\": 1, \"inferred_nodes\": 0, \"content_nodes\": 1, \"entity_refs\": 2, \"inferred_exported\": 0, \"content_exported\": 1}\n",
+  "tree": {
+   "car_authentication.jsonl": "1 lines, sha256 b8f5bc7a00497ca2a76f420cfec40768e23f82fe57696d3325632c0726bb98f7",
+   "car_content.jsonl": "1 lines, sha256 1d06f77f461fd067753ca38a1b64d7f413a07d778d04d57b07abff4ce7008137",
+   "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_relationships.jsonl": "2 lines, sha256 e5bb07bdd38f219e9364a5cc15407d59f11eb0fdfd9bb283aebf4cdb9898e7f7",
+   "car_user_session.jsonl": "1 lines, sha256 14e02fae464a1ac51a9fafd90e23072693e33a89a705af397ed13d017fea29fc",
+   "sources.yaml": "1013 lines, sha256 6b49d7e84310a42fe5a44886fa30c0d6c210c1d9c2c580d92f895121e2125b7b"
+  }
+ },
+ "empty": {
+  "code": 1,
+  "printed": "{\"input\": \"ROOT/empty\", \"artefacts\": [], \"events\": 0, \"objects\": {}, \"exported\": {}, \"car_dir\": \"OUT\", \"sources\": [], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0}\n",
+  "tree": {
+   "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "sources.yaml": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ },
+ "named/empty-host-one-map": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/one/Mixed_EvtxECmd_Output.json\", \"artefacts\": [\"evtx_sysmon\"], \"events\": 2, \"objects\": {\"file\": 1, \"process\": 1}, \"exported\": {\"file\": 1, \"process\": 1}, \"car_dir\": \"OUT\", \"sources\": [\"evtx_sysmon\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"inferred_exported\": 0, \"content_exported\": 0}\n",
+  "tree": {
+   "car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_file.jsonl": "1 lines, sha256 4bf18be1f846376daf6083688b9579a1a938c9a44912c18a4c505a37bdbeeed0",
+   "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_process.jsonl": "1 lines, sha256 7f897f3c4346e9acb47cb10769ae4d0aac392870c66e7f35a1c22f394e9d3a83",
+   "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "sources.yaml": "353 lines, sha256 eddc232b750334784dbec297d313ecf676dbb61e5b035c3741aa30fc6899e3be"
+  }
+ },
+ "named/empty-host-routed": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/one/Mixed_EvtxECmd_Output.json\", \"artefacts\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"events\": 4, \"objects\": {\"authentication\": 1, \"file\": 1, \"process\": 1, \"user_session\": 1}, \"exported\": {\"authentication\": 1, \"file\": 1, \"process\": 1, \"user_session\": 1}, \"car_dir\": \"OUT\", \"sources\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"inferred_exported\": 0, \"content_exported\": 0}\n",
+  "tree": {
+   "car_authentication.jsonl": "1 lines, sha256 58da2350510bde6cc0dd59f23a72447426121aaf095af306c05f1bd3d5396d60",
+   "car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_file.jsonl": "1 lines, sha256 4bf18be1f846376daf6083688b9579a1a938c9a44912c18a4c505a37bdbeeed0",
+   "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_process.jsonl": "1 lines, sha256 7f897f3c4346e9acb47cb10769ae4d0aac392870c66e7f35a1c22f394e9d3a83",
+   "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_user_session.jsonl": "1 lines, sha256 83275a356d7ef058edd912cf9129ac10ac21ec0687627bf908b0fb092a82acf3",
+   "sources.yaml": "1013 lines, sha256 6b49d7e84310a42fe5a44886fa30c0d6c210c1d9c2c580d92f895121e2125b7b"
+  }
+ },
+ "named/empty-host-two-maps": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/one/Mixed_EvtxECmd_Output.json\", \"artefacts\": [\"evtx_security\", \"evtx_sysmon\"], \"events\": 3, \"objects\": {\"authentication\": 1, \"file\": 1, \"process\": 1}, \"exported\": {\"authentication\": 1, \"file\": 1, \"process\": 1}, \"car_dir\": \"OUT\", \"sources\": [\"evtx_security\", \"evtx_sysmon\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"inferred_exported\": 0, \"content_exported\": 0}\n",
+  "tree": {
+   "car_authentication.jsonl": "1 lines, sha256 94ea919a422527f24ca10fee35fd2241b4057c38c2ab1fab13210ef787d8b033",
+   "car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_file.jsonl": "1 lines, sha256 4bf18be1f846376daf6083688b9579a1a938c9a44912c18a4c505a37bdbeeed0",
+   "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_process.jsonl": "1 lines, sha256 7f897f3c4346e9acb47cb10769ae4d0aac392870c66e7f35a1c22f394e9d3a83",
+   "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "sources.yaml": "442 lines, sha256 9234a42d79f8d6a94847ccfe84890c2f2432ad6d60df7717f8a5212224765b76"
+  }
+ },
+ "named/empty-host-unknown-map": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/one/Mixed_EvtxECmd_Output.json\", \"artefacts\": [\"nothing_by_this_name\"], \"events\": 0, \"objects\": {}, \"exported\": {}, \"car_dir\": \"OUT\", \"sources\": [], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"inferred_exported\": 0, \"content_exported\": 0}\n",
+  "tree": {
+   "car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "sources.yaml": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ },
+ "named/host-one-map": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/one/Mixed_EvtxECmd_Output.json\", \"artefacts\": [\"evtx_sysmon\"], \"events\": 2, \"objects\": {\"file\": 1, \"process\": 1}, \"exported\": {\"file\": 1, \"process\": 1}, \"car_dir\": \"OUT\", \"sources\": [\"evtx_sysmon\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"inferred_exported\": 0, \"content_exported\": 0}\n",
+  "tree": {
+   "car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_file.jsonl": "1 lines, sha256 78e65bf426cd68ff31f345220981e27c7f94bef11c3f69527153f366416e6734",
+   "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_process.jsonl": "1 lines, sha256 c8d62f657c3844eae83ea7fbb4c7011e8c8e18a7409c35bac964eb95f1c226d3",
+   "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "sources.yaml": "353 lines, sha256 eddc232b750334784dbec297d313ecf676dbb61e5b035c3741aa30fc6899e3be"
+  }
+ },
+ "named/host-routed": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/one/Mixed_EvtxECmd_Output.json\", \"artefacts\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"events\": 4, \"objects\": {\"authentication\": 1, \"file\": 1, \"process\": 1, \"user_session\": 1}, \"exported\": {\"authentication\": 1, \"file\": 1, \"process\": 1, \"user_session\": 1}, \"car_dir\": \"OUT\", \"sources\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"inferred_exported\": 0, \"content_exported\": 0}\n",
+  "tree": {
+   "car_authentication.jsonl": "1 lines, sha256 02d8b1fa13b27ede4377d7179c51275ebe4e4f738dd80f4b1b2c715632455098",
+   "car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_file.jsonl": "1 lines, sha256 78e65bf426cd68ff31f345220981e27c7f94bef11c3f69527153f366416e6734",
+   "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_process.jsonl": "1 lines, sha256 c8d62f657c3844eae83ea7fbb4c7011e8c8e18a7409c35bac964eb95f1c226d3",
+   "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_user_session.jsonl": "1 lines, sha256 5e62d52979193b4099a704c98f795aa3a905018cdd808099e7e6c2803e4ef9c8",
+   "sources.yaml": "1013 lines, sha256 6b49d7e84310a42fe5a44886fa30c0d6c210c1d9c2c580d92f895121e2125b7b"
+  }
+ },
+ "named/host-two-maps": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/one/Mixed_EvtxECmd_Output.json\", \"artefacts\": [\"evtx_security\", \"evtx_sysmon\"], \"events\": 3, \"objects\": {\"authentication\": 1, \"file\": 1, \"process\": 1}, \"exported\": {\"authentication\": 1, \"file\": 1, \"process\": 1}, \"car_dir\": \"OUT\", \"sources\": [\"evtx_security\", \"evtx_sysmon\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"inferred_exported\": 0, \"content_exported\": 0}\n",
+  "tree": {
+   "car_authentication.jsonl": "1 lines, sha256 9d1f3b0818b17010dc3e91ed3bc60e216c8cfb001e7469555f26e4c9c6c14859",
+   "car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_file.jsonl": "1 lines, sha256 78e65bf426cd68ff31f345220981e27c7f94bef11c3f69527153f366416e6734",
+   "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_process.jsonl": "1 lines, sha256 c8d62f657c3844eae83ea7fbb4c7011e8c8e18a7409c35bac964eb95f1c226d3",
+   "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "sources.yaml": "442 lines, sha256 9234a42d79f8d6a94847ccfe84890c2f2432ad6d60df7717f8a5212224765b76"
+  }
+ },
+ "named/host-unknown-map": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/one/Mixed_EvtxECmd_Output.json\", \"artefacts\": [\"nothing_by_this_name\"], \"events\": 0, \"objects\": {}, \"exported\": {}, \"car_dir\": \"OUT\", \"sources\": [], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"inferred_exported\": 0, \"content_exported\": 0}\n",
+  "tree": {
+   "car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "sources.yaml": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ },
+ "named/no-host-one-map": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/one/Mixed_EvtxECmd_Output.json\", \"artefacts\": [\"evtx_sysmon\"], \"events\": 2, \"objects\": {\"file\": 1, \"process\": 1}, \"exported\": {\"file\": 1, \"process\": 1}, \"car_dir\": \"OUT\", \"sources\": [\"evtx_sysmon\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"inferred_exported\": 0, \"content_exported\": 0}\n",
+  "tree": {
+   "car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_file.jsonl": "1 lines, sha256 6ec451df8ea6ebe94acecfff84cc87f9790d750d448f916c55cfb4bcb4b0e7d1",
+   "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_process.jsonl": "1 lines, sha256 663ba8235c4d05cc7cb7ef82dd667a7d72250913666dfc0156e80b9656dba817",
+   "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "sources.yaml": "353 lines, sha256 eddc232b750334784dbec297d313ecf676dbb61e5b035c3741aa30fc6899e3be"
+  }
+ },
+ "named/no-host-routed": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/one/Mixed_EvtxECmd_Output.json\", \"artefacts\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"events\": 4, \"objects\": {\"authentication\": 1, \"file\": 1, \"process\": 1, \"user_session\": 1}, \"exported\": {\"authentication\": 1, \"file\": 1, \"process\": 1, \"user_session\": 1}, \"car_dir\": \"OUT\", \"sources\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"inferred_exported\": 0, \"content_exported\": 0}\n",
+  "tree": {
+   "car_authentication.jsonl": "1 lines, sha256 e42c68f4cbc427d1173f979bd425e7e2b20e7a866a862294c0a8aa40f770977e",
+   "car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_file.jsonl": "1 lines, sha256 6ec451df8ea6ebe94acecfff84cc87f9790d750d448f916c55cfb4bcb4b0e7d1",
+   "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_process.jsonl": "1 lines, sha256 663ba8235c4d05cc7cb7ef82dd667a7d72250913666dfc0156e80b9656dba817",
+   "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_user_session.jsonl": "1 lines, sha256 64574ac995f64c7d0eb02c6c099c847491f5d89ca44824549916a260ef865682",
+   "sources.yaml": "1013 lines, sha256 6b49d7e84310a42fe5a44886fa30c0d6c210c1d9c2c580d92f895121e2125b7b"
+  }
+ },
+ "named/no-host-two-maps": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/one/Mixed_EvtxECmd_Output.json\", \"artefacts\": [\"evtx_security\", \"evtx_sysmon\"], \"events\": 3, \"objects\": {\"authentication\": 1, \"file\": 1, \"process\": 1}, \"exported\": {\"authentication\": 1, \"file\": 1, \"process\": 1}, \"car_dir\": \"OUT\", \"sources\": [\"evtx_security\", \"evtx_sysmon\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"inferred_exported\": 0, \"content_exported\": 0}\n",
+  "tree": {
+   "car_authentication.jsonl": "1 lines, sha256 c8c60146f1192d51f317c349acac931d2137aded3e0260194253fa3575f31ca9",
+   "car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_file.jsonl": "1 lines, sha256 6ec451df8ea6ebe94acecfff84cc87f9790d750d448f916c55cfb4bcb4b0e7d1",
+   "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_process.jsonl": "1 lines, sha256 663ba8235c4d05cc7cb7ef82dd667a7d72250913666dfc0156e80b9656dba817",
+   "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "sources.yaml": "442 lines, sha256 9234a42d79f8d6a94847ccfe84890c2f2432ad6d60df7717f8a5212224765b76"
+  }
+ },
+ "named/no-host-unknown-map": {
+  "code": 0,
+  "printed": "{\"input\": \"ROOT/one/Mixed_EvtxECmd_Output.json\", \"artefacts\": [\"nothing_by_this_name\"], \"events\": 0, \"objects\": {}, \"exported\": {}, \"car_dir\": \"OUT\", \"sources\": [], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 0, \"entity_refs\": 0, \"inferred_exported\": 0, \"content_exported\": 0}\n",
+  "tree": {
+   "car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "sources.yaml": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ }
+}

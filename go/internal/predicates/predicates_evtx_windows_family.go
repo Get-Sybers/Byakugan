@@ -1,4 +1,4 @@
-// Variant predicates of byakugan/mappings/evtx_windows.py — the
+// Variant predicates of SSOT/utils/generator/mappings/evtx_windows.py — the
 // evtx_security_sessions (Security 4624/4634/4647/4778/4779 → user_session),
 // evtx_services (System 7045 / Security 4697 → service) and evtx_process
 // (Security 4688 → process) families, ported clause by clause. Every gate is

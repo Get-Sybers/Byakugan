@@ -85,7 +85,7 @@ ENTRY_KEYS = {"car", "ecs", "also", "fallback", "note", "native", "rationale", "
 OUTCOMES = {"success", "failure", "unknown"}
 
 # relationships.yml / inferred.yml: the superset.db `relationship` / `inferred_node`
-# columns (byakugan/superset.py SupersetStore._create), minus the SQLite `id`
+# columns (go/internal/superset SupersetStore._create), minus the SQLite `id`
 # autoincrement. Hardcoded here (validate.py stays pyyaml-only, no byakugan
 # import) — tests/test_projection_rel_drift.py cross-checks this pair against
 # the LIVE engine schema via PRAGMA table_info, so a schema change fails there
@@ -380,7 +380,7 @@ def _validate_edge(where: str, doc: dict, expected_object: str, expected_stream:
 def _validate_rel_lookup(where: str, doc: dict, rel_columns: list[str], errors: list[str]) -> None:
     """rel_lookup.yml — the car-relationships LOOKUP-index projection. Unlike
     relationships.yml this is a DERIVED view of the SAME edges (REL_COLUMNS), not
-    a straight column->field map: byakugan.elastic.projection.project_relationship_lookup
+    a straight column->field map: elastic.loader.projection.project_relationship_lookup
     owns the per-endpoint fan-out (the mapping is data, the transform is code). So
     this checks the declared OUTPUT shape the renderer and the projector both read
     — object/index/pattern/priority, index.mode=lookup, the join keys (ECS-shaped

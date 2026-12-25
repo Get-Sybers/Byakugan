@@ -15,12 +15,12 @@ A materialised Anamnesis output tree contributes one source per image:
 `memory/<image>/car.db`. `byakugan --batch <processed_dir>` discovers every
 such file exactly like it discovers any other framework layout (see the
 top-level README's "Quickstart" — `--batch discovers ... memory/<image>/car.db`);
-`byakugan.pipeline.process_file` also accepts one `car.db` path directly.
+`byakugan build --in` also accepts one `car.db` path directly.
 
 ## The producer schema
 
 Anamnesis's store (`internal/store/store.go`, a faithful Go port of the
-original Python `store.py` this repo's own `byakugan/store.py` also
+original Python `store.py` this repo's own `go/internal/store` also
 descends from) is **one SQLite table per CAR object** (all 13 — populated or
 not), each named **exactly** the CAR object name (`process`, `module`,
 `file`, ...). Every table carries the same 12-column header ahead of that
@@ -52,7 +52,7 @@ name FROM sqlite_master ... WHERE type='table'` filtered to exclude
 
 ## The translation — `readers.load_anamnesis_car`
 
-`byakugan/readers.py`'s `load_anamnesis_car(car_db, image_name=None)` reads
+`go/anamnesis` (`byakugan-anamnesis --in car.db [--image NAME]`) reads
 every other table and translates each row 1:1 into this repo's own event
 shape (no re-mapping, no re-deriving — read the function; this is exactly
 what it does, not what seems sensible):
@@ -116,7 +116,7 @@ same string for whichever process it names as owner; nothing about the
 
 ## The second enrich pass
 
-`byakugan/pipeline.py`'s `process_file` routes a `car.db`-named input
+The build (`go/internal/pipeline`) routes a `car.db`-named input
 straight to `load_anamnesis_car` (the passthrough), then runs the translated
 events through **exactly the same** `enrich.enrich()` cascade every other
 source's events go through — fold, null-only inheritance, owner/parent
@@ -170,7 +170,7 @@ What actually happens, precisely (verified by
     `owning_guid`/`parent_guid` **confirm the identical value** Anamnesis
     already named AND `link_confidence` **stays `"definitive"`** — no
     longer re-stamped `"heuristic"`. `edges_from_events`
-    (`byakugan/superset.py`) then also resolves the edge's `method` as
+    (`go/internal/superset`) then also resolves the edge's `method` as
     `native_guid` (`superset._method`), not `pid_window`.
   - it does not (e.g. a host mismatch, or the named process was never its
     own row) — tier 1 finds nothing, so the row falls through to tier 2
@@ -189,7 +189,7 @@ What actually happens, precisely (verified by
   Either way: **a link Anamnesis minted is never overwritten with a
   DIFFERENT value.** It is either confirmed (tier 1, identical guid AND
   confidence — the fixed path — or tier 2, identical guid, relabelled
-  confidence) or left alone. `edges_from_events` (`byakugan/superset.py`)
+  confidence) or left alone. `edges_from_events` (`go/internal/superset`)
   reads `owning_guid`/`parent_guid` *after* this pass to materialise the
   relationship-timeline edges (`car_relationships.jsonl`), so those edges
   reference the surviving (Anamnesis-identical) guids either way, with
@@ -201,7 +201,7 @@ What actually happens, precisely (verified by
   recognisable pattern, same as any source.
 - **`owning_pid` / `owning_offset` / `parent_pid` / `owning_guid_native`
   never reach the exported JSONL.** They are transient enrichment inputs
-  only (`byakugan/store.py`'s own header comment says so explicitly); once
+  only (`go/internal/store`'s own header comment says so explicitly); once
   `enrich()` has used them, only `owning_guid`, `parent_guid` (a `process`
   object field), `link_confidence`, `source_artefact`, `source_host`,
   `native`, and the object's own CAR fields persist. The
@@ -216,13 +216,13 @@ Two tests hold this contract to the evidence, not to memory of it:
 
 - `tests/test_anamnesis_interchange.py::test_car_model_matches_the_anamnesis_fixture_exactly`
   — **Byakugan owns the CAR model** (`SSOT/model/car/objects` — the CAR + ATT&CK
-  superset; `byakugan.carmodel.load()` reconstructs it live from the pinned
-  submodules). Anamnesis is a producer that **conforms** to it, embedding a
+  superset; the engine embeds it as `go/internal/carmodel/car_model.json`,
+  written from the pinned submodules). Anamnesis is a producer that **conforms** to it, embedding a
   copy in `internal/carmodel/car_data_model.json`. This test holds the
   producer's copy to Byakugan's model:
   [`tests/fixtures/anamnesis_car_data_model.json`](../tests/fixtures/anamnesis_car_data_model.json)
   (a committed copy of the producer's embedded model) must match
-  `byakugan.carmodel.load()` **exactly**, in **both** directions — object set
+  the engine's embedded model **exactly**, in **both** directions — object set
   and every object's field/action set. If they diverge, Anamnesis has drifted
   from the model it must conform to; refresh the fixture only once Anamnesis is
   re-aligned (`cp <anamnesis>/internal/carmodel/car_data_model.json

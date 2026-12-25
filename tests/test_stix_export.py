@@ -15,8 +15,8 @@ import uuid
 import pytest
 import yaml
 
-from byakugan.exchange import cli as stix_cli
-from byakugan.exchange import attack_index, config, export, hits, objects, opencti
+from SSOT.utils.stix_export.exchange import cli as stix_cli
+from SSOT.utils.stix_export.exchange import attack_index, config, export, hits, objects, opencti
 
 SCO_NS = uuid.UUID("00abedb4-aa42-466c-9c01-fed23315a9b7")
 REPO = pathlib.Path(__file__).resolve().parents[1]

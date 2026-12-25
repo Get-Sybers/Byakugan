@@ -1,6 +1,6 @@
 # SSOT/model/schema/constants.yaml — the wire-format constants, stated once.
 # GENERATED VALUES: every uuid below is computed from the seeds recorded next
-# to it; regenerating from byakugan.ids / byakugan.exchange.objects must
+# to it; regenerating from SSOT.utils.generator.ids / SSOT.utils.stix_export.exchange.objects must
 # reproduce this file byte-identically (tests/test_schema_foundations.py).
 # These are wire format: they never change (schema-layers.md, Identity Rules).
 

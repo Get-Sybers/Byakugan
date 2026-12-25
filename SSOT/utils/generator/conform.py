@@ -10,9 +10,9 @@ and strict mode fails on a nonzero tally. Rules register here per layer as
 the epic phases land; phase 1 ships the foundation rules over SSOT/model/schema/
 itself.
 
-    python -m byakugan.conform            # run, print findings + tally
-    python -m byakugan.conform --strict   # exit 1 on any finding
-    python -m byakugan.conform --write-constants   # regenerate constants.yaml
+    python -m SSOT.utils.generator.conform            # run, print findings + tally
+    python -m SSOT.utils.generator.conform --strict   # exit 1 on any finding
+    python -m SSOT.utils.generator.conform --write-constants   # regenerate constants.yaml
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ from dataclasses import asdict, dataclass
 from typing import Callable, Iterable, Iterator
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-_ROOT = os.path.dirname(_HERE)
+_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(_HERE)))          # SSOT/utils/generator -> the repository
 # the one resolution seam (env override -> repo checkout -> packaged copy):
 # conform reads wherever the engine reads, so the gate travels with it
 from .schemadata import schema_dir as _schema_dir_seam
@@ -83,13 +83,13 @@ def tally(findings: Iterable[Finding]) -> Counter:
 # byte-identical (the staleness-gate pattern; rule schema-constants below).
 # --------------------------------------------------------------------------- #
 def render_constants() -> str:
-    from .exchange.objects import (DX_NAMESPACE, EVIDENCE_EXTENSION_ID,
+    from ..stix_export.exchange.objects import (DX_NAMESPACE, EVIDENCE_EXTENSION_ID,
                                    EVIDENCE_EXTENSION_VERSION, EXTENSION_ID)
     from .ids import CAR_NS, SPINDLE_NS, STIX_NS
-    from .stix import CATALOGUE_NS
+    from ..stix_export.stix import CATALOGUE_NS
     return f"""# SSOT/model/schema/constants.yaml — the wire-format constants, stated once.
 # GENERATED VALUES: every uuid below is computed from the seeds recorded next
-# to it; regenerating from byakugan.ids / byakugan.exchange.objects must
+# to it; regenerating from SSOT.utils.generator.ids / SSOT.utils.stix_export.exchange.objects must
 # reproduce this file byte-identically (tests/test_schema_foundations.py).
 # These are wire format: they never change (schema-layers.md, Identity Rules).
 
@@ -138,13 +138,13 @@ def _constants_in_sync() -> Iterator[Finding]:
         return
     if committed != render_constants():
         yield Finding(object_id=rel, rule="schema-constants",
-                      message="out of date — regenerate: python -m byakugan.conform --write-constants")
+                      message="out of date — regenerate: python -m SSOT.utils.generator.conform --write-constants")
 
 
 @rule("schema-version-lockstep")
 def _version_lockstep() -> Iterator[Finding]:
     """ONE version: constants.yaml == extension-definition == its schema file."""
-    from .exchange.objects import EVIDENCE_EXTENSION_VERSION
+    from ..stix_export.exchange.objects import EVIDENCE_EXTENSION_VERSION
     import yaml
     doc = yaml.safe_load(open(_CONSTANTS, encoding="utf-8"))
     if doc.get("schema_version") != EVIDENCE_EXTENSION_VERSION:
@@ -170,9 +170,9 @@ def _version_lockstep() -> Iterator[Finding]:
 def _namespace_values() -> Iterator[Finding]:
     """The literal uuids in constants.yaml equal the code-derived values."""
     import yaml
-    from .exchange.objects import DX_NAMESPACE
+    from ..stix_export.exchange.objects import DX_NAMESPACE
     from .ids import CAR_NS, SPINDLE_NS, STIX_NS
-    from .stix import CATALOGUE_NS
+    from ..stix_export.stix import CATALOGUE_NS
     doc = yaml.safe_load(open(_CONSTANTS, encoding="utf-8"))
     ns = doc.get("namespaces") or {}
     expected = {"STIX_NS": STIX_NS, "CAR_NS": CAR_NS, "SPINDLE_NS": SPINDLE_NS,
@@ -185,7 +185,7 @@ def _namespace_values() -> Iterator[Finding]:
                           message=f"{have!r} != {want}")
     # derivations hold: SPINDLE and CATALOGUE are CAR_NS children
     if uuid.uuid5(CAR_NS, "spindle") != SPINDLE_NS:
-        yield Finding(object_id="byakugan/ids.py", rule="schema-namespace-values",
+        yield Finding(object_id="SSOT/utils/generator/ids.py", rule="schema-namespace-values",
                       message="SPINDLE_NS is not uuid5(CAR_NS, 'spindle')")
     if uuid.uuid5(CAR_NS, "catalogue") != CATALOGUE_NS:
         yield Finding(object_id="SSOT/utils/stix_export/stix.py", rule="schema-namespace-values",
@@ -248,7 +248,7 @@ def _class_structure() -> Iterator[Finding]:
                               message="row cites no source (row-grounding MUST)")
 
 
-_REGISTRY_ID = "byakugan.spindle.rules() (ir.json spindle + golden, with the SSOT/model/spindle/spindle.yml notes)"
+_REGISTRY_ID = "SSOT.utils.generator.spindle.rules() (ir.json spindle + golden, with the SSOT/model/spindle/spindle.yml notes)"
 
 
 @rule("identity-registry")
@@ -385,7 +385,7 @@ def _wire_schemas() -> Iterator[Finding]:
     every branch (a typo'd vendor path in any type leg is a finding), not a
     single-instance probe that only exercises one dispatch arm."""
     import jsonschema
-    from .wirecheck import _load_validators
+    from ..stix_validator.wirecheck import _load_validators
     registry = _load_validators()["registry"]
 
     def refs_in(node) -> Iterator[str]:
@@ -432,7 +432,7 @@ def _x_property_registry() -> Iterator[Finding]:
     declared EVIDENCE_PROPERTIES tuple and the generated wire overlay are ONE
     closed list — a new x_car_* emission or a stale declaration is a finding
     the moment it lands, not at the next review."""
-    from .exchange.objects import EVIDENCE_PROPERTIES
+    from ..stix_export.exchange.objects import EVIDENCE_PROPERTIES
     from .schema_gen import harvest_x_car
     harvested, declared = set(harvest_x_car()), set(EVIDENCE_PROPERTIES)
     for name in sorted(harvested - declared):
@@ -461,7 +461,7 @@ def _mapping_structure() -> Iterator[Finding]:
     gate."""
     import jsonschema
     import yaml
-    from .wirecheck import _GITHUB_RAW, _load_validators
+    from ..stix_validator.wirecheck import _GITHUB_RAW, _load_validators
     registry = _load_validators()["registry"]
     mappings_dir = os.path.join(SCHEMA_DIR, "mappings")
     for name in sorted(os.listdir(mappings_dir)):
@@ -542,7 +542,7 @@ def _profile_structure() -> Iterator[Finding]:
     layer schema (parser-profile.schema.json)."""
     import jsonschema
     import yaml
-    from .wirecheck import _GITHUB_RAW, _load_validators
+    from ..stix_validator.wirecheck import _GITHUB_RAW, _load_validators
     validator = jsonschema.Draft202012Validator(
         {"$ref": _GITHUB_RAW + "parser-profile.schema.json"},
         registry=_load_validators()["registry"])
@@ -722,14 +722,14 @@ EXTERNAL_GATES = [
      "command": "go test github.com/Get-Sybers/Byakugan/go/internal/conform",
      "proves": "the Go Finding record serialises byte-compatibly with Python's"},
     {"name": "schema-gen-check", "engine": "python",
-     "command": "python -m byakugan.schema_gen --check",
+     "command": "python -m SSOT.utils.generator.schema_gen --check",
      "proves": "every generated SSOT/model/schema file byte-matches regeneration"},
     {"name": "row-load-gate", "engine": "python",
      "command": "byakugan load (tallies `nonconforming` per source)",
      "proves": "graph-engine input rows validate against wire/row.schema.json "
                "at load, count-and-carry"},
     {"name": "wirecheck", "engine": "python",
-     "command": "python -m byakugan.wirecheck <bundle.json>",
+     "command": "python -m SSOT.utils.stix_validator.wirecheck <bundle.json>",
      "proves": "produced bundles validate against the composed wire schemas, "
                "count-and-carry"},
 ]
@@ -737,12 +737,12 @@ EXTERNAL_GATES = [
 
 def render_conformance() -> str:
     rules_list = [{"name": name, "engine": "python",
-                   "command": "python -m byakugan.conform --strict",
+                   "command": "python -m SSOT.utils.generator.conform --strict",
                    "proves": (fn.__doc__ or "").strip().split("\n")[0].rstrip(" .")}
                   for name, fn in sorted(_RULES.items())]
     doc = {"title": "The named check-pass conformance table (epic &1 #136): "
                     "both engines provably gated against one schema",
-           "generated_by": "python -m byakugan.conform --write-table",
+           "generated_by": "python -m SSOT.utils.generator.conform --write-table",
            "checks": rules_list + EXTERNAL_GATES}
     return json.dumps(doc, indent=1, ensure_ascii=False) + "\n"
 
@@ -758,15 +758,15 @@ def _conformance_table() -> Iterator[Finding]:
                     encoding="utf-8").read()
     except FileNotFoundError:
         yield Finding(object_id=rel, rule="conformance-table",
-                      message="missing — python -m byakugan.conform --write-table")
+                      message="missing — python -m SSOT.utils.generator.conform --write-table")
         return
     if have != render_conformance():
         yield Finding(object_id=rel, rule="conformance-table",
-                      message="out of date — python -m byakugan.conform --write-table")
+                      message="out of date — python -m SSOT.utils.generator.conform --write-table")
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="byakugan.conform",
+    ap = argparse.ArgumentParser(prog="SSOT.utils.generator.conform",
                                  description="count-and-carry conformance: run the registered rules")
     ap.add_argument("--strict", action="store_true", help="exit 1 on any finding")
     ap.add_argument("--write-constants", action="store_true",

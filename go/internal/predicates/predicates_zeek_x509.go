@@ -1,4 +1,4 @@
-// The byakugan/mappings/zeek_x509.py gate — zeek_x509_has_fingerprint.
+// The SSOT/utils/generator/mappings/zeek_x509.py gate — zeek_x509_has_fingerprint.
 //
 // An x509.log row is CAR-worthy once it carries the fingerprint that identifies
 // the certificate; a malformed row without one stays raw. Python:

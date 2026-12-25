@@ -1,4 +1,4 @@
-// Variant predicates of byakugan/mappings/plaso_linux.py — the Plaso
+// Variant predicates of SSOT/utils/generator/mappings/plaso_linux.py — the Plaso
 // filesystem (l2t_filestat / l2t_mft / l2t_usnjrnl) and Linux session
 // (l2t_utmp / l2t_utmpx / l2t_text) families, ported clause by clause.
 //

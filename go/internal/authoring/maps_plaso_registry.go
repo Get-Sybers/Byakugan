@@ -1,7 +1,7 @@
 package authoring
 
 // plaso_registry — Plaso registry artefacts → CAR registry (Go-native port of
-// byakugan/mappings/plaso_registry.py). Every windows:registry:* data_type is
+// SSOT/utils/generator/mappings/plaso_registry.py). Every windows:registry:* data_type is
 // claimed as a registry/key_edit event; the values LIST and every join key ride
 // in native_extract. Predicate plaso_is_registry is already in
 // go/internal/predicates. (plr is defined in maps_plasolinux.go.)

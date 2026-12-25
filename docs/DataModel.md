@@ -51,7 +51,7 @@ them for inspection:
 
 ```sh
 git submodule update --init SSOT/model/sources/car
-python -m byakugan.build_data_model --write out/
+python -m SSOT.utils.generator.build_data_model --write out/
 ```
 
 A model refresh is a **submodule-pin bump** (CAR) or a refresh of the vendored
@@ -60,7 +60,7 @@ file with its header pin (ATT&CK data sources) — then `python SSOT/model/gener
 
 ## The stored header
 
-The stored header (`byakugan/store.py` `HEADER`) is deliberately minimal
+The stored header (`go/internal/store` `HEADER`) is deliberately minimal
 and MITRE-faithful: event metadata (`timestamp`, `car_action`), the row
 identity (`guid` — also the MITRE process guid), enrichment confidence
 (`link_confidence`) and provenance — everything else is a MITRE field of

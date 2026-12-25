@@ -71,7 +71,7 @@ schema = {
 }
 
 row = {"abstract": True,
-       "description": "The common header every CAR event row carries (byakugan/store.py HEADER).",
+       "description": "The common header every CAR event row carries (go/internal/store HEADER).",
        "annotations": {"es_contract": conv.get("name", "car-ecs-projection"),
                        "es_contract_version": conv.get("version")},
        "attributes": {}}
