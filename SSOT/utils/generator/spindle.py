@@ -415,7 +415,7 @@ def verify_registry() -> list[str]:
     form (no mapped row is guid-less by design) and every external form is
     carried by a leaf or is the derive rule's; the equality rule is the one
     the predicate implements."""
-    from . import build_data_model, sources_model
+    from . import sources_model
     from .. import tree
     from .mappings import _from_ir
     problems: list[str] = []
@@ -453,7 +453,7 @@ def verify_registry() -> list[str]:
         problems.append(f"equality.never must be {POSITIONAL}")
 
     evtx_maps = set(_from_ir.load_evtx_maps())
-    model = build_data_model.car_model()
+    model = tree.declared()
     pg = pos.get("golden") if isinstance(pos.get("golden"), dict) else {}
     if pg.get("source") not in GOLDEN_SOURCES:
         problems.append(f"spindle.positional.golden.source must be one of {list(GOLDEN_SOURCES)}")

@@ -270,6 +270,17 @@ Things to know:
   there before: the 34 templates differ only in `_meta`, the loader writes the
   same bytes for 3,407 real rows, and the lookup rows of 20,000 random edges are
   the same.
+- **The classes are types too.** LinkML's own generators give Go structs
+  (`go/carmodel/types.go`, in the module other repositories import) and Pydantic
+  models (`elastic/loader/car_models.py`). One repair is needed: gen-golang
+  writes "any value" as an empty struct, which nothing decodes into, so the
+  build writes `type Any = any`. A pid is an `*Any` until the engine writes one
+  kind of value. Neither has a user in this repository yet; the tests hold both
+  to the fixtures, and the Python ones to every row the engine builds.
+- **A map is held to the schema where the IR is made.** `BuildIR`
+  (`go/internal/authoring/model.go`) refuses one that names an object, an action
+  or a field the model lacks, or that takes its action from the record as it is.
+  Only `tests/test_schema.py` still reads MITRE's own files for the objects.
 - **The fixtures go into a real Elasticsearch** (`scripts/e2e_elastic.py`, step
   F), which takes every valid one, and each stream's mapping there is compared
   with the schema, field for field.

@@ -3,7 +3,9 @@ package authoring
 import (
 	"fmt"
 	"sort"
+	"strings"
 
+	"github.com/Get-Sybers/Byakugan/go/internal/carmodel"
 	"github.com/Get-Sybers/Byakugan/go/internal/predicates"
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
 )
@@ -67,8 +69,16 @@ func predicateNames() []pyjson.Value {
 // registry and `predicate_names` from the live Go predicate registry; the other
 // sections are the Go-authored static IR data (ir_sections.go). Insertion order
 // here need not match export_ir (the engine reads by key; equality is checked
-// via Canonical, which sorts).
-func BuildIR() *pyjson.Object {
+// via Canonical, which sorts). It refuses a map that names an object, an action
+// or a field the model does not have.
+func BuildIR() (*pyjson.Object, error) {
+	m, err := carmodel.Load()
+	if err != nil {
+		return nil, err
+	}
+	if found := problems(m); len(found) > 0 {
+		return nil, fmt.Errorf("the maps and the model (SSOT/model/car/objects/) differ:\n  %s", strings.Join(found, "\n  "))
+	}
 	o := pyjson.NewObject()
 	o.Set("ir_version", pyjson.Int(IRVersion))
 	o.Set("marker_kinds", irMarkerKinds())
@@ -80,5 +90,5 @@ func BuildIR() *pyjson.Object {
 	o.Set("canon_user", irCanonUser())
 	o.Set("predicate_names", predicateNames())
 	o.Set("golden", irGolden())
-	return o
+	return o, nil
 }

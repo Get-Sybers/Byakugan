@@ -57,12 +57,6 @@ from SSOT.utils.generator import build_data_model, l1physical_ddl, spindle  # no
 
 _CAR_DM = os.path.join(_ROOT, "SSOT", "model", "sources", "car", "data_model")
 
-# The 13 CAR objects, in the canonical order used everywhere else.
-CAR_OBJECTS = [
-    "authentication", "driver", "email", "file", "flow", "http", "module",
-    "process", "registry", "service", "socket", "thread", "user_session",
-]
-
 
 # --------------------------------------------------------------------------- #
 # YAML: block style, source order preserved, no anchors/aliases, deterministic.
@@ -275,11 +269,11 @@ def gen_relationships() -> tuple[int, int]:
     r = tree.cascade_rules()
     spoke, default = r["spoke_owner"], r["default_spoke_verb"]
     assoc = r.get("association_properties") or {}
-    model = build_data_model.car_model()
+    model = tree.declared()
 
     per_object: dict = {}
     n = 0
-    for obj in CAR_OBJECTS:
+    for obj in tree.objects():
         entries = []
         for act in model[obj]["actions"]:
             e: dict = {"car_action": act}

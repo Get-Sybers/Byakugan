@@ -10,6 +10,10 @@
 // an action of its own, so a program that imports it at a pinned version has
 // the model of that version and cannot drift from it.
 //
+// types.go has the same classes as Go types, for a program that handles rows: a
+// struct for each, and constants for each closed set of values. A value that
+// arrives as a number from one source and as text from another is an *Any.
+//
 // It is its own module, with no dependency, so that importing it brings in
 // nothing else. The engine at ../ embeds the same generated file.
 package carmodel

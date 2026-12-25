@@ -64,6 +64,14 @@ def model() -> dict[str, dict]:
             for o in doc["objects"]}
 
 
+def declared() -> dict[str, dict]:
+    """{object: {"fields": [...], "actions": [...]}}, each as the schema's class
+    of the object declares it: every field in its order, a header column that
+    the object declares again (a process's `guid`) among them."""
+    return {o["name"]: {"fields": list(o["fields"]), "actions": list(o["actions"])}
+            for o in _generated(GO_MODEL)["objects"]}
+
+
 def projection() -> dict:
     """The whole projection to ECS as generated for the loader. Besides what the
     functions below give: `contract` (its name and version), `constants` (what

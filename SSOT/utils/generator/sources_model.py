@@ -37,7 +37,9 @@ SSOT/model/spindle/spindle.yml declares).
 """
 from __future__ import annotations
 
-from . import build_data_model, mappings
+from SSOT.utils import tree
+
+from . import mappings
 from .mappings import _from_ir
 
 # --- how each artefact key is DERIVED --------------------------------------
@@ -567,9 +569,10 @@ def verify_registry() -> list[str]:
 
 
 def validate_against_car_model() -> list[str]:
-    """Every (object, action, field) a source claims must exist in the CAR data
-    model. Returns human-readable problems ([] when clean)."""
-    model = build_data_model.car_model()
+    """Every (object, action, field) a source claims must be in the model the
+    schema gives. Returns human-readable problems ([] when clean). The engine
+    refuses such a map before this sees it (go/internal/authoring/model.go)."""
+    model = tree.declared()
     problems: list[str] = []
     for key in DERIVATIONS:
         for m in build_source_doc(key)["mappings"]:

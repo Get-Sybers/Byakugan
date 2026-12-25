@@ -23,7 +23,12 @@ func cmdGenIR(args []string) int {
 	check := fs.String("check", "", "path to compare against (fail if it differs); alternative to --out")
 	_ = fs.Parse(args)
 
-	s, err := pyjson.DumpsIndent(authoring.BuildIR(), 1)
+	doc, err := authoring.BuildIR()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "gen-ir: %v\n", err)
+		return 1
+	}
+	s, err := pyjson.DumpsIndent(doc, 1)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "gen-ir: %v\n", err)
 		return 1
