@@ -7,6 +7,8 @@ field is written. This writes what each consumer uses of it:
     go/internal/carmodel/car_model.json     the Go engine's model: the header, each object's
                                             fields and actions, and the columns of the
                                             relationship, inferred-node and content-node rows
+    go/carmodel/car_model.json              the same model, in the Go module that programs
+                                            outside the engine import at a pinned version
     elastic/loader/car_projection.json      the loader's projection to ECS of the header, of
                                             each object's fields and of those three rows,
                                             which the Elastic templates are rendered from
@@ -37,6 +39,7 @@ from linkml_runtime.utils.schemaview import SchemaView
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 SCHEMA = os.path.join(ROOT, "SSOT", "model", "byakugan.yaml")
 GO_MODEL = os.path.join("go", "internal", "carmodel", "car_model.json")
+GO_SHARED_MODEL = os.path.join("go", "carmodel", "car_model.json")
 PROJECTION = os.path.join("elastic", "loader", "car_projection.json")
 GENERATED_BY = "python -m SSOT.utils.generator.build (from SSOT/model/byakugan.yaml). DO NOT EDIT."
 HEADER_CLASS = "CarRow"
@@ -337,6 +340,7 @@ def _recipe_columns(recipe: str) -> list[str]:
 def go_model(model: Model) -> str:
     """The model as the Go engine embeds it."""
     doc = {"generated_by": GENERATED_BY,
+           "version": str(model.view.schema.version),
            "header": model.header,
            "objects": [{"name": obj, "fields": model.fields(obj), "actions": model.actions(obj)}
                        for obj in model.objects],
@@ -453,7 +457,7 @@ def projection(model: Model) -> str:
 
 def outputs(model: Model) -> dict[str, str]:
     """Every generated file, by its path below the repository's root."""
-    return {GO_MODEL: go_model(model), PROJECTION: projection(model)}
+    return {GO_MODEL: go_model(model), GO_SHARED_MODEL: go_model(model), PROJECTION: projection(model)}
 
 
 def main(argv: list[str] | None = None) -> int:

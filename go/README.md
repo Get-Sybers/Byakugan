@@ -760,6 +760,14 @@ Each builds a small binary the engine runs when it has a SQLite file to
 read (`byakugan-l1physical` for a case's registry, `byakugan-anamnesis` for
 a memory image's `car.db`), so an image that runs the engine ships three
 binaries from `go/bin/`. `make build` at the repository root builds them.
+
+A fourth module, `go/carmodel`, is for programs outside this repository: it
+is the data model as a Go package with no dependency
+(`github.com/Get-Sybers/Byakugan/go/carmodel`), with the same generated
+`car_model.json` this module embeds in `internal/carmodel`. A program that
+writes or reads CAR rows imports it at a pinned version instead of keeping a
+copy of the model. Anamnesis does. It builds no binary.
+
 This module also stays clear of `encoding/json`: it decodes with its own
 `pyjson`, and the vulnerability scan fails if a flawed standard-library
 function becomes reachable.

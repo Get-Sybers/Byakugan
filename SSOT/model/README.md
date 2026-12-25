@@ -21,6 +21,7 @@ python -m SSOT.utils.generator.build --check    # fail if one differs, or the sc
 | generated file | who uses it |
 | --- | --- |
 | `go/internal/carmodel/car_model.json` | the Go engine embeds it: the header, each object's fields and actions, and the columns of the relationship, inferred-node and content-node rows. The Python tools read the same file |
+| `go/carmodel/car_model.json` | the same model, in the Go module that programs outside this repository import at a pinned version (`github.com/Get-Sybers/Byakugan/go/carmodel`). Anamnesis does, instead of keeping a copy |
 | `elastic/loader/car_projection.json` | the Elastic loader projects rows by it (the header, each object, and the relationship, inferred-node and content-node rows), and the `logs-car@*` templates under `elastic/` are rendered from it |
 
 A generated file is never edited: `--check` runs in `make drift` and in CI.

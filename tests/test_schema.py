@@ -153,7 +153,18 @@ def test_the_generated_files_are_the_ones_the_schema_gives():
     for rel, text in build.outputs(_model()).items():
         with open(os.path.join(_REPO, rel), encoding="utf-8") as fh:
             assert fh.read() == text, f"{rel}: run python -m SSOT.utils.generator.build"
-    assert set(build.outputs(_model())) == {os.path.relpath(tree.GO_MODEL, _REPO), os.path.relpath(tree.PROJECTION, _REPO)}
+    assert set(build.outputs(_model())) == {os.path.relpath(tree.GO_MODEL, _REPO), build.GO_SHARED_MODEL,
+                                            os.path.relpath(tree.PROJECTION, _REPO)}
+
+
+def test_the_shared_go_module_has_the_model_the_engine_embeds():
+    """go/carmodel is the Go module other repositories import (Anamnesis does).
+    Its model is the same generated file, and it says which schema it is of."""
+    with open(os.path.join(_REPO, build.GO_SHARED_MODEL), encoding="utf-8") as fh:
+        shared = fh.read()
+    with open(tree.GO_MODEL, encoding="utf-8") as fh:
+        assert shared == fh.read()
+    assert json.loads(shared)["version"] == str(_model().view.schema.version)
 
 
 def test_the_schema_holds_the_pinned_upstream_model():
