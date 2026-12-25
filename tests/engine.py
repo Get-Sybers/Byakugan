@@ -64,6 +64,12 @@ def lines(text: str) -> list:
     return [json.loads(line) for line in text.splitlines() if line.strip()]
 
 
+def _records(text: str) -> list:
+    """JSON lines as records: every object's fields its attributes."""
+    import types
+    return [json.loads(line, object_hook=lambda d: types.SimpleNamespace(**d)) for line in text.splitlines() if line.strip()]
+
+
 def read_jsonl(path: str) -> list[dict]:
     """The rows of a file the engine wrote; none for a file that is not there."""
     try:
@@ -616,17 +622,103 @@ class analytics:                                                      # noqa: N8
     def load_analytics() -> list:
         """The pinned MITRE CAR analytics as the engine compiled them: each a
         record with its id, title, coverage, pseudocode, and whether it runs."""
-        import types
-        return [json.loads(line, object_hook=lambda d: types.SimpleNamespace(**d))
-                for line in run(["analytics", "--catalogue"]).stdout.splitlines() if line.strip()]
+        return _records(run(["analytics", "--catalogue"]).stdout)
 
     @staticmethod
     def flag_rows(rows_by_object: dict[str, list[dict]], analytics_list=None) -> list:
         """The behaviour hits of the analytics over rows, by object."""
-        import types
         rows = [dict(row, car_object=obj) for obj, held in rows_by_object.items() for row in held]
-        return [json.loads(line, object_hook=lambda d: types.SimpleNamespace(**d))
-                for line in run(["analytics", "--in", "-"], rows).stdout.splitlines() if line.strip()]
+        return _records(run(["analytics", "--in", "-"], rows).stdout)
+
+    @classmethod
+    def run_analytic(cls, an, rows: list[dict]) -> list:
+        """The hits of one analytic over rows of its object."""
+        hits = cls.flag_rows({an.car_object: rows})
+        return [h for h in hits if h.analytic_id == an.id]
+
+    @staticmethod
+    def coverage_report(analytics_list=None) -> dict:
+        """How much of the pinned corpus runs, and why the rest does not."""
+        return json.loads(run(["analytics", "--json"]).stdout)
+
+    @staticmethod
+    def compile_expr(expr: str):
+        """A filter expression of the pseudocode by itself: a test of a row."""
+        run(["analytics", "--filter", expr, "--in", "-"], [])          # refused here, if it is not one
+        return lambda row: json.loads(run(["analytics", "--filter", expr, "--in", "-"], [row]).stdout)
+
+
+# --------------------------------------------------------------------------- #
+# behaviour: Sigma rules
+# --------------------------------------------------------------------------- #
+class _Rule:
+    """A Sigma rule as the engine compiled it, and the rule it was compiled
+    from, so that it can be run."""
+
+    def __init__(self, record, rule: dict, flags: list[str]):
+        self.__dict__.update(vars(record))
+        self._rule, self._flags = rule, flags
+
+    def hits(self, rows: list[dict]) -> list:
+        """The rule's hits over rows of its object: a row that names no object
+        or action is one of the rule's own."""
+        own = {"car_object": self.car_object, "car_action": self.car_action}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "rows.jsonl")
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(_dump([{**own, **row} for row in rows]))
+            return _records(run(["sigma", "--rules-json", "-", "--in", path, "--hits", *self._flags],
+                                sigma._lines([self._rule])).stdout)                       # noqa: SLF001
+
+    def matches(self, row: dict) -> bool:
+        return bool(self.hits([row]))
+
+
+class sigma:                                                          # noqa: N801
+    @staticmethod
+    def _lines(rules: list[dict], skip_ids=None) -> list[dict]:
+        """The rules as the rule reader hands them to the engine."""
+        return [{"skip_ids": sorted(skip_ids or [])}] + [{"path": f"rule-{n}.yml", "doc": r} for n, r in enumerate(rules)]
+
+    @classmethod
+    def compile_rule(cls, rule: dict, skip_ids=None, skip_deprecated: bool = True) -> _Rule:
+        """A rule as the engine compiles it. `skip_ids` are hayabusa's noisy
+        and excluded rules; without `skip_deprecated` neither those nor a
+        deprecated rule is put off."""
+        flags = [] if skip_deprecated else ["--include-noisy"]
+        (record,) = _records(run(["sigma", "--rules-json", "-", "--catalogue", *flags], cls._lines([rule], skip_ids)).stdout)
+        return _Rule(record, rule, flags)
+
+    @staticmethod
+    def run_rule(an: _Rule, rows: list[dict]) -> list:
+        return an.hits(rows)
+
+    @classmethod
+    def coverage_report(cls, rules: list[_Rule]) -> dict:
+        return json.loads(run(["sigma", "--rules-json", "-"], cls._lines([r._rule for r in rules])).stdout)   # noqa: SLF001
+
+    @classmethod
+    def technique_tags(cls, tags: list[str]) -> tuple[list[str], list[str]]:
+        """The ATT&CK techniques and tactics a rule's tags name, as the engine
+        reads them into the rule's coverage."""
+        an = cls.compile_rule({"id": "tags", "title": "tags", "tags": tags, "logsource": {"category": "process_creation"},
+                               "detection": {"sel": {"CommandLine": "x"}, "condition": "sel"}})
+        tactics: list[str] = []
+        for cov in an.coverage:
+            tactics += [t for t in cov.tactics if t not in tactics]
+        return [cov.technique for cov in an.coverage], tactics
+
+    @staticmethod
+    def hayabusa_skip_ids(rules_dir: str) -> set[str]:
+        """The ids hayabusa's noisy and exclude lists name, as the rule reader
+        (SSOT/utils/import/detections_sigma/rules.py) reads them from the
+        config folder beside the rules."""
+        import sys
+        reader = os.path.join(_REPO, "SSOT", "utils", "import", "detections_sigma", "rules.py")
+        proc = subprocess.run([sys.executable, reader, "--rules", rules_dir], capture_output=True, text=True, encoding="utf-8")
+        if proc.returncode != 0:
+            raise EngineError(proc.stderr.strip())
+        return set(json.loads(proc.stdout.splitlines()[0])["skip_ids"])
 
 
 # --------------------------------------------------------------------------- #

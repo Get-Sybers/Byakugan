@@ -79,7 +79,7 @@ func usage() {
                           [--entries FILE|- | --elastic URL [--namespace NS] [--es-...]]
   byakugan-parse crosssource CASE_DIR [--out FILE] [--registry DB]
   byakugan-parse analytics [--json | --catalogue | --car-dir DIR | --in ROWS.jsonl|-]
-  byakugan-parse sigma --rules-json FILE|- [--car-dir DIR [--hits]] [--include-noisy]
+  byakugan-parse sigma --rules-json FILE|- [--car-dir DIR | --in ROWS.jsonl] [--hits] [--catalogue] [--include-noisy]
 `)
 }
 

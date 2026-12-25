@@ -8,6 +8,7 @@ import (
 	"github.com/Get-Sybers/Byakugan/go/internal/analytics"
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
 	"github.com/Get-Sybers/Byakugan/go/internal/readers"
+	"github.com/Get-Sybers/Byakugan/go/internal/record"
 	"github.com/Get-Sybers/Byakugan/go/internal/sigma"
 )
 
@@ -23,9 +24,12 @@ func cmdSigma(args []string) int {
 	carDir := fs.String("car-dir", "", "a written tree to run the rules over")
 	includeNoisy := fs.Bool("include-noisy", false,
 		"compile the whole corpus: do not put off hayabusa's noisy and excluded rules, nor deprecated ones")
-	asHits := fs.Bool("hits", false, "with --car-dir: print the hits, one JSON object a line, not the report")
-	if err := fs.Parse(args); err != nil || fs.NArg() > 0 || *rules == "" || (*asHits && *carDir == "") {
-		fmt.Fprintln(os.Stderr, "usage: byakugan-parse sigma --rules-json FILE|- [--car-dir DIR [--hits]] [--include-noisy]")
+	in := fs.String("in", "", "rows to run the rules over instead of a tree: a JSONL file, each row with its car_object")
+	asHits := fs.Bool("hits", false, "with --car-dir or --in: print the hits, one JSON object a line, not the report")
+	catalogue := fs.Bool("catalogue", false, "print the rules as they compiled, one JSON object a line, not the report")
+	if err := fs.Parse(args); err != nil || fs.NArg() > 0 || *rules == "" || (*asHits && *carDir == "" && *in == "") ||
+		(*carDir != "" && *in != "") || (*in == "-" && *rules == "-") {
+		fmt.Fprintln(os.Stderr, "usage: byakugan-parse sigma --rules-json FILE|- [--car-dir DIR | --in ROWS.jsonl] [--hits] [--catalogue] [--include-noisy]")
 		return 2
 	}
 	fail := func(err error) int {
@@ -58,9 +62,30 @@ func cmdSigma(args []string) int {
 			"(a lookaround, a backreference, an atomic group, a possessive repeat, verbose mode). "+
 			"A test with one never holds. The first: %q\n", len(lost), shown)
 	}
+	if *catalogue {
+		entries := make([]*pyjson.Object, len(corpus))
+		for i, an := range corpus {
+			entries[i] = an.JSON()
+		}
+		return writeEvents("sigma", entries)
+	}
 	report := sigma.CoverageReport(corpus)
-	if *carDir != "" {
-		hits, err := analytics.FlagStore(*carDir, sigma.Runnable(corpus))
+	if *carDir != "" || *in != "" {
+		var hits []analytics.Hit
+		var err error
+		if *in != "" {
+			var rows []*pyjson.Object
+			if rows, err = readEvents(*in); err == nil {
+				byObject := map[string][]*pyjson.Object{}
+				for _, row := range rows {
+					obj, _ := row.Get("car_object")
+					byObject[record.PyStr(obj)] = append(byObject[record.PyStr(obj)], row)
+				}
+				hits = analytics.FlagRows(byObject, sigma.Runnable(corpus))
+			}
+		} else {
+			hits, err = analytics.FlagStore(*carDir, sigma.Runnable(corpus))
+		}
 		if err != nil {
 			return fail(err)
 		}

@@ -1,19 +1,49 @@
-"""Byakugan — Sigma detection over CAR objects (sigma.py).
+"""Byakugan — Sigma detection over CAR objects (go/internal/sigma).
 
-Covers the pieces that make a Sigma rule run over a CAR row: the recursive-descent
-condition parser (the `N of selection*` / `not` / parens grammar the regex
-prototype mangled), the field|modifier leaf matching, logsource->CAR-object
-mapping, ATT&CK-tag coverage, and end-to-end flagging into BehaviourHits that
-carry the same shape the CAR analytics emit.
+Covers the pieces that make a Sigma rule run over a CAR row: the condition
+grammar (the `N of selection*` / `not` / parens forms the regex prototype
+mangled), the field|modifier leaf matching, logsource->CAR-object mapping,
+ATT&CK-tag coverage, and end-to-end flagging into behaviour hits that carry the
+same shape the CAR analytics emit.
+
+Every piece is asked of the engine as a rule: a condition over selections
+that hold or do not, a leaf as a rule of one selection, and so on.
 """
-from byakugan import sigma as S
-from byakugan.analytics import BehaviourHit
+import json
+import os
+
+from engine import carmodel, sigma as S
+from go_engine import _REPO
+
+# the logsource category that names each object's rows
+_CATEGORY = {"process": "process_creation", "registry": "registry_set", "flow": "network_connection",
+             "file": "file_event"}
 
 
-# -- condition parser ---------------------------------------------------------
+def _rule(detection, obj="process"):
+    return {"id": "probe", "title": "probe", "tags": ["attack.t1059"],
+            "logsource": {"category": _CATEGORY[obj], "product": "windows"}, "detection": detection}
+
+
+def _selection(block, obj):
+    """A selection by itself: whether a rule that is only it holds for a row."""
+    return S.compile_rule(_rule({"sel": block, "condition": "sel"}, obj)).matches
+
+
+def _leaf(field, modifiers, value, obj):
+    """One field under its modifiers, as a rule of that one test."""
+    return _selection({"|".join([field, *modifiers]): value}, obj)
+
+
+# -- condition grammar --------------------------------------------------------
 def _cond(expr, results):
-    ast = S._CondParser(S._tokenize(expr)).parse()
-    return S._eval_cond(ast, results)
+    """A condition over named selections that hold or do not. One that only
+    names the event's channel holds over any CAR row; one on a value no row
+    has does not."""
+    detection = {name: ({"EventID": 1} if holds else {"CommandLine": "no row has this"})
+                 for name, holds in results.items()}
+    detection["condition"] = expr
+    return S.compile_rule(_rule(detection)).matches({"command_line": "cmd.exe /c whoami"})
 
 
 def test_condition_and_or_not_parens():
@@ -49,37 +79,37 @@ def test_condition_process_creation_gate_form():
 # -- field / modifier leaf matching ------------------------------------------
 def test_leaf_modifiers():
     row = {"command_line": "cmd.exe /c whoami", "exe": r"C:\Windows\System32\cmd.exe"}
-    assert S._leaf("CommandLine", ["contains"], "/c who", "process")(row) is True
-    assert S._leaf("CommandLine", ["startswith"], "cmd.exe", "process")(row) is True
-    assert S._leaf("CommandLine", ["endswith"], "whoami", "process")(row) is True
-    assert S._leaf("CommandLine", ["re"], r"/c\s+whoami", "process")(row) is True
-    assert S._leaf("CommandLine", ["contains"], "powershell", "process")(row) is False
+    assert _leaf("CommandLine", ["contains"], "/c who", "process")(row) is True
+    assert _leaf("CommandLine", ["startswith"], "cmd.exe", "process")(row) is True
+    assert _leaf("CommandLine", ["endswith"], "whoami", "process")(row) is True
+    assert _leaf("CommandLine", ["re"], r"/c\s+whoami", "process")(row) is True
+    assert _leaf("CommandLine", ["contains"], "powershell", "process")(row) is False
     # Image maps to exe with CAR basename semantics (a path-valued exe matches a bare name)
-    assert S._leaf("Image", [], "cmd.exe", "process")(row) is True
+    assert _leaf("Image", [], "cmd.exe", "process")(row) is True
 
 
 def test_leaf_list_is_or_and_all_is_and():
     row = {"command_line": "cmd /c whoami"}
-    assert S._leaf("CommandLine", ["contains"], ["nope", "whoami"], "process")(row) is True   # OR
-    assert S._leaf("CommandLine", ["contains", "all"], ["cmd", "whoami"], "process")(row) is True   # AND
-    assert S._leaf("CommandLine", ["contains", "all"], ["cmd", "notthere"], "process")(row) is False
+    assert _leaf("CommandLine", ["contains"], ["nope", "whoami"], "process")(row) is True   # OR
+    assert _leaf("CommandLine", ["contains", "all"], ["cmd", "whoami"], "process")(row) is True   # AND
+    assert _leaf("CommandLine", ["contains", "all"], ["cmd", "notthere"], "process")(row) is False
 
 
 def test_unsupported_modifier_refuses_to_match():
     row = {"command_line": "whatever"}
-    assert S._leaf("CommandLine", ["base64"], "d2hvYW1p", "process")(row) is False
+    assert _leaf("CommandLine", ["base64"], "d2hvYW1p", "process")(row) is False
 
 
 def test_gate_only_selection_is_true():
     # a selection of only channel/eventid gates is satisfied over CAR (no evtx here)
-    pred = S._selection({"EventID": 1, "Channel": "Microsoft-Windows-Sysmon/Operational"}, "process")
+    pred = _selection({"EventID": 1, "Channel": "Microsoft-Windows-Sysmon/Operational"}, "process")
     assert pred({"anything": "x"}) is True
 
 
 def test_selection_list_is_or():
     # a list of sub-blocks is OR; use fields the engine maps actually retain
     block = [{"Image|endswith": r"\bcdedit.exe"}, {"CommandLine|contains": "bcdedit"}]
-    pred = S._selection(block, "process")
+    pred = _selection(block, "process")
     assert pred({"exe": r"C:\Windows\System32\bcdedit.exe"}) is True
     assert pred({"exe": "other.exe", "command_line": "run bcdedit now"}) is True
     assert pred({"exe": "other.exe", "command_line": "notepad"}) is False
@@ -87,16 +117,19 @@ def test_selection_list_is_or():
 
 def test_field_map_is_derived_from_engine_maps():
     # the Sigma->CAR field map comes from the engine's own artefact maps, not a
-    # hand list: the authoritative correspondences resolve...
-    assert "exe" in S._car_columns("Image", "process")
-    assert "command_line" in S._car_columns("CommandLine", "process")
-    assert "key" in S._car_columns("TargetObject", "registry")   # NOT file_path (the hand-map's bug)
-    assert "dest_ip" in S._car_columns("DestinationIp", "flow")
-    # OriginalFileName has no canonical CAR column, so the derived map resolves
-    # it by its own name (the native-bag fallback, tried last) — and the engine
-    # now RETAINS it natively off Sysmon EID 1, closing the old gap (proven to
-    # resolve in test_retained_native_fields_resolve below).
-    assert S._car_columns("OriginalFileName", "process") == ["OriginalFileName"]
+    # hand list (SSOT/utils/generator/sigma_fields.py writes it, and the engine
+    # embeds it): the authoritative correspondences resolve...
+    with open(os.path.join(_REPO, "go", "internal", "sigma", "sigma_fields.json"), encoding="utf-8") as fh:
+        columns = json.load(fh)["fields"]
+    assert "exe" in columns["process"]["Image"]
+    assert "command_line" in columns["process"]["CommandLine"]
+    assert "key" in columns["registry"]["TargetObject"]          # NOT file_path (the hand-map's bug)
+    assert "dest_ip" in columns["flow"]["DestinationIp"]
+    # OriginalFileName has no canonical CAR column, so the map does not name
+    # it and it resolves by its own name (the native-bag fallback, tried last)
+    # — and the engine RETAINS it natively off Sysmon EID 1 (proven to resolve
+    # in test_retained_native_fields_resolve below).
+    assert "OriginalFileName" not in columns["process"]
 
 
 # -- compile_rule -------------------------------------------------------------
@@ -117,9 +150,8 @@ def test_compile_rule_runnable_and_matches():
     assert an.runnable is True
     assert an.car_object == "process" and an.car_action == "create"
     assert [c.technique for c in an.coverage] == ["T1059.001"]
-    pred = an.clauses[0].predicate
-    assert pred({"command_line": 'cmd.exe /c "ver"'}) is True
-    assert pred({"command_line": "notepad.exe"}) is False
+    assert an.matches({"command_line": 'cmd.exe /c "ver"'}) is True
+    assert an.matches({"command_line": "notepad.exe"}) is False
 
 
 def test_compile_rule_skips_unmapped_and_untagged():
@@ -160,7 +192,7 @@ def test_run_rule_emits_behaviour_hits():
     hits = S.run_rule(an, rows)
     assert len(hits) == 1
     h = hits[0]
-    assert isinstance(h, BehaviourHit)
+    assert (h.analytic_id, h.title) == (_CMD_RULE["id"], _CMD_RULE["title"])        # a behaviour hit, as the analytics give
     assert h.guid == "g1" and h.car_object == "process"
     assert [c.technique for c in h.coverage] == ["T1059.001"]
 
@@ -194,17 +226,17 @@ def test_retained_native_fields_resolve():
     # last), so the field map now RESOLVES what it used to drop.
     row = {"native": {"OriginalFileName": "Cmd.Exe", "Company": "Microsoft Corporation",
                       "Product": "Microsoft Windows", "Imphash": "00AABB"}}
-    assert S._values(row, "OriginalFileName", "process") == "Cmd.Exe"
-    assert S._values(row, "Company", "process") == "Microsoft Corporation"
-    assert S._values(row, "Imphash", "process") == "00AABB"
+    for field, value in (("OriginalFileName", "Cmd.Exe"), ("Company", "Microsoft Corporation"), ("Imphash", "00AABB")):
+        assert _leaf(field, [], value, "process")(row) is True
+        assert _leaf(field, [], "something else", "process")(row) is False
     # a whole rule keyed on OriginalFileName (a renamed-binary detection) now fires
     rule = {"id": "ofn", "title": "renamed cmd", "tags": ["attack.t1036.003"],
             "logsource": {"category": "process_creation"},
             "detection": {"sel": {"OriginalFileName": "Cmd.Exe"}, "condition": "sel"}}
     an = S.compile_rule(rule)
     assert an.runnable is True
-    assert an.clauses[0].predicate(row) is True
-    assert an.clauses[0].predicate({"native": {"OriginalFileName": "other.exe"}}) is False
+    assert an.matches(row) is True
+    assert an.matches({"native": {"OriginalFileName": "other.exe"}}) is False
 
 
 # -- % is literal, not a match-everything wildcard (the T1587.001 over-fire fix) --
@@ -212,11 +244,11 @@ def test_percent_wrapped_value_is_literal_not_match_all():
     # a Sigma `contains` value carrying %...% (e.g. the Mustang Panda rule's
     # cmd.exe obfuscation string — a LITERAL to find) must NOT collapse to `.*`
     # and match every command line, as the CAR-analytic %envvar% glob would.
-    pred = S._leaf("CommandLine", ["contains"], "%windir:~-1,1%", "process")
+    pred = _leaf("CommandLine", ["contains"], "%windir:~-1,1%", "process")
     assert pred({"command_line": "chrome.exe --type=renderer"}) is False
     assert pred({"command_line": r"cmd.exe /c echo %windir:~-1,1% x"}) is True
     # Sigma's own `*` wildcard is still honoured
-    star = S._leaf("CommandLine", ["contains"], "cmd*whoami", "process")
+    star = _leaf("CommandLine", ["contains"], "cmd*whoami", "process")
     assert star({"command_line": "cmd.exe /c whoami"}) is True
     assert star({"command_line": "powershell -enc whoami"}) is False
 
@@ -252,6 +284,7 @@ def test_hayabusa_skip_ids_parses_lists(tmp_path):
     (cfg / "exclude_rules.txt").write_text(
         "# Replaced by Hayabusa rules:\n6695d6a2-9365-ee87-ccdd-966b0e1cdbd4 # something\n",
         encoding="utf-8")
+    (tmp_path / "sigma").mkdir()
     ids = S.hayabusa_skip_ids(str(tmp_path / "sigma"))   # config is the sibling
     assert "1703ba97-b2c2-4071-a241-a16d017d25d3" in ids
     assert "6695d6a2-9365-ee87-ccdd-966b0e1cdbd4" in ids
@@ -267,5 +300,4 @@ def test_create_stream_hash_category_is_runnable():
     assert an.runnable is True
     assert an.car_object == "file" and an.car_action == "create"
     # the action is a real CAR action for the object
-    from byakugan import carmodel
     assert an.car_action in carmodel.actions(an.car_object)

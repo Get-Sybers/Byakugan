@@ -37,8 +37,26 @@ func cmdAnalytics(args []string) int {
 	carDir := fs.String("car-dir", "", "run the analytics over this written tree and print the hits")
 	in := fs.String("in", "", "run the analytics over these rows (a JSONL file, or - for stdin; each row has its car_object) and print the hits")
 	catalogue := fs.Bool("catalogue", false, "print the analytics, one JSON object a line")
-	if err := fs.Parse(args); err != nil || fs.NArg() > 0 {
+	filter := fs.String("filter", "",
+		"with --in: a filter expression of the pseudocode by itself; print whether it holds for each row, true or false")
+	if err := fs.Parse(args); err != nil || fs.NArg() > 0 || (*filter != "" && *in == "") {
 		return 2
+	}
+	if *filter != "" {
+		holds, ok := analytics.CompileFilter(*filter)
+		if !ok {
+			fmt.Fprintf(os.Stderr, "byakugan-parse analytics: not a filter expression: %s\n", *filter)
+			return 1
+		}
+		rows, err := readEvents(*in)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "byakugan-parse analytics: %v\n", err)
+			return 1
+		}
+		for _, row := range rows {
+			fmt.Println(holds(row))
+		}
+		return 0
 	}
 	fail := func(err error) int {
 		fmt.Fprintf(os.Stderr, "byakugan-parse analytics: %v\n", err)

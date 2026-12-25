@@ -289,6 +289,11 @@ func (p *parser) value() (pyjson.Value, bool) {
 
 // compileExpr compiles a filter's expression. ok is false for one that does
 // not read.
+// CompileFilter compiles a filter expression of the pseudocode by itself, as
+// what follows `where` in `filter x where (...)`: a test of a row. ok is false
+// for text that is not one.
+func CompileFilter(text string) (holds func(*pyjson.Object) bool, ok bool) { return compileExpr(text) }
+
 func compileExpr(text string) (func(*pyjson.Object) bool, bool) {
 	tokens, ok := lex(text)
 	if !ok {

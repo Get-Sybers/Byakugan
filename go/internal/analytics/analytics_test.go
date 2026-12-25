@@ -261,3 +261,29 @@ func TestLowerCaseIsPythons(t *testing.T) {
 		}
 	}
 }
+
+// The words of a search name an object and an action of the model however
+// they are spelled, and name none where the model has none.
+func TestObjectAndActionNormalisation(t *testing.T) {
+	model, err := carmodel.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for word, want := range map[string]string{"Process": "process", "UserSession": "user_session", "User_Session": "user_session"} {
+		if obj, ok := carObject(model, word); !ok || obj != want {
+			t.Errorf("carObject(%q) = %q, %v, want %q", word, obj, ok, want)
+		}
+	}
+	if obj, ok := carObject(model, "SystemLogs"); ok { // not a CAR object
+		t.Errorf("carObject(SystemLogs) = %q", obj)
+	}
+	for _, c := range []struct{ word, object, want string }{
+		{"Create", "process", "create"},
+		{"RemoteCreate", "thread", "remote_create"},
+		{"BootUp", "process", ""}, // not a process action
+	} {
+		if act, ok := carAction(model, c.word, c.object); ok != (c.want != "") || act != c.want {
+			t.Errorf("carAction(%q, %s) = %q, %v, want %q", c.word, c.object, act, ok, c.want)
+		}
+	}
+}
