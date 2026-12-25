@@ -6,9 +6,10 @@
 //   - cascade_relationships.yml: the verb each declared edge takes, and the
 //     properties an edge carries.
 //
-// The .json files here are those files as JSON, written by
-// `python SSOT/utils/generator/go_inputs.py` and held in step by `make drift`:
-// the engine module has no YAML reader.
+// The schema says what a rule is made of (rules.yaml, in the same folder), and
+// `python -m SSOT.utils.generator.build` holds both files to it. It also writes
+// the .json files here, which are the two as JSON: the engine module has no YAML
+// reader. `make drift` holds them in step.
 package rules
 
 import (

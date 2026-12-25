@@ -6,6 +6,7 @@
    "command_line",
    "user",
    "sid",
+   "uid",
    "fqdn",
    "hostname",
    "ppid"

@@ -199,6 +199,10 @@ recipes with golden vectors; `ids.py` holds the CAR/spindle namespaces
 
 ### Enrichment Rules — self-enrichment first
 
+> Built another way than planned here. The rules themselves are held to the
+> schema (`SSOT/model/relationships/rules.yaml`, LinkML), so there is no second
+> declaration of each: `enrichment-rule.schema.json` and `enrichment/` are gone.
+
 One declaration per rule:
 
 - `applies_to`: Object Model selector (object class + property).
@@ -240,7 +244,6 @@ SSOT/model/schema/
   object-class.schema.json
   relationship.schema.json           + objects/*.yaml, relationships/*.yaml
   identity-rules.schema.json         + identity/*.yaml
-  enrichment-rule.schema.json        + enrichment/*.yaml
   vendor/oasis/                      published STIX 2.1 JSON schemas, verbatim
   constants.yaml                     uuid5 roots, extension ids, spec version
 ```

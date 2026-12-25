@@ -92,14 +92,6 @@ def test_process_access_edges_source_to_target():
     assert (e["source_guid"], e["relationship"], e["target_guid"]) == ("SRC", "accessed", "TGT")
 
 
-# (object, action) pairs deliberately left to the default verb. EMPTY since
-# the owner ratified D1/D2 (docs/research/relationship-model-gaps.md §9-§10):
-# email's verbs ground in CAR's own action definitions; pause/close/suspend
-# resolved under the vectors/transactions/associations reading. The mechanism
-# stays: a pair pinned here is the ONLY legal default — anything else is drift.
-_UNDECLARED_BY_DECISION: set[tuple[str, str]] = set()
-
-
 def test_all_emittable_verbs_are_attack_vocabulary():
     """Every relationship verb the cascade can emit must be a real ATT&CK verb
     (in the seeded catalogue) — the 'typed edge' contract, self-enforcing.
@@ -137,26 +129,6 @@ def test_all_emittable_verbs_are_attack_vocabulary():
     emitted = {e["relationship"] for e in superset.edges_from_events(events)}
     assert emitted, "no edges emitted"
     assert emitted <= vocab, f"verbs not in ATT&CK vocabulary: {emitted - vocab}"
-
-
-def test_every_superset_pair_is_declared_or_decision_flagged():
-    """The spoke_owner table is COMPLETE: every superset (object, action) pair
-    of the 13 CAR objects carries an explicit verb, except the pinned
-    decision-flagged pairs (register §9 D1/D2) — the default verb is reserved
-    for those and for drift, never a silent home for a legal pair."""
-    from engine import carmodel, superset
-    spoke = superset.rules()["spoke_owner"]
-    undeclared = set()
-    for obj, spec in carmodel.load().items():
-        if obj == "process":        # the hub: its actions are the edges: section
-            continue
-        for act in spec["actions"]:
-            if act not in (spoke.get(obj) or {}):
-                undeclared.add((obj, act))
-    assert undeclared == _UNDECLARED_BY_DECISION, (
-        f"pairs missing a declared verb (declare, or pin as a decision): "
-        f"{undeclared - _UNDECLARED_BY_DECISION}; "
-        f"decision-pins now declared (unpin): {_UNDECLARED_BY_DECISION - undeclared}")
 
 
 def test_flow_containment_edge_from_r3_link():

@@ -1249,7 +1249,7 @@
  },
  "bulk/1": {
   "code": 0,
-  "printed": "{\"input\": \"ROOT/bulk-1\", \"artefacts\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"events\": 3149, \"objects\": {\"authentication\": 203, \"file\": 669, \"flow\": 310, \"module\": 430, \"process\": 693, \"registry\": 322, \"thread\": 146, \"user_session\": 376}, \"exported\": {\"authentication\": 203, \"file\": 669, \"flow\": 310, \"module\": 430, \"process\": 693, \"registry\": 322, \"thread\": 146, \"user_session\": 376}, \"car_dir\": \"OUT\", \"sources\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 3796, \"relationships_exported\": 3796, \"derived\": 475, \"inferred_nodes\": 4, \"content_nodes\": 22, \"entity_refs\": 2220, \"inferred_exported\": 4, \"content_exported\": 22}\n",
+  "printed": "{\"input\": \"ROOT/bulk-1\", \"artefacts\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"events\": 3149, \"objects\": {\"authentication\": 203, \"file\": 669, \"flow\": 310, \"module\": 430, \"process\": 693, \"registry\": 322, \"thread\": 146, \"user_session\": 376}, \"exported\": {\"authentication\": 203, \"file\": 669, \"flow\": 310, \"module\": 430, \"process\": 693, \"registry\": 322, \"thread\": 146, \"user_session\": 376}, \"car_dir\": \"OUT\", \"sources\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 3780, \"relationships_exported\": 3780, \"derived\": 475, \"inferred_nodes\": 4, \"content_nodes\": 22, \"entity_refs\": 2220, \"inferred_exported\": 4, \"content_exported\": 22}\n",
   "tree": {
    "car_authentication.jsonl": "203 lines, sha256 781c270920e3c066c41aaaf8ecaee4fa95556ee4733c37c535498be0ce06f4a2",
    "car_content.jsonl": "22 lines, sha256 600ef1d46d65be09e3275bcc74ad66a624d03fafeeed867fb70a236aa840e29d",
@@ -1259,7 +1259,7 @@
    "car_module.jsonl": "430 lines, sha256 4ad20c89a419ad86edbf234a3a35fb29a1d72ddf07c65f706e4ee8a4ed059976",
    "car_process.jsonl": "693 lines, sha256 0696c200f5cfe9460a0c362817c4874f8b7e02a630e07cd5c32f317817a0e2f8",
    "car_registry.jsonl": "322 lines, sha256 d27a8ff8f2923e7c69902adffaf31a7b6c8e9835e79aca946252a3fa3cde0ed2",
-   "car_relationships.jsonl": "3796 lines, sha256 3b323ee9039f9f46413226233c16586d1a92fc53f894ec6dc2eb2b7d1c959814",
+   "car_relationships.jsonl": "3780 lines, sha256 c666b8ada2798034345269c50c34747f7f98a2c53ae7e5db7623af169375397f",
    "car_thread.jsonl": "146 lines, sha256 b620f83f341a8ea1b5d2ec415602d07fef236d7f13d85532b37fd5d405eef4e7",
    "car_user_session.jsonl": "376 lines, sha256 597e77d84bec80948c55fdf499f46cd606a6def14bf32f9bfe2894403609e600",
    "sources.yaml": "1013 lines, sha256 6b49d7e84310a42fe5a44886fa30c0d6c210c1d9c2c580d92f895121e2125b7b"
@@ -1267,7 +1267,7 @@
  },
  "bulk/2": {
   "code": 0,
-  "printed": "{\"input\": \"ROOT/bulk-2\", \"artefacts\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"events\": 3160, \"objects\": {\"authentication\": 193, \"file\": 669, \"flow\": 324, \"module\": 416, \"process\": 676, \"registry\": 334, \"thread\": 175, \"user_session\": 373}, \"exported\": {\"authentication\": 193, \"file\": 669, \"flow\": 324, \"module\": 416, \"process\": 676, \"registry\": 334, \"thread\": 175, \"user_session\": 373}, \"car_dir\": \"OUT\", \"sources\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 3814, \"relationships_exported\": 3814, \"derived\": 488, \"inferred_nodes\": 5, \"content_nodes\": 22, \"entity_refs\": 2156, \"inferred_exported\": 5, \"content_exported\": 22}\n",
+  "printed": "{\"input\": \"ROOT/bulk-2\", \"artefacts\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"events\": 3160, \"objects\": {\"authentication\": 193, \"file\": 669, \"flow\": 324, \"module\": 416, \"process\": 676, \"registry\": 334, \"thread\": 175, \"user_session\": 373}, \"exported\": {\"authentication\": 193, \"file\": 669, \"flow\": 324, \"module\": 416, \"process\": 676, \"registry\": 334, \"thread\": 175, \"user_session\": 373}, \"car_dir\": \"OUT\", \"sources\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 3797, \"relationships_exported\": 3797, \"derived\": 488, \"inferred_nodes\": 5, \"content_nodes\": 22, \"entity_refs\": 2156, \"inferred_exported\": 5, \"content_exported\": 22}\n",
   "tree": {
    "car_authentication.jsonl": "193 lines, sha256 53289dafd3c3a0d551f3a7e2ad0de783efed6a7d0647278330e4adb4ce58d9e9",
    "car_content.jsonl": "22 lines, sha256 f5d9caabc3104141d4a9669b10af6be2addb1814866eaf802779db4e773bcc66",
@@ -1277,7 +1277,7 @@
    "car_module.jsonl": "416 lines, sha256 d501a19d50f5c6b9a238b53b75fc915ad28d2999126ba4fd10d28727672b1df8",
    "car_process.jsonl": "676 lines, sha256 c6e85fd7d7830c56eb24b1e3f816f5debaa31f237298f34e776d5bc30eec6cf3",
    "car_registry.jsonl": "334 lines, sha256 7169ec5a0884bf53017e958820c156514a41615fc7c63bc390c41a8f0e8ffe7c",
-   "car_relationships.jsonl": "3814 lines, sha256 0cf5b374e87d262529f47f00afdf3095a1527f07de42ddb853c1ef2b8447140f",
+   "car_relationships.jsonl": "3797 lines, sha256 794e5473cfa3b57f74b0b3b89af5c19db9ec72def291f7f3aa706a3e4c32f9b0",
    "car_thread.jsonl": "175 lines, sha256 397bd808d0f78de16869432987962dea937049e89c6b6683fa78e27db7a386a1",
    "car_user_session.jsonl": "373 lines, sha256 e93909def4c5de44d2df085ccc4c7b647f0925aaeb4bcf92be60365494fa43fc",
    "sources.yaml": "1013 lines, sha256 6b49d7e84310a42fe5a44886fa30c0d6c210c1d9c2c580d92f895121e2125b7b"
@@ -1285,7 +1285,7 @@
  },
  "bulk/3": {
   "code": 0,
-  "printed": "{\"input\": \"ROOT/bulk-3\", \"artefacts\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"events\": 3155, \"objects\": {\"authentication\": 199, \"file\": 713, \"flow\": 319, \"module\": 402, \"process\": 699, \"registry\": 294, \"thread\": 157, \"user_session\": 372}, \"exported\": {\"authentication\": 199, \"file\": 713, \"flow\": 319, \"module\": 402, \"process\": 699, \"registry\": 294, \"thread\": 157, \"user_session\": 372}, \"car_dir\": \"OUT\", \"sources\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 3781, \"relationships_exported\": 3781, \"derived\": 446, \"inferred_nodes\": 4, \"content_nodes\": 22, \"entity_refs\": 2196, \"inferred_exported\": 4, \"content_exported\": 22}\n",
+  "printed": "{\"input\": \"ROOT/bulk-3\", \"artefacts\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"events\": 3155, \"objects\": {\"authentication\": 199, \"file\": 713, \"flow\": 319, \"module\": 402, \"process\": 699, \"registry\": 294, \"thread\": 157, \"user_session\": 372}, \"exported\": {\"authentication\": 199, \"file\": 713, \"flow\": 319, \"module\": 402, \"process\": 699, \"registry\": 294, \"thread\": 157, \"user_session\": 372}, \"car_dir\": \"OUT\", \"sources\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 3767, \"relationships_exported\": 3767, \"derived\": 446, \"inferred_nodes\": 4, \"content_nodes\": 22, \"entity_refs\": 2196, \"inferred_exported\": 4, \"content_exported\": 22}\n",
   "tree": {
    "car_authentication.jsonl": "199 lines, sha256 cba09d96108c605bb2a1b3f5c68cb3b7de2ca263c7f4ef3351f77a669e2ce5a4",
    "car_content.jsonl": "22 lines, sha256 763ffbaf0d5a97cc764d12b7ebe082ae2d1a861de6e113a3eba42a3fa34ac051",
@@ -1295,7 +1295,7 @@
    "car_module.jsonl": "402 lines, sha256 9e741424a4de073a5693ef922929d5d2d768d44c86560142f3383f071d717bfe",
    "car_process.jsonl": "699 lines, sha256 f08f58f55a6833b52f04bfb327a8c096bfd871bcc8601fd95d5b9e3507e1369c",
    "car_registry.jsonl": "294 lines, sha256 0020c5626ebcba042aca7a7bd0d5377359486b42ebf0fea7eb35233cb98e9809",
-   "car_relationships.jsonl": "3781 lines, sha256 4de74b5465de877e548ef49f8b08dccbcdbb2ca59a810b4330e570f78f85f323",
+   "car_relationships.jsonl": "3767 lines, sha256 284a77855c06367888cfc9d82771851bdefdf0f9e1e45f33a766255da1b2b9d8",
    "car_thread.jsonl": "157 lines, sha256 3521e342d2d2ff81c0f5db48671fd2d26973f3392b5144658fc167117d0adbdf",
    "car_user_session.jsonl": "372 lines, sha256 91f3400925d07a6751e0b6762cbd061fa586a60789269486bafa5baea3ee9b7f",
    "sources.yaml": "1013 lines, sha256 6b49d7e84310a42fe5a44886fa30c0d6c210c1d9c2c580d92f895121e2125b7b"
@@ -1367,7 +1367,7 @@
  },
  "declared/links-host": {
   "code": 0,
-  "printed": "{\"input\": \"ROOT/links-host\", \"artefacts\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"events\": 28, \"objects\": {\"authentication\": 4, \"file\": 3, \"flow\": 1, \"http\": 2, \"module\": 1, \"process\": 8, \"registry\": 1, \"thread\": 2, \"user_session\": 6}, \"exported\": {\"authentication\": 4, \"file\": 3, \"flow\": 1, \"http\": 2, \"module\": 1, \"process\": 8, \"registry\": 1, \"thread\": 2, \"user_session\": 6}, \"car_dir\": \"OUT\", \"sources\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 22, \"relationships_exported\": 22}\n",
+  "printed": "{\"input\": \"ROOT/links-host\", \"artefacts\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"events\": 28, \"objects\": {\"authentication\": 4, \"file\": 3, \"flow\": 1, \"http\": 2, \"module\": 1, \"process\": 8, \"registry\": 1, \"thread\": 2, \"user_session\": 6}, \"exported\": {\"authentication\": 4, \"file\": 3, \"flow\": 1, \"http\": 2, \"module\": 1, \"process\": 8, \"registry\": 1, \"thread\": 2, \"user_session\": 6}, \"car_dir\": \"OUT\", \"sources\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 21, \"relationships_exported\": 21}\n",
   "tree": {
    "car_authentication.jsonl": "4 lines, sha256 60c827fd1f8a9ae8fd80ae8529d84fe1759786bad3ba28cab52c9175791d614e",
    "car_file.jsonl": "3 lines, sha256 d55e79c15c775ffe74b66ebf723bfba5c51841da4d1c198cfeda3aef9054e7b7",
@@ -1376,7 +1376,7 @@
    "car_module.jsonl": "1 lines, sha256 db03221261e055169f802d16380bce9bd4b44a998e02954f44a0a269a152644a",
    "car_process.jsonl": "8 lines, sha256 9c62a6f0ed629b44638326978d576622300797e4fc1da579ec03c37d945423cc",
    "car_registry.jsonl": "1 lines, sha256 c4eed63a4760b89f87fc45b1b32e45f9fcdd7ef742b9d934d97d32f352a0d3c4",
-   "car_relationships.jsonl": "22 lines, sha256 b6080005d855b2dc0630e815bcd57ae2dd860cb4631a1e91c3ffd0a9a82faa95",
+   "car_relationships.jsonl": "21 lines, sha256 68b1f126ce748cc5e9ff0dcb8a65d887bebb1c2da6050e6f799bec5f78cf681c",
    "car_thread.jsonl": "2 lines, sha256 1e3a33daefa59edb90369627931474ab9a236fb0be6761477e7a5004de95bc17",
    "car_user_session.jsonl": "6 lines, sha256 db7b356e4c1f816edf230729602961e63971213d193a9f6b3e76fe93ec637b70",
    "sources.yaml": "1013 lines, sha256 6b49d7e84310a42fe5a44886fa30c0d6c210c1d9c2c580d92f895121e2125b7b"
@@ -1507,7 +1507,7 @@
  },
  "derived/links-host": {
   "code": 0,
-  "printed": "{\"input\": \"ROOT/links-host\", \"artefacts\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"events\": 28, \"objects\": {\"authentication\": 4, \"file\": 3, \"flow\": 1, \"http\": 2, \"module\": 1, \"process\": 8, \"registry\": 1, \"thread\": 2, \"user_session\": 6}, \"exported\": {\"authentication\": 4, \"file\": 3, \"flow\": 1, \"http\": 2, \"module\": 1, \"process\": 8, \"registry\": 1, \"thread\": 2, \"user_session\": 6}, \"car_dir\": \"OUT\", \"sources\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 30, \"relationships_exported\": 30, \"derived\": 8, \"inferred_nodes\": 3, \"content_nodes\": 5, \"entity_refs\": 12, \"inferred_exported\": 3, \"content_exported\": 5}\n",
+  "printed": "{\"input\": \"ROOT/links-host\", \"artefacts\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"events\": 28, \"objects\": {\"authentication\": 4, \"file\": 3, \"flow\": 1, \"http\": 2, \"module\": 1, \"process\": 8, \"registry\": 1, \"thread\": 2, \"user_session\": 6}, \"exported\": {\"authentication\": 4, \"file\": 3, \"flow\": 1, \"http\": 2, \"module\": 1, \"process\": 8, \"registry\": 1, \"thread\": 2, \"user_session\": 6}, \"car_dir\": \"OUT\", \"sources\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 29, \"relationships_exported\": 29, \"derived\": 8, \"inferred_nodes\": 3, \"content_nodes\": 5, \"entity_refs\": 12, \"inferred_exported\": 3, \"content_exported\": 5}\n",
   "tree": {
    "car_authentication.jsonl": "4 lines, sha256 60c827fd1f8a9ae8fd80ae8529d84fe1759786bad3ba28cab52c9175791d614e",
    "car_content.jsonl": "5 lines, sha256 ad6868a7ab27080bdaafd8a88644ba02350ff90d3a2aec01b6bd6109452f7188",
@@ -1518,7 +1518,7 @@
    "car_module.jsonl": "1 lines, sha256 db03221261e055169f802d16380bce9bd4b44a998e02954f44a0a269a152644a",
    "car_process.jsonl": "8 lines, sha256 9c62a6f0ed629b44638326978d576622300797e4fc1da579ec03c37d945423cc",
    "car_registry.jsonl": "1 lines, sha256 c4eed63a4760b89f87fc45b1b32e45f9fcdd7ef742b9d934d97d32f352a0d3c4",
-   "car_relationships.jsonl": "30 lines, sha256 79764be70a6e24e6dc46da6e61dc531dd30c6cf2486c59e0e2ac7c5bdcf26ab7",
+   "car_relationships.jsonl": "29 lines, sha256 d21357ba7755da5905edfceb012da667e0c98b020e8f5f4b1bb1dfbb6a433a11",
    "car_thread.jsonl": "2 lines, sha256 1e3a33daefa59edb90369627931474ab9a236fb0be6761477e7a5004de95bc17",
    "car_user_session.jsonl": "6 lines, sha256 db7b356e4c1f816edf230729602961e63971213d193a9f6b3e76fe93ec637b70",
    "sources.yaml": "1013 lines, sha256 6b49d7e84310a42fe5a44886fa30c0d6c210c1d9c2c580d92f895121e2125b7b"

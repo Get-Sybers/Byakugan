@@ -1,0 +1,499 @@
+# The shape of the two rule files beside this one: relationships.yml (what folds, what a row
+# inherits, which accounts are well known, which rows are linked) and cascade_relationships.yml
+# (the verb of each edge, and the facts it carries).
+#
+# The rules are data, written by hand. This says what a rule is made of. The build holds both files
+# to it with LinkML's own validator, then checks what a shape cannot say: an object, an action or a
+# field that a rule names is one the model has (SSOT/utils/generator/rule_files.py). The engine
+# embeds both as JSON, which the same build writes: python -m SSOT.utils.generator.build
+#
+# It is a schema of its own, not a module of ../byakugan.yaml: that one describes rows, and what is
+# generated from it is for programs that read or write rows.
+
+id: https://github.com/Get-Sybers/Byakugan/model/relationships/rules
+name: car_relationship_rules
+description: What the relationship rules are made of.
+prefixes:
+  linkml: https://w3id.org/linkml/
+  car: https://github.com/Get-Sybers/Byakugan/model/car/
+default_prefix: car
+default_range: string
+imports:
+- linkml:types
+- vocabulary
+classes:
+  RelationshipRules:
+    description: The file relationships.yml.
+    attributes:
+      inheritance:
+        description: What a row takes from the row it is linked to. Only an empty column is filled.
+        range: Inheritance
+        required: true
+      dedupe:
+        description: Which rows are the same event, and what becomes of them.
+        range: Dedupe
+        required: true
+      identity:
+        description: The well-known accounts, which read the same in every row.
+        range: WellKnownAccounts
+        required: true
+      joins:
+        description: What the engine has to know to join on a value.
+        range: Joins
+        required: true
+      derived:
+        description: The links that are worked out from an identity two rows share.
+        range: DerivedRules
+        required: true
+  Inheritance:
+    description: What a row takes, by the row it takes it from.
+    attributes:
+      from_owning_process:
+        description: The columns a row takes from the process it is linked to, where its object has
+          them.
+        multivalued: true
+        required: true
+      from_parent_process:
+        description: What a process takes from its parent when it is created.
+        range: FromParent
+        multivalued: true
+        inlined: true
+        required: true
+      from_owning_flow:
+        description: What a request or a file takes from the connection it rode on.
+        range: FromFlow
+        multivalued: true
+        inlined: true
+        required: true
+  FromParent:
+    description: One column of the parent, and the column of the child it fills.
+    attributes:
+      column:
+        description: The parent's column.
+        key: true
+      fills:
+        description: The child's column.
+        required: true
+  FromFlow:
+    description: One column of a request or a file, and the column of its connection that fills it.
+    attributes:
+      column:
+        description: The column that is filled.
+        key: true
+      filled_from:
+        description: The connection's column.
+        required: true
+  Dedupe:
+    description: How the rows that are the same event become one.
+    attributes:
+      key:
+        description: The columns that have to agree. `car_object` is the row's object.
+        multivalued: true
+        required: true
+      fold:
+        description: What becomes of them.
+        range: Fold
+        required: true
+  WellKnownAccounts:
+    description: The accounts every Windows host has.
+    attributes:
+      well_known_sids:
+        description: The name each reads as, by its SID.
+        range: WellKnownSid
+        multivalued: true
+        inlined: true
+        required: true
+      canonical_aliases:
+        description: Other names of the same accounts, in lower case, which may be written over.
+        multivalued: true
+        required: true
+        pattern: ^[a-z ]+$
+  WellKnownSid:
+    description: One well-known account.
+    attributes:
+      sid:
+        description: Its SID.
+        key: true
+      name:
+        description: The name it reads as.
+        required: true
+  Joins:
+    description: What the engine has to know to join on a value.
+    attributes:
+      auth_session_luid:
+        description: A logon and its session, by the logon id.
+        range: SessionJoin
+        required: true
+  SessionJoin:
+    description: The logon ids that do not name one session.
+    attributes:
+      well_known_luids:
+        description: Ids that every boot uses again, so a match is a rule of thumb.
+        multivalued: true
+        required: true
+        pattern: ^0x[0-9a-f]+$
+      null_luids:
+        description: Ids that name no session.
+        multivalued: true
+        required: true
+        pattern: ^0x[0-9a-f]+$
+  DerivedRules:
+    description: The identities rows may share, and the links made from them.
+    attributes:
+      identities:
+        description: What may tie two rows together.
+        range: StrongIdentity
+        multivalued: true
+        inlined: true
+        required: true
+      actors:
+        description: Edges from the account that acted.
+        range: ActorRule
+        multivalued: true
+        inlined_as_list: true
+        required: true
+      links:
+        description: Edges between two rows that are both there.
+        range: LinkRule
+        multivalued: true
+        inlined_as_list: true
+        required: true
+      reconstruct:
+        description: Edges to a thing that a row refers to and no row is.
+        range: ReconstructRule
+        multivalued: true
+        inlined_as_list: true
+        required: true
+  StrongIdentity:
+    description: A value that identifies one thing beyond doubt.
+    attributes:
+      name:
+        description: What the rules call it.
+        key: true
+      kind:
+        description: Whether it names one thing on one host, or the same content anywhere.
+        range: IdentityKind
+        required: true
+      guid_form:
+        description: For an instance, the guid of the thing it names, with `{hex}` for the value in
+          hex or `{value}` for the value as it is.
+      node:
+        description: For content, the kind of node it is.
+        range: ContentKind
+      fields:
+        description: For content, the columns that hold it, the strongest first.
+        multivalued: true
+      accept:
+        description: Patterns, one of which a value has to match to count.
+        multivalued: true
+      normalize:
+        description: The case a value is compared in.
+        range: LetterCase
+      properties:
+        description: For content, the columns of its rows that the node collects.
+        multivalued: true
+      sources:
+        description: Where the value can come from, the most authoritative first.
+        range: AuthoritySource
+        multivalued: true
+        inlined_as_list: true
+  AuthoritySource:
+    description: One place an identity can be read.
+    attributes:
+      authority:
+        description: What holds it.
+        required: true
+      class:
+        description: What standing it has.
+        range: AuthorityClass
+        required: true
+      carries:
+        description: Which values, and where.
+        required: true
+  ActorRule:
+    description: An edge from the account that acted to the row, or to the account it acted on.
+    attributes:
+      name:
+        description: What the rule is called.
+        required: true
+        pattern: ^[a-z][a-z0-9_]*$
+      identity:
+        description: The identity it goes by.
+        required: true
+      relationship:
+        description: The verb of the edge.
+        range: RelationshipVerb
+        required: true
+      method:
+        description: How the edge was found, as the edge says it.
+        required: true
+        pattern: ^[a-z][a-z0-9_]*$
+      confidence:
+        description: How sure the edge is.
+        range: RuleConfidence
+      source:
+        description: The columns that hold the account, the strongest first.
+        multivalued: true
+        required: true
+      target_source:
+        description: The columns that hold the account it acted on, for an edge between accounts.
+        multivalued: true
+      "on":
+        description: The rows it is for, an object with or without an action.
+        required: true
+        pattern: ^[a-z_]+(/[a-z_]+)?$
+  LinkRule:
+    description: An edge between two rows that share an identity.
+    attributes:
+      name:
+        description: What the rule is called.
+        required: true
+        pattern: ^[a-z][a-z0-9_]*$
+      identity:
+        description: The identity it goes by.
+        required: true
+      relationship:
+        description: The verb of the edge.
+        range: RelationshipVerb
+        required: true
+      method:
+        description: How the edge was found, as the edge says it.
+        required: true
+        pattern: ^[a-z][a-z0-9_]*$
+      confidence:
+        description: How sure the edge is.
+        range: RuleConfidence
+      source:
+        description: The object at the source end.
+        required: true
+      target:
+        description: The object at the target end.
+        required: true
+      join:
+        description: Where each end holds the identity, when it is not content.
+        range: Ends
+      prefer:
+        description: The columns that have to agree when several targets share the identity.
+        range: Ends
+  Ends:
+    description: A column, or a key of the native record, at each end.
+    attributes:
+      source:
+        description: At the source end.
+        required: true
+        pattern: ^(native\.)?[A-Za-z][A-Za-z0-9_.]*$
+      target:
+        description: At the target end.
+        required: true
+        pattern: ^(native\.)?[A-Za-z][A-Za-z0-9_.]*$
+  ReconstructRule:
+    description: An edge to a thing that a row refers to and no row is. The thing becomes an
+      inferred node.
+    attributes:
+      name:
+        description: What the rule is called.
+        required: true
+        pattern: ^[a-z][a-z0-9_]*$
+      identity:
+        description: The identity the row refers to it by.
+        required: true
+      relationship:
+        description: The verb of the edge, or `spoke_owner` for the one cascade_relationships.yml
+          gives the row's object and action.
+        required: true
+        any_of:
+        - range: RelationshipVerb
+        - equals_string: spoke_owner
+      method:
+        description: How the edge was found, as the edge says it.
+        required: true
+        pattern: ^[a-z][a-z0-9_]*$
+      "on":
+        description: The rows it is for, an object with or without an action, or `spokes` for every
+          object but the process.
+        required: true
+        pattern: ^[a-z_]+(/[a-z_]+)?$
+      reference:
+        description: Where the row holds the identity.
+        required: true
+        pattern: ^(native\.)?[A-Za-z][A-Za-z0-9_.]*$
+      unless_linked:
+        description: What the row has when the thing was found after all.
+        pattern: ^(native\.)?[A-Za-z][A-Za-z0-9_.]*$
+      node:
+        description: The object the thing would be a row of.
+        required: true
+      end:
+        description: Which end of the edge the thing is.
+        range: InferredEnd
+        required: true
+      observed:
+        description: The end that is there, when it is not the row itself.
+        range: ObservedEnd
+      properties:
+        description: What the row says about the thing.
+        range: NodeProperty
+        multivalued: true
+        inlined: true
+        required: true
+  ObservedEnd:
+    description: An end of an edge that the row names.
+    attributes:
+      field:
+        description: The column that names it.
+        required: true
+      object:
+        description: The object it is a row of.
+        required: true
+  NodeProperty:
+    description: One column of the inferred node, and where the row says it.
+    attributes:
+      column:
+        description: The node's column.
+        key: true
+      from:
+        description: The row's column, or a key of its native record.
+        required: true
+  CascadeRules:
+    description: The file cascade_relationships.yml.
+    attributes:
+      spoke_owner:
+        description: The verb of the edge from a process to a row it owns, by the row's object.
+        range: SpokeVerbs
+        multivalued: true
+        inlined: true
+        required: true
+      default_spoke_verb:
+        description: The verb for an action that no rule has. Every action the model has must have
+          its own.
+        range: RelationshipVerb
+        required: true
+      edges:
+        description: The verb of each edge that is not from a process to a row it owns.
+        range: EdgeVerb
+        multivalued: true
+        inlined: true
+        required: true
+      association_properties:
+        description: The facts of an edge that are facts of neither end, by the edge.
+        range: EdgeFacts
+        multivalued: true
+        inlined: true
+        required: true
+  SpokeVerbs:
+    description: The verbs of one object's rows.
+    attributes:
+      object:
+        description: The object.
+        key: true
+      verbs:
+        description: The verb, by the row's action.
+        range: ActionVerb
+        multivalued: true
+        inlined: true
+        required: true
+  ActionVerb:
+    description: The verb of one action.
+    attributes:
+      action:
+        description: The action.
+        key: true
+      verb:
+        description: The verb.
+        range: RelationshipVerb
+        required: true
+  EdgeVerb:
+    description: The verb of one of the edges the engine has a name for.
+    attributes:
+      edge:
+        description: Its name (SpecialEdge).
+        key: true
+      verb:
+        description: The verb.
+        range: RelationshipVerb
+        required: true
+  EdgeFacts:
+    description: The facts one edge carries.
+    attributes:
+      edge:
+        description: Which edge. `<object>/<action>` is that from the process to such a row, and
+          `edge:<name>` one the engine has a name for.
+        key: true
+      facts:
+        description: The facts, by name.
+        range: EdgeFact
+        multivalued: true
+        inlined: true
+        required: true
+  EdgeFact:
+    description: One fact of an edge.
+    attributes:
+      name:
+        description: What the edge calls it.
+        key: true
+      sources:
+        description: Where the row holds it, a column or a key of its native record. The first that
+          has a value is taken.
+        multivalued: true
+        required: true
+        pattern: ^(native\.)?[A-Za-z][A-Za-z0-9_.]*$
+enums:
+  Fold:
+    description: What becomes of the rows that are the same event.
+    permissible_values:
+      additive:
+        description: The first takes what the others have and it lacks. A value that disagrees is
+          kept in its native record.
+      most_populated:
+        description: The one with the most values stays, and the others go.
+  IdentityKind:
+    description: What an identity names.
+    permissible_values:
+      instance:
+        description: One thing on one host, such as a process.
+      content:
+        description: The same content wherever it is, such as the bytes of a file.
+  LetterCase:
+    description: The case a value is compared in.
+    permissible_values:
+      lower:
+        description: Lower case.
+      upper:
+        description: Upper case.
+  AuthorityClass:
+    description: What standing a source has for an identity.
+    permissible_values:
+      issuer:
+        description: It mints or owns the value.
+      computed:
+        description: The value is worked out from the content itself.
+      recorded:
+        description: The system wrote the value when the event happened.
+      observed:
+        description: The value was read live from memory.
+      mapping:
+        description: A table that ties the value to another.
+  RuleConfidence:
+    description: How sure the edges of a rule are.
+    permissible_values:
+      definitive:
+        description: The identity leaves no doubt.
+      heuristic:
+        description: A rule of thumb.
+  SpecialEdge:
+    description: The edges the engine has a name for, besides that from a process to a row it owns.
+    permissible_values:
+      parent_process:
+        description: From a process to one it started.
+      process_access:
+        description: From a process to one it opened.
+      thread_injection:
+        description: From a process to one it started a thread in.
+      file_executed:
+        description: From a process to the file it runs.
+      auth_session:
+        description: From a logon to its session.
+      flow_contains:
+        description: From a connection to a request or a file that rode on it.
+      process_modify:
+        description: From a process to one it tampered with.

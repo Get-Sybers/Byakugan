@@ -536,5 +536,18 @@
     "record"
    ]
   }
+ },
+ "inherits": {
+  "from_owning_process": [
+   "exe",
+   "image_path",
+   "command_line",
+   "user",
+   "sid",
+   "uid",
+   "fqdn",
+   "hostname",
+   "ppid"
+  ]
  }
 }

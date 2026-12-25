@@ -248,6 +248,106 @@ class RelationshipClass(str, Enum):
     """
 
 
+class RelationshipVerb(str, Enum):
+    """
+    What the source of an edge did to its target.
+    """
+    accessed = "accessed"
+    """
+    Opened or read it, or exercised a handle to it.
+    """
+    attempted_to_authenticate = "attempted to authenticate"
+    """
+    Tried to log on as it.
+    """
+    bound_to = "bound to"
+    """
+    Took a local address and port.
+    """
+    connected_to = "connected to"
+    """
+    Opened a network connection, or took part in one.
+    """
+    contained = "contained"
+    """
+    Carried it, as a connection carries a request or a file.
+    """
+    created = "created"
+    """
+    Made it, or started it.
+    """
+    deleted = "deleted"
+    """
+    Removed it.
+    """
+    executed = "executed"
+    """
+    Ran it, as a process runs its image.
+    """
+    listed = "listed"
+    """
+    Enumerated it.
+    """
+    listened_on = "listened on"
+    """
+    Waited for connections on it.
+    """
+    loaded = "loaded"
+    """
+    Mapped it into memory.
+    """
+    locked = "locked"
+    """
+    Locked it, or held it back.
+    """
+    modified = "modified"
+    """
+    Changed its content, its attributes or its state.
+    """
+    requested = "requested"
+    """
+    Asked for it, as a process asks for a logon.
+    """
+    retrieved_information_about = "retrieved information about"
+    """
+    Read what it holds, or what is recorded about it.
+    """
+    started = "started"
+    """
+    Set it running.
+    """
+    stopped = "stopped"
+    """
+    Ended or refused it.
+    """
+    terminated = "terminated"
+    """
+    Brought its lifetime to an end.
+    """
+    unloaded = "unloaded"
+    """
+    Removed it from memory.
+    """
+    unlocked = "unlocked"
+    """
+    Released its lock.
+    """
+
+
+class ContentKind(str, Enum):
+    """
+    What a content node is.
+    """
+    file_content = "file_content"
+    """
+    Bytes, known by their hash.
+    """
+    user_account = "user_account"
+    """
+    An account, known by its SID.
+    """
+
+
 class InferredEnd(str, Enum):
     """
     The end of a relationship that is an inferred node.
@@ -767,7 +867,7 @@ class Relationship(ConfiguredBaseModel):
     """
     timestamp: Optional[str] = Field(default=None, description="""When the edge happened, in UTC: the time of the record that shows it.""")
     source_host: Optional[str] = Field(default=None, description="""The host the evidence was taken from.""")
-    relationship: Optional[str] = Field(default=None, description="""What the source did to the target: a verb of the ATT&CK relationship vocabulary, such as created, loaded or accessed.""")
+    relationship: Optional[RelationshipVerb] = Field(default=None, description="""What the source did to the target: a verb of the ATT&CK relationship vocabulary, such as created, loaded or accessed.""")
     source_object: Optional[str] = Field(default=None, description="""The kind of thing at the source end: a CAR object's name, or user_account.""")
     source_guid: Optional[str] = Field(default=None, description="""The guid of the row at the source end, or the node_id of the node there.""")
     target_object: Optional[str] = Field(default=None, description="""The kind of thing at the target end: a CAR object's name, or user_account.""")
@@ -803,7 +903,7 @@ class ContentNode(ConfiguredBaseModel):
     The same content wherever it is seen: bytes known by their hash, an account known by its SID. It is not tied to one host.
     """
     node_id: Optional[str] = Field(default=None, description="""The node's identity: its kind and its value, such as sha256:<hex> or sid:<SID>. The same content has the same node_id in every source.""")
-    kind: Optional[str] = Field(default=None, description="""What the node is: file_content for bytes known by their hash, user_account for an account known by its SID.""")
+    kind: Optional[ContentKind] = Field(default=None, description="""What the node is: file_content for bytes known by their hash, user_account for an account known by its SID.""")
     identity_key: Optional[str] = Field(default=None, description="""The field the node was made from, such as sha256_hash or sid.""")
     identity_value: Optional[str] = Field(default=None, description="""The value that identifies the content, normalised: a hash in lower case, a SID in upper case.""")
     ref_count: Optional[int] = Field(default=None, description="""How many records of this build carry the identity.""")
@@ -818,7 +918,7 @@ class RelationshipEnd(ConfiguredBaseModel):
     """
     local_guid: str = Field(default=..., description="""The guid of the row at this end: the source's on the `out` row, the target's on the `in` row.""")
     process_guid: Optional[str] = Field(default=None, description="""The same guid, when the row at this end is a process. Empty for any other object.""")
-    relationship: Optional[str] = Field(default=None, description="""What the source did to the target, as the edge has it.""")
+    relationship: Optional[RelationshipVerb] = Field(default=None, description="""What the source did to the target, as the edge has it.""")
     direction: RelationshipDirection = Field(default=..., description="""Whether this end is the source of the edge or its target.""")
     related_object: Optional[str] = Field(default=None, description="""The kind of thing at the other end: a CAR object's name, or user_account.""")
     related_guid: Optional[str] = Field(default=None, description="""The guid of the row at the other end, or the node_id of the node there. Empty when that end has none.""")

@@ -157,7 +157,7 @@ def _version_lockstep() -> Iterator[Finding]:
         yield Finding(object_id="SSOT/model/schema/extensions/dxdfir-evidence.schema.json",
                       rule="schema-version-lockstep", path="version",
                       message=f"{ext.get('version')!r} != EVIDENCE_EXTENSION_VERSION")
-    for rel in ("identity/object-ids.yaml", "enrichment/rules.yaml"):
+    for rel in ("identity/object-ids.yaml",):
         doc2 = yaml.safe_load(open(os.path.join(SCHEMA_DIR, *rel.split("/")),
                                    encoding="utf-8"))
         if str(doc2.get("schema_version")) != EVIDENCE_EXTENSION_VERSION:
@@ -328,54 +328,6 @@ def _identity_object_ids() -> Iterator[Finding]:
             yield Finding(object_id=rel, rule="identity-object-ids",
                           path=f"scopes.{name}.namespace",
                           message=f"{ns!r} not declared in constants.yaml")
-
-
-@rule("enrichment-structure")
-def _enrichment_structure() -> Iterator[Finding]:
-    """enrichment/rules.yaml validates against the Enrichment Rules layer
-    (enrichment-rule.schema.json, structurally) — regeneration byte-equality
-    (class-regen) gates drift, this gates SHAPE: a generator bug that emitted
-    a schema-invalid declaration is a finding, not a silent pass."""
-    import yaml
-    rel = "SSOT/model/schema/enrichment/rules.yaml"
-    doc = yaml.safe_load(open(os.path.join(SCHEMA_DIR, "enrichment", "rules.yaml"),
-                              encoding="utf-8"))
-    rules_ = doc.get("rules")
-    if not isinstance(rules_, list) or not rules_:
-        yield Finding(object_id=rel, rule="enrichment-structure", path="rules",
-                      message="missing or empty rules array")
-        return
-    required = ("id", "layer", "applies_to", "method", "scope", "declared_in")
-    allowed = set(required) | {"inputs", "emits"}
-    seen: set[str] = set()
-    for i, r in enumerate(rules_):
-        where = f"rules[{i}]"
-        for field in required:
-            if not isinstance(r.get(field), str) or not r.get(field):
-                yield Finding(object_id=rel, rule="enrichment-structure",
-                              path=f"{where}.{field}", message="missing or not a string")
-        if extra := set(r) - allowed:
-            yield Finding(object_id=rel, rule="enrichment-structure", path=where,
-                          message=f"undeclared properties {sorted(extra)}")
-        if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9_]+)*", str(r.get("id") or "")):
-            yield Finding(object_id=rel, rule="enrichment-structure",
-                          path=f"{where}.id", message=f"{r.get('id')!r} outside the id pattern")
-        if r.get("layer") not in ("inheritance", "dedupe", "identity", "derived",
-                                  "canonicalisation"):
-            yield Finding(object_id=rel, rule="enrichment-structure",
-                          path=f"{where}.layer", message=f"{r.get('layer')!r} outside the enum")
-        if r.get("scope") != "self":
-            yield Finding(object_id=rel, rule="enrichment-structure",
-                          path=f"{where}.scope", message=f"{r.get('scope')!r} != 'self'")
-        for lst in ("inputs", "emits"):
-            if lst in r and (not isinstance(r[lst], list)
-                             or any(not isinstance(x, str) for x in r[lst])):
-                yield Finding(object_id=rel, rule="enrichment-structure",
-                              path=f"{where}.{lst}", message="not a list of strings")
-        if r.get("id") in seen:
-            yield Finding(object_id=rel, rule="enrichment-structure",
-                          path=f"{where}.id", message=f"duplicate rule id {r.get('id')!r}")
-        seen.add(r.get("id"))
 
 
 @rule("wire-schemas")

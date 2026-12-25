@@ -60,6 +60,7 @@ classes:
             does).
       relationship:
         description: What the source did to the target, as the edge has it.
+        range: RelationshipVerb
         annotations:
           ecs_field: car.related.relationship
           es_type: keyword

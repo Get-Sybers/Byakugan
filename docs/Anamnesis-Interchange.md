@@ -152,10 +152,10 @@ What actually happens, precisely (verified by
   happens today, since each Anamnesis `car.db` is one image, but the
   mechanism does not care) folds exactly like any other duplicate would.
 - **Null-only inheritance** (`relationships.yml`'s `inheritance.from_owning_process`
-  — exe, image_path, command_line, user, sid, fqdn, hostname, ppid) fills
+  — exe, image_path, command_line, user, sid, uid, fqdn, hostname, ppid) fills
   only fields the receiving CAR object has **and** that are still null on
   that row after translation. Anamnesis already fills most of this itself
-  (its own enrichment inherits the same fields — `internal/enrich/enrich.go`'s
+  (its own enrichment inherits by the same list — `internal/enrich/enrich.go`'s
   `inherit`), so in practice this pass has little left to do; it never
   overwrites a value either side already supplied.
 - **Owner/parent identity — CONFIRMED at Anamnesis's own tier, not

@@ -127,6 +127,8 @@ hand is STARTTLS-encrypted — an empty `car_email` table is the honest output.
   (never into canonical columns).
 - The authentication↔user_session LUID join writes
   `native.target_session_guid` / `native.subject_session_guid` with its tier.
+  Each is an edge. When both are one session, as when a service of the system
+  starts another, that is one edge.
 
 ## Adopted from MITRE CAR analytics (proven relationships)
 

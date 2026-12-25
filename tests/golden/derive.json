@@ -48,9 +48,9 @@
   }
  },
  "again/links-host": {
-  "printed": "{\"relationships\": 29, \"derived\": 7, \"inferred_nodes\": 2, \"content_nodes\": 5, \"entity_refs\": 12, \"relationships_exported\": 29, \"inferred_exported\": 2, \"content_exported\": 5}\n",
+  "printed": "{\"relationships\": 28, \"derived\": 7, \"inferred_nodes\": 2, \"content_nodes\": 5, \"entity_refs\": 12, \"relationships_exported\": 28, \"inferred_exported\": 2, \"content_exported\": 5}\n",
   "files": {
-   "car_relationships.jsonl": "29 lines, sha256 404e762ad80ee0c72200a1c6b81c5220e908592351d7015feb670d591698a25d",
+   "car_relationships.jsonl": "28 lines, sha256 edb564eb65c067d9c8e265ab0813a8f8318a5e5fe5cf359c2c4a6ca549fb74ea",
    "car_inferred.jsonl": "2 lines, sha256 100869062906f31976eb7d849b8789049bc74eb9564e46c2cd58503a1da17f48",
    "car_content.jsonl": "5 lines, sha256 b2cf4e4a5c181894201da77a162d934814105782d47efc7fc284daa16282a859"
   }

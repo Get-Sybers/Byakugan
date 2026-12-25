@@ -5,18 +5,16 @@
     python SSOT/utils/generator/go_inputs.py --check  # exit 1 on drift
 
 The Go engine embeds its inputs, so each one has to sit beside the Go code
-that reads it. The module has no dependencies, so it has no YAML reader: a
-YAML file is written as JSON with the same content and the same key order.
-A JSON file is copied as it is.
+that reads it. These two come from the pinned sources; what comes from the
+schema and the relationship rules is written by SSOT/utils/generator/build.py.
 
-    SSOT/model/relationships/relationships.yml         -> go/internal/rules/relationships.json
-    SSOT/model/relationships/cascade_relationships.yml -> go/internal/rules/cascade_relationships.json
-    SSOT/model/sources/wellknown_guid_nodes.json                 -> go/internal/nativeids/wellknown_guid_nodes.json
-    SSOT/model/sources/car/analytics/*.yaml            -> go/internal/analytics/car_analytics.json
+    SSOT/model/sources/wellknown_guid_nodes.json -> go/internal/nativeids/wellknown_guid_nodes.json
+    SSOT/model/sources/car/analytics/*.yaml      -> go/internal/analytics/car_analytics.json
 
-The last is the pinned MITRE CAR analytics, one entry a file, each cut down
-to what the behaviour layer reads: the id, the title, the ATT&CK coverage and
-the implementations' type and code.
+The first is copied as it is. The second is the pinned MITRE CAR analytics, one
+entry a file, each cut down to what the behaviour layer reads: the id, the
+title, the ATT&CK coverage and the implementations' type and code. The engine's
+module has no dependencies, so it has no YAML reader: they are written as JSON.
 
 This script stands alone (pyyaml only): it imports nothing from the engine.
 """
@@ -26,33 +24,29 @@ import glob
 import json
 import os
 import sys
+from collections.abc import Iterator
 
 import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 # (source, the copy the Go engine embeds)
-INPUTS = [
-    (os.path.join("SSOT", "model", "relationships", "relationships.yml"),
-     os.path.join("go", "internal", "rules", "relationships.json")),
-    (os.path.join("SSOT", "model", "relationships", "cascade_relationships.yml"),
-     os.path.join("go", "internal", "rules", "cascade_relationships.json")),
-    (os.path.join("SSOT", "model", "sources", "wellknown_guid_nodes.json"),
-     os.path.join("go", "internal", "nativeids", "wellknown_guid_nodes.json")),
-]
+NODES = (os.path.join("SSOT", "model", "sources", "wellknown_guid_nodes.json"),
+         os.path.join("go", "internal", "nativeids", "wellknown_guid_nodes.json"))
 
 
-def _check_keys(node, where: str) -> None:
-    """JSON object keys are strings. A YAML key that is not one would be
-    rewritten silently by json.dumps, so refuse it instead."""
+def odd_keys(node, where: str) -> Iterator[str]:
+    """The keys of a YAML document that are not text, such as an unquoted `on`,
+    which YAML reads as true. JSON has only text, so json.dumps would write
+    another key without a word."""
     if isinstance(node, dict):
         for k, v in node.items():
             if not isinstance(k, str):
-                raise SystemExit(f"{where}: the key {k!r} is not a string; quote it in the YAML")
-            _check_keys(v, f"{where}.{k}")
+                yield f"{where}: the key {k!r} is not a string; quote it in the YAML"
+            yield from odd_keys(v, f"{where}.{k}")
     elif isinstance(node, list):
         for i, v in enumerate(node):
-            _check_keys(v, f"{where}[{i}]")
+            yield from odd_keys(v, f"{where}[{i}]")
 
 
 ANALYTICS = (os.path.join("SSOT", "model", "sources", "car", "analytics"),
@@ -70,7 +64,8 @@ def render_analytics(source: str) -> str:
         with open(path, encoding="utf-8") as fh:
             doc = yaml.safe_load(fh)
         if isinstance(doc, dict):
-            _check_keys(doc, os.path.basename(path))
+            for problem in odd_keys(doc, os.path.basename(path)):
+                raise SystemExit(problem)
             kept = {k: doc[k] for k in ("id", "title", "coverage") if k in doc}
             if "implementations" in doc:
                 kept["implementations"] = [
@@ -82,22 +77,17 @@ def render_analytics(source: str) -> str:
                       indent=1, default=str) + "\n"
 
 
-def render(source: str) -> str:
-    """What the Go engine embeds for one source."""
+def render_nodes(source: str) -> str:
     with open(os.path.join(ROOT, source), encoding="utf-8") as fh:
-        if source.endswith(".json"):
-            return fh.read()
-        doc = yaml.safe_load(fh)
-    _check_keys(doc, source)
-    return json.dumps(doc, indent=1) + "\n"
+        return fh.read()
 
 
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     check = "--check" in argv
     drifted = False
-    for source, target in [*INPUTS, ANALYTICS]:
-        text = render_analytics(source) if (source, target) == ANALYTICS else render(source)
+    for (source, target), render in ((NODES, render_nodes), (ANALYTICS, render_analytics)):
+        text = render(source)
         path = os.path.join(ROOT, target)
         if check:
             try:

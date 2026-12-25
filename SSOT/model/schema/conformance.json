@@ -21,12 +21,6 @@
    "proves": "SSOT/model/schema/conformance.json byte-matches regeneration — the table"
   },
   {
-   "name": "enrichment-structure",
-   "engine": "python",
-   "command": "python -m SSOT.utils.generator.conform --strict",
-   "proves": "enrichment/rules.yaml validates against the Enrichment Rules layer"
-  },
-  {
    "name": "identity-object-ids",
    "engine": "python",
    "command": "python -m SSOT.utils.generator.conform --strict",

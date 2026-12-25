@@ -172,6 +172,62 @@ const (
 	RelationshipClassDerived RelationshipClass = "derived"
 )
 
+// What the source of an edge did to its target.
+type RelationshipVerb string
+
+const (
+	// Opened or read it, or exercised a handle to it.
+	RelationshipVerbAccessed RelationshipVerb = "accessed"
+	// Tried to log on as it.
+	RelationshipVerbAttemptedToAuthenticate RelationshipVerb = "attempted to authenticate"
+	// Took a local address and port.
+	RelationshipVerbBoundTo RelationshipVerb = "bound to"
+	// Opened a network connection, or took part in one.
+	RelationshipVerbConnectedTo RelationshipVerb = "connected to"
+	// Carried it, as a connection carries a request or a file.
+	RelationshipVerbContained RelationshipVerb = "contained"
+	// Made it, or started it.
+	RelationshipVerbCreated RelationshipVerb = "created"
+	// Removed it.
+	RelationshipVerbDeleted RelationshipVerb = "deleted"
+	// Ran it, as a process runs its image.
+	RelationshipVerbExecuted RelationshipVerb = "executed"
+	// Enumerated it.
+	RelationshipVerbListed RelationshipVerb = "listed"
+	// Waited for connections on it.
+	RelationshipVerbListenedOn RelationshipVerb = "listened on"
+	// Mapped it into memory.
+	RelationshipVerbLoaded RelationshipVerb = "loaded"
+	// Locked it, or held it back.
+	RelationshipVerbLocked RelationshipVerb = "locked"
+	// Changed its content, its attributes or its state.
+	RelationshipVerbModified RelationshipVerb = "modified"
+	// Asked for it, as a process asks for a logon.
+	RelationshipVerbRequested RelationshipVerb = "requested"
+	// Read what it holds, or what is recorded about it.
+	RelationshipVerbRetrievedInformationAbout RelationshipVerb = "retrieved information about"
+	// Set it running.
+	RelationshipVerbStarted RelationshipVerb = "started"
+	// Ended or refused it.
+	RelationshipVerbStopped RelationshipVerb = "stopped"
+	// Brought its lifetime to an end.
+	RelationshipVerbTerminated RelationshipVerb = "terminated"
+	// Removed it from memory.
+	RelationshipVerbUnloaded RelationshipVerb = "unloaded"
+	// Released its lock.
+	RelationshipVerbUnlocked RelationshipVerb = "unlocked"
+)
+
+// What a content node is.
+type ContentKind string
+
+const (
+	// Bytes, known by their hash.
+	ContentKindFileContent ContentKind = "file_content"
+	// An account, known by its SID.
+	ContentKindUserAccount ContentKind = "user_account"
+)
+
 // The end of a relationship that is an inferred node.
 type InferredEnd string
 
@@ -784,7 +840,7 @@ type Relationship struct {
 	// The host the evidence was taken from.
 	SourceHost *string `json:"source_host,omitempty"`
 	// What the source did to the target: a verb of the ATT&CK relationship vocabulary, such as created, loaded or accessed.
-	Relationship *string `json:"relationship,omitempty"`
+	Relationship RelationshipVerb `json:"relationship,omitempty"`
 	// The kind of thing at the source end: a CAR object's name, or user_account.
 	SourceObject *string `json:"source_object,omitempty"`
 	// The guid of the row at the source end, or the node_id of the node there.
@@ -840,7 +896,7 @@ type ContentNode struct {
 	// The node's identity: its kind and its value, such as sha256:<hex> or sid:<SID>. The same content has the same node_id in every source.
 	NodeId *string `json:"node_id,omitempty"`
 	// What the node is: file_content for bytes known by their hash, user_account for an account known by its SID.
-	Kind *string `json:"kind,omitempty"`
+	Kind ContentKind `json:"kind,omitempty"`
 	// The field the node was made from, such as sha256_hash or sid.
 	IdentityKey *string `json:"identity_key,omitempty"`
 	// The value that identifies the content, normalised: a hash in lower case, a SID in upper case.
@@ -862,7 +918,7 @@ type RelationshipEnd struct {
 	// The same guid, when the row at this end is a process. Empty for any other object.
 	ProcessGuid *string `json:"process_guid,omitempty"`
 	// What the source did to the target, as the edge has it.
-	Relationship *string `json:"relationship,omitempty"`
+	Relationship RelationshipVerb `json:"relationship,omitempty"`
 	// Whether this end is the source of the edge or its target.
 	Direction RelationshipDirection `json:"direction"`
 	// The kind of thing at the other end: a CAR object's name, or user_account.

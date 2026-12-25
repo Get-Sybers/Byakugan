@@ -8,14 +8,16 @@
 # actually has in the CAR model. A natively extracted value is never
 # overwritten — it is evidence.
 inheritance:
-  # a spoke event (module/flow/file/registry/... row linked to its owning
-  # process) may inherit this process context:
+  # an event linked to its owning process (a module, a flow, a file, or the
+  # process's own end or access) may inherit this context. Anamnesis inherits by
+  # the same list, from the Go module generated here (go/carmodel):
   from_owning_process:
     - exe
     - image_path
     - command_line
     - user
-    - sid
+    - sid             # only a process row has one
+    - uid
     - fqdn
     - hostname
     - ppid            # a spoke's ppid means: the parent of the process it belongs to
