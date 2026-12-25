@@ -40,14 +40,34 @@ Python: it is not part of the engine's port to Go.
 | `exchange/` | the detection exchange: bundles of hits and behaviours, the object helpers and identifiers, the ATT&CK index, the sightings sent back to OpenCTI, and its command line | the `stix-export`, `stix-behaviour`, `cti-pull` and `cti-sightings` sub-tools; `python -m byakugan.exchange` |
 
 `byakugan/stix.py` and `byakugan/exchange` are links to these, so the import
-names, the sub-tools and the image are unchanged. Both still import the
-Python engine (`enrich`, `derive`, `superset`, `analytics`, `ids`,
-`normalize`, `store`). Before that engine can be deleted, they have to read
-the built tree instead.
+names, the sub-tools and the image are unchanged. Neither imports the Python
+engine: the export reads the built tree and the model through `tree.py`, and
+asks the engine's binary for the content entities, the analytics and the
+behaviour hits. It owns the STIX id recipe (`STIX_NS`, `CAR_NS`,
+`canonical_json`), which the engine's row identities hang one level under.
 
 `exchange/extension/dxdfir-extension.schema.json` carries a published
 address in its `$id`, which still names `main/byakugan/exchange/extension/`,
 as does `EXTENSION_SCHEMA_URL` in `exchange/objects.py`. Neither was changed.
+
+## `tree.py`
+
+What the Python tools share: a built CAR tree and the published model, as
+they read them. The Elastic loader and the STIX export use it, and so does
+`scripts/e2e_elastic.py`.
+
+| what | where it comes from |
+| --- | --- |
+| the CAR model: `objects()`, `object_fields()`, `actions()`, `header()` | the published files, `SSOT/model/car/objects/*.yml` |
+| the strong identities: `identity()`, `accepts()`, `normalize()` | `SSOT/model/relationships/relationships.yml` |
+| a tree's rows: `read_jsonl()`, `read_object_jsonl()`, `read_events()` | the tree's own JSONL files |
+| values: `parse_ts()`, `to_int()` | no rule in them |
+| `content_entities()`, `analytics_catalogue()`, `behaviour_hits()`, `engine()` | the engine's binary, `byakugan-parse` |
+
+It re-implements nothing of the engine. The binary is the one
+`$BYAKUGAN_PARSE_BIN` names, else `go/bin/byakugan-parse` of the checkout,
+else `byakugan-parse` on `PATH`. `byakugan/tree.py` is a link to it.
+`tests/test_tree.py` holds it to the model the engine embeds.
 
 ## `import/`
 

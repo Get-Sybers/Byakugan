@@ -63,6 +63,14 @@ All notable changes are documented here, following
   (`python -m byakugan.elastic.load`, `python -m byakugan.exchange`, by
   `$BYAKUGAN_PYTHON`, `python3` or `python`). `make build` builds it into
   `go/bin/`. The image still runs the Python command.
+- The STIX export and the Elastic loader no longer import the Python engine.
+  They read the built tree and the published model through
+  `SSOT/utils/tree.py`, and the export asks the engine's binary for what only
+  the engine computes: `byakugan-parse derive --content` (the content
+  entities), `analytics --catalogue` (the analytics) and `analytics --in`
+  or `--car-dir` (the behaviour hits). The bundles are byte-identical.
+  `scripts/e2e_elastic.py` builds its tree and its timelines with the engine
+  too, and its workflow builds the engine first.
 - `python -m byakugan.elastic.entries` prints the timeline entries of the
   `logs-car.*` data streams, one JSON object a line. It is the timeline's
   Elasticsearch source, moved out of the engine to the loader, and what the

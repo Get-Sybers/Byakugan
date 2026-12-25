@@ -270,6 +270,7 @@ the two Python modules that build it, `byakugan/superset.py` and
 ```sh
 byakugan-parse relationships --in EVENTS.jsonl --out-dir DIR [--derive]
 byakugan-parse derive --car-dir DIR
+byakugan-parse derive --content (--car-dir DIR | --in EVENTS.jsonl)
 ```
 
 `relationships` reads one source's enriched events (what `enrich` prints) and
@@ -277,6 +278,12 @@ writes `car_relationships.jsonl`, oldest edge first. The file is written even
 when it is empty: it marks the source as built. Stdout gets one line of JSON
 counts. `derive` does the same work over a tree that is already written,
 reading its rows back, as `python -m byakugan.derive` does.
+
+`derive --content` writes nothing. It prints the content entities of a
+tree's events, or of events given one a line, as one JSON object,
+`{"nodes": [...], "refs": [...]}`: what the derived pass writes to
+`car_content.jsonl`. The STIX export reads it, so that a tree built without
+the derived pass exports its content too.
 
 Edges come in two classes.
 
@@ -550,12 +557,13 @@ Deliberate differences from the Python stage:
 The stages above say what was logged. `internal/analytics` and
 `internal/sigma` ask what was done: they read the rows of a written tree and
 flag the ones that show a behaviour, each with its ATT&CK technique. They
-are ports of `byakugan/analytics.py` and `byakugan/sigma.py`, and nothing
-calls them yet.
+are ports of `byakugan/analytics.py` and `byakugan/sigma.py`. The STIX
+export calls the analytics; nothing calls the Sigma rules yet.
 
 ```sh
 byakugan-parse analytics [--json]
-byakugan-parse analytics --car-dir DIR
+byakugan-parse analytics (--car-dir DIR | --in ROWS.jsonl)
+byakugan-parse analytics --catalogue
 python SSOT/utils/import/detections_sigma/rules.py --rules RULES_DIR |
     byakugan-parse sigma --rules-json - [--car-dir DIR [--hits]] [--include-noisy]
 ```
@@ -568,7 +576,12 @@ Only one search with its filters compiles: an analytic that needs a join, an
 aggregation, an object the model lacks, or whose pseudocode does not read is
 recognised and not run, with the reason. `analytics` prints how much of the
 corpus runs (43 of 102 today), as the Python module does; with `--car-dir`
-it runs them over a tree and prints the hits, one JSON object a line.
+it runs them over a tree and prints the hits, one JSON object a line, and
+with `--in` over rows given one a line, each with its `car_object`.
+`--catalogue` prints the analytics themselves, one a line: what each is, its
+pseudocode, what it covers, whether it runs and, if not, why. The STIX
+export makes its behaviour layer from the catalogue and the hits, which is
+how it projects behaviour without importing an analytics engine of its own.
 
 **Sigma rules** come from outside, as YAML, which this module cannot read.
 The rule reader stays Python (`SSOT/utils/import/detections_sigma/rules.py`,
