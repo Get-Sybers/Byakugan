@@ -1,6 +1,7 @@
 package rules
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
@@ -11,7 +12,7 @@ func TestLoadEmbeddedRules(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
-	for _, section := range []string{"inheritance", "dedupe", "identity", "joins", "derived"} {
+	for _, section := range []string{"inheritance", "dedupe", "joins", "derived"} {
 		if _, ok := Get(doc, section).(*pyjson.Object); !ok {
 			t.Errorf("the rules have no %q section", section)
 		}
@@ -20,8 +21,19 @@ func TestLoadEmbeddedRules(t *testing.T) {
 	if err != nil || len(key) == 0 {
 		t.Fatalf("dedupe.key: %v, %v", key, err)
 	}
-	if system := Get(doc, "identity", "well_known_sids", "S-1-5-18"); system != "SYSTEM" {
-		t.Errorf("identity.well_known_sids.S-1-5-18 = %v, want SYSTEM", system)
+}
+
+func TestAccounts(t *testing.T) {
+	doc, err := Accounts()
+	if err != nil {
+		t.Fatalf("Accounts: %v", err)
+	}
+	if system := Get(doc, "well_known_sids", "S-1-5-18"); system != "SYSTEM" {
+		t.Errorf("well_known_sids.S-1-5-18 = %v, want SYSTEM", system)
+	}
+	texts, err := Strings(doc, "canonical_aliases")
+	if err != nil || !slices.Contains(texts, "local system") {
+		t.Errorf("canonical_aliases = %v, %v, want local system in it", texts, err)
 	}
 }
 

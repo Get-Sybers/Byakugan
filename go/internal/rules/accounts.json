@@ -1,0 +1,18 @@
+{
+ "well_known_sids": {
+  "S-1-5-18": "SYSTEM",
+  "S-1-5-19": "LOCAL SERVICE",
+  "S-1-5-20": "NETWORK SERVICE"
+ },
+ "canonical_aliases": [
+  "local service",
+  "local system",
+  "localservice",
+  "localsystem",
+  "network service",
+  "networkservice",
+  "nt authority",
+  "system",
+  "systemprofile"
+ ]
+}

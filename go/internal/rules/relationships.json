@@ -32,24 +32,6 @@
   ],
   "fold": "additive"
  },
- "identity": {
-  "well_known_sids": {
-   "S-1-5-18": "SYSTEM",
-   "S-1-5-19": "LOCAL SERVICE",
-   "S-1-5-20": "NETWORK SERVICE"
-  },
-  "canonical_aliases": [
-   "system",
-   "local system",
-   "localsystem",
-   "systemprofile",
-   "nt authority",
-   "local service",
-   "localservice",
-   "network service",
-   "networkservice"
-  ]
- },
  "joins": {
   "auth_session_luid": {
    "well_known_luids": [

@@ -1,6 +1,7 @@
 package carmodel
 
 import (
+	"maps"
 	"slices"
 	"testing"
 )
@@ -65,5 +66,18 @@ func TestACallerCannotChangeTheModel(t *testing.T) {
 		if got[0] == "changed" {
 			t.Errorf("%s: a caller's edit reached the model", what)
 		}
+	}
+}
+
+// The accounts are given as a copy: no caller changes them for another.
+func TestServiceAccounts(t *testing.T) {
+	want := map[string]string{"S-1-5-18": "SYSTEM", "S-1-5-19": "LOCAL SERVICE", "S-1-5-20": "NETWORK SERVICE"}
+	got := ServiceAccounts()
+	if !maps.Equal(got, want) {
+		t.Fatalf("ServiceAccounts = %v, want %v", got, want)
+	}
+	got["S-1-5-18"] = "somebody"
+	if !maps.Equal(ServiceAccounts(), want) {
+		t.Error("ServiceAccounts: a caller changed the model for the next one")
 	}
 }

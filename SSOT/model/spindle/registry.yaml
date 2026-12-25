@@ -1,7 +1,8 @@
-# The shape of the two files beside this one: spindle.yml (which fields identify a row that comes
-# without an id of its own) and namespaces.yml (what ids are made under).
+# The shape of the three files beside this one: spindle.yml (which fields identify a row that comes
+# without an id of its own), namespaces.yml (what ids are made under) and accounts.yml (the accounts
+# every Windows has).
 #
-# Both are data, written by hand. This says what an entry is made of. The build holds both files to
+# They are data, written by hand. This says what an entry is made of. The build holds the files to
 # it with LinkML's own validator, then checks what a shape cannot say: a field that an entry reads is
 # one its object has, and each guid written down is the one the recipe gives
 # (SSOT/utils/generator/identity_files.py). The engine embeds the registry as JSON, which the same
@@ -12,7 +13,7 @@
 
 id: https://github.com/Get-Sybers/Byakugan/model/spindle/registry
 name: car_identity_registry
-description: What the identity registry and the id namespaces are made of.
+description: What the identity registry, the id namespaces and the well-known accounts are made of.
 prefixes:
   linkml: https://w3id.org/linkml/
   car: https://github.com/Get-Sybers/Byakugan/model/car/
@@ -240,6 +241,36 @@ classes:
       description:
         description: What is made under it.
         required: true
+  Accounts:
+    description: The file accounts.yml.
+    attributes:
+      accounts:
+        description: The accounts and groups every Windows has, by SID.
+        range: WellKnownAccount
+        multivalued: true
+        inlined: true
+        required: true
+  WellKnownAccount:
+    description: One account or group every Windows has.
+    attributes:
+      sid:
+        description: Its SID.
+        key: true
+        pattern: ^S-1(-[0-9]+)+$
+      name:
+        description: The name a row has for it.
+        required: true
+        pattern: ^[A-Z][A-Z ]*$
+      authority:
+        description: What Windows writes before its name.
+        pattern: ^[A-Z][A-Z ]*$
+      service:
+        description: Whether Windows runs its own services under it.
+        range: boolean
+      read_as:
+        description: Every way a source writes it without its authority, in upper case.
+        multivalued: true
+        pattern: ^[A-Z][A-Z ]*$
 enums:
   KeyKind:
     description: What it means when two rows have the same guid.

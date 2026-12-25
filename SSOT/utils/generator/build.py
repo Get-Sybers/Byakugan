@@ -23,8 +23,10 @@ uses of the two:
     elastic/kibana/                         the Byakugan Kibana space (kibana_space.py)
     go/internal/rules/                      the relationship rules, as JSON (rule_files.py)
     go/internal/authoring/identity.json     the identity registry and its vectors, as JSON,
-                                            and go/internal/ids/namespaces.go, what the ids
-                                            are made under (identity_files.py)
+                                            with the well-known accounts, which are also in
+                                            go/internal/rules/accounts.json, and
+                                            go/internal/ids/namespaces.go, what the ids are
+                                            made under (identity_files.py)
 
     python -m SSOT.utils.generator.build            write them
     python -m SSOT.utils.generator.build --check    fail if one differs from the schema, if
@@ -527,7 +529,8 @@ def go_model(model: Model) -> str:
                                 if name not in model.car_db_key()},
                       "tables": {table: list(model.view.get_class(cname).attributes)
                                  for table, cname in model.car_db_tables.items()}},
-           "inherits": {"from_owning_process": model.rules.inherited["from_owning_process"]}}
+           "inherits": {"from_owning_process": model.rules.inherited["from_owning_process"]},
+           "service_accounts": model.identity.service_accounts}
     return json.dumps(doc, indent=1) + "\n"
 
 

@@ -126,7 +126,7 @@ WITHIN-source property (guid) and must stay there.
    host as un-joinable, never as a match; also fixes the arbitrary `--host`.
 2. **Implement join B** (user-context by scope + host + SID) — the one
    high-value definitive cross-lane enrichment — with a **well-known-SID
-   deny-list** (reuse `relationships.yml` `well_known_sids`) so machine-agnostic
+   deny-list** (reuse `SSOT/model/spindle/accounts.yml`) so machine-agnostic
    principals never bridge sources.
 3. **Implement join C** narrowly (heuristic, confidence-tagged, only within a
    scope and only pid+time-bearing lanes).

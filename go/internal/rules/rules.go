@@ -1,15 +1,17 @@
 // Package rules is the relationship and inheritance rules the engine applies.
 // They are data, declared in two files under SSOT/model/relationships/:
 //
-//   - relationships.yml: what folds, what a row inherits, which accounts are
-//     well known, and the derived links;
+//   - relationships.yml: what folds, what a row inherits, and the derived links;
 //   - cascade_relationships.yml: the verb each declared edge takes, and the
 //     properties an edge carries.
 //
-// The schema says what a rule is made of (rules.yaml, in the same folder), and
-// `python -m SSOT.utils.generator.build` holds both files to it. It also writes
-// the .json files here, which are the two as JSON: the engine module has no YAML
-// reader. `make drift` holds them in step.
+// and in SSOT/model/spindle/accounts.yml, the accounts every Windows has.
+//
+// The schema says what a rule is made of (rules.yaml and registry.yaml, in the
+// same folders), and `python -m SSOT.utils.generator.build` holds the files to
+// it. It also writes the .json files here: the first two as they are, and of the
+// accounts what enrichment needs. The engine module has no YAML reader. `make
+// drift` holds them in step.
 package rules
 
 import (
@@ -25,6 +27,9 @@ var rawRelationships []byte
 
 //go:embed cascade_relationships.json
 var rawCascade []byte
+
+//go:embed accounts.json
+var rawAccounts []byte
 
 // document is one embedded rule file, decoded on first use.
 type document struct {
@@ -55,6 +60,7 @@ func (d *document) load() (*pyjson.Object, error) {
 var (
 	relationships = &document{name: "relationships.json", raw: rawRelationships}
 	cascade       = &document{name: "cascade_relationships.json", raw: rawCascade}
+	accounts      = &document{name: "accounts.json", raw: rawAccounts}
 )
 
 // Load decodes (once) the embedded relationships.yml.
@@ -62,6 +68,11 @@ func Load() (*pyjson.Object, error) { return relationships.load() }
 
 // Cascade decodes (once) the embedded cascade_relationships.yml.
 func Cascade() (*pyjson.Object, error) { return cascade.load() }
+
+// Accounts decodes (once) the accounts Windows runs its own services under: the
+// name of each by its SID (well_known_sids), and the texts that name may be
+// written over (canonical_aliases).
+func Accounts() (*pyjson.Object, error) { return accounts.load() }
 
 // Get walks path through nested objects and returns what it finds, or nil
 // where a step is absent or is not an object.

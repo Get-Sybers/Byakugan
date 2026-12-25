@@ -10,7 +10,7 @@ this page records where the *authoring* side stands.
 
 - **Authoring is Go.** The map tables live in `go/internal/authoring/maps_<family>.go`,
   the predicates in `go/internal/predicates/predicates_<family>.go`, the static
-  sections (marker kinds, routes, evtx_maps, adapters, canon_user) in
+  sections (marker kinds, routes, evtx_maps, adapters) in
   `go/internal/authoring/ir_sections.go`. `byakugan-parse gen-ir`
   serialises them to the embedded `go/internal/ir/ir.json`; `gen-ir --check`
   and `ir-check` gate drift and completeness in CI.
@@ -23,7 +23,8 @@ this page records where the *authoring* side stands.
   positional fallback, external forms, golden samples) have one home,
   `SSOT/model/spindle/spindle.yml`. The schema's build writes the `spindle` and
   `golden` sections of the IR from it (`go/internal/authoring/identity.json`), and
-  makes every pinned guid again as a guard.
+  makes every pinned guid again as a guard. The `canon_user` section comes from
+  `accounts.yml` beside it.
 - **Retired:** `byakugan/export_ir.py` (replaced by `gen-ir`); `tests/parity/`
   and `tests/reference_plumbing.py` (the CAR tests drive the Go engine directly
   through `tests/go_engine.py`); `scripts/bench-parse.py` (it drove the deleted

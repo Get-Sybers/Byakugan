@@ -1,6 +1,6 @@
 # The shape of the two rule files beside this one: relationships.yml (what folds, what a row
-# inherits, which accounts are well known, which rows are linked) and cascade_relationships.yml
-# (the verb of each edge, and the facts it carries).
+# inherits, which rows are linked) and cascade_relationships.yml (the verb of each edge, and the
+# facts it carries).
 #
 # The rules are data, written by hand. This says what a rule is made of. The build holds both files
 # to it with LinkML's own validator, then checks what a shape cannot say: an object, an action or a
@@ -32,10 +32,6 @@ classes:
       dedupe:
         description: Which rows are the same event, and what becomes of them.
         range: Dedupe
-        required: true
-      identity:
-        description: The well-known accounts, which read the same in every row.
-        range: WellKnownAccounts
         required: true
       joins:
         description: What the engine has to know to join on a value.
@@ -93,29 +89,6 @@ classes:
       fold:
         description: What becomes of them.
         range: Fold
-        required: true
-  WellKnownAccounts:
-    description: The accounts every Windows host has.
-    attributes:
-      well_known_sids:
-        description: The name each reads as, by its SID.
-        range: WellKnownSid
-        multivalued: true
-        inlined: true
-        required: true
-      canonical_aliases:
-        description: Other names of the same accounts, in lower case, which may be written over.
-        multivalued: true
-        required: true
-        pattern: ^[a-z ]+$
-  WellKnownSid:
-    description: One well-known account.
-    attributes:
-      sid:
-        description: Its SID.
-        key: true
-      name:
-        description: The name it reads as.
         required: true
   Joins:
     description: What the engine has to know to join on a value.

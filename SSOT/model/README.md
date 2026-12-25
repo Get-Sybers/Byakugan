@@ -31,7 +31,7 @@ python -m SSOT.utils.generator.build --check    # fail if one differs, or the sc
 | `elastic/loader/car_projection.json` | the Elastic loader projects rows by it: the header, each object, the relationship, inferred-node and content-node rows, and the row of the lookup index |
 | `elastic/elasticsearch/`, `elastic/kibana/` | the 34 templates of the streams and of the lookup index, and the Byakugan Kibana space, which `byakugan load --setup` applies |
 | `go/internal/rules/*.json` | the Go engine embeds the two files of [relationship rules](#the-relationship-rules), as JSON |
-| `go/internal/authoring/identity.json`, `go/internal/ids/namespaces.go` | the Go engine embeds the [identity registry](#spindle--how-a-row-gets-its-guid) with its samples, and the seeds of the namespaces |
+| `go/internal/authoring/identity.json`, `go/internal/ids/namespaces.go`, `go/internal/rules/accounts.json` | the Go engine embeds the [identity registry](#spindle--how-a-row-gets-its-guid) with its samples, the seeds of the namespaces, and the well-known accounts |
 
 A generated file is never edited: `--check` runs in `make drift` and in CI,
 and fails too on a file in the last two folders that nothing generates.
@@ -136,7 +136,7 @@ embeds:
 
 - [`relationships/relationships.yml`](relationships/relationships.yml): what a
   row takes from the process or the connection it is linked to, which rows are
-  the same event, the well-known accounts, and the links that are worked out
+  the same event, and the links that are worked out
   from an identity two rows share. The reasoning behind each rule is in
   [`docs/CAR-Relations.md`](../../docs/CAR-Relations.md).
 - [`relationships/cascade_relationships.yml`](relationships/cascade_relationships.yml):
@@ -209,7 +209,8 @@ SSOT/model/
     ├── spindle.yml                  the row-identity registry: which fields identify a row that
     │                                comes without an id, each with a sample and its guid (by hand)
     ├── namespaces.yml               the namespaces every id is made under (by hand)
-    └── registry.yaml                the shape of the two (LinkML)
+    ├── accounts.yml                 the accounts every Windows has, by SID (by hand)
+    └── registry.yaml                the shape of the three (LinkML)
 ```
 
 ### `relationships/` — the declared + derived relationship model, readable
@@ -274,6 +275,10 @@ is made under, of rows and of STIX objects. The engine, the tools and
 `schema/constants.yaml` take them from there. **They never change:** every id that
 was ever written depends on one.
 
+[`spindle/accounts.yml`](spindle/accounts.yml) has the accounts every Windows has:
+the one name a row's `user` has for each, whatever the source wrote. The maps, the
+enrichment and Anamnesis take it from there.
+
 How to change what identifies a row, and why its `version` has to rise with it:
 [docs/Spindle-Identity.md](../../docs/Spindle-Identity.md#changing-an-entry-the-change-protocol).
 
@@ -319,6 +324,7 @@ are kept in this tree beside what is generated:
 - [`relationships/relationships.yml`](relationships/relationships.yml) and
   [`cascade_relationships.yml`](relationships/cascade_relationships.yml), the
   [relationship rules](#the-relationship-rules).
-- [`spindle/spindle.yml`](spindle/spindle.yml) and
-  [`namespaces.yml`](spindle/namespaces.yml), the
-  [identity registry](#spindle--how-a-row-gets-its-guid).
+- [`spindle/spindle.yml`](spindle/spindle.yml),
+  [`namespaces.yml`](spindle/namespaces.yml) and
+  [`accounts.yml`](spindle/accounts.yml), the
+  [identity registry](#spindle--how-a-row-gets-its-guid) and what goes with it.

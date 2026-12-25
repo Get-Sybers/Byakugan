@@ -1,19 +1,22 @@
-"""The identity registry and the id namespaces, held to the schema, and written as the engine embeds them.
+"""The identity registry, the id namespaces and the well-known accounts, held to the schema, and written
+as the engine embeds them.
 
-SSOT/model/spindle/ has two files written by hand: spindle.yml (which fields identify a row that comes
-without an id of its own) and namespaces.yml (what ids are made under). `problems()` says what is wrong
-with them:
+SSOT/model/spindle/ has three files written by hand: spindle.yml (which fields identify a row that comes
+without an id of its own), namespaces.yml (what ids are made under) and accounts.yml (the accounts every
+Windows has). `problems()` says what is wrong with them:
 
 - their shape, by LinkML's own validator, against registry.yaml beside them;
 - what a shape cannot say: an entry reads fields its object has, its sample has a value for each name
   in the key, and the guid written beside the sample is the one the recipe gives (ids.py);
 - a namespace that is made from another is the one that comes out;
+- one way to write an account means one account;
 - the change protocol: a guid moves only with the version of its entry. What it was before is in the
   engine's copy, which is why a build refuses to write over it.
 
 That the maps and the registry fit together is SSOT/utils/generator/spindle.py's to check: it needs the
-maps, and those are in Go. `files()` is what the build writes: the `spindle` and `golden` sections of the
-IR, which the engine's module embeds because it has no YAML reader, and the seeds of the namespaces.
+maps, and those are in Go. `files()` is what the build writes: the `spindle`, `golden` and `canon_user`
+sections of the IR, which the engine's module embeds because it has no YAML reader, the service accounts
+as the enrichment uses them, and the seeds of the namespaces.
 """
 
 from __future__ import annotations
@@ -21,6 +24,7 @@ from __future__ import annotations
 import functools
 import json
 import os
+import re
 import uuid
 
 import yaml
@@ -31,9 +35,10 @@ from SSOT.utils.generator import ids
 from SSOT.utils.generator.go_inputs import odd_keys
 from SSOT.utils.generator.spindle import INTRINSIC, NATIVE
 
-REGISTRY, NAMESPACES = "spindle.yml", "namespaces.yml"
-SHAPES = {REGISTRY: "IdentityRegistry", NAMESPACES: "Namespaces"}
+REGISTRY, NAMESPACES, ACCOUNTS = "spindle.yml", "namespaces.yml", "accounts.yml"
+SHAPES = {REGISTRY: "IdentityRegistry", NAMESPACES: "Namespaces", ACCOUNTS: "Accounts"}
 GO_REGISTRY = os.path.join("go", "internal", "authoring", "identity.json")
+GO_ACCOUNTS = os.path.join("go", "internal", "rules", "accounts.json")
 GO_NAMESPACES = os.path.join("go", "internal", "ids", "namespaces.go")
 # an identity path that is not a field of the object, nor a key of the native record
 EVENT_KEYS = ("timestamp", "owning_pid")
@@ -48,7 +53,7 @@ def _validator(schema: str) -> Validator:
 
 
 class Identity:
-    """Both files, of the model in a directory."""
+    """The three files, of the model in a directory."""
 
     def __init__(self, folder: str):
         self.folder = os.path.join(folder, "spindle")
@@ -65,6 +70,15 @@ class Identity:
     def namespaces(self) -> dict[str, dict]:
         return self.docs[NAMESPACES]["namespaces"]
 
+    @property
+    def accounts(self) -> dict[str, dict]:
+        return self.docs[ACCOUNTS]["accounts"]
+
+    @property
+    def service_accounts(self) -> dict[str, str]:
+        """{SID: name} of the accounts that Windows runs its own services under."""
+        return {sid: a["name"] for sid, a in self.accounts.items() if a.get("service")}
+
     def key(self, obj: str, version: int, values: dict) -> dict:
         """The key of a sample, each value as text."""
         return {ids.OBJECT_KEY: obj, ids.VERSION_KEY: version, **{name: ids.render(v) for name, v in values.items()}}
@@ -76,8 +90,25 @@ class Identity:
 # --------------------------------------------------------------------------- #
 # what the engine embeds
 # --------------------------------------------------------------------------- #
+def _canon_user(accounts: dict[str, dict]) -> dict:
+    """How a map reads an account: by its SID, by what a source writes for it, and which authority to
+    take away before that."""
+    return {"wellknown_sids": {sid: a["name"] for sid, a in sorted(accounts.items())},
+            "wellknown_names": dict(sorted((text, a["name"]) for a in accounts.values() for text in a.get("read_as", ()))),
+            "wellknown_authorities": sorted({a["authority"] for a in accounts.values() if "authority" in a})}
+
+
+def _service_accounts(identity: Identity) -> dict:
+    """What the enrichment needs of the service accounts: each one's name, for a row that has only the
+    SID, and the texts (in lower case) that the name may be written over. An authority on its own is one:
+    some sources give no more."""
+    service = [identity.accounts[sid] for sid in identity.service_accounts]
+    texts = {text for a in service for text in [*a.get("read_as", ()), a.get("authority")] if text}
+    return {"well_known_sids": identity.service_accounts, "canonical_aliases": sorted(text.lower() for text in texts)}
+
+
 def _sections(identity: Identity) -> dict:
-    """The IR's two sections: the rules, and the vectors they are held to."""
+    """The IR's sections: the rules, the vectors they are held to, and the accounts."""
     registry, spaces = identity.registry, identity.namespaces
     entries, positional = sorted(registry["identities"].items()), registry["positional"]
     # a producer's own form comes in with its rows: the engine has nothing to do with it
@@ -105,7 +136,8 @@ def _sections(identity: Identity) -> dict:
                             "key": identity.key(e["object"], e["version"], e["golden"]["values"]),
                             "guid": e["golden"]["guid"]} for name, e in entries],
             "external": [{"name": name, "kind": e["kind"], "source": e["golden"]["source"], "car_object": e["object"],
-                          "values": e["golden"]["values"], "guid": e["golden"]["guid"]} for name, e in external]}}
+                          "values": e["golden"]["values"], "guid": e["golden"]["guid"]} for name, e in external]},
+        "canon_user": _canon_user(identity.accounts)}
 
 
 def _go_namespaces(identity: Identity) -> str:
@@ -126,11 +158,12 @@ const SpindleLabel = "{spaces['SPINDLE_NS']['seed']}"
 def files(identity: Identity) -> dict[str, str]:
     """{path below the repository's root: the text} of what the build writes."""
     return {GO_REGISTRY: json.dumps(_sections(identity), indent=1, ensure_ascii=False) + "\n",
+            GO_ACCOUNTS: json.dumps(_service_accounts(identity), indent=1) + "\n",
             GO_NAMESPACES: _go_namespaces(identity)}
 
 
 # --------------------------------------------------------------------------- #
-# what is wrong with the two files
+# what is wrong with the files
 # --------------------------------------------------------------------------- #
 def external_guid(entry: dict) -> str | None:
     """The guid an external form gives its sample, or None when a value is missing. The engine writes
@@ -157,7 +190,7 @@ def _form_names(form: dict) -> set[str]:
 
 
 def problems(identity: Identity, model, root: str) -> list[str]:
-    """Everything that is wrong with the two files, over the model (build.Model). `root` is the
+    """Everything that is wrong with the files, over the model (build.Model). `root` is the
     repository whose engine has the guids as they were."""
     schema = os.path.join(identity.folder, "registry.yaml")
     found = [problem for name, doc in identity.docs.items() for problem in odd_keys(doc, name)]
@@ -165,7 +198,8 @@ def problems(identity: Identity, model, root: str) -> list[str]:
                       for result in _validator(schema).validate(identity.docs[name], cname).results]
     if found:
         return found                  # a file of another shape cannot be read any further
-    return [*_namespace_problems(identity.namespaces), *_registry_problems(identity, model), *_moved(identity, root)]
+    return [*_namespace_problems(identity.namespaces), *_account_problems(identity.accounts),
+            *_registry_problems(identity, model), *_moved(identity, root)]
 
 
 def _namespace_problems(spaces: dict[str, dict]):
@@ -179,6 +213,16 @@ def _namespace_problems(spaces: dict[str, dict]):
             under = uuid.NAMESPACE_URL if parent == "NAMESPACE_URL" else uuid.UUID(spaces[parent]["uuid"])
             if str(uuid.uuid5(under, space["seed"])) != space["uuid"]:
                 yield f"{where}: its parent and its seed give {uuid.uuid5(under, space['seed'])}. A namespace never changes"
+
+
+def _account_problems(accounts: dict[str, dict]):
+    for sid in accounts:
+        if not re.fullmatch(r"S-1(-[0-9]+)+", sid):
+            yield f"{ACCOUNTS}: {sid} is not a SID"
+    for what, of in (("name", lambda a: [a["name"]]), ("read_as", lambda a: a.get("read_as", ()))):
+        texts = [text for a in accounts.values() for text in of(a)]
+        for text in sorted({t for t in texts if texts.count(t) > 1}):
+            yield f"{ACCOUNTS}: {text} is the `{what}` of two accounts"
 
 
 def _registry_problems(identity: Identity, model):
