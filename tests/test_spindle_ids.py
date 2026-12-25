@@ -93,8 +93,12 @@ def _canonical_uuid(obj, key, version=1):
 # the recipe: shared with stix, namespaced under CAR_NS, deterministic
 # --------------------------------------------------------------------------- #
 def test_recipe_is_the_stix_one_and_namespaced_under_car_ns():
-    assert stix.canonical_json is ids.canonical_json
-    assert stix.CAR_NS == ids.CAR_NS and stix.STIX_NS == ids.STIX_NS
+    # the STIX export states the recipe itself, now that it does not import
+    # the engine: the two must still be one recipe, value for value
+    for props in ({"b": 1, "a": "é"}, {}, {"_obj": "file", "_v": 1, "x": "843"}, {"n": [1, {"z": None, "a": True}], "s": "a\"b\\c\n"},
+                  {"k": 1.5, "j": -0, "big": 2 ** 70, "u": "\u2028\U0001f600"}):
+        assert stix.canonical_json(props) == ids.canonical_json(props)
+    assert stix.CAR_NS == ids.CAR_NS and stix.STIX_NS == ids.STIX_NS and stix.CAR_NS_URL == ids.CAR_NS_URL
     assert ids.SPINDLE_NS == uuid.uuid5(ids.CAR_NS, "spindle")
     assert ids.SPINDLE_NS not in (ids.CAR_NS, ids.STIX_NS)
     # §2.9 canonical JSON: sorted keys, no whitespace, UTF-8 kept

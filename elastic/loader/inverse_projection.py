@@ -31,13 +31,13 @@ never a second, hand-written field table:
     volume_guid, mac_address, device_serial); guid/owning_guid/link_confidence
     keep the per-field handling `_apply_header` itself gives them (see
     `_header_value` below — a direct mirror, one branch per irregular field);
-  - the emitted key ORDER matches `_object_entries`' own (timestamp, kind,
-    object, then `byakugan.store.HEADER`'s field order, then the object's own
-    MITRE fields in `byakugan.carmodel.fields(object)` order, native last) —
-    read off `store.HEADER`/`carmodel.fields()` themselves, not retyped, so a
-    round-trip is BYTE-identical (`byakugan/timeline.py`'s `write_jsonl` does
-    not sort keys: JSON key order is dict insertion order, and it must match
-    exactly what `store.export_jsonl()`'s own car_<object>.jsonl row order is).
+  - the emitted key ORDER matches the timeline's own object entries
+    (timestamp, kind, object, then the stored header's field order, then the
+    object's own MITRE fields in model order, native last) — read off the
+    published model (`tree.header()`, `tree.object_fields(object)`), not
+    retyped, so a round-trip is BYTE-identical (the timeline does not sort
+    keys: JSON key order is insertion order, and it must match exactly what
+    the engine's own car_<object>.jsonl row order is).
 
 Loader-stamped constants (event.kind/module/dataset, data_stream.*,
 ecs.version, car.object, event.category/type and every other
@@ -104,15 +104,14 @@ this module does not attempt to undo:
 """
 from __future__ import annotations
 
-from .. import carmodel
-from ..store import HEADER as _STORE_HEADER
+from .. import tree
 from . import projection
 
-# store.HEADER minus the two fields handled outside this generic pass
+# the stored header minus the two fields handled outside this generic pass
 # (timestamp decides the row's placement before either entry function is
-# called; native is appended last) -- read off store.py, never retyped, so
-# the two modules can never drift on the header's own field set or order.
-_HEADER_ORDER = tuple(f for f in _STORE_HEADER if f not in ("timestamp", "native"))
+# called; native is appended last) -- read off the published model, never
+# retyped, so this can never drift from the header's own field set or order.
+_HEADER_ORDER = tuple(f for f in tree.header() if f not in ("timestamp", "native"))
 
 
 # the one rules.verbatim normalisation (projection.py _VERBATIM_TRANSFORMS)
@@ -251,9 +250,7 @@ def invert_object(doc: dict) -> dict:
             entry[field] = val
 
     by_car_field = _invert_object_fields(doc, name, plan)
-    for field in carmodel.fields(name):
-        if field in _STORE_HEADER:
-            continue                                # store.CarStore._cols' own dedupe
+    for field in tree.object_fields(name):          # the object's own: not the header's
         val = by_car_field.get(field)
         if val is not None:
             entry[field] = val

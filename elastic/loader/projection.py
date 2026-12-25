@@ -85,7 +85,7 @@ import re
 
 import yaml
 
-from ..normalize import parse_ts
+from ..tree import parse_ts
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(os.path.dirname(_HERE))
