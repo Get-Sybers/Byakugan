@@ -130,13 +130,21 @@ docker run --rm --network <stack network> --read-only --tmpfs /tmp:rw,uid=2000,g
 ```
 
 **Two identities.** The `--setup` run needs cluster and Kibana privileges, so
-it authenticates as `elastic`. Every load after that authenticates as the
-least-privilege `byakugan_loader` (role `logs_car_writer`: `create_doc`,
-`create_index`, `read`, `view_index_metadata` on `logs-car.*` only — it cannot
-alter or delete what it has written, nor touch templates or Kibana) with no
-`--setup`. The stack creates that identity: DX_DFIR's `dxdfir_stack` role does
+it authenticates as `elastic`. Every load after that, of a new case too,
+authenticates as the least-privilege `byakugan_loader` with no `--setup`. Its
+role, `logs_car_writer`, has `create_doc`, `create_index`, `auto_configure`,
+`read` and `view_index_metadata` on `logs-car.*` and `car-relationships-*`: it
+cannot alter or delete a document it has written, nor touch templates or
+Kibana. It needs `auto_configure` to start a case, because a stream's first
+document sets the stream's constants, which Elasticsearch counts as a change of
+the mapping. The stack creates that identity: DX_DFIR's `dxdfir_stack` role does
 on deploy, and the [`elastic-e2e`](../.github/workflows/elastic-e2e.yml)
 workflow makes the same two `_security` calls against its throwaway cluster.
+
+**The templates have to be there first.** Elasticsearch makes a stream at its
+first document. Without the templates it guesses the type of every field, and
+keeps the guess. A load that finds such a stream stops writing to it and ends as
+`failed`. Delete the stream, and load again with `--setup`.
 
 **After an upgrade, load a case again from its tree.** Elasticsearch applies a
 template when it makes a stream, so a case that is loaded already keeps its old

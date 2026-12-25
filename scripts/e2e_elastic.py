@@ -11,12 +11,16 @@ aliases, a real least-privilege identity, a real re-push — which only CI
 Elasticsearch + Kibana started with plain `docker run`, no compose file or
 stack of this repo's own) can run, since this sandbox has no Docker daemon.
 
-Seven steps, run in order:
+Nine steps, run in order:
 
   A. Materialise a small, honest CAR tree — 2 sources, written by the engine
      itself (`byakugan-parse store-export`, then `relationships --derive`: the
      sequence a build runs once its rows are enriched), never hand-built JSON
      pretending to be one.
+  A2. That tree as `byakugan_loader`, on a cluster that has none of the
+     templates yet, into a namespace of its own: Elasticsearch takes every
+     document and guesses the types, so the load must fail and say why. It
+     needs a cluster nobody has set up, as step B's Kibana space does.
   B. First load, push mode, as the `elastic` superuser: `--setup` (templates +
      the Kibana space) + a genuine push; assert per-stream created == bundled,
      every stream verified, the composed `logs-car-process` index template
@@ -33,18 +37,21 @@ Seven steps, run in order:
      (SSOT/model/relationships/lookup.yaml) adds ON TOP of the logs-car.rel-* edge
      stream and `byakugan timeline`, never replacing them.
   D. Re-push the SAME tree, `--force`, authenticated as `byakugan_loader`
-     (role `logs_car_writer`: create_doc/create_index/read/view_index_metadata
-     on `logs-car.*` and `car-relationships-*` only — no template/cluster
-     privileges; the workflow creates both with the same two calls DX_DFIR's
-     stack deploy makes) —
+     (role `logs_car_writer`: create_doc/create_index/auto_configure/read/
+     view_index_metadata on `logs-car.*` and `car-relationships-*` only — no
+     template/cluster privileges; the workflow creates both with the same two
+     calls DX_DFIR's stack deploy makes) —
      proves both idempotency (100% already_present against a live cluster)
      and that this identity's narrower grant is sufficient for the
      steady-state path.
   E. The engine's timeline of the local tree vs `--elastic` (the same
      namespace) — byte-compare `timeline.jsonl`.
-  F. The model's own fixtures (`SSOT/fixtures/valid`), into a namespace of
-     their own: Elasticsearch takes every row the model must accept, and what
-     each stream maps on the cluster is, field for field, what the schema gives.
+  F. The model's own fixtures (`SSOT/fixtures/valid`), as `byakugan_loader`,
+     into a namespace of their own: this identity can start a case,
+     Elasticsearch takes every row the model must accept, and what each stream
+     maps on the cluster is, field for field, what the schema gives.
+  G. What `byakugan_loader` may not do to the case it has just loaded: delete
+     or change a document, change a stream, or add a field by writing one.
 
 `--offline-selftest` runs only step A, the LOCAL half of step E (build the
 tree, build+write the local timeline, check the tree/count invariants) and the
@@ -313,6 +320,21 @@ def step_b_first_load(args, car_dir: str, out_dir: str) -> dict:
 
 
 # --------------------------------------------------------------------------- #
+# Step A2: a load before the templates are there.
+# --------------------------------------------------------------------------- #
+def step_a2_without_templates(args, car_dir: str, work_dir: str) -> None:
+    namespace = f"{args.namespace}bare"
+    _proof(f"step A2: a load without the templates, as {args.loader_user}, into the namespace {namespace}")
+    summary = load.run(car_dir, os.path.join(work_dir, "bare-out"), namespace, es_url=args.es_url,
+                       es_user=args.loader_user, es_password=args.loader_password, force=True)
+    _check(summary["status"] == "failed", f"step A2: load status={summary['status']!r} (expected 'failed')")
+    for name, st in sorted(summary["streams"].items()):
+        _check(st["failed"] == st["documents"] and "without this contract's templates" in "".join(st["errors"]),
+               f"step A2: stream {name}: {st}")
+    _proof(f"step A2 OK: refused for each of its {len(summary['streams'])} streams, with what to do about it")
+
+
+# --------------------------------------------------------------------------- #
 # Step C: the CAR-name alias + the rel edge, both live.
 # --------------------------------------------------------------------------- #
 def step_c_alias_and_field_proof(args, info: dict) -> None:
@@ -404,7 +426,7 @@ def step_d_idempotent_least_priv(args, car_dir: str, out_dir: str) -> dict:
               f"documents={st['documents']} (expected 100% already_present)")
     total_docs = sum(s["documents"] for s in summary["streams"].values())
     _proof(f"step D OK: {total_docs}/{total_docs} documents already_present via {args.loader_user} "
-          "(create_doc/create_index/read/view_index_metadata only) — 0 created, 0 failed")
+          "(least privilege) — 0 created, 0 failed")
     return summary
 
 
@@ -487,15 +509,15 @@ def _generated_mapping(stream: str) -> dict[str, str]:
             for path, es_type in _mapped(_template("component", component)["mappings"]["properties"]).items()}
 
 
-def step_f_fixtures(args, work_dir: str) -> None:
-    """As the superuser, like every first load of a namespace: the first document
-    of a stream sets its data_stream.* constants, a change of its mapping that
-    `logs_car_writer` may not make (docs/restructure-handover.md, section 8)."""
+def step_f_fixtures(args, work_dir: str) -> str:
+    """As the least-privilege identity, and the first load of a namespace. The
+    first document of a stream sets its data_stream.* constants, a change of its
+    mapping: that is what `logs_car_writer` has `auto_configure` for."""
     namespace = f"{args.namespace}fixtures"
-    _proof(f"step F: the model's fixtures, into the namespace {namespace}")
+    _proof(f"step F: the model's fixtures, as {args.loader_user}, into the namespace {namespace}")
     car_dir, n = fixture_tree(work_dir)
     summary = load.run(car_dir, os.path.join(work_dir, "fixtures-out"), namespace, es_url=args.es_url,
-                       es_user=args.es_user, es_password=args.es_password, force=True)
+                       es_user=args.loader_user, es_password=args.loader_password, force=True)
     _check(summary["status"] == "ok" and not summary["failures"],
            f"step F: load status={summary['status']!r}; failures={summary['failures']}")
     lookup = f"car-relationships-{namespace}"
@@ -510,6 +532,48 @@ def step_f_fixtures(args, work_dir: str) -> None:
         wrong = {path: (live.get(path), want.get(path)) for path in set(live) | set(want) if live.get(path) != want.get(path)}
         _check(not wrong, f"step F: {name}: the cluster and the schema differ, {{path: (cluster, schema)}}: {wrong}")
     _proof(f"step F OK: {n} fixtures taken, over {len(summary['streams'])} streams whose mappings are the schema's")
+    return namespace
+
+
+# --------------------------------------------------------------------------- #
+# Step G: what the least-privilege identity may not do.
+# --------------------------------------------------------------------------- #
+def step_g_guard_rails(args, namespace: str) -> None:
+    """Evidence stays as it was loaded: the role holds that, not the loader. The
+    lookup index is a plain index, and Elasticsearch lets whoever may create a
+    document in one add a field to its mapping too, so that is not tried there."""
+    _proof(f"step G: what {args.loader_user} may not do to {namespace}")
+    es_url = args.es_url.rstrip("/")
+    headers = {**load.auth_headers("", args.loader_user, args.loader_password), "Content-Type": "application/json"}
+    everything = json.dumps({"query": {"match_all": {}}})
+    stream, lookup = f"logs-car.process-{namespace}", f"car-relationships-{namespace}"
+    n = 0
+    for name, itself in ((stream, f"_data_stream/{stream}"), (lookup, lookup)):
+        _status, found, raw = _search(args, name, {"size": 1, "seq_no_primary_term": True}, args.es_user, args.es_password)
+        hits = ((found or {}).get("hits") or {}).get("hits") or []
+        _check(bool(hits), f"step G: {name} has no document: {raw[:300]!r}")
+        hit = hits[0]
+        doc = f"{hit['_index']}/_doc/{hit['_id']}"
+        seen = f"?if_seq_no={hit['_seq_no']}&if_primary_term={hit['_primary_term']}"
+        tries = [("DELETE", doc, None), ("PUT", doc + seen, json.dumps(hit["_source"])),
+                 ("POST", doc.replace("/_doc/", "/_update/"), json.dumps({"doc": {"message": "changed"}})),
+                 ("POST", f"{name}/_delete_by_query", everything), ("POST", f"{name}/_update_by_query", everything),
+                 ("DELETE", itself, None)]
+        if name == stream:
+            tries.append(("PUT", f"{name}/_mapping", json.dumps({"properties": {"unknown": {"type": "keyword"}}})))
+        for method, path, body in tries:
+            status, _parsed, raw = load.http_json(f"{es_url}/{path}", method, body, headers, load.ssl_context(None))
+            _check(status == 403, f"step G: {method} {path}: HTTP {status} (expected 403), body={raw[:300]!r}")
+        n += len(tries)
+        # a new document with a field the contract does not have: stored without it being mapped, or refused
+        before = _get(f"{es_url}/{name}/_mapping", args.es_user, args.es_password)[1]
+        body = json.dumps({**hit["_source"], "unknown": "x"})
+        status, _parsed, raw = load.http_json(f"{es_url}/{name}/_create/unknown?refresh=wait_for", "PUT", body, headers,
+                                              load.ssl_context(None))
+        _check(status == (201 if name == stream else 400), f"step G: a new document in {name}: HTTP {status}, body={raw[:300]!r}")
+        _check(_get(f"{es_url}/{name}/_mapping", args.es_user, args.es_password)[1] == before,
+               f"step G: a document added a field to the mapping of {name}")
+    _proof(f"step G OK: {n} requests refused, and no document adds a field")
 
 
 # --------------------------------------------------------------------------- #
@@ -527,7 +591,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--es-user", default="elastic", help="superuser for --setup + the first push (step B)")
     ap.add_argument("--es-password", default="")
     ap.add_argument("--loader-user", default="byakugan_loader",
-                    help="the least-privilege identity for the routine re-push (step D)")
+                    help="the least-privilege identity (steps A2, D, F and G)")
     ap.add_argument("--loader-password", default="")
     ap.add_argument("--namespace", default="e2e", help="the Elastic data-stream namespace to use")
     ap.add_argument("--work", default="", help="working directory (default: a fresh tempdir)")
@@ -570,12 +634,13 @@ def main(argv: list[str] | None = None) -> int:
 
     out_dir = os.path.join(work_dir, "out")
     try:
+        step_a2_without_templates(args, car_dir, work_dir)
         b_summary = step_b_first_load(args, car_dir, out_dir)
         step_c_alias_and_field_proof(args, info)
         step_c2_lookup_join_proof(args)
         d_summary = step_d_idempotent_least_priv(args, car_dir, out_dir)
         step_e_timeline_bytecompare(args, car_dir, work_dir)
-        step_f_fixtures(args, work_dir)
+        step_g_guard_rails(args, step_f_fixtures(args, work_dir))
     except (OSError, RuntimeError) as e:
         _fail(f"network/Elasticsearch error: {e}")
 
@@ -592,7 +657,8 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  re-push (2nd load):      {already}/{total_docs} already_present, as {args.loader_user} "
          "(least privilege)")
     print("  timeline:                byte-identical, local build vs --elastic")
-    print("  fixtures:                every valid row taken, every stream mapped as the schema says")
+    print(f"  fixtures:                every valid row taken as {args.loader_user}, every stream mapped as the schema says")
+    print(f"  least privilege:         {args.loader_user} starts a case, and cannot change or delete what is in it")
     return 0
 
 
