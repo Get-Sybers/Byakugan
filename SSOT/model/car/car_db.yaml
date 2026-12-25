@@ -1,0 +1,92 @@
+# A car.db: finished CAR as another producer hands it over. Anamnesis writes one for a memory
+# image, and the engine reads it (docs/Anamnesis-Interchange.md).
+#
+# This file is the source. The reader's column list is generated from it, and Anamnesis's store
+# takes the same list from the Go module generated here (go/carmodel):
+# python -m SSOT.utils.generator.build
+#
+# A car.db is a SQLite file with one table for each CAR object, named as the object. A table has
+# the key, then the header below, then the object's own fields (car/objects/), without the
+# fields the header already has.
+#
+# This header is not the stored row's (header.yaml). It carries what the memory producer knows
+# and the engine still has to resolve: the process ids and kernel addresses a link is made from,
+# and the plugin and image a row came from. The reader turns it into the stored header.
+#
+# A row of a car.db is read, never loaded into Elasticsearch, so no column here states a home.
+
+id: https://github.com/Get-Sybers/Byakugan/model/car/car_db
+name: car_car_db
+prefixes:
+  linkml: https://w3id.org/linkml/
+  car: https://github.com/Get-Sybers/Byakugan/model/car/
+default_prefix: car
+default_range: string
+imports:
+- linkml:types
+- header
+classes:
+  CarDbRow:
+    abstract: true
+    description: 'The start of a row in an object''s table of a car.db: its key, then its header,
+      in stored order.'
+    attributes:
+      event_id:
+        description: The row's number in its table. It is SQLite's own key, not a value of the
+          event.
+        identifier: true
+        range: integer
+      timestamp:
+        description: When the event happened, in UTC. Empty for a thing memory holds with no time.
+      car_action:
+        description: 'What happened: one action of the object''s own vocabulary.'
+      guid:
+        description: The row's identity, made from the kernel address of the thing it is about,
+          such as proc-<hex> for a process.
+      owning_pid:
+        description: The process id of the process the row belongs to. Ids are reused, so it is a
+          hint, not an identity.
+        range: Any
+        any_of:
+        - range: integer
+        - range: string
+      owning_offset:
+        description: The kernel address of the process the row belongs to. It is a number, or
+          text where it is above the largest signed 64-bit number.
+        range: Any
+        any_of:
+        - range: integer
+        - range: string
+      owning_guid:
+        description: The guid of the process the row belongs to, where the producer resolved it.
+      parent_pid:
+        description: For a process, the process id of its parent. Ids are reused, so it is a hint,
+          not an identity.
+        range: Any
+        any_of:
+        - range: integer
+        - range: string
+      parent_guid:
+        description: For a process, the guid of its parent, where the producer resolved it.
+      link_confidence:
+        description: How the producer resolved the row's owner or parent. Only a definitive link is
+          handed on; the engine makes the others again itself.
+        range: LinkConfidence
+      source_plugin:
+        description: The producer's plugin that gave the record.
+      source_image:
+        description: The memory image the record was read from.
+      native:
+        description: The record's own fields that the model has no column for, as JSON text.
+  CarDbImageContext:
+    description: What a plugin gave that has no place in the model, such as the image's version.
+      The producer keeps it beside the events, and the engine does not read it.
+    annotations:
+      car_db_table: image_context
+    attributes:
+      source_image:
+        description: The memory image the record was read from.
+      source_plugin:
+        description: The producer's plugin that gave the record.
+      record:
+        description: The record, as JSON text.

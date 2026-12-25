@@ -1,32 +1,18 @@
-"""The Anamnesis interchange contract (docs/Anamnesis-Interchange.md): the CAR
-object model both repos must agree on, and the `readers.load_anamnesis_car`
-translation from Anamnesis's own `car.db` schema into this store's event
-shape. Two drift guards:
+"""The Anamnesis interchange contract (docs/Anamnesis-Interchange.md): how a
+`car.db`, the finished CAR Anamnesis writes for a memory image, becomes this
+store's events.
 
-  (a) the CAR object model — the one the engine embeds
-      (`go/internal/carmodel/car_model.json`, written from the pinned
-      `SSOT/model/sources/car` submodule) vs.
-      `tests/fixtures/anamnesis_car_data_model.json` (a committed COPY of
-      Anamnesis's own embedded, statically-compiled copy of the same model,
-      `internal/carmodel/car_data_model.json`) — must match exactly, in
-      both directions: an object or a field/action added or removed on
-      EITHER side fails this test until the fixture is refreshed;
-  (b) the translation itself — a fixture `car.db` built with ANAMNESIS's
-      OWN schema (the documented header + the fixture model's fields, never
-      byakugan's own store.py schema, which differs — see store.py's
-      `HEADER`) is translated by `readers.load_anamnesis_car`, then the
-      SAME file is run through the full per-file pipeline passthrough
-      (`pipeline.process_file`), and every documented translation rule is
-      asserted against both the translated events and the exported
-      `car_<object>.jsonl` / `car_relationships.jsonl`.
+The shape of a `car.db` is the schema's (`SSOT/model/car/car_db.yaml`, and the
+objects' own fields). Both repositories take it from there: the reader here
+from the model the engine embeds, and Anamnesis's store from the Go module
+generated beside it (`go/carmodel`), which it imports at a pinned version.
+Neither keeps a copy, so there is no copy to compare: these tests build a
+`car.db` as the schema describes it and hold the translation to it.
 
-Fixture source: github.com/Get-Sybers/Anamnesis,
-internal/carmodel/car_data_model.json, pinned at commit
-afb06ae7a97d6acb18da88f5b0b7ef52bc6c0d88 (afb06ae). Refresh
-tests/fixtures/anamnesis_car_data_model.json by re-copying that file
-VERBATIM from a current Anamnesis checkout whenever either side's CAR model
-changes (a car submodule pin bump on either repo) — this test fails until
-you do. See docs/Anamnesis-Interchange.md "Drift guards".
+- every documented translation rule, on the reader's events
+  (`readers.load_anamnesis_car`);
+- the same file through the full per-file pipeline (`pipeline.process_file`),
+  asserted on the exported `car_<object>.jsonl` / `car_relationships.jsonl`.
 """
 from __future__ import annotations
 
@@ -34,59 +20,48 @@ import json
 import os
 import sqlite3
 
-from engine import carmodel, pipeline, readers, superset
-
-_FIXTURES = os.path.join(os.path.dirname(__file__), "fixtures")
-_MODEL_FIXTURE = os.path.join(_FIXTURES, "anamnesis_car_data_model.json")
-
-# Anamnesis's car.db header, VERBATIM from internal/store/store.go's `header`
-# var — the 12 columns every one of its 13 CAR object tables carries ahead of
-# its own CAR properties (plus the `event_id` SQLite autoincrement PK, which
-# is not one of these 12 but is present on every table too).
-_ANAMNESIS_HEADER = ["timestamp", "car_action", "guid", "owning_pid", "owning_offset",
-                     "owning_guid", "parent_pid", "parent_guid", "link_confidence",
-                     "source_plugin", "source_image", "native"]
+from engine import pipeline, readers, superset
+from SSOT.utils import tree
 
 
-def _load_fixture_model() -> dict:
-    """{object: {"fields": [...], "actions": [...]}} from the committed
-    Anamnesis car_data_model.json fixture — same shape as carmodel.load()."""
-    with open(_MODEL_FIXTURE, encoding="utf-8") as fh:
-        doc = json.load(fh)
-    out = {}
-    for o in doc["objects"]:
-        name = o["name"][0] if isinstance(o["name"], list) else o["name"]
-        out[name] = {"fields": list(o["fields"]), "actions": list(o["actions"])}
-    return out
+def _shape() -> dict:
+    """The shape of a car.db, as generated from the schema: {"key", "header", "tables"}."""
+    with open(tree.GO_MODEL, encoding="utf-8") as fh:
+        return json.load(fh)["car_db"]
 
 
-def _anamnesis_cols(obj: str, model: dict) -> list:
-    """store.go's `cols()`: the header, then the object's own CAR fields,
-    minus any that collide with a header name (process's `guid`/`parent_guid`
-    are already header columns)."""
-    header_set = set(_ANAMNESIS_HEADER)
-    return list(_ANAMNESIS_HEADER) + [f for f in model[obj]["fields"] if f not in header_set]
+def _columns(obj: str) -> list:
+    """The columns of an object's table after its key, as Anamnesis's store
+    lays them out (`cols()` in internal/store/store.go): the header, then the
+    object's own fields in alphabetical order, without those the header
+    already has (a process's `guid` and `parent_guid`)."""
+    header = _shape()["header"]
+    with open(tree.GO_MODEL, encoding="utf-8") as fh:
+        fields = next(o["fields"] for o in json.load(fh)["objects"] if o["name"] == obj)
+    return header + sorted(f for f in fields if f not in header)
 
 
-def _make_anamnesis_car_db(path: str, model: dict, tables: dict) -> None:
-    """A car.db with ANAMNESIS's exact schema (`event_id` PK + `_anamnesis_cols()`
-    per object table, derived from the FIXTURE model — never byakugan's own
-    store.py) + the `image_context` side table, populated with `tables`
-    ({object: [{col: val, ...}, ...]}) plus one synthetic image_context row."""
+def _make_anamnesis_car_db(path: str, tables: dict, extra: dict | None = None) -> None:
+    """A car.db of the schema's shape, populated with `tables` ({object:
+    [{column: value, ...}, ...]}), plus one row in each table that is not an
+    object's. `extra` adds columns the schema does not have ({object: [name]})."""
+    shape = _shape()
     conn = sqlite3.connect(path)
     for obj, rows in tables.items():
-        cols = _anamnesis_cols(obj, model)
-        coldefs = ", ".join(f'"{c}"' for c in cols)
-        conn.execute(f'CREATE TABLE "{obj}" (event_id INTEGER PRIMARY KEY, {coldefs})')
+        cols = _columns(obj) + (extra or {}).get(obj, [])
+        for row in rows:
+            assert set(row) <= set(cols), sorted(set(row) - set(cols))    # a typo here would go unseen
         colsql = ", ".join(f'"{c}"' for c in cols)
+        conn.execute(f'CREATE TABLE "{obj}" ({shape["key"]} INTEGER PRIMARY KEY, {colsql})')
         placeholders = ", ".join("?" for _ in cols)
         for row in rows:
             conn.execute(f'INSERT INTO "{obj}" ({colsql}) VALUES ({placeholders})',
                         [row.get(c) for c in cols])
-    # the raw-output side table for plugins with no CAR map — never translated
-    conn.execute("CREATE TABLE image_context (source_image TEXT, source_plugin TEXT, record TEXT)")
-    conn.execute("INSERT INTO image_context VALUES (?, ?, ?)",
-                ("IMG-7", "cmdline", json.dumps({"raw": "some non-CAR plugin output"})))
+    # what a plugin gave that has no place in the model: never translated
+    for table, cols in shape["tables"].items():
+        conn.execute(f'CREATE TABLE "{table}" ({", ".join(f"{c} TEXT" for c in cols)})')
+        conn.execute(f'INSERT INTO "{table}" VALUES ({", ".join("?" for _ in cols)})',
+                    [f"some {c}" for c in cols])
     conn.commit()
     conn.close()
 
@@ -138,49 +113,13 @@ def _fixture_tables() -> dict:
 
 
 # --------------------------------------------------------------------------- #
-# (a) model pin
-# --------------------------------------------------------------------------- #
-def test_car_model_matches_the_anamnesis_fixture_exactly():
-    live = carmodel.load()
-    fixture = _load_fixture_model()
-
-    live_objs, fixture_objs = set(live), set(fixture)
-    assert live_objs == fixture_objs, (
-        "the engine's embedded CAR model and tests/fixtures/anamnesis_car_data_model.json disagree "
-        f"on the CAR OBJECT SET — byakugan-only: {sorted(live_objs - fixture_objs)}, "
-        f"fixture-only: {sorted(fixture_objs - live_objs)}. Refresh "
-        "tests/fixtures/anamnesis_car_data_model.json from a current Anamnesis checkout "
-        "(internal/carmodel/car_data_model.json) once both repos pin the same car submodule "
-        "revision — see docs/Anamnesis-Interchange.md 'Drift guards'. This test intentionally "
-        "fails until that refresh is a conscious, reviewed act.")
-
-    problems = []
-    for obj in sorted(live_objs & fixture_objs):
-        lf, ff = set(live[obj]["fields"]), set(fixture[obj]["fields"])
-        la, fa = set(live[obj]["actions"]), set(fixture[obj]["actions"])
-        if lf != ff:
-            problems.append(f"{obj}: FIELDS differ — byakugan-only {sorted(lf - ff)}, "
-                            f"fixture-only {sorted(ff - lf)}")
-        if la != fa:
-            problems.append(f"{obj}: ACTIONS differ — byakugan-only {sorted(la - fa)}, "
-                            f"fixture-only {sorted(fa - la)}")
-    assert not problems, (
-        "the engine's embedded CAR model and the Anamnesis fixture disagree per-object:\n  "
-        + "\n  ".join(problems) +
-        "\nRefresh tests/fixtures/anamnesis_car_data_model.json from a current Anamnesis "
-        "checkout (internal/carmodel/car_data_model.json) — see "
-        "docs/Anamnesis-Interchange.md 'Drift guards'.")
-
-
-# --------------------------------------------------------------------------- #
-# (b) translation contract — readers.load_anamnesis_car in isolation
+# the translation: readers.load_anamnesis_car in isolation
 # --------------------------------------------------------------------------- #
 def test_load_anamnesis_car_translation_rules(tmp_path):
-    model = _load_fixture_model()
     image_dir = tmp_path / "memory" / "IMG-7"
     image_dir.mkdir(parents=True)
     car_db = str(image_dir / "car.db")
-    _make_anamnesis_car_db(car_db, model, _fixture_tables())
+    _make_anamnesis_car_db(car_db, _fixture_tables())
 
     events = readers.load_anamnesis_car(car_db)
     assert len(events) == 4                              # image_context is never translated
@@ -188,9 +127,9 @@ def test_load_anamnesis_car_translation_rules(tmp_path):
     p1, p2, m1, d1 = (by_guid[_P1_GUID], by_guid[_P2_GUID],
                      by_guid[_M1_GUID], by_guid[_D1_GUID])
 
-    # event_id (Anamnesis's own SQLite PK) is dropped, never carried through
+    # the key (Anamnesis's own SQLite row number) is dropped, never carried through
     for ev in (p1, p2, m1, d1):
-        assert "event_id" not in ev
+        assert _shape()["key"] not in ev
 
     # car_object = the table name; car_action passes through verbatim
     assert p1["car_object"] == "process" and p1["car_action"] == "create"
@@ -250,8 +189,23 @@ def test_load_anamnesis_car_translation_rules(tmp_path):
     assert p2["user"] == "bob"
 
 
+def test_the_reader_takes_the_shape_of_a_car_db_from_the_schema(tmp_path):
+    """What is a header column, and which table is not an object's, is the
+    schema's to say. A column it does not know is a property of the object,
+    as it always was; the plugin and image columns never come through as one."""
+    car_db = str(tmp_path / "car.db")
+    tables = {"driver": [{"car_action": "load", "guid": _D1_GUID, "source_plugin": "modules",
+                          "source_image": "IMG-7", "owning_offset": "18446735827372048448",
+                          "native": "{}", "image_path": "a.sys", "newer_column": "kept"}]}
+    _make_anamnesis_car_db(car_db, tables, extra={"driver": ["newer_column"]})
+    (event,) = readers.load_anamnesis_car(car_db)
+    assert event["image_path"] == "a.sys" and event["newer_column"] == "kept"
+    assert event["owning_offset"] == "18446735827372048448"        # above a signed 64-bit number: text
+    assert not {"source_plugin", "source_image", _shape()["key"]} & set(event)
+
+
 # --------------------------------------------------------------------------- #
-# (b) translation contract — the FULL pipeline passthrough
+# the translation: the FULL pipeline passthrough
 # --------------------------------------------------------------------------- #
 def test_anamnesis_passthrough_survives_the_full_pipeline(tmp_path):
     """readers.load_anamnesis_car feeds `pipeline.process_file` (the "name ==
@@ -268,11 +222,10 @@ def test_anamnesis_passthrough_survives_the_full_pipeline(tmp_path):
     parent link at all (ppid 4 matches no process in this source): an honest
     null, untouched either way.
     """
-    model = _load_fixture_model()
     image_dir = tmp_path / "memory" / "IMG-7"
     image_dir.mkdir(parents=True)
     car_db = str(image_dir / "car.db")
-    _make_anamnesis_car_db(car_db, model, _fixture_tables())
+    _make_anamnesis_car_db(car_db, _fixture_tables())
 
     out_dir = str(tmp_path / "out")
     result = pipeline.process_file(car_db, out_dir)

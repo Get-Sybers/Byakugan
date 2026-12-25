@@ -10,7 +10,8 @@ row header ([`car/header.yaml`](car/header.yaml)), the 13 CAR objects
 ([`car/objects/`](car/objects/)), each with its fields and its actions, and
 the relationship, inferred-node and content-node rows
 ([`relationships/rows.yaml`](relationships/rows.yaml)), with where each
-column and field goes in Elasticsearch. A field, a closed set of values or the
+column and field goes in Elasticsearch. It also holds the shape of a `car.db`
+([`car/car_db.yaml`](car/car_db.yaml)), the finished CAR Anamnesis hands over. A field, a closed set of values or the
 Elasticsearch home of a field is written there and nowhere else.
 
 ```sh
@@ -49,6 +50,11 @@ One module per file. The root, `byakugan.yaml`, only imports them.
   (`car_relationships.jsonl`), and its columns are in stored order. Each column
   states its home and its type; the class states its data stream, its dataset
   and how a document's id is made from its columns.
+- **A `car.db` is a class too**: `CarDbRow`, the key and header each object's
+  table starts with, and a class with a `car_db_table` annotation for a table
+  that is not an object's. It is read, not loaded into Elasticsearch, so its
+  columns state no home. The reader here and Anamnesis's store both take it
+  from what is generated.
 - **A header column states its home and its type** (`ecs_field`, `es_type`),
   on the column, in `car/header.yaml`. An object may add to a column's home
   for its own rows (`ecs_also`, `ecs_fallback`, `ecs_note`), on the column, in
@@ -69,6 +75,7 @@ One module per file. The root, `byakugan.yaml`, only imports them.
 | --- | --- | --- |
 | `car_object` | class | the object's name on a row and in file and stream names |
 | `car_rows` | class | for a row that is not an object's: its name in its file's name, `car_<name>.jsonl` |
+| `car_db_table` | class | for a table of a `car.db` that is not an object's: its name |
 | `es_data_stream` | class | the data stream its rows are loaded into |
 | `es_dataset` | class | for a row that is not an object's: its dataset, `car.<short name>` |
 | `es_document_id`, `es_document_id_note` | class | for a row that is not an object's: how a document's id is made from its columns, and why |
@@ -129,6 +136,7 @@ SSOT/model/
 ├── byakugan.yaml                    THE SOURCE: the schema's root, which imports its modules
 ├── car/
 │   ├── header.yaml                  the row header (source)
+│   ├── car_db.yaml                  the shape of a car.db, finished CAR from Anamnesis (source)
 │   └── objects/<object>.yaml        one module per CAR object (13) (source)
 ├── superset/
 │   ├── model-objects.yml            the CAR + ATT&CK object catalogue (38)

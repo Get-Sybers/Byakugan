@@ -1,7 +1,8 @@
 // Package carmodel is the model the engine stores rows by: the row header,
-// the CAR objects in model order, each with its fields and its actions, and
-// the columns of the rows that are not an object's (a relationship, an
-// inferred node, a content node).
+// the CAR objects in model order, each with its fields and its actions, the
+// columns of the rows that are not an object's (a relationship, an inferred
+// node, a content node), and the shape of a car.db (finished CAR from another
+// producer).
 //
 // car_model.json is generated from the schema in SSOT/model/
 // (`python -m SSOT.utils.generator.build`), and `make drift` fails if it
@@ -34,6 +35,15 @@ type Model struct {
 	objects []Object
 	index   map[string]int
 	rows    map[string][]string
+	carDB   CarDB
+}
+
+// CarDB is the shape of a car.db: a table for each object, each row starting
+// with Key and then Header, and the other tables, by name.
+type CarDB struct {
+	Key    string
+	Header []string
+	Tables map[string][]string
 }
 
 var (
@@ -77,7 +87,11 @@ func parse(data []byte) (*Model, error) {
 	if err != nil {
 		return nil, fmt.Errorf("carmodel: %w", err)
 	}
-	m := &Model{header: header, index: make(map[string]int, len(list)), rows: rows}
+	carDB, err := carDBShape(doc)
+	if err != nil {
+		return nil, fmt.Errorf("carmodel: %w", err)
+	}
+	m := &Model{header: header, index: make(map[string]int, len(list)), rows: rows, carDB: carDB}
 	for i, ov := range list {
 		o, ok := ov.(*pyjson.Object)
 		if !ok {
@@ -113,14 +127,48 @@ func rowColumns(doc *pyjson.Object) (map[string][]string, error) {
 	if !ok || byName.Len() == 0 {
 		return nil, fmt.Errorf("the model has no rows")
 	}
+	return columnsByName("rows", byName)
+}
+
+// carDBShape reads the shape of a car.db.
+func carDBShape(doc *pyjson.Object) (CarDB, error) {
+	listed, _ := doc.Get("car_db")
+	o, ok := listed.(*pyjson.Object)
+	if !ok {
+		return CarDB{}, fmt.Errorf("the model has no car_db")
+	}
+	keyed, _ := o.Get("key")
+	key, _ := keyed.(string)
+	header, err := names(o, "header")
+	if err != nil {
+		return CarDB{}, fmt.Errorf("car_db: %w", err)
+	}
+	if key == "" || len(header) == 0 {
+		return CarDB{}, fmt.Errorf("car_db: a row has a key and a header")
+	}
+	var tables map[string][]string
+	if listed, ok := o.Get("tables"); ok {
+		byName, ok := listed.(*pyjson.Object)
+		if !ok {
+			return CarDB{}, fmt.Errorf("car_db: tables is not an object")
+		}
+		if tables, err = columnsByName("car_db tables", byName); err != nil {
+			return CarDB{}, err
+		}
+	}
+	return CarDB{Key: key, Header: header, Tables: tables}, nil
+}
+
+// columnsByName reads an object of column lists; what says of what, in an error.
+func columnsByName(what string, byName *pyjson.Object) (map[string][]string, error) {
 	out := make(map[string][]string, byName.Len())
 	for _, name := range byName.Keys() {
 		columns, err := names(byName, name)
 		if err != nil {
-			return nil, fmt.Errorf("rows: %w", err)
+			return nil, fmt.Errorf("%s: %w", what, err)
 		}
 		if len(columns) == 0 {
-			return nil, fmt.Errorf("rows: %s has no columns", name)
+			return nil, fmt.Errorf("%s: %s has no columns", what, name)
 		}
 		out[name] = columns
 	}
@@ -167,6 +215,9 @@ func (m *Model) InHeader(name string) bool {
 // file they are written to. It is nil for a name the model does not have (the
 // caller must not mutate).
 func (m *Model) Rows(name string) []string { return m.rows[name] }
+
+// CarDB returns the shape of a car.db (the caller must not mutate).
+func (m *Model) CarDB() CarDB { return m.carDB }
 
 // Objects returns every object in model order (the caller must not mutate).
 func (m *Model) Objects() []Object { return m.objects }

@@ -37,28 +37,50 @@ func TestLoadEmbeddedModel(t *testing.T) {
 	if m.Rows("no_such_rows") != nil {
 		t.Error(`Rows("no_such_rows"): reported present`)
 	}
+	db := m.CarDB()
+	if db.Key == "" || len(db.Header) == 0 || len(db.Tables) == 0 {
+		t.Errorf("CarDB: key %q, %d header columns, %d other tables: want some of each", db.Key, len(db.Header), len(db.Tables))
+	}
 }
 
+// Each broken model is refused for its own fault: everything before the fault
+// is sound, and the error says what is wrong.
 func TestParseRejectsBrokenModels(t *testing.T) {
-	cases := map[string]string{
-		"not json":           `{`,
-		"not an object":      `[]`,
-		"no objects":         `{"objects": []}`,
-		"unnamed object":     `{"objects": [{"fields": ["a"]}]}`,
-		"duplicate name":     `{"objects": [{"name": "file"}, {"name": "file"}]}`,
-		"fields not a list":  `{"objects": [{"name": "file", "fields": "a"}]}`,
-		"field not a string": `{"objects": [{"name": "file", "fields": ["a", 1]}]}`,
-		"no rows":            `{"header": ["guid"], "objects": [{"name": "file"}]}`,
-		"rows without columns": `{"header": ["guid"], "objects": [{"name": "file"}],
-			"rows": {"relationships": []}}`,
-		"a column not a string": `{"header": ["guid"], "objects": [{"name": "file"}],
-			"rows": {"relationships": ["timestamp", 1]}}`,
+	const (
+		header  = `"header": ["guid"]`
+		objects = `"objects": [{"name": "file", "fields": ["a"], "actions": ["create"]}]`
+		rows    = `"rows": {"relationships": ["timestamp"]}`
+		carDB   = `"car_db": {"key": "event_id", "header": ["guid"], "tables": {"side": ["a"]}}`
+	)
+	if _, err := parse([]byte("{" + header + "," + objects + "," + rows + "," + carDB + "}")); err != nil {
+		t.Fatalf("the sound model the cases are made from: %v", err)
 	}
-	for name, doc := range cases {
-		if _, err := parse([]byte(doc)); err == nil {
-			t.Errorf("%s: parse accepted %s", name, doc)
-		} else if !strings.HasPrefix(err.Error(), "carmodel: ") {
-			t.Errorf("%s: error %q does not name the package", name, err)
+	cases := []struct{ name, doc, want string }{
+		{"not json", `{`, ""},
+		{"not an object", `[]`, "is not an object"},
+		{"no objects", `{"objects": []}`, "has no objects"},
+		{"no header", "{" + objects + "}", "has no header"},
+		{"no rows", "{" + header + "," + objects + "}", "has no rows"},
+		{"rows without columns", "{" + header + "," + objects + `, "rows": {"relationships": []}}`, "relationships has no columns"},
+		{"a column not a string", "{" + header + "," + objects + `, "rows": {"relationships": ["timestamp", 1]}}`, "relationships[1] is not a string"},
+		{"no car_db", "{" + header + "," + objects + "," + rows + "}", "has no car_db"},
+		{"car_db without a key", "{" + header + "," + objects + "," + rows + `, "car_db": {"header": ["guid"]}}`, "a key and a header"},
+		{"car_db without a header", "{" + header + "," + objects + "," + rows + `, "car_db": {"key": "event_id"}}`, "a key and a header"},
+		{"a car_db table without columns", "{" + header + "," + objects + "," + rows + `, "car_db": {"key": "k", "header": ["a"], "tables": {"side": []}}}`, "side has no columns"},
+		{"unnamed object", "{" + header + "," + rows + "," + carDB + `, "objects": [{"fields": ["a"]}]}`, "object 0 has no name"},
+		{"duplicate name", "{" + header + "," + rows + "," + carDB + `, "objects": [{"name": "file"}, {"name": "file"}]}`, "is listed twice"},
+		{"fields not a list", "{" + header + "," + rows + "," + carDB + `, "objects": [{"name": "file", "fields": "a"}]}`, "fields is not a list"},
+		{"field not a string", "{" + header + "," + rows + "," + carDB + `, "objects": [{"name": "file", "fields": ["a", 1]}]}`, "fields[1] is not a string"},
+	}
+	for _, c := range cases {
+		_, err := parse([]byte(c.doc))
+		switch {
+		case err == nil:
+			t.Errorf("%s: parse accepted %s", c.name, c.doc)
+		case !strings.HasPrefix(err.Error(), "carmodel: "):
+			t.Errorf("%s: error %q does not name the package", c.name, err)
+		case !strings.Contains(err.Error(), c.want):
+			t.Errorf("%s: error %q does not say %q", c.name, err, c.want)
 		}
 	}
 }

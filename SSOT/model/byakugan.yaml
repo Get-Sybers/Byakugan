@@ -11,7 +11,8 @@ id: https://github.com/Get-Sybers/Byakugan/model
 name: byakugan
 version: 1.0.0
 description: The CAR row header and the 13 CAR objects, and the rows of the relationship timeline,
-  with where each column and field goes in Elasticsearch.
+  with where each column and field goes in Elasticsearch; and the header of a car.db, the finished
+  CAR another producer hands over.
 prefixes:
   linkml: https://w3id.org/linkml/
   car: https://github.com/Get-Sybers/Byakugan/model/car/
@@ -20,6 +21,7 @@ default_range: string
 imports:
 - linkml:types
 - car/header
+- car/car_db
 - car/objects/authentication
 - car/objects/driver
 - car/objects/email

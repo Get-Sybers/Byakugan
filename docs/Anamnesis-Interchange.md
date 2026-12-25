@@ -24,17 +24,24 @@ original Python `store.py` this repo's own `go/internal/store` also
 descends from) is **one SQLite table per CAR object** (all 13 — populated or
 not), each named **exactly** the CAR object name (`process`, `module`,
 `file`, ...). Every table carries the same 12-column header ahead of that
-object's own CAR properties (`internal/store/store.go`'s `header` var,
-quoted verbatim):
+object's own CAR properties:
 
 ```text
 timestamp · car_action · guid · owning_pid · owning_offset · owning_guid ·
 parent_pid · parent_guid · link_confidence · source_plugin · source_image · native
 ```
 
-(plus a `event_id INTEGER PRIMARY KEY` SQLite autoincrement column ahead of
-even that, store.go's `cols()` — never a CAR value, Anamnesis's own row
-identity.) A column that collides with an object's own CAR field name
+(plus an `event_id INTEGER PRIMARY KEY` SQLite autoincrement column ahead of
+even that — never a CAR value, Anamnesis's own row identity.)
+
+**This shape is written once, in the schema**:
+[`SSOT/model/car/car_db.yaml`](../SSOT/model/car/car_db.yaml) has the key, the
+header with what each column means and may hold, and the side table below.
+Neither side writes the list out: the reader here takes it from the model the
+engine embeds, and Anamnesis's store takes it from the Go module generated
+beside it (`go/carmodel`, `CarDBKey`, `CarDBHeader` and `CarDBTable`), at the
+version its `go.mod` pins.
+ A column that collides with an object's own CAR field name
 (`process.guid`, `process.parent_guid`) is not duplicated — `cols()` is the
 header followed by the object's fields **minus** whichever of them the
 header already supplies.
@@ -212,36 +219,34 @@ What actually happens, precisely (verified by
 
 ## Drift guards
 
-Two tests hold this contract to the evidence, not to memory of it:
+**There is no second copy to drift.** The CAR model and the shape of a `car.db`
+are Byakugan's, written once in the schema (`SSOT/model/`). Anamnesis imports
+both from `github.com/Get-Sybers/Byakugan/go/carmodel`, which is generated from
+that schema, at the version its `go.mod` pins, and keeps no copy. A change to
+either reaches Anamnesis when it raises the pin. (It used to embed its own
+copy of the model, and this repository a copy of that copy, with a test to
+compare the two.)
 
-- `tests/test_anamnesis_interchange.py::test_car_model_matches_the_anamnesis_fixture_exactly`
-  — **Byakugan owns the CAR model** (`SSOT/model/car/objects` — the CAR + ATT&CK
-  superset; the engine embeds it as `go/internal/carmodel/car_model.json`,
-  written from the pinned submodules). Anamnesis is a producer that **conforms** to it, embedding a
-  copy in `internal/carmodel/car_data_model.json`. This test holds the
-  producer's copy to Byakugan's model:
-  [`tests/fixtures/anamnesis_car_data_model.json`](../tests/fixtures/anamnesis_car_data_model.json)
-  (a committed copy of the producer's embedded model) must match
-  the engine's embedded model **exactly**, in **both** directions — object set
-  and every object's field/action set. If they diverge, Anamnesis has drifted
-  from the model it must conform to; refresh the fixture only once Anamnesis is
-  re-aligned (`cp <anamnesis>/internal/carmodel/car_data_model.json
-  tests/fixtures/anamnesis_car_data_model.json`) — the assertion messages say
-  so.
+What is left to hold is the translation, and that the shape is what both
+sides think it is:
+
+- `tests/test_schema.py::test_the_rows_of_a_car_db_start_as_the_schema_says`
+  holds the rows the tests below are made of to the schema's `CarDbRow`.
+- `tests/test_anamnesis_interchange.py::test_the_reader_takes_the_shape_of_a_car_db_from_the_schema`
+  holds the reader to it: a header column is never a property of the object,
+  and a column the schema does not have always is.
 - `tests/test_anamnesis_interchange.py::test_load_anamnesis_car_translation_rules`
   and `::test_anamnesis_passthrough_survives_the_full_pipeline` — a fixture
-  `car.db` built with Anamnesis's **exact** schema (derived from the pinned
-  fixture model + the header quoted above, never from Byakugan's own
-  `store.py`) exercises every translation rule above, then the full
+  `car.db` of the schema's shape exercises every translation rule above, then the full
   `pipeline.process_file` passthrough, asserting the minted
   guids/`owning_guid`/`parent_guid` survive into `car_<object>.jsonl` and
   that `car_relationships.jsonl`'s edges reference them.
 
 **The rule: Byakugan owns the CAR model; a change to it, or to how either
 side reads/writes it, is a change to this contract.**
-A Byakugan change to `readers.py`'s translation, to the CAR header either
-store uses, or to `enrich.py`'s owner/parent cascade; or an Anamnesis change
-to `store.go`'s header, `ProcGUID`, or its own enrichment's confidence
-tiering — each is a change here, and the two tests above are how it gets
-caught instead of silently drifting. Update this document in the same
-change.
+A change to the shape of a `car.db` is a change to `car_db.yaml`, followed by
+a raise of the pin in Anamnesis. A Byakugan change to the reader's translation
+(`go/anamnesis`) or to enrichment's owner/parent cascade, or an Anamnesis
+change to `ProcGUID` or to its own enrichment's confidence tiering, is a
+change here too, and the tests above are how it gets caught instead of
+silently drifting. Update this document in the same change.

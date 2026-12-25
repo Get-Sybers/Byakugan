@@ -149,9 +149,9 @@ tools:
     transport: json
     no_class: memory domain — no artefact class in the seed yet; byakugan
       reads the car.db interchange (readers.load_anamnesis_car), not a lane
-    # the CAR-event interchange record byakugan actually reads (anamnesis
-    # internal/normalize/normalize.go:288 + internal/store/store.go:81;
-    # go/anamnesis:47-52 _ANAMNESIS_HEADER)
+    # the CAR-event interchange record byakugan actually reads: the header of
+    # a car.db (SSOT/model/car/car_db.yaml; tests/test_schema.py holds this
+    # list to it), with where anamnesis sets each column
     fields:
     - {name: car_object, type: string, at: "anamnesis internal/normalize/normalize.go:296"}
     - {name: car_action, type: string, at: "anamnesis internal/normalize/normalize.go:297"}

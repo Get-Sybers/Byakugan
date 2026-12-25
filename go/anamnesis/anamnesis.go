@@ -18,19 +18,11 @@ import (
 
 	_ "modernc.org/sqlite" // pure-Go SQLite driver (no cgo)
 
+	"github.com/Get-Sybers/Byakugan/go/internal/carmodel"
 	"github.com/Get-Sybers/Byakugan/go/internal/markers"
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
 	"github.com/Get-Sybers/Byakugan/go/internal/record"
 )
-
-// header is the car.db columns that feed the event header. Every other column
-// is a property of the object.
-var header = map[string]bool{
-	"timestamp": true, "car_action": true, "guid": true, "owning_pid": true,
-	"owning_offset": true, "owning_guid": true, "parent_pid": true,
-	"parent_guid": true, "link_confidence": true, "source_plugin": true,
-	"source_image": true, "native": true, "event_id": true,
-}
 
 // Load returns the events of carDB, table by table in the order the tables
 // were created and row by row. imageName is the source host of a row that
@@ -72,21 +64,32 @@ func quote(name string) string {
 }
 
 func load(db *sql.DB, imageName string) ([]*pyjson.Object, error) {
+	model, err := carmodel.Load()
+	if err != nil {
+		return nil, err
+	}
+	shape := model.CarDB()
+	// The key and the header feed the event header (event, below). Every other
+	// column of an object's table is a property of the object.
+	header := map[string]bool{shape.Key: true}
+	for _, column := range shape.Header {
+		header[column] = true
+	}
 	tables, err := strings1(db, "SELECT name FROM sqlite_master WHERE type='table'")
 	if err != nil {
 		return nil, err
 	}
 	var events []*pyjson.Object
 	for _, table := range tables {
-		if table == "image_context" {
-			continue
+		if _, other := shape.Tables[table]; other {
+			continue // not an object's: what a plugin gave that has no place in the model
 		}
 		rows, err := tableRows(db, table)
 		if err != nil {
 			return nil, fmt.Errorf("table %s: %w", table, err)
 		}
 		for n, row := range rows {
-			ev, err := event(table, row, imageName)
+			ev, err := event(table, row, imageName, header)
 			if err != nil {
 				return nil, fmt.Errorf("table %s row %d: %w", table, n+1, err)
 			}
@@ -187,8 +190,9 @@ func present(v pyjson.Value) bool {
 }
 
 // event translates one car.db row into an event, one to one: nothing is mapped
-// again and nothing derived again.
-func event(table string, row *pyjson.Object, imageName string) (*pyjson.Object, error) {
+// again and nothing derived again. header names the columns that are not
+// properties of the object.
+func event(table string, row *pyjson.Object, imageName string, header map[string]bool) (*pyjson.Object, error) {
 	get := func(k string) pyjson.Value {
 		v, _ := row.Get(k)
 		return v
