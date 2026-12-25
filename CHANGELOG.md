@@ -71,6 +71,16 @@ All notable changes are documented here, following
   or `--car-dir` (the behaviour hits). The bundles are byte-identical.
   `scripts/e2e_elastic.py` builds its tree and its timelines with the engine
   too, and its workflow builds the engine first.
+- The generators no longer import the Python engine either. The stored
+  header and the relationship columns come from the projection contract, the
+  relationship rules from `SSOT/model/relationships/`, the routes from the
+  IR. The generators' own support code moved under `SSOT/utils/generator/`:
+  the id recipe (`ids.py`), the IR map reader (`mappings/`), the spindle
+  registry and its snapshot (`spindle.py`), and the L1-physical DDL
+  renderer, split out of `l1physical.py` as `l1physical_ddl.py`
+  (`python -m byakugan.l1physical_ddl --check`). The STIX contract check
+  reads the Go engine's sources. Generated files are unchanged but for the
+  comments that name their sources.
 - `python -m byakugan.elastic.entries` prints the timeline entries of the
   `logs-car.*` data streams, one JSON object a line. It is the timeline's
   Elasticsearch source, moved out of the engine to the loader, and what the

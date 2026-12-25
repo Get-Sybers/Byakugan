@@ -527,6 +527,39 @@ Stage 9 is the removal, in five steps (issue 152 has the list). What 9a and
 - **The end-to-end workflow builds the engine** before the script runs, and
   runs on changes under `go/` too.
 
+What 9c settled:
+
+- **Nothing outside the engine imports it any more**, tests aside. The
+  check is `engine_uses.py` in the session's scratch tools: it resolves
+  every import against the package and lists the files outside the engine
+  that reach in. It lists none.
+- **Model facts the generators took from engine code come from the model.**
+  The stored header is the key order of `common_header` in
+  `SSOT/model/projection/conventions.yml`; the relationship columns are the
+  `fields` of `projection/relationships.yml`; the relationship and cascade
+  rules are the YAML files themselves. `tree.py` reads them all.
+- **Four pieces of the old package were generator code all along**, and
+  moved to `SSOT/utils/generator/` (with links, like the rest): `ids.py`
+  (the recipe), `mappings/` (the IR reader), `spindle.py` (the registry
+  snapshot and its checks) and the DDL half of `l1physical.py`, as
+  `l1physical_ddl.py`. They are no longer counted as engine.
+- **The registry renders external golden vectors itself**, where it called
+  the Python resolver (`normalize._guid`) and `derive._as_guid`. The forms
+  are three one-line renderings; `verify_registry` still holds them to the
+  vectors the IR pins, and the Go engine's own tests hold the engine to the
+  same pins.
+- **`mappings/_common.py` is deleted**: helpers for Python maps that no
+  longer exist, used by one test assertion, which now reads the registry.
+- **The Go engine writes the four session keys out in full**
+  (`target_session_guid` and its three siblings), where it built them from
+  a prefix: the STIX contract check finds each native key as a literal in
+  the engine's sources.
+- **What is left of the engine in `byakugan/`** is 17 modules that nothing
+  but each other and the tests import: `store`, `readers`, `carmodel`,
+  `enrich`, `native_ids`, `superset`, `derive`, `pipeline`, `verify`,
+  `timeline`, `crosssource`, `l1physical` (its read side), `analytics`,
+  `sigma`, `cli`, `__main__`, `normalize`.
+
 The parse stage was ported this way before: the Go code was proven
 byte-identical to the Python path, the vectors were committed under
 `go/internal/*/testdata/`, and only then was the Python deleted.
