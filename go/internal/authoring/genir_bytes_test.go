@@ -11,7 +11,11 @@ import (
 // ensure_ascii=False, trailing newline) so regenerating from Go leaves the file
 // unchanged. This is the phase-4 flip gate: Go owns ir.json generation.
 func TestBuildIRSerializesToCommittedBytes(t *testing.T) {
-	s, err := pyjson.DumpsIndent(BuildIR(), 1)
+	built, err := BuildIR()
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := pyjson.DumpsIndent(built, 1)
 	if err != nil {
 		t.Fatalf("DumpsIndent: %v", err)
 	}

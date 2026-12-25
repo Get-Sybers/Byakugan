@@ -19,6 +19,8 @@ invalid/    rows every target must reject, each with the reason as its first lin
 | --- | --- | --- |
 | the schema (as a JSON Schema, LinkML's own generator) | accepted | rejected, every one |
 | the engine's run-through (`byakugan verify`), over the rows of the objects as one tree | passes | fails on the action the model does not have |
+| the Python models (`elastic/loader/car_models.py`) | go in and come back the same | refused, every one |
+| the Go types (`go/carmodel/types.go`, tested in that module) | go in and come back the same | refused when a column is unknown or a value is of the wrong kind |
 | a real Elasticsearch, through the loader (`scripts/e2e_elastic.py`, the `elastic-e2e` workflow) | every row is taken, and each stream's mapping there is the schema's | not sent |
 
 The run-through checks a tree, not a row, and it does not look for a column

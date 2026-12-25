@@ -25,6 +25,8 @@ import shutil
 import subprocess
 
 import jsonschema
+import pydantic
+import pytest
 import yaml
 from linkml.generators.jsonschemagen import JsonSchemaGenerator
 
@@ -34,7 +36,7 @@ from engine import superset
 from go_engine import _REPO, _binary
 from SSOT.utils import tree
 from SSOT.utils.generator import build, build_data_model
-from elastic.loader import projection
+from elastic.loader import car_models, projection
 
 FIXTURES = os.path.join(_REPO, "SSOT", "fixtures")
 
@@ -214,10 +216,10 @@ def test_the_generated_files_are_the_ones_the_schema_gives():
             assert fh.read() == text, f"{rel}: run python -m SSOT.utils.generator.build"
     files = build.outputs(_model())
     assert {os.path.relpath(tree.GO_MODEL, _REPO), build.GO_SHARED_MODEL, os.path.relpath(tree.PROJECTION, _REPO)} < set(files)
-    # a component template for the header, each object and each other row, an index template for each
-    # stream, the lookup index's, and the Kibana space
+    # the loader's projection and models, a component template for the header, each object and each
+    # other row, an index template for each stream, the lookup index's, and the Kibana space
     kinds = [rel.split(os.sep)[-2] for rel in files if rel.startswith("elastic" + os.sep)]
-    assert {k: kinds.count(k) for k in set(kinds)} == {"loader": 1, "component": 17, "index": 16, "lookup": 1, "byakugan": 3}
+    assert {k: kinds.count(k) for k in set(kinds)} == {"loader": 2, "component": 17, "index": 16, "lookup": 1, "byakugan": 3}
     assert build.strays(files) == []
 
 
@@ -262,6 +264,23 @@ def test_the_schema_accepts_the_valid_fixtures_and_rejects_the_invalid_ones():
     for kind in list(_model().rows) + ["process"]:
         assert any(name.startswith(kind + ".") for name, _ in valid), kind
         assert any(name.startswith(kind + ".") for name, _ in invalid), kind
+
+
+def _typed(cname: str, row: dict):
+    """The row as the generated Python model of its class."""
+    return getattr(car_models, cname)(**{column: value for column, value in row.items() if column != "car_object"})
+
+
+def test_the_python_models_hold_the_fixtures():
+    """Every valid row goes into its generated model and comes back the same;
+    every invalid one is refused. The Go types have the same test, in their own
+    module (go/carmodel/types_test.go)."""
+    for name, row in _fixtures("valid"):
+        back = _typed(_model().fixture_class(name, row), row).model_dump(exclude_none=True)
+        assert back == {c: v for c, v in row.items() if v is not None and c != "car_object"}, name
+    for name, row in _fixtures("invalid"):
+        with pytest.raises(pydantic.ValidationError):
+            _typed(_model().fixture_class(name, row), row)
 
 
 def _run_through(tmp_path, rows: list[dict]) -> subprocess.CompletedProcess:
@@ -317,11 +336,13 @@ def test_every_row_the_engine_builds_is_valid_against_the_schema(tmp_path):
                 objects.add(obj)
                 assert row["car_object"] == obj
                 wrong += [f"{b.name} {obj} {e}" for e in _errors(row)]
+                _typed(_model().objects[obj], row)
         for kind in others:
             for row in tree.read_jsonl(os.path.join(b.car_dir, f"car_{kind}.jsonl")):
                 others[kind] += 1
                 assert list(row) == tree.rows(kind)
                 wrong += [f"{b.name} {kind} {e}" for e in _errors(row, kind)]
+                _typed(_model().rows[kind], row)
                 # the loader makes the rows of the lookup index from the relationships
                 for end in projection.relationship_ends(row) if kind == "relationships" else ():
                     ends += 1

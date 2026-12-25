@@ -26,6 +26,8 @@ python -m SSOT.utils.generator.build --check    # fail if one differs, or the sc
 | --- | --- |
 | `go/internal/carmodel/car_model.json` | the Go engine embeds it: the header, each object's fields and actions, and the columns of the relationship, inferred-node and content-node rows. The Python tools read the same file |
 | `go/carmodel/car_model.json` | the same model, in the Go module that programs outside this repository import at a pinned version (`github.com/Get-Sybers/Byakugan/go/carmodel`). Anamnesis does, instead of keeping a copy |
+| `go/carmodel/types.go` | Go types in the same module, for a program that handles rows: a struct for each class, and constants for each closed set (`ProcessActionCreate`). The fixtures go with it (`testdata/fixtures.json`), for the module's own test |
+| `elastic/loader/car_models.py` | Python types: a [Pydantic](https://docs.pydantic.dev/) model for each class. Needs pydantic, which nothing that runs in the image does |
 | `elastic/loader/car_projection.json` | the Elastic loader projects rows by it: the header, each object, the relationship, inferred-node and content-node rows, and the row of the lookup index |
 | `elastic/elasticsearch/`, `elastic/kibana/` | the 34 templates of the streams and of the lookup index, and the Byakugan Kibana space, which `byakugan load --setup` applies |
 

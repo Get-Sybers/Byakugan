@@ -352,6 +352,13 @@ All notable changes are documented here, following
   `cti.index-template.json`) is in `SSOT/utils/import/cti_stix/`. Each old
   path is a link to the new file, so the engine, the commands and the built
   package are unchanged.
+- The schema's classes are generated as types: Go structs and constants in the
+  shared module (`go/carmodel/types.go`), and Pydantic models
+  (`elastic/loader/car_models.py`). Each takes every valid fixture and gives it
+  back the same.
+- `byakugan-parse gen-ir` refuses a map that names an object, an action or a
+  field the schema does not have, and says which map. A test compared the maps
+  with MITRE's pinned files before; the generators read the schema's model now.
 - Everything Elasticsearch gets is generated from the schema by one command,
   `python -m SSOT.utils.generator.build`: the loader's projection, the 34
   templates and the Kibana space. The row of the relationship lookup index is a

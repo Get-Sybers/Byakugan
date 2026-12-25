@@ -17,7 +17,10 @@ func TestBuildIRMatchesCommittedIR(t *testing.T) {
 	if err != nil {
 		t.Fatalf("load committed IR: %v", err)
 	}
-	built := BuildIR()
+	built, err := BuildIR()
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	canon := func(v pyjson.Value) string {
 		s, err := pyjson.Canonical(v)

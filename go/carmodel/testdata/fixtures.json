@@ -1,0 +1,433 @@
+{
+ "generated_by": "python -m SSOT.utils.generator.build (from SSOT/model/byakugan.yaml). DO NOT EDIT.",
+ "fixtures": [
+  {
+   "name": "content.a-file-by-its-hash",
+   "valid": true,
+   "class": "ContentNode",
+   "row": {
+    "node_id": "md5:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "kind": "file_content",
+    "identity_key": "md5_hash",
+    "identity_value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "ref_count": 1,
+    "properties": {
+     "file_name": [
+      "evil.exe"
+     ]
+    },
+    "first_seen": "2024-04-21T06:35:01.000000Z",
+    "last_seen": "2024-04-21T06:35:01.000000Z"
+   }
+  },
+  {
+   "name": "file.created",
+   "valid": true,
+   "class": "File",
+   "row": {
+    "timestamp": "2018-04-05T08:32:48.677000+00:00",
+    "car_action": "read",
+    "guid": "file-/input/img/export/AutomaticDestinations/fb3b0dbfee58fac8.automaticDestinations-ms-1",
+    "mac_address": "28:e3:47:01:77:77",
+    "source_artefact": "jlecmd_dest",
+    "source_host": "desktop-pm6c56d",
+    "native": {
+     "AppId": "fb3b0dbfee58fac8",
+     "AppDescription": "Microsoft Word 2016 64-bit",
+     "InteractionCount": 13,
+     "CreatedOn": "2018-03-27T21:45:39.502000+00:00",
+     "EntryNumber": 1,
+     "MRUPosition": 0,
+     "Pinned": false,
+     "MacAddress": "28:e3:47:01:77:77",
+     "VolumeDroid": "bc75",
+     "SourceFile": "/input/img/export/AutomaticDestinations/fb3b0dbfee58fac8.automaticDestinations-ms"
+    },
+    "file_name": "Planning.docx",
+    "hostname": "desktop-pm6c56d",
+    "file_path": "C:\\Users\\jcloudy\\Desktop\\Planning.docx",
+    "extension": "docx"
+   }
+  },
+  {
+   "name": "flow.from-a-capture",
+   "valid": true,
+   "class": "Flow",
+   "row": {
+    "timestamp": "2024-04-21T06:34:48.000000Z",
+    "car_action": "end",
+    "guid": "Cdns1",
+    "source_artefact": "zeek_conn",
+    "source_host": "cap",
+    "native": {
+     "uid": "Cdns1",
+     "service": "ssl",
+     "conn_state": "SF"
+    },
+    "dest_ip": "100.101.0.42",
+    "dest_port": 443,
+    "src_ip": "10.0.0.5",
+    "src_port": 49200,
+    "start_time": "2024-04-21T06:34:48.000000Z",
+    "end_time": "2024-04-21T06:34:49.500000Z",
+    "dest_fqdn": "scoring-c2.example",
+    "application_protocol": "ssl",
+    "in_bytes": 4200,
+    "out_bytes": 350,
+    "tcp_flags": "ShADadFf",
+    "transport_protocol": "tcp"
+   }
+  },
+  {
+   "name": "inferred.a-process-no-record-shows",
+   "valid": true,
+   "class": "InferredNode",
+   "row": {
+    "node_id": "proc-f0000000",
+    "source_host": "WORKSTATION1",
+    "object": "process",
+    "identity_key": "offset",
+    "identity_value": "4026531840",
+    "reason": "owning_process_memory: referenced by 1 observed record(s) via offset; no process event observed (reconstructed, not evidence)",
+    "method": "memory_offset",
+    "corroborated_by": [
+     "module-orphan"
+    ],
+    "properties": {
+     "pid": 999
+    },
+    "first_seen": "2024-06-01T00:00:09Z",
+    "last_seen": "2024-06-01T00:00:09Z"
+   }
+  },
+  {
+   "name": "process.from-a-memory-image",
+   "valid": true,
+   "class": "Process",
+   "row": {
+    "timestamp": "2024-06-01T00:00:00Z",
+    "car_action": "create",
+    "guid": "proc-fffff8a000001040",
+    "source_artefact": "memory/pslist",
+    "source_host": "WORKSTATION1",
+    "native": {
+     "offset": "0xfffff8a000001040"
+    },
+    "hostname": "WORKSTATION1",
+    "exe": "winlogon.exe",
+    "image_path": "C:\\Windows\\winlogon.exe",
+    "pid": 100,
+    "ppid": 4,
+    "user": "SYSTEM"
+   }
+  },
+  {
+   "name": "process.from-an-event-log",
+   "valid": true,
+   "class": "Process",
+   "row": {
+    "timestamp": "2020-01-01T00:00:01Z",
+    "car_action": "create",
+    "guid": "{P-1}",
+    "source_artefact": "evtx_sysmon",
+    "source_host": "HOSTA",
+    "native": {
+     "EventId": 1,
+     "EventRecordId": 1,
+     "Channel": "Microsoft-Windows-Sysmon/Operational",
+     "Computer": "HOSTA"
+    },
+    "hostname": "HOSTA",
+    "command_line": "evil.exe /x",
+    "exe": "C:\\evil.exe",
+    "image_path": "C:\\evil.exe",
+    "md5_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "sha256_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "parent_exe": "C:\\Windows\\explorer.exe",
+    "parent_image_path": "C:\\Windows\\explorer.exe",
+    "pid": "100",
+    "ppid": "4",
+    "user": "CORP\\alice"
+   }
+  },
+  {
+   "name": "relationships.declared",
+   "valid": true,
+   "class": "Relationship",
+   "row": {
+    "timestamp": "2024-06-01T00:00:06Z",
+    "source_host": "WORKSTATION1",
+    "relationship": "loaded",
+    "source_object": "process",
+    "source_guid": "proc-fffff8a000002080",
+    "target_object": "module",
+    "target_guid": "mod-fffff8a000003000",
+    "confidence": "definitive",
+    "method": "native_guid",
+    "class": "declared",
+    "identity_key": null,
+    "inferred_end": null,
+    "corroborated_by": null,
+    "properties": {
+     "base_address": "0x7ffe0000"
+    }
+   }
+  },
+  {
+   "name": "relationships.derived",
+   "valid": true,
+   "class": "Relationship",
+   "row": {
+    "timestamp": "2020-01-01T00:00:00.0000000Z",
+    "source_host": "HOST01",
+    "relationship": "created",
+    "source_object": "user_account",
+    "source_guid": "sid:S-1-5-21-1-2-3-1000",
+    "target_object": "user_session",
+    "target_guid": "user_session-HOST01-Security-1234",
+    "confidence": "definitive",
+    "method": "actor_sid",
+    "class": "derived",
+    "identity_key": "uid",
+    "inferred_end": null,
+    "corroborated_by": [
+     "user_session-HOST01-Security-1234"
+    ],
+    "properties": null
+   }
+  },
+  {
+   "name": "user_session.login",
+   "valid": true,
+   "class": "UserSession",
+   "row": {
+    "timestamp": "2020-01-01T00:00:00.0000000Z",
+    "car_action": "login",
+    "guid": "user_session-HOST01-Security-1234",
+    "source_artefact": "evtx_security_sessions",
+    "source_host": "HOST01",
+    "native": {
+     "EventId": 4624,
+     "EventRecordId": 1234,
+     "Channel": "Security",
+     "Computer": "HOST01"
+    },
+    "hostname": "HOST01",
+    "login_id": "0x18846",
+    "user": "alice",
+    "login_type": "interactive",
+    "uid": "S-1-5-21-1-2-3-1000",
+    "login_successful": true
+   }
+  },
+  {
+   "name": "content.ref-count-is-text",
+   "valid": false,
+   "class": "ContentNode",
+   "row": {
+    "node_id": "md5:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "kind": "file_content",
+    "identity_key": "md5_hash",
+    "identity_value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "ref_count": "three",
+    "properties": {
+     "file_name": [
+      "evil.exe"
+     ]
+    },
+    "first_seen": "2024-04-21T06:35:01.000000Z",
+    "last_seen": "2024-04-21T06:35:01.000000Z"
+   }
+  },
+  {
+   "name": "flow.port-is-an-object",
+   "valid": false,
+   "class": "Flow",
+   "row": {
+    "timestamp": "2024-04-21T06:34:48.000000Z",
+    "car_action": "end",
+    "guid": "Cdns1",
+    "source_artefact": "zeek_conn",
+    "source_host": "cap",
+    "native": {
+     "uid": "Cdns1",
+     "service": "ssl",
+     "conn_state": "SF"
+    },
+    "dest_ip": "100.101.0.42",
+    "dest_port": {
+     "number": 443
+    },
+    "src_ip": "10.0.0.5",
+    "src_port": 49200,
+    "start_time": "2024-04-21T06:34:48.000000Z",
+    "end_time": "2024-04-21T06:34:49.500000Z",
+    "dest_fqdn": "scoring-c2.example",
+    "application_protocol": "ssl",
+    "in_bytes": 4200,
+    "out_bytes": 350,
+    "tcp_flags": "ShADadFf",
+    "transport_protocol": "tcp"
+   }
+  },
+  {
+   "name": "inferred.unknown-column",
+   "valid": false,
+   "class": "InferredNode",
+   "row": {
+    "node_id": "proc-f0000000",
+    "source_host": "WORKSTATION1",
+    "object": "process",
+    "identity_key": "offset",
+    "identity_value": "4026531840",
+    "reason": "owning_process_memory: referenced by 1 observed record(s) via offset; no process event observed (reconstructed, not evidence)",
+    "method": "memory_offset",
+    "corroborated_by": [
+     "module-orphan"
+    ],
+    "properties": {
+     "pid": 999
+    },
+    "first_seen": "2024-06-01T00:00:09Z",
+    "last_seen": "2024-06-01T00:00:09Z",
+    "hostname": "HOSTA"
+   }
+  },
+  {
+   "name": "process.unknown-action",
+   "valid": false,
+   "class": "Process",
+   "row": {
+    "timestamp": "2020-01-01T00:00:01Z",
+    "car_action": "frobnicate",
+    "guid": "{P-1}",
+    "source_artefact": "evtx_sysmon",
+    "source_host": "HOSTA",
+    "native": {
+     "EventId": 1,
+     "EventRecordId": 1,
+     "Channel": "Microsoft-Windows-Sysmon/Operational",
+     "Computer": "HOSTA"
+    },
+    "hostname": "HOSTA",
+    "command_line": "evil.exe /x",
+    "exe": "C:\\evil.exe",
+    "image_path": "C:\\evil.exe",
+    "md5_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "sha256_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "parent_exe": "C:\\Windows\\explorer.exe",
+    "parent_image_path": "C:\\Windows\\explorer.exe",
+    "pid": "100",
+    "ppid": "4",
+    "user": "CORP\\alice"
+   }
+  },
+  {
+   "name": "process.unknown-column",
+   "valid": false,
+   "class": "Process",
+   "row": {
+    "timestamp": "2020-01-01T00:00:01Z",
+    "car_action": "create",
+    "guid": "{P-1}",
+    "source_artefact": "evtx_sysmon",
+    "source_host": "HOSTA",
+    "native": {
+     "EventId": 1,
+     "EventRecordId": 1,
+     "Channel": "Microsoft-Windows-Sysmon/Operational",
+     "Computer": "HOSTA"
+    },
+    "hostname": "HOSTA",
+    "command_line": "evil.exe /x",
+    "exe": "C:\\evil.exe",
+    "image_path": "C:\\evil.exe",
+    "md5_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "sha256_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "parent_exe": "C:\\Windows\\explorer.exe",
+    "parent_image_path": "C:\\Windows\\explorer.exe",
+    "pid": "100",
+    "ppid": "4",
+    "user": "CORP\\alice",
+    "favourite_colour": "blue"
+   }
+  },
+  {
+   "name": "process.unknown-link-confidence",
+   "valid": false,
+   "class": "Process",
+   "row": {
+    "timestamp": "2020-01-01T00:00:01Z",
+    "car_action": "create",
+    "guid": "{P-1}",
+    "source_artefact": "evtx_sysmon",
+    "source_host": "HOSTA",
+    "native": {
+     "EventId": 1,
+     "EventRecordId": 1,
+     "Channel": "Microsoft-Windows-Sysmon/Operational",
+     "Computer": "HOSTA"
+    },
+    "hostname": "HOSTA",
+    "command_line": "evil.exe /x",
+    "exe": "C:\\evil.exe",
+    "image_path": "C:\\evil.exe",
+    "md5_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "sha256_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "parent_exe": "C:\\Windows\\explorer.exe",
+    "parent_image_path": "C:\\Windows\\explorer.exe",
+    "pid": "100",
+    "ppid": "4",
+    "user": "CORP\\alice",
+    "link_confidence": "probably"
+   }
+  },
+  {
+   "name": "relationships.unknown-class",
+   "valid": false,
+   "class": "Relationship",
+   "row": {
+    "timestamp": "2024-06-01T00:00:06Z",
+    "source_host": "WORKSTATION1",
+    "relationship": "loaded",
+    "source_object": "process",
+    "source_guid": "proc-fffff8a000002080",
+    "target_object": "module",
+    "target_guid": "mod-fffff8a000003000",
+    "confidence": "definitive",
+    "method": "native_guid",
+    "class": "guessed",
+    "identity_key": null,
+    "inferred_end": null,
+    "corroborated_by": null,
+    "properties": {
+     "base_address": "0x7ffe0000"
+    }
+   }
+  },
+  {
+   "name": "user_session.timestamp-is-a-number",
+   "valid": false,
+   "class": "UserSession",
+   "row": {
+    "timestamp": 1577836800,
+    "car_action": "login",
+    "guid": "user_session-HOST01-Security-1234",
+    "source_artefact": "evtx_security_sessions",
+    "source_host": "HOST01",
+    "native": {
+     "EventId": 4624,
+     "EventRecordId": 1234,
+     "Channel": "Security",
+     "Computer": "HOST01"
+    },
+    "hostname": "HOST01",
+    "login_id": "0x18846",
+    "user": "alice",
+    "login_type": "interactive",
+    "uid": "S-1-5-21-1-2-3-1000",
+    "login_successful": true
+   }
+  }
+ ]
+}

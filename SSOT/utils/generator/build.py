@@ -12,6 +12,9 @@ uses of the two:
                                             rows, and the tables of a car.db
     go/carmodel/car_model.json              the same model, in the Go module that programs
                                             outside the engine import at a pinned version
+    go/carmodel/types.go                    a Go struct for each class, in that module, and
+                                            testdata/fixtures.json, the fixtures for its test
+    elastic/loader/car_models.py            a Pydantic model for each class (row_types.py)
     elastic/loader/car_projection.json      the loader's projection to ECS of the header, of
                                             each object's fields, of those three rows and of
                                             the row of the relationship lookup index
@@ -30,8 +33,8 @@ A target's own hints are annotations with that target's prefix (`ecs_`,
 `es_`), and `VOCABULARY` below is the whole set: an annotation that is not in
 it fails the check.
 
-Needs LinkML (a development dependency). Nothing that runs in the image
-imports this module or LinkML: the image uses the generated files.
+Needs LinkML (a development dependency) and gofmt. Nothing that runs in the
+image imports this module or LinkML: the image uses the generated files.
 """
 
 from __future__ import annotations
@@ -45,10 +48,11 @@ import sys
 import yaml
 from linkml_runtime.utils.schemaview import SchemaView
 
-from SSOT.utils.generator import elastic_templates, kibana_space
+from SSOT.utils.generator import elastic_templates, kibana_space, row_types
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 SCHEMA = os.path.join(ROOT, "SSOT", "model", "byakugan.yaml")
+FIXTURES = os.path.join(ROOT, "SSOT", "fixtures")
 GO_MODEL = os.path.join("go", "internal", "carmodel", "car_model.json")
 GO_SHARED_MODEL = os.path.join("go", "carmodel", "car_model.json")
 PROJECTION = os.path.join("elastic", "loader", "car_projection.json")
@@ -133,6 +137,7 @@ class Model:
     """The schema, read once: the header and each object, in the order of the object names."""
 
     def __init__(self, path: str = SCHEMA):
+        self.path = path
         self.view = SchemaView(path)
         # what Elasticsearch needs that the schema does not say
         with open(os.path.join(os.path.dirname(path), "projection", "elasticsearch.yml"), encoding="utf-8") as fh:
@@ -172,6 +177,11 @@ class Model:
     def columns(self, rows: str) -> list[str]:
         """The columns of a row that is not an object's, in stored order."""
         return list(self.view.get_class(self.rows[rows]).attributes)
+
+    def fixture_class(self, name: str, row: dict) -> str:
+        """The class a fixture is a row of: the one its `car_object` names, or, for a row that is not
+        an object's, the one whose name in its file's name starts the fixture's."""
+        return self.objects[row["car_object"]] if "car_object" in row else self.rows[name.split(".", 1)[0]]
 
     def car_db_key(self) -> list[str]:
         """The key of a row in an object's table of a car.db: one column (`problems` holds it to that)."""
@@ -617,6 +627,9 @@ def outputs(model: Model) -> dict[str, str]:
     doc, schema = projection(model), model.view.schema
     templates = elastic_templates.Templates(doc, model.elasticsearch, f"{schema.name} {schema.version}")
     return {GO_MODEL: go_model(model), GO_SHARED_MODEL: go_model(model),
+            row_types.GO_TYPES: row_types.go_types(model.path),
+            row_types.GO_FIXTURES: row_types.fixtures(FIXTURES, model.fixture_class),
+            row_types.PYTHON_MODELS: row_types.python_models(model.path),
             PROJECTION: json.dumps(doc, indent=1, ensure_ascii=False) + "\n",
             **{os.path.join("elastic", *rel.split("/")): text
                for rel, text in {**templates.files(), **kibana_space.files()}.items()}}
