@@ -549,5 +549,10 @@
    "hostname",
    "ppid"
   ]
+ },
+ "service_accounts": {
+  "S-1-5-18": "SYSTEM",
+  "S-1-5-19": "LOCAL SERVICE",
+  "S-1-5-20": "NETWORK SERVICE"
  }
 }

@@ -1,9 +1,8 @@
 """The relationship rules, held to the schema, and written as the Go engine embeds them.
 
 SSOT/model/relationships/ has two files of rules, written by hand: relationships.yml (what folds,
-what a row inherits, which accounts are well known, which rows are linked) and
-cascade_relationships.yml (the verb of each edge, and the facts it carries). `problems()` says what
-is wrong with them:
+what a row inherits, which rows are linked) and cascade_relationships.yml (the verb of each edge, and
+the facts it carries). `problems()` says what is wrong with them:
 
 - their shape, by LinkML's own validator, against rules.yaml beside them;
 - what a shape cannot say: an object, an action or a field that a rule names is one the model has,

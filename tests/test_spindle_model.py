@@ -63,11 +63,11 @@ _ROWS = {  # one real-shaped record per artefact family (values from the sibling
 # --------------------------------------------------------------------------- #
 # the file: held to the schema, to the model and to the recipe
 # --------------------------------------------------------------------------- #
-REGISTRY, SPACES = "spindle/spindle.yml", "spindle/namespaces.yml"
+REGISTRY, SPACES, ACCOUNTS = "spindle/spindle.yml", "spindle/namespaces.yml", "spindle/accounts.yml"
 _MFT_GUID = "068d2085-7fa8-5c23-b8a0-708ad624c773"
 
 
-def test_the_registry_and_the_namespaces_keep_to_their_shape_and_to_the_recipe():
+def test_the_files_keep_to_their_shape_and_to_the_recipe():
     assert identity_files.problems(_model().identity, _model(), str(ROOT)) == []
 
 
@@ -101,6 +101,12 @@ def test_the_registry_and_the_namespaces_keep_to_their_shape_and_to_the_recipe()
     (SPACES, "    seed: catalogue\n", "", "namespaces.yml: CATALOGUE_NS: a `parent` and a `seed` go together"),
     (SPACES, "    parent: CAR_NS\n    seed: catalogue\n", "    parent: CAR\n    seed: catalogue\n",
      "namespaces.yml: CATALOGUE_NS: CAR is not a namespace"),
+    # the accounts: one way to write one means one
+    (ACCOUNTS, "    read_as: [LOCAL SERVICE, LOCALSERVICE]\n", "    read_as: [LOCAL SERVICE, LOCALSYSTEM]\n",
+     "accounts.yml: LOCALSYSTEM is the `read_as` of two accounts"),
+    (ACCOUNTS, "  S-1-1-0: {name: EVERYONE,", "  S-1-1-0: {name: GUESTS,", "accounts.yml: GUESTS is the `name` of two accounts"),
+    (ACCOUNTS, "  S-1-1-0: {name: EVERYONE,", "  S-1-1-X: {name: EVERYONE,", "accounts.yml: S-1-1-X is not a SID"),
+    (ACCOUNTS, "    name: LOCAL SERVICE\n", "    name: Local Service\n", "'Local Service' does not match '^[A-Z][A-Z ]*$' in /accounts/S-1-5-19/name"),
 ], ids=lambda v: None)
 def test_the_build_says_which_identity_is_wrong(tmp_path, module, old, new, found):
     problems = _broken_copy(tmp_path, module, old, new)
@@ -150,6 +156,24 @@ def test_the_engine_gives_real_rows_the_guids_in_the_registry():
         "Payload": json.dumps({"EventData": {"Data": [{"@Name": "NewProcessName", "#text": r"C:\smss.exe"},
                                                       {"@Name": "NewProcessId", "#text": "0x174"}]}})})
     assert ev["guid"] == spindle.externals()["evtx_record"]["golden"]["guid"]
+
+
+def test_an_account_has_one_name_whatever_the_source_wrote():
+    """By a map, for each way the list has; and by the enrichment, for a row that has
+    only the SID or another text. Any other name is evidence, and stays."""
+    from engine import enrich
+    accounts = _model().identity.accounts
+    def named(user, **fields) -> str | None:
+        [row] = enrich.enrich([{"car_object": "service", "car_action": "start", "guid": "S1", "source_host": "H", "timestamp": "2020-01-01T00:00:00Z",
+                                "user": user, "_native": {}, **fields}])
+        return row.get("user")
+    for sid, account in accounts.items():
+        service = bool(account.get("service"))
+        assert named(None, uid=sid) == (account["name"] if service else None), sid
+        for text in account.get("read_as", ()):
+            assert named(text.title(), uid=sid) == (account["name"] if service else text.title()), text
+        assert named("CORP\\alice", uid=sid) == "CORP\\alice"
+    assert set(identity_files._canon_user(accounts)["wellknown_names"].values()) <= {a["name"] for a in accounts.values()}
 
 
 def test_a_key_is_written_in_the_order_of_its_entry():

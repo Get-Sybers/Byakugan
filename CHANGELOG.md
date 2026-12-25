@@ -322,6 +322,10 @@ All notable changes are documented here, following
   `SSOT/model/schema/identity-rules.schema.json`, and two conformance rules that the
   build covers. `python -m SSOT.utils.generator.spindle` only checks now, that the
   registry and the maps fit together, and takes no option.
+- The names of the accounts every Windows has are written in one file,
+  `SSOT/model/spindle/accounts.yml`. The engine had them in Go, and three of them
+  again in the relationship rules. Nothing it writes changes. The shared Go module
+  gives the service accounts (`carmodel.ServiceAccounts`).
 - The namespaces that ids are made under are written in one file,
   `SSOT/model/spindle/namespaces.yml`, where they were written out in six places.
   Their values are the same.

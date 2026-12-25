@@ -57,31 +57,6 @@ dedupe:
   fold: additive
 
 # ---------------------------------------------------------------------------
-# Identity canonicalisation: the well-known accounts must render as the SAME
-# string in every table. Canonicalisation fills blanks and unifies ALTERNATE
-# RENDERINGS of the same account only — any other native value (e.g. a machine
-# account DESKTOP-X$ on a 4624 Subject) is evidence and is never overwritten.
-identity:
-  # the canonical token MUST equal what normalize.user_canon emits at the map
-  # layer (normalize._WELLKNOWN_SIDS), so an enrich blank-fill from a SID and a
-  # map's own extraction render the account identically — one string per source.
-  well_known_sids:
-    S-1-5-18: SYSTEM
-    S-1-5-19: LOCAL SERVICE
-    S-1-5-20: NETWORK SERVICE
-  # renderings of those SAME accounts that may be unified (lowercased match):
-  canonical_aliases:
-    - system
-    - local system
-    - localsystem
-    - systemprofile
-    - nt authority
-    - local service
-    - localservice
-    - network service
-    - networkservice
-
-# ---------------------------------------------------------------------------
 # Joins. The two-tier owner join (tier 1: a natively-carried owning-process
 # guid — definitive; tier 2: the pid + create-time-window match — heuristic,
 # PID reuse) is engine mechanics; the LUID join's parameters are rules:

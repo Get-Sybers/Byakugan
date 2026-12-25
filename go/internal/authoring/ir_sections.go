@@ -1,7 +1,7 @@
-// The static (non-map) IR sections — marker kinds, routes, evtx_maps, adapters,
-// canon_user — authored here in Go. Bootstrapped once from the committed
-// ir.json when authoring moved out of Python; hand-maintained since. The
-// identity sections, spindle and golden, are the model's (identity.go).
+// The static (non-map) IR sections — marker kinds, routes, evtx_maps, adapters —
+// authored here in Go. Bootstrapped once from the committed ir.json when
+// authoring moved out of Python; hand-maintained since. The identity sections,
+// spindle, golden and canon_user, are the model's (identity.go).
 // `byakugan-parse gen-ir` serialises them all and `gen-ir --check` gates drift.
 
 package authoring
@@ -489,47 +489,6 @@ func irAdapters() pyjson.Value {
 				"evtx_more",
 				"evtx_kerberos_ntlm",
 			),
-		),
-	)
-}
-
-func irCanonUser() pyjson.Value {
-	return po(
-		"wellknown_sids", po(
-			"S-1-0-0", "NULL SID",
-			"S-1-1-0", "EVERYONE",
-			"S-1-2-0", "LOCAL",
-			"S-1-3-0", "CREATOR OWNER",
-			"S-1-3-1", "CREATOR GROUP",
-			"S-1-5-11", "AUTHENTICATED USERS",
-			"S-1-5-18", "SYSTEM",
-			"S-1-5-19", "LOCAL SERVICE",
-			"S-1-5-20", "NETWORK SERVICE",
-			"S-1-5-32-544", "ADMINISTRATORS",
-			"S-1-5-32-545", "USERS",
-			"S-1-5-32-546", "GUESTS",
-			"S-1-5-32-547", "POWER USERS",
-			"S-1-5-32-551", "BACKUP OPERATORS",
-			"S-1-5-32-555", "REMOTE DESKTOP USERS",
-			"S-1-5-7", "ANONYMOUS LOGON",
-		),
-		"wellknown_names", po(
-			"ADMINISTRATORS", "ADMINISTRATORS",
-			"ANONYMOUS LOGON", "ANONYMOUS LOGON",
-			"AUTHENTICATED USERS", "AUTHENTICATED USERS",
-			"EVERYONE", "EVERYONE",
-			"LOCAL SERVICE", "LOCAL SERVICE",
-			"LOCAL SYSTEM", "SYSTEM",
-			"LOCALSERVICE", "LOCAL SERVICE",
-			"LOCALSYSTEM", "SYSTEM",
-			"NETWORK SERVICE", "NETWORK SERVICE",
-			"NETWORKSERVICE", "NETWORK SERVICE",
-			"SYSTEM", "SYSTEM",
-			"SYSTEMPROFILE", "SYSTEM",
-		),
-		"wellknown_authorities", pa(
-			"BUILTIN",
-			"NT AUTHORITY",
 		),
 	)
 }

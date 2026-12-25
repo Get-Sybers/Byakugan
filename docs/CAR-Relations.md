@@ -120,7 +120,7 @@ hand is STARTTLS-encrypted — an empty `car_email` table is the honest output.
 
 - `payload()` values are stripped (Microsoft pads e.g. `LogonProcessName`).
 - PID parsing accepts Windows hex strings (`0x1FC`) everywhere joins use PIDs.
-- Canonicalization of well-known accounts fills blanks and unifies *alternate
+- Canonicalization of well-known accounts (`SSOT/model/spindle/accounts.yml`) fills blanks and unifies *alternate
   renderings of the same account* only — a natively extracted value (e.g. a
   machine account on a 4624 Subject) is evidence and is never overwritten.
 - `native_extract` promotes parsed join keys out of raw blobs into `native`

@@ -312,6 +312,10 @@ Things to know:
   `ids.py`, `ids.go`, `stix.py`, twice in `objects.py`, and in `constants.yaml`.
   The tools read the file at run time (`tree.namespace`), and `ids.go` gets the two
   seeds it needs from the build.
+- **So are the well-known accounts** (`accounts.yml`): the `canon_user` section of
+  the IR, the `identity` rules of the enrichment and the list Anamnesis had were the
+  same fact three times, and Anamnesis had other names (`Local System` for
+  `SYSTEM`). A build evens those out, so only a `car.db` read by itself shows them.
 - **The fixtures go into a real Elasticsearch** (`scripts/e2e_elastic.py`, step
   F), which takes every valid one, and each stream's mapping there is compared
   with the schema, field for field.

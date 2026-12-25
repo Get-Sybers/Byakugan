@@ -40,23 +40,31 @@ func loadRules() (*ruleSet, error) {
 	r := &ruleSet{fromFlow: pyjson.NewObject()}
 	lists := map[string][]string{}
 	for name, path := range map[string][]string{
-		"owner":   {"inheritance", "from_owning_process"},
-		"known":   {"joins", "auth_session_luid", "well_known_luids"},
-		"null":    {"joins", "auth_session_luid", "null_luids"},
-		"aliases": {"identity", "canonical_aliases"},
+		"owner": {"inheritance", "from_owning_process"},
+		"known": {"joins", "auth_session_luid", "well_known_luids"},
+		"null":  {"joins", "auth_session_luid", "null_luids"},
 	} {
 		if lists[name], err = rules.Strings(doc, path...); err != nil {
 			return nil, err
 		}
 	}
 	r.fromOwner, r.wellKnownLUIDs = lists["owner"], set(lists["known"])
-	r.nullLUIDs, r.aliases = set(lists["null"]), set(lists["aliases"])
+	r.nullLUIDs = set(lists["null"])
+	accounts, err := rules.Accounts()
+	if err != nil {
+		return nil, err
+	}
+	aliases, err := rules.Strings(accounts, "canonical_aliases")
+	if err != nil {
+		return nil, err
+	}
+	r.aliases = set(aliases)
 	var ok bool
 	if r.fromParent, ok = rules.Get(doc, "inheritance", "from_parent_process").(*pyjson.Object); !ok {
 		return nil, errors.New("rules: inheritance.from_parent_process is not an object")
 	}
-	if r.wellKnownSIDs, ok = rules.Get(doc, "identity", "well_known_sids").(*pyjson.Object); !ok {
-		return nil, errors.New("rules: identity.well_known_sids is not an object")
+	if r.wellKnownSIDs, ok = rules.Get(accounts, "well_known_sids").(*pyjson.Object); !ok {
+		return nil, errors.New("rules: accounts.well_known_sids is not an object")
 	}
 	if flow, isObj := rules.Get(doc, "inheritance", "from_owning_flow").(*pyjson.Object); isObj {
 		r.fromFlow = flow
