@@ -76,7 +76,7 @@ this module does not attempt to undo:
      coerced form (e.g. a pid supplied as the STRING "4536" rather than the
      int 4536, or a timestamp not already in `@timestamp`'s own canonical
      'Z'-suffixed rendering) loses that original representation the moment
-     coercion succeeds (rules.coercion, conventions.yml) — the coerced value
+     coercion succeeds (rules.coercion) — the coerced value
      is all the document ever carries; there is no overflow capture for a
      SUCCESSFUL coercion (only a failed one lands verbatim, and that case
      round-trips exactly, unaffected). This is a pre-existing, deliberate
@@ -165,7 +165,7 @@ def _header_value(doc: dict, name: str, field: str, header: dict, guid):
         return owning
     if field == "link_confidence":
         # the verbatim pipeline WORD, not car.link_confidence (the float
-        # conventions.yml's vocabulary derives from it) -- see module docstring.
+        # the LinkConfidence enum's numbers derive from it) -- see module docstring.
         return _doc_get(doc, "labels.link_confidence")
     ecs_path = (header.get(field) or {}).get("ecs")
     return _doc_get(doc, ecs_path)
@@ -237,7 +237,6 @@ def invert_object(doc: dict) -> dict:
     contract = projection.load_contract()
     if not name or name not in contract["objects"]:
         raise ValueError(f"not a recognised logs-car object document (car.object={name!r})")
-    conv = contract["conventions"]
     plan = contract["objects"][name]
     header = contract["header"]
 
@@ -270,7 +269,7 @@ def _invert_edge_fields(doc: dict, plan: dict) -> dict:
     The byte-exact ORIGINAL comes from `also:` when it is typed differently
     to the primary (the relationship projection's own verbatim-string companion,
     car.rel.timestamp, alongside the coerced/reformatted @timestamp — the
-    same id-reproducibility concern conventions.yml states for the object
+    same id-reproducibility concern the schema states for the object
     streams' own car.timestamp); the primary `ecs:` target otherwise
     (car.rel.* is keyword-typed verbatim throughout, so it already IS the
     byte-exact value whenever there is no also: to prefer)."""

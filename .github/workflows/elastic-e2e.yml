@@ -1,9 +1,9 @@
 name: elastic-e2e
 
 # The live-Elasticsearch end-to-end gate (epic #99 phase 8): proves the
-# rendered elastic/ tree (SSOT/utils/generator/render_elastic.py) and
+# generated elastic/ tree (python -m SSOT.utils.generator.build) and
 # elastic.loader.load against a REAL Elasticsearch + Kibana — see
-# scripts/e2e_elastic.py's module docstring for the 5 steps. The cluster is a
+# scripts/e2e_elastic.py's module docstring for the steps. The cluster is a
 # throwaway pair of docker.elastic.co containers started here with plain
 # `docker run`: this repository ships no compose file, Dockerfile or stack of
 # its own — Byakugan's standalone container is get-sybers/byakugan, built by
@@ -12,8 +12,8 @@ name: elastic-e2e
 # identity calls below (kibana_system's password, the least-privilege
 # byakugan_loader user + logs_car_writer role) are exactly the ones DX_DFIR's
 # dxdfir_stack role makes on deploy.
-# Path-filtered: only runs when the contract (the schema, and what is left in
-# SSOT/model/projection/), the rendered tree, the engine, the generators or
+# Path-filtered: only runs when the contract (the schema, its fixtures, and
+# SSOT/model/projection/), the generated tree, the engine, the generators or
 # the gate itself changes; always runnable by hand via workflow_dispatch.
 
 on:
@@ -23,8 +23,9 @@ on:
       - elastic/**
       - SSOT/model/byakugan.yaml
       - SSOT/model/car/**
-      - SSOT/model/relationships/rows.yaml
+      - SSOT/model/relationships/*.yaml
       - SSOT/model/projection/**
+      - SSOT/fixtures/valid/**
       - go/**
       - SSOT/utils/generator/**
       - SSOT/utils/tree.py
@@ -37,8 +38,9 @@ on:
       - elastic/**
       - SSOT/model/byakugan.yaml
       - SSOT/model/car/**
-      - SSOT/model/relationships/rows.yaml
+      - SSOT/model/relationships/*.yaml
       - SSOT/model/projection/**
+      - SSOT/fixtures/valid/**
       - go/**
       - SSOT/utils/generator/**
       - SSOT/utils/tree.py
@@ -115,7 +117,7 @@ jobs:
             "${ES_URL}/_security/user/kibana_system/_password" \
             -d "{\"password\":\"${KIBANA_SYSTEM_PASSWORD}\"}"
           # create_doc/create_index/read/view_index_metadata on logs-car.* and the
-          # car-relationships-* LOOKUP index (SSOT/model/projection/rel_lookup.yml) only —
+          # car-relationships-* LOOKUP index (SSOT/model/relationships/lookup.yaml) only —
           # evidence immutability at the credential layer (step D authenticates as it)
           curl -sf -X PUT -u "elastic:${ELASTIC_PASSWORD}" -H 'Content-Type: application/json' \
             "${ES_URL}/_security/role/logs_car_writer" \

@@ -10,9 +10,12 @@ row header ([`car/header.yaml`](car/header.yaml)), the 13 CAR objects
 ([`car/objects/`](car/objects/)), each with its fields and its actions, and
 the relationship, inferred-node and content-node rows
 ([`relationships/rows.yaml`](relationships/rows.yaml)), with where each
-column and field goes in Elasticsearch. It also holds the shape of a `car.db`
-([`car/car_db.yaml`](car/car_db.yaml)), the finished CAR Anamnesis hands over. A field, a closed set of values or the
-Elasticsearch home of a field is written there and nowhere else.
+column and field goes in Elasticsearch. It also holds the row of the
+relationship lookup index ([`relationships/lookup.yaml`](relationships/lookup.yaml)),
+which the Elastic loader makes from the relationships, and the shape of a
+`car.db` ([`car/car_db.yaml`](car/car_db.yaml)), the finished CAR Anamnesis
+hands over. A field, a closed set of values or the Elasticsearch home of a
+field is written there and nowhere else.
 
 ```sh
 python -m SSOT.utils.generator.build            # write every file generated from the schema
@@ -23,14 +26,17 @@ python -m SSOT.utils.generator.build --check    # fail if one differs, or the sc
 | --- | --- |
 | `go/internal/carmodel/car_model.json` | the Go engine embeds it: the header, each object's fields and actions, and the columns of the relationship, inferred-node and content-node rows. The Python tools read the same file |
 | `go/carmodel/car_model.json` | the same model, in the Go module that programs outside this repository import at a pinned version (`github.com/Get-Sybers/Byakugan/go/carmodel`). Anamnesis does, instead of keeping a copy |
-| `elastic/loader/car_projection.json` | the Elastic loader projects rows by it (the header, each object, and the relationship, inferred-node and content-node rows), and the `logs-car@*` templates under `elastic/` are rendered from it |
+| `elastic/loader/car_projection.json` | the Elastic loader projects rows by it: the header, each object, the relationship, inferred-node and content-node rows, and the row of the lookup index |
+| `elastic/elasticsearch/`, `elastic/kibana/` | the 34 templates of the streams and of the lookup index, and the Byakugan Kibana space, which `byakugan load --setup` applies |
 
-A generated file is never edited: `--check` runs in `make drift` and in CI.
+A generated file is never edited: `--check` runs in `make drift` and in CI,
+and fails too on a file in the last two folders that nothing generates.
 
 The layers that are not in the schema yet are still written the older way,
 and are listed below: the relationship rules, the identity registry, the
-superset, the JSON Schemas, and the parts of the Elastic projection that are
-not per column or per field. Issue 158 tracks moving each one.
+superset, and the JSON Schemas. Issue 158 tracks moving each one. What
+Elasticsearch needs that is not about a column or a field stays in one small
+hand-written file, [`projection/elasticsearch.yml`](projection/README.md).
 
 ## The schema
 
@@ -50,6 +56,11 @@ One module per file. The root, `byakugan.yaml`, only imports them.
   (`car_relationships.jsonl`), and its columns are in stored order. Each column
   states its home and its type; the class states its data stream, its dataset
   and how a document's id is made from its columns.
+- **The row of the lookup index is a class too**: `RelationshipEnd`, in
+  `relationships/lookup.yaml`, one end of a relationship. The engine writes no
+  such row: the Elastic loader makes two from each edge. Its columns state
+  their homes like any other row's, and the ones a `LOOKUP JOIN` matches on are
+  marked `es_join_key`.
 - **A `car.db` is a class too**: `CarDbRow`, the key and header each object's
   table starts with, and a class with a `car_db_table` annotation for a table
   that is not an object's. It is read, not loaded into Elasticsearch, so its
@@ -78,7 +89,8 @@ One module per file. The root, `byakugan.yaml`, only imports them.
 | `car_db_table` | class | for a table of a `car.db` that is not an object's: its name |
 | `es_data_stream` | class | the data stream its rows are loaded into |
 | `es_dataset` | class | for a row that is not an object's: its dataset, `car.<short name>` |
-| `es_document_id`, `es_document_id_note` | class | for a row that is not an object's: how a document's id is made from its columns, and why |
+| `es_lookup_index` | class | for the row of a lookup index: the index's name, before its namespace |
+| `es_document_id`, `es_document_id_note` | class | how a document's id is made from the row's columns, and why. Every object's rows take the header class's, in which `<object>` is the object's name |
 | `ecs_category` | class | its `event.category`: one value, or several separated by commas |
 | `ecs_outcome_from_field` | class | the field whose value decides `event.outcome` |
 | `ecs_field` | field | the ECS field the value goes to |
@@ -89,15 +101,19 @@ One module per file. The root, `byakugan.yaml`, only imports them.
 | `es_native` | field | `true`: ECS has no home for it, so it is kept under `car.<object>.<field>` |
 | `es_type` | field or column | the Elasticsearch type of the value where it goes. A field with an `ecs_field` states it when it is not a keyword; a native field and a column always state it |
 | `es_rationale` | field | why a native field has no ECS home |
+| `es_join_key` | column | on a column of a lookup index's row, `true`: a `LOOKUP JOIN` matches on where it goes |
 | `ecs_derived_field`, `ecs_derived_note` | field | an ECS field that is built from this one, and how |
 | `ecs_event_type` | action | the `event.type` of a row with this action |
 | `ecs_event_outcome` | action | the `event.outcome` of a row with this action |
 | `es_value` | value of an enum | the number the value is stored as in Elasticsearch, beside the word itself |
 
 The build's own rules, beyond LinkML's lint: a field has an `ecs_field` or is
-`es_native`, never both; a native field states its type and its reason; a
-header column states its home and its type; an object names its data stream
-and its category.
+`es_native`, never both; an `ecs_field` is a field ECS has; a home that two
+fields of an object share is owned by one of them; a native field states its
+type and its reason; a header column states its home and its type; an object
+names its data stream and its category, and each of its actions its
+`event.type`; one path in Elasticsearch has one type; a document id is made
+from columns the row has.
 
 [`SSOT/fixtures/`](../fixtures/README.md) holds rows the schema must accept
 and rows it must reject, and `tests/test_schema.py` also holds every row the
@@ -117,8 +133,7 @@ change.
 
 The files below are still **generated from the project's own model code** at
 the pinned submodules, never hand-written, with two exceptions: the
-hand-written rule files they are rendered from, and the boundary contracts
-[`projection/`](projection/README.md) (CAR → ECS) and
+hand-written rule files they are rendered from, and the boundary contract
 [`stix/`](stix/README.md) (CAR → STIX).
 
 | Submodule | Pinned commit |
@@ -143,6 +158,7 @@ SSOT/model/
 │   └── relationship-types.yml       the ATT&CK relationship vocabulary (243 edge-types)
 ├── relationships/
 │   ├── rows.yaml                    the relationship, inferred-node and content-node rows (source)
+│   ├── lookup.yaml                  the row of the relationship lookup index (source)
 │   ├── relationships.yml,           the relationship rules (hand-written data, the source of
 │   │   cascade_relationships.yml    what the engine embeds)
 │   ├── declared.yml                 the DECLARED relationship model: per object the owner-edge
@@ -171,8 +187,8 @@ where Byakugan's evidence is finer-grained than ATT&CK's elements). The gap
 register behind the declarations is
 [`docs/research/relationship-model-gaps.md`](../../docs/research/relationship-model-gaps.md).
 
-(`projection/` and `stix/` — the hand-authored boundary contracts — sit beside
-these; see their own READMEs.)
+(`stix/`, the hand-authored boundary contract, sits beside these; see its own
+README.)
 
 ### `superset/` — the CAR + ATT&CK superset
 
@@ -248,20 +264,14 @@ included) → rebuild the stores (`--batch --force`; a remint tool follows). The
 check — and the generator itself — refuse an identity whose guid moved without
 its version. See `docs/CAR-Pipeline.md` §7.1.
 
-### `projection/` — the hand-authored CAR → ECS boundary contract
+### `projection/` — how a row lands in Elasticsearch
 
-How the model lands in ECS 8.x. Where each **column** of the header, each
-**field** of an object and each column of a relationship, an inferred node or
-a content node goes is written on it, in the schema (`car/header.yaml`,
-`car/objects/`, `relationships/rows.yaml`). What is written here by hand is
-the rest: the conventions
-(`conventions.yml`: the data streams, the constants, the custom namespace, the
-rules) and the relationship lookup index (`rel_lookup.yml`). `validate_elastic.py` holds it all to the model (a field without a
-decision fails), and it is **rendered** by `render_elastic.py` into the repo-root
-[`elastic/`](../../elastic/README.md) config tree — the `logs-car.*`
-component/index templates and the Byakugan Kibana space — which is the
-generated, drift-gated artefact `byakugan load --setup` applies. See
-[`projection/README.md`](projection/README.md).
+Where each column and field goes is written on it, in the schema.
+[`projection/README.md`](projection/README.md) has the decisions behind those
+homes and the rules the loader follows, and `projection/elasticsearch.yml` the
+little that Elasticsearch needs besides: the constants on every document and the
+settings of the templates. The build writes the rest, the repo-root
+[`elastic/`](../../elastic/README.md) tree, which `byakugan load --setup` applies.
 
 ## Regenerating
 

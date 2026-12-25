@@ -173,14 +173,11 @@ their paths, and CI runs and passes on `SSOT` (section 6).
    importer. It lives with the export in `SSOT/utils/stix_export/exchange/`,
    because the export reads the same file. There is no YARA importer. The
    Sigma rule reader is `SSOT/utils/import/detections_sigma/rules.py`.
-3. **`SSOT/model/` holds only the model** (done). Its five scripts are under
-   `SSOT/utils/`: `generator/validate_elastic.py` and
-   `generator/render_elastic.py` (they were `projection/validate.py` and
-   `projection/render_elastic.py`), `generator/snapshots.py` (it was
-   `generate.py`), and `import/wellknown_guids.py` and
-   `import/forensicartifacts.py` (the two `ingest_*.py`). The three
-   generators are run as modules (`python -m SSOT.utils.generator.<name>`),
-   and the files they generate name that command in their headers.
+3. **`SSOT/model/` holds only the model** (done). Its scripts are under
+   `SSOT/utils/`: `generator/snapshots.py` (it was `generate.py`), and
+   `import/wellknown_guids.py` and `import/forensicartifacts.py` (the two
+   `ingest_*.py`). The projection's two scripts became part of the schema's
+   build (section 5a).
    `scripts/e2e_elastic.py` still needs a home (`elastic/` or `SSOT/utils/`).
 4. **Move the remaining layers into the schema**, one at a time, deleting
    the hand-written definitions as each one moves (issue 158).
@@ -191,17 +188,20 @@ Built as the design doc describes, in the repository's own layout:
 
 | the design doc's | here |
 | --- | --- |
-| `schema/*.yaml`, one file per module | `SSOT/model/byakugan.yaml` (the root), `car/header.yaml`, `car/objects/<object>.yaml` |
+| `schema/*.yaml`, one file per module | `SSOT/model/byakugan.yaml` (the root), `car/header.yaml`, `car/objects/<object>.yaml`, `relationships/rows.yaml`, `relationships/lookup.yaml` |
+| `manual/es/`, what the schema cannot say about a target | `SSOT/model/projection/elasticsearch.yml` |
 | `fixtures/valid`, `fixtures/invalid` | `SSOT/fixtures/` |
 | `tools/build.py` | `SSOT/utils/generator/build.py` (`python -m SSOT.utils.generator.build`, `--check`) |
 | the annotation vocabulary, and the lint that rejects unknown keys | `VOCABULARY` in `build.py`; the table in `SSOT/model/README.md` |
 | CI: lint, fixtures, build, consumer tests | `make drift`, a CI step, `tests/test_schema.py` |
 
-What is in the schema: every row the engine writes. The row header (11
-columns), the 13 objects with their 219 fields and their actions, and the
-relationship, inferred-node and content-node rows (14, 11 and 8 columns),
+What is in the schema: every row the engine writes, and every row the Elastic
+loader writes. The row header (11 columns), the 13 objects with their 219
+fields and their actions, the relationship, inferred-node and content-node
+rows (14, 11 and 8 columns), and the row of the relationship lookup index (13),
 with where each column and field goes in Elasticsearch (its ECS field, its
-copies, or that it is native and why; each action's `event.type`).
+copies, or that it is native and why; each action's `event.type`) and how a
+document's id is made.
 
 What is generated from it, and who uses it:
 
@@ -210,10 +210,12 @@ What is generated from it, and who uses it:
   (`store.Header`, `verify.Objects`, `superset.RelColumns` and its two
   siblings) are gone: all come from this file. The Python tools read the same
   file (`SSOT/utils/tree.py`).
-- `elastic/loader/car_projection.json`: the loader projects by it, the
-  projection's validator checks it, and `render_elastic.py` renders the
-  `logs-car@header`, `logs-car@<object>`, `@rel`, `@inferred` and `@content`
-  templates from it.
+- `elastic/loader/car_projection.json`: the loader projects by it. It is the one
+  file of the projection the loader reads at run time.
+- `elastic/elasticsearch/` and `elastic/kibana/`: the 34 templates and the
+  Kibana space that `load --setup` applies. The build writes them itself
+  (`elastic_templates.py` and `kibana_space.py`), and fails on a file there that
+  nothing generates.
 
 What it replaced, all deleted: the 13 generated object files
 (`SSOT/model/car/objects/*.yml`), the 13 hand-written projection files
@@ -255,8 +257,22 @@ Things to know:
   copies and the generated snapshot `superset/relationship-schema.yml` are
   gone. Each generated projection was compared with its hand-written file
   before the file was deleted, and every relationship and node the engine
-  builds in the tests (about 3,900) is valid against the schema. The
-  constants a stream is stamped with are written once, in `conventions.yml`.
+  builds in the tests (about 3,900) is valid against the schema.
+- **The projection has no hand-written model left.** `conventions.yml` and
+  `rel_lookup.yml` are gone, and so are the validator and the renderer. The
+  lookup index's row is a class of the schema (`RelationshipEnd`), the recipe of
+  a document's id is on `CarRow`, and the list of `car.*` paths is not written
+  again: each was a column the schema already described. The rules those files
+  stated are in `SSOT/model/projection/README.md`, and what the validator
+  checked is a rule of the build, tried on a broken copy of the schema. What is
+  left by hand is `elasticsearch.yml` (22 lines without its comments): the
+  constants, what the loader stamps, the templates' settings. Held to what was
+  there before: the 34 templates differ only in `_meta`, the loader writes the
+  same bytes for 3,407 real rows, and the lookup rows of 20,000 random edges are
+  the same.
+- **The fixtures go into a real Elasticsearch** (`scripts/e2e_elastic.py`, step
+  F), which takes every valid one, and each stream's mapping there is compared
+  with the schema, field for field.
 - **The Elasticsearch type of a field is on the field** (`es_type`), where
   its home is not a keyword. The hand-written table by ECS path
   (`projection/ecs_types.yml`) is gone: the table the loader and the renderer
@@ -782,9 +798,8 @@ golangci-lint, the build and the shuffled tests. Four things need the real
 run: zizmor's online audits, `govulncheck`, the arm64 runner, and Python
 3.12.
 
-The comment budget is tight in two files: `SSOT/model/projection/rel_lookup.yml`
-is 39.1% comments and `pyproject.toml` 38.8%, against the 40% limit per file.
-A few more comment lines in either fails CI.
+The comment budget is tight in `pyproject.toml`: 38.8%, against the 40% limit
+per file. A few more comment lines fail CI.
 
 ## 7. The `model/` move: what it changed and what it left alone
 
@@ -801,10 +816,9 @@ updated. What is worth knowing afterwards:
   resolving: that needs a contract version bump or a stable address, decided
   before the swap.
 - **The model's scripts are run as modules**:
-  `python -m SSOT.utils.generator.snapshots`,
-  `python -m SSOT.utils.generator.validate_elastic` and
-  `python -m SSOT.utils.generator.render_elastic`. `make regen`,
-  `make drift` and `make check` hide the commands.
+  `python -m SSOT.utils.generator.build` and
+  `python -m SSOT.utils.generator.snapshots`. `make regen`, `make drift` and
+  `make check` hide the commands.
 - **Paths built from parts gained an `"SSOT"` part**
   (`os.path.join(root, "SSOT", "model", ...)`), in Python and in
   `go/internal/conform/conform_test.go`.
@@ -847,6 +861,17 @@ updated. What is worth knowing afterwards:
   and still ends with status `ok`, so the documents after it can be stored
   without their types. It has always been so. Making it a failure changes what
   the container reports, so it is a decision, not part of the restructure.
+- **The least-privilege loader cannot start a new case.** The first document of
+  a data stream fills in its `data_stream.*` constants, which Elasticsearch
+  counts as a change of the mapping, and the role `logs_car_writer`
+  (`create_doc`, `create_index`, `read`, `view_index_metadata`) may not make one:
+  every document of a new namespace is refused, in every stream but the lookup
+  index. A first load as the superuser works, and so do the loads into that
+  namespace after it, which is all the live gate used to try. The privilege
+  `auto_configure` fixes it: with it the loader starts a namespace, and still
+  cannot delete a document, overwrite one, or add a field to a mapping (tried on
+  Elasticsearch 9.5.4). The role is written in DX_DFIR
+  (`dxdfir_stack/vars/main.yml`) and in the `elastic-e2e` workflow.
 - **Documentation restates facts in many places.** The regeneration commands
   appear in about 15 documents and the repository layout in about 10. Three
   places still say the row header has eight columns; it has eleven.

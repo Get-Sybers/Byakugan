@@ -3,17 +3,15 @@
 Mirrors the idea in /home/user/uSaid/tests/test_kibana_views.py: a saved-object
 bundle is an import artifact, not code, so nothing catches a renamed/typo'd
 field at import time -- a saved search just renders an empty column forever.
-These checks hold the rendered bundle to the same contract render_elastic.py's
-own decisions imply: every column/sort/timeField must actually be a field
+These checks hold the generated bundle to the generated mappings: every column/sort/timeField must actually be a field
 (concrete or alias) of some stream the referenced data view's title pattern
 matches, every reference must resolve within its IMPORT UNIT (a space
 directory's *.ndjson are imported together as one payload, so a reference
 may cross files inside a space; the default space's top-level *.ndjson are
 another unit), every object id must be unique within its unit, and every
-space.json is what Kibana's spaces API takes. render_elastic.py --check
-(test_projection_contract.py) is what proves the tree on disk is what
-render_elastic.py would write today; this file proves what it writes is
-internally consistent.
+space.json is what Kibana's spaces API takes. tests/test_schema.py proves that
+the tree on disk is what the build writes; this file proves that what it writes
+is internally consistent.
 """
 from __future__ import annotations
 
@@ -123,7 +121,7 @@ def _field_ok(field: str, fields: set[str]) -> bool:
 
 
 def test_rendered_kibana_bundle_exists():
-    assert BUNDLES, f"no *.ndjson under {DASHBOARDS_DIR} -- run python -m SSOT.utils.generator.render_elastic"
+    assert BUNDLES, f"no *.ndjson under {DASHBOARDS_DIR} -- run python -m SSOT.utils.generator.build"
 
 
 def test_the_byakugan_space_is_rendered():

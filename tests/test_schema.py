@@ -1,8 +1,8 @@
 """The schema (SSOT/model/byakugan.yaml) is the model's one source.
 
 - it keeps its own rules, and the build reports a break of one;
-- the files generated from it are the ones committed: a hand edit to one
-  fails here, as it does in `make drift`;
+- the files generated from it are the ones committed, and nothing else is in
+  the folders they fill: a hand edit to one fails here, as in `make drift`;
 - it holds the objects, fields and actions of the pinned MITRE model it began
   as a copy of;
 - the fixtures are the contract (SSOT/fixtures/): the valid rows are accepted
@@ -34,6 +34,7 @@ from engine import superset
 from go_engine import _REPO, _binary
 from SSOT.utils import tree
 from SSOT.utils.generator import build, build_data_model
+from elastic.loader import projection
 
 FIXTURES = os.path.join(_REPO, "SSOT", "fixtures")
 
@@ -133,6 +134,51 @@ def test_the_schema_keeps_its_own_rules(tmp_path):
                         "      es_document_id: sha1(source_host | source_guid |",
                         "      es_document_id: sha1(source_host | no_such_column | source_guid |") == [
         "Relationship: `es_document_id` names no_such_column, which is not one of its columns"]
+    assert _broken_copy(tmp_path, "car/header.yaml", "sha1(source_host | <object> |", "sha1(source_host | <object> | nobody |") == [
+        "CarRow: `es_document_id` names nobody, which is not one of its columns"]
+
+
+def test_the_schema_says_where_a_field_goes_and_says_it_right(tmp_path):
+    # a path is one of ECS's: a slip in the first part of a name is caught
+    assert _broken_copy(tmp_path, "car/objects/process.yaml", "ecs_field: process.command_line\n",
+                        "ecs_field: proccess.command_line\n") == [
+        "Process.command_line: proccess.command_line is not a field of ECS"]
+    # a field ECS has no home for says so: it is not mapped to a name of ours
+    assert _broken_copy(tmp_path, "car/objects/process.yaml", "ecs_field: process.command_line\n",
+                        "ecs_field: car.process.command_line\n") == [
+        "Process.command_line: car.process.command_line is ours, not a field of ECS: "
+        "a field that ECS has no home for is `es_native`"]
+    # two fields of an object may share a home when one of them owns it
+    found = _broken_copy(tmp_path, "car/objects/process.yaml", "          ecs_field: process.command_line\n",
+                         "          ecs_field: process.executable\n")
+    assert len(found) == 1 and found[0].startswith("Process: process.executable is the home of "), found
+    assert found[0].endswith("one of them owns it, and every other is an `ecs_fallback`")
+    # every action says what kind of event it is, and an outcome is one ECS has
+    assert _broken_copy(tmp_path, "car/objects/file.yaml", "          ecs_event_type: deletion\n", "          ecs_event_outcome: maybe\n") == [
+        "FileAction.delete: an action names its `ecs_event_type`",
+        "FileAction.delete: `ecs_event_outcome` is one of success, failure, unknown"]
+    # the two sides of a join have one type
+    found = _broken_copy(tmp_path, "relationships/lookup.yaml", "          ecs_field: event.id\n          es_type: keyword\n",
+                         "          ecs_field: event.id\n          es_type: text\n")
+    assert len(found) == 1 and found[0].startswith("event.id: one field in Elasticsearch has one type"), found
+    # a column of the lookup row has one home
+    assert _broken_copy(tmp_path, "relationships/lookup.yaml", "          ecs_field: car.related.method\n          es_type: keyword\n",
+                        "          ecs_field: car.related.method\n          es_type: keyword\n"
+                        "          ecs_also: labels.method\n          es_also_type: keyword\n") == [
+        "RelationshipEnd.method: `ecs_also` is not for a column of a row that is not an object's",
+        "RelationshipEnd.method: `es_also_type` is not for a column of a row that is not an object's"]
+
+
+def test_the_hand_written_settings_are_held_too(tmp_path):
+    """SSOT/model/projection/elasticsearch.yml is the one file about Elasticsearch
+    that is not the schema. It stays small, and what the streams need is in it."""
+    settings = "projection/elasticsearch.yml"
+    assert _broken_copy(tmp_path, settings, "    index.mode: lookup\n", "    index.mode: standard\n") == [
+        f"{settings}: a lookup index sets `index.mode: lookup`: ES|QL joins no other"]
+    assert _broken_copy(tmp_path, settings, "  event.kind: event\n", "") == [
+        f"{settings}: `constants` has no event.kind, which every data stream's document carries"]
+    assert _broken_copy(tmp_path, settings, "\nlookup_index:\n", "\nfields:\n  process.name: keyword\nlookup_index:\n") == [
+        f"{settings}: it has `contract`, `constants`, `stamped`, `index_templates` and `lookup_index`, and nothing else"]
 
 
 def test_the_type_of_a_path_is_the_type_its_field_states():
@@ -166,8 +212,22 @@ def test_the_generated_files_are_the_ones_the_schema_gives():
     for rel, text in build.outputs(_model()).items():
         with open(os.path.join(_REPO, rel), encoding="utf-8") as fh:
             assert fh.read() == text, f"{rel}: run python -m SSOT.utils.generator.build"
-    assert set(build.outputs(_model())) == {os.path.relpath(tree.GO_MODEL, _REPO), build.GO_SHARED_MODEL,
-                                            os.path.relpath(tree.PROJECTION, _REPO)}
+    files = build.outputs(_model())
+    assert {os.path.relpath(tree.GO_MODEL, _REPO), build.GO_SHARED_MODEL, os.path.relpath(tree.PROJECTION, _REPO)} < set(files)
+    # a component template for the header, each object and each other row, an index template for each
+    # stream, the lookup index's, and the Kibana space
+    kinds = [rel.split(os.sep)[-2] for rel in files if rel.startswith("elastic" + os.sep)]
+    assert {k: kinds.count(k) for k in set(kinds)} == {"loader": 1, "component": 17, "index": 16, "lookup": 1, "byakugan": 3}
+    assert build.strays(files) == []
+
+
+def test_a_file_nothing_generates_is_found(tmp_path):
+    files = build.outputs(_model())
+    left = os.path.join("elastic", "elasticsearch", "templates", "index", "logs-car-old.json")
+    for rel in [*files, left]:
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text("{}", encoding="utf-8")
+    assert build.strays(files, str(tmp_path)) == [left]
 
 
 def test_the_shared_go_module_has_the_model_the_engine_embeds():
@@ -249,7 +309,7 @@ def test_every_row_the_engine_builds_is_valid_against_the_schema(tmp_path):
     builds.append(port_sources.build("bulk", port_sources.bulk_source(tmp_path, 1), None,
                                      str(tmp_path / "car-bulk"), derive_pass=True))
     rows, objects, wrong = 0, set(), []
-    others = dict.fromkeys(_model().rows, 0)
+    others, ends = dict.fromkeys(_model().rows, 0), 0
     for b in builds:
         for obj in tree.objects():
             for row in tree.read_jsonl(os.path.join(b.car_dir, f"car_{obj}.jsonl")):
@@ -262,10 +322,16 @@ def test_every_row_the_engine_builds_is_valid_against_the_schema(tmp_path):
                 others[kind] += 1
                 assert list(row) == tree.rows(kind)
                 wrong += [f"{b.name} {kind} {e}" for e in _errors(row, kind)]
+                # the loader makes the rows of the lookup index from the relationships
+                for end in projection.relationship_ends(row) if kind == "relationships" else ():
+                    ends += 1
+                    assert set(end) == set(_model().lookup())
+                    wrong += [f"{b.name} {build.LOOKUP_CLASS} {e.message}" for e in _validator(build.LOOKUP_CLASS).iter_errors(end)]
     assert wrong == [], wrong[:5]
     # the claim is about real rows, of most of the objects and of each other kind of row
     assert rows >= 3000 and len(objects) >= 9, (rows, sorted(objects))
     assert others["relationships"] >= 3000 and others["inferred"] >= 5 and others["content"] >= 20, others
+    assert ends >= 6000, ends
 
 
 def test_the_rows_of_a_car_db_start_as_the_schema_says():

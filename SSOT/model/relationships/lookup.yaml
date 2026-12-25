@@ -1,0 +1,147 @@
+# A relationship as one of its two ends sees it: the row of the `car-relationships-<namespace>`
+# lookup index in Elasticsearch, and where each of its columns goes there.
+#
+# This file is the source. The loader's projection and the index's template are generated from
+# it: python -m SSOT.utils.generator.build
+#
+# No file of a CAR tree holds these rows. The loader makes them from car_relationships.jsonl
+# (elastic/loader/projection.py, `relationship_ends`): two from each edge, one for each end that
+# has a guid. The edges themselves are loaded into logs-car.rel-* too (rows.yaml); this index is
+# in addition to that stream. It lets Elasticsearch resolve an object to its relationships at
+# query time, which a stream of edges cannot do:
+#
+#     FROM logs-car.*-<ns> | LOOKUP JOIN car-relationships-<ns> ON event.id
+#
+# A column marked `es_join_key` goes to a field that a row of the objects' streams carries under
+# the same name, which is what LOOKUP JOIN matches on. The build holds one field to one type
+# across every stream, so the two sides of a join agree.
+
+id: https://github.com/Get-Sybers/Byakugan/model/relationships/lookup
+name: car_relationship_lookup
+prefixes:
+  linkml: https://w3id.org/linkml/
+  car: https://github.com/Get-Sybers/Byakugan/model/car/
+default_prefix: car
+default_range: string
+imports:
+- linkml:types
+- rows
+classes:
+  RelationshipEnd:
+    description: One end of a relationship, with what is at the other end. An edge gives two of these,
+      so a join from either end finds it.
+    annotations:
+      es_lookup_index: car-relationships
+      es_document_id: sha1(local_guid | direction | relationship | related_guid | timestamp | class |
+        identity_key)
+      es_document_id_note: the local end's guid, the direction and the edge's own discriminators, so the
+        two rows of one edge never collide and a re-load is idempotent. The edge's components are the ones
+        the relationship row's own document id hashes. A null component renders as an empty string, so
+        the joiner positions stay fixed, and `timestamp` is the string as the edge has it, never the normalised
+        one.
+    attributes:
+      local_guid:
+        description: 'The guid of the row at this end: the source''s on the `out` row, the target''s on
+          the `in` row.'
+        required: true
+        annotations:
+          ecs_field: event.id
+          es_type: keyword
+          es_join_key: true
+          ecs_note: the primary join key. Every CAR object row carries its guid here.
+      process_guid:
+        description: The same guid, when the row at this end is a process. Empty for any other object.
+        annotations:
+          ecs_field: process.entity_id
+          es_type: keyword
+          es_join_key: true
+          ecs_note: the cascade join key. A process row carries its guid here, and so does every row that
+            process owns, so a join on it stamps the process and its children in one pass (as rules/car-detections
+            does).
+      relationship:
+        description: What the source did to the target, as the edge has it.
+        annotations:
+          ecs_field: car.related.relationship
+          es_type: keyword
+          ecs_note: the ATT&CK-vocabulary edge verb (created, loaded, accessed, executed ...), verbatim
+            from the edge.
+      direction:
+        description: Whether this end is the source of the edge or its target.
+        range: RelationshipDirection
+        required: true
+        annotations:
+          ecs_field: car.related.direction
+          es_type: keyword
+          ecs_note: what a reader filters on to pick a direction.
+      related_object:
+        description: 'The kind of thing at the other end: a CAR object''s name, or user_account.'
+        annotations:
+          ecs_field: car.related.object
+          es_type: keyword
+          ecs_note: the CAR object at the OTHER end.
+      related_guid:
+        description: The guid of the row at the other end, or the node_id of the node there. Empty when
+          that end has none.
+        annotations:
+          ecs_field: car.related.guid
+          es_type: keyword
+          ecs_note: 'the pivot onward: its own logs-car.<car.related.object>-<ns> row, or (car.related.inferred
+            true) logs-car.inferred-<ns>.'
+      local_object:
+        description: 'The kind of thing at this end: a CAR object''s name, or user_account.'
+        annotations:
+          ecs_field: car.related.endpoint_object
+          es_type: keyword
+          ecs_note: 'keeps a join on process.entity_id interpretable: it says that the stamp belongs to
+            the owning process, not to the child row it landed on.'
+      class:
+        description: Whether the edge was read off a link the records state, or worked out from an identity
+          two rows share.
+        range: RelationshipClass
+        annotations:
+          ecs_field: car.related.class
+          es_type: keyword
+          ecs_note: the edge's provenance tier, verbatim.
+      confidence:
+        description: How sure the edge is, as the edge has it.
+        annotations:
+          ecs_field: car.related.confidence
+          es_type: keyword
+          ecs_note: the edge's confidence word (definitive / heuristic / a derived rule's own word), verbatim.
+      method:
+        description: How the edge was found, as the edge has it.
+        annotations:
+          ecs_field: car.related.method
+          es_type: keyword
+          ecs_note: how the edge was established (native_guid, pid_window, luid, image_path, a derived-rule
+            identity), verbatim.
+      identity_key:
+        description: For a derived edge, the field whose shared value ties the two ends. Empty on a declared
+          edge.
+        annotations:
+          ecs_field: car.related.identity_key
+          es_type: keyword
+          ecs_note: one of the document id's discriminators.
+      related_inferred:
+        description: Whether the thing at the other end is a node that no record shows.
+        range: boolean
+        required: true
+        annotations:
+          ecs_field: car.related.inferred
+          es_type: boolean
+          ecs_note: the hint to resolve car.related.guid against logs-car.inferred-<ns>.
+      timestamp:
+        description: When the edge happened, as the edge has it.
+        annotations:
+          ecs_field: car.related.timestamp
+          es_type: keyword
+          ecs_note: 'the string the document id hashes. Deliberately NOT @timestamp: LOOKUP JOIN would overwrite
+            the joined object''s own @timestamp with it, and break the timeline.'
+enums:
+  RelationshipDirection:
+    description: Which end of an edge a row of the lookup index is.
+    permissible_values:
+      out:
+        description: 'The joined object is the edge''s source: the related one is its target.'
+      in:
+        description: 'The joined object is the edge''s target: the related one is its source.'

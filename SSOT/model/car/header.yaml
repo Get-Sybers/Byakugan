@@ -34,6 +34,13 @@ classes:
   CarRow:
     abstract: true
     description: 'A CAR row: one event of one object. Every object''s class extends this one.'
+    annotations:
+      es_document_id: sha1(source_host | <object> | guid | car_action | timestamp | target_guid | access_level)
+      es_document_id_note: made from the row, so that loading the same evidence again is idempotent. The
+        components are the engine's same-event key (SSOT/model/relationships/relationships.yml, dedupe.key),
+        with the object's name; the engine folds the rows of one key into one, so a store holds one document
+        for each key. A component the row does not have renders as an empty string, and `timestamp` is the
+        string as the row has it.
     attributes:
       timestamp:
         description: When the event happened, in UTC. A source's own stamp stays in `native`.

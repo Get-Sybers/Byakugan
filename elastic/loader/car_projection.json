@@ -1,5 +1,22 @@
 {
  "generated_by": "python -m SSOT.utils.generator.build (from SSOT/model/byakugan.yaml). DO NOT EDIT.",
+ "contract": {
+  "name": "car-ecs-projection",
+  "version": 3
+ },
+ "constants": {
+  "event.kind": "event",
+  "event.module": "car",
+  "event.dataset": "car.<object>",
+  "data_stream.type": "logs",
+  "data_stream.dataset": "car.<object>",
+  "ecs.version": "8.11.0",
+  "car.object": "<object>"
+ },
+ "document_id": {
+  "recipe": "sha1(source_host | <object> | guid | car_action | timestamp | target_guid | access_level)",
+  "note": "made from the row, so that loading the same evidence again is idempotent. The components are the engine's same-event key (SSOT/model/relationships/relationships.yml, dedupe.key), with the object's name; the engine folds the rows of one key into one, so a store holds one document for each key. A component the row does not have renders as an empty string, and `timestamp` is the string as the row has it."
+ },
  "header": {
   "timestamp": {
    "ecs": "@timestamp",
@@ -1933,6 +1950,97 @@
     }
    ]
   }
+ },
+ "lookup": {
+  "index": "car-relationships",
+  "join_keys": [
+   "event.id",
+   "process.entity_id"
+  ],
+  "document_id": {
+   "recipe": "sha1(local_guid | direction | relationship | related_guid | timestamp | class | identity_key)",
+   "note": "the local end's guid, the direction and the edge's own discriminators, so the two rows of one edge never collide and a re-load is idempotent. The edge's components are the ones the relationship row's own document id hashes. A null component renders as an empty string, so the joiner positions stay fixed, and `timestamp` is the string as the edge has it, never the normalised one."
+  },
+  "fields": [
+   {
+    "car": "local_guid",
+    "ecs": "event.id",
+    "type": "keyword",
+    "note": "the primary join key. Every CAR object row carries its guid here."
+   },
+   {
+    "car": "process_guid",
+    "ecs": "process.entity_id",
+    "type": "keyword",
+    "note": "the cascade join key. A process row carries its guid here, and so does every row that process owns, so a join on it stamps the process and its children in one pass (as rules/car-detections does)."
+   },
+   {
+    "car": "relationship",
+    "ecs": "car.related.relationship",
+    "type": "keyword",
+    "note": "the ATT&CK-vocabulary edge verb (created, loaded, accessed, executed ...), verbatim from the edge."
+   },
+   {
+    "car": "direction",
+    "ecs": "car.related.direction",
+    "type": "keyword",
+    "note": "what a reader filters on to pick a direction."
+   },
+   {
+    "car": "related_object",
+    "ecs": "car.related.object",
+    "type": "keyword",
+    "note": "the CAR object at the OTHER end."
+   },
+   {
+    "car": "related_guid",
+    "ecs": "car.related.guid",
+    "type": "keyword",
+    "note": "the pivot onward: its own logs-car.<car.related.object>-<ns> row, or (car.related.inferred true) logs-car.inferred-<ns>."
+   },
+   {
+    "car": "local_object",
+    "ecs": "car.related.endpoint_object",
+    "type": "keyword",
+    "note": "keeps a join on process.entity_id interpretable: it says that the stamp belongs to the owning process, not to the child row it landed on."
+   },
+   {
+    "car": "class",
+    "ecs": "car.related.class",
+    "type": "keyword",
+    "note": "the edge's provenance tier, verbatim."
+   },
+   {
+    "car": "confidence",
+    "ecs": "car.related.confidence",
+    "type": "keyword",
+    "note": "the edge's confidence word (definitive / heuristic / a derived rule's own word), verbatim."
+   },
+   {
+    "car": "method",
+    "ecs": "car.related.method",
+    "type": "keyword",
+    "note": "how the edge was established (native_guid, pid_window, luid, image_path, a derived-rule identity), verbatim."
+   },
+   {
+    "car": "identity_key",
+    "ecs": "car.related.identity_key",
+    "type": "keyword",
+    "note": "one of the document id's discriminators."
+   },
+   {
+    "car": "related_inferred",
+    "ecs": "car.related.inferred",
+    "type": "boolean",
+    "note": "the hint to resolve car.related.guid against logs-car.inferred-<ns>."
+   },
+   {
+    "car": "timestamp",
+    "ecs": "car.related.timestamp",
+    "type": "keyword",
+    "note": "the string the document id hashes. Deliberately NOT @timestamp: LOOKUP JOIN would overwrite the joined object's own @timestamp with it, and break the timeline."
+   }
+  ]
  },
  "ecs_types": {
   "destination.bytes": {

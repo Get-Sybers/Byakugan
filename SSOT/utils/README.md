@@ -7,7 +7,9 @@ assembled. This folder holds the tools that work on it.
 
 | file | what it does | how it is used |
 | --- | --- | --- |
-| `build.py` | **the schema's build**: reads the LinkML schema (`SSOT/model/byakugan.yaml`), checks it against its own rules and the annotation vocabulary, and writes what is generated from it: the Go engine's model (`go/internal/carmodel/car_model.json`) and the loader's projection (`elastic/loader/car_projection.json`). Needs LinkML, a development dependency; nothing that runs in the image imports it | `python -m SSOT.utils.generator.build` (`--check` verifies without writing; part of `make drift` and CI) |
+| `build.py` | **the schema's build**: reads the LinkML schema (`SSOT/model/byakugan.yaml`) and the one hand-written file beside it (`SSOT/model/projection/elasticsearch.yml`), checks them against its own rules and the annotation vocabulary, and writes what is generated from them: the Go engine's model (`go/internal/carmodel/car_model.json`, and `go/carmodel/`), the loader's projection (`elastic/loader/car_projection.json`), the templates (`elastic/elasticsearch/`) and the Kibana space (`elastic/kibana/`). Needs LinkML, a development dependency; nothing that runs in the image imports it | `python -m SSOT.utils.generator.build` (`--check` verifies without writing; part of `make drift` and CI) |
+| `elastic_templates.py` | the build's emitter for Elasticsearch: the 17 component templates, the 16 index templates and the lookup index's, from the projection. It decides no home and no type, and reads no file | imported by `build.py` |
+| `kibana_space.py` | the build's emitter for Kibana: the Byakugan space, its data view and the CAR timeline | imported by `build.py` |
 | `schema_gen.py` | writes the generated files under `SSOT/model/schema/` | `python -m SSOT.utils.generator.schema_gen` (`--check` verifies without writing) |
 | `conform.py` | the conformance rules over `SSOT/model/schema/` and the files generated from it | `python -m SSOT.utils.generator.conform --strict` |
 | `gen_sources.py` | exports the per-source manifests for reading, and writes them as the Go build embeds them (`go/internal/pipeline/source_manifests.json`) | `python -m SSOT.utils.generator.gen_sources --out DIR`; `--write-go` (`--check-go` verifies without writing) |
@@ -20,8 +22,6 @@ assembled. This folder holds the tools that work on it.
 | `mappings/` | reads the engine's maps, routing table and EVTX family back from `go/internal/ir/ir.json`, as data the generators can walk. It runs no map | imported |
 | `ids.py` | the id recipe as the registry and its golden vectors state it: the namespaces, canonical JSON, and `mint`. The engine's own is `go/internal/ids`, and both are pinned by the same vectors | imported by `spindle.py` and `conform.py` |
 | `l1physical_ddl.py` | renders the L1-physical registry's DDL from its column definitions (`go/l1physical/schema.sql`, which the Go module embeds) | `python -m SSOT.utils.generator.l1physical_ddl` (`--check` verifies without writing); `SSOT/utils/generator/snapshots.py` |
-| `validate_elastic.py` | holds the CAR to ECS projection to the model: what the schema generates (`elastic/loader/car_projection.json`) and what is still hand-written in `SSOT/model/projection/` (`conventions.yml`, `rel_lookup.yml`). Needs only pyyaml | `python -m SSOT.utils.generator.validate_elastic`; part of `make drift` |
-| `render_elastic.py` | renders the repo-root `elastic/` tree from the same inputs: the 17 component templates, the 16 index templates, the lookup index and the Kibana space. Needs only pyyaml | `python -m SSOT.utils.generator.render_elastic` (`--check` verifies without writing; part of `make drift`) |
 | `snapshots.py` | writes the snapshots under `SSOT/model/` that are still generated from the pinned sources and the rule files: the superset, the readable relationship model, the spindle files, and the L1-physical DDL | `python -m SSOT.utils.generator.snapshots` (`--check` writes nothing and fails on a snapshot of the superset or of the relationship model that differs; part of `make drift`) |
 
 The engine is Go, and none of them imports it or runs it. What they need of
@@ -64,7 +64,7 @@ behaviour hits. It owns the STIX id recipe (`STIX_NS`, `CAR_NS`,
 `canonical_json`), which the engine's row identities hang one level under.
 
 `exchange/extension/dxdfir-extension.schema.json` carries a published
-address in its `$id`, which still names `main/SSOT/utils/stix_export/exchange/extension/`,
+address in its `$id`, which still names `main/byakugan/exchange/extension/`,
 as does `EXTENSION_SCHEMA_URL` in `exchange/objects.py`. Neither was changed.
 
 ## `tree.py`
@@ -77,7 +77,7 @@ they read them. The Elastic loader and the STIX export use it, and so does
 | --- | --- |
 | the CAR model: `objects()`, `object_fields()`, `actions()`, `header()` | the model generated from the schema, as the engine embeds it (`go/internal/carmodel/car_model.json`) |
 | the columns of the relationship, inferred-node and content-node rows: `rows()` | the same generated model (`car_model.json`, `rows`) |
-| the projection to ECS of the header, of each object and of those rows: `projection_header()`, `projection_objects()`, `projection_rows()` | generated from the schema (`elastic/loader/car_projection.json`) |
+| the projection to ECS, whole (`projection()`), or of the header, of each object and of those rows: `projection_header()`, `projection_objects()`, `projection_rows()` | generated from the schema (`elastic/loader/car_projection.json`) |
 | the strong identities: `identity()`, `accepts()`, `normalize()` | `SSOT/model/relationships/relationships.yml` |
 | a tree's rows: `read_jsonl()`, `read_object_jsonl()`, `read_events()` | the tree's own JSONL files |
 | values: `parse_ts()`, `to_int()` | no rule in them |

@@ -14,13 +14,9 @@ its companion inverse (ECS->CAR, `byakugan timeline --elastic`); `load.py` is
 stdlib-only HTTP plumbing (auth headers, TLS context, the one JSON request
 primitive) both `load.py` and `entries.py`, the timeline's Elasticsearch
 source (`byakugan timeline --elastic` starts it), go through. The projection
-CONTRACT these modules read is not code. Where the header's columns, each
-object's fields and the columns of the relationship, inferred-node and
-content-node rows go is written in the schema (`SSOT/model/`), and reaches
-them as the file generated from it, `car_projection.json`, beside this one.
-The rest (conventions.yml, rel_lookup.yml) lives at the repo
-root's `SSOT/model/projection/` (see that directory's own README.md); the
-RENDERED tree it produces — the
-repo-root `elastic/` (component/index templates, the Byakugan Kibana space)
-— is what `load.py --setup` applies (see elastic/README.md).
+CONTRACT these modules read is not code. Where every column and field goes is
+written on it in the schema (`SSOT/model/`), and reaches them as one generated
+file, `car_projection.json`, beside this one. The same build writes the
+templates and the Byakugan Kibana space (`elastic/elasticsearch/`,
+`elastic/kibana/`) that `load.py --setup` applies (see elastic/README.md).
 """

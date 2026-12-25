@@ -70,7 +70,7 @@ def test_bundle_mode_streams_ids_and_manifest(tmp_path):
     # process + module + rel + inferred populated (2 sources each); file has
     # no timestamp anywhere, so logs-car.file-default is never created. The rel
     # edges ALSO fan out to the car-relationships-default LOOKUP index (one bundle,
-    # not a logs-car.* data stream) — SSOT/model/projection/rel_lookup.yml.
+    # not a logs-car.* data stream) — SSOT/model/relationships/lookup.yaml.
     elastic = os.path.join(out, "elastic")
     files = sorted(os.listdir(elastic))
     assert files == sorted([

@@ -4,7 +4,7 @@
 Byakugan's own standalone one (`elastic/`), or any other Elasticsearch that
 serves the same contract; push mode dials whatever `--es-url` names, over
 that URL's own scheme (http or https). Runtime dependencies stay stdlib +
-pyyaml (via `elastic.loader.projection`) + jsonschema (the schema-authority
+pyyaml (via `SSOT.utils.tree`) + jsonschema (the schema-authority
 load gate below) — no elasticsearch client library; every network call is
 stdlib `urllib`.
 
@@ -25,7 +25,7 @@ framework's `network: optional` requires):
 
   bundle  render `<out>/elastic/<stream>.ndjson` (one file per populated target —
           the 13 CAR-object data streams + rel + inferred + content, PLUS the
-          car-relationships-<ns> LOOKUP index — SSOT/model/projection/rel_lookup.yml,
+          car-relationships-<ns> LOOKUP index — SSOT/model/relationships/lookup.yaml,
           a native-Elastic join layer in ADDITION to logs-car.rel-*,
           Elasticsearch `_bulk` NDJSON: a `{"create": {"_id": ...}}` line then
           the document, compact + sorted-key JSON for byte-determinism) plus
@@ -208,7 +208,7 @@ def project_tree(car_dir: str, sources: list[str], namespace: str) -> dict:
         # SAME car_relationships.jsonl the edge stream above consumed (one edge ->
         # up to two per-endpoint lookup rows), so the already-validated,
         # already-skip-tallied edges are not re-tallied (derived=True). See
-        # projection.project_relationship_lookup / SSOT/model/projection/rel_lookup.yml.
+        # projection.project_relationship_lookup / SSOT/model/relationships/lookup.yaml.
         _consume(os.path.join(source, "car_relationships.jsonl"), key,
                  projection.project_relationship_lookup, namespace, streams, stats,
                  skip_reasons, failures, nonconforming, derived=True)
@@ -252,9 +252,9 @@ def write_bundles(projected: dict, out_dir: str, namespace: str, mode: str,
             fh.write(text)
         stream_manifest[stream] = {"bundle": f"elastic/{filename}", "documents": len(docs),
                                    "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest()}
-    contract = projection.load_contract()["conventions"].get("contract") or {}
+    contract = projection.load_contract()["contract"]
     manifest = {
-        "contract": {"name": contract.get("name"), "version": contract.get("version")},
+        "contract": {"name": contract["name"], "version": contract["version"]},
         "namespace": namespace,
         "mode": mode,
         "streams": stream_manifest,
@@ -401,7 +401,7 @@ def push_all(es_url: str, streams: dict, headers: dict, context: ssl.SSLContext 
 
 
 # --------------------------------------------------------------------------- #
-# Setup: the rendered elastic/ config tree (SSOT/utils/generator/render_elastic.py)
+# Setup: the generated elastic/ config tree (python -m SSOT.utils.generator.build)
 # — elasticsearch/templates/{component,index,lookup} PUT in that order, then the
 # Kibana spaces: every kibana/dashboards/<id>/space.json created (or updated
 # when a field differs) and that directory's *.ndjson imported into it as ONE

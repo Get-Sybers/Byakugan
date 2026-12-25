@@ -33,7 +33,6 @@ regen: ## regenerate every generated layer, in dependency order, then run drift
 	$(PYTHON) SSOT/utils/generator/sigma_fields.py
 	$(PYTHON) -m SSOT.utils.generator.snapshots
 	$(PYTHON) -m SSOT.utils.generator.schema_gen
-	$(PYTHON) -m SSOT.utils.generator.render_elastic
 	$(MAKE) drift
 
 # Not part of regen: the record is what the engine is held to, so it moves only
@@ -54,8 +53,6 @@ drift: ## every drift gate and validator: the generated layers match their sourc
 	$(PYTHON) -m SSOT.utils.generator.snapshots --check
 	$(PYTHON) -m SSOT.utils.generator.schema_gen --check
 	$(PYTHON) -m SSOT.utils.generator.conform --strict
-	$(PYTHON) -m SSOT.utils.generator.validate_elastic
-	$(PYTHON) -m SSOT.utils.generator.render_elastic --check
 	$(PYTHON) SSOT/utils/stix_validator/validate.py
 	$(PYTHON) rules/validate.py > /dev/null
 

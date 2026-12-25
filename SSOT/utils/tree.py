@@ -64,6 +64,15 @@ def model() -> dict[str, dict]:
             for o in doc["objects"]}
 
 
+def projection() -> dict:
+    """The whole projection to ECS as generated for the loader. Besides what the
+    functions below give: `contract` (its name and version), `constants` (what
+    every document carries besides its row), `document_id` (how the id of an
+    object's row is made) and `lookup` (the row of the relationship lookup
+    index: its `index`, `join_keys`, `document_id` and `fields`)."""
+    return _generated(PROJECTION)
+
+
 def projection_header() -> dict[str, dict]:
     """The header's projection to ECS, as generated from the schema for the
     loader: {column: {"ecs", "type", "also", "values", "note", "per_object"}}."""

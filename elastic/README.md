@@ -1,13 +1,10 @@
 # `elastic/` — Byakugan's Elastic config tree
 
-**Generated. Committed. Drift-gated.** Rendered from the model: where each
-header column and each field of an object goes is written on it in the schema
-([`SSOT/model/car/`](../SSOT/model/README.md#the-schema)), and the rest
-of the CAR → ECS contract is in [`SSOT/model/projection/`](../SSOT/model/projection/README.md).
-`python -m SSOT.utils.generator.build` writes the objects' projection
-(`loader/car_projection.json`), and
-`python -m SSOT.utils.generator.render_elastic` renders the tree from it;
-neither is edited here. It is laid out
+**Generated. Committed. Drift-gated.** `python -m SSOT.utils.generator.build`
+writes it from the model: where each column and each field goes is written on it
+in [the schema](../SSOT/model/README.md#the-schema), and the decisions and rules
+behind that are in [`SSOT/model/projection/`](../SSOT/model/projection/README.md).
+Nothing generated is edited here. It is laid out
 the way DX_DFIR's own `elastic/` tree is — *configuration as data*, a folder for
 each Elastic product: templates by kind, a Kibana space as a directory — so the
 same walk deploys either.
@@ -62,8 +59,8 @@ The relationships Byakugan derives reach Elastic two ways, and the second is
   edge, interleaved with the object events on the `@timestamp` axis. What the
   export-timeline union reads.
 - **`car-relationships-<namespace>`** — a native-Elastic **lookup index**
-  (`elasticsearch/templates/lookup/car-relationships.json`, rendered from
-  [`SSOT/model/projection/rel_lookup.yml`](../SSOT/model/projection/README.md)): one row
+  (`elasticsearch/templates/lookup/car-relationships.json`, from the schema's
+  [`RelationshipEnd`](../SSOT/model/relationships/lookup.yaml)): one row
   per **(edge, endpoint)**, so an object can be resolved to its relationships
   *inline, at query time* — the one thing a flat edge stream cannot do itself.
   `index.mode: lookup` (single shard, enforced by Elasticsearch) is what makes
@@ -156,17 +153,15 @@ DX_DFIR checkout; the image imports it.
 ## Regenerating
 
 ```sh
-python -m SSOT.utils.generator.build                      # the objects' projection, from the schema
-python -m SSOT.utils.generator.validate_elastic                  # the contract is in step with the CAR model
-python -m SSOT.utils.generator.render_elastic            # rewrite elasticsearch/ and kibana/
-python -m SSOT.utils.generator.render_elastic --check    # CI: byte-compare against a fresh render
-pytest -q tests/test_projection_contract.py tests/test_kibana_assets.py
+python -m SSOT.utils.generator.build            # rewrite elasticsearch/, kibana/ and the loader's projection
+python -m SSOT.utils.generator.build --check    # CI: byte-compare against a fresh build, and no stray file
+pytest -q tests/test_schema.py tests/test_kibana_assets.py
 ```
 
 A projection decision changes on a header column or a field in the schema
-(`SSOT/model/car/`), or in `SSOT/model/projection/` for what is not per column
-or per field (see its README); this
-tree is re-rendered and committed with it. `--check` refuses a missing,
+(`SSOT/model/car/`, `SSOT/model/relationships/`), or in
+`SSOT/model/projection/elasticsearch.yml` for what is not about either; this
+tree is generated again and committed with it. `--check` refuses a missing,
 drifted or orphan file under `elasticsearch/` and `kibana/` (`loader/` and this
 README are hand-written). The live proof — real templates, the real space,
 a real least-privilege re-push — is `scripts/e2e_elastic.py`, run by the
