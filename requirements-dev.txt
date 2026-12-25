@@ -32,3 +32,5 @@
 pytest==9.2.0            # the suite (tests/, incl. the Go byte-parity harness)
 yamale==6.1.0            # the source manifests validated against SSOT/model/sources/car_source_schema.yaml (tests/test_car_sources.py)
 yamllint==1.38.0         # style gate for docs/to-be-validated/
+linkml==1.12.2           # the schema (SSOT/model/) and its build: lint, generators, fixtures. Pinned: upgrade it alone,
+                         # in a pull request that shows what the generated files change by

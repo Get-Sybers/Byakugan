@@ -77,7 +77,6 @@ boolean, ip; every other target (ECS's own keyword/text default, or a
 """
 from __future__ import annotations
 
-import glob
 import hashlib
 import ipaddress
 import os
@@ -85,7 +84,7 @@ import re
 
 import yaml
 
-from SSOT.utils.tree import parse_ts
+from SSOT.utils.tree import parse_ts, projection_objects
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(os.path.dirname(_HERE))
@@ -94,7 +93,6 @@ MODEL_DIR = os.path.join(_ROOT, "SSOT", "model", "projection")
 # what `byakugan load --setup` PUTs / imports
 ELASTIC_DIR = os.path.join(_ROOT, "elastic")
 CONVENTIONS_PATH = os.path.join(MODEL_DIR, "conventions.yml")
-OBJECTS_DIR = os.path.join(MODEL_DIR, "objects")
 RELATIONSHIPS_PATH = os.path.join(MODEL_DIR, "relationships.yml")
 INFERRED_PATH = os.path.join(MODEL_DIR, "inferred.yml")
 CONTENT_PATH = os.path.join(MODEL_DIR, "content.yml")
@@ -417,10 +415,7 @@ def load_contract() -> dict:
     if _cache is not None:
         return _cache
     ecs_types = (_yaml(ECS_TYPES_PATH) or {}).get("types") or {}
-    objects = {}
-    for path in sorted(glob.glob(os.path.join(OBJECTS_DIR, "*.yml"))):
-        name = os.path.splitext(os.path.basename(path))[0]
-        objects[name] = _compile_object(_yaml(path), ecs_types)
+    objects = {name: _compile_object(doc, ecs_types) for name, doc in sorted(projection_objects().items())}
     _cache = {
         "conventions": _yaml(CONVENTIONS_PATH),
         "ecs_types": ecs_types,

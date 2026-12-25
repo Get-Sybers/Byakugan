@@ -1,10 +1,11 @@
-// Package carmodel is the CAR object model the engine stores rows by: the
-// objects in model order, each with its fields and its actions.
+// Package carmodel is the CAR object model the engine stores rows by: the row
+// header, and the objects in model order, each with its fields and its
+// actions.
 //
-// car_model.json is generated from the pinned CAR sources
-// (`python -m SSOT.utils.generator.build_data_model --write-go-model`) and `make drift`
-// holds it in step with them. It is the same model carmodel.load() gives the
-// Python engine.
+// car_model.json is generated from the schema in SSOT/model/
+// (`python -m SSOT.utils.generator.build`), and `make drift` fails if it
+// differs. Nothing in this module writes a header column, an object or a
+// field name of its own.
 package carmodel
 
 import (
@@ -28,6 +29,7 @@ type Object struct {
 
 // Model is the loaded CAR model.
 type Model struct {
+	header  []string
 	objects []Object
 	index   map[string]int
 }
@@ -62,7 +64,14 @@ func parse(data []byte) (*Model, error) {
 	if len(list) == 0 {
 		return nil, fmt.Errorf("carmodel: the model has no objects")
 	}
-	m := &Model{index: make(map[string]int, len(list))}
+	header, err := names(doc, "header")
+	if err != nil {
+		return nil, fmt.Errorf("carmodel: %w", err)
+	}
+	if len(header) == 0 {
+		return nil, fmt.Errorf("carmodel: the model has no header")
+	}
+	m := &Model{header: header, index: make(map[string]int, len(list))}
 	for i, ov := range list {
 		o, ok := ov.(*pyjson.Object)
 		if !ok {
@@ -109,6 +118,20 @@ func names(o *pyjson.Object, key string) ([]string, error) {
 		out[i] = s
 	}
 	return out, nil
+}
+
+// Header returns the columns every row carries, in stored order (the caller
+// must not mutate).
+func (m *Model) Header() []string { return m.header }
+
+// InHeader reports whether name is a header column.
+func (m *Model) InHeader(name string) bool {
+	for _, h := range m.header {
+		if h == name {
+			return true
+		}
+	}
+	return false
 }
 
 // Objects returns every object in model order (the caller must not mutate).

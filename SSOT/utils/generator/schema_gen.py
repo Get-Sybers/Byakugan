@@ -5,7 +5,7 @@ Scaffolds the class declarations from the curated seed table:
     SSOT/model/schema/classes-seed.yaml   (human decisions: families, facets, lanes)
       + go/internal/ir/ir.json        (the reachable (object, action) closure)
       + SSOT/model/schema/matched-evidences.yaml       (the curated source overlay)
-      + SSOT/model/car/objects/*.yml       (the legal action vocabularies)
+      + the model generated from the schema  (the legal action vocabularies)
     -> SSOT/model/schema/vocab/car-actions.schema.json   (generated vocabulary)
     -> SSOT/model/schema/classes/<family>.yaml           (one class per family)
 
@@ -37,7 +37,6 @@ SEED_PATH = os.path.join(SCHEMA_DIR, "classes-seed.yaml")
 IR_PATH = os.path.join(_ROOT, "go", "internal", "ir", "ir.json")
 OVERLAY_PATH = os.path.join(SCHEMA_DIR,
                             "matched-evidences.yaml")
-CAR_OBJECTS_DIR = os.path.join(_ROOT, "SSOT", "model", "car", "objects")
 RELATIONSHIPS_PATH = os.path.join(_ROOT, "SSOT", "model", "relationships", "relationships.yml")
 ENRICHMENT_REL = "enrichment/rules.yaml"
 
@@ -128,11 +127,8 @@ PROMOTED: dict[str, dict] = {
 
 
 def _legal_actions() -> dict[str, list[str]]:
-    out = {}
-    for name in sorted(os.listdir(CAR_OBJECTS_DIR)):
-        if name.endswith(".yml"):
-            doc = yaml.safe_load(open(os.path.join(CAR_OBJECTS_DIR, name), encoding="utf-8"))
-            out[name[:-4]] = sorted(doc.get("car_action") or [])
+    from .. import tree
+    out = {name: sorted(spec["actions"]) for name, spec in tree.model().items()}
     superset = yaml.safe_load(open(SUPERSET_PATH, encoding="utf-8"))["model_objects"]
     by_name = {o["name"]: o for o in superset}
     for obj, spec in PROMOTED.items():
@@ -165,7 +161,7 @@ def render_vocab(legal: dict[str, list[str]]) -> str:
     doc = {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": _GITHUB_RAW + "vocab/car-actions.schema.json",
-        "title": "CAR object/action vocabulary — GENERATED from SSOT/model/car/objects",
+        "title": "CAR object/action vocabulary — GENERATED from the schema (SSOT/model/car/objects)",
         "description": ("Never hand-edited: python -m SSOT.utils.generator.schema_gen regenerates it; "
                         "the conform rule class-regen gates drift."),
         "$defs": {
@@ -1016,7 +1012,7 @@ def render_row() -> str:
                            else {"type": ["string", "number", "null"]})
                     for name in tree.header()}
     car_objects = sorted(
-        name[:-4] for name in os.listdir(CAR_OBJECTS_DIR) if name.endswith(".yml"))
+        tree.objects())
     legal = _legal_actions()
     confidence = {"enum": ["definitive", "heuristic", "inferred", None]}
     schema = {

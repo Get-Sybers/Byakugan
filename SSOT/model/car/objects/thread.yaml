@@ -1,0 +1,189 @@
+# The `thread` CAR object: its fields, its actions, and where each field goes in Elasticsearch.
+#
+# This file is the source. The engine's model, the loader's projection and the Elastic
+# templates are generated from it: python -m SSOT.utils.generator.build
+#
+# The fields and their descriptions began as MITRE's (SSOT/model/sources/car, pinned).
+#
+# CAR to ECS:
+#   CAR `thread` -> ECS 8.x process.thread.* (thin) + native. Header: ../conventions.yml.
+#   ECS has no thread object: process.* is the ACTING (source) process/thread,
+#   as in Elastic's Sysmon 8 mapping; the target process/thread and every
+#   address have no ECS home and go native under car.thread.*. The injected
+#   target's guid arrives in the header bag as car.native.target_process_guid.
+
+id: https://github.com/Get-Sybers/Byakugan/model/car/objects/thread
+name: car_thread
+prefixes:
+  linkml: https://w3id.org/linkml/
+  car: https://github.com/Get-Sybers/Byakugan/model/car/
+default_prefix: car
+default_range: string
+imports:
+- linkml:types
+- ../header
+classes:
+  Thread:
+    is_a: CarRow
+    description: A thread of execution is the smallest sequence of programmed instructions that can be
+      managed independently by a scheduler, which is typically part of the operating system. A thread
+      is typically a component of a process. Multiple threads can exist within the same process and share
+      resources such as memory, while different processes do not share these resources. The threads of
+      a process share executable code instructions and context, such as the values of variables at any
+      given moment.
+    annotations:
+      car_object: thread
+      es_data_stream: logs-car.thread-*
+      ecs_category: process
+    slot_usage:
+      car_action:
+        range: ThreadAction
+    attributes:
+      hostname:
+        description: The hostname of the active host, without the domain.
+        examples:
+        - value: HOST1
+        annotations:
+          ecs_field: host.hostname
+          ecs_also: related.hosts
+      src_pid:
+        description: The process ID of the process that created the thread.
+        examples:
+        - value: '6016'
+        range: Any
+        any_of:
+        - range: integer
+        - range: string
+        annotations:
+          ecs_field: process.pid
+          ecs_note: the creating (acting) process — consistent with owning_guid -> process.entity_id.
+      src_tid:
+        description: The thread ID of the thread that created the event.
+        examples:
+        - value: '9012'
+        range: Any
+        any_of:
+        - range: integer
+        - range: string
+        annotations:
+          ecs_field: process.thread.id
+          ecs_note: the acting thread.
+      tgt_pid:
+        description: The process ID of the process in which the new thread runs.
+        examples:
+        - value: '232'
+        range: Any
+        any_of:
+        - range: integer
+        - range: string
+        annotations:
+          es_native: true
+          es_type: long
+          es_rationale: ECS has no target-process block; Elastic keeps Sysmon 8 TargetProcessId outside
+            ECS core.
+      tgt_tid:
+        description: The thread ID of the new thread that was created.
+        examples:
+        - value: '6964'
+        range: Any
+        any_of:
+        - range: integer
+        - range: string
+        annotations:
+          es_native: true
+          es_type: long
+          es_rationale: the new/target thread id has no ECS field (process.thread.id is the acting thread).
+      stack_base:
+        description: The base address of the thread's stack.
+        examples:
+        - value: '18446735827508301824'
+        annotations:
+          es_native: true
+          es_type: keyword
+          es_rationale: ECS has no stack-address fields; values exceed signed 64-bit, kept as text.
+      stack_limit:
+        description: The limit of the thread's stack.
+        examples:
+        - value: '18446735827508277248'
+        annotations:
+          es_native: true
+          es_type: keyword
+          es_rationale: see stack_base.
+      start_address:
+        description: The memory address at which the thread's execution starts.
+        examples:
+        - value: '18446735827446645728'
+        annotations:
+          es_native: true
+          es_type: keyword
+          es_rationale: ECS has no thread start-address field (injection evidence); kept as text.
+      user:
+        description: The user context in which the source thread was running. May be a local, domain or
+          SYSTEM user. Formatted as <DOMAIN>\<USER>. Because threads are allowed to impersonate users,
+          this may be different than the user context of the process.
+        examples:
+        - value: HOST1\LOCALUSER
+        annotations:
+          ecs_field: user.name
+          ecs_also: related.user
+          ecs_note: the source thread's user context, verbatim (<DOMAIN>\<USER>).
+      user_stack_base:
+        description: The base address of the thread's stack.
+        examples:
+        - value: '0'
+        annotations:
+          es_native: true
+          es_type: keyword
+          es_rationale: see stack_base.
+      user_stack_limit:
+        description: The limit of the thread's stack.
+        examples:
+        - value: '0'
+        annotations:
+          es_native: true
+          es_type: keyword
+          es_rationale: see stack_base.
+      start_function:
+        description: The function at `start_address`.
+        examples:
+        - value: LoadLibrary
+        annotations:
+          es_native: true
+          es_type: keyword
+          es_rationale: ECS has no thread start-function field (LoadLibrary etc. is injection evidence).
+      start_module:
+        description: The module in which `start_address` resides.
+        examples:
+        - value: C:\windows\system32\ntdll.dll
+        annotations:
+          ecs_field: dll.path
+          ecs_note: the library the start address resides in — an ECS dll (a code library referenced by
+            the event).
+      start_module_name:
+        description: The short name of the `start_module`.
+        examples:
+        - value: ntdll.dll
+        annotations:
+          ecs_field: dll.name
+      uid:
+        description: The ID of SID of the user who directly or indirectly acted on the thread
+        examples:
+        - value: S-1-5-18
+        annotations:
+          ecs_field: user.id
+enums:
+  ThreadAction:
+    description: 'What can happen to a `thread`: the actions a row of it may carry.'
+    permissible_values:
+      create:
+        annotations:
+          ecs_event_type: start
+      suspend:
+        annotations:
+          ecs_event_type: change
+      terminate:
+        annotations:
+          ecs_event_type: end
+      remote_create:
+        annotations:
+          ecs_event_type: start

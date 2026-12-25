@@ -174,14 +174,16 @@ byakugan-parse store-read --car-dir CAR_DIR [--objects process,file]
 stdin) and prints `{"exported": {object: rows}}`. `store-read` prints the
 events of a written tree, one per line.
 
-The store lays rows out by the CAR model in `internal/carmodel/car_model.json`,
-which is generated from the pinned CAR sources:
+The store lays rows out by the model in `internal/carmodel/car_model.json`:
+the row header, and each object's fields and actions. That file is generated
+from the schema (`SSOT/model/byakugan.yaml`):
 
 ```sh
-python -m SSOT.utils.generator.build_data_model --write-go-model
+python -m SSOT.utils.generator.build
 ```
 
-`make regen` runs it and `make drift` checks it.
+`make regen` runs it and `make drift` checks it. Nothing in this module writes
+a header column, an object or a field name of its own.
 `internal/store/testdata/store_vectors.json` was recorded from the Python
 store before it was retired, and `tests/test_go_store.py` reads whole builds
 back as the record holds them.
@@ -778,7 +780,7 @@ write the file, once more to embed what was written. From the repository
 root, `make regen` runs it and then every generator that reads the IR.
 
 ```sh
-make regen                 # gen-ir, SSOT/model/generate.py, schema_gen, render_elastic, then every drift gate
+make regen                 # the schema's build, gen-ir, SSOT/model/generate.py, schema_gen, render_elastic, then every drift gate
 ```
 
 The Go predicate/marker replay vectors under

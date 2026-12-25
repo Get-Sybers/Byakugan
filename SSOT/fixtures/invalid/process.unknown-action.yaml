@@ -1,0 +1,23 @@
+# `frobnicate` is not something that happens to a process.
+timestamp: '2020-01-01T00:00:01Z'
+car_action: frobnicate
+guid: '{P-1}'
+source_artefact: evtx_sysmon
+source_host: HOSTA
+native:
+  EventId: 1
+  EventRecordId: 1
+  Channel: Microsoft-Windows-Sysmon/Operational
+  Computer: HOSTA
+hostname: HOSTA
+command_line: evil.exe /x
+exe: C:\evil.exe
+image_path: C:\evil.exe
+md5_hash: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+sha256_hash: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+parent_exe: C:\Windows\explorer.exe
+parent_image_path: C:\Windows\explorer.exe
+pid: '100'
+ppid: '4'
+user: CORP\alice
+car_object: process

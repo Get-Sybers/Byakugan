@@ -1,0 +1,282 @@
+# The `process` CAR object: its fields, its actions, and where each field goes in Elasticsearch.
+#
+# This file is the source. The engine's model, the loader's projection and the Elastic
+# templates are generated from it: python -m SSOT.utils.generator.build
+#
+# The fields and their descriptions began as MITRE's (SSOT/model/sources/car, pinned).
+#
+# CAR to ECS:
+#   CAR `process` -> ECS 8.x process.*. Header: ../conventions.yml (guid ->
+#   event.id + process.entity_id; owning_guid wins process.entity_id when set,
+#   because on an ACCESS row it names the acting process).
+#   ECS has no target-process block (Elastic keeps Sysmon 10 Target* outside ECS
+#   core), so the access-target fields go native under car.process.*.
+
+id: https://github.com/Get-Sybers/Byakugan/model/car/objects/process
+name: car_process
+prefixes:
+  linkml: https://w3id.org/linkml/
+  car: https://github.com/Get-Sybers/Byakugan/model/car/
+default_prefix: car
+default_range: string
+imports:
+- linkml:types
+- ../header
+classes:
+  Process:
+    is_a: CarRow
+    description: A process is a running program on a computer.
+    annotations:
+      car_object: process
+      es_data_stream: logs-car.process-*
+      ecs_category: process
+    slot_usage:
+      car_action:
+        range: ProcessAction
+    attributes:
+      fqdn:
+        description: The fully qualified domain name of the host in which the process ran. Contains the
+          hostname appended with the domain.
+        examples:
+        - value: HOST1.EXAMPLE_DOMAIN.COM
+        annotations:
+          ecs_field: host.hostname
+          ecs_fallback: true
+          ecs_also: related.hosts
+      hostname:
+        description: The hostname of the host, without the domain.
+        examples:
+        - value: HOST1
+        annotations:
+          ecs_field: host.hostname
+          ecs_also: related.hosts
+      command_line:
+        description: The command line string contains all arguments passed to the process upon execution.
+        examples:
+        - value: example.exe arg1 arg2
+        annotations:
+          ecs_field: process.command_line
+      exe:
+        description: The basename of the `image_path`.
+        examples:
+        - value: example.exe
+        annotations:
+          ecs_field: process.name
+      image_path:
+        description: The file path of the executable associated with this process. This may act as a pivot
+          to [file:file_path](https://car.mitre.org/wiki/Data_Model/file#file_path).
+        examples:
+        - value: C:\path\to\example.exe
+        annotations:
+          ecs_field: process.executable
+      md5_hash:
+        description: The MD5 hash of the contents of the file located at `image_path`. The field is in
+          hex notation, without the 0x prefix.
+        examples:
+        - value: 5eb63bbbe01eeed093cb22bb8f5acdc3
+        annotations:
+          ecs_field: process.hash.md5
+          ecs_also: related.hash
+      sha1_hash:
+        description: The SHA1 hash of the contents of the file located at `image_path`.
+        examples:
+        - value: 2aae6c35c94fcfb415dbe95f408b9ce91ee846ed
+        annotations:
+          ecs_field: process.hash.sha1
+          ecs_also: related.hash
+      sha256_hash:
+        description: The SHA256 hash of the contents of the file located at `image_path`.
+        examples:
+        - value: 68e656b251e67e8358bef8483ab0d51c6619f3e7a1a9f0e75838d41ff368f728
+        annotations:
+          ecs_field: process.hash.sha256
+          ecs_also: related.hash
+      parent_exe:
+        description: The `exe` field of the parent process. This is a substring of `parent_image_path`.
+        examples:
+        - value: example_parent.exe
+        annotations:
+          ecs_field: process.parent.name
+      parent_image_path:
+        description: The `image_path` field of the parent process.
+        examples:
+        - value: C:\path\to\example_parent.exe
+        annotations:
+          ecs_field: process.parent.executable
+      pid:
+        description: The process ID for the process, represented in decimal notation.
+        examples:
+        - value: '738'
+        range: Any
+        any_of:
+        - range: integer
+        - range: string
+        annotations:
+          ecs_field: process.pid
+      ppid:
+        description: The process ID for the process's parent, represented in decimal notation. In the
+          parent process, this will be the `pid` field.
+        examples:
+        - value: '1860'
+        range: Any
+        any_of:
+        - range: integer
+        - range: string
+        annotations:
+          ecs_field: process.parent.pid
+      sid:
+        description: The Windows security identifier of the `user` token that the process is running under.
+        examples:
+        - value: S-1-5-18
+        annotations:
+          ecs_field: user.id
+          ecs_note: the Windows SID of the process token; POSIX rows carry uid instead (see uid).
+      signer:
+        description: The name of the company that signed the file.
+        examples:
+        - value: FooCorp
+        annotations:
+          ecs_field: process.code_signature.subject_name
+      user:
+        description: The user token that process was created with. May be a local, domain or SYSTEM user.
+          Formatted with "<DOMAIN>\<USER>". Individual threads in the process may gain more privilege
+          or change tokens, so the active token in any thread is not necessarily the one the process was
+          created under.
+        examples:
+        - value: HOST1\LOCALUSER
+        annotations:
+          ecs_field: user.name
+          ecs_also: related.user
+          ecs_note: verbatim (<DOMAIN>\<USER>); a loader that splits the domain into user.domain must
+            keep the verbatim string in related.user.
+      integrity_level:
+        description: The Windows integrity level associated with the process. MUST be one of low, medium,
+          high, or system.
+        examples:
+        - value: High
+        annotations:
+          es_native: true
+          es_type: keyword
+          es_rationale: ECS has no process integrity-level field (Elastic keeps Sysmon IntegrityLevel
+            outside ECS core).
+      parent_command_line:
+        description: All of the arguments passed to the parent process upon execution.
+        examples:
+        - value: c:\windows\system32\dism.exe foo.xml
+        annotations:
+          ecs_field: process.parent.command_line
+      current_working_directory:
+        description: The absolute path to the current working directory of the process.
+        examples:
+        - value: c:\temp
+        annotations:
+          ecs_field: process.working_directory
+      env_vars:
+        description: The environment variables within a process's memory space, as a string.
+        examples:
+        - value: SHELL=/bin/zsh
+        annotations:
+          ecs_field: process.env_vars
+          ecs_note: ECS is a keyword array of NAME=value bindings; CAR stores one string — split on newline,
+            else a single-element array.
+      access_level:
+        description: Permissions level at which the target process is accessed.
+        examples:
+        - value: '64'
+        annotations:
+          es_native: true
+          es_type: keyword
+          es_rationale: the requested access mask of a process-access event (Sysmon 10 GrantedAccess)
+            has no ECS field.
+      call_trace:
+        description: Stack trace showing context of process open/access call.
+        annotations:
+          es_native: true
+          es_type: text
+          es_rationale: ECS has no stack-trace field for process access.
+      guid:
+        description: Global unique identifier for the initiating process.
+        examples:
+        - value: '{f81d4fae-7dec-11d0-a765-00a0c91e6bf6}'
+      parent_guid:
+        description: Global unique identifier of the parent of the initiating process.
+        examples:
+        - value: '{f81d4fae-7dec-11d0-a765-00a0c91e6bf6}'
+        annotations:
+          ecs_field: process.parent.entity_id
+          ecs_note: the parent linkage (Sysmon ParentProcessGuid, or the cascade's ppid-window match —
+            link_confidence says which).
+      signature_valid:
+        description: Boolean indicator of whether signature is current and not revoked.
+        examples:
+        - value: 'True'
+        range: Any
+        any_of:
+        - range: boolean
+        - range: string
+        annotations:
+          ecs_field: process.code_signature.valid
+      target_guid:
+        description: Global Unique Identifier for the target process (only for process access events).
+        annotations:
+          es_native: true
+          es_type: keyword
+          es_rationale: ECS has no target-process entity on an access event; kept as a join key for the
+            car-detections lookup (matches another row's event.id).
+      target_pid:
+        description: ID of the target process (only for process access events).
+        range: Any
+        any_of:
+        - range: integer
+        - range: string
+        annotations:
+          es_native: true
+          es_type: long
+          es_rationale: ECS has no target-process block (process.* is the acting process).
+      target_address:
+        description: Specific address range which is accessed by another process.
+        examples:
+        - value: 08048000-0804c000
+        annotations:
+          es_native: true
+          es_type: keyword
+          es_rationale: an accessed address range has no ECS field.
+      target_name:
+        description: Name of the process that is accessed.
+        examples:
+        - value: C:\Windows\System32\winlogon.exe
+        annotations:
+          es_native: true
+          es_type: keyword
+          es_rationale: ECS has no target-process block; the accessed image (Sysmon 10 TargetImage) stays
+            queryable here.
+      uid:
+        description: User ID under which original process is running.
+        examples:
+        - value: '509'
+        annotations:
+          ecs_field: user.id
+          ecs_fallback: true
+          ecs_note: POSIX uid of the process owner; fills user.id only when sid is absent (rules.fallback).
+enums:
+  ProcessAction:
+    description: 'What can happen to a `process`: the actions a row of it may carry.'
+    permissible_values:
+      access:
+        annotations:
+          ecs_event_type: access
+      create:
+        annotations:
+          ecs_event_type: start
+      execute:
+        annotations:
+          ecs_event_type: start
+      metadata:
+        annotations:
+          ecs_event_type: info
+      modify:
+        annotations:
+          ecs_event_type: change
+      terminate:
+        annotations:
+          ecs_event_type: end

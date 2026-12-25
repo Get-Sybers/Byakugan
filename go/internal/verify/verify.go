@@ -26,12 +26,16 @@ import (
 	"github.com/Get-Sybers/Byakugan/go/internal/rules"
 )
 
-// Objects are the 13 CAR objects: one car_<object>.jsonl each, for each
-// source.
-var Objects = []string{
-	"authentication", "driver", "email", "file", "flow", "http",
-	"module", "process", "registry", "service", "socket", "thread",
-	"user_session",
+// Objects are the model's CAR objects, in model order: one
+// car_<object>.jsonl each, for each source. The model is embedded and its own
+// tests hold it readable, so a model that does not load is no object here and
+// an error where a check asks for it (modelActions).
+func Objects() []string {
+	model, err := carmodel.Load()
+	if err != nil {
+		return nil
+	}
+	return model.Names()
 }
 
 // Relationships names the edges' file, car_relationships.jsonl.
@@ -82,7 +86,7 @@ func LoadRows(carDir, obj string) []*pyjson.Object {
 // Present reports whether carDir holds a written tree: a file of any object,
 // or of the relationships.
 func Present(carDir string) bool {
-	for _, obj := range append(append([]string{}, Objects...), Relationships) {
+	for _, obj := range append(Objects(), Relationships) {
 		if len(CarFiles(carDir, obj)) > 0 {
 			return true
 		}
@@ -196,7 +200,7 @@ type pred func(row *pyjson.Object) (bool, error)
 func (c *Checker) objectRows(obj string) []*pyjson.Object {
 	if obj == all {
 		var out []*pyjson.Object
-		for _, o := range Objects {
+		for _, o := range Objects() {
 			out = append(out, c.objectRows(o)...)
 		}
 		return out
@@ -426,7 +430,7 @@ func Run(carDir string) (*Checker, error) {
 func preflight(c *Checker) error {
 	c.section("Preflight")
 	files := 0
-	for _, obj := range Objects {
+	for _, obj := range Objects() {
 		files += len(CarFiles(c.CarDir, obj))
 	}
 	c.check(files >= 1, fmt.Sprintf("materialised CAR present under %s (%d car_<object>.jsonl file(s))", c.CarDir, files))
@@ -440,7 +444,7 @@ func objects(c *Checker) error {
 	if err != nil {
 		return err
 	}
-	for _, obj := range Objects {
+	for _, obj := range Objects() {
 		if exercised, _ := c.hasRows(obj, nil); !exercised {
 			c.skip(obj)
 			continue

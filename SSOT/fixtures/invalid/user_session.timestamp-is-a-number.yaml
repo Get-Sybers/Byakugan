@@ -1,0 +1,18 @@
+# A timestamp is text (ISO 8601, UTC): never a number of seconds.
+timestamp: 1577836800
+car_action: login
+guid: user_session-HOST01-Security-1234
+source_artefact: evtx_security_sessions
+source_host: HOST01
+native:
+  EventId: 4624
+  EventRecordId: 1234
+  Channel: Security
+  Computer: HOST01
+hostname: HOST01
+login_id: '0x18846'
+user: alice
+login_type: interactive
+uid: S-1-5-21-1-2-3-1000
+login_successful: true
+car_object: user_session

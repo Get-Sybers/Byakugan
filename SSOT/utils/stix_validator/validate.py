@@ -2,7 +2,7 @@
 """Drift check for the CAR -> STIX 2.1 projection contract (pyyaml only).
 
 Asserts that SSOT/model/stix/{conventions,objects}.yml stay in step with the
-materialized CAR model (SSOT/model/car/objects) and with the rules the engine
+CAR model generated from the schema (SSOT/model/car/objects) and with the rules the engine
 declares (SSOT/model/relationships/relationships.yml, and its own sources
 under go/internal):
 
@@ -23,6 +23,7 @@ under go/internal):
 from __future__ import annotations
 
 import glob
+import json
 import os
 import sys
 
@@ -31,7 +32,8 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 STIX_DIR = os.path.join(ROOT, "SSOT", "model", "stix")
-CAR_OBJECTS = os.path.join(ROOT, "SSOT", "model", "car", "objects")
+# generated from the schema (python -m SSOT.utils.generator.build)
+GO_MODEL = os.path.join(ROOT, "go", "internal", "carmodel", "car_model.json")
 RULES = os.path.join(ROOT, "SSOT", "model", "relationships", "relationships.yml")
 # the engine's packages that write native keys: enrichment, the derived pass,
 # the map resolver and the row identities
@@ -48,12 +50,11 @@ HASH_FIELDS = {"md5_hash", "sha1_hash", "sha256_hash"}
 
 
 def load_car_model() -> dict[str, list[str]]:
-    out = {}
-    for path in sorted(glob.glob(os.path.join(CAR_OBJECTS, "*.yml"))):
-        with open(path, encoding="utf-8") as fh:
-            doc = yaml.safe_load(fh)
-        out[doc["name"]] = [f["name"] for f in doc["properties"]["object_fields"]]
-    return out
+    """{object: its own fields}: the model as generated from the schema."""
+    with open(GO_MODEL, encoding="utf-8") as fh:
+        doc = json.load(fh)
+    header = set(doc["header"])
+    return {o["name"]: [f for f in o["fields"] if f not in header] for o in doc["objects"]}
 
 
 def load_contract() -> tuple[dict, dict]:

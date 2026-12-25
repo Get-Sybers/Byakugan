@@ -1,5 +1,18 @@
 {
- "generated_by": "python -m SSOT.utils.generator.build_data_model --write-go-model",
+ "generated_by": "python -m SSOT.utils.generator.build (from SSOT/model/byakugan.yaml). DO NOT EDIT.",
+ "header": [
+  "timestamp",
+  "car_action",
+  "guid",
+  "owning_guid",
+  "volume_guid",
+  "mac_address",
+  "device_serial",
+  "link_confidence",
+  "source_artefact",
+  "source_host",
+  "native"
+ ],
  "objects": [
   {
    "name": "authentication",

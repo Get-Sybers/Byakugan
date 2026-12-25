@@ -1,0 +1,15 @@
+# A process from a memory image: the same ids arrive as numbers.
+timestamp: '2024-06-01T00:00:00Z'
+car_action: create
+guid: proc-fffff8a000001040
+source_artefact: memory/pslist
+source_host: WORKSTATION1
+native:
+  offset: '0xfffff8a000001040'
+hostname: WORKSTATION1
+exe: winlogon.exe
+image_path: C:\Windows\winlogon.exe
+pid: 100
+ppid: 4
+user: SYSTEM
+car_object: process

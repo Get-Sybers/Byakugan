@@ -71,6 +71,27 @@ All notable changes are documented here, following
   or `--car-dir` (the behaviour hits). The bundles are byte-identical.
   `scripts/e2e_elastic.py` builds its tree and its timelines with the engine
   too, and its workflow builds the engine first.
+- **The model's source is a LinkML schema**, for the object layer:
+  `SSOT/model/byakugan.yaml`, `car/header.yaml` and one module for each of
+  the 13 objects hold the row header, every field and action, and where each
+  field goes in Elasticsearch. `python -m SSOT.utils.generator.build` writes
+  what is generated from it, and `--check` (in `make drift` and CI) fails on
+  a hand edit to a generated file or an annotation outside the vocabulary.
+  - The Go engine's model (`go/internal/carmodel/car_model.json`) is
+    generated from the schema, and now carries the header. The header and
+    the object list that were written in Go code are gone.
+  - The loader's projection of each object is generated
+    (`elastic/loader/car_projection.json`), and the Elastic templates are
+    rendered from it. Their mappings are unchanged; their `_meta` names the
+    schema as the source.
+  - Deleted: the 13 generated object files (`SSOT/model/car/objects/*.yml`),
+    the 13 hand-written projection files
+    (`SSOT/model/projection/objects/*.yml`), and the LinkML trial folder.
+  - `SSOT/fixtures/` holds rows the model must accept and rows it must
+    reject, and every row the engine builds in the tests is held to the
+    schema.
+  - LinkML 1.12.2 is a development dependency. Nothing that runs in the
+    image needs it.
 - **`byakugan/` is deleted: the engine is Go.** The 16 Python engine
   modules, the package's own two files and its 20 links are gone. The
   command is the Go binary `go/bin/byakugan`; `python -m byakugan` and the

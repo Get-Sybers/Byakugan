@@ -1,0 +1,275 @@
+"""Build every generated file from the schema in `SSOT/model/`.
+
+The schema (LinkML, `SSOT/model/byakugan.yaml` and the modules it imports) is
+the one place a field, a closed set of values or the Elasticsearch home of a
+field is written. This writes what each consumer uses of it:
+
+    go/internal/carmodel/car_model.json     the Go engine's model: the header, and each
+                                            object's fields and actions
+    elastic/loader/car_projection.json      the loader's projection of each object's fields
+                                            to ECS, which the Elastic templates are
+                                            rendered from
+
+    python -m SSOT.utils.generator.build            write them
+    python -m SSOT.utils.generator.build --check    fail if one differs from the schema, or
+                                                    the schema breaks one of its own rules
+
+A generated file is never edited: `--check` runs in `make drift` and in CI.
+A target's own hints are annotations with that target's prefix (`ecs_`,
+`es_`), and `VOCABULARY` below is the whole set: an annotation that is not in
+it fails the check.
+
+Needs LinkML (a development dependency). Nothing that runs in the image
+imports this module or LinkML: the image uses the generated files.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+
+from linkml_runtime.utils.schemaview import SchemaView
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+SCHEMA = os.path.join(ROOT, "SSOT", "model", "byakugan.yaml")
+GO_MODEL = os.path.join("go", "internal", "carmodel", "car_model.json")
+PROJECTION = os.path.join("elastic", "loader", "car_projection.json")
+GENERATED_BY = "python -m SSOT.utils.generator.build (from SSOT/model/byakugan.yaml). DO NOT EDIT."
+HEADER_CLASS = "CarRow"
+
+# Every annotation the schema may carry, by what it sits on, and what it means.
+VOCABULARY = {
+    "class": {
+        "car_object": "the object's name on a row (`car_object`) and in file and stream names",
+        "es_data_stream": "the data stream its rows are loaded into",
+        "ecs_category": "its `event.category`: one value, or several separated by commas",
+        "ecs_outcome_from_field": "the field whose value decides `event.outcome`",
+    },
+    "slot": {
+        "ecs_field": "the ECS field the value goes to",
+        "ecs_fallback": "true: the value goes to `ecs_field` only when the field that owns it is empty",
+        "ecs_also": "ECS fields the value is copied to as well, separated by commas",
+        "ecs_note": "what a reader of the projection has to know about this field",
+        "es_native": "true: ECS has no home for it, so it is kept under `car.<object>.<field>`",
+        "es_type": "the Elasticsearch type of a native field",
+        "es_rationale": "why a native field has no ECS home",
+        "ecs_derived_field": "an ECS field that is built from this one",
+        "ecs_derived_note": "how the derived field is built",
+    },
+    "value": {
+        "ecs_event_type": "the `event.type` of a row with this action: one value, or several separated by commas",
+        "ecs_event_outcome": "the `event.outcome` of a row with this action",
+    },
+}
+_SNAKE = re.compile(r"^[a-z][a-z0-9_]*$")
+
+
+def _annotations(element) -> dict:
+    """An element's annotations as {key: value}."""
+    out = {}
+    for key, ann in (getattr(element, "annotations", None) or {}).items():
+        out[str(key)] = getattr(ann, "value", ann)
+    return out
+
+
+def _truthy(value) -> bool:
+    return str(value).lower() == "true"
+
+
+def _list(value) -> list[str]:
+    return [part.strip() for part in str(value).split(",") if part.strip()]
+
+
+class Model:
+    """The schema, read once: the header and each object, in the order of the object names."""
+
+    def __init__(self, path: str = SCHEMA):
+        self.view = SchemaView(path)
+        self.header = list(self.view.get_class(HEADER_CLASS).attributes)
+        self.objects = {}
+        for cname, cls in self.view.all_classes().items():
+            name = _annotations(cls).get("car_object")
+            if name is not None:
+                self.objects[str(name)] = cname
+        self.objects = dict(sorted(self.objects.items()))
+
+    def cls(self, obj: str):
+        return self.view.get_class(self.objects[obj])
+
+    def fields(self, obj: str) -> list[str]:
+        """The fields the object declares, in the order it declares them."""
+        return list(self.cls(obj).attributes)
+
+    def action_enum(self, obj: str):
+        usage = self.cls(obj).slot_usage.get("car_action")
+        return self.view.get_enum(usage.range) if usage is not None and usage.range else None
+
+    def actions(self, obj: str) -> list[str]:
+        enum = self.action_enum(obj)
+        return list(enum.permissible_values) if enum is not None else []
+
+
+def problems(model: Model) -> list[str]:
+    """Every rule of its own that the schema breaks."""
+    found = []
+
+    def check(where: str, element, kind: str) -> dict:
+        ann = _annotations(element)
+        for key in ann:
+            if key not in VOCABULARY[kind]:
+                found.append(f"{where}: annotation `{key}` is not in the vocabulary for a {kind}")
+        return ann
+
+    for name in model.header:
+        if not _SNAKE.match(name):
+            found.append(f"{HEADER_CLASS}.{name}: a name is lowercase snake_case")
+        check(f"{HEADER_CLASS}.{name}", model.view.get_class(HEADER_CLASS).attributes[name], "slot")
+    for obj, cname in model.objects.items():
+        cls = model.cls(obj)
+        ann = check(cname, cls, "class")
+        for key in ("es_data_stream", "ecs_category"):
+            if not ann.get(key):
+                found.append(f"{cname}: an object names its `{key}`")
+        if cls.is_a != HEADER_CLASS:
+            found.append(f"{cname}: an object is_a {HEADER_CLASS}")
+        enum = model.action_enum(obj)
+        if enum is None or not enum.permissible_values:
+            found.append(f"{cname}: `car_action` has no enum of actions")
+            continue
+        for action, value in enum.permissible_values.items():
+            check(f"{enum.name}.{action}", value, "value")
+        usage = check(f"{cname}.car_action", cls.slot_usage["car_action"], "slot")
+        if bool(usage.get("ecs_derived_field")) != bool(usage.get("ecs_derived_note")):
+            found.append(f"{cname}.car_action: `ecs_derived_field` and `ecs_derived_note` come together")
+        outcome_field = ann.get("ecs_outcome_from_field")
+        if outcome_field and outcome_field not in cls.attributes:
+            found.append(f"{cname}: `ecs_outcome_from_field` names {outcome_field}, which is not one of its fields")
+        for fname, slot in cls.attributes.items():
+            where = f"{cname}.{fname}"
+            if not _SNAKE.match(fname):
+                found.append(f"{where}: a name is lowercase snake_case")
+            if not slot.description:
+                found.append(f"{where}: a field has a description")
+            a = check(where, slot, "slot")
+            if fname in model.header:
+                if a:
+                    found.append(f"{where}: a header column's Elasticsearch home is the header's, not the object's")
+                continue
+            native, home = _truthy(a.get("es_native", "")), a.get("ecs_field")
+            if native == bool(home):
+                found.append(f"{where}: a field has an `ecs_field`, or is `es_native`, and not both")
+            if native and not (a.get("es_type") and a.get("es_rationale")):
+                found.append(f"{where}: a native field states its `es_type` and its `es_rationale`")
+            if not native and (a.get("es_type") or a.get("es_rationale")):
+                found.append(f"{where}: `es_type` and `es_rationale` are for native fields")
+            if native and (a.get("ecs_also") or a.get("ecs_fallback")):
+                found.append(f"{where}: `ecs_also` and `ecs_fallback` are for fields with an `ecs_field`")
+    return found
+
+
+def go_model(model: Model) -> str:
+    """The model as the Go engine embeds it."""
+    doc = {"generated_by": GENERATED_BY,
+           "header": model.header,
+           "objects": [{"name": obj, "fields": model.fields(obj), "actions": model.actions(obj)}
+                       for obj in model.objects]}
+    return json.dumps(doc, indent=1) + "\n"
+
+
+def projection_object(model: Model, obj: str) -> dict:
+    """One object's projection to ECS, as the loader reads it."""
+    cls = model.cls(obj)
+    ann = _annotations(cls)
+    enum = model.action_enum(obj)
+    values = {action: _annotations(value) for action, value in enum.permissible_values.items()}
+    defaults: dict = {"category": _list(ann["ecs_category"]),
+                      "type_by_action": {action: _list(a["ecs_event_type"])
+                                         for action, a in values.items() if a.get("ecs_event_type")}}
+    outcomes = {action: str(a["ecs_event_outcome"]) for action, a in values.items() if a.get("ecs_event_outcome")}
+    if outcomes:
+        defaults["outcome_from_action"] = outcomes
+    if ann.get("ecs_outcome_from_field"):
+        defaults["outcome_from_field"] = str(ann["ecs_outcome_from_field"])
+
+    fields = []
+    for fname, slot in cls.attributes.items():
+        if fname in model.header:
+            continue
+        a = _annotations(slot)
+        entry: dict = {"car": fname}
+        if _truthy(a.get("es_native", "")):
+            entry.update(native=True, type=str(a["es_type"]), rationale=str(a["es_rationale"]))
+        else:
+            entry["ecs"] = str(a["ecs_field"])
+            if _truthy(a.get("ecs_fallback", "")):
+                entry["fallback"] = True
+            if a.get("ecs_also"):
+                entry["also"] = _list(a["ecs_also"])
+        if a.get("ecs_note"):
+            entry["note"] = str(a["ecs_note"])
+        fields.append(entry)
+
+    doc = {"object": obj, "data_stream": str(ann["es_data_stream"]), "event_defaults": defaults, "fields": fields}
+    usage = _annotations(cls.slot_usage["car_action"])
+    if usage.get("ecs_derived_field"):
+        doc["derived"] = [{"ecs": str(usage["ecs_derived_field"]), "from": "car_action",
+                           "note": str(usage["ecs_derived_note"])}]
+    return doc
+
+
+def projection(model: Model) -> str:
+    """Every object's projection, as the loader and the Elastic renderer read it."""
+    doc = {"generated_by": GENERATED_BY,
+           "objects": {obj: projection_object(model, obj) for obj in model.objects}}
+    return json.dumps(doc, indent=1, ensure_ascii=False) + "\n"
+
+
+def outputs(model: Model) -> dict[str, str]:
+    """Every generated file, by its path below the repository's root."""
+    return {GO_MODEL: go_model(model), PROJECTION: projection(model)}
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="python -m SSOT.utils.generator.build", description=__doc__.split("\n\n")[0])
+    ap.add_argument("--check", action="store_true",
+                    help="write nothing: fail if a generated file differs from the schema, or the schema breaks a rule")
+    args = ap.parse_args(argv)
+
+    model = Model()
+    broken = problems(model)
+    for line in broken:
+        print(f"schema: {line}", file=sys.stderr)
+    if broken:
+        return 1
+
+    stale = []
+    for rel, text in outputs(model).items():
+        path = os.path.join(ROOT, rel)
+        try:
+            with open(path, encoding="utf-8") as fh:
+                current = fh.read()
+        except OSError:
+            current = None
+        if current == text:
+            continue
+        stale.append(rel)
+        if not args.check:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(text)
+            print("wrote", rel)
+    if args.check and stale:
+        for rel in stale:
+            print(f"{rel} differs from the schema: run python -m SSOT.utils.generator.build", file=sys.stderr)
+        return 1
+    if args.check:
+        print(f"generated files OK: {len(outputs(model))} match the schema "
+              f"({len(model.objects)} objects, {len(model.header)} header columns)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

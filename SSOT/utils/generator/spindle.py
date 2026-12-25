@@ -724,7 +724,7 @@ def registry_doc() -> dict:
 
 def record_doc() -> dict:
     """record.yml: the shape of a spindle — what a minted-identity CAR row IS
-    (the SSOT/model/car/objects convention: name, description, properties)."""
+    (name, description, properties)."""
     from .. import tree
     spec = rules()["spindle"]
     names = sorted({n for e in identities().values() for n, _s, _m in identity_fields(e)})
@@ -739,7 +739,7 @@ def record_doc() -> dict:
                         "holds for, and the record's provenance outside the key. Sysmon / EVTX rows "
                         "are not spindles: their guids are the sensor's own (the registry's external "
                         "forms)."),
-        "is_a": "CAR event row — SSOT/model/car/objects/<car_object>.yml (common_header + object_fields); no column is added",
+        "is_a": "CAR event row — SSOT/model/car/objects/<car_object>.yaml (the header, CarRow, and the object's fields); no column is added",
         "minted_by": "go/internal/spindle (the parse engine), from the IR's registry entry (identity.yml is its snapshot) via go/internal/ids — the recipe SSOT.utils.generator.ids.mint shares",
         "properties": {
             "common_header": tree.header(),

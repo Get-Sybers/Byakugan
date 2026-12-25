@@ -476,7 +476,7 @@ func verifyRun(c *Config, r *run) int {
 	s := r.summary
 	dirs := map[string]bool{}
 	files := 0
-	for _, obj := range append(append([]string{}, verify.Objects...), verify.Relationships) {
+	for _, obj := range append(append([]string{}, verify.Objects()...), verify.Relationships) {
 		for _, path := range verify.CarFiles(c.InputDir, obj) {
 			dirs[pypath.Dirname(path)] = true
 			files++

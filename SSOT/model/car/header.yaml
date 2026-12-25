@@ -1,0 +1,62 @@
+# The row header: the columns every CAR row carries, in stored order.
+#
+# This file is the source. The engine's header, the loader's and the Elastic templates' are
+# generated from it: python -m SSOT.utils.generator.build
+#
+# The header is deliberately small. A column is here only if it is event metadata, the row's
+# identity, its provenance, or a join key across sources that MITRE's model lacks. Everything
+# else is a field of an object (car/objects/).
+#
+# A stored row carries one more key after its columns: `car_object`, the name of its object
+# (the `car_object` annotation of its class).
+#
+# Values are as the source gives them. A number or a truth value arrives as one from some
+# sources and as text from others, so such a field is `any_of` the two (car/objects/).
+
+id: https://github.com/Get-Sybers/Byakugan/model/car/header
+name: car_header
+prefixes:
+  linkml: https://w3id.org/linkml/
+  car: https://github.com/Get-Sybers/Byakugan/model/car/
+default_prefix: car
+default_range: string
+imports:
+- linkml:types
+classes:
+  Any:
+    class_uri: linkml:Any
+    description: Any JSON value.
+  CarRow:
+    abstract: true
+    description: 'A CAR row: one event of one object. Every object''s class extends this one.'
+    attributes:
+      timestamp:
+        description: When the event happened, in UTC. A source's own stamp stays in `native`.
+      car_action:
+        description: 'What happened: one action of the object''s own vocabulary.'
+      guid:
+        description: The row's identity. A sensor's own id where it has one, an id the map renders, or
+          one minted from the fields that identify the record.
+      owning_guid:
+        description: 'The guid of the process that owns this event: the definitive link from a row to
+          its process.'
+      volume_guid:
+        description: 'The volume''s own identity (`\\?\Volume{GUID}`), lifted from the record: a join
+          key across sources of one disk.'
+      mac_address:
+        description: 'A hardware MAC address, written in the record or recovered from a version-1 GUID:
+          a join key across devices.'
+      device_serial:
+        description: 'A USB device''s serial number, from its device-instance path: the key that ties
+          the records of one physical device together.'
+      link_confidence:
+        description: 'How the row was linked to its owning process: by an identity the source states,
+          or by a rule of thumb.'
+      source_artefact:
+        description: 'The map that made the row: which processor''s output, of which artefact.'
+      source_host:
+        description: The host the evidence was taken from.
+      native:
+        description: The source record's own fields that the model has no column for, as the source names
+          them.
+        range: Any

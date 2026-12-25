@@ -1,4 +1,4 @@
-"""A built CAR tree and the published model, as the Python tools read them.
+"""A built CAR tree and the model, as the Python tools read them.
 
 The engine is Go (go/). It builds a source's tree, `car_<object>.jsonl`,
 `car_relationships.jsonl` and, with the derived pass, `car_inferred.jsonl` and
@@ -8,6 +8,11 @@ through this module, and ask the engine's own binary for what only the engine
 computes: the content entities of a set of events, the analytics and the
 behaviour hits.
 
+The model's source is the schema (SSOT/model/byakugan.yaml). The tools do not
+read it: they read the files generated from it
+(`python -m SSOT.utils.generator.build`), the same ones the engine embeds and
+the loader ships with, so they need no schema library at run time.
+
 Nothing here re-implements the engine. What is here is either a reader (a
 JSONL file, a model file), a rule read straight from the model, or a value
 helper with no rule in it (a timestamp, a number).
@@ -15,7 +20,6 @@ helper with no rule in it (a timestamp, a number).
 from __future__ import annotations
 
 import functools
-import glob
 import json
 import os
 import re
@@ -28,6 +32,9 @@ import yaml
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
 MODEL = os.path.join(REPO, "SSOT", "model")
+# generated from the schema: the model as the engine embeds it, and the loader's projection
+GO_MODEL = os.path.join(REPO, "go", "internal", "carmodel", "car_model.json")
+PROJECTION = os.path.join(REPO, "elastic", "loader", "car_projection.json")
 PARSE_BIN_ENV = "BYAKUGAN_PARSE_BIN"
 
 
@@ -35,22 +42,32 @@ PARSE_BIN_ENV = "BYAKUGAN_PARSE_BIN"
 # the published model
 # --------------------------------------------------------------------------- #
 @functools.lru_cache(maxsize=None)
+def _generated(path: str) -> dict:
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh)
+    except OSError as exc:
+        raise SystemExit(f"{os.path.relpath(path, REPO)} is missing: it is generated from the schema "
+                         f"(python -m SSOT.utils.generator.build)") from exc
+
+
 def model() -> dict[str, dict]:
-    """The published CAR model (SSOT/model/car/objects), in the order of the
-    model, which is that of the object names:
+    """The CAR model as generated from the schema, in the order of the model,
+    which is that of the object names:
     {object: {"header": [...], "fields": [...], "actions": [...]}}. `fields`
     are the object's own, without the header's."""
-    out = {}
-    for path in glob.glob(os.path.join(MODEL, "car", "objects", "*.yml")):
-        with open(path, encoding="utf-8") as fh:
-            doc = yaml.safe_load(fh)
-        props = doc["properties"]
-        out[doc["name"]] = {"header": list(props["common_header"]),
-                            "fields": [f["name"] for f in props["object_fields"]],
-                            "actions": list(doc["car_action"])}
-    if not out:
-        raise SystemExit(f"no CAR model under {os.path.join(MODEL, 'car', 'objects')}")
-    return dict(sorted(out.items()))
+    doc = _generated(GO_MODEL)
+    columns = list(doc["header"])
+    return {o["name"]: {"header": columns,
+                        "fields": [f for f in o["fields"] if f not in columns],
+                        "actions": list(o["actions"])}
+            for o in doc["objects"]}
+
+
+def projection_objects() -> dict[str, dict]:
+    """Each object's projection to ECS, as generated from the schema for the
+    loader: {object: {"object", "data_stream", "event_defaults", "fields", ...}}."""
+    return _generated(PROJECTION)["objects"]
 
 
 def objects() -> list[str]:
@@ -74,10 +91,9 @@ def _yaml(*parts: str):
 
 def header() -> list[str]:
     """The stored header: the columns every CAR row has, in their order
-    (docs/DataModel.md, "The stored header"). The model writes it down once,
-    in the projection contract (projection/conventions.yml, `common_header`),
-    and the published object files repeat it."""
-    return list(_yaml("projection", "conventions.yml")["common_header"])
+    (docs/DataModel.md, "The stored header"). The schema writes it down once
+    (SSOT/model/car/header.yaml)."""
+    return list(_generated(GO_MODEL)["header"])
 
 
 def relationship_columns() -> list[str]:

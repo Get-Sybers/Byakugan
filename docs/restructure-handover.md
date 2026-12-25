@@ -22,10 +22,18 @@ Decisions the owner has made:
   (under `elastic/`) and for the STIX export, the STIX validators, the STIX
   import and the generators (all under `SSOT/utils/`). The owner settled the
   STIX export on 24 December: it is moved, not ported.
-- **The single source of truth is to be a LinkML schema**
+- **The single source of truth is a LinkML schema**
   ([design doc](https://claude.ai/artifact/KjbFuuGCSRQT3wccXHkEmf)), organised
   by the layers on the
-  [model canvas](https://claude.ai/artifact/WuRprwGiqkpAcK4LFwCkcU).
+  [model canvas](https://claude.ai/artifact/WuRprwGiqkpAcK4LFwCkcU). The
+  design doc settles how: the schema is the one hand-edited place for a
+  field, a type or a closed set of values; every consumer's file is
+  generated from it; a target's own hints are annotations with that target's
+  prefix; the fixtures are the contract; a hand edit to a generated file
+  fails CI. It is not a list of options to choose between again. The object
+  layer is built this way (section 5a), and
+  [issue 158](https://github.com/Get-Sybers/Byakugan/issues/158) tracks the
+  layers that are left.
 - **Folder names are lowercase** (`SSOT/model`, `SSOT/utils`), and generated
   files do not live under `SSOT/`.
 
@@ -169,8 +177,70 @@ their paths, and CI runs and passes on `SSOT` (section 6).
    files. They are run by path, so each move changes commands, and the files
    they generate name the generator's path in their headers.
    `scripts/e2e_elastic.py` also needs a home (`elastic/` or `SSOT/utils/`).
-4. **The open decisions** (section 9), then the LinkML schema as the single
-   source (the design doc in section 1).
+4. **Move the remaining layers into the schema**, one at a time, deleting
+   the hand-written definitions as each one moves (issue 158).
+
+## 5a. The schema: where it stands
+
+Built as the design doc describes, in the repository's own layout:
+
+| the design doc's | here |
+| --- | --- |
+| `schema/*.yaml`, one file per module | `SSOT/model/byakugan.yaml` (the root), `car/header.yaml`, `car/objects/<object>.yaml` |
+| `fixtures/valid`, `fixtures/invalid` | `SSOT/fixtures/` |
+| `tools/build.py` | `SSOT/utils/generator/build.py` (`python -m SSOT.utils.generator.build`, `--check`) |
+| the annotation vocabulary, and the lint that rejects unknown keys | `VOCABULARY` in `build.py`; the table in `SSOT/model/README.md` |
+| CI: lint, fixtures, build, consumer tests | `make drift`, a CI step, `tests/test_schema.py` |
+
+What is in the schema: the row header (11 columns), the 13 objects with their
+219 fields and their actions, and where each field goes in Elasticsearch
+(its ECS field, its copies, or that it is native and why; each action's
+`event.type`).
+
+What is generated from it, and who uses it:
+
+- `go/internal/carmodel/car_model.json`: the Go engine embeds it. The header
+  and the object list that were written out in Go code (`store.Header`,
+  `verify.Objects`) are gone: both come from this file. The Python tools read
+  the same file (`SSOT/utils/tree.py`).
+- `elastic/loader/car_projection.json`: the loader projects by it, the
+  projection's validator checks it, and `render_elastic.py` renders the
+  `logs-car@<object>` templates from it.
+
+What it replaced, all deleted: the 13 generated object files
+(`SSOT/model/car/objects/*.yml`), the 13 hand-written projection files
+(`SSOT/model/projection/objects/*.yml`), the object writer in
+`SSOT/model/generate.py`, the Go-model writer in `build_data_model.py`, and
+the trial folder.
+
+How it was held to what was there before:
+
+- What the schema generates was compared with what was committed: the Go
+  model's objects, fields and actions were identical, and so were all 13
+  projection documents, field for field and in order.
+- Nothing the engine or the loader writes changed: `tests/golden/` is
+  untouched. The 34 Elastic templates that changed differ only in `_meta`,
+  where they name their source.
+- Every row the engine builds from the test sources (about 3,200) is valid
+  against the JSON Schema that LinkML generates from the schema.
+
+Things to know:
+
+- **Values are recorded as they arrive.** MITRE's model has no types. 34
+  fields are numbers by meaning and 5 are truth values, and each arrives as
+  one from some sources and as text from others (a pid is `"100"` from an
+  event log and `100` from a memory image). The schema says so: such a field
+  is `any_of` the two. Making the engine write one kind is a change to what
+  it writes, to make on purpose.
+- **The header's Elasticsearch homes are still in `conventions.yml`**, keyed
+  by column. The columns themselves are the schema's.
+- **MITRE is upstream, not the source.** `build_data_model.py` still reads
+  the pinned files, for the superset, and `tests/test_schema.py` fails when
+  the schema's objects, fields or actions differ from them.
+- **LinkML is a development dependency**, pinned at 1.12.2. Nothing that runs
+  in the image imports it.
+- **`native` cannot be said to be an object.** LinkML's generators have no
+  "an object with any keys", so its range is `Any`.
 
 ## 5. Porting the engine to Go
 
@@ -716,10 +786,11 @@ updated. What is worth knowing afterwards:
 
 - **A check that cannot fail.** `make drift` runs
   `python SSOT/model/generate.py --check`, but the script has no check mode:
-  it rewrites its outputs and exits 0. Hand edits to the 18 files under
-  `SSOT/model/car/`, `SSOT/model/superset/` and `SSOT/model/relationships/`
-  pass every check and the whole test suite. Give the script a real
-  `--check`.
+  it rewrites its outputs and exits 0. Hand edits to the 5 files it still
+  writes under `SSOT/model/superset/` and `SSOT/model/relationships/` pass
+  every check and the whole test suite. (The 13 object files it wrote are
+  gone: the schema replaced them, and `build.py --check` is a real check.)
+  Give the script a real `--check`, or move its layers into the schema.
 - **A derived link that cannot fire.** `http_file_transfer` joins an http
   row's `native.resp_fuids` to a file row's `guid`. The Zeek files map mints
   that guid as `file-<fuid>`, so `FdEQ` never equals `file-FdEQ`, and a real
@@ -731,15 +802,6 @@ updated. What is worth knowing afterwards:
   generated from `ids.py`, the `x_car_*` list is collected by a regex over
   `stix.py`, and the mapping files are generated from about 4,400 lines of Go
   tables. LinkML needs the arrow reversed, one layer at a time.
-- **The LinkML trial worked for the object layer.** Its scripts are in
-  `SSOT/utils/generator/linkml_trial/`. The 13 CAR objects, the
-  11-column header and the per-field ECS and STIX decisions fit in one
-  2,412-line schema, or split as `car/objects/<object>.yaml`. JSON
-  Schema, Pydantic, Go and SQL generated cleanly, and a 71-line emitter
-  reproduced the mappings of all 13 Elastic object templates exactly.
-- **Types are undecided.** MITRE's model has none. Of 300 real engine events,
-  54 failed a typed schema: process IDs and ports arrive as strings, one
-  boolean is mapped as a keyword, and `email.server_relay` is a list.
 - **The plan's STIX emitter does not fit yet.** It makes one custom object
   per class with the `stix2` library. Byakugan maps one row to several
   standard objects and does not use `stix2`. The STIX homes in
@@ -751,7 +813,8 @@ updated. What is worth knowing afterwards:
 ## 9. Open decisions
 
 - Is `import` run-time ingestion or a refresh that commits model data?
-- Are values kept loose, or normalised in the engine and typed in the schema?
+- When does the engine write one kind of value for a number or a truth
+  value? Today the schema records both kinds (section 5a).
 - Are mappings still authored in Go, or moved to data that Go reads?
 - Are Logstash and Beats real targets? Nothing in the repository configures
   either today.
@@ -782,8 +845,8 @@ make check
 ```
 
 `make check` runs every drift check, the Go checks in all three modules and
-the test suite. On the branch that deletes `byakugan/` it passes with 926
-tests.
+the test suite. It needs the development dependencies, LinkML among them
+(`pip install -e '.[dev]'`), and passes with 933 tests.
 
 To reproduce the check the image has to make now, install only the two
 runtime dependencies, then run from outside the checkout with the repository

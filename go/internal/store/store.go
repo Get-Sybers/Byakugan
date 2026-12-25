@@ -17,12 +17,6 @@ import (
 	"github.com/Get-Sybers/Byakugan/go/internal/record"
 )
 
-// Header is the stored row header, in column order (docs/DataModel.md, "The
-// stored header").
-var Header = []string{"timestamp", "car_action", "guid", "owning_guid", "volume_guid",
-	"mac_address", "device_serial", "link_confidence", "source_artefact",
-	"source_host", "native"}
-
 // Count is the number of rows one object holds.
 type Count struct {
 	Object string
@@ -44,28 +38,20 @@ func New() (*Store, error) {
 	return &Store{model: m, rows: map[string][]*pyjson.Object{}}, nil
 }
 
-// columns is the header followed by the object's own fields.
+// columns is the model's header (docs/DataModel.md, "The stored header")
+// followed by the object's own fields.
 func (s *Store) columns(obj string) ([]string, error) {
 	spec, ok := s.model.Get(obj)
 	if !ok {
 		return nil, fmt.Errorf("store: %q is not a CAR object", obj)
 	}
-	cols := append([]string(nil), Header...)
+	cols := append([]string(nil), s.model.Header()...)
 	for _, f := range spec.Fields {
-		if !inHeader(f) {
+		if !s.model.InHeader(f) {
 			cols = append(cols, f)
 		}
 	}
 	return cols, nil
-}
-
-func inHeader(name string) bool {
-	for _, h := range Header {
-		if h == name {
-			return true
-		}
-	}
-	return false
 }
 
 // InsertEvents stores each event as a row: every column of its object (absent

@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Validate the hand-authored CAR->ECS projection contract against the CAR model.
+"""Validate the CAR->ECS projection contract against the CAR model.
 
-The contract (conventions.yml + objects/<object>.yml) is written by hand; the
-CAR model it projects (SSOT/model/car/objects/*.yml) is generated from the pinned
-submodules. This script keeps the two in lock-step — any drift is a non-zero
-exit:
+Each object's projection is written on its fields in the schema
+(SSOT/model/car/objects/<object>.yaml) and reaches this script as the file
+generated from it (elastic/loader/car_projection.json), in the shape the
+`objects/<object>.yml` files had. The conventions, the ECS type table and the
+relationship, inferred and content projections are still written by hand
+here. This script holds them all to the model — any drift is a non-zero exit:
 
   * every CAR object has an objects/<object>.yml, and there is no orphan file;
   * every object_field of every object has exactly ONE projection entry —
@@ -46,7 +48,7 @@ Dependencies: pyyaml only.
 """
 from __future__ import annotations
 
-import glob
+import json
 import os
 import re
 import sys
@@ -57,9 +59,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # SSOT/model/projection -> the repo root (three levels up) -> SSOT/model/car/objects: the
 # generated CAR model this hand-authored contract must cover exactly.
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
-CAR_OBJECTS_DIR = os.path.join(REPO_ROOT, "SSOT", "model", "car", "objects")
+# generated from the schema (python -m SSOT.utils.generator.build)
+GO_MODEL_PATH = os.path.join(REPO_ROOT, "go", "internal", "carmodel", "car_model.json")
+PROJECTION_PATH = os.path.join(REPO_ROOT, "elastic", "loader", "car_projection.json")
 CONVENTIONS_PATH = os.path.join(HERE, "conventions.yml")
-OBJECTS_DIR = os.path.join(HERE, "objects")
 RELATIONSHIPS_PATH = os.path.join(HERE, "relationships.yml")
 INFERRED_PATH = os.path.join(HERE, "inferred.yml")
 CONTENT_PATH = os.path.join(HERE, "content.yml")
@@ -110,27 +113,27 @@ def _load(path: str) -> dict:
         return yaml.safe_load(fh) or {}
 
 
+def _generated(path: str) -> dict:
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
 def load_car_model() -> dict[str, dict]:
-    """{object: {header: [...], fields: [...], actions: [...]}} from SSOT/model/car/objects/*.yml."""
-    model: dict[str, dict] = {}
-    for path in sorted(glob.glob(os.path.join(CAR_OBJECTS_DIR, "*.yml"))):
-        doc = _load(path)
-        props = doc.get("properties") or {}
-        model[doc["name"]] = {
-            "header": list(props.get("common_header") or []),
-            "fields": [f["name"] for f in (props.get("object_fields") or [])],
-            "actions": list(doc.get("car_action") or []),
-        }
-    return model
+    """{object: {header: [...], fields: [...], actions: [...]}}: the model as
+    generated from the schema (go/internal/carmodel/car_model.json). `fields`
+    are the object's own, without the header's."""
+    doc = _generated(GO_MODEL_PATH)
+    header = list(doc["header"])
+    return {o["name"]: {"header": header,
+                        "fields": [f for f in o["fields"] if f not in header],
+                        "actions": list(o["actions"])}
+            for o in doc["objects"]}
 
 
 def load_contract() -> tuple[dict, dict[str, dict]]:
-    """(conventions, {object: objects/<object>.yml doc})."""
-    conventions = _load(CONVENTIONS_PATH)
-    objects = {}
-    for path in sorted(glob.glob(os.path.join(OBJECTS_DIR, "*.yml"))):
-        objects[os.path.splitext(os.path.basename(path))[0]] = _load(path)
-    return conventions, objects
+    """(conventions, {object: its projection}). The objects' projection is
+    generated from the schema (elastic/loader/car_projection.json)."""
+    return _load(CONVENTIONS_PATH), dict(sorted(_generated(PROJECTION_PATH)["objects"].items()))
 
 
 def _check_path(path, where: str, errors: list[str], allow_custom: bool = False) -> None:
@@ -577,7 +580,7 @@ def summary(car: dict[str, dict], conventions: dict, objects: dict[str, dict]) -
 def main() -> int:
     car = load_car_model()
     if not car:
-        print(f"no CAR objects found under {CAR_OBJECTS_DIR}", file=sys.stderr)
+        print(f"no CAR objects in {GO_MODEL_PATH}", file=sys.stderr)
         return 1
     conventions, objects = load_contract()
     rel_doc, inferred_doc, content_doc, rel_lookup_doc, ecs_types = load_edge_docs()

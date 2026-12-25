@@ -1,6 +1,6 @@
 """The Go row store against the record of the Python one it replaced.
 
-- the model the Go store embeds is the published one;
+- the model the Go store embeds is the one the schema generates;
 - the binary (store-export, store-read) reproduces the vectors recorded from
   the Python store before it was retired, over real files;
 - it refuses what that store refused;
@@ -21,7 +21,7 @@ import pytest
 import golden
 import port_sources
 import vectors
-from SSOT.utils.generator import build_data_model
+from SSOT.utils.generator import build
 from SSOT.utils import tree as published
 from engine import carmodel
 from go_engine import _binary
@@ -55,16 +55,16 @@ def _go_export(events: list[dict], out_dir: str) -> dict:
     return json.loads(_go("store-export", "--in", "-", "--out-dir", out_dir, stdin=lines).stdout)
 
 
-def test_go_embeds_the_published_model():
-    with open(build_data_model.GO_MODEL_PATH, encoding="utf-8") as fh:
+def test_go_embeds_the_model_the_schema_generates():
+    with open(published.GO_MODEL, encoding="utf-8") as fh:
         committed = fh.read()
-    assert committed == build_data_model.go_model(), (
-        "run python -m SSOT.utils.generator.build_data_model --write-go-model")
+    assert committed == build.go_model(build.Model()), "run python -m SSOT.utils.generator.build"
     doc = json.loads(committed)
+    assert doc["header"] == published.header() and len(doc["header"]) == 11
     assert [o["name"] for o in doc["objects"]] == published.objects()
-    # an object's own fields, as published; the engine also lists a header
-    # column an object declares again (a process's guid)
-    header = set(published.header())
+    # the tools read an object's own fields; the engine's list also has a
+    # header column an object declares again (a process's guid)
+    header = set(doc["header"])
     assert {o["name"]: [f for f in o["fields"] if f not in header] for o in doc["objects"]} == {
         name: published.object_fields(name) for name in published.objects()}
 

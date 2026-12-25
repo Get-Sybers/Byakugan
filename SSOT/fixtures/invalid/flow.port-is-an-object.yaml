@@ -1,0 +1,24 @@
+# A port is a number, or text: never an object.
+timestamp: '2024-04-21T06:34:48.000000Z'
+car_action: end
+guid: Cdns1
+source_artefact: zeek_conn
+source_host: cap
+native:
+  uid: Cdns1
+  service: ssl
+  conn_state: SF
+dest_ip: 100.101.0.42
+dest_port:
+  number: 443
+src_ip: 10.0.0.5
+src_port: 49200
+start_time: '2024-04-21T06:34:48.000000Z'
+end_time: '2024-04-21T06:34:49.500000Z'
+dest_fqdn: scoring-c2.example
+application_protocol: ssl
+in_bytes: 4200
+out_bytes: 350
+tcp_flags: ShADadFf
+transport_protocol: tcp
+car_object: flow

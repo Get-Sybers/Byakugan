@@ -1,0 +1,215 @@
+# The `authentication` CAR object: its fields, its actions, and where each field goes in Elasticsearch.
+#
+# This file is the source. The engine's model, the loader's projection and the Elastic
+# templates are generated from it: python -m SSOT.utils.generator.build
+#
+# The fields and their descriptions began as MITRE's (SSOT/model/sources/car, pinned).
+#
+# CAR to ECS:
+#   CAR `authentication` -> ECS 8.x. Header fields: see ../conventions.yml.
+#   Decision: user.* is the account being AUTHENTICATED (Windows Target*, or
+#   the only account on sources with no subject/target split); source.user.*
+#   is always the INITIATING account (Windows Subject*). Both pivot via related.user.
+
+id: https://github.com/Get-Sybers/Byakugan/model/car/objects/authentication
+name: car_authentication
+prefixes:
+  linkml: https://w3id.org/linkml/
+  car: https://github.com/Get-Sybers/Byakugan/model/car/
+default_prefix: car
+default_range: string
+imports:
+- linkml:types
+- ../header
+classes:
+  Authentication:
+    is_a: CarRow
+    description: An authentication event occurs whenever a user or process attempts to access a privileged
+      system resource. Examples include logging into a system, or elevating privilege.
+    annotations:
+      car_object: authentication
+      es_data_stream: logs-car.authentication-*
+      ecs_category: authentication
+    slot_usage:
+      car_action:
+        range: AuthenticationAction
+    attributes:
+      app_name:
+        description: Name of the application that made the authentication request
+        examples:
+        - value: ssh, win:local
+        annotations:
+          ecs_field: process.name
+          ecs_note: the requesting application (4624 LogonProcessName basename, "ssh") — the process making
+            the request.
+      method:
+        description: The authentication method that was used.
+        examples:
+        - value: SAML, Kerberos
+        annotations:
+          es_native: true
+          es_type: keyword
+          es_rationale: ECS has no authentication-method field (Kerberos/NTLM/SAML); Elastic itself keeps
+            AuthenticationPackageName outside ECS core.
+      auth_service:
+        description: The name of the service that was utilized to accomplish authentication
+        examples:
+        - value: Okta, ActiveDirectory
+        annotations:
+          ecs_field: service.name
+          ecs_note: the service that performed the authentication (Okta, Active Directory, sshd).
+      auth_target:
+        description: machine for which authentication was requested; may be different than the host that
+          the request is made from.
+        examples:
+        - value: HOST2
+        annotations:
+          ecs_field: destination.domain
+          ecs_also: related.hosts
+          ecs_note: the machine authentication was requested FOR; host.name stays the evidence host.
+      target_ad_domain:
+        description: The Active Directory domain within which authentication was requested.
+        examples:
+        - value: ad.mitre.org
+        annotations:
+          ecs_field: user.domain
+          ecs_note: domain of the account being authenticated (4624 TargetDomainName).
+      decision_reason:
+        description: The justification for approving or denying an authentication request.
+        examples:
+        - value: password is invalid
+        annotations:
+          ecs_field: event.reason
+      response_time:
+        description: Duration of time it took for an authentication response to be received.
+        examples:
+        - value: 12ms
+        range: Any
+        any_of:
+        - range: integer
+        - range: string
+        annotations:
+          ecs_field: event.duration
+          ecs_note: nanoseconds; CAR carries a loose duration ("12ms") — rules.coercion keeps an unparseable
+            value verbatim.
+      fqdn:
+        description: The fully qualified domain name for the host from which authentication was requested.
+        examples:
+        - value: HOST1.mitre.org
+        annotations:
+          ecs_field: source.domain
+          ecs_fallback: true
+          ecs_also: related.hosts
+          ecs_note: FQDN of the requesting host; fills source.domain only when the short hostname is absent.
+      hostname:
+        description: Hostname of the host from which authentication was requested.
+        examples:
+        - value: HOST1
+        annotations:
+          ecs_field: source.domain
+          ecs_also: related.hosts
+          ecs_note: the host the request came FROM (4624 WorkstationName) — Elastic's own convention for
+            source.domain.
+      ad_domain:
+        description: Active Directory domain from which the authentication request was generated; may
+          differ from the target_ad_domain.
+        examples:
+        - value: ad2.mitre.org
+        annotations:
+          ecs_field: user.domain
+          ecs_fallback: true
+          ecs_also: source.user.domain
+          ecs_note: domain of the initiating account (4624 SubjectDomainName).
+      uid:
+        description: User ID for the process that initiated the authentication request.
+        examples:
+        - value: S-1-5-18
+        annotations:
+          ecs_field: user.id
+          ecs_fallback: true
+          ecs_also: source.user.id
+          ecs_note: SID/uid of the initiating account (4624 SubjectUserSid).
+      user_role:
+        description: IPAM access control role for the user that initiated the authentication request.
+        examples:
+        - value: DNS Record Administrator Role
+        annotations:
+          ecs_field: user.roles
+          ecs_fallback: true
+          ecs_also: source.user.roles
+          ecs_note: e.g. the 4672 companion row marks user_role=administrator.
+      user_type:
+        description: type of user that initiated the request.
+        examples:
+        - value: Administrator, Standard, Guest
+        annotations:
+          es_native: true
+          es_type: keyword
+          es_rationale: ECS has no user-type field (Administrator/Standard/Guest); user.roles is a role
+            list, not a type.
+      user:
+        description: Name of the user that initiated the request.
+        examples:
+        - value: HOST1\LOCALUSER1
+        annotations:
+          ecs_field: user.name
+          ecs_fallback: true
+          ecs_also: source.user.name,related.user
+          ecs_note: the initiating account (4624 SubjectUserName, or the sole account on ssh/okta rows)
+            — fills user.name only when target_user is absent.
+      user_agent:
+        description: The user agent through which the request was made.
+        examples:
+        - value: aws-cli/2.0.0 Python/3.7.4 Darwin/18.7.0 botocore/2.0.0dev4
+        annotations:
+          ecs_field: user_agent.original
+      target_uid:
+        description: User ID for the user being authenticated.
+        examples:
+        - value: S-1-5-19
+        annotations:
+          ecs_field: user.id
+          ecs_note: SID/uid of the account being authenticated (4624 TargetUserSid).
+      target_user_role:
+        description: IPAM access control role for the user being authenticated; this only pertains to
+          privilege escalation events where the current user is not necessarily the same as the target
+          user.
+        examples:
+        - value: System Administrator Role
+        annotations:
+          ecs_field: user.roles
+      target_user_type:
+        description: type of user that was authenticated; this only pertains to privilege escalation events
+          where the current user is not necessarily the same as the target user.
+        examples:
+        - value: Administrator, Standard, Guest
+        annotations:
+          es_native: true
+          es_type: keyword
+          es_rationale: ECS has no user-type field; see user_type.
+      target_user:
+        description: Name of the user being authenticated; this only pertains to privilege escalation
+          events where the current user is not necessarily the same as the target user.
+        examples:
+        - value: HOST1\LOCALUSER2
+        annotations:
+          ecs_field: user.name
+          ecs_also: related.user
+          ecs_note: the account being authenticated (4624 TargetUserName) — where ECS and Elastic's Windows
+            integration put the logon subject.
+enums:
+  AuthenticationAction:
+    description: 'What can happen to a `authentication`: the actions a row of it may carry.'
+    permissible_values:
+      success:
+        annotations:
+          ecs_event_type: start
+          ecs_event_outcome: success
+      failure:
+        annotations:
+          ecs_event_type: start
+          ecs_event_outcome: failure
+      error:
+        annotations:
+          ecs_event_type: error
+          ecs_event_outcome: unknown
