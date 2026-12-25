@@ -789,7 +789,7 @@ write the file, once more to embed what was written. From the repository
 root, `make regen` runs it and then every generator that reads the IR.
 
 ```sh
-make regen                 # the schema's build, gen-ir, SSOT/utils/generator/snapshots.py, schema_gen, render_elastic, then every drift gate
+make regen                 # the schema's build, gen-ir, SSOT/utils/generator/snapshots.py, schema_gen, then every drift gate
 ```
 
 The Go predicate/marker replay vectors under

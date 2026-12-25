@@ -1,18 +1,18 @@
 {
   "_meta": {
     "contract": "car-ecs-projection",
-    "generated_by": "python -m SSOT.utils.generator.render_elastic",
-    "recompute_on": "any change to the schema (SSOT/model/car/, SSOT/model/relationships/rows.yaml) or to the projection (conventions.yml, rel_lookup.yml)",
+    "generated_by": "python -m SSOT.utils.generator.build",
+    "generated_from": "byakugan 1.0.0",
     "source": [
-      "SSOT/model/projection/conventions.yml",
-      "SSOT/model/car/header.yaml"
+      "SSOT/model/car/header.yaml",
+      "SSOT/model/projection/elasticsearch.yml"
     ],
     "version": 3
   },
   "template": {
     "mappings": {
       "_meta": {
-        "note": "evidence is never rejected for shape; drift is caught by the verify counts and the contract tests, not by mapping strictness."
+        "note": "evidence is never rejected for its shape: a field no template names is stored, not indexed"
       },
       "dynamic": false,
       "properties": {

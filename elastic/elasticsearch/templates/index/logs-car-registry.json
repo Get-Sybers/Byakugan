@@ -1,12 +1,12 @@
 {
   "_meta": {
     "contract": "car-ecs-projection",
-    "generated_by": "python -m SSOT.utils.generator.render_elastic",
-    "notes": "logs-car@custom is the optional DX_DFIR-owned customization component; ignore_missing_component_templates lets this template apply before DX_DFIR creates it (the riskgate remedy hook).",
-    "recompute_on": "any change to the schema (SSOT/model/car/, SSOT/model/relationships/rows.yaml) or to the projection (conventions.yml, rel_lookup.yml)",
+    "generated_by": "python -m SSOT.utils.generator.build",
+    "generated_from": "byakugan 1.0.0",
+    "notes": "logs-car@custom is the operator's own component (DX_DFIR's customization hook); ignore_missing_component_templates lets this template apply before it exists.",
     "source": [
-      "SSOT/model/projection/conventions.yml",
-      "SSOT/model/car/objects/registry.yaml"
+      "SSOT/model/car/objects/registry.yaml",
+      "SSOT/model/projection/elasticsearch.yml"
     ],
     "version": 3
   },

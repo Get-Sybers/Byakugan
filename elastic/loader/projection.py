@@ -1,31 +1,25 @@
 """The CAR->ECS forward projector: a `car_<object>.jsonl` / `car_relationships.jsonl`
 / `car_inferred.jsonl` row -> its Elasticsearch document, per the contract: where
-each column and field goes is written in the schema (`SSOT/model/`, read here as
-the generated `car_projection.json`), and the rest is hand-authored in
-`SSOT/model/projection/` (conventions.yml + rel_lookup.yml) —
-read those first; this module is deliberately silent on WHY a field lands where
-it does, since the contract already says so at length).
+each column and field goes is written on it in the schema (`SSOT/model/`), and the
+rules this module follows are in `SSOT/model/projection/README.md` ("The rules").
+Read those first; this module is deliberately silent on WHY a field lands where
+it does, since the contract already says so at length.
 
-Pure and import-light (stdlib + pyyaml only, like the contract's own
-validate_elastic.py/render_elastic.py) so `elastic.loader.load` — and any other
-consumer — can import it without pulling in sqlite3, argparse or the rest of
-the engine. `load_contract()` resolves `SSOT/model/projection/` relative to the
-package the way `SSOT.utils.generator.build_data_model` resolves `SSOT/model/sources/` (its
-`_HERE`/`_ROOT`): two levels up from this file to the repo root — the same
-depth from `elastic/loader/`, where the file lives, and from
-`elastic/loader`, the link it is imported through — not an installed data
-file, because — like the CAR model itself —
-the contract is meant to be read from the checked-out source tree, never
-vendored. The RENDERED tree the contract produces (the repo-root `elastic/`:
-component/index templates + the Byakugan Kibana space) is what
-`elastic.loader.load --setup` applies; this module never reads it.
+Pure and import-light (the standard library only), so `elastic.loader.load` and
+any other consumer can import it without pulling in sqlite3, argparse or the
+rest of the engine. At run time the contract is one generated file,
+`car_projection.json` beside this module: the build
+(`python -m SSOT.utils.generator.build`) writes it from the schema and from the
+little that Elasticsearch needs besides. The same build writes the templates and
+the Kibana space (`elastic/elasticsearch/`, `elastic/kibana/`) that
+`elastic.loader.load --setup` applies; this module never reads them.
 
 Design note: this is the FORWARD projection (CAR -> ECS, what `byakugan load`
 bulk-loads into Elasticsearch). The INVERSE (ECS -> CAR, reconstructing a CAR
 row from an Elastic document — `byakugan timeline --elastic`, epic #99 phase
 5) lives in the companion module `elastic.loader.inverse_projection`, which
-reuses this module's `load_contract()` rather than re-reading the YAML its
-own way, so the two directions can never see a different contract.
+reuses this module's `load_contract()` rather than reading the file its own
+way, so the two directions can never see a different contract.
 
 Two forward-pass adjustments exist ONLY to keep that inverse lossless (both
 are ordinary, deterministic projection rules — not inverse-specific code —
@@ -49,7 +43,7 @@ here):
     rules.event_action), so the raw value had no home anywhere once
     _apply_event_defaults collapsed it to success/failure. It is now also
     captured verbatim at car.<object>.<field>, exactly like a native: true
-    field (render_elastic.py renders that path concrete, never an alias, for
+    field (the object's template has that path as a field, never an alias, for
     the same reason).
 
 Three entry points, one per stream family:
@@ -70,7 +64,7 @@ contract/data mismatch: it raises, for the caller to count as a failure.
 Nulls: a missing/blank source value (`None` or `""` — the two spellings a
 `car_<object>.jsonl` row uses for "the pipeline never set this") contributes
 to nothing: no ECS field, no `also:` copy, no `car.<object>.<field>` fallback
-capture (conventions.yml rules.nulls: "a null CAR value projects to an absent
+capture (rules.nulls: "a null CAR value projects to an absent
 field, never to an empty string"). Coercion (rules.coercion) is attempted only
 for the 5 typed buckets the schema's fields actually state — date, long, float,
 boolean, ip; every other target (ECS's own keyword/text default, or a
@@ -83,18 +77,11 @@ import ipaddress
 import os
 import re
 
-import yaml
+from SSOT.utils.tree import parse_ts, projection
 
-from SSOT.utils.tree import parse_ts, projection_header, projection_objects, projection_rows, projection_types
-
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_ROOT = os.path.dirname(os.path.dirname(_HERE))
-MODEL_DIR = os.path.join(_ROOT, "SSOT", "model", "projection")
-# the rendered config tree (SSOT/utils/generator/render_elastic.py -> elastic/):
+# the generated config tree (python -m SSOT.utils.generator.build -> elastic/):
 # what `byakugan load --setup` PUTs / imports
-ELASTIC_DIR = os.path.join(_ROOT, "elastic")
-CONVENTIONS_PATH = os.path.join(MODEL_DIR, "conventions.yml")
-REL_LOOKUP_PATH = os.path.join(MODEL_DIR, "rel_lookup.yml")
+ELASTIC_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # The one, always-the-same reason project_event/project_relationship/
 # project_inferred return None for: see the module docstring.
@@ -114,7 +101,7 @@ def _blank(v) -> bool:
 
 def _nest_set(doc: dict, path: str, value) -> None:
     """doc["a"]["b"]["c"] = value for the dotted ECS/car.* path "a.b.c" — the
-    document-instance analogue of render_elastic.py's `_nest` (which builds a
+    document-instance analogue of elastic_templates.py's `_nest` (which builds a
     mapping tree instead of a document)."""
     parts = path.split(".")
     node = doc
@@ -235,13 +222,13 @@ def _coerce(value, ecs_type: str):
 
 def _target_type(path: str, ecs_types: dict) -> str:
     """A mapped (`ecs:`) target's coercion type: the `es_type` its field states in the schema,
-    else keyword — the exact lookup render_elastic.py's `_ecs_type` uses for
+    else keyword — the exact lookup elastic_templates.py's `_type_of` uses for
     the same paths, kept in step deliberately."""
     return (ecs_types.get(path) or {}).get("type", "keyword")
 
 
 # --------------------------------------------------------------------------- #
-# The handful of normalisations conventions.yml's rules.verbatim permits,
+# The handful of normalisations rules.verbatim permits,
 # each named on the objects/*.yml entry that needs it — hard-coded because
 # the YAML only carries them as prose (a `note:`), never as data a generic
 # engine could execute. Keyed (object, car field name); applied to the raw
@@ -306,7 +293,7 @@ _DERIVED_TRANSFORMS = {
 
 
 # --------------------------------------------------------------------------- #
-# document_id: one shared sha1 helper (conventions.yml data_stream.document_id
+# document_id: one shared sha1 helper (an object row's document_id
 # / the relationship projection document_id — the inferred-node projection's is the bare node_id, no
 # hash: see project_inferred).
 # --------------------------------------------------------------------------- #
@@ -330,8 +317,8 @@ def _recipe_components(recipe: str) -> list[str]:
 
 
 def _object_document_id(recipe: str, row: dict, name: str) -> str:
-    """conventions.yml's single recipe is written once for every object,
-    using `<object>` where the object name itself is a component; every other
+    """The one recipe for every object's rows, written on the header's class
+    (SSOT/model/car/header.yaml), using `<object>` where the object name itself is a component; every other
     component is a plain row field, `timestamp` included — the RAW verbatim
     string (row["timestamp"], the same value car.timestamp keeps), not the
     normalised @timestamp: an id must reproduce from the exact bytes it was
@@ -346,22 +333,17 @@ def _edge_document_id(recipe: str, row: dict) -> str:
 
 
 # --------------------------------------------------------------------------- #
-# Contract loading: conventions.yml + what the schema generates (the header,
-# the 13 objects, the relationship, inferred-node and content-node rows, the
-# type of each path: car_projection.json), compiled once into the small per-stream
-# plans _apply_object_fields / _project_edge actually walk. Cached — the
-# contract is read-only process-wide (mirrors carmodel.load()'s own caching).
+# Contract loading: the generated car_projection.json (the header, the 13
+# objects, the relationship, inferred-node and content-node rows, the lookup
+# index's row, the type of each path, the constants), compiled once into the
+# small per-stream plans _apply_object_fields / _project_edge actually walk.
+# Cached — the contract is read-only process-wide.
 # --------------------------------------------------------------------------- #
-def _yaml(path: str) -> dict:
-    with open(path, encoding="utf-8") as fh:
-        return yaml.safe_load(fh) or {}
-
-
 def _compile_object(doc: dict, ecs_types: dict) -> dict:
-    """objects/<object>.yml -> {"groups": {target: {"primary", "fallbacks"}},
+    """One object's projection -> {"stream", "groups": {target: {"primary", "fallbacks"}},
     "natives": [...], "derived": [...], "event_defaults": {...}}. `groups`
     keys every mapped (`ecs:`) entry by its primary target, `fallback: true`
-    entries filed as fallbacks (rules.fallback: validate_elastic.py already proves
+    entries filed as fallbacks (rules.fallback: the build already proves
     exactly one primary per shared target, so this never needs to guess).
     `event.outcome` is excluded from `groups` even when an entry maps to it
     (socket.success, user_session.login_successful): rules.event_action says
@@ -382,23 +364,23 @@ def _compile_object(doc: dict, ecs_types: dict) -> dict:
             g["fallbacks"].append(e)
         else:
             g["primary"] = e
-    return {"groups": groups, "natives": natives,
+    return {"stream": doc["data_stream"], "groups": groups, "natives": natives,
            "derived": list(doc.get("derived") or []),
            "event_defaults": doc.get("event_defaults") or {}}
 
 
 def stream_constants(constants: dict, dataset: str) -> dict:
-    """conventions.yml's constants, for a stream that is not an object's: the
-    same values with the stream's own dataset, and no car.object (a
-    relationship or a node is not a CAR object). They are written once, there."""
+    """The constants, for a stream that is not an object's: the same values with
+    the stream's own dataset, and no car.object (a relationship or a node is not
+    a CAR object). They are written once, in SSOT/model/projection/elasticsearch.yml."""
     return {path: (val.replace("car.<object>", dataset) if isinstance(val, str) else val)
             for path, val in constants.items() if path != "car.object"}
 
 
 def _compile_edge(doc: dict, constants: dict) -> dict:
     """The projection of a relationship, an inferred node or a content node
-    (generated from SSOT/model/relationships/rows.yaml) -> {"constants",
-    "fields", "document_id"}. Unlike an object's, every entry carries an
+    (generated from SSOT/model/relationships/rows.yaml) -> {"stream",
+    "constants", "fields", "document_id"}. Unlike an object's, every entry carries an
     explicit `ecs:` + `type:` (+ optional `also:`/`also_type:`) — no fallback
     groups, no `native: true`, no per-object variation — so there is nothing
     to resolve beyond defaulting a missing `type:` to keyword."""
@@ -406,40 +388,36 @@ def _compile_edge(doc: dict, constants: dict) -> dict:
     for e in doc.get("fields") or []:
         fields.append({"car": e["car"], "ecs": e["ecs"], "type": e.get("type") or "keyword",
                        "also": e.get("also"), "also_type": e.get("also_type")})
-    return {"constants": stream_constants(constants, doc["dataset"]), "fields": fields,
-           "document_id": doc.get("document_id") or {}}
+    return {"stream": doc["stream"], "constants": stream_constants(constants, doc["dataset"]),
+            "fields": fields, "document_id": doc["document_id"]}
+
+
+def _in_namespace(pattern: str, namespace: str) -> str:
+    """The data stream or index that `<name>-*` is in one namespace."""
+    return pattern.removesuffix("*") + namespace
 
 
 _cache: dict | None = None
 
 
 def load_contract() -> dict:
-    """The compiled contract, cached process-wide: {"conventions", "ecs_types",
-    "header": {column: entry}, "objects": {name: compiled}, "relationships":
-    compiled, "inferred": compiled}. The header's projection and the objects'
-    are generated from the schema; the rest is the hand-written contract."""
+    """The compiled contract, cached process-wide: {"contract", "constants",
+    "document_id", "ecs_types", "header": {column: entry}, "objects": {name:
+    compiled}, "relationships" | "inferred" | "content": compiled, "lookup"}."""
     global _cache
     if _cache is not None:
         return _cache
-    ecs_types = projection_types()
-    objects = {name: _compile_object(doc, ecs_types) for name, doc in sorted(projection_objects().items())}
-    conventions = _yaml(CONVENTIONS_PATH)
-    constants = conventions.get("constants") or {}
-    rows = projection_rows()
+    generated = projection()
+    constants, ecs_types = generated["constants"], generated["ecs_types"]
     _cache = {
-        "conventions": conventions,
+        "contract": generated["contract"],
+        "constants": constants,
+        "document_id": generated["document_id"],
         "ecs_types": ecs_types,
-        "header": projection_header(),
-        "objects": objects,
-        "relationships": _compile_edge(rows["relationships"], constants),
-        "inferred": _compile_edge(rows["inferred"], constants),
-        "content": _compile_edge(rows["content"], constants),
-        # the car-relationships-<ns> lookup index is a DERIVED view of the same
-        # edges the relationship projection projects (project_relationship_lookup owns the
-        # per-endpoint fan-out transform; the mapping is data, the transform is
-        # code). Loaded raw — only `index` is read at runtime; validate_elastic.py and
-        # render_elastic.py read the rest of the declared shape.
-        "rel_lookup": _yaml(REL_LOOKUP_PATH),
+        "header": generated["header"],
+        "objects": {name: _compile_object(doc, ecs_types) for name, doc in sorted(generated["objects"].items())},
+        **{rows: _compile_edge(doc, constants) for rows, doc in generated["rows"].items()},
+        "lookup": generated["lookup"],
     }
     return _cache
 
@@ -452,8 +430,8 @@ def known_objects() -> frozenset:
 
 
 # --------------------------------------------------------------------------- #
-# Constants (conventions.yml constants; a stream that is not an object's takes
-# them through stream_constants): `<object>` substituted in object streams'
+# Constants (a stream that is not an object's takes them through
+# stream_constants): `<object>` substituted in object streams'
 # values only — the loader-chosen `data_stream.namespace` is not one of these
 # (it comes from the caller), applied separately by each of the three
 # project_* functions.
@@ -618,9 +596,9 @@ def _apply_event_defaults(doc: dict, plan: dict, row: dict, name: str) -> None:
                 # rules.event_action) — so without this capture the raw
                 # value has no home anywhere once it collapses to the
                 # success/failure word below: preserve it verbatim, exactly
-                # like a native: true field (render_elastic.py's
-                # object_targets renders car.<object>.<field> concrete for
-                # it, never an alias, for the same reason).
+                # like a native: true field (the object's template has
+                # car.<object>.<field> as a field for it, never an alias,
+                # for the same reason).
                 _nest_set(doc, f"car.{name}.{field}", raw)
                 ok, val = _coerce_boolean(raw)
                 if ok:
@@ -675,10 +653,9 @@ def project_event(ev: dict, namespace: str):
     if dt is None:
         return None
 
-    conv = contract["conventions"]
     plan = contract["objects"][name]
     doc: dict = {}
-    _apply_constants(doc, conv.get("constants") or {}, name)
+    _apply_constants(doc, contract["constants"], name)
     _nest_set(doc, "data_stream.namespace", namespace)
     _nest_set(doc, "@timestamp", _format_iso_z(dt))
     _nest_set(doc, "car.timestamp", ev.get("timestamp"))       # verbatim, id-reproducibility companion
@@ -687,9 +664,8 @@ def project_event(ev: dict, namespace: str):
     _apply_derived(doc, plan, ev, name)
     _apply_event_defaults(doc, plan, ev, name)
 
-    recipe = (conv.get("data_stream") or {}).get("document_id", {}).get("recipe", "")
-    doc_id = _object_document_id(recipe, ev, name)
-    return f"logs-car.{name}-{namespace}", doc_id, doc
+    doc_id = _object_document_id(contract["document_id"]["recipe"], ev, name)
+    return _in_namespace(plan["stream"], namespace), doc_id, doc
 
 
 def project_relationship(row: dict, namespace: str):
@@ -701,75 +677,53 @@ def project_relationship(row: dict, namespace: str):
     doc = _project_edge(row, namespace, plan)
     if doc is None:
         return None
-    doc_id = _edge_document_id(plan["document_id"].get("recipe", ""), row)
-    return f"logs-car.rel-{namespace}", doc_id, doc
+    return _in_namespace(plan["stream"], namespace), _edge_document_id(plan["document_id"]["recipe"], row), doc
+
+
+def relationship_ends(row: dict) -> list[dict]:
+    """A `car_relationships.jsonl` row as each of its two ends sees it: up to two
+    rows of the schema's RelationshipEnd (SSOT/model/relationships/lookup.yaml),
+    the `out` one keyed on the source (what it is related to is the target) and
+    the `in` one on the target. An end that has no guid has no key, so no row."""
+    ends = []
+    for direction, local, related in (("out", "source", "target"), ("in", "target", "source")):
+        guid = row.get(f"{local}_guid")
+        if _blank(guid):
+            continue
+        ends.append({
+            "local_guid": guid,
+            "process_guid": guid if row.get(f"{local}_object") == "process" else None,
+            "local_object": row.get(f"{local}_object"),
+            "direction": direction,
+            "related_guid": row.get(f"{related}_guid"),
+            "related_object": row.get(f"{related}_object"),
+            "related_inferred": row.get("inferred_end") == related,
+            # the rest is the edge's own, under the same names
+            **{c: row.get(c) for c in ("relationship", "class", "confidence", "method", "identity_key", "timestamp")},
+        })
+    return ends
 
 
 def project_relationship_lookup(row: dict, namespace: str) -> list[tuple[str, str, dict]]:
-    """A `car_relationships.jsonl` row -> up to TWO `car-relationships-<namespace>`
-    LOOKUP-index documents (one per endpoint that carries a guid):
+    """A `car_relationships.jsonl` row -> up to TWO documents of the lookup index
+    `car-relationships-<namespace>`, one for each end that has a guid:
     `[(index, doc_id, doc), ...]`, or `[]` when `row["timestamp"]` does not parse
     (SKIP_NO_TIMESTAMP — the SAME gate project_relationship uses, so the lookup
     mirrors exactly the edges the logs-car.rel stream holds).
 
-    The native-Elastic join layer (SSOT/model/projection/rel_lookup.yml): for an edge
-    source --relationship--> target, the `out` row is keyed on the source's guid
-    (related = target) and the `in` row on the target's guid (related = source),
-    so `LOOKUP JOIN car-relationships-<ns> ON event.id` finds an object's edges
-    from either end. This is the transform rel_lookup.yml declares only in prose
-    (the mapping is data, the fan-out is code — docs/design/schema-layers.md);
-    tests/test_projection_rel_lookup.py binds the two. Deliberately carries NO
-    @timestamp (a lookup row's @timestamp would overwrite the joined object's own
-    through LOOKUP JOIN); the edge's observed time is kept verbatim at
-    car.related.timestamp, the string the deterministic _id hashes."""
+    Making the two rows is code (relationship_ends); where each of their columns
+    goes is the schema's, as for every other row. A document carries NO
+    @timestamp: `LOOKUP JOIN` would overwrite the joined object's own with it."""
     if parse_ts(row.get("timestamp")) is None:
         return []
-    index = f"{load_contract()['rel_lookup'].get('index') or 'car-relationships'}-{namespace}"
-    ts = row.get("timestamp")
-    relationship, klass = row.get("relationship"), row.get("class")
-    confidence, method = row.get("confidence"), row.get("method")
-    identity_key, inferred_end = row.get("identity_key"), row.get("inferred_end")
-    src_guid, src_object = row.get("source_guid"), row.get("source_object")
-    tgt_guid, tgt_object = row.get("target_guid"), row.get("target_object")
-
-    # (direction, local guid/object this row keys on, the OTHER endpoint, whether
-    # that other endpoint is the edge's inferred_node end) — one tuple per endpoint.
-    endpoints = (
-        ("out", src_guid, src_object, tgt_guid, tgt_object, inferred_end == "target"),
-        ("in", tgt_guid, tgt_object, src_guid, src_object, inferred_end == "source"),
-    )
-    out: list[tuple[str, str, dict]] = []
-    for direction, local_guid, local_object, related_guid, related_object, related_inferred in endpoints:
-        if _blank(local_guid):
-            continue                                   # no join key -> no lookup row for this endpoint
+    plan = load_contract()["lookup"]
+    out = []
+    for end in relationship_ends(row):
         doc: dict = {}
-        _nest_set(doc, "event.id", local_guid)
-        if local_object == "process":                  # the car-detections cascade key (rel_lookup.yml)
-            _nest_set(doc, "process.entity_id", local_guid)
-        if not _blank(relationship):
-            _nest_set(doc, "car.related.relationship", relationship)
-        _nest_set(doc, "car.related.direction", direction)
-        if not _blank(related_object):
-            _nest_set(doc, "car.related.object", related_object)
-        if not _blank(related_guid):
-            _nest_set(doc, "car.related.guid", related_guid)
-        if not _blank(local_object):
-            _nest_set(doc, "car.related.endpoint_object", local_object)
-        if not _blank(klass):
-            _nest_set(doc, "car.related.class", klass)
-        if not _blank(confidence):
-            _nest_set(doc, "car.related.confidence", confidence)
-        if not _blank(method):
-            _nest_set(doc, "car.related.method", method)
-        if not _blank(identity_key):
-            _nest_set(doc, "car.related.identity_key", identity_key)
-        _nest_set(doc, "car.related.inferred", bool(related_inferred))
-        if not _blank(ts):
-            _nest_set(doc, "car.related.timestamp", ts)
-        # the rel_lookup.yml recipe: local_guid | direction | relationship |
-        # related_guid | timestamp | class | identity_key (timestamp verbatim).
-        doc_id = sha1_id(local_guid, direction, relationship, related_guid, ts, klass, identity_key)
-        out.append((index, doc_id, doc))
+        for f in plan["fields"]:
+            if not _blank(end[f["car"]]):
+                _nest_set(doc, f["ecs"], end[f["car"]])
+        out.append((f"{plan['index']}-{namespace}", _edge_document_id(plan["document_id"]["recipe"], end), doc))
     return out
 
 
@@ -786,7 +740,7 @@ def project_inferred(row: dict, namespace: str):
     node_id = row.get("node_id")
     if _blank(node_id):
         raise ValueError("inferred_node row has no node_id (document_id: node_id verbatim)")
-    return f"logs-car.inferred-{namespace}", node_id, doc
+    return _in_namespace(plan["stream"], namespace), node_id, doc
 
 
 def project_content(row: dict, namespace: str):
@@ -803,4 +757,4 @@ def project_content(row: dict, namespace: str):
     node_id = row.get("node_id")
     if _blank(node_id):
         raise ValueError("content_node row has no node_id (document_id: node_id verbatim)")
-    return f"logs-car.content-{namespace}", node_id, doc
+    return _in_namespace(plan["stream"], namespace), node_id, doc

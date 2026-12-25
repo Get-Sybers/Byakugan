@@ -1,63 +1,49 @@
-# `SSOT/model/projection/` — the CAR → ECS boundary contract
+# `SSOT/model/projection/` — how a CAR row lands in Elasticsearch
 
-**Hand-authored. Validated by `validate_elastic.py` and rendered to `elastic/`
-by `render_elastic.py`, both in `SSOT/utils/generator/`. Owned by Byakugan.**
+Every finished CAR row becomes one document in **Elastic Common Schema 8.x**
+(`ecs.version: 8.11.0`): one data stream for each CAR object
+(`logs-car.<object>-<namespace>`), one for each other kind of row, no envelope.
+`byakugan load` ([`elastic/loader/`](../../../elastic/loader/__init__.py))
+writes them, and the templates and the Kibana space under
+[`elastic/`](../../../elastic/README.md) go with them.
 
-This directory is the one place that decides *how a finished MITRE CAR event
-lands in Elastic*: the mapping of every CAR object and every CAR field onto
-**Elastic Common Schema 8.x** (`ecs.version: 8.11.0`). It is the boundary
-contract `byakugan load` (`elastic.loader.projection`) projects by to write
-CAR events into Elastic as `logs-car.<object>-*` data streams — one data
-stream per CAR object, one ECS document per CAR event row, no envelope — and
-the source the repo-root [`elastic/`](../../../elastic/README.md) config tree
-(templates + the Byakugan Kibana space) is rendered from.
+**Where a column or a field goes is written on it, in the schema**, beside its
+description, so a column and its home cannot drift apart:
 
-A projection is a *decision* (which ECS field is the honest home for
-`thread.start_address`? none — so it stays native), and decisions are
-authored, reviewed and versioned by hand.
+| what | where |
+| --- | --- |
+| the header's 11 columns, and how a document's id is made | [`../car/header.yaml`](../car/header.yaml) |
+| each object's fields, its `event.category`, each action's `event.type` | [`../car/objects/<object>.yaml`](../car/objects/) |
+| the relationship, inferred-node and content-node rows | [`../relationships/rows.yaml`](../relationships/rows.yaml) |
+| the row of the relationship lookup index | [`../relationships/lookup.yaml`](../relationships/lookup.yaml) |
 
-**Where each column and field goes is written on it, in the schema**: the
-header's columns (`SSOT/model/car/header.yaml`), each object's fields
-(`SSOT/model/car/objects/<object>.yaml`), and the columns of the
-relationship, inferred-node and content-node rows
-(`SSOT/model/relationships/rows.yaml`). So a column and its home cannot drift
-apart: there is one list of each. What is written in this folder is what is
-not per column or per field. `validate_elastic.py` holds all of it to the model
-and fails the build on drift.
+What Elasticsearch needs besides is in **one small file, written by hand**:
+[`elasticsearch.yml`](elasticsearch.yml). It holds the constants on every
+document, what the loader stamps, and the settings of the templates. It is the
+design's escape hatch for what a schema cannot say: the build refuses any other
+section in it, so a field cannot be described there.
 
-## Layout
+`python -m SSOT.utils.generator.build` reads the two and writes everything
+Elasticsearch and the loader use:
 
 ```text
-SSOT/model/projection/
-├── README.md                      this file
-├── conventions.yml                cross-cutting rules: data-stream shape, the constants,
-│                                  the car.* custom namespace, precedence/coercion rules
-│                                  (the header, each object's fields and the relationship,
-│                                  inferred-node and content-node rows are in the schema:
-│                                  ../car/header.yaml, ../car/objects/<object>.yaml,
-│                                  ../relationships/rows.yaml)
-└── rel_lookup.yml                 the car-relationships LOOKUP index (one row per edge-endpoint) — a
-                                   NATIVE-Elastic ES|QL LOOKUP JOIN layer over the relationship rows
-
-SSOT/utils/generator/              the scripts (the model folder holds only the model)
-├── validate_elastic.py            the drift check (pyyaml only) — exit 1 on any problem
-└── render_elastic.py              renders the repo-root elastic/ tree from the contract (pyyaml only)
-                                   — --check for drift
-
-elastic/                           GENERATED, committed (see elastic/README.md)
+elastic/
+├── loader/car_projection.json       what the loader projects by, the one file it reads at run time
 ├── elasticsearch/templates/
-│   ├── component/                 logs-car@header, logs-car@<object> (13), @rel, @inferred, @content
-│   ├── index/                     logs-car-<object> (13), -rel, -inferred, -content
-│   └── lookup/                    car-relationships (index.mode: lookup; the ES|QL LOOKUP JOIN layer)
-└── kibana/dashboards/byakugan/    the Byakugan Kibana space: space.json + its saved objects
+│   ├── component/                   logs-car@header, logs-car@<object> (13), @rel, @inferred, @content
+│   ├── index/                       logs-car-<object> (13), -rel, -inferred, -content
+│   └── lookup/                      car-relationships (index.mode: lookup; the ES|QL LOOKUP JOIN layer)
+└── kibana/dashboards/byakugan/      the Byakugan Kibana space: space.json + its saved objects
 ```
 
-## The shape of the contract
+## The decisions
 
-### The header: in the schema
+A home is a decision, authored and reviewed by hand: is there an honest ECS
+field for `thread.start_address`? There is none, so it stays native. Recording
+where ECS *lacks* a field is the point: a bad mapping is worse than an honest
+`es_native`.
 
-Each column's home is on the column, in `SSOT/model/car/header.yaml`
-(`ecs_field`, `es_type`, `ecs_also`, `ecs_note`). The decisions:
+### The header
 
 - **Identity.** `timestamp → @timestamp`, `car_action → event.action` (the CAR
   verb, verbatim), `guid → event.id` (and, for `process`, `process.entity_id`),
@@ -71,75 +57,17 @@ Each column's home is on the column, in `SSOT/model/car/header.yaml`
   constant `car.<object>`.
 - **Confidence.** `link_confidence → car.link_confidence` (float:
   `definitive = 1.0`, `heuristic = 0.5`, the `es_value` of each value of the
-  `LinkConfidence` enum) plus the verbatim word in `labels.link_confidence`. Deliberately *not* `event.risk_score` — it measures
-  the owner/parent join, not event risk, and the Detection Engine's
-  `risk_score_mapping` would otherwise read it as such.
-- **Native.** `native → car.native` (ECS `flattened`): the source-evidence bag,
-  keys verbatim. CAR *object* fields ECS cannot home land at
-  `car.<object>.<field>` with a declared type. **Nothing homeless is dropped.**
+  `LinkConfidence` enum) plus the verbatim word in `labels.link_confidence`.
+  Deliberately *not* `event.risk_score`: it measures the owner/parent join, not
+  event risk, and the Detection Engine's `risk_score_mapping` would otherwise
+  read it as such.
+- **Linkage keys.** `volume_guid`, `mac_address` and `device_serial` go to
+  `car.*`: ECS has no field for a volume GUID or a device serial, and its mac
+  fields each belong to one role.
+- **Native.** `native → car.native` (`flattened`): the source evidence that has
+  no CAR home, keys verbatim. **Nothing homeless is dropped.**
 
-### `conventions.yml`
-
-- **The custom namespace**: every `car.*` path, declared. A header column whose
-  home is a `car.*` path must be declared there, with the same type.
-- **Rules** the projection relies on: `one_home`, `fallback` (explicit
-  precedence when two CAR fields share an ECS target), `coercion` (an
-  unparseable value for a typed ECS field is kept verbatim under `car.*`),
-  `verbatim` (only ECS-demanded normalisations, each called out on its entry),
-  `nulls`, `event_action`.
-- The **data-stream shape** (`logs-car.<object>-<namespace>`, the constants
-  stamped on every document, a recommended deterministic `_id`). Each object's
-  `event.category` is on its class, in the schema (`ecs_category`).
-
-### An object's fields: in the schema
-
-```yaml
-# SSOT/model/car/objects/process.yaml
-classes:
-  Process:
-    is_a: CarRow
-    annotations:
-      car_object: process
-      es_data_stream: logs-car.process-*
-      ecs_category: process            # ECS event.category for the object
-    attributes:
-      command_line:
-        description: ...
-        annotations:
-          ecs_field: process.command_line   # its ONE primary ECS home ...
-      user:
-        annotations:
-          ecs_field: user.name
-          ecs_also: related.user            # ... plus optional unconditional copies
-      uid:
-        annotations:
-          ecs_field: user.id
-          ecs_fallback: true                # shares user.id with `sid`: fills it only when sid is null
-      integrity_level:
-        annotations:
-          es_native: true                   # ECS has no honest home -> car.process.integrity_level
-          es_type: keyword                  # its mapping type there
-          es_rationale: ECS has no process integrity-level field ...
-enums:
-  ProcessAction:
-    permissible_values:
-      create:
-        annotations:
-          ecs_event_type: start             # every car_action has its event.type
-```
-
-`python -m SSOT.utils.generator.build` writes these as
-`elastic/loader/car_projection.json`, in the shape the `objects/<object>.yml`
-files had (`fields:` entries with `car`, `ecs`, `also`, `fallback`, `native`,
-`type`, `rationale`), which is what the loader, `validate_elastic.py` and
-`render_elastic.py` read.
-
-An entry is **mapped** (`ecs:`) or **native** (`native: true` + `rationale` +
-`type`) — never both, never neither. `derived:` entries name ECS fields the
-loader builds from CAR data that is not a field of its own (e.g.
-`http.request.method` from `car_action`).
-
-### Namespace decisions, per object
+### The objects
 
 | object | ECS home | native (`car.<object>.*`) |
 | --- | --- | --- |
@@ -157,126 +85,92 @@ loader builds from CAR data that is not a field of its own (e.g.
 | thread | `process.*` = the **acting** process/thread, `dll.*` for the start module | `tgt_pid`, `tgt_tid`, every stack/start address, `start_function` |
 | user_session | `user.*`, `related.user`, `source/destination.*`, `event.outcome` | `login_id` (the LUID join key), `login_type` |
 
-Recording where ECS *lacks* a field is the point of a hand-authored contract:
-a bad mapping is worse than an honest `native`.
+As it is written on a field:
 
-## Validating
-
-```sh
-python -m SSOT.utils.generator.validate_elastic      # exit 1 + a problem list on drift; one-line summary on success
-pytest -q tests/test_projection_contract.py tests/test_projection_rel_lookup.py tests/test_schema.py   # the same, as tests
+```yaml
+# SSOT/model/car/objects/process.yaml
+      user:
+        annotations:
+          ecs_field: user.name              # its one home ...
+          ecs_also: related.user            # ... plus copies
+      uid:
+        annotations:
+          ecs_field: user.id
+          ecs_fallback: true                # shares user.id with `sid`: fills it only when sid is empty
+      integrity_level:
+        annotations:
+          es_native: true                   # no honest ECS home -> car.process.integrity_level
+          es_type: keyword                  # its type there
+          es_rationale: ECS has no process integrity-level field ...
 ```
 
-`validate_elastic.py` asserts: every CAR object has a file and there is no orphan
-file; every `object_field` has exactly one entry and no entry names a field the
-object does not have; every common-header field is projected; `ecs:` paths are
-ECS-shaped (a known ECS 8.x top-level field set — `car.*` homes must be
-`native: true`, never an `ecs:` path); shared targets declare `fallback: true`;
-`event_defaults` cover every `car_action` and only those; `derived:` sources
-exist. The same run also checks the projections of the relationship, inferred-node and content-node rows: their
-`fields:` cover exactly the exported `relationship` / `inferred_node`
-column lists (no dup, no unknown key), every entry's `type:` is explicit, the
-`document_id.recipe` names real source columns, and `constants:` carries the
-data_stream identity. The type of a path is not checked here: it is the
-`es_type` its field states in the schema, and the build holds one path to one
-type. It also checks `rel_lookup.yml` (the car-relationships LOOKUP-index
-projection): `index.mode: lookup`, join keys that are ECS-shaped and mapped,
-each field a `path` + `type`, and a `document_id.recipe` over `REL_COLUMNS` plus
-its declared synthetics — while `tests/test_projection_rel_lookup.py` binds the
-projector's emitted paths to that declared `fields:` set (a `dynamic: strict`
-index would reject any drift).
+The whole vocabulary is in [`../README.md`](../README.md#the-schema).
 
-## Rendered assets
+### The relationship lookup index
 
-`render_elastic.py` (pyyaml only, like `validate_elastic.py`) renders the contract —
-what the schema generates (the header, the objects' fields, the relationship,
-inferred-node and content-node rows, the type of each path) +
-`conventions.yml` + `rel_lookup.yml` — into the repo-root **`elastic/`** config
-tree (committed output, drift-gated), laid out the way DX_DFIR's own
-`elastic/` tree is so either deployer can walk it — `byakugan load --setup`
-(from the engine's checkout or the baked image) or a stack role that deploys
-such a tree verbatim:
+The edges reach Elasticsearch twice. `logs-car.rel-*` is the stream of them, on
+the `@timestamp` axis. `car-relationships-<namespace>` is a **lookup index** over
+the same edges, one row for each end, so that ES|QL resolves an object to its
+relationships at query time: `LOOKUP JOIN car-relationships-<ns> ON event.id`.
+Making two rows from one edge is code (`relationship_ends` in the loader); where
+each of their columns goes is the schema's, as for every other row. The index's
+template is `dynamic: strict`: a row carries the columns of its class and
+nothing else.
 
-- `elastic/elasticsearch/templates/component/logs-car@header.json` — the common-header
-  mapping every stream shares (composed first everywhere): the eleven
-  `go/internal/store` HEADER fields at their ECS/custom homes, plus the
-  CAR-name aliases (`car.guid → event.id`, `car.owning_guid → process.entity_id`, ...)
-  a query can use either name through.
-- `elastic/elasticsearch/templates/component/logs-car@<object>.json` (13) /
-  `logs-car@rel.json` / `logs-car@inferred.json` / `logs-car@content.json` —
-  one stream's own mapped fields (typed by the `es_type` each states in the
-  schema, keyword by default), its `native: true` fields as concrete `car.<object>.<field>`, and
-  (objects only) a CAR-name alias for every mapped field — deduplicated
-  against the header, which already supplies `@timestamp`, `host.name`,
-  `process.entity_id`, ... Component templates are named `logs-car@<model>`,
-  Elastic's own `<type>@<name>` convention and the one DX_DFIR's
-  `logs-dxdfir@<lane>` tree uses.
-- `elastic/elasticsearch/templates/index/logs-car-<object>.json` (13) + `logs-car-rel.json` +
-  `logs-car-inferred.json` + `logs-car-content.json` — `index_patterns`,
-  `data_stream: {}`, `composed_of: [logs-car@header, the stream's own
-  component, logs-car@custom]`, with `ignore_missing_component_templates` so
-  the template applies before DX_DFIR creates its own `@custom`
-  customization component.
-- `elastic/elasticsearch/templates/lookup/car-relationships.json` — the relationship LOOKUP
-  index (`rel_lookup.yml`): NOT a composed data-stream template but a single
-  self-contained index template (`index.mode: lookup`, `dynamic: strict`,
-  `index_patterns: car-relationships-*`), in the shape
-  [`rules/car-detections`](../../../rules/car-detections/car-detections.index-template.json)
-  uses, so ES|QL `LOOKUP JOIN car-relationships-<ns> ON event.id` stamps each
-  CAR object with its relationships (`car.related.*`) inline — a native join
-  layer ON TOP of the `logs-car.rel-*` edge stream and `byakugan timeline`,
-  never replacing them. The loader derives its rows from the same
-  `car_relationships.jsonl` (one edge → up to two per-endpoint rows;
-  `elastic.loader.projection.project_relationship_lookup`).
-- `elastic/kibana/dashboards/byakugan/` — the **Byakugan Kibana space**:
-  `space.json` (id `byakugan`, steel blue, as Kibana's spaces API takes it),
-  `00-data-views.ndjson` (the `logs-car.*` data view) and
-  `car-timeline.ndjson` (the CAR timeline saved search, its Lens histogram
-  and the dashboard, the dashboard last) — minimal and hand-editable, the
-  saved-object shapes modelled on the uSaid Kibana bundle conventions. A
-  space directory is imported as one payload, so a reference may cross files.
+## The rules
 
-```sh
-python -m SSOT.utils.generator.render_elastic           # write elastic/elasticsearch + elastic/kibana
-python -m SSOT.utils.generator.render_elastic --check    # verify elastic/ is in sync; write nothing
-```
+The loader follows these. The code and the notes in the schema cite them by name.
 
-`--check` is the drift guard (the same idea as `SSOT.utils.generator.gen_sources --check`):
-it re-renders to memory and byte-compares against the files on disk, exiting 1
-with a missing/drifted/orphan-file list on any mismatch — so `elastic/` going
-stale after a contract edit is caught exactly like an un-regenerated `SSOT/model/spindle/`
-manifest is (only `elasticsearch/` and `kibana/` are the renderer's;
-`loader/` and `elastic/README.md` are hand-written). `tests/test_projection_contract.py` runs
-`--check` in CI; `tests/test_kibana_assets.py` separately checks the Kibana
-assets' own internal consistency (every column/sort/timeField resolves against
-the rendered mappings of the streams its data view matches, references resolve
-within the space, ids are unique, `space.json` is API-shaped);
-`tests/test_schema.py` holds the rows the engine really writes (their keys,
-their order and their values) to the schema's relationship, inferred-node and
-content-node rows.
+- **`rules.one_home`** Every column and field has exactly one home: an ECS field,
+  or, when it is native, `car.<object>.<field>`. Its copies (`ecs_also`) receive
+  the same value, always: the ECS `related.*` pivots, and `file.*` beside `dll.*`
+  for a module.
+- **`rules.fallback`** Two fields of one object may share a home only when exactly
+  one of them owns it and every other is an `ecs_fallback`. The home takes the
+  owner's value, or, when that is empty, the first fallback's that is not, in the
+  order of the model. A fallback whose home is already filled is kept verbatim at
+  `car.<object>.<field>`, so nothing is lost.
+- **`rules.coercion`** Where the home is typed (`date`, `long`, `float`, `boolean`,
+  `ip`) and the value does not parse, the value is kept verbatim at
+  `car.<object>.<field>` and the home is left unset. Ports and byte counts are
+  integers, durations are nanoseconds, timestamps are UTC.
+- **`rules.verbatim`** Values are projected as they are. The only changes are the
+  ones ECS's own definition of a field asks for (lower-case `network.transport`
+  and `network.protocol`, the words of `network.direction`, the abbreviations of
+  `registry.hive`, upper-case `http.request.method`), and each is noted on its field.
+- **`rules.nulls`** An empty value gives no field, never an empty string.
+- **`rules.event_action`** `event.action` carries the CAR verb verbatim.
+  `event.category`, `event.type` and `event.outcome` are worked out from what the
+  object's class and its actions say (`ecs_category`, `ecs_event_type`,
+  `ecs_event_outcome`): they are ECS's categories, not CAR data.
+
+## What holds it
+
+- **The build** fails, in `make drift` and in CI, when a generated file differs
+  from the schema, when a folder of generated files holds one that is not, and
+  when the schema breaks a rule: a field without a home, or with two; a home ECS
+  does not have; a home two fields own; an action without an `event.type`; one
+  path given two types; a document id made from a column that is not there.
+- **`tests/test_schema.py`** tries each rule on a broken copy of the schema, and
+  holds every row the engine and the loader really make to it.
+- **`tests/test_projection.py`**, `tests/test_projection_rel_lookup.py` and
+  `tests/test_kibana_assets.py` hold the loader and the Kibana space to it.
+- **The `elastic-e2e` workflow** loads the model's fixtures into a real
+  Elasticsearch, and compares what each stream maps there with the schema, field
+  for field.
 
 ## Changing it
 
-- **A new field** is added to its object in the schema, with its decision on
-  it: the build fails on a field that has neither an `ecs_field` nor
-  `es_native`.
-- **A mapping decision** changes on the field or the header column in the
-  schema, followed by `make regen`; bump `contract.version` in `conventions.yml` when a target
-  field *path* changes — the loader and any rule written against the old path
-  need to know.
-- Do not add a `car.*` path as an `ecs:` target; mark the field `native: true`
-  and let the namespace rule place it.
+- **A new field** is added to its object in the schema, with its home on it.
+- **A home, a type or a note** changes on the column or the field. Then `make
+  regen`. When a home changes, bump `contract.version` in `elasticsearch.yml`:
+  whoever wrote a query or a rule against the old one needs to know.
+- **A field ECS has no home for** is `es_native`. It is never mapped to a `car.*`
+  path: the build refuses that, and the rule above places it.
 
 ## What this is not
 
-- Not runtime code: nothing here talks to a live cluster. The component/index
-  templates and the Kibana space ARE rendered from here (`render_elastic.py`
-  → `elastic/`); *putting* them (`_component_template` / `_index_template`,
-  the spaces and saved-objects APIs) and writing CAR events into the
-  resulting streams is `elastic.loader.load` (`byakugan load --setup`), the
-  engine's own runtime — DX_DFIR drives that same sub-tool from its image.
-- Not the Sigma/detection layer: rules are authored against the ECS fields this
-  contract produces (and the `car-detections` lookup joins on `event.id`), in a
-  later phase.
-- Not a replacement for the existing per-object JSONL export
-  (`store.export_jsonl()`) — this is additive.
+- Not run-time code: nothing here talks to a cluster. `byakugan load --setup`
+  applies the templates and the Kibana space, and `byakugan load` writes the rows.
+- Not the detection rules: they are written against the fields this gives
+  ([`rules/`](../../../rules/README.md)).

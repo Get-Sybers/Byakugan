@@ -21,18 +21,6 @@
    "proves": "SSOT/model/schema/conformance.json byte-matches regeneration — the table"
   },
   {
-   "name": "elastic-contract",
-   "engine": "python",
-   "command": "python -m SSOT.utils.generator.conform --strict",
-   "proves": "The ECS projection contract validates against the CAR model"
-  },
-  {
-   "name": "elastic-rendered",
-   "engine": "python",
-   "command": "python -m SSOT.utils.generator.conform --strict",
-   "proves": "The rendered elastic/ tree byte-matches a regeneration from the contract"
-  },
-  {
    "name": "enrichment-structure",
    "engine": "python",
    "command": "python -m SSOT.utils.generator.conform --strict",
@@ -79,6 +67,12 @@
    "engine": "python",
    "command": "python -m SSOT.utils.generator.conform --strict",
    "proves": "The engine-input load gate is live: row.schema.json exists, compiles,"
+  },
+  {
+   "name": "schema-build",
+   "engine": "python",
+   "command": "python -m SSOT.utils.generator.conform --strict",
+   "proves": "The LinkML schema keeps its own rules, and every file generated from it matches it"
   },
   {
    "name": "schema-constants",

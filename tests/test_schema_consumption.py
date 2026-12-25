@@ -1,7 +1,7 @@
 """Phase 7 (#136): the Python graph engine consumes the one schema.
 
-schemadata resolution, the count-and-carry row gate at load, the elastic
-drift gates as conform rules, and the named check-pass conformance table
+schemadata resolution, the count-and-carry row gate at load, the schema's
+build as a conform rule, and the named check-pass conformance table
 both engines read."""
 
 import json
@@ -88,6 +88,5 @@ def test_conformance_table_is_generated_and_complete():
 
 
 def test_phase7_conform_rules_green():
-    for rule in ("row-gate", "elastic-contract", "elastic-rendered",
-                 "conformance-table"):
+    for rule in ("row-gate", "schema-build", "conformance-table"):
         assert [f.as_dict() for f in c._RULES[rule]()] == [], rule

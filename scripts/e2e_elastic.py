@@ -11,7 +11,7 @@ aliases, a real least-privilege identity, a real re-push — which only CI
 Elasticsearch + Kibana started with plain `docker run`, no compose file or
 stack of this repo's own) can run, since this sandbox has no Docker daemon.
 
-Six steps, run in order against one namespace:
+Seven steps, run in order:
 
   A. Materialise a small, honest CAR tree — 2 sources, written by the engine
      itself (`byakugan-parse store-export`, then `relationships --derive`: the
@@ -24,13 +24,13 @@ Six steps, run in order against one namespace:
      `car-timeline-dashboard` saved object was imported INTO that space.
   C. Prove the CAR-name field ALIASES are live: a term query on
      `car.process.command_line` (an Elasticsearch field alias onto
-     `process.command_line` — see `SSOT/utils/generator/render_elastic.py`)
+     `process.command_line` — see `SSOT/utils/generator/elastic_templates.py`)
      finds the one process row seeded with it; a `logs-car.rel-*` document
      carries `car.rel.relationship`.
   C2. The native relationship JOIN, live: `FROM logs-car.process-<ns> | LOOKUP
      JOIN car-relationships-<ns> ON event.id` stamps process rows with their
      edges (car.related.*) — the layer the car-relationships lookup index
-     (SSOT/model/projection/rel_lookup.yml) adds ON TOP of the logs-car.rel-* edge
+     (SSOT/model/relationships/lookup.yaml) adds ON TOP of the logs-car.rel-* edge
      stream and `byakugan timeline`, never replacing them.
   D. Re-push the SAME tree, `--force`, authenticated as `byakugan_loader`
      (role `logs_car_writer`: create_doc/create_index/read/view_index_metadata
@@ -42,12 +42,14 @@ Six steps, run in order against one namespace:
      steady-state path.
   E. The engine's timeline of the local tree vs `--elastic` (the same
      namespace) — byte-compare `timeline.jsonl`.
+  F. The model's own fixtures (`SSOT/fixtures/valid`), into a namespace of
+     their own: Elasticsearch takes every row the model must accept, and what
+     each stream maps on the cluster is, field for field, what the schema gives.
 
-`--offline-selftest` runs only step A plus the LOCAL half of step E (build
-the tree, build+write the local timeline, check the tree/count invariants)
-and touches no network — this is what this script's own logic can be proven
-against without a live cluster, e.g. in this repo's own sandboxes; steps
-B-E's Elasticsearch/Kibana calls only run in CI.
+`--offline-selftest` runs only step A, the LOCAL half of step E (build the
+tree, build+write the local timeline, check the tree/count invariants) and the
+bundles of step F, and touches no network — this is what this script's own
+logic can be proven against without a live cluster.
 
     python scripts/e2e_elastic.py --offline-selftest
     python scripts/e2e_elastic.py --es-url http://127.0.0.1:9200 --kibana-url http://127.0.0.1:5601 \
@@ -73,6 +75,8 @@ import os
 import sys
 import tempfile
 import uuid
+
+import yaml
 
 # The tools are modules named by their path, found from the repository's root:
 # put it on this process's path, and on the path of the tools the engine starts.
@@ -262,7 +266,7 @@ def step_b_first_load(args, car_dir: str, out_dir: str) -> dict:
     # car_content.jsonl populates logs-car.content-* since the D5 stream landed).
     # car-relationships-<ns> = the relationship LOOKUP index (NOT a logs-car.*
     # data stream): the native-Elastic join layer the edges also fan out to
-    # (SSOT/model/projection/rel_lookup.yml) — in addition to logs-car.rel-*.
+    # (SSOT/model/relationships/lookup.yaml) — in addition to logs-car.rel-*.
     expected_streams = {f"logs-car.{o}-{args.namespace}" for o in (*STREAM_OBJECTS, "rel", "content")}
     expected_streams.add(f"car-relationships-{args.namespace}")
     got_streams = set(summary["streams"])
@@ -344,7 +348,7 @@ def step_c_alias_and_field_proof(args, info: dict) -> None:
 
 # --------------------------------------------------------------------------- #
 # Step C2: the native-Elastic relationship join, live — the one claim the
-# car-relationships LOOKUP index exists to make (SSOT/model/projection/rel_lookup.yml).
+# car-relationships LOOKUP index exists to make (SSOT/model/relationships/lookup.yaml).
 # --------------------------------------------------------------------------- #
 def step_c2_lookup_join_proof(args) -> None:
     """ES|QL `FROM logs-car.process-<ns> | LOOKUP JOIN car-relationships-<ns> ON
@@ -434,6 +438,81 @@ def step_e_timeline_bytecompare(args, car_dir: str, work_dir: str) -> None:
 
 
 # --------------------------------------------------------------------------- #
+# Step F: the fixtures, and what the cluster maps against what the schema gives.
+# --------------------------------------------------------------------------- #
+FIXTURES = os.path.join(_ROOT, "SSOT", "fixtures", "valid")
+
+
+def fixture_tree(work_dir: str) -> tuple[str, int]:
+    """The valid fixtures laid out as one source of a CAR tree. A file's name
+    starts with the kind of its row: an object's, or relationships, inferred or
+    content. Returns (car_dir, how many rows)."""
+    car_dir = os.path.join(work_dir, "fixtures")
+    source = os.path.join(car_dir, "valid")
+    os.makedirs(source, exist_ok=True)
+    rows: dict[str, list[dict]] = {}
+    for path in sorted(glob.glob(os.path.join(FIXTURES, "*.yaml"))):
+        with open(path, encoding="utf-8") as fh:
+            rows.setdefault(os.path.basename(path).split(".", 1)[0], []).append(yaml.safe_load(fh))
+    for kind, of_kind in rows.items():
+        with open(os.path.join(source, f"car_{kind}.jsonl"), "w", encoding="utf-8") as fh:
+            fh.write("".join(json.dumps(row) + "\n" for row in of_kind))
+    return car_dir, sum(map(len, rows.values()))
+
+
+def _mapped(properties: dict, prefix: str = "") -> dict[str, str]:
+    """{path: its type, or what it is an alias of} of a mapping's properties."""
+    out: dict[str, str] = {}
+    for name, spec in properties.items():
+        path = prefix + name
+        if "properties" in spec:
+            out.update(_mapped(spec["properties"], path + "."))
+        else:
+            out[path] = f"alias of {spec['path']}" if spec["type"] == "alias" else spec["type"]
+    return out
+
+
+def _template(kind: str, name: str) -> dict:
+    with open(os.path.join(load.TEMPLATES_DIR, kind, f"{name}.json"), encoding="utf-8") as fh:
+        return json.load(fh)["template"]
+
+
+def _generated_mapping(stream: str) -> dict[str, str]:
+    """What the generated templates give a stream: the header's component and
+    its own, or the lookup index's template."""
+    family, name = stream.split(".", 1) if "." in stream else (None, stream)
+    if family is None:
+        return _mapped(_template("lookup", name)["mappings"]["properties"])
+    return {path: es_type for component in ("logs-car@header", f"logs-car@{name}")
+            for path, es_type in _mapped(_template("component", component)["mappings"]["properties"]).items()}
+
+
+def step_f_fixtures(args, work_dir: str) -> None:
+    """As the superuser, like every first load of a namespace: the first document
+    of a stream sets its data_stream.* constants, a change of its mapping that
+    `logs_car_writer` may not make (docs/restructure-handover.md, section 8)."""
+    namespace = f"{args.namespace}fixtures"
+    _proof(f"step F: the model's fixtures, into the namespace {namespace}")
+    car_dir, n = fixture_tree(work_dir)
+    summary = load.run(car_dir, os.path.join(work_dir, "fixtures-out"), namespace, es_url=args.es_url,
+                       es_user=args.es_user, es_password=args.es_password, force=True)
+    _check(summary["status"] == "ok" and not summary["failures"],
+           f"step F: load status={summary['status']!r}; failures={summary['failures']}")
+    lookup = f"car-relationships-{namespace}"
+    rows = sum(st["created"] for name, st in summary["streams"].items() if name != lookup)
+    _check(rows == n, f"step F: {rows} documents created from {n} fixtures")
+    for name, st in sorted(summary["streams"].items()):
+        _check(st["created"] == st["documents"] and st["verified"] is True, f"step F: stream {name}: {st}")
+        status, parsed, raw = _get(f"{args.es_url.rstrip('/')}/{name}/_mapping", args.es_user, args.es_password)
+        _check(status == 200 and len(parsed or {}) == 1, f"step F: GET {name}/_mapping: HTTP {status}, body={raw[:300]!r}")
+        live = _mapped(next(iter(parsed.values()))["mappings"]["properties"])
+        want = _generated_mapping(name.removesuffix(f"-{namespace}"))
+        wrong = {path: (live.get(path), want.get(path)) for path in set(live) | set(want) if live.get(path) != want.get(path)}
+        _check(not wrong, f"step F: {name}: the cluster and the schema differ, {{path: (cluster, schema)}}: {wrong}")
+    _proof(f"step F OK: {n} fixtures taken, over {len(summary['streams'])} streams whose mappings are the schema's")
+
+
+# --------------------------------------------------------------------------- #
 # Orchestration.
 # --------------------------------------------------------------------------- #
 def main(argv: list[str] | None = None) -> int:
@@ -474,8 +553,13 @@ def main(argv: list[str] | None = None) -> int:
               f"offline-selftest: {n_obj} local object entries, expected {N_SOURCES * OBJECTS_PER_SOURCE}")
         _check(n_rel == N_SOURCES * EDGES_PER_SOURCE,
               f"offline-selftest: {n_rel} local relationship entries, expected {N_SOURCES * EDGES_PER_SOURCE}")
+        fixtures, n_fixtures = fixture_tree(work_dir)
+        bundled = load.run(fixtures, os.path.join(work_dir, "fixtures-out"), "fixtures", force=True)
+        n_docs = sum(st["documents"] for name, st in bundled["streams"].items() if name.startswith("logs-car."))
+        _check(n_docs == n_fixtures and not bundled["failures"],
+              f"offline-selftest: {n_docs} documents from {n_fixtures} fixtures; failures={bundled['failures']}")
         _proof(f"offline-selftest OK: local timeline {local_path} — {local['entries']} entries "
-              f"({n_obj} objects, {n_rel} relationships); no network used")
+              f"({n_obj} objects, {n_rel} relationships), {n_fixtures} fixtures projected; no network used")
         return 0
 
     _check(bool(args.es_url), "--es-url is required outside --offline-selftest")
@@ -491,6 +575,7 @@ def main(argv: list[str] | None = None) -> int:
         step_c2_lookup_join_proof(args)
         d_summary = step_d_idempotent_least_priv(args, car_dir, out_dir)
         step_e_timeline_bytecompare(args, car_dir, work_dir)
+        step_f_fixtures(args, work_dir)
     except (OSError, RuntimeError) as e:
         _fail(f"network/Elasticsearch error: {e}")
 
@@ -507,6 +592,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  re-push (2nd load):      {already}/{total_docs} already_present, as {args.loader_user} "
          "(least privilege)")
     print("  timeline:                byte-identical, local build vs --elastic")
+    print("  fixtures:                every valid row taken, every stream mapped as the schema says")
     return 0
 
 

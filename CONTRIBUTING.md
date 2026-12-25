@@ -94,7 +94,7 @@ each directory is):
 | the cascade rules, the relationship-verb bridge | `SSOT/model/relationships/relationships.yml`, `SSOT/model/relationships/cascade_relationships.yml` | `python -m SSOT.utils.generator.snapshots` (→ `SSOT/model/relationships/`) |
 | the Artefact Class / Parser Profile seeds | `SSOT/model/schema/classes-seed.yaml`, `SSOT/model/schema/profiles-seed.yaml` | `python -m SSOT.utils.generator.schema_gen` |
 | a source's provenance (tool, parser, URL, what it is derived from) | `DERIVATIONS` in `SSOT/utils/generator/sources_model.py` | nothing — the manifests are built from the maps on demand (every build writes its `sources.yaml`; `python -m SSOT.utils.generator.gen_sources --out DIR` exports the set for reading) |
-| the rest of the CAR → ECS projection: the type of an ECS path, the constants, the custom namespace, the relationship lookup index | `SSOT/model/projection/*.yml` (hand-authored) | `python -m SSOT.utils.generator.validate_elastic`, then `python -m SSOT.utils.generator.render_elastic` (→ the repo-root `elastic/` tree: `elasticsearch/`, `kibana/`) |
+| what Elasticsearch needs that is not about a column or a field: the constants on every document, the templates' settings | `SSOT/model/projection/elasticsearch.yml` (hand-written) | `python -m SSOT.utils.generator.build` (→ the loader's projection, `elastic/elasticsearch/`, `elastic/kibana/`) |
 | the CAR → STIX projection | `SSOT/model/stix/*.yml` (hand-authored) | `python SSOT/utils/stix_validator/validate.py` |
 | a detection rule | `rules/<id>.yml` (+ `PINNED_IDS` in `rules/validate.py`) | `python rules/validate.py` |
 
@@ -222,10 +222,9 @@ of its own; the container is GoDFIR-toolz's `get-sybers/byakugan`.
 4. Add the source's provenance (`DERIVATIONS` in `SSOT/utils/generator/sources_model.py`)
    and, for a new artefact class, its seed rows in
    `SSOT/model/schema/classes-seed.yaml` / `profiles-seed.yaml`.
-5. Regenerate and commit the outputs: `make regen`. It runs
-   `make -C go gen-ir`, `python -m SSOT.utils.generator.snapshots`,
-   `python -m SSOT.utils.generator.schema_gen` and
-   `python -m SSOT.utils.generator.render_elastic`, in that order —
+5. Regenerate and commit the outputs: `make regen`. It runs the schema's build,
+   `make -C go gen-ir`, `python -m SSOT.utils.generator.snapshots` and
+   `python -m SSOT.utils.generator.schema_gen`, in that order —
    `schema_gen` reads the `SSOT/model/` snapshots `snapshots.py` writes — and then
    every drift gate.
 6. Add a test under `tests/` (the map tests drive the engine through

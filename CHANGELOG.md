@@ -352,6 +352,20 @@ All notable changes are documented here, following
   `cti.index-template.json`) is in `SSOT/utils/import/cti_stix/`. Each old
   path is a link to the new file, so the engine, the commands and the built
   package are unchanged.
+- Everything Elasticsearch gets is generated from the schema by one command,
+  `python -m SSOT.utils.generator.build`: the loader's projection, the 34
+  templates and the Kibana space. The row of the relationship lookup index is a
+  class of the schema (`SSOT/model/relationships/lookup.yaml`), and the recipe
+  of a document's id is on the header's class. What is not about a column or a
+  field is in one small hand-written file,
+  `SSOT/model/projection/elasticsearch.yml`. The loader reads only the generated
+  `car_projection.json` at run time. The templates' mappings, the documents and
+  their ids are unchanged; a template's `_meta` now names the schema's version.
+  Removed: `SSOT/model/projection/conventions.yml` and `rel_lookup.yml`, and the
+  modules `SSOT.utils.generator.validate_elastic` and `render_elastic`, whose
+  checks are rules of the build.
+- The live Elasticsearch gate also loads the model's fixtures, and compares each
+  stream's mapping on the cluster with the schema.
 - `elastic/` has a folder for each Elastic product: `elastic/templates/` is
   `elastic/elasticsearch/templates/` and `elastic/dashboards/` is
   `elastic/kibana/dashboards/`. The files are unchanged. A `load --setup` that

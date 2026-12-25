@@ -21,7 +21,7 @@
 #   2. pip install -r requirements-dev.txt
 #   3. re-prove the repo:
 #        python -m pytest -q
-#        python -m SSOT.utils.generator.validate_elastic
+#        python -m SSOT.utils.generator.build --check
 #        python SSOT/utils/stix_validator/validate.py
 #        python -m SSOT.utils.generator.spindle --check
 #        ./go/bin/byakugan-parse gen-ir --check go/internal/ir/ir.json

@@ -673,30 +673,17 @@ def _row_gate() -> Iterator[Finding]:
                           message="event action enum != vocab enum — regenerate")
 
 
-@rule("elastic-contract")
-def _elastic_contract() -> Iterator[Finding]:
-    """The ECS projection contract validates against the CAR model
-    (SSOT/utils/generator/validate_elastic.py) — the Object Model side of the served
-    store, run as a conform rule so ONE command proves the whole authority."""
+@rule("schema-build")
+def _schema_build() -> Iterator[Finding]:
+    """The LinkML schema keeps its own rules, and every file generated from it matches it
+    byte for byte (SSOT/utils/generator/build.py --check: the engine's model, the loader's
+    projection, the Elasticsearch templates, the Kibana space), run as a conform rule so
+    ONE command proves the whole authority."""
     import subprocess
-    proc = subprocess.run([sys.executable, os.path.join(_HERE, "validate_elastic.py")],
-                          capture_output=True, text=True)
+    proc = subprocess.run([sys.executable, "-m", "SSOT.utils.generator.build", "--check"],
+                          capture_output=True, text=True, cwd=_ROOT)
     if proc.returncode != 0:
-        yield Finding(object_id="SSOT/model/projection", rule="elastic-contract",
-                      message=(proc.stderr or proc.stdout).strip()[-200:])
-
-
-@rule("elastic-rendered")
-def _elastic_rendered() -> Iterator[Finding]:
-    """The rendered elastic/ tree byte-matches a regeneration from the contract
-    (SSOT/utils/generator/render_elastic.py --check: the component/index templates
-    and the Byakugan Kibana space) — the wire-format rule applied to the
-    served-store artifacts."""
-    import subprocess
-    proc = subprocess.run([sys.executable, os.path.join(_HERE, "render_elastic.py"), "--check"],
-                          capture_output=True, text=True)
-    if proc.returncode != 0:
-        yield Finding(object_id="elastic", rule="elastic-rendered",
+        yield Finding(object_id="SSOT/model/byakugan.yaml", rule="schema-build",
                       message=(proc.stderr or proc.stdout).strip()[-200:])
 
 
