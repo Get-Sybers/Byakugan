@@ -233,12 +233,22 @@ var lifts = []struct {
 // (TargetLogonId, only when it succeeded) and the session it was asked from
 // (SubjectLogonId). A match on a well-known LUID is only heuristic, because a
 // LUID is unique per boot.
+// sessionKeys are the native keys an authentication's sessions are linked
+// under, by the side of the logon the session is on: the session's guid, and
+// how sure the link is. They are written out in full because the CAR to STIX
+// contract names them (SSOT/model/stix/conventions.yml, inheritance_trace),
+// and its check looks for each key in these sources.
+var sessionKeys = map[string][2]string{
+	"target":  {"target_session_guid", "target_session_link"},
+	"subject": {"subject_session_guid", "subject_session_link"},
+}
+
 func (l *linker) linkAuthSessions(ev *pyjson.Object) error {
 	nat, err := nativeOrEmpty(ev)
 	if err != nil {
 		return err
 	}
-	link := func(source, prefix string) error {
+	link := func(source, side string) error {
 		luid := ""
 		if v := get(nat, source); record.Truthy(v) {
 			luid = lower(v)
@@ -254,8 +264,9 @@ func (l *linker) linkAuthSessions(ev *pyjson.Object) error {
 		if l.rules.wellKnownLUIDs[luid] {
 			tier = "heuristic"
 		}
-		nat.Set(prefix+"_session_guid", get(sess, "guid"))
-		nat.Set(prefix+"_session_link", tier)
+		keys := sessionKeys[side]
+		nat.Set(keys[0], get(sess, "guid"))
+		nat.Set(keys[1], tier)
 		return nil
 	}
 	if is(ev, "car_action", "success") {

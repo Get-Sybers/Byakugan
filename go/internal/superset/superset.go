@@ -358,8 +358,9 @@ func nativeEdges(ev *pyjson.Object, object pyjson.Value, native *pyjson.Object) 
 func sessionEdges(ev *pyjson.Object, object pyjson.Value, native *pyjson.Object) ([]link, error) {
 	guid := get(ev, "guid")
 	var links []link
-	for _, side := range []string{"target", "subject"} {
-		session := get(native, side+"_session_guid")
+	// the keys enrichment links the sessions under: the guid, and how sure
+	for _, keys := range [][2]string{{"target_session_guid", "target_session_link"}, {"subject_session_guid", "subject_session_link"}} {
+		session := get(native, keys[0])
 		if !other(session, guid) {
 			continue
 		}
@@ -368,7 +369,7 @@ func sessionEdges(ev *pyjson.Object, object pyjson.Value, native *pyjson.Object)
 			return nil, err
 		}
 		links = append(links, link{verb, end{object, guid}, end{"user_session", session},
-			get(native, side+"_session_link"), "luid", nil})
+			get(native, keys[1]), "luid", nil})
 	}
 	return links, nil
 }

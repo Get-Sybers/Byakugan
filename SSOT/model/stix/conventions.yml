@@ -362,8 +362,8 @@ engine_declarations:
       embedded _ref from it — every SRO comes from the relationship timeline. Inherited process context on a
       spoke is not re-asserted as a second process SCO: the spoke's acting columns fill the
       OWNING process SCO it already references (see objects.yml <object>.acting).
-    native_keys:                   # written by enrich.py / derive.py / normalize.py (named in
-                                   # spindle.py), read by nothing here
+    native_keys:                   # written by the engine (go/internal/enrich, derive,
+                                   # normalize, spindle), read by nothing here
       - executed_as_process_guid
       - executed_as_process_link
       - executed_as_process_count
