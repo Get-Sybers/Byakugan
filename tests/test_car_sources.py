@@ -143,12 +143,12 @@ def test_source_docs_state_the_row_identity_from_the_registry():
         ident = docs[key]["identity"]
         if key in plaso:
             assert ident["registry"] == "go/internal/ir/ir.json", key
-            assert ident["version"] == spindle.rules()["spindle"]["version"] and "external" not in ident
+            assert ident["version"] == spindle.registry()["version"] and "external" not in ident
             assert ident["entries"], key
             for e in ident["entries"]:
                 entry = spindle.entry(e["name"])
                 assert e["name"] == key or e["name"].startswith(key + "/")
-                assert (e["kind"], e["scope"], e["version"]) == (entry["kind"], entry["scope"], entry["version"])
+                assert (e["kind"], e["scope"], e["version"]) == (entry["kind"], "intrinsic", entry["version"])
         else:
             assert "entries" not in ident and ident["external"], key
             assert set(ident["external"]) <= set(spindle.externals())

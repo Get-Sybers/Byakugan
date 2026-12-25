@@ -46,11 +46,12 @@ drift: ## every drift gate and validator: the generated layers match their sourc
 	$(MAKE) -C go/l1physical ddl-check
 	$(PYTHON) -m linkml.linter.cli SSOT/model/byakugan.yaml
 	$(PYTHON) -m linkml.linter.cli SSOT/model/relationships/rules.yaml
+	$(PYTHON) -m linkml.linter.cli SSOT/model/spindle/registry.yaml
 	$(PYTHON) -m SSOT.utils.generator.build --check
 	$(PYTHON) -m SSOT.utils.generator.gen_sources --check-go
 	$(PYTHON) SSOT/utils/generator/go_inputs.py --check
 	$(PYTHON) SSOT/utils/generator/sigma_fields.py --check
-	$(PYTHON) -m SSOT.utils.generator.spindle --check
+	$(PYTHON) -m SSOT.utils.generator.spindle
 	$(PYTHON) -m SSOT.utils.generator.snapshots --check
 	$(PYTHON) -m SSOT.utils.generator.schema_gen --check
 	$(PYTHON) -m SSOT.utils.generator.conform --strict

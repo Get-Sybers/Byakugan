@@ -36,19 +36,11 @@ from __future__ import annotations
 import json
 import uuid
 
-# STIX 2.1 §2.9: the namespace every spec-deterministic SCO id is minted under
-STIX_NS = uuid.UUID("00abedb4-aa42-466c-9c01-fed23315a9b7")
-# the project namespace: case-scoped STIX ids hang off it (case_ns = uuid5(CAR_NS, "case|<case>"))
-# This string SEEDS every deterministic id the engine mints — changing it
-# re-mints every id ever issued, so it only moves with a major version.
-# A seed, not a link.
-CAR_NS_URL = "https://github.com/Get-Sybers/Byakugan/stix"
-CAR_NS = uuid.uuid5(uuid.NAMESPACE_URL, CAR_NS_URL)
-# the CAR row-identity namespace, one level under CAR_NS: a row guid can never
-# coincide with a case-scoped id or a §2.9 global id. The registry
-# (the IR's spindle section; go/internal/ids) carries the same recipe; spindle.verify_registry holds the two in step.
-SPINDLE_LABEL = "spindle"
-SPINDLE_NS = uuid.uuid5(CAR_NS, SPINDLE_LABEL)
+from .. import tree
+
+# the namespaces are the model's (SSOT/model/spindle/namespaces.yml): the one STIX 2.1 §2.9 gives, the
+# project's, and under it the one of a row's guid, which can never be a case's id or a §2.9 one
+STIX_NS, CAR_NS, SPINDLE_NS = map(tree.namespace, ("STIX_NS", "CAR_NS", "SPINDLE_NS"))
 
 # the reserved keys of an identity key: the CAR object and the identity-key version
 OBJECT_KEY, VERSION_KEY = "_obj", "_v"

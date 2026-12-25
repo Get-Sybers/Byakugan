@@ -32,8 +32,7 @@ extended (car_source_schema.yaml) with the end-to-end provenance —
 ``derived_from`` / ``extractor`` / ``input_pattern`` — and the row IDENTITY the
 source's guid carries (``identity``: the spindle registry entries a Plaso map
 mints from, or the external form(s) any other source carries verbatim —
-the spindle registry: the IR's spindle section, plus the passthrough forms
-SSOT/model/spindle/spindle.yml declares).
+the identity registry, SSOT/model/spindle/spindle.yml).
 """
 from __future__ import annotations
 
@@ -50,7 +49,7 @@ from .mappings import _from_ir
 
 _EZ = "Eric Zimmerman (EZ Tools)"
 # the tool every l2t-fed map derives from — the maps that MUST mint their row
-# identity from the spindle registry (spindle.verify_registry keys on it)
+# identity from the spindle registry (spindle.problems keys on it)
 PLASO_TOOL = "log2timeline / Plaso"
 _PLASO_DEV = "log2timeline / Plaso project"
 _PLASO_URL = "https://github.com/log2timeline/plaso"
@@ -214,7 +213,7 @@ _PASSTHROUGH = {
             "https://github.com/Get-Sybers/Anamnesis", "memory image (car.db)",
             "memory image"),
         "input_pattern": ["car.db"],
-        # the guid anamnesis mints: the _EPROCESS offset as proc-<hex> (spindle.yml passthrough:)
+        # the guid anamnesis mints: the _EPROCESS offset as proc-<hex> (spindle.yml)
         "identity": {"external": ["memory_proc_offset"]},
         "description": (
             "anamnesis normalises a memory image directly into finished MITRE "
@@ -400,8 +399,8 @@ def identity_block(artefact_key: str) -> dict:
     block: dict = {}
     if entries:
         block["registry"] = "go/internal/ir/ir.json"
-        block["version"] = spindle.rules()["spindle"]["version"]
-        block["entries"] = [{"name": n, "kind": spindle.entry(n)["kind"], "scope": spindle.entry(n)["scope"],
+        block["version"] = spindle.registry()["version"]
+        block["entries"] = [{"name": n, "kind": spindle.entry(n)["kind"], "scope": spindle.INTRINSIC,
                              "version": spindle.entry(n)["version"]} for n in entries]
     if external:
         block["external"] = external

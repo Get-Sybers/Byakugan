@@ -312,6 +312,19 @@ All notable changes are documented here, following
 
 ### Changed
 
+- Which fields identify a row without an id of its own is written in one file,
+  `SSOT/model/spindle/spindle.yml`. Half of it was in Go and half in notes, with
+  three generated copies. The schema says what an entry is made of
+  (`SSOT/model/spindle/registry.yaml`), and the build holds the file to it, makes
+  every guid in it again, and writes what the engine embeds
+  (`go/internal/authoring/identity.json`). No guid changes. Removed:
+  `SSOT/model/spindle/identity.yml`, `record.yml` and `golden.yml`,
+  `SSOT/model/schema/identity-rules.schema.json`, and two conformance rules that the
+  build covers. `python -m SSOT.utils.generator.spindle` only checks now, that the
+  registry and the maps fit together, and takes no option.
+- The namespaces that ids are made under are written in one file,
+  `SSOT/model/spindle/namespaces.yml`, where they were written out in six places.
+  Their values are the same.
 - The schema says what a relationship rule is made of
   (`SSOT/model/relationships/rules.yaml`), and the build holds the two rule files
   to it. It also fails on a rule that names an object, an action or a field the

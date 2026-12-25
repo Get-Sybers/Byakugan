@@ -185,7 +185,7 @@ What each top-level directory is, and whether anything runs from it:
 | `docs/` | the documentation (table below); `research/` (the research record); `standards/` (vendored STIX 2.1 spec text); `to-be-validated/` (quarantined mapping specs the engine never runs) | reference |
 
 The generated layers are regenerable, never hand-edited, and each has a
-CI gate: `SSOT/model/spindle/` (`spindle --check`), `SSOT/model/schema/` (`schema_gen --check` + `conform --strict`),
+CI gate: `SSOT/model/schema/` (`schema_gen --check` + `conform --strict`),
 `elastic/elasticsearch/` + `elastic/kibana/` (`SSOT/utils/generator/build.py --check`) and
 `go/internal/ir/ir.json` (`gen-ir --check`).
 

@@ -12,11 +12,6 @@ runs — nothing here re-implements the schema:
 
     SSOT/model/superset/model-objects.yml       the CAR+ATT&CK object catalogue (~38)
     SSOT/model/superset/relationship-types.yml  the ATT&CK relationship vocabulary (~243)
-    SSOT/model/spindle/identity.yml       the spindle row-identity registry (the IR's
-                                     spindle section + the spindle.yml notes) resolved against the maps
-    SSOT/model/spindle/record.yml         the shape of a spindle — a minted-identity CAR row
-    SSOT/model/spindle/golden.yml         the golden vectors: per entry the key + guid the engine
-                                     mints for its sample; the positional and recipe vectors
     SSOT/model/relationships/declared.yml the DECLARED relationship model, readable: per object
                                      the owner-edge verb per action (typing-tiered against the
                                      pinned ATT&CK catalogue), the special edges, and the
@@ -26,10 +21,9 @@ runs — nothing here re-implements the schema:
                                      identities, 1:1 links and reconstruction rules — rendered
                                      from SSOT/model/relationships/relationships.yml `derived:`
 
-The sources of truth are the pinned submodules (and, for SSOT/model/spindle/, the
-registry — the IR's spindle section + the SSOT/model/spindle/spindle.yml notes — and the maps); a model refresh
-is a submodule pin bump — or a registry / map change — after which re-running
-this script re-materializes SSOT/model/ deterministically.
+The sources of truth are the pinned submodules; a model refresh is a submodule
+pin bump, after which re-running this script re-materializes SSOT/model/
+deterministically.
 
     python -m SSOT.utils.generator.snapshots
 """
@@ -53,7 +47,7 @@ if _ROOT not in sys.path:
 
 from SSOT.utils import tree  # noqa: E402
 
-from SSOT.utils.generator import build_data_model, l1physical_ddl, spindle  # noqa: E402
+from SSOT.utils.generator import build_data_model, l1physical_ddl  # noqa: E402
 
 _CAR_DM = os.path.join(_ROOT, "SSOT", "model", "sources", "car", "data_model")
 
@@ -383,25 +377,10 @@ def gen_relationships() -> tuple[int, int]:
     return n, len(edges)
 
 
-def gen_spindle() -> int:
-    """SSOT/model/spindle/: the spindle row-identity registry snapshot + the spindle
-    record shape — resolved from the IR's spindle section, the spindle.yml notes, the live maps and
-    ids.py by the SAME code the engine mints with (SSOT.utils.generator.spindle), so
-    the snapshot can never describe an identity the pipeline does not mint."""
-    problems = spindle.verify_registry()
-    if problems:
-        raise SystemExit("spindle registry invalid:\n  - " + "\n  - ".join(problems))
-    try:
-        # the change protocol's gate: an entry's golden guid moves only with its version
-        return len(spindle.write_snapshot(os.path.join(_MODEL, "spindle")))
-    except ValueError as exc:
-        raise SystemExit(f"spindle snapshot not written — {exc}") from None
-
-
 def gen_l1_physical() -> str:
     """go/l1physical/schema.sql: the L1-physical registry DDL byakugan owns — the
     static source of truth the Go shared module (go/l1physical) go:embeds.
-    Emitted here, like the spindle snapshot, from the one renderer
+    Emitted here from the one renderer
     (l1physical_ddl.verify_ddl / `python -m SSOT.utils.generator.l1physical_ddl --check`).
     It lives under go/ (not SSOT/model/) because go:embed cannot reach outside its
     module — the same shape as go/internal/ir/ir.json."""
@@ -413,8 +392,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m SSOT.utils.generator.snapshots", description=__doc__.split("\n\n")[0])
     ap.add_argument("--check", action="store_true",
                     help="write nothing: fail if a snapshot of the superset or of the readable relationship "
-                         "model differs from what would be written (the spindle snapshot and the L1 DDL have "
-                         "their own checks)")
+                         "model differs from what would be written (the L1 DDL has its own check)")
     args = ap.parse_args(argv)
     if args.check:
         _CHECK = True
@@ -432,13 +410,11 @@ def main(argv: list[str] | None = None) -> int:
     n_obj = gen_model_objects()
     n_rel = gen_relationship_types()
     n_pairs, n_edges = gen_relationships()
-    n_sp = gen_spindle()
     ddl = gen_l1_physical()
     print(f"SSOT/model/ materialized: "
           f"{n_obj} superset model-objects | {n_rel} relationship-types | "
           f"declared/derived relationships "
-          f"({n_pairs} (object, action) pairs, {n_edges} special edges) | "
-          f"{n_sp} spindle files")
+          f"({n_pairs} (object, action) pairs, {n_edges} special edges)")
     print(f"L1-physical DDL: {os.path.relpath(ddl, _ROOT)}")
     print(f"pins: car @ {CAR_SHA[:12]} | attack-datasources @ {ADS_SHA[:12]}")
     return 0

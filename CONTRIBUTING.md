@@ -90,7 +90,7 @@ each directory is):
 | an object's field or action, a header column, a column of a relationship, an inferred node or a content node, or where any of them goes in Elasticsearch | the schema: `SSOT/model/car/objects/<object>.yaml`, `SSOT/model/car/header.yaml`, `SSOT/model/relationships/rows.yaml` ([how it is written](SSOT/model/README.md#the-schema)) | `python -m SSOT.utils.generator.build`, then `make regen` (→ the engine's model, the loader's projection, the `elastic/` templates) |
 | a map (the object / action / props / guid of an artefact family), or one of its predicates. Its object, actions and props are the schema's: `gen-ir` refuses any other name, so a new field goes into `SSOT/model/car/objects/` first | `go/internal/authoring/maps_<family>.go`, `go/internal/predicates/predicates_<family>.go` | `make -C go gen-ir` → `python -m SSOT.utils.generator.schema_gen` |
 | which file names route to which maps | `irRoutes` / `irEvtxMaps` in `go/internal/authoring/ir_sections.go` (the pipeline reads them back from the IR) | as above |
-| a row identity (the fields a disk-image row's guid is minted from) | the `spindle` and `golden` sections of `go/internal/authoring/ir_sections.go` (+ the entry's note in `SSOT/model/spindle/spindle.yml`) | `make -C go gen-ir` → `python -m SSOT.utils.generator.snapshots` (→ `SSOT/model/spindle/`) → `python -m SSOT.utils.generator.schema_gen` |
+| a row identity (the fields a disk-image row's guid is minted from) | `SSOT/model/spindle/spindle.yml` | `make regen` (the build says what is wrong with an entry, and which guid its sample gets) |
 | a relationship rule: what folds, what a row inherits, which rows are linked, an edge's verb | `SSOT/model/relationships/relationships.yml`, `cascade_relationships.yml` beside it | `python -m SSOT.utils.generator.build`, which says what is wrong with a rule, then `make regen` (→ `go/internal/rules/`, and the readable model beside the rules) |
 | what a rule may say, or the list of verbs | `SSOT/model/relationships/rules.yaml`, `vocabulary.yaml` beside it | as above |
 | the Artefact Class / Parser Profile seeds | `SSOT/model/schema/classes-seed.yaml`, `SSOT/model/schema/profiles-seed.yaml` | `python -m SSOT.utils.generator.schema_gen` |
@@ -102,7 +102,7 @@ each directory is):
 Generated — never hand-edited, always committed: `go/internal/ir/ir.json`,
 `go/internal/rules/*.json`, `SSOT/model/superset/`,
 `SSOT/model/relationships/declared.yml` and `derived.yml`,
-`SSOT/model/spindle/` (but `spindle.yml`),
+`go/internal/authoring/identity.json`, `go/internal/ids/namespaces.go`,
 `SSOT/model/schema/{classes,mappings,profiles,vocab,wire}/`,
 `SSOT/model/schema/conformance.json`, `SSOT/model/schema/constants.yaml`,
 `elastic/elasticsearch/` and `elastic/kibana/`.
@@ -161,8 +161,8 @@ comment budget, and checks the PR title is a Conventional Commit; its docs tier
 lints Markdown, offline links and spelling (`.github/_typos.toml`). Then, unless only
 documentation changed, its Go gate runs gofmt, `go vet`, `go mod tidy -diff`,
 golangci-lint, build and test (on amd64 and arm64) and govulncheck for each of
-`go/`, `go/l1physical/`, `go/anamnesis/` and `go/carmodel/`, and the `python` job runs `spindle --check` (the
-identity registry, its snapshot and the golden vectors), `l1physical --check`,
+`go/`, `go/l1physical/`, `go/anamnesis/` and `go/carmodel/`, and the `python` job runs `spindle` (the
+identity registry and the maps fit together), `l1physical --check`,
 `ir-check` (every IR predicate is ported) and `gen-ir --check` (ir.json is in
 step with the authoring tables), then `pytest` — with the submodules checked
 out. `all_green` is the one required check. `make ci` runs the same checks
@@ -186,9 +186,8 @@ of its own; the container is GoDFIR-toolz's `get-sybers/byakugan`.
   `SSOT/utils/generator/ids.py` and `go/internal/ids`. Import them rather than re-defining.
 - **Data, not code** — the cascade rules (`relationships.yml`), the
   relationship-verb bridge (`cascade_relationships.yml`), both of the shape
-  the schema gives them (`rules.yaml`), the spindle
-  row-identity registry (the IR's `spindle`/`golden` sections, with the notes
-  in `spindle.yml`; snapshot `SSOT/model/spindle/`), the source
+  the schema gives them (`rules.yaml`), the row-identity registry
+  (`spindle.yml`, of the shape in `registry.yaml`), the source
   manifests (`SSOT.utils.generator.sources_model`, built from the IR) and the schema layers (`SSOT/model/schema/`) are
   data; the engines implement mechanics.
 - **Honest mapping** — map a record only when it fits a canonical CAR
@@ -211,18 +210,17 @@ of its own; the container is GoDFIR-toolz's `get-sybers/byakugan`.
 2. Route it: `irRoutes` (or `irEvtxMaps`, for a content-routed EVTX family) in
    `go/internal/authoring/ir_sections.go` — `go/internal/pipeline` reads the table
    back from the IR.
-3. A disk-image (l2t/Plaso) map names its row identity: add the entry to the
-   `spindle` section of `ir_sections.go` — `object`, `kind` (`record` |
-   `entity`), `scope: intrinsic`, `version: 1`, the ordered `identity` fields —
-   pin its golden vector in the `golden` section (the sample's rendered key and
-   the guid the recipe mints for it: `python -m SSOT.utils.generator.spindle --check`
-   refuses a stale pin and prints the right one) and add its note to
-   `SSOT/model/spindle/spindle.yml` (`validated_against: [plaso]`, `stable_across`);
-   reference it from the map with `Guid: GuidSpindle("<entry>")`. Any other
-   map's raw guid form must be one of the IR's `external` forms. **The P7 rule:** a leaf that emits
-   no timestamp (`Ts: nil` — a PE's compile stamp, an amcache Link Time) MUST
-   name a time-free `kind: entity` entry; `spindle --check` refuses a Plaso leaf
-   without an entry and a timed identity on an untimed leaf.
+3. A disk-image (l2t/Plaso) map names its row identity: add the entry to
+   `SSOT/model/spindle/spindle.yml` — `object`, `kind` (`record` | `entity`),
+   `version: 1`, the ordered `identity` fields, `validated_against: [plaso]`,
+   `stable_across`, and a `golden` sample with its guid (`python -m
+   SSOT.utils.generator.build` refuses a wrong one and prints the right one) —
+   and reference it from the map with `Guid: GuidSpindle("<entry>")`. Any other
+   map's raw guid form must be one of the registry's `external` forms. **The P7
+   rule:** a leaf that emits no timestamp (`Ts: nil` — a PE's compile stamp, an
+   amcache Link Time) MUST name a time-free `kind: entity` entry; `python -m
+   SSOT.utils.generator.spindle` refuses a Plaso leaf without an entry and a timed
+   identity on an untimed leaf.
 4. Add the source's provenance (`DERIVATIONS` in `SSOT/utils/generator/sources_model.py`)
    and, for a new artefact class, its seed rows in
    `SSOT/model/schema/classes-seed.yaml` / `profiles-seed.yaml`.
@@ -239,14 +237,11 @@ of its own; the container is GoDFIR-toolz's `get-sybers/byakugan`.
 An entry's identity fields, names, rendering or golden sample change **only
 with a `version` bump** — the version is hashed into every guid as `_v`:
 
-1. edit the entry in the `spindle` section of `go/internal/authoring/ir_sections.go`,
-   bump its `version`, re-pin its golden vector in the `golden` section
-   (`python -m SSOT.utils.generator.spindle --check` prints the guid the recipe now yields)
-   and `make -C go gen-ir`;
-2. `python -m SSOT.utils.generator.snapshots` — regenerates `SSOT/model/spindle/` (the golden vector
-   moves with the version; the generator refuses a guid that moved without it);
-3. commit the snapshot, `golden.yml` included, and the regenerated
-   `SSOT/model/schema/mappings/`;
+1. edit the entry in `SSOT/model/spindle/spindle.yml` and raise its `version`;
+2. write the new guid beside its sample (`python -m SSOT.utils.generator.build`
+   prints the one the recipe now yields, and refuses a guid that moved without
+   its version);
+3. `make regen`, and commit what it changes;
 4. rebuild the stores (`--batch --force`) — every guid of that entry re-mints
    (a remint / audit tool is a follow-up). The id recipe itself (namespaces,
    canonical JSON) never changes under a version bump: that would move every

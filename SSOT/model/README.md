@@ -31,13 +31,14 @@ python -m SSOT.utils.generator.build --check    # fail if one differs, or the sc
 | `elastic/loader/car_projection.json` | the Elastic loader projects rows by it: the header, each object, the relationship, inferred-node and content-node rows, and the row of the lookup index |
 | `elastic/elasticsearch/`, `elastic/kibana/` | the 34 templates of the streams and of the lookup index, and the Byakugan Kibana space, which `byakugan load --setup` applies |
 | `go/internal/rules/*.json` | the Go engine embeds the two files of [relationship rules](#the-relationship-rules), as JSON |
+| `go/internal/authoring/identity.json`, `go/internal/ids/namespaces.go` | the Go engine embeds the [identity registry](#spindle--how-a-row-gets-its-guid) with its samples, and the seeds of the namespaces |
 
 A generated file is never edited: `--check` runs in `make drift` and in CI,
 and fails too on a file in the last two folders that nothing generates.
 
 The layers that are not in the schema yet are still written the older way,
-and are listed below: the identity registry, the superset, and the JSON
-Schemas. Issue 158 tracks moving each one. What
+and are listed below: the superset and the JSON Schemas. Issue 158 tracks
+moving each one. What
 Elasticsearch needs that is not about a column or a field stays in one small
 hand-written file, [`projection/elasticsearch.yml`](projection/README.md).
 
@@ -205,9 +206,10 @@ SSOT/model/
 │   └── derived.yml                  the DERIVED relationship model: strong identities, 1:1
 │                                    links, reconstruction rules
 └── spindle/
-    ├── identity.yml                 the spindle row-identity registry, resolved against the maps
-    ├── record.yml                   the shape of a spindle — a minted-identity CAR row
-    └── golden.yml                   the golden vectors: the guid the engine mints per entry's sample
+    ├── spindle.yml                  the row-identity registry: which fields identify a row that
+    │                                comes without an id, each with a sample and its guid (by hand)
+    ├── namespaces.yml               the namespaces every id is made under (by hand)
+    └── registry.yaml                the shape of the two (LinkML)
 ```
 
 ### `relationships/` — the declared + derived relationship model, readable
@@ -251,55 +253,29 @@ to hold `car.sql`/`superset.sql` dumps of the old per-source SQLite stores is
 gone — Byakugan is an elastic engine now, and the materialised JSONL tree is
 its only on-disk product; see [docs/Architecture.md](../../docs/Architecture.md)).
 
-### `spindle/` — the spindle row identity
+### `spindle/` — how a row gets its guid
 
-A disk-image row (log2timeline / Plaso) carries no sensor-minted id, so its
-`guid` is **minted**: `uuid5(SPINDLE_NS, canonical_json({"_obj": <object>,
-"_v": <version>, <name>: <value>, …}))` over the record's own stable-identity
-fields — the same recipe the STIX projection mints §2.9 ids with
-([`SSOT/utils/generator/ids.py`](../../SSOT/utils/generator/ids.py); `ids.mint` is the one
-seam). *Which* fields identify each artefact's row is a rule, declared as data
-in the IR's `spindle` section ([`go/internal/authoring/ir_sections.go`](../../go/internal/authoring/ir_sections.go); its notes in [`SSOT/model/spindle/spindle.yml`](../../SSOT/model/spindle/spindle.yml)) (a map only
-names its entry): per entry the CAR object, the `kind` (`record` — a
-record-numbered / journal key asserting the *same record*; `entity` — a
-content-like key asserting records that *coincide*), the `scope` (`intrinsic`;
-`positional` is the per-record fallback), the identity-key `version` (hashed
-as `_v`), what it is `validated_against` (`[plaso]` — cross-run within the
-tool — until a second tool's map renders the same key on a real record), what
-it is `stable_across`, the ordered `identity` and a `golden` sample. The
-registry also declares the **external forms** every other map carries
-verbatim (a sensor's or tool's own id) and the cross-source **equality** rule
-(#41). This directory is that registry's materialized snapshot:
+A disk-image row has no id of its own. The engine makes its guid from the
+record's own fields:
+`uuid5(SPINDLE_NS, canonical_json({"_obj": <object>, "_v": <version>, <name>: <value>, …}))`.
+Which fields those are is written in [`spindle/spindle.yml`](spindle/spindle.yml),
+once for each map, and a map only names its entry. The ids that a sensor or a tool
+gave its own record are declared there too (`external`): the engine takes them as
+they are.
 
-- **`identity.yml`** — every registry entry resolved against the live maps:
-  `name`, `map`, `variants`, `car_object`, `car_action`, `kind`, `scope`,
-  `version`, `validated_against`, `stable_across`, the ordered `identity`
-  (`name ← source path on the event`), the positional `fallback`
-  (`SourceImage`, `RecordId`) — plus the external forms with the maps that
-  carry them, the equality rule, the literal namespaces (`STIX_NS`, `CAR_NS`,
-  `SPINDLE_NS`), the mint rule and the scope / kind vocabularies.
-- **`record.yml`** — the shape of a spindle: what a minted-identity CAR row
-  *is* (the common header, `native.spindle_key`, `native.spindle_scope`,
-  `native.spindle_ref` — the record's provenance, outside the key — the
-  linkage back to its artefact) and its invariants, in the `car/objects`
-  convention.
-- **`golden.yml`** — the golden vectors: per entry the key and the guid the
-  engine mints for its sample at the entry's version, the positional vector,
-  one vector per external form, and the recipe vector. It is the **change
-  protocol's evidence**: an entry's guid may move only together with its
-  version; the recipe vector never moves.
+What an entry is made of is in the schema, `spindle/registry.yaml`: a root of its
+own, like that of the relationship rules. The build holds the registry to it and to
+the model, makes every guid in it again, and writes what the engine embeds
+(`go/internal/authoring/identity.json`). That the maps fit it is checked by
+`python -m SSOT.utils.generator.spindle`, because the maps are in Go.
 
-All three are generated by `python -m SSOT.utils.generator.snapshots` (or
-`python -m SSOT.utils.generator.spindle`) from
-[`SSOT/utils/generator/spindle.py`](../../SSOT/utils/generator/spindle.py) — the code the
-engine mints with — and drift is caught by `python -m SSOT.utils.generator.spindle
---check` (CI) and `tests/test_spindle_model.py`: registry ↔ maps ↔ engine,
-committed snapshot ↔ fresh rendering, and the golden gate. **Changing an
-identity** follows the protocol in [docs/Spindle-Identity.md](../../docs/Spindle-Identity.md): edit the entry → bump its
-`version` → `python -m SSOT.utils.generator.snapshots` → commit `SSOT/model/spindle/` (golden.yml
-included) → rebuild the stores (`--batch --force`; a remint tool follows). The
-check — and the generator itself — refuse an identity whose guid moved without
-its version. See `docs/CAR-Pipeline.md` §7.1.
+[`spindle/namespaces.yml`](spindle/namespaces.yml) has the namespaces that every id
+is made under, of rows and of STIX objects. The engine, the tools and
+`schema/constants.yaml` take them from there. **They never change:** every id that
+was ever written depends on one.
+
+How to change what identifies a row, and why its `version` has to rise with it:
+[docs/Spindle-Identity.md](../../docs/Spindle-Identity.md#changing-an-entry-the-change-protocol).
 
 ### `projection/` — how a row lands in Elasticsearch
 
@@ -324,7 +300,7 @@ python -m SSOT.utils.generator.snapshots --check     # write nothing: fail if a 
 ```
 
 [`SSOT/utils/generator/snapshots.py`](../utils/generator/snapshots.py) reproduces the snapshots — the
-superset, the readable relationship model and the spindle files —
+superset and the readable relationship model —
 deterministically from the pinned submodules. It re-uses the project's own model code rather than
 re-implementing anything:
 
@@ -337,14 +313,12 @@ re-implementing anything:
 
 ## Inputs that feed the model
 
-Three **hand-authored** input files, kept in this tree beside what is
-generated, drive the relationship and identity layers and are *not*
-regenerated
-— they are the inputs the materialized models are built against:
+These **hand-authored** files drive the relationship and identity layers. They
+are kept in this tree beside what is generated:
 
 - [`relationships/relationships.yml`](relationships/relationships.yml) and
   [`cascade_relationships.yml`](relationships/cascade_relationships.yml), the
   [relationship rules](#the-relationship-rules).
-- the IR's `spindle` + `golden` sections ([`go/internal/authoring/ir_sections.go`](../../go/internal/authoring/ir_sections.go)) with the notes in [`SSOT/model/spindle/spindle.yml`](../../SSOT/model/spindle/spindle.yml) — the spindle
-  row-identity registry: per artefact, the fields a disk-image row's guid is
-  minted from, materialized in `spindle/identity.yml`.
+- [`spindle/spindle.yml`](spindle/spindle.yml) and
+  [`namespaces.yml`](spindle/namespaces.yml), the
+  [identity registry](#spindle--how-a-row-gets-its-guid).

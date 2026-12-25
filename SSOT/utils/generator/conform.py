@@ -83,14 +83,14 @@ def tally(findings: Iterable[Finding]) -> Counter:
 # byte-identical (the staleness-gate pattern; rule schema-constants below).
 # --------------------------------------------------------------------------- #
 def render_constants() -> str:
-    from ..stix_export.exchange.objects import (DX_NAMESPACE, EVIDENCE_EXTENSION_ID,
-                                   EVIDENCE_EXTENSION_VERSION, EXTENSION_ID)
-    from .ids import CAR_NS, SPINDLE_NS, STIX_NS
-    from ..stix_export.stix import CATALOGUE_NS
+    from .. import tree
+    from ..stix_export.exchange.objects import EVIDENCE_EXTENSION_ID, EVIDENCE_EXTENSION_VERSION, EXTENSION_ID
+    STIX_NS, CAR_NS, SPINDLE_NS, CATALOGUE_NS, DX_NAMESPACE = map(
+        tree.namespace, ("STIX_NS", "CAR_NS", "SPINDLE_NS", "CATALOGUE_NS", "DX_NAMESPACE"))
     return f"""# SSOT/model/schema/constants.yaml — the wire-format constants, stated once.
-# GENERATED VALUES: every uuid below is computed from the seeds recorded next
-# to it; regenerating from SSOT.utils.generator.ids / SSOT.utils.stix_export.exchange.objects must
-# reproduce this file byte-identically (tests/test_schema_foundations.py).
+# GENERATED VALUES: the namespaces are those of SSOT/model/spindle/namespaces.yml, and the rest
+# is computed in SSOT.utils.stix_export.exchange.objects. Regenerating must reproduce this file
+# byte-identically (tests/test_schema_foundations.py).
 # These are wire format: they never change (schema-layers.md, Identity Rules).
 
 schema_version: "{EVIDENCE_EXTENSION_VERSION}"   # THE one version; renders into extension-definition.version
@@ -166,32 +166,6 @@ def _version_lockstep() -> Iterator[Finding]:
                           message=f"{doc2.get('schema_version')!r} != EVIDENCE_EXTENSION_VERSION")
 
 
-@rule("schema-namespace-values")
-def _namespace_values() -> Iterator[Finding]:
-    """The literal uuids in constants.yaml equal the code-derived values."""
-    import yaml
-    from ..stix_export.exchange.objects import DX_NAMESPACE
-    from .ids import CAR_NS, SPINDLE_NS, STIX_NS
-    from ..stix_export.stix import CATALOGUE_NS
-    doc = yaml.safe_load(open(_CONSTANTS, encoding="utf-8"))
-    ns = doc.get("namespaces") or {}
-    expected = {"STIX_NS": STIX_NS, "CAR_NS": CAR_NS, "SPINDLE_NS": SPINDLE_NS,
-                "CATALOGUE_NS": CATALOGUE_NS, "DX_NAMESPACE": DX_NAMESPACE}
-    for key, want in expected.items():
-        have = ns.get(key)
-        if str(have) != str(want):
-            yield Finding(object_id="SSOT/model/schema/constants.yaml",
-                          rule="schema-namespace-values", path=f"namespaces.{key}",
-                          message=f"{have!r} != {want}")
-    # derivations hold: SPINDLE and CATALOGUE are CAR_NS children
-    if uuid.uuid5(CAR_NS, "spindle") != SPINDLE_NS:
-        yield Finding(object_id="SSOT/utils/generator/ids.py", rule="schema-namespace-values",
-                      message="SPINDLE_NS is not uuid5(CAR_NS, 'spindle')")
-    if uuid.uuid5(CAR_NS, "catalogue") != CATALOGUE_NS:
-        yield Finding(object_id="SSOT/utils/stix_export/stix.py", rule="schema-namespace-values",
-                      message="CATALOGUE_NS is not uuid5(CAR_NS, 'catalogue')")
-
-
 @rule("class-regen")
 def _classes_in_sync() -> Iterator[Finding]:
     """The generated classes + vocabulary regenerate byte-identically
@@ -246,65 +220,6 @@ def _class_structure() -> Iterator[Finding]:
             if not row.get("sources"):
                 yield Finding(object_id=rel, rule="class-structure", path=where,
                               message="row cites no source (row-grounding MUST)")
-
-
-_REGISTRY_ID = "SSOT.utils.generator.spindle.rules() (ir.json spindle + golden, with the SSOT/model/spindle/spindle.yml notes)"
-
-
-@rule("identity-registry")
-def _identity_registry() -> Iterator[Finding]:
-    """The assembled spindle registry validates against the Identity Rules
-    layer (identity-rules.schema.json, structurally): every entry carries
-    the eight declared fields, legal kind/scope enums, an integer version
-    and a golden vector — the registry (the IR's spindle + golden sections
-    joined with the spindle.yml notes) is validated IN PLACE, never copied."""
-    from . import spindle
-    doc = spindle.rules()
-    sp = doc.get("spindle") or {}
-    if not isinstance(sp.get("version"), int) or sp.get("version") < 1:
-        yield Finding(object_id=_REGISTRY_ID, rule="identity-registry",
-                      path="spindle.version", message="missing or non-positive")
-    ns = sp.get("namespace") or {}
-    if (ns.get("parent"), ns.get("label")) != ("CAR_NS", "spindle"):
-        yield Finding(object_id=_REGISTRY_ID, rule="identity-registry",
-                      path="spindle.namespace", message="not the CAR_NS/spindle derivation")
-    for key in ("object_key", "version_key"):
-        if not isinstance(sp.get(key), str) or not sp.get(key):
-            yield Finding(object_id=_REGISTRY_ID, rule="identity-registry",
-                          path=f"spindle.{key}", message="missing or not a non-empty string")
-    if set(sp.get("scopes") or {}) != {"intrinsic", "positional"}:
-        yield Finding(object_id=_REGISTRY_ID, rule="identity-registry",
-                      path="spindle.scopes",
-                      message="must define exactly the intrinsic/positional scopes")
-    if set(sp.get("kinds") or {}) != {"record", "entity"}:
-        yield Finding(object_id=_REGISTRY_ID, rule="identity-registry",
-                      path="spindle.kinds",
-                      message="must define exactly the record/entity kinds")
-    pos = sp.get("positional") or {}
-    if not pos.get("fields") or not isinstance(pos.get("version"), int) or not pos.get("golden"):
-        yield Finding(object_id=_REGISTRY_ID, rule="identity-registry",
-                      path="spindle.positional", message="fields/version/golden incomplete")
-    required = ("object", "kind", "scope", "version", "validated_against",
-                "stable_across", "identity", "golden")
-    for name, entry in sorted((doc.get("identities") or {}).items()):
-        where = f"identities.{name}"
-        for field in required:
-            if field not in entry:
-                yield Finding(object_id=_REGISTRY_ID, rule="identity-registry",
-                              path=f"{where}.{field}", message="missing")
-        if entry.get("kind") not in ("record", "entity"):
-            yield Finding(object_id=_REGISTRY_ID, rule="identity-registry",
-                          path=f"{where}.kind", message=f"{entry.get('kind')!r} outside the enum")
-        if entry.get("scope") not in ("intrinsic", "positional"):
-            yield Finding(object_id=_REGISTRY_ID, rule="identity-registry",
-                          path=f"{where}.scope", message=f"{entry.get('scope')!r} outside the enum")
-        if not isinstance(entry.get("version"), int) or entry.get("version", 0) < 1:
-            yield Finding(object_id=_REGISTRY_ID, rule="identity-registry",
-                          path=f"{where}.version", message="not a positive integer")
-        golden = entry.get("golden") or {}
-        if golden.get("source") not in ("real", "synthetic") or not golden.get("values"):
-            yield Finding(object_id=_REGISTRY_ID, rule="identity-registry",
-                          path=f"{where}.golden", message="source/values incomplete")
 
 
 @rule("identity-object-ids")

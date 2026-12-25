@@ -99,9 +99,10 @@ jobs:
         run: |
           python -m linkml.linter.cli SSOT/model/byakugan.yaml
           python -m linkml.linter.cli SSOT/model/relationships/rules.yaml
+          python -m linkml.linter.cli SSOT/model/spindle/registry.yaml
           python -m SSOT.utils.generator.build --check
-      - name: Spindle identity registry and SSOT/model/spindle snapshot match the code
-        run: python -m SSOT.utils.generator.spindle --check
+      - name: The identity registry and the maps fit together
+        run: python -m SSOT.utils.generator.spindle
       - name: L1-physical registry DDL matches the code
         run: python -m SSOT.utils.generator.l1physical_ddl --check
       - name: Every IR predicate is ported to the Go engine

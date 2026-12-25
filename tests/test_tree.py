@@ -140,8 +140,7 @@ def test_the_stix_namespaces_are_the_ones_the_engine_mints_under():
     one level under the project namespace the STIX export mints with."""
     with open(os.path.join(_REPO, "go", "internal", "ir", "ir.json"), encoding="utf-8") as fh:
         namespace = json.load(fh)["spindle"]["namespace"]
-    assert stix.CAR_NS == uuid.uuid5(uuid.NAMESPACE_URL, stix.CAR_NS_URL)
-    assert (namespace["CAR_NS_URL"], namespace["CAR_NS"]) == (stix.CAR_NS_URL, str(stix.CAR_NS))
+    assert (str(uuid.uuid5(uuid.NAMESPACE_URL, namespace["CAR_NS_URL"])), namespace["CAR_NS"]) == (str(stix.CAR_NS),) * 2
     assert str(uuid.uuid5(stix.CAR_NS, namespace["SPINDLE_LABEL"])) == namespace["SPINDLE_NS"]
     assert str(stix.STIX_NS) == "00abedb4-aa42-466c-9c01-fed23315a9b7"                 # STIX 2.1 §2.9
     assert stix.canonical_json({"b": 1, "a": "é"}) == '{"a":"é","b":1}'
