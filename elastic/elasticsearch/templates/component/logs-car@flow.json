@@ -7,7 +7,7 @@
       "SSOT/model/car/objects/flow.yaml",
       "SSOT/model/projection/elasticsearch.yml"
     ],
-    "version": 3
+    "version": 4
   },
   "template": {
     "mappings": {
@@ -28,8 +28,7 @@
                   "type": "alias"
                 },
                 "dest_hostname": {
-                  "path": "destination.domain",
-                  "type": "alias"
+                  "type": "keyword"
                 },
                 "dest_ip": {
                   "path": "destination.ip",
@@ -48,8 +47,7 @@
                   "type": "alias"
                 },
                 "fqdn": {
-                  "path": "host.hostname",
-                  "type": "alias"
+                  "type": "keyword"
                 },
                 "hostname": {
                   "path": "host.hostname",
@@ -91,8 +89,7 @@
                   "type": "alias"
                 },
                 "src_hostname": {
-                  "path": "source.domain",
-                  "type": "alias"
+                  "type": "keyword"
                 },
                 "src_ip": {
                   "path": "source.ip",

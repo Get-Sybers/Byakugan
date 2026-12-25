@@ -159,7 +159,10 @@ templates add a **field `alias` per mapped CAR field**:
 `process.command_line`). Aliases work in queries, aggregations and ES|QL, cost
 nothing at index time, and are generated mechanically from
 `objects/<object>.yml` — the contract already knows every mapping, so the
-aliases can never drift from it. Native fields already live at
+aliases can never drift from it. A field that shares its home with the one that
+owns it (`user` beside `target_user`) is a field under its own name instead: the
+loader stores its value there too, and Elasticsearch refuses a document that
+writes to an alias. Native fields already live at
 `car.<object>.<field>` and `car.native.*`. Net: **every CAR field is
 addressable under its CAR name**, while detections and Kibana get standard
 ECS. `byakugan car-vocab` remains the canonical action vocabulary for query

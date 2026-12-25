@@ -385,6 +385,16 @@ All notable changes are documented here, following
 
 ### Fixed
 
+- **Elasticsearch takes the rows it refused**: every Windows logon (4624 and
+  4625), Zeek DNS queries, the processes of a memory image that have a SID, and
+  its UDP sockets. It refuses a document that writes to a field alias, and the
+  loader wrote to one for a field that shares its home with another, and for a
+  value that its home cannot hold. The first is a field under its own name now;
+  the second is kept at `car.unconverted.<field>`. The contract's version is 4.
+  A case that is loaded already has to be loaded again: `elastic/README.md` says
+  how.
+- The loader counts a refused document once, and no longer reports `partial`
+  because two rows of a tree are the same document.
 - The Go regex adapter reads two more Python forms: `\uXXXX` and the repeat
   `{,n}`.
 - The Go engine reads a number as Python's `int()` does in two more cases:

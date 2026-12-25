@@ -138,6 +138,18 @@ alter or delete what it has written, nor touch templates or Kibana) with no
 on deploy, and the [`elastic-e2e`](../.github/workflows/elastic-e2e.yml)
 workflow makes the same two `_security` calls against its throwaway cluster.
 
+**After an upgrade, load a case again from its tree.** Elasticsearch applies a
+template when it makes a stream, so a case that is loaded already keeps its old
+mapping. When the contract's version (`_meta` in a template, `manifest.json` in a
+load) has gone up, delete the case's streams and its lookup index, and load its
+tree with `--setup --force`. The tree has everything that is in them. Rolling the
+streams over instead would store every document a second time.
+
+```sh
+curl -u elastic -X DELETE "https://127.0.0.1:9200/_data_stream/logs-car.*-<case>"
+curl -u elastic -X DELETE "https://127.0.0.1:9200/car-relationships-<case>"
+```
+
 ## Inside DX_DFIR
 
 DX_DFIR's [`elastic/`](https://github.com/Get-Sybers/DX_DFIR/tree/main/elastic)

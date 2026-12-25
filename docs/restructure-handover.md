@@ -867,6 +867,22 @@ updated. What is worth knowing afterwards:
   per class with the `stix2` library. Byakugan maps one row to several
   standard objects and does not use `stix2`. The STIX homes in
   `SSOT/model/stix/objects.yml` are prose and need a structured form first.
+- **Elasticsearch refused every Windows logon (4624, 4625), in `main` too.** It
+  refuses a whole document that writes to an alias. The templates made
+  `car.<object>.<field>` an alias for every mapped field, and the loader wrote to
+  that name in two cases: for a field that shares its home (`uid` beside
+  `target_uid`), and for a value its home cannot hold (`*` for a UDP socket's
+  remote address). Zeek DNS rows, the processes of a memory image that have a SID
+  and its UDP sockets were refused the same way; Kerberos and NTLM events were
+  not. The load said `partial`, but it often said that when nothing was wrong:
+  the engine writes the edge of a logon twice when the session that asked for it
+  is the one it opened (a SYSTEM service starting), and the loader took the twin
+  for a failure. All three are fixed (contract version 4), and
+  `tests/test_documents_fit.py` holds every document to the templates without a
+  cluster. A case that is loaded already has to be loaded again
+  (`elastic/README.md`). Still open: the engine writes that edge twice (layer 6),
+  and a native record nested more than 20 levels deep is refused, which no source
+  here writes.
 - **A failed `--setup` does not fail a load.** When Elasticsearch refuses a
   template, or Kibana cannot be reached, `load` writes the error in its report
   and still ends with status `ok`, so the documents after it can be stored

@@ -7,7 +7,7 @@
       "SSOT/model/car/header.yaml",
       "SSOT/model/projection/elasticsearch.yml"
     ],
-    "version": 3
+    "version": 4
   },
   "template": {
     "mappings": {
@@ -58,6 +58,9 @@
             },
             "timestamp": {
               "type": "keyword"
+            },
+            "unconverted": {
+              "type": "flattened"
             },
             "volume_guid": {
               "type": "keyword"

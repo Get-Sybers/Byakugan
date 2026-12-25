@@ -255,7 +255,7 @@ def test_the_schema_holds_the_pinned_upstream_model():
 
 def test_the_schema_accepts_the_valid_fixtures_and_rejects_the_invalid_ones():
     valid, invalid = _fixtures("valid"), _fixtures("invalid")
-    assert len(valid) >= 9 and len(invalid) >= 8
+    assert len(valid) >= 10 and len(invalid) >= 8
     for name, row in valid:
         assert _errors(row, _rows_of(name)) == [], name
     for name, row in invalid:

@@ -14,13 +14,14 @@ var rawFixtures []byte
 
 // types has a value of each class the fixtures are rows of.
 var types = map[string]func() any{
-	"ContentNode":  func() any { return new(ContentNode) },
-	"File":         func() any { return new(File) },
-	"Flow":         func() any { return new(Flow) },
-	"InferredNode": func() any { return new(InferredNode) },
-	"Process":      func() any { return new(Process) },
-	"Relationship": func() any { return new(Relationship) },
-	"UserSession":  func() any { return new(UserSession) },
+	"Authentication": func() any { return new(Authentication) },
+	"ContentNode":    func() any { return new(ContentNode) },
+	"File":           func() any { return new(File) },
+	"Flow":           func() any { return new(Flow) },
+	"InferredNode":   func() any { return new(InferredNode) },
+	"Process":        func() any { return new(Process) },
+	"Relationship":   func() any { return new(Relationship) },
+	"UserSession":    func() any { return new(UserSession) },
 }
 
 // decode reads a row into its type. A column the type does not have is an
@@ -90,7 +91,7 @@ func TestTheTypesHoldTheFixtures(t *testing.T) {
 			t.Errorf("%s came back different:\n got %v\nwant %v", f.Name, got, want)
 		}
 	}
-	if len(valid) < 9 {
+	if len(valid) < 10 {
 		t.Errorf("%d valid fixtures: %v", len(valid), valid)
 	}
 	want := []string{

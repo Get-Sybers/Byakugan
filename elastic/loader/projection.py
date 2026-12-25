@@ -30,7 +30,8 @@ here):
     entry, e.g. objects/process.yml hostname/fqdn -> host.hostname): a
     fallback that WINS the target outright (the primary was absent) now also
     lands verbatim at car.<object>.<field> — the same capture a LOSING
-    fallback already got. Without it, "the fallback alone had a value" and
+    fallback already got (so that name is a field in the object's template,
+    never an alias). Without it, "the fallback alone had a value" and
     "the primary independently held that same value" are indistinguishable
     on the document. The one case this still cannot resolve — primary and
     fallback populated with the EXACT SAME string — is genuinely
@@ -67,8 +68,10 @@ to nothing: no ECS field, no `also:` copy, no `car.<object>.<field>` fallback
 capture (rules.nulls: "a null CAR value projects to an absent
 field, never to an empty string"). Coercion (rules.coercion) is attempted only
 for the 5 typed buckets the schema's fields actually state — date, long, float,
-boolean, ip; every other target (ECS's own keyword/text default, or a
-`native: true` field's own declared type) is accepted verbatim, unattempted.
+boolean, ip; every other target (keyword, text, flattened) is accepted verbatim,
+unattempted. A value that fails is kept at car.unconverted.<field>, which has no
+type to fail. It is never written to car.<object>.<field>: for a mapped field that
+is an alias, and Elasticsearch refuses a document that writes to one.
 """
 from __future__ import annotations
 
@@ -206,6 +209,9 @@ def _coerce_ip(value):
         return False, None
     return True, value
 
+
+# where a value that its home's type cannot hold is kept, by the name of its field
+UNCONVERTED = "car.unconverted"
 
 _COERCERS = {"date": _coerce_date, "long": _coerce_long, "float": _coerce_float,
             "boolean": _coerce_boolean, "ip": _coerce_ip}
@@ -548,12 +554,14 @@ def _apply_object_fields(doc: dict, plan: dict, row: dict, name: str, ecs_types:
                 # target (primary or not) is left unset, also: copies too
                 # (same value, same type, same failure) — verbatim capture
                 # is the only thing that happens.
-                _nest_set(doc, f"car.{name}.{car_field}", raw)
+                _nest_set(doc, f"{UNCONVERTED}.{car_field}", raw)
 
     for entry in plan["natives"]:
         raw = row.get(entry["car"])
-        if not _blank(raw):
-            _nest_set(doc, f"car.{name}.{entry['car']}", raw)
+        if _blank(raw):
+            continue
+        ok, val = _coerce(raw, entry["type"])
+        _nest_set(doc, f"car.{name}.{entry['car']}" if ok else f"{UNCONVERTED}.{entry['car']}", val if ok else raw)
 
 
 def _apply_derived(doc: dict, plan: dict, row: dict, name: str) -> None:

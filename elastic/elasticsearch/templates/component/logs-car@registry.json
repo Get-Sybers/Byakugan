@@ -7,7 +7,7 @@
       "SSOT/model/car/objects/registry.yaml",
       "SSOT/model/projection/elasticsearch.yml"
     ],
-    "version": 3
+    "version": 4
   },
   "template": {
     "mappings": {
@@ -21,8 +21,7 @@
                   "type": "alias"
                 },
                 "fqdn": {
-                  "path": "host.hostname",
-                  "type": "alias"
+                  "type": "keyword"
                 },
                 "hive": {
                   "path": "registry.hive",

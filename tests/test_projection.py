@@ -174,11 +174,12 @@ def test_verbatim_normalisations_hive_protocol_direction_extension():
 
 
 def test_coercion_long_ip_boolean_date_success_and_failure():
-    # long: a real pid string coerces; a non-numeric ppid keeps its native home
+    # long: a real pid string coerces; a non-numeric ppid is kept where nothing is typed, and never
+    # at car.process.ppid, which is an alias (tests/test_documents_fit.py)
     _, _, doc = pj.project_event(_process_event(), "default")
     assert doc["process"]["pid"] == 4536 and isinstance(doc["process"]["pid"], int)
-    assert "pid" not in doc["car"]["process"]                    # coerced fine, nothing to preserve
-    assert doc["car"]["process"]["ppid"] == "notanumber"
+    assert doc["car"]["unconverted"] == {"ppid": "notanumber"}   # the pid coerced fine: nothing to preserve
+    assert not {"pid", "ppid"} & set(doc["car"]["process"])
     assert "parent" not in doc["process"] or "pid" not in doc["process"]["parent"]
 
     # ip: a bad address is kept verbatim, the ECS ip field left unset
@@ -186,7 +187,7 @@ def test_coercion_long_ip_boolean_date_success_and_failure():
            "guid": "S1", "source_host": "H", "remote_address": "not-an-ip"}
     _, _, sdoc = pj.project_event(sock, "default")
     assert "ip" not in sdoc.get("destination", {})
-    assert sdoc["car"]["socket"]["remote_address"] == "not-an-ip"
+    assert sdoc["car"]["unconverted"] == {"remote_address": "not-an-ip"}
     good_sock = dict(sock, remote_address="10.0.0.1", guid="S2")
     _, _, sdoc2 = pj.project_event(good_sock, "default")
     assert sdoc2["destination"]["ip"] == "10.0.0.1"
@@ -196,14 +197,19 @@ def test_coercion_long_ip_boolean_date_success_and_failure():
     proc_sig = _process_event(signature_valid=1)
     assert pj.project_event(proc_sig, "default")[2]["process"]["code_signature"]["valid"] is True
 
-    # date: a real ISO timestamp coerces; a garbage one keeps its native home
+    # date: a real ISO timestamp coerces; a garbage one is kept beside the others
     good = {"car_object": "file", "timestamp": "2024-01-01T00:00:00Z", "car_action": "create",
            "guid": "F1", "source_host": "H", "creation_time": "2024-01-01T00:00:00Z"}
     assert pj.project_event(good, "default")[2]["file"]["created"] == "2024-01-01T00:00:00Z"
     bad = dict(good, creation_time="not-a-date", guid="F2")
     _, _, bdoc = pj.project_event(bad, "default")
     assert "created" not in bdoc.get("file", {})
-    assert bdoc["car"]["file"]["creation_time"] == "not-a-date"
+    assert bdoc["car"]["unconverted"] == {"creation_time": "not-a-date"}
+    # a native field has a type too: it is held to it, and written as it
+    moved = dict(good, previous_creation_time="2019-01-28 19:40:32.123", guid="F3")
+    assert pj.project_event(moved, "default")[2]["car"]["file"]["previous_creation_time"] == "2019-01-28T19:40:32.123000Z"
+    never = dict(good, previous_creation_time="never", guid="F4")
+    assert pj.project_event(never, "default")[2]["car"]["unconverted"] == {"previous_creation_time": "never"}
 
 
 def test_no_parseable_timestamp_returns_none():

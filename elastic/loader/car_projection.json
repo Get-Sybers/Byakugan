@@ -2,7 +2,7 @@
  "generated_by": "python -m SSOT.utils.generator.build (from SSOT/model/byakugan.yaml). DO NOT EDIT.",
  "contract": {
   "name": "car-ecs-projection",
-  "version": 3
+  "version": 4
  },
  "constants": {
   "event.kind": "event",

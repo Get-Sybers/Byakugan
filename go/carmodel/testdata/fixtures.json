@@ -2,6 +2,33 @@
  "generated_by": "python -m SSOT.utils.generator.build (from SSOT/model/byakugan.yaml). DO NOT EDIT.",
  "fixtures": [
   {
+   "name": "authentication.a-logon",
+   "valid": true,
+   "class": "Authentication",
+   "row": {
+    "timestamp": "2020-01-01T00:00:10Z",
+    "car_action": "success",
+    "guid": "authentication-HOSTA-Security-21",
+    "source_artefact": "evtx_security",
+    "source_host": "HOSTA",
+    "native": {
+     "EventId": 4624,
+     "EventRecordId": 21,
+     "Channel": "Security",
+     "Computer": "HOSTA",
+     "TargetLogonId": "0x18846",
+     "SubjectLogonId": "0x3e7",
+     "LogonType": "2"
+    },
+    "auth_target": "HOSTA",
+    "target_ad_domain": "CORP",
+    "uid": "S-1-5-18",
+    "user": "HOSTA$",
+    "target_uid": "S-1-5-21-1-2-3-1000",
+    "target_user": "alice"
+   }
+  },
+  {
    "name": "content.a-file-by-its-hash",
    "valid": true,
    "class": "ContentNode",

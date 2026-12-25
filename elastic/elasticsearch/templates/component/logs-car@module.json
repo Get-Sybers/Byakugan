@@ -7,7 +7,7 @@
       "SSOT/model/car/objects/module.yaml",
       "SSOT/model/projection/elasticsearch.yml"
     ],
-    "version": 3
+    "version": 4
   },
   "template": {
     "mappings": {
@@ -20,8 +20,7 @@
                   "type": "keyword"
                 },
                 "fqdn": {
-                  "path": "host.hostname",
-                  "type": "alias"
+                  "type": "keyword"
                 },
                 "hostname": {
                   "path": "host.hostname",
