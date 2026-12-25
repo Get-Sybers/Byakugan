@@ -30,13 +30,14 @@ python -m SSOT.utils.generator.build --check    # fail if one differs, or the sc
 | `elastic/loader/car_models.py` | Python types: a [Pydantic](https://docs.pydantic.dev/) model for each class. Needs pydantic, which nothing that runs in the image does |
 | `elastic/loader/car_projection.json` | the Elastic loader projects rows by it: the header, each object, the relationship, inferred-node and content-node rows, and the row of the lookup index |
 | `elastic/elasticsearch/`, `elastic/kibana/` | the 34 templates of the streams and of the lookup index, and the Byakugan Kibana space, which `byakugan load --setup` applies |
+| `go/internal/rules/*.json` | the Go engine embeds the two files of [relationship rules](#the-relationship-rules), as JSON |
 
 A generated file is never edited: `--check` runs in `make drift` and in CI,
 and fails too on a file in the last two folders that nothing generates.
 
 The layers that are not in the schema yet are still written the older way,
-and are listed below: the relationship rules, the identity registry, the
-superset, and the JSON Schemas. Issue 158 tracks moving each one. What
+and are listed below: the identity registry, the superset, and the JSON
+Schemas. Issue 158 tracks moving each one. What
 Elasticsearch needs that is not about a column or a field stays in one small
 hand-written file, [`projection/elasticsearch.yml`](projection/README.md).
 
@@ -125,6 +126,35 @@ one type; a document id is made from columns the row has.
 [`SSOT/fixtures/`](../fixtures/README.md) holds rows the schema must accept
 and rows it must reject, and `tests/test_schema.py` also holds every row the
 engine builds in the tests to the schema.
+
+### The relationship rules
+
+What folds, what a row inherits, which rows are linked and what the link says
+are data, not code. They are written by hand, in two files that the engine
+embeds:
+
+- [`relationships/relationships.yml`](relationships/relationships.yml): what a
+  row takes from the process or the connection it is linked to, which rows are
+  the same event, the well-known accounts, and the links that are worked out
+  from an identity two rows share. The reasoning behind each rule is in
+  [`docs/CAR-Relations.md`](../../docs/CAR-Relations.md).
+- [`relationships/cascade_relationships.yml`](relationships/cascade_relationships.yml):
+  the verb of each edge, and the facts an edge carries.
+
+What a rule is made of is in the schema: `relationships/rules.yaml`. It is a
+root of its own, not a module of `byakugan.yaml`, which describes rows. The
+words the two share are in `relationships/vocabulary.yaml`, among them the list
+of verbs (`RelationshipVerb`). Each verb is one of ATT&CK's. To use another,
+add it there.
+
+The build holds both files to it with LinkML's own validator, and then checks
+what a shape cannot say. A rule may only name an object, an action, a field or
+an identity that exists. Every action of every object but the process has its
+verb. A mistake reads like this:
+
+```text
+relationships.yml: rule auth_subject_target: target_id is not a field of authentication
+```
 
 ### Where MITRE comes in
 
@@ -312,12 +342,9 @@ generated, drive the relationship and identity layers and are *not*
 regenerated
 — they are the inputs the materialized models are built against:
 
-- [`SSOT/model/relationships/relationships.yml`](../../SSOT/model/relationships/relationships.yml) — the
-  CAR inheritance / dedupe / identity / join rules the enrichment cascade applies.
-- [`SSOT/model/relationships/cascade_relationships.yml`](../../SSOT/model/relationships/cascade_relationships.yml)
-  — maps each cascade edge (owning-process, parent, auth↔session, file→process,
-  thread injection) to a verb in the ATT&CK relationship vocabulary materialized
-  in `superset/relationship-types.yml`.
+- [`relationships/relationships.yml`](relationships/relationships.yml) and
+  [`cascade_relationships.yml`](relationships/cascade_relationships.yml), the
+  [relationship rules](#the-relationship-rules).
 - the IR's `spindle` + `golden` sections ([`go/internal/authoring/ir_sections.go`](../../go/internal/authoring/ir_sections.go)) with the notes in [`SSOT/model/spindle/spindle.yml`](../../SSOT/model/spindle/spindle.yml) — the spindle
   row-identity registry: per artefact, the fields a disk-image row's guid is
   minted from, materialized in `spindle/identity.yml`.

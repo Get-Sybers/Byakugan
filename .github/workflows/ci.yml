@@ -98,6 +98,7 @@ jobs:
       - name: The schema lints, and every file generated from it matches it
         run: |
           python -m linkml.linter.cli SSOT/model/byakugan.yaml
+          python -m linkml.linter.cli SSOT/model/relationships/rules.yaml
           python -m SSOT.utils.generator.build --check
       - name: Spindle identity registry and SSOT/model/spindle snapshot match the code
         run: python -m SSOT.utils.generator.spindle --check

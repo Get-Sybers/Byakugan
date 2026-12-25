@@ -91,7 +91,8 @@ each directory is):
 | a map (the object / action / props / guid of an artefact family), or one of its predicates. Its object, actions and props are the schema's: `gen-ir` refuses any other name, so a new field goes into `SSOT/model/car/objects/` first | `go/internal/authoring/maps_<family>.go`, `go/internal/predicates/predicates_<family>.go` | `make -C go gen-ir` → `python -m SSOT.utils.generator.schema_gen` |
 | which file names route to which maps | `irRoutes` / `irEvtxMaps` in `go/internal/authoring/ir_sections.go` (the pipeline reads them back from the IR) | as above |
 | a row identity (the fields a disk-image row's guid is minted from) | the `spindle` and `golden` sections of `go/internal/authoring/ir_sections.go` (+ the entry's note in `SSOT/model/spindle/spindle.yml`) | `make -C go gen-ir` → `python -m SSOT.utils.generator.snapshots` (→ `SSOT/model/spindle/`) → `python -m SSOT.utils.generator.schema_gen` |
-| the cascade rules, the relationship-verb bridge | `SSOT/model/relationships/relationships.yml`, `SSOT/model/relationships/cascade_relationships.yml` | `python -m SSOT.utils.generator.snapshots` (→ `SSOT/model/relationships/`) |
+| a relationship rule: what folds, what a row inherits, which rows are linked, an edge's verb | `SSOT/model/relationships/relationships.yml`, `cascade_relationships.yml` beside it | `python -m SSOT.utils.generator.build`, which says what is wrong with a rule, then `make regen` (→ `go/internal/rules/`, and the readable model beside the rules) |
+| what a rule may say, or the list of verbs | `SSOT/model/relationships/rules.yaml`, `vocabulary.yaml` beside it | as above |
 | the Artefact Class / Parser Profile seeds | `SSOT/model/schema/classes-seed.yaml`, `SSOT/model/schema/profiles-seed.yaml` | `python -m SSOT.utils.generator.schema_gen` |
 | a source's provenance (tool, parser, URL, what it is derived from) | `DERIVATIONS` in `SSOT/utils/generator/sources_model.py` | nothing — the manifests are built from the maps on demand (every build writes its `sources.yaml`; `python -m SSOT.utils.generator.gen_sources --out DIR` exports the set for reading) |
 | what Elasticsearch needs that is not about a column or a field: the constants on every document, the templates' settings | `SSOT/model/projection/elasticsearch.yml` (hand-written) | `python -m SSOT.utils.generator.build` (→ the loader's projection, `elastic/elasticsearch/`, `elastic/kibana/`) |
@@ -99,8 +100,10 @@ each directory is):
 | a detection rule | `rules/<id>.yml` (+ `PINNED_IDS` in `rules/validate.py`) | `python rules/validate.py` |
 
 Generated — never hand-edited, always committed: `go/internal/ir/ir.json`,
-`SSOT/model/car/`, `SSOT/model/superset/`, `SSOT/model/relationships/`,
-`SSOT/model/spindle/`, `SSOT/model/schema/{classes,mappings,profiles,vocab,wire}/`,
+`go/internal/rules/*.json`, `SSOT/model/superset/`,
+`SSOT/model/relationships/declared.yml` and `derived.yml`,
+`SSOT/model/spindle/` (but `spindle.yml`),
+`SSOT/model/schema/{classes,mappings,profiles,vocab,wire}/`,
 `SSOT/model/schema/conformance.json`, `SSOT/model/schema/constants.yaml`,
 `elastic/elasticsearch/` and `elastic/kibana/`.
 
@@ -182,7 +185,8 @@ of its own; the container is GoDFIR-toolz's `get-sybers/byakugan`.
   canonical JSON, shared by the STIX projection and the spindle row guid) in
   `SSOT/utils/generator/ids.py` and `go/internal/ids`. Import them rather than re-defining.
 - **Data, not code** — the cascade rules (`relationships.yml`), the
-  relationship-verb bridge (`cascade_relationships.yml`), the spindle
+  relationship-verb bridge (`cascade_relationships.yml`), both of the shape
+  the schema gives them (`rules.yaml`), the spindle
   row-identity registry (the IR's `spindle`/`golden` sections, with the notes
   in `spindle.yml`; snapshot `SSOT/model/spindle/`), the source
   manifests (`SSOT.utils.generator.sources_model`, built from the IR) and the schema layers (`SSOT/model/schema/`) are

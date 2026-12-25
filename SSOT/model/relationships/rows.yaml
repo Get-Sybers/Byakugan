@@ -25,6 +25,7 @@ default_range: string
 imports:
 - linkml:types
 - ../car/header
+- vocabulary
 classes:
   Relationship:
     description: 'One edge of a source''s relationship timeline: what one thing did to another, when,
@@ -66,6 +67,7 @@ classes:
       relationship:
         description: 'What the source did to the target: a verb of the ATT&CK relationship vocabulary,
           such as created, loaded or accessed.'
+        range: RelationshipVerb
         annotations:
           ecs_field: car.rel.relationship
           es_type: keyword
@@ -286,11 +288,12 @@ classes:
       kind:
         description: 'What the node is: file_content for bytes known by their hash, user_account for an
           account known by its SID.'
+        range: ContentKind
         annotations:
           ecs_field: car.content.kind
           es_type: keyword
           ecs_note: the node kind the identity declares (relationships.yml derived.identities.<name>.node)
-            — file_content | user_account today; open as identities are added.
+            — file_content | user_account.
       identity_key:
         description: The field the node was made from, such as sha256_hash or sid.
         annotations:
@@ -349,10 +352,3 @@ enums:
         description: Read off a link that enrichment resolved from what the records state.
       derived:
         description: Worked out from a strong identity that two rows share.
-  InferredEnd:
-    description: The end of a relationship that is an inferred node.
-    permissible_values:
-      source:
-        description: The source end is a node no record shows.
-      target:
-        description: The target end is a node no record shows.

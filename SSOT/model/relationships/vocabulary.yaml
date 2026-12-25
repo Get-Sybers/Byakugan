@@ -1,0 +1,73 @@
+# The closed sets of words that the relationship rows (rows.yaml, lookup.yaml) and the rule files
+# (rules.yaml) share.
+#
+# A verb is one of ATT&CK's: tests/test_relationship_rules.py holds the list to the pinned catalogue
+# (superset/relationship-types.yml). To use another one, add it here first.
+
+id: https://github.com/Get-Sybers/Byakugan/model/relationships/vocabulary
+name: car_relationship_vocabulary
+prefixes:
+  linkml: https://w3id.org/linkml/
+  car: https://github.com/Get-Sybers/Byakugan/model/car/
+default_prefix: car
+default_range: string
+imports:
+- linkml:types
+enums:
+  RelationshipVerb:
+    description: What the source of an edge did to its target.
+    permissible_values:
+      accessed:
+        description: Opened or read it, or exercised a handle to it.
+      attempted to authenticate:
+        description: Tried to log on as it.
+      bound to:
+        description: Took a local address and port.
+      connected to:
+        description: Opened a network connection, or took part in one.
+      contained:
+        description: Carried it, as a connection carries a request or a file.
+      created:
+        description: Made it, or started it.
+      deleted:
+        description: Removed it.
+      executed:
+        description: Ran it, as a process runs its image.
+      listed:
+        description: Enumerated it.
+      listened on:
+        description: Waited for connections on it.
+      loaded:
+        description: Mapped it into memory.
+      locked:
+        description: Locked it, or held it back.
+      modified:
+        description: Changed its content, its attributes or its state.
+      requested:
+        description: Asked for it, as a process asks for a logon.
+      retrieved information about:
+        description: Read what it holds, or what is recorded about it.
+      started:
+        description: Set it running.
+      stopped:
+        description: Ended or refused it.
+      terminated:
+        description: Brought its lifetime to an end.
+      unloaded:
+        description: Removed it from memory.
+      unlocked:
+        description: Released its lock.
+  ContentKind:
+    description: What a content node is.
+    permissible_values:
+      file_content:
+        description: Bytes, known by their hash.
+      user_account:
+        description: An account, known by its SID.
+  InferredEnd:
+    description: The end of a relationship that is an inferred node.
+    permissible_values:
+      source:
+        description: The source end is a node no record shows.
+      target:
+        description: The target end is a node no record shows.

@@ -1908,7 +1908,7 @@
      "car": "kind",
      "ecs": "car.content.kind",
      "type": "keyword",
-     "note": "the node kind the identity declares (relationships.yml derived.identities.<name>.node) — file_content | user_account today; open as identities are added."
+     "note": "the node kind the identity declares (relationships.yml derived.identities.<name>.node) — file_content | user_account."
     },
     {
      "car": "identity_key",

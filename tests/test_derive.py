@@ -139,19 +139,6 @@ def test_prefer_field_still_ambiguous_makes_no_edge():
     assert derive.link_edges(events) == []
 
 
-def test_all_derived_verbs_are_attack_vocabulary():
-    """Every verb the derived rules can emit is a real ATT&CK verb — the same
-    typed-edge contract the declared cascade is held to."""
-    from SSOT.utils.generator import build_data_model
-    _, rels = build_data_model.build_superset()
-    vocab = {r["relationship"] for r in rels}
-    verbs = {r["relationship"] for r in derive.rules()["links"]}
-    verbs |= {r["relationship"] for r in derive.rules()["reconstruct"]
-              if r["relationship"] != "spoke_owner"}
-    verbs |= {r["relationship"] for r in derive.rules().get("actors") or []}
-    assert verbs and verbs <= vocab, f"verbs not in ATT&CK vocabulary: {verbs - vocab}"
-
-
 # --------------------------------------------------------------------------- #
 # actor edges: the user dimension, grounded in real SIDs (D3)
 # --------------------------------------------------------------------------- #

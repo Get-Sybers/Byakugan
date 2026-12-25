@@ -126,7 +126,7 @@ def test_vocab_file_matches_car_model():
 
 
 # --------------------------------------------------------------------------- #
-# phase 3 (#132): Identity + Enrichment layers
+# phase 3 (#132): the Identity layer
 # --------------------------------------------------------------------------- #
 def test_identity_registry_validates_in_place():
     """The assembled spindle registry passes the layer's structural gate; the meta-schema exists
@@ -145,36 +145,10 @@ def test_object_id_scopes_match_constants():
     assert [f.as_dict() for f in c._RULES["identity-object-ids"]()] == []
 
 
-def test_enrichment_rules_generated_and_grounded():
-    from SSOT.utils.generator import schema_gen, conform as c
-    doc = yaml.safe_load(open(os.path.join(c.SCHEMA_DIR, "enrichment", "rules.yaml")))
-    rules = doc["rules"]
-    ids = [r["id"] for r in rules]
-    assert len(ids) == len(set(ids))
-    layers = {r["layer"] for r in rules}
-    assert layers == {"inheritance", "dedupe", "identity", "derived", "canonicalisation"}
-    assert all(r["scope"] == "self" and r.get("declared_in") for r in rules)
-    # the three inheritance lanes and the canon_user tables all became rules
-    assert {"inherit-from-owning-process", "inherit-from-parent-process",
-            "inherit-from-owning-flow", "dedupe-fold"} <= set(ids)
-    assert any(i.startswith("canon-user-") for i in ids)
-    # regeneration is byte-identical (also covered by class-regen/conform)
-    assert schema_gen.render_enrichment() == open(
-        os.path.join(c.SCHEMA_DIR, "enrichment", "rules.yaml"), encoding="utf-8").read()
-
-
-def test_enrichment_structure_gate_catches_shape_defects():
-    """enrichment-structure is a real gate: the committed file passes, and a
-    rule stripped of a required field / given an illegal layer is a finding."""
-    from SSOT.utils.generator import conform as c
-    assert [f.as_dict() for f in c._RULES["enrichment-structure"]()] == []
-
-
 def test_layer_registries_ride_the_one_schema_version():
-    """schema-version-lockstep covers the hand-authored identity scope table
-    and the generated enrichment registry — a version bump cannot strand them."""
+    """schema-version-lockstep covers the hand-authored identity scope table: a
+    version bump cannot strand it."""
     from SSOT.utils.generator import conform as c
     from SSOT.utils.stix_export.exchange.objects import EVIDENCE_EXTENSION_VERSION
-    for rel in ("identity/object-ids.yaml", "enrichment/rules.yaml"):
-        doc = yaml.safe_load(open(os.path.join(c.SCHEMA_DIR, *rel.split("/"))))
-        assert str(doc["schema_version"]) == EVIDENCE_EXTENSION_VERSION, rel
+    doc = yaml.safe_load(open(os.path.join(c.SCHEMA_DIR, "identity", "object-ids.yaml")))
+    assert str(doc["schema_version"]) == EVIDENCE_EXTENSION_VERSION

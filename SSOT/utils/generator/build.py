@@ -21,12 +21,14 @@ uses of the two:
     elastic/elasticsearch/                  the templates of every stream and of that index
                                             (elastic_templates.py)
     elastic/kibana/                         the Byakugan Kibana space (kibana_space.py)
+    go/internal/rules/                      the relationship rules, as JSON (rule_files.py)
 
     python -m SSOT.utils.generator.build            write them
     python -m SSOT.utils.generator.build --check    fail if one differs from the schema, if
                                                     one of the last two folders holds a file
                                                     that is not generated, or if the schema
-                                                    breaks one of its own rules
+                                                    breaks one of its own rules, or a
+                                                    relationship rule is not one
 
 A generated file is never edited: `--check` runs in `make drift` and in CI.
 A target's own hints are annotations with that target's prefix (`ecs_`,
@@ -48,7 +50,7 @@ import sys
 import yaml
 from linkml_runtime.utils.schemaview import SchemaView
 
-from SSOT.utils.generator import elastic_templates, kibana_space, row_types
+from SSOT.utils.generator import elastic_templates, kibana_space, row_types, rule_files
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 SCHEMA = os.path.join(ROOT, "SSOT", "model", "byakugan.yaml")
@@ -147,6 +149,7 @@ class Model:
         with open(os.path.join(os.path.dirname(path), "projection", "elasticsearch.yml"), encoding="utf-8") as fh:
             self.elasticsearch: dict = yaml.safe_load(fh)
         self.header = list(self.view.get_class(HEADER_CLASS).attributes)
+        self.rules = rule_files.Rules(os.path.dirname(path))
         self.objects = {}
         for cname, cls in self.view.all_classes().items():
             name = _annotations(cls).get("car_object")
@@ -403,7 +406,7 @@ def problems(model: Model) -> list[str]:
         if len(types) > 1:
             said = "; ".join(f"{t} ({', '.join(sorted(where))})" for t, where in sorted(types.items()))
             found.append(f"{path}: one field in Elasticsearch has one type, and this one is given several: {said}")
-    return found
+    return found + rule_files.problems(model.rules, model)
 
 
 def _range(slot) -> str:
@@ -519,7 +522,8 @@ def go_model(model: Model) -> str:
                       "kinds": {name: kind for name, kind in model.kinds(model.car_db).items()
                                 if name not in model.car_db_key()},
                       "tables": {table: list(model.view.get_class(cname).attributes)
-                                 for table, cname in model.car_db_tables.items()}}}
+                                 for table, cname in model.car_db_tables.items()}},
+           "inherits": {"from_owning_process": model.rules.inherited["from_owning_process"]}}
     return json.dumps(doc, indent=1) + "\n"
 
 
@@ -659,6 +663,7 @@ def outputs(model: Model) -> dict[str, str]:
             row_types.GO_FIXTURES: row_types.fixtures(FIXTURES, model.fixture_class),
             row_types.PYTHON_MODELS: row_types.python_models(model.path),
             PROJECTION: json.dumps(doc, indent=1, ensure_ascii=False) + "\n",
+            **rule_files.files(model.rules),
             **{os.path.join("elastic", *rel.split("/")): text
                for rel, text in {**templates.files(), **kibana_space.files()}.items()}}
 

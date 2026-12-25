@@ -241,9 +241,10 @@ retired, and `tests/test_go_nativeids.py` holds whole builds to the record.
 
 The rules it folds by are data, in
 `SSOT/model/relationships/relationships.yml`. This module has no YAML
-reader, so `python SSOT/utils/generator/go_inputs.py` writes that file as
-`internal/rules/relationships.json`, which is embedded. `make regen` runs it
-and `make drift` checks it. The vectors were recorded from the Python fold
+reader, so `python -m SSOT.utils.generator.build` writes that file as
+`internal/rules/relationships.json`, which is embedded, once it has held it to
+the schema. `make regen` runs it and `make drift` checks it. The vectors were
+recorded from the Python fold
 before it was retired, and `tests/test_go_fold.py` holds whole builds to the
 record.
 

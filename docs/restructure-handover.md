@@ -188,7 +188,7 @@ Built as the design doc describes, in the repository's own layout:
 
 | the design doc's | here |
 | --- | --- |
-| `schema/*.yaml`, one file per module | `SSOT/model/byakugan.yaml` (the root), `car/header.yaml`, `car/objects/<object>.yaml`, `relationships/rows.yaml`, `relationships/lookup.yaml` |
+| `schema/*.yaml`, one file per module | `SSOT/model/byakugan.yaml` (the root), `car/header.yaml`, `car/objects/<object>.yaml`, `relationships/rows.yaml`, `relationships/lookup.yaml`; and `relationships/rules.yaml`, the shape of the rule files |
 | `manual/es/`, what the schema cannot say about a target | `SSOT/model/projection/elasticsearch.yml` |
 | `fixtures/valid`, `fixtures/invalid` | `SSOT/fixtures/` |
 | `tools/build.py` | `SSOT/utils/generator/build.py` (`python -m SSOT.utils.generator.build`, `--check`) |
@@ -287,6 +287,18 @@ Things to know:
   (`go/internal/authoring/model.go`) refuses one that names an object, an action
   or a field the model lacks, or that takes its action from the record as it is.
   Only `tests/test_schema.py` still reads MITRE's own files for the objects.
+- **A relationship rule is held to the schema too.** The rules stay in the two
+  hand-written files, which are data and not a model. `rules.yaml` is a schema of
+  its own that says what a rule is made of, and the build validates both files
+  with LinkML's validator. What a shape cannot say it checks itself
+  (`rule_files.py`): each name a rule uses is one the model has, and each action
+  has its verb. The verbs are an enum in `vocabulary.yaml`, which the row classes
+  use too. The second list of the rules under `SSOT/model/schema/enrichment/` is
+  gone, with its schema and its conformance rule: nothing read it.
+- **Two rows of a logon's edge are one now.** The engine wrote the edge twice
+  when the session a logon opened is the one it was asked from. `tests/golden/`
+  moved for that alone: in the whole content behind all 460 records, the only
+  difference is a row that was the same as another, and the counts of rows.
 - **The fixtures go into a real Elasticsearch** (`scripts/e2e_elastic.py`, step
   F), which takes every valid one, and each stream's mapping there is compared
   with the schema, field for field.
@@ -443,9 +455,9 @@ What stage 3 found:
   written as JSON text, which is the first time the engine decodes text a
   record's field carries. A few million brackets overflowed the stack. The
   decoder now stops at 9,998 levels, where CPython 3.13 raises.
-- **The rule files reach Go quoted.** `go_inputs.py` refuses a YAML key that
-  is not a string, so an unquoted `on:` (which YAML reads as `true`) fails
-  the drift check instead of voiding a rule's scope.
+- **The rule files reach Go quoted.** The build refuses a YAML key that is not
+  a string, so an unquoted `on:` (which YAML reads as `true`) fails the drift
+  check instead of voiding a rule's scope.
 
 What stage 4 found and settled:
 
@@ -761,8 +773,7 @@ must come from generated files instead:
   checked by `make drift`;
 - the rules: `relationships.yml` is done in 150 and
   `cascade_relationships.yml` in 153 (`go/internal/rules/*.json`, written by
-  `python SSOT/utils/generator/go_inputs.py`, which is where the next rule
-  file is added);
+  `python -m SSOT.utils.generator.build` since layer 6);
 - the schema directory (`schemadata`);
 - generated data the engine reads at run time: `wellknown_guid_nodes.json`
   is copied beside the Go code by the same `go_inputs.py` (151). When the
@@ -886,9 +897,9 @@ updated. What is worth knowing afterwards:
   for a failure. All three are fixed (contract version 4), and
   `tests/test_documents_fit.py` holds every document to the templates without a
   cluster. A case that is loaded already has to be loaded again
-  (`elastic/README.md`). Still open: the engine writes that edge twice (layer 6),
-  and a native record nested more than 20 levels deep is refused, which no source
-  here writes.
+  (`elastic/README.md`). The engine writes that edge once since layer 6. Still
+  open: a native record nested more than 20 levels deep is refused, which no
+  source here writes.
 - **A failed `--setup` does not fail a load.** When Elasticsearch refuses a
   template, or Kibana cannot be reached, `load` writes the error in its report
   and still ends with status `ok`, so the documents after it can be stored

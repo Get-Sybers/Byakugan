@@ -1,8 +1,9 @@
 // Package carmodel is Byakugan's data model, for a program outside the engine
 // that writes or reads CAR rows: the header every row carries, the CAR objects
 // with their fields and actions, the columns of the rows that are not an
-// object's (a relationship, an inferred node, a content node), and the shape of
-// a car.db, the SQLite file in which another producer hands over finished CAR.
+// object's (a relationship, an inferred node, a content node), the shape of a
+// car.db, the SQLite file in which another producer hands over finished CAR, and
+// what a row takes from the process it is linked to.
 //
 // The model is generated. car_model.json is written from the schema in
 // SSOT/model/ by `python -m SSOT.utils.generator.build`, and `make drift` fails
@@ -44,6 +45,9 @@ type model struct {
 		Header []string            `json:"header"`
 		Tables map[string][]string `json:"tables"`
 	} `json:"car_db"`
+	Inherits struct {
+		FromOwner []string `json:"from_owning_process"`
+	} `json:"inherits"`
 
 	byName map[string]int
 }
@@ -120,6 +124,12 @@ func Actions(object string) []string {
 // object's: "relationships", "inferred" or "content", as in the name of the
 // file they are written to. It is nil for a name the model does not have.
 func Rows(name string) []string { return clone(load().Rows[name]) }
+
+// InheritedFromOwner returns the columns a row takes from the process it is
+// linked to, where its object has them and they are empty
+// (SSOT/model/relationships/relationships.yml). A producer that links rows
+// itself fills them by the same list as the engine.
+func InheritedFromOwner() []string { return clone(load().Inherits.FromOwner) }
 
 // CarDBKey returns the key of a row in an object's table of a car.db. It is
 // SQLite's own number for the row, not a value of the event.

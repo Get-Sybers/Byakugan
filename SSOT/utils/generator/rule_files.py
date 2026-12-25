@@ -1,0 +1,198 @@
+"""The relationship rules, held to the schema, and written as the Go engine embeds them.
+
+SSOT/model/relationships/ has two files of rules, written by hand: relationships.yml (what folds,
+what a row inherits, which accounts are well known, which rows are linked) and
+cascade_relationships.yml (the verb of each edge, and the facts it carries). `problems()` says what
+is wrong with them:
+
+- their shape, by LinkML's own validator, against rules.yaml beside them;
+- what a shape cannot say: an object, an action or a field that a rule names is one the model has,
+  a rule goes by an identity that is declared, and every action of every object has its verb.
+
+The engine has no YAML reader, so it embeds each file as JSON with the same content in the same
+order: `files()`, which SSOT/utils/generator/build.py writes with everything else.
+"""
+
+from __future__ import annotations
+
+import functools
+import json
+import os
+import re
+
+import yaml
+from linkml.validator import Validator
+from linkml.validator.plugins import JsonschemaValidationPlugin
+from linkml_runtime.utils.schemaview import SchemaView
+
+from SSOT.utils.generator.go_inputs import odd_keys
+
+RELATIONSHIPS, CASCADE = "relationships.yml", "cascade_relationships.yml"
+# each file, the class of rules.yaml it is one of, and the copy the engine embeds
+FILES = {RELATIONSHIPS: ("RelationshipRules", os.path.join("go", "internal", "rules", "relationships.json")),
+         CASCADE: ("CascadeRules", os.path.join("go", "internal", "rules", "cascade_relationships.json"))}
+NATIVE = "native."
+# what an event has for the engine to link it by, besides its columns and what a car.db's header has
+ENGINE_KEYS = {"owning_guid_native"}
+
+
+@functools.lru_cache(maxsize=None)
+def _validator(schema: str) -> Validator:
+    return Validator(schema, validation_plugins=[JsonschemaValidationPlugin(closed=True)])
+
+
+class Rules:
+    """Both files, of the model in a directory."""
+
+    def __init__(self, folder: str):
+        self.folder = os.path.join(folder, "relationships")
+        self.docs = {}
+        for name in FILES:
+            with open(os.path.join(self.folder, name), encoding="utf-8") as fh:
+                self.docs[name] = yaml.safe_load(fh)
+
+    @property
+    def inherited(self) -> dict:
+        return self.docs[RELATIONSHIPS]["inheritance"]
+
+
+def files(rules: Rules) -> dict[str, str]:
+    """{path below the repository's root: the text} of the copies the engine embeds."""
+    return {target: json.dumps(rules.docs[name], indent=1) + "\n" for name, (_, target) in FILES.items()}
+
+
+def problems(rules: Rules, model) -> list[str]:
+    """Everything that is wrong with the two files, over the model (build.Model)."""
+    schema = os.path.join(rules.folder, "rules.yaml")
+    found = [problem for name, doc in rules.docs.items() for problem in odd_keys(doc, name)]
+    found = found or [f"{name}: {result.message}" for name, (cname, _) in FILES.items()
+                      for result in _validator(schema).validate(rules.docs[name], cname).results]
+    if found:
+        return found                  # a file of another shape cannot be read any further
+    names = _Names(model)
+    names.relationships(rules.docs[RELATIONSHIPS])
+    names.cascade(rules.docs[CASCADE], list(SchemaView(schema).get_enum("SpecialEdge").permissible_values))
+    return names.found
+
+
+class _Names:
+    """The names of the model, and what the rules say that is not one of them."""
+
+    def __init__(self, model):
+        self.columns = {obj: {*model.header, *model.fields(obj)} - {"native"} for obj in model.objects}
+        self.actions = {obj: model.actions(obj) for obj in model.objects}
+        self.keys = {*model.car_db, *ENGINE_KEYS}
+        self.found: list[str] = []
+
+    def say(self, where: str, what: str) -> None:
+        self.found.append(f"{where}: {what}")
+
+    def known(self, where: str, objects: list[str], name: str) -> None:
+        """`name` is a column of one of the objects, or a key of the native record."""
+        if not name.startswith(NATIVE) and not any(name in self.columns[obj] for obj in objects):
+            self.say(where, f"{name} is not a field of {' or '.join(objects) if len(objects) < 4 else 'any such object'}")
+
+    def scope(self, where: str, on: str) -> list[str]:
+        """The objects a rule is for: those `on` names. A name the model lacks is reported."""
+        if on == "spokes":
+            return [obj for obj in self.columns if obj != "process"]
+        obj, _, action = on.partition("/")
+        if obj not in self.columns:
+            self.say(where, f"{obj} is not an object")
+            return []
+        if action and action not in self.actions[obj]:
+            self.say(where, f"{action} is not an action of {obj}")
+        return [obj]
+
+    def relationships(self, doc: dict) -> None:
+        everywhere, inherits = list(self.columns), doc["inheritance"]
+        for name in inherits["from_owning_process"]:
+            self.known(f"{RELATIONSHIPS}: inheritance.from_owning_process", ["process"], name)
+        for name, fills in inherits["from_parent_process"].items():
+            for column in (name, fills):
+                self.known(f"{RELATIONSHIPS}: inheritance.from_parent_process", ["process"], column)
+        for name, source in inherits["from_owning_flow"].items():
+            self.known(f"{RELATIONSHIPS}: inheritance.from_owning_flow", ["http", "file"], name)
+            self.known(f"{RELATIONSHIPS}: inheritance.from_owning_flow", ["flow"], source)
+        for name in doc["dedupe"]["key"]:
+            if name != "car_object":
+                self.known(f"{RELATIONSHIPS}: dedupe.key", everywhere, name)
+        self.derived(doc["derived"], everywhere)
+
+    def derived(self, doc: dict, everywhere: list[str]) -> None:
+        identities = doc["identities"]
+        for name, spec in identities.items():
+            where, content = f"{RELATIONSHIPS}: identity {name}", spec["kind"] == "content"
+            for key in ("node", "fields"):
+                if content != (key in spec):
+                    self.say(where, f"content has its `{key}`" if content else f"`{key}` is for content")
+            if content and "guid_form" in spec:
+                self.say(where, "`guid_form` is for an instance")
+            for column in [*spec.get("fields", ()), *spec.get("properties", ())]:
+                self.known(where, everywhere, column)
+            for pattern in spec.get("accept", ()):
+                try:
+                    re.compile(pattern)
+                except re.error as e:
+                    self.say(where, f"{pattern} is not a pattern: {e}")
+        names = [rule["name"] for kind in ("actors", "links", "reconstruct") for rule in doc[kind]]
+        for name in sorted({n for n in names if names.count(n) > 1}):
+            self.say(RELATIONSHIPS, f"two rules are called {name}")
+        for kind in ("actors", "links", "reconstruct"):
+            for rule in doc[kind]:
+                where = f"{RELATIONSHIPS}: rule {rule['name']}"
+                if rule["identity"] not in identities:
+                    self.say(where, f"{rule['identity']} is not an identity")
+                elif kind == "links" and identities[rule["identity"]]["kind"] != "content" and "join" not in rule:
+                    self.say(where, f"{rule['identity']} is not content, so the rule says where each end holds it (`join`)")
+                getattr(self, kind)(where, rule)
+
+    def actors(self, where: str, rule: dict) -> None:
+        scope = self.scope(where, rule["on"])
+        for column in [*rule["source"], *rule.get("target_source", ())] if scope else ():
+            self.known(where, scope, column)
+
+    def links(self, where: str, rule: dict) -> None:
+        for end in ("source", "target"):
+            for obj in self.scope(where, rule[end]):
+                for paths in (rule.get("join"), rule.get("prefer")):
+                    if paths:
+                        self.known(where, [obj], paths[end])
+
+    def reconstruct(self, where: str, rule: dict) -> None:
+        scope = self.scope(where, rule["on"])
+        node = self.scope(where, rule["node"])
+        for path in [rule["reference"], rule.get("unless_linked"), *rule["properties"].values()]:
+            if path and path not in self.keys and scope:
+                self.known(where, scope, path)
+        for column in rule["properties"] if node else ():
+            self.known(where, node, column)
+        if observed := rule.get("observed"):
+            self.scope(where, observed["object"])
+            self.known(where, scope, observed["field"])
+
+    def cascade(self, doc: dict, edges: list[str]) -> None:
+        verbs = doc["spoke_owner"]
+        for obj, by_action in verbs.items():
+            for action in by_action:
+                if obj in self.actions and action not in self.actions[obj]:
+                    self.say(f"{CASCADE}: spoke_owner.{obj}", f"{action} is not an action of {obj}")
+        for obj, actions in self.actions.items():
+            missing = [action for action in actions if action not in verbs.get(obj, ())]
+            if missing and obj != "process":
+                self.say(f"{CASCADE}: spoke_owner.{obj}", f"no verb for {', '.join(missing)}")
+        for obj in verbs:
+            if obj not in self.columns or obj == "process":
+                self.say(f"{CASCADE}: spoke_owner", f"{obj} is not an object that a process can own a row of")
+        if sorted(doc["edges"]) != sorted(edges):
+            self.say(f"{CASCADE}: edges", f"it has {', '.join(sorted(doc['edges']))}; the engine's are {', '.join(sorted(edges))}")
+        for on, facts in doc["association_properties"].items():
+            where = f"{CASCADE}: association_properties.{on}"
+            if on.startswith("edge:"):
+                scope = list(self.columns)
+                if on.removeprefix("edge:") not in edges:
+                    self.say(where, "the engine has no such edge")
+            else:
+                scope = self.scope(where, on)
+            for source in [s for sources in facts.values() for s in sources] if scope else ():
+                self.known(where, scope, source)

@@ -40,14 +40,6 @@ def _read(car_dir, name: str = _FILE) -> str:
         return fh.read()
 
 
-def test_go_embeds_the_hand_written_cascade_rules():
-    proc = subprocess.run([sys.executable, os.path.join("SSOT", "utils", "generator", "go_inputs.py"),
-                           "--check"], cwd=_REPO, capture_output=True, text=True)
-    assert proc.returncode == 0, proc.stdout + proc.stderr
-    with open(os.path.join(_REPO, "go", "internal", "rules", "cascade_relationships.json"), encoding="utf-8") as fh:
-        assert json.load(fh) == published.cascade_rules()
-
-
 @pytest.mark.parametrize("case", _DOC["cases"], ids=lambda c: c["name"])
 def test_binary_reproduces_vectors(case, tmp_path):
     proc = _go_relationships(port_sources.lines(case["events"]), str(tmp_path))

@@ -312,6 +312,18 @@ All notable changes are documented here, following
 
 ### Changed
 
+- The schema says what a relationship rule is made of
+  (`SSOT/model/relationships/rules.yaml`), and the build holds the two rule files
+  to it. It also fails on a rule that names an object, an action or a field the
+  model does not have, and on an action that has no verb. The verbs are a closed
+  list (`RelationshipVerb`), each of them ATT&CK's, and a relationship row and
+  the generated Go and Python types have that list. The same command writes the
+  engine's copies of the rules. Removed: `enrichment-rule.schema.json` and
+  `enrichment/rules.yaml` under `SSOT/model/schema/`, which listed the rules a
+  second time, and their conformance rule.
+- A row that is linked to its process also takes the process's `uid`, where its
+  object has one and the source gave none. Anamnesis inherits by this list
+  already, and the shared Go module gives it (`carmodel.InheritedFromOwner`).
 - The Go enrichment renders a row's native record once for its three
   identifier lifts, and runs each pattern only on text that could match it.
   The results are the same; enrichment of a large source takes about half
@@ -394,6 +406,9 @@ All notable changes are documented here, following
 
 ### Fixed
 
+- The edge from a logon to its session is written once when the session it opened
+  is the one it was asked from, as when a service of the system starts another. It
+  was written twice, the same both times.
 - **Elasticsearch takes the rows it refused**: every Windows logon (4624 and
   4625), Zeek DNS queries, the processes of a memory image that have a SID, and
   its UDP sockets. It refuses a document that writes to a field alias, and the

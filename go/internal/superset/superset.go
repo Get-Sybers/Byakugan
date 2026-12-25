@@ -367,14 +367,15 @@ func nativeEdges(ev *pyjson.Object, object pyjson.Value, native *pyjson.Object) 
 }
 
 // sessionEdges is the edges from an authentication to the session it opened
-// and the session it was asked from.
+// and the session it was asked from. When the two are one session, a service
+// of the system starting another, there is one edge.
 func sessionEdges(ev *pyjson.Object, object pyjson.Value, native *pyjson.Object) ([]link, error) {
 	guid := get(ev, "guid")
 	var links []link
 	// the keys enrichment links the sessions under: the guid, and how sure
 	for _, keys := range [][2]string{{"target_session_guid", "target_session_link"}, {"subject_session_guid", "subject_session_link"}} {
 		session := get(native, keys[0])
-		if !other(session, guid) {
+		if !other(session, guid) || (len(links) > 0 && record.PyEq(session, links[0].to.guid)) {
 			continue
 		}
 		verb, err := edgeVerb("auth_session")
