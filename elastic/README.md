@@ -6,7 +6,7 @@ header column and each field of an object goes is written on it in the schema
 of the CAR → ECS contract is in [`SSOT/model/projection/`](../SSOT/model/projection/README.md).
 `python -m SSOT.utils.generator.build` writes the objects' projection
 (`loader/car_projection.json`), and
-`python SSOT/model/projection/render_elastic.py` renders the tree from it;
+`python -m SSOT.utils.generator.render_elastic` renders the tree from it;
 neither is edited here. It is laid out
 the way DX_DFIR's own `elastic/` tree is — *configuration as data*: templates by
 kind, a Kibana space as a directory — so the same walk deploys either.
@@ -154,9 +154,9 @@ DX_DFIR checkout; the image imports it.
 
 ```sh
 python -m SSOT.utils.generator.build                      # the objects' projection, from the schema
-python SSOT/model/projection/validate.py                  # the contract is in step with the CAR model
-python SSOT/model/projection/render_elastic.py            # rewrite templates/ and dashboards/
-python SSOT/model/projection/render_elastic.py --check    # CI: byte-compare against a fresh render
+python -m SSOT.utils.generator.validate_elastic                  # the contract is in step with the CAR model
+python -m SSOT.utils.generator.render_elastic            # rewrite templates/ and dashboards/
+python -m SSOT.utils.generator.render_elastic --check    # CI: byte-compare against a fresh render
 pytest -q tests/test_projection_contract.py tests/test_kibana_assets.py
 ```
 

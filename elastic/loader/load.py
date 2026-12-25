@@ -401,7 +401,7 @@ def push_all(es_url: str, streams: dict, headers: dict, context: ssl.SSLContext 
 
 
 # --------------------------------------------------------------------------- #
-# Setup: the rendered elastic/ config tree (SSOT/model/projection/render_elastic.py)
+# Setup: the rendered elastic/ config tree (SSOT/utils/generator/render_elastic.py)
 # — templates/component + templates/index + templates/lookup PUT in that order,
 # then the Kibana spaces: every dashboards/<id>/space.json created (or updated
 # when a field differs) and that directory's *.ndjson imported into it as ONE

@@ -676,11 +676,10 @@ def _row_gate() -> Iterator[Finding]:
 @rule("elastic-contract")
 def _elastic_contract() -> Iterator[Finding]:
     """The ECS projection contract validates against the CAR model
-    (SSOT/model/projection/validate.py) — the Object Model side of the served
+    (SSOT/utils/generator/validate_elastic.py) — the Object Model side of the served
     store, run as a conform rule so ONE command proves the whole authority."""
     import subprocess
-    proc = subprocess.run([sys.executable,
-                           os.path.join(_ROOT, "SSOT", "model", "projection", "validate.py")],
+    proc = subprocess.run([sys.executable, os.path.join(_HERE, "validate_elastic.py")],
                           capture_output=True, text=True)
     if proc.returncode != 0:
         yield Finding(object_id="SSOT/model/projection", rule="elastic-contract",
@@ -690,13 +689,11 @@ def _elastic_contract() -> Iterator[Finding]:
 @rule("elastic-rendered")
 def _elastic_rendered() -> Iterator[Finding]:
     """The rendered elastic/ tree byte-matches a regeneration from the contract
-    (SSOT/model/projection/render_elastic.py --check: the component/index templates
+    (SSOT/utils/generator/render_elastic.py --check: the component/index templates
     and the Byakugan Kibana space) — the wire-format rule applied to the
     served-store artifacts."""
     import subprocess
-    proc = subprocess.run([sys.executable,
-                           os.path.join(_ROOT, "SSOT", "model", "projection",
-                                        "render_elastic.py"), "--check"],
+    proc = subprocess.run([sys.executable, os.path.join(_HERE, "render_elastic.py"), "--check"],
                           capture_output=True, text=True)
     if proc.returncode != 0:
         yield Finding(object_id="elastic", rule="elastic-rendered",

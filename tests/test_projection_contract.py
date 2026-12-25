@@ -1,27 +1,26 @@
 """The CAR->ECS projection contract stays in step with the CAR model.
 
-Thin: the contract's own validator (validate.py) does the work; these tests
+Thin: the contract's own validator (validate_elastic.py) does the work; these tests
 invoke it as the repo's checks do, and prove it actually catches drift.
 """
-import importlib.util
+import importlib
 import pathlib
 import subprocess
 import sys
 
-HERE = pathlib.Path(__file__).resolve().parent.parent / "SSOT" / "model" / "projection"
+REPO = pathlib.Path(__file__).resolve().parent.parent
 
 
 def _validator():
-    spec = importlib.util.spec_from_file_location("car_ecs_validate", HERE / "validate.py")
-    assert spec is not None and spec.loader is not None, "could not load validate.py as a module"
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+    """A fresh copy of the module: a test changes what it loaded."""
+    name = "SSOT.utils.generator.validate_elastic"
+    sys.modules.pop(name, None)
+    return importlib.import_module(name)
 
 
 def test_validate_cli_passes():
-    r = subprocess.run([sys.executable, str(HERE / "validate.py")],
-                       capture_output=True, text=True, check=False)
+    r = subprocess.run([sys.executable, "-m", "SSOT.utils.generator.validate_elastic"],
+                       capture_output=True, text=True, check=False, cwd=str(REPO))
     assert r.returncode == 0, r.stdout + r.stderr
     assert "car-ecs projection OK" in r.stdout
 
@@ -29,8 +28,8 @@ def test_validate_cli_passes():
 def test_render_elastic_check_passes():
     """elastic/ (component/index templates, the Byakugan Kibana space) is
     committed output — --check re-renders to memory and must find it in sync."""
-    r = subprocess.run([sys.executable, str(HERE / "render_elastic.py"), "--check"],
-                       capture_output=True, text=True, check=False)
+    r = subprocess.run([sys.executable, "-m", "SSOT.utils.generator.render_elastic", "--check"],
+                       capture_output=True, text=True, check=False, cwd=str(REPO))
     assert r.returncode == 0, r.stdout + r.stderr
     assert "OK" in r.stdout
 

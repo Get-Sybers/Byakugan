@@ -15,7 +15,7 @@ ForensicArtifacts catalogues are submodules, fetched with their own licences.
 
 The node (the last 12 hex digits) of every version-1 GUID in two published
 GUID tables. `go/internal/nativeids` reads it to tell a hardware MAC from the
-node of a published constant. Rebuilt by `SSOT/model/ingest_wellknown_guids.py`
+node of a published constant. Rebuilt by `SSOT/utils/import/wellknown_guids.py`
 from a checkout of each source; neither source is redistributed, only the
 node set derived from them.
 

@@ -17,7 +17,7 @@ spells identity fields itself, so the registry and the maps cannot drift
 `python -m SSOT.utils.generator.spindle --check`, which also re-mints every golden vector
 the IR pins). The resolved, materialized snapshot is
 `SSOT/model/spindle/identity.yml`; the shape of a spindle row is
-`SSOT/model/spindle/record.yml` (both `python SSOT/model/generate.py`).
+`SSOT/model/spindle/record.yml` (both `python -m SSOT.utils.generator.snapshots`).
 
 ## The recipe
 
@@ -86,7 +86,7 @@ An entry's identity fields, rendering, names or golden sample change
 **only** with a `version` bump: edit the entry in `ir_sections.go`, bump
 its version, re-pin its golden vector there (`spindle --check` prints the
 guid the recipe now yields), `make -C go gen-ir`, regenerate
-`SSOT/model/spindle/` (`python SSOT/model/generate.py`), commit the snapshot
+`SSOT/model/spindle/` (`python -m SSOT.utils.generator.snapshots`), commit the snapshot
 (`golden.yml` included); every guid of that entry re-mints, so existing
 stores are rebuilt (`--batch --force`).
 `python -m SSOT.utils.generator.spindle --check` (and the generator itself) refuse an

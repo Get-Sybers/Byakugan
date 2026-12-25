@@ -1,6 +1,6 @@
 # Ingest pipeline: ForensicArtifacts
 
-**Code:** `SSOT/model/ingest_forensicartifacts.py` ·
+**Code:** `SSOT/utils/import/forensicartifacts.py` ·
 **Source:** `SSOT/model/sources/forensicartifacts/` (submodule) ·
 **Output:** `SSOT/model/sources/forensicartifacts.index.json` (committed, canonical)
 
@@ -27,9 +27,9 @@ consults it, and the committed index is canonical.
 
 ```text
 bump pin        git -C SSOT/model/sources/forensicartifacts fetch && git -C SSOT/model/sources/forensicartifacts checkout <new>
-regenerate      python SSOT/model/ingest_forensicartifacts.py
+regenerate      python SSOT/utils/import/forensicartifacts.py
 review          the index.json diff is the reviewable surface of the upstream change
-gate            python SSOT/model/ingest_forensicartifacts.py --check
+gate            python SSOT/utils/import/forensicartifacts.py --check
 ```
 
 `--check` regenerates in memory and byte-compares against the committed

@@ -1,7 +1,7 @@
 name: elastic-e2e
 
 # The live-Elasticsearch end-to-end gate (epic #99 phase 8): proves the
-# rendered elastic/ tree (SSOT/model/projection/render_elastic.py) and
+# rendered elastic/ tree (SSOT/utils/generator/render_elastic.py) and
 # elastic.loader.load against a REAL Elasticsearch + Kibana — see
 # scripts/e2e_elastic.py's module docstring for the 5 steps. The cluster is a
 # throwaway pair of docker.elastic.co containers started here with plain
@@ -12,14 +12,18 @@ name: elastic-e2e
 # identity calls below (kibana_system's password, the least-privilege
 # byakugan_loader user + logs_car_writer role) are exactly the ones DX_DFIR's
 # dxdfir_stack role makes on deploy.
-# Path-filtered: only runs when the contract, the rendered tree, the engine
-# or the gate itself changes; always runnable by hand via workflow_dispatch.
+# Path-filtered: only runs when the contract (the schema, and what is left in
+# SSOT/model/projection/), the rendered tree, the engine, the generators or
+# the gate itself changes; always runnable by hand via workflow_dispatch.
 
 on:
   workflow_dispatch:
   pull_request:
     paths:
       - elastic/**
+      - SSOT/model/byakugan.yaml
+      - SSOT/model/car/**
+      - SSOT/model/relationships/rows.yaml
       - SSOT/model/projection/**
       - go/**
       - SSOT/utils/generator/**
@@ -31,6 +35,9 @@ on:
     branches: [main, SSOT]
     paths:
       - elastic/**
+      - SSOT/model/byakugan.yaml
+      - SSOT/model/car/**
+      - SSOT/model/relationships/rows.yaml
       - SSOT/model/projection/**
       - go/**
       - SSOT/utils/generator/**

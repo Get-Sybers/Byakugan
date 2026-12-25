@@ -123,7 +123,7 @@ def _field_ok(field: str, fields: set[str]) -> bool:
 
 
 def test_rendered_kibana_bundle_exists():
-    assert BUNDLES, f"no *.ndjson under {DASHBOARDS_DIR} -- run python SSOT/model/projection/render_elastic.py"
+    assert BUNDLES, f"no *.ndjson under {DASHBOARDS_DIR} -- run python -m SSOT.utils.generator.render_elastic"
 
 
 def test_the_byakugan_space_is_rendered():

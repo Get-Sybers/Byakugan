@@ -16,10 +16,13 @@ assembled. This folder holds the tools that work on it.
 | `schemadata.py` | finds the `SSOT/model/schema/` directory at run time | imported |
 | `go_inputs.py` | writes the files the Go engine embeds beside the Go code: the two hand-written rule files as JSON (`go/internal/rules/relationships.json` and `cascade_relationships.json`), because the engine module has no YAML reader, a copy of the well-known GUID nodes (`go/internal/nativeids/wellknown_guid_nodes.json`), and the pinned MITRE CAR analytics, cut down to what the behaviour layer reads (`go/internal/analytics/car_analytics.json`) | `python SSOT/utils/generator/go_inputs.py` (`--check` verifies without writing); it stands alone and has no link in `byakugan/` |
 | `sigma_fields.py` | writes the map from a Sigma rule's field to the CAR columns the engine's own maps put it in, for each object (`go/internal/sigma/sigma_fields.json`) | `python SSOT/utils/generator/sigma_fields.py` (`--check` verifies without writing); run by path |
-| `spindle.py` | assembles the row-identity registry from the IR's `spindle` and `golden` sections and the notes in `SSOT/model/spindle/spindle.yml`, checks it against the maps, the model and the vectors the IR pins, and writes its snapshot (`SSOT/model/spindle/identity.yml`, `record.yml`, `golden.yml`) | `python -m SSOT.utils.generator.spindle` (`--check` verifies without writing); `SSOT/model/generate.py` |
+| `spindle.py` | assembles the row-identity registry from the IR's `spindle` and `golden` sections and the notes in `SSOT/model/spindle/spindle.yml`, checks it against the maps, the model and the vectors the IR pins, and writes its snapshot (`SSOT/model/spindle/identity.yml`, `record.yml`, `golden.yml`) | `python -m SSOT.utils.generator.spindle` (`--check` verifies without writing); `SSOT/utils/generator/snapshots.py` |
 | `mappings/` | reads the engine's maps, routing table and EVTX family back from `go/internal/ir/ir.json`, as data the generators can walk. It runs no map | imported |
 | `ids.py` | the id recipe as the registry and its golden vectors state it: the namespaces, canonical JSON, and `mint`. The engine's own is `go/internal/ids`, and both are pinned by the same vectors | imported by `spindle.py` and `conform.py` |
-| `l1physical_ddl.py` | renders the L1-physical registry's DDL from its column definitions (`go/l1physical/schema.sql`, which the Go module embeds) | `python -m SSOT.utils.generator.l1physical_ddl` (`--check` verifies without writing); `SSOT/model/generate.py` |
+| `l1physical_ddl.py` | renders the L1-physical registry's DDL from its column definitions (`go/l1physical/schema.sql`, which the Go module embeds) | `python -m SSOT.utils.generator.l1physical_ddl` (`--check` verifies without writing); `SSOT/utils/generator/snapshots.py` |
+| `validate_elastic.py` | holds the CAR to ECS projection to the model: what the schema generates (`elastic/loader/car_projection.json`) and what is still hand-written in `SSOT/model/projection/` (`conventions.yml`, `rel_lookup.yml`). Needs only pyyaml | `python -m SSOT.utils.generator.validate_elastic`; part of `make drift` |
+| `render_elastic.py` | renders the repo-root `elastic/` tree from the same inputs: the 17 component templates, the 16 index templates, the lookup index and the Kibana space. Needs only pyyaml | `python -m SSOT.utils.generator.render_elastic` (`--check` verifies without writing; part of `make drift`) |
+| `snapshots.py` | writes the snapshots under `SSOT/model/` that are still generated from the pinned sources and the rule files: the superset, the readable relationship model, the spindle files, and the L1-physical DDL | `python -m SSOT.utils.generator.snapshots` (`--check` writes nothing and fails on a snapshot of the superset or of the relationship model that differs; part of `make drift`) |
 
 The engine is Go, and none of them imports it or runs it. What they need of
 the engine they take from what the engine writes (`ir.json`) or from the model's own files:
@@ -101,6 +104,15 @@ reader and writer, the object helpers and the configuration), so these files
 are reached through links in `stix_export/exchange/`. `import` is a Python
 keyword: this folder cannot be named in an `import` statement, so anything
 here is run by path or reached through such a link.
+
+Two scripts refresh source data that is committed under
+`SSOT/model/sources/`, from an upstream checkout. They are run by path, by
+hand, when the upstream changes:
+
+| file | what it does | how it is used |
+| --- | --- | --- |
+| `wellknown_guids.py` | rebuilds `SSOT/model/sources/wellknown_guid_nodes.json`, the well-known GUID nodes the engine recognises, from two upstream checkouts | `python SSOT/utils/import/wellknown_guids.py --guidmapping DIR --win32json DIR` (`--check` verifies without writing) |
+| `forensicartifacts.py` | rebuilds `SSOT/model/sources/forensicartifacts.index.json`, the index of the pinned ForensicArtifacts definitions | `python SSOT/utils/import/forensicartifacts.py` (`--check` verifies without writing) |
 
 `detections_sigma/` reads detection rules written elsewhere:
 

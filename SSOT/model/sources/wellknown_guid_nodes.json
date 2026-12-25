@@ -1,6 +1,6 @@
 {
  "format": 1,
- "generated_by": "SSOT/model/ingest_wellknown_guids.py",
+ "generated_by": "SSOT/utils/import/wellknown_guids.py",
  "what": "the node (last 12 hex digits) of every version-1-shaped GUID in the well-known corpora: a node listed here minted a published constant, so it is never an evidence host's hardware MAC",
  "generated_from": [
   {

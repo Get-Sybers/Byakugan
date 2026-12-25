@@ -32,7 +32,7 @@ repos.
 
 One table, `spindle`, keyed per-asset. The DDL byakugan owns is
 [`../go/l1physical/schema.sql`](../go/l1physical/schema.sql), emitted by
-`python SSOT/model/generate.py` from the single renderer
+`python -m SSOT.utils.generator.snapshots` from the single renderer
 [`go/l1physical`](../go/l1physical) `render_ddl` — the source
 of truth the Go module embeds and the Python reader reads (drift-gated, like the
 spindle snapshot).

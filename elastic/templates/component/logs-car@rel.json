@@ -1,7 +1,7 @@
 {
   "_meta": {
     "contract": "car-ecs-projection",
-    "generated_by": "python SSOT/model/projection/render_elastic.py",
+    "generated_by": "python -m SSOT.utils.generator.render_elastic",
     "recompute_on": "any change to the schema (SSOT/model/car/, SSOT/model/relationships/rows.yaml) or to the projection (conventions.yml, rel_lookup.yml)",
     "source": [
       "SSOT/model/projection/conventions.yml",

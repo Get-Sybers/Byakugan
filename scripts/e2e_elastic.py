@@ -24,7 +24,7 @@ Six steps, run in order against one namespace:
      `car-timeline-dashboard` saved object was imported INTO that space.
   C. Prove the CAR-name field ALIASES are live: a term query on
      `car.process.command_line` (an Elasticsearch field alias onto
-     `process.command_line` — see `SSOT/model/projection/render_elastic.py`)
+     `process.command_line` — see `SSOT/utils/generator/render_elastic.py`)
      finds the one process row seeded with it; a `logs-car.rel-*` document
      carries `car.rel.relationship`.
   C2. The native relationship JOIN, live: `FROM logs-car.process-<ns> | LOOKUP
