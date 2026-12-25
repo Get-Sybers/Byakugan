@@ -13,10 +13,10 @@ stack of this repo's own) can run, since this sandbox has no Docker daemon.
 
 Six steps, run in order against one namespace:
 
-  A. Materialise a small, honest CAR tree — 2 sources, run through the ACTUAL
-     engine surfaces (`byakugan.store.CarStore`, `byakugan.superset.build_from_events`,
-     `byakugan.derive.derive` — the exact sequence `byakugan/pipeline.py`'s own
-     `_process_one` runs), never hand-built JSON pretending to be one.
+  A. Materialise a small, honest CAR tree — 2 sources, written by the engine
+     itself (`byakugan-parse store-export`, then `relationships --derive`: the
+     sequence a build runs once its rows are enriched), never hand-built JSON
+     pretending to be one.
   B. First load, push mode, as the `elastic` superuser: `--setup` (templates +
      the Kibana space) + a genuine push; assert per-stream created == bundled,
      every stream verified, the composed `logs-car-process` index template
@@ -40,7 +40,7 @@ Six steps, run in order against one namespace:
      proves both idempotency (100% already_present against a live cluster)
      and that this identity's narrower grant is sufficient for the
      steady-state path.
-  E. `byakugan.timeline.build_timeline` (local) vs `--elastic` (the same
+  E. The engine's timeline of the local tree vs `--elastic` (the same
      namespace) — byte-compare `timeline.jsonl`.
 
 `--offline-selftest` runs only step A plus the LOCAL half of step E (build
@@ -74,8 +74,11 @@ import sys
 import tempfile
 import uuid
 
-from byakugan import derive, store, superset, timeline
+from byakugan import tree
 from byakugan.elastic import load
+
+# the engine's timeline starts the Elasticsearch reader with this interpreter
+os.environ.setdefault("BYAKUGAN_PYTHON", sys.executable)
 
 # --------------------------------------------------------------------------- #
 # The fixture: 2 sources, replicated (not imported) from tests/test_load.py's
@@ -117,9 +120,9 @@ def _make_events(host: str, prefix: str, seeded_command_line: str | None) -> lis
          "source_artefact": "evtx_sysmon", "link_confidence": "definitive",
          "exe": "explorer.exe", "command_line": r"C:\Windows\explorer.exe",
          "image_path": r"C:\Windows\explorer.exe"},
-        # process: the child — create WITH a parent link (superset.edges_from_events
-        # -> a declared "parent_process" edge parent--created-->child) and a
-        # sha256_hash shared with the file row below (-> derive.py's
+        # process: the child — create WITH a parent link (-> a declared
+        # "parent_process" edge parent--created-->child) and a sha256_hash
+        # shared with the file row below (-> the derived pass's
         # process_image_content DERIVED edge, class=derived, method=shared_hash).
         # The FIRST source's child also carries the seeded command_line step C
         # searches for via the car.process.command_line alias.
@@ -138,7 +141,7 @@ def _make_events(host: str, prefix: str, seeded_command_line: str | None) -> lis
          "file_path": image_path, "file_name": f"{prefix}payload.exe", "sha256_hash": sha256},
         # authentication: names the logon session it opened by LUID, native
         # (target_session_guid — not a CAR schema field, so it lives in the
-        # header's own native bag, same as superset.edges_from_events reads it).
+        # header's own native bag, where the engine reads it).
         {"car_object": "authentication", "car_action": "success", "guid": f"{prefix}A-1",
          "source_host": host, "timestamp": "2024-01-01T00:00:03Z",
          "source_artefact": "evtx_security", "link_confidence": "definitive",
@@ -158,13 +161,12 @@ def _make_events(host: str, prefix: str, seeded_command_line: str | None) -> lis
 
 def build_tree(work_dir: str, marker: str) -> tuple[str, dict]:
     """Step A: a materialised CAR tree over N_SOURCES synthetic sources,
-    through the ACTUAL engine surfaces — CarStore.export_jsonl, then
-    superset.build_from_events, then derive.derive re-exporting both
-    relationship classes over the SAME in-memory events/store — exactly the
-    sequence byakugan/pipeline.py's own `_process_one` runs (CarStore export,
-    then `superset.build_from_events`, then, with the derive pass,
-    `derive.derive(events, sup_store, out_dir)`), so the tree this produces
-    is exactly what a real build would leave on disk. Returns
+    written by the engine itself: its row store exports the events
+    (`byakugan-parse store-export`), then its relationship stages write the
+    declared edges and, with the derived pass, the derived ones, the inferred
+    nodes and the content nodes (`byakugan-parse relationships --derive`).
+    That is the sequence a build runs once its rows are enriched, so the tree
+    this produces is what a real build would leave on disk. Returns
     (car_dir, {"seeded_command_line": ...})."""
     car_dir = os.path.join(work_dir, "car")
     seeded_command_line = f"payload.exe --e2e-mark {marker}"
@@ -172,11 +174,8 @@ def build_tree(work_dir: str, marker: str) -> tuple[str, dict]:
         d = os.path.join(car_dir, host)
         os.makedirs(d, exist_ok=True)
         events = _make_events(host, prefix, seeded_command_line if i == 0 else None)
-        st = store.CarStore()
-        st.insert_events(events)
-        st.export_jsonl(d)
-        sup = superset.build_from_events(d, events)      # DECLARED edges, exported
-        derive.derive(events, sup, d)                    # + DERIVED edges, re-exported (both classes)
+        tree.engine(["store-export", "--in", "-", "--out-dir", d], events)
+        tree.engine(["relationships", "--in", "-", "--out-dir", d, "--derive"], events)
 
     db_files = sorted(glob.glob(os.path.join(car_dir, "**", "*.db"), recursive=True))
     _check(not db_files, f"materialised tree holds .db file(s) (the engine is JSONL-only): {db_files}")
@@ -402,24 +401,29 @@ def step_d_idempotent_least_priv(args, car_dir: str, out_dir: str) -> dict:
 # --------------------------------------------------------------------------- #
 # Step E: local timeline vs --elastic, byte-compared.
 # --------------------------------------------------------------------------- #
+def _timeline(car_dir: str, out_path: str, *source: str) -> dict:
+    """The engine's timeline of the tree, or of what `source` names instead
+    (`--elastic URL ...`), written to `out_path`. Returns its summary: entries,
+    objects, relationships."""
+    return json.loads(tree.engine(["timeline", car_dir, "--out", out_path, *source]))
+
+
 def step_e_timeline_bytecompare(args, car_dir: str, work_dir: str) -> None:
     _proof("step E: timeline byte-compare (local build vs --elastic)")
-    local_rows = timeline.build_timeline(car_dir)
     local_path = os.path.join(work_dir, "timeline.local.jsonl")
-    timeline.write_jsonl(local_rows, local_path)
+    local = _timeline(car_dir, local_path)
 
-    try:
-        remote_rows = timeline.build_timeline_from_elastic(
-            args.es_url, args.namespace, es_user=args.es_user, es_password=args.es_password)
-    except SystemExit as e:
-        raise RuntimeError(f"build_timeline_from_elastic failed (exit {e.code})") from e
     remote_path = os.path.join(work_dir, "timeline.elastic.jsonl")
-    timeline.write_jsonl(remote_rows, remote_path)
+    try:
+        _timeline(car_dir, remote_path, "--elastic", args.es_url, "--namespace", args.namespace,
+                  "--es-user", args.es_user, "--es-password", args.es_password)
+    except SystemExit as e:
+        raise RuntimeError(f"the timeline from Elasticsearch failed ({e.code})") from e
 
     diff = _first_difference(local_path, remote_path, "local", "elastic")
     _check(diff is None, f"step E: timeline.jsonl differs, local ({local_path}) vs --elastic "
           f"({remote_path}): {diff}")
-    _proof(f"step E OK: timeline byte-identical — {len(local_rows)} entries, "
+    _proof(f"step E OK: timeline byte-identical — {local['entries']} entries, "
           f"{os.path.getsize(local_path)} bytes, local == --elastic")
 
 
@@ -457,16 +461,14 @@ def main(argv: list[str] | None = None) -> int:
           f"{N_SOURCES * EDGES_PER_SOURCE} relationship edges, no .db files under {car_dir}")
 
     if args.offline_selftest:
-        local_rows = timeline.build_timeline(car_dir)
         local_path = os.path.join(work_dir, "timeline.local.jsonl")
-        timeline.write_jsonl(local_rows, local_path)
-        n_obj = sum(1 for r in local_rows if r["kind"] == "object")
-        n_rel = sum(1 for r in local_rows if r["kind"] == "relationship")
+        local = _timeline(car_dir, local_path)
+        n_obj, n_rel = local["objects"], local["relationships"]
         _check(n_obj == N_SOURCES * OBJECTS_PER_SOURCE,
               f"offline-selftest: {n_obj} local object entries, expected {N_SOURCES * OBJECTS_PER_SOURCE}")
         _check(n_rel == N_SOURCES * EDGES_PER_SOURCE,
               f"offline-selftest: {n_rel} local relationship entries, expected {N_SOURCES * EDGES_PER_SOURCE}")
-        _proof(f"offline-selftest OK: local timeline {local_path} — {len(local_rows)} entries "
+        _proof(f"offline-selftest OK: local timeline {local_path} — {local['entries']} entries "
               f"({n_obj} objects, {n_rel} relationships); no network used")
         return 0
 
