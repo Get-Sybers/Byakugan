@@ -1,7 +1,7 @@
 """Value-normalization markers — CAR property VALUES rendered in ONE format
 regardless of source (evtx / plaso-disk / memory), so hayabusa/Sigma
 and CAR analytics detect consistently and cross-source convergence agrees. See
-byakugan/normalize.py:
+go/internal/markers:
 
   * win_program_path / win_program_name — the AppCompatCache/Amcache Store-app
     (UWP) tab-delimited package descriptor fix (never the raw tab blob),
@@ -10,12 +10,13 @@ byakugan/normalize.py:
 """
 import json
 
-from byakugan import normalize
+from engine import normalize
 from go_engine import go_normalize
-from byakugan.normalize import (hex_str, lower, user_canon, win_program_name,
-                                       win_program_path)
 
-_r = normalize._resolve
+hex_str, lower, user_canon = normalize.hex_str, normalize.lower, normalize.user_canon
+win_program_name, win_program_path = normalize.win_program_name, normalize.win_program_path
+
+_r = normalize.resolve
 
 
 def _res(marker, value):

@@ -40,6 +40,7 @@ import (
 	"path/filepath"
 
 	"github.com/Get-Sybers/Byakugan/go/internal/ir"
+	"github.com/Get-Sybers/Byakugan/go/internal/markers"
 	"github.com/Get-Sybers/Byakugan/go/internal/parse"
 	"github.com/Get-Sybers/Byakugan/go/internal/predicates"
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
@@ -55,6 +56,7 @@ func usage() {
 	fmt.Fprintf(os.Stderr, `usage:
   byakugan-parse parse --in FILE --artefacts k1,k2 [--host H] [--adapter none|winevt|jlecmd]
   byakugan-parse split-l2t --in RAW.jsonl --out-dir DIR
+  byakugan-parse resolve --spec MARKER_JSON --in RECORDS.jsonl|-
   byakugan-parse ir-check [--in ir.json]
   byakugan-parse gen-ir (--out ir.json | --check ir.json)
   byakugan-parse store-export --in EVENTS.jsonl|- --out-dir DIR
@@ -95,6 +97,8 @@ func run(args []string) int {
 		return cmdIrCheck(args[1:])
 	case "gen-ir":
 		return cmdGenIR(args[1:])
+	case "resolve":
+		return cmdResolve(args[1:])
 	case "store-export":
 		return cmdStoreExport(args[1:])
 	case "store-read":
@@ -183,6 +187,49 @@ func splitNames(s string) []string {
 		}
 	}
 	return out
+}
+
+// cmdResolve prints what a marker makes of each record: the marker as the IR
+// writes it ({"!": [kind, arg...]}, or a field's name as a JSON string), and
+// records one a line. One JSON value is printed for each record. It is a map's
+// value rule by itself, without a map around it.
+func cmdResolve(args []string) int {
+	fs := flag.NewFlagSet("resolve", flag.ExitOnError)
+	specJSON := fs.String("spec", "", "the marker, as JSON (required)")
+	in := fs.String("in", "", "records, one JSON object per line; - reads stdin (required)")
+	_ = fs.Parse(args)
+	if *specJSON == "" || *in == "" {
+		fmt.Fprintln(os.Stderr, "byakugan-parse resolve: --spec and --in are required")
+		return 2
+	}
+	fail := func(err error) int {
+		fmt.Fprintf(os.Stderr, "byakugan-parse resolve: %v\n", err)
+		return 1
+	}
+	spec, err := pyjson.DecodeString(*specJSON)
+	if err != nil {
+		return fail(fmt.Errorf("--spec: %w", err))
+	}
+	records, err := readEvents(*in)
+	if err != nil {
+		return fail(err)
+	}
+	out := bufio.NewWriterSize(os.Stdout, 1<<16)
+	for i, rec := range records {
+		v, err := markers.Resolve(spec, record.New(rec))
+		if err != nil {
+			return fail(fmt.Errorf("record %d: %w", i, err))
+		}
+		line, err := pyjson.Dumps(v)
+		if err != nil {
+			return fail(fmt.Errorf("record %d: %w", i, err))
+		}
+		_, _ = out.WriteString(line + "\n")
+	}
+	if err := out.Flush(); err != nil {
+		return fail(err)
+	}
+	return 0
 }
 
 func cmdSplitL2t(args []string) int {

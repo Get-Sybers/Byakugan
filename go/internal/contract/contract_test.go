@@ -194,6 +194,50 @@ func TestVerifyFromItsVariables(t *testing.T) {
 	}
 }
 
+// The run-through is a gate, and its report is on stderr: with no output
+// directory named, a default one that is not there, that is a file, or that
+// cannot be written under is not an error. It reports on stderr only, lists
+// no outputs, and never makes the directory.
+func TestVerifyRunsWithoutAWritableOutputDir(t *testing.T) {
+	dir, root := tree(t), t.TempDir()
+	env := map[string]string{"BYAKUGAN_VERIFY_INPUT_DIR": dir}
+	mounted := defaultOutDir
+	t.Cleanup(func() { defaultOutDir = mounted })
+
+	file := root + "/output-file"
+	write(t, file, "")
+	readOnly := root + "/ro-output"
+	if err := os.Mkdir(readOnly, 0o555); err != nil {
+		t.Fatal(err)
+	}
+	cases := map[string]string{"absent": root + "/no-such-output", "a file": file}
+	if os.Geteuid() != 0 { // root writes where the mode says it may not
+		cases["read-only"] = readOnly
+	}
+	for name, out := range cases {
+		defaultOutDir = out
+		code, printed, logged := invoke(t, env, "verify")
+		s := summary(t, printed)
+		if code != exitOK || field(t, s, "status") != `"ok"` || field(t, s, "outputs") != "[]" {
+			t.Errorf("%s: exit %d, %s", name, code, printed)
+		}
+		if !strings.Contains(logged, "CAR run-through passed") || !strings.Contains(logged, "report on stderr only") {
+			t.Errorf("%s: the report is not on stderr, or it does not say so: %q", name, logged)
+		}
+		if _, err := os.Stat(out + "/verify.txt"); err == nil {
+			t.Errorf("%s: a report was written under the default directory", name)
+		}
+	}
+	if _, err := os.Stat(root + "/no-such-output"); err == nil {
+		t.Error("the default directory was made")
+	}
+	// one that is named is the operator's intent: it has to be usable
+	env["BYAKUGAN_VERIFY_OUT_DIR"] = file + "/out"
+	if code, printed, _ := invoke(t, env, "verify"); code != exitConfig || !strings.Contains(printed, "BYAKUGAN_VERIFY_OUT_DIR") {
+		t.Errorf("a named directory that cannot be made: exit %d, %s", code, printed)
+	}
+}
+
 func TestTimelineFromItsVariables(t *testing.T) {
 	dir, out := tree(t), t.TempDir()
 	env := map[string]string{"BYAKUGAN_TIMELINE_INPUT_DIR": dir, "BYAKUGAN_TIMELINE_OUT_DIR": out, "BYAKUGAN_TIMELINE_LOG_LEVEL": "debug"}

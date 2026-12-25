@@ -9,7 +9,7 @@ import urllib.parse
 
 import pytest
 
-from byakugan import cli, store, superset
+from engine import cli, superset, write_events, write_rows
 from byakugan.elastic import load, projection
 
 
@@ -41,20 +41,14 @@ def _build_tree(root, sources=("sysmon1", "sysmon2")):
         d = os.path.join(root, name)
         os.makedirs(d, exist_ok=True)
         events = _events(f"HOST{i}", f"{name}-")
-        st = store.CarStore()
-        st.insert_events(events)
-        st.export_jsonl(d)
-        sup = superset.SupersetStore()
-        sup.insert_edges(superset.edges_from_events(events))
-        sup.insert_inferred_nodes([
+        write_events(d, events)
+        superset.build_from_events(d, events)                # the declared edges, written by the engine
+        write_rows(os.path.join(d, "car_inferred.jsonl"), [    # an inferred node made up for the loader to read
             {"node_id": f"{name}-inferred-1", "source_host": f"HOST{i}", "object": "process",
              "identity_key": "guid", "identity_value": f"{name}-ghost",
              "reason": "reconstructed", "method": "native_guid",
              "corroborated_by": [f"{name}-P1"], "properties": {"pid": 42},
-             "first_seen": "2020-01-01T00:00:02Z", "last_seen": "2020-01-01T00:00:02Z"}])
-        sup.export_jsonl(d)
-        sup.export_inferred_jsonl(d)
-        sup.close()
+             "first_seen": "2020-01-01T00:00:02Z", "last_seen": "2020-01-01T00:00:02Z"}], superset.INFERRED_COLUMNS)
     return root
 
 
@@ -520,7 +514,6 @@ def _summary(capsys):
 
 @pytest.fixture
 def env(monkeypatch, tmp_path):
-    monkeypatch.setattr(cli, "DEFAULT_OUT_DIR", str(tmp_path / "no-such-output"))
     for key in list(os.environ):
         if key.startswith("BYAKUGAN_"):
             monkeypatch.delenv(key)

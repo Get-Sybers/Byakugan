@@ -10,7 +10,8 @@ import subprocess
 import sys
 import uuid
 
-from byakugan import derive, enrich, pipeline, stix, store, superset
+from byakugan import stix
+from engine import derive, enrich, pipeline, store, superset
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 _H = "H"

@@ -19,7 +19,8 @@ import uuid
 import pytest
 import yaml
 
-from byakugan import enrich, ids, mappings, pipeline, sources_model, spindle, store
+from byakugan import ids, mappings, sources_model, spindle
+from engine import enrich, pipeline, store
 from go_engine import go_normalize
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -492,7 +493,7 @@ def test_every_minted_row_of_a_full_pipeline_run_remints_from_its_own_key(tmp_pa
     row carrying native.spindle_key re-mints to its guid (ids.guid_of == the
     one seam), validates as a spindle, and every other row (Sysmon) keeps its
     raw guid."""
-    from byakugan import derive, pipeline
+    from engine import derive, pipeline
     src = tmp_path / "in"
     src.mkdir()
     rows = [_raw_l2t(_ROWS["l2t_usnjrnl"][1], "usnjrnl"),

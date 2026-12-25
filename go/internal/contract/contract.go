@@ -56,9 +56,11 @@ const Tool = "byakugan"
 
 var Version = "0.0.0-dev"
 
+// The mounts a sub-tool uses where its variables name none. They are
+// variables so that a test can stand in for a mount that is read-only.
+var defaultInputDir, defaultOutDir = "/input", "/output"
+
 const (
-	defaultInputDir = "/input"
-	defaultOutDir   = "/output"
 	contractEnv     = "BYAKUGAN_CONTRACT"
 	contractDefault = "/opt/byakugan/contract.yml"
 

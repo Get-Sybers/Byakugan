@@ -3,6 +3,7 @@ package crosssource
 import (
 	"os"
 	"sort"
+	"strings"
 	"testing"
 
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
@@ -198,5 +199,39 @@ func TestHostNamesAreMatchedByLowerCasing(t *testing.T) {
 		if got := scope.Of(row(host)); got != want {
 			t.Errorf("the machine of %q is %v, want %q", host, got, want)
 		}
+	}
+}
+
+// One machine recorded under two names is one group: the registry's rows are
+// grouped by the host id, each volume GUID written the one way the engine
+// writes it, and a row with no host id is in a group of its own that joins
+// nothing.
+func TestReconcileHostsReusesNativeIDs(t *testing.T) {
+	row := func(fields ...string) *pyjson.Object {
+		o := pyjson.NewObject()
+		for i := 0; i < len(fields); i += 2 {
+			o.Set(fields[i], fields[i+1])
+		}
+		return o
+	}
+	groups := ReconcileHosts([]*pyjson.Object{
+		row("case_id", "c", "asset_id", "a1", "host_id", "mg-1", "host_label", "WIN-1M3263ACE5D",
+			"volume_guid", "09931F21-AAAA-BBBB-CCCC-DDDDDDDDDDDD"),
+		row("case_id", "c", "asset_id", "a2", "host_id", "mg-1", "host_label", "DESKTOP-PM6C56D",
+			"volume_guid", "09931f21-aaaa-bbbb-cccc-dddddddddddd"),
+		row("case_id", "c", "asset_id", "a3", "host_label", "orphan"),
+	})
+	if len(groups) != 2 || groups[0].HostID != "mg-1" || groups[1].HostID != "" {
+		t.Fatalf("groups: %+v", groups)
+	}
+	host := groups[0]
+	if strings.Join(host.Assets, ",") != "a1,a2" || strings.Join(host.Labels, ",") != "WIN-1M3263ACE5D,DESKTOP-PM6C56D" {
+		t.Errorf("the machine's assets are %v and its names %v", host.Assets, host.Labels)
+	}
+	if strings.Join(host.VolumeGUIDs, ",") != "09931f21-aaaa-bbbb-cccc-dddddddddddd" {
+		t.Errorf("the two spellings of one volume GUID are %v", host.VolumeGUIDs)
+	}
+	if strings.Join(groups[1].Assets, ",") != "a3" {
+		t.Errorf("the row with no host id is grouped as %v", groups[1].Assets)
 	}
 }

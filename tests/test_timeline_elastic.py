@@ -24,7 +24,7 @@ import threading
 
 import pytest
 
-from byakugan import derive, store, superset, timeline
+from engine import derive, superset, timeline, write_events, write_rows
 from byakugan.elastic import load
 
 NAMESPACE = "default"
@@ -91,23 +91,17 @@ def _build_tree(root: str, sources=("sysmon1", "sysmon2")) -> str:
         d = os.path.join(root, name)
         os.makedirs(d, exist_ok=True)
         events = _events(f"HOST{i}", f"{name}-")
-        st = store.CarStore()
-        st.insert_events(events)
-        st.export_jsonl(d)
-        sup = superset.SupersetStore()
-        sup.insert_edges(superset.edges_from_events(events))
-        sup.insert_inferred_nodes([
+        write_events(d, events)
+        superset.build_from_events(d, events)                # the declared edges, written by the engine
+        write_rows(os.path.join(d, "car_inferred.jsonl"), [    # an inferred node made up for the loader to read
             {"node_id": f"{name}-inferred-1", "source_host": f"HOST{i}", "object": "process",
              "identity_key": "guid", "identity_value": f"{name}-ghost",
              "reason": "reconstructed", "method": "native_guid",
              "corroborated_by": [f"{name}-P1"], "properties": {"pid": 42},
-             "first_seen": "2020-01-01T00:00:07Z", "last_seen": "2020-01-01T00:00:07Z"}])
-        cnodes, _refs = derive.content_entities(events)
-        sup.insert_content_nodes(cnodes)
-        sup.export_jsonl(d)
-        sup.export_inferred_jsonl(d)
-        sup.export_content_jsonl(d)
-        sup.close()
+             "first_seen": "2020-01-01T00:00:07Z", "last_seen": "2020-01-01T00:00:07Z"}], superset.INFERRED_COLUMNS)
+        cnodes, _refs = derive.content_entities(events)      # the events' content nodes, as the engine makes them
+        write_rows(os.path.join(d, "car_content.jsonl"), sorted(cnodes, key=lambda n: n["node_id"]),
+                   superset.CONTENT_COLUMNS)
     return root
 
 
@@ -347,10 +341,11 @@ def test_elastic_connection_failure_is_a_clean_system_exit_not_a_traceback():
         timeline.build_timeline_from_elastic("http://127.0.0.1:1", NAMESPACE)
 
 
-def test_sort_rows_matches_sort_key():
-    """_sort_rows (the collision-only tiebreak path) orders exactly as the
-    per-row composite _sort_key: tied instants, tied instant+kind, an
-    object/edge tie at one instant, unparseable and absent timestamps."""
+def test_tied_and_unreadable_timestamps_have_one_order(tmp_path):
+    """Tied instants, a tied instant and kind, an object and an edge at one
+    instant, unparseable and absent timestamps: the engine puts them in one
+    order, whatever order they arrive in. An edge follows the objects of its
+    instant, and what cannot be read as a time comes last, by its text."""
     rows = [
         {"timestamp": "2024-01-01T00:00:01", "kind": "object", "object": "b"},
         {"timestamp": "2024-01-01T00:00:01", "kind": "object", "object": "a"},
@@ -362,5 +357,13 @@ def test_sort_rows_matches_sort_key():
         {"timestamp": None, "kind": "object", "object": "w"},
         {"timestamp": "2024-01-01T00:00:01", "kind": "object", "object": "a"},
     ]
-    expect = sorted(rows, key=timeline._sort_key)
-    assert timeline._sort_rows(list(rows)) == expect
+    expect = [("2024-01-01T00:00:00", "object", "z"), ("2024-01-01T00:00:01", "object", "a"),
+              ("2024-01-01T00:00:01", "object", "a"), ("2024-01-01T00:00:01", "object", "b"),
+              ("2024-01-01T00:00:01", "relationship", None), (None, "object", "w"),
+              ("not-a-time", "object", "x"), ("not-a-time", "object", "y")]
+    for n, arrival in enumerate((rows, list(reversed(rows)), rows[3:] + rows[:3])):
+        out = str(tmp_path / f"order-{n}.jsonl")
+        assert timeline.write_jsonl(arrival, out) == len(rows)
+        with open(out, encoding="utf-8") as fh:
+            written = [json.loads(line) for line in fh]
+        assert [(r["timestamp"], r["kind"], r.get("object")) for r in written] == expect

@@ -17,8 +17,8 @@ import uuid
 
 import pytest
 
-from byakugan import (derive, enrich, ids, mappings, pipeline, sources_model,
-                            spindle, stix, store, superset)
+from byakugan import ids, mappings, sources_model, spindle, stix
+from engine import derive, enrich, pipeline, store, superset
 from go_engine import go_events, go_normalize, go_split
 
 _TS = "2020-09-16T13:14:30.462820Z"

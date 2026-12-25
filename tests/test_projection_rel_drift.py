@@ -16,7 +16,7 @@ import pathlib
 
 import yaml
 
-from byakugan import superset
+from engine import superset
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 PROJECTION = REPO_ROOT / "SSOT" / "model" / "projection"

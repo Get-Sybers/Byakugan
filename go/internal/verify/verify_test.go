@@ -3,6 +3,7 @@ package verify
 import (
 	"math/big"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -208,5 +209,60 @@ func TestTheReportNamesTheRealDirectory(t *testing.T) {
 	missing, err := Run(root + "/link/absent/../gone")
 	if err != nil || missing.CarDir != root+"/real/gone" || missing.Failed == 0 {
 		t.Errorf("a directory that is not there: %v, %+v", err, missing)
+	}
+}
+
+// The value tests on the cases their rules were written for: a PID is a
+// number in decimal or in hex, "0" is a value, a term is a whole word of a
+// name, and an address is one a machine could have.
+func TestValueHelpers(t *testing.T) {
+	for text, want := range map[string]int64{"4536": 4536, "0x11b8": 4536} {
+		if n, ok := Int(text); !ok || n.Int64() != want {
+			t.Errorf("Int(%q) = %v, %v, want %d", text, n, ok, want)
+		}
+	}
+	for _, text := range []string{"abc", ""} {
+		if n, ok := Int(text); ok {
+			t.Errorf("Int(%q) = %v, want none", text, n)
+		}
+	}
+	if !Empty(nil) || !Empty("  ") || Empty("0") {
+		t.Errorf("Empty: nil %v, blanks %v, \"0\" %v", Empty(nil), Empty("  "), Empty("0"))
+	}
+	if !HasTerm("anamnesis_memory_pslist", "memory") || HasTerm("memoryless", "memory") {
+		t.Error("HasTerm takes a term for a whole word of a name, and nothing else")
+	}
+	for address, want := range map[string]bool{"10.0.0.1": true, "fe80::1": true, "999.999.999.999": false, "12345": false} {
+		if IsIPLiteral(address) != want {
+			t.Errorf("IsIPLiteral(%q) = %v, want %v", address, !want, want)
+		}
+	}
+}
+
+// The rows of an object are read from every source of a tree, in the order
+// of the sources, and a line that is not a row is passed over.
+func TestLoadRowsSpansSourcesAndSkipsBadLines(t *testing.T) {
+	dir := t.TempDir()
+	for file, text := range map[string]string{
+		"a/car_file.jsonl": "{\"guid\": \"1\"}\n\nnot json\n[1, 2]\n",
+		"b/car_file.jsonl": "{\"guid\": \"2\"}\n",
+	} {
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, file)), 0o777); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, file), []byte(text), 0o666); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var guids []string
+	for _, row := range LoadRows(dir, "file") {
+		guid, _ := row.Get("guid")
+		guids = append(guids, guid.(string))
+	}
+	if len(guids) != 2 || guids[0] != "1" || guids[1] != "2" {
+		t.Errorf("LoadRows read %v, want the rows 1 and 2", guids)
+	}
+	if rows := LoadRows(dir, "flow"); len(rows) != 0 {
+		t.Errorf("LoadRows read %d rows of an object the tree does not hold", len(rows))
 	}
 }

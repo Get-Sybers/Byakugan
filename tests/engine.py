@@ -129,8 +129,27 @@ class enrich:                                                         # noqa: N8
         return _onto(events, lines(run(["enrich", "--in", "-"], events).stdout))
 
     @staticmethod
-    def fold(events: list[dict], mode: str = "most_populated") -> list[dict]:
-        return lines(run(["fold", "--in", "-", "--mode", mode], events).stdout)
+    def fold(events: list[dict], mode: str | None = None) -> list[dict]:
+        """Rows that are the same event, folded into one: by the model's rule,
+        or by the mode named. The engine refuses a mode it does not know."""
+        try:
+            return lines(run(["fold", "--in", "-"] + (["--mode", mode] if mode else []), events).stdout)
+        except EngineError as refused:
+            raise ValueError(str(refused)) from None
+
+    @classmethod
+    def dedupe_rules(cls) -> dict:
+        """The model's rule for rows that are the same event: its key and its fold."""
+        return cls.rules()["dedupe"]
+
+    @classmethod
+    def dedupe_key(cls) -> list[str]:
+        return list(cls.dedupe_rules()["key"])
+
+    @staticmethod
+    def rules() -> dict:
+        """The relationship rules the engine reads, as the model writes them."""
+        return _model_yaml("relationships", "relationships.yml")
 
 
 # --------------------------------------------------------------------------- #
@@ -162,9 +181,16 @@ class pipeline:                                                       # noqa: N8
         return lines(run(args).stdout)
 
     @staticmethod
+    def main(argv: list[str]) -> int:
+        """The build as a command: its summary on stdout, and its exit code."""
+        sibling_binary("byakugan-anamnesis", "anamnesis")
+        return _as_run([_binary(), "build", *argv])
+
+    @staticmethod
     def process_file(in_path: str, out_dir: str, artefacts: list[str] | None = None,
                      default_host: str | None = None, derive_pass: bool = False) -> dict:
         """One source built into its tree: the build's summary."""
+        sibling_binary("byakugan-anamnesis", "anamnesis")     # a memory image's rows are read by it
         args = ["build", "--in", in_path, "--out", out_dir]
         if artefacts:
             args += ["--artefacts", ",".join(artefacts)]
@@ -178,6 +204,7 @@ class pipeline:                                                       # noqa: N8
     def run_batch(processed_dir: str, out_root: str, force: bool = False,
                   derive_pass: bool = False, stix_export: bool = False) -> list[dict]:
         """Every source under a processed tree, each into its own tree."""
+        sibling_binary("byakugan-anamnesis", "anamnesis")
         args = ["build", "--batch", processed_dir, "--out", out_root]
         for flag, on in (("--force", force), ("--derive", derive_pass), ("--stix", stix_export)):
             if on:
@@ -240,8 +267,23 @@ class _CarStore:
         pass
 
 
+class _Header:
+    """The stored header: the columns the engine's store gives every row,
+    read off a row it writes, in their order."""
+    _columns: list[str] = []
+
+    def __get__(self, obj, owner) -> list[str]:
+        if not self._columns:
+            with tempfile.TemporaryDirectory() as tmp:
+                write_events(tmp, [{"car_object": "driver", "car_action": carmodel.actions("driver")[0], "guid": "d"}])
+                own = set(carmodel.fields("driver")) | {"car_object"}     # the row also names its object
+                self._columns.extend(c for c in read_jsonl(os.path.join(tmp, "car_driver.jsonl"))[0] if c not in own)
+        return self._columns
+
+
 class store:                                                          # noqa: N801
     CarStore = _CarStore
+    HEADER = _Header()
 
     @staticmethod
     def read_object_jsonl(car_dir: str, obj: str) -> list[dict]:
@@ -266,6 +308,14 @@ def write_events(out_dir: str, events: list[dict]) -> dict[str, int]:
     st = store.CarStore()
     st.insert_events(events)
     return st.export_jsonl(out_dir)
+
+
+def write_rows(path: str, rows: list[dict], columns: list[str]) -> None:
+    """A fixture: rows a test makes up itself, laid out in the engine's own
+    columns, for a reader of a tree to be given. The engine did not make them."""
+    with open(path, "w", encoding="utf-8") as fh:
+        for row in rows:
+            fh.write(json.dumps({c: row.get(c) for c in columns}) + "\n")
 
 
 # --------------------------------------------------------------------------- #
@@ -457,6 +507,29 @@ class timeline:                                                       # noqa: N8
         args += ["--objects-only"] * objects_only + ["--edges-only"] * edges_only
         return cls._made(args)[0]
 
+    # documents a page, for the reader the engine starts: a test lowers it to see paging
+    PAGE_SIZE = 1000
+
+    @classmethod
+    def build_timeline_from_elastic(cls, es_url: str, namespace: str = "default", host: str | None = None,
+                                    after: str | None = None, before: str | None = None,
+                                    objects_only: bool = False, edges_only: bool = False) -> list[dict]:
+        """The timeline of the `logs-car.*` data streams: the loader's reader
+        supplies the entries and the engine filters, orders and writes them."""
+        import sys
+        args = [tempfile.gettempdir(), "--elastic", es_url, "--namespace", namespace]
+        for flag, value in (("--host", host), ("--after", after), ("--before", before)):
+            if value is not None:
+                args += [flag, value]
+        args += ["--objects-only"] * objects_only + ["--edges-only"] * edges_only
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "timeline.jsonl")
+            proc = subprocess.run([_binary(), "timeline", *args, "--out", out], capture_output=True, text=True, encoding="utf-8",
+                                  env={**os.environ, "BYAKUGAN_PYTHON": sys.executable, "BYAKUGAN_ES_PAGE_SIZE": str(cls.PAGE_SIZE)})
+            if not proc.stdout.strip():
+                raise SystemExit(proc.stderr.strip())
+            return read_jsonl(out)
+
     @staticmethod
     def write_jsonl(rows: list[dict], out_path: str) -> int:
         """Have the engine write these entries as a timeline file."""
@@ -533,3 +606,165 @@ class native_ids:                                                     # noqa: N8
         """The nodes of the well-known version-1 GUIDs, as the engine embeds them."""
         with open(cls._EMBEDDED, encoding="utf-8") as fh:
             return frozenset(json.load(fh)["nodes"])
+
+
+# --------------------------------------------------------------------------- #
+# behaviour: the analytics
+# --------------------------------------------------------------------------- #
+class analytics:                                                      # noqa: N801
+    @staticmethod
+    def load_analytics() -> list:
+        """The pinned MITRE CAR analytics as the engine compiled them: each a
+        record with its id, title, coverage, pseudocode, and whether it runs."""
+        import types
+        return [json.loads(line, object_hook=lambda d: types.SimpleNamespace(**d))
+                for line in run(["analytics", "--catalogue"]).stdout.splitlines() if line.strip()]
+
+    @staticmethod
+    def flag_rows(rows_by_object: dict[str, list[dict]], analytics_list=None) -> list:
+        """The behaviour hits of the analytics over rows, by object."""
+        import types
+        rows = [dict(row, car_object=obj) for obj, held in rows_by_object.items() for row in held]
+        return [json.loads(line, object_hook=lambda d: types.SimpleNamespace(**d))
+                for line in run(["analytics", "--in", "-"], rows).stdout.splitlines() if line.strip()]
+
+
+# --------------------------------------------------------------------------- #
+# the command the container runs
+# --------------------------------------------------------------------------- #
+_command: list[str] = []
+
+
+def command_binary() -> str:
+    """A built `byakugan`, the engine's command, rebuilt once a session like
+    the stage binary it sits beside."""
+    _binary()
+    if not _command:
+        binary = os.path.join(_REPO, "go", "bin", "byakugan")
+        if shutil.which("go") is not None:
+            proc = subprocess.run(["go", "build", "-o", os.path.join("bin", "byakugan"), "./cmd/byakugan"],
+                                  cwd=os.path.join(_REPO, "go"), capture_output=True, text=True)
+            if proc.returncode != 0:
+                pytest.fail(f"go build byakugan failed:\n{proc.stdout}\n{proc.stderr}", pytrace=False)
+        elif not os.path.isfile(binary):
+            pytest.skip("Go toolchain not installed and no prebuilt byakugan")
+        _command.append(binary)
+    return _command[0]
+
+
+def _as_run(argv: list[str]) -> int:
+    """Run a command as a test would call a main(): what it prints goes to this
+    process's stdout and stderr, where a test can capture it, and its exit code
+    comes back. The Python tools it starts run on this interpreter."""
+    import sys
+    proc = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8",
+                          env={**os.environ, "BYAKUGAN_PYTHON": sys.executable})
+    sys.stdout.write(proc.stdout)
+    sys.stderr.write(proc.stderr)
+    return proc.returncode
+
+
+class cli:                                                            # noqa: N801
+    DEFAULT_OUT_DIR = "/output"
+
+    @staticmethod
+    def main(argv: list[str]) -> int:
+        """The `byakugan` command with these arguments, under the variables of
+        this process: its exit code."""
+        return _as_run([command_binary(), *argv])
+
+
+# --------------------------------------------------------------------------- #
+# a map's value rules
+# --------------------------------------------------------------------------- #
+def _marker(kind: str):
+    """A marker's constructor: the marker as the IR writes it, which is how
+    the engine reads one."""
+    return staticmethod(lambda *args: {"!": [kind, *args]})
+
+
+class normalize:                                                      # noqa: N801
+    first, concat, const = _marker("first"), _marker("concat"), _marker("const")
+    basename, ext, lower, domain_of, epoch_ts, exe_path = (_marker(k) for k in (
+        "basename", "ext", "lower", "domain_of", "epoch_ts", "exe_path"))
+    host_label, hex_int, hex_str, unescape_backslashes = (_marker(k) for k in (
+        "host_label", "hex_int", "hex_str", "unescape_backslashes"))
+    win_program_path, win_program_name, user_canon = (_marker(k) for k in (
+        "win_program_path", "win_program_name", "user_canon"))
+    regex1, ts_before, at, replace = _marker("regex1"), _marker("ts_before"), _marker("at"), _marker("replace")
+
+    @staticmethod
+    def map_value(src, table: dict, upper: bool = False) -> dict:
+        return {"!": ["map_value", src, table, upper]}
+
+    @staticmethod
+    def payload(key: str, field: str = "Payload") -> dict:
+        return {"!": ["payload", field, key]}
+
+    @staticmethod
+    def resolve(marker, record: dict):
+        """What a marker (or a field's name) makes of a record."""
+        return lines(run(["resolve", "--spec", json.dumps(marker), "--in", "-"], [record]).stdout)[0]
+
+
+# --------------------------------------------------------------------------- #
+# the run-through
+# --------------------------------------------------------------------------- #
+class _Checked:
+    """What the run-through found: its tally, and its report line by line."""
+
+    def __init__(self, tally: dict, report: str):
+        self.passed, self.failed, self.skipped = tally["passed"], tally["failed"], tally["not_exercised"]
+        self.os_families_covered, self.os_families_total = tally["os_families_covered"], tally["os_families_total"]
+        self.lines = report.splitlines()
+
+
+class verify:                                                         # noqa: N801
+    @staticmethod
+    def run(car_dir: str) -> _Checked:
+        """The run-through over a tree that holds rows: the `verify` sub-tool
+        of the engine's command, whose summary has the tally and which writes
+        the report."""
+        import sys
+        with tempfile.TemporaryDirectory() as out:
+            env = {k: v for k, v in os.environ.items() if not k.startswith("BYAKUGAN_")}
+            env.update(BYAKUGAN_VERIFY_INPUT_DIR=car_dir, BYAKUGAN_VERIFY_OUT_DIR=out, BYAKUGAN_PYTHON=sys.executable)
+            proc = subprocess.run([command_binary(), "verify"], capture_output=True, text=True, encoding="utf-8", env=env)
+            summary = json.loads(proc.stdout)
+            if "engine" not in summary:
+                raise EngineError(summary.get("error") or f"verify: {summary['status']}")
+            with open(os.path.join(out, "verify.txt"), encoding="utf-8") as fh:
+                return _Checked(summary["engine"], fh.read())
+
+    @staticmethod
+    def main(argv: list[str]) -> int:
+        """The run-through as a command: its report on stdout, and its exit code."""
+        return _as_run([_binary(), "verify", *argv])
+
+
+# --------------------------------------------------------------------------- #
+# the L1-physical registry, as the engine reads it
+# --------------------------------------------------------------------------- #
+class l1physical:                                                     # noqa: N801
+    DB_FILE_NAME = ".L1-physical.db"
+
+    @staticmethod
+    def spindles(db_path: str, case_id: str | None = None) -> list[dict]:
+        """The registry's rows, by case and asset, as the engine's reader
+        (`byakugan-l1physical`) gives them. A registry that is not there is
+        an error."""
+        args = [sibling_binary("byakugan-l1physical", "l1physical"), "spindles", "--db", db_path]
+        if case_id is not None:
+            args += ["--case", case_id]
+        proc = subprocess.run(args, capture_output=True, text=True, encoding="utf-8")
+        if proc.returncode != 0:
+            raise (FileNotFoundError if not os.path.exists(db_path) else EngineError)(proc.stderr.strip())
+        return lines(proc.stdout)
+
+    @classmethod
+    def get(cls, db_path: str, case_id: str, asset_id: str) -> dict | None:
+        """One asset's row, or none."""
+        for row in cls.spindles(db_path, case_id):
+            if row["asset_id"] == asset_id:
+                return row
+        return None
