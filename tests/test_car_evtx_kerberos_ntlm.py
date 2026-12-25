@@ -11,7 +11,7 @@ are SYNTHETIC, built from the documented event schema in the EvtxECmd shape.
 """
 import json
 
-from byakugan import enrich
+from engine import enrich
 from go_engine import go_events, go_normalize
 
 MAP = "evtx_kerberos_ntlm"

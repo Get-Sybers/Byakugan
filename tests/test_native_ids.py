@@ -11,7 +11,7 @@ import re
 
 import pytest
 
-from byakugan import enrich, native_ids, store
+from engine import carmodel, enrich, native_ids, store, write_events
 
 
 def test_volume_guids_extracts_case_folds_dedupes():
@@ -229,14 +229,22 @@ def test_enrich_lifts_device_serial_into_the_column():
     assert out["device_serial"] == "AA010215170355310594"   # lifted into the column
 
 
-def test_device_serial_is_a_stored_column_on_every_object():
-    st = store.CarStore()
-    for obj in st.model:
-        assert "device_serial" in st._cols(obj)
+def _stored_columns(root) -> dict[str, list[str]]:
+    """The columns of a row of each object, as the engine's store writes one."""
+    rows = [{"car_object": obj, "car_action": carmodel.actions(obj)[0], "guid": f"{obj}-1"}
+            for obj in carmodel.objects()]
+    write_events(str(root), rows)
+    return {obj: list(store.read_object_jsonl(str(root), obj)[0]) for obj in carmodel.objects()}
 
 
-def test_volume_guid_is_a_stored_column_on_every_object():
+def test_device_serial_is_a_stored_column_on_every_object(tmp_path):
+    for obj, columns in _stored_columns(tmp_path).items():
+        assert "device_serial" in columns, obj
+
+
+def test_volume_guid_is_a_stored_column_on_every_object(tmp_path):
     # the non-MITRE header addition must be a real column on all 13 objects
-    st = store.CarStore()
-    for obj in st.model:
-        assert "volume_guid" in st._cols(obj)
+    stored = _stored_columns(tmp_path)
+    assert len(stored) == 13
+    for obj, columns in stored.items():
+        assert "volume_guid" in columns, obj

@@ -8,7 +8,7 @@ granular relationship timeline), exported as car_relationships.jsonl.
 import json
 import os
 
-from byakugan import superset
+from engine import superset
 
 
 def _proc(guid, host="H", ts="2020-01-01T00:00:00Z", **kw):
@@ -48,7 +48,7 @@ def test_edges_from_cascade_links():
 
 
 def test_no_process_owner_self_loops():
-    from byakugan import superset
+    from engine import superset
     # a process event's owning_guid is itself -> must NOT emit a self-loop edge
     edges = superset.edges_from_events([
         {"car_object": "process", "car_action": "create", "guid": "P1",
@@ -60,7 +60,7 @@ def test_no_process_owner_self_loops():
 
 
 def test_file_handle_edge_carries_association_properties():
-    from byakugan import superset
+    from engine import superset
     # a File handle: process --accessed--> the FILE_OBJECT, the edge carrying the
     # handle's own facts (access mask, handle value) — association properties, not
     # object properties.
@@ -81,7 +81,7 @@ def test_file_handle_edge_carries_association_properties():
 
 
 def test_process_access_edges_source_to_target():
-    from byakugan import superset
+    from engine import superset
     # Sysmon 10: source --accessed--> TARGET (target_guid), not the record guid
     edges = superset.edges_from_events([
         {"car_object": "process", "car_action": "access", "guid": "REC1",
@@ -105,7 +105,8 @@ def test_all_emittable_verbs_are_attack_vocabulary():
     (in the seeded catalogue) — the 'typed edge' contract, self-enforcing.
     Sweeps EVERY superset (object, action) pair as a spoke, plus every special
     edge branch, so a new declaration is covered the moment it lands."""
-    from byakugan import build_data_model, carmodel, superset
+    from byakugan import build_data_model
+    from engine import carmodel, superset
     _, rels = build_data_model.build_superset()
     vocab = {r["relationship"] for r in rels}
     events, i = [], 0
@@ -143,7 +144,7 @@ def test_every_superset_pair_is_declared_or_decision_flagged():
     of the 13 CAR objects carries an explicit verb, except the pinned
     decision-flagged pairs (register §9 D1/D2) — the default verb is reserved
     for those and for drift, never a silent home for a legal pair."""
-    from byakugan import carmodel, superset
+    from engine import carmodel, superset
     spoke = superset.rules()["spoke_owner"]
     undeclared = set()
     for obj, spec in carmodel.load().items():
@@ -159,7 +160,7 @@ def test_every_superset_pair_is_declared_or_decision_flagged():
 
 
 def test_flow_containment_edge_from_r3_link():
-    from byakugan import superset
+    from engine import superset
     # R3 resolved a zeek http/file spoke to its connection (native.flow_guid);
     # the flow CONTAINS the transaction/file-in-transit — materialised edge.
     edges = superset.edges_from_events([
@@ -179,7 +180,7 @@ def test_flow_containment_edge_from_r3_link():
 
 
 def test_process_modify_edge_from_modifier_contract():
-    from byakugan import superset
+    from engine import superset
     # a process/modify row naming its modifier (native.modifier_process_guid)
     # yields modifier --modified--> the tampered process
     edges = superset.edges_from_events([
@@ -195,7 +196,7 @@ def test_process_modify_edge_from_modifier_contract():
 
 
 def test_association_properties_ride_their_edges():
-    from byakugan import superset
+    from engine import superset
     # process ACCESS: the granted mask / call trace are facts of the access
     # itself (CAR field wording: "at which the TARGET process is accessed")
     acc = superset.edges_from_events([

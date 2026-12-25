@@ -61,10 +61,15 @@ func cmdEnrich(args []string) int {
 func cmdNativeIDs(args []string) int {
 	fs := flag.NewFlagSet("native-ids", flag.ExitOnError)
 	in := fs.String("in", "", "events file, one JSON object per line; - reads stdin (required)")
+	values := fs.Bool("values", false,
+		"read one JSON object a line, {\"value\": V}, and print what each identifier's own reading makes of V")
 	_ = fs.Parse(args)
 	if *in == "" {
 		fmt.Fprintln(os.Stderr, "byakugan-parse native-ids: --in is required")
 		return 2
+	}
+	if *values {
+		return nativeValues(*in)
 	}
 	events, err := readEvents(*in)
 	if err != nil {
@@ -100,6 +105,52 @@ func cmdNativeIDs(args []string) int {
 }
 
 // writeEvents prints one event per stdout line, as every stage command does.
+// nativeValues prints, for each value given as {"value": V}, what each
+// identifier's own reading makes of it: the volume GUID it is (canonical), the
+// hardware MAC it is (as_mac), the device serial it is (as_serial), and for a
+// version-1 GUID the time it was minted (v1_guid_time) and the MAC of the
+// machine that minted it (mac_from_v1_guid). What a value is not is null.
+func nativeValues(in string) int {
+	fail := func(n int, err error) int {
+		fmt.Fprintf(os.Stderr, "byakugan-parse native-ids: value %d: %v\n", n, err)
+		return 1
+	}
+	rows, err := readEvents(in)
+	if err != nil {
+		return fail(0, err)
+	}
+	text := func(s string, ok bool) pyjson.Value {
+		if !ok {
+			return nil
+		}
+		return s
+	}
+	out := make([]*pyjson.Object, len(rows))
+	for i, row := range rows {
+		v, _ := row.Get("value")
+		made := pyjson.NewObject()
+		made.Set("canonical", text(nativeids.Canonical(v)))
+		mac, ok, err := nativeids.AsMAC(v)
+		if err != nil {
+			return fail(i, err)
+		}
+		made.Set("as_mac", text(mac, ok))
+		made.Set("as_serial", text(nativeids.AsSerial(v)))
+		if at, ok := nativeids.V1GUIDTime(v); ok {
+			made.Set("v1_guid_time", at)
+		} else {
+			made.Set("v1_guid_time", nil)
+		}
+		mac, ok, err = nativeids.MACFromV1GUID(v)
+		if err != nil {
+			return fail(i, err)
+		}
+		made.Set("mac_from_v1_guid", text(mac, ok))
+		out[i] = made
+	}
+	return writeEvents("native-ids", out)
+}
+
 func writeEvents(command string, events []*pyjson.Object) int {
 	out := bufio.NewWriterSize(os.Stdout, 1<<20)
 	for _, ev := range events {

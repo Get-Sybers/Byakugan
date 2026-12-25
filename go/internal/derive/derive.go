@@ -227,6 +227,24 @@ func (id *identity) entity(found *table, ev *pyjson.Object, field string, v pyjs
 	return ref, nil
 }
 
+// Observed makes the set Reconstruct takes of what is observed, from the
+// (host, object, guid) of each thing: for a caller that knows what was
+// observed some other way than from the events.
+func Observed(triples [][3]pyjson.Value) (map[string]bool, error) {
+	observed := map[string]bool{}
+	for _, t := range triples {
+		key, err := event.Key(t[0], record.PyStr(t[1]), record.PyStr(t[2]))
+		if err != nil {
+			return nil, fmt.Errorf("derive: observed %v: %w", t, err)
+		}
+		observed[key] = true
+	}
+	return observed, nil
+}
+
+// ObservedIn is every (host, object, guid) a record among the events carries.
+func ObservedIn(events []*pyjson.Object) (map[string]bool, error) { return observedSet(events) }
+
 // observedSet is every (host, object, guid) a record of the source carries:
 // what is observed is never inferred.
 func observedSet(events []*pyjson.Object) (map[string]bool, error) {

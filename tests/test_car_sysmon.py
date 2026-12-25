@@ -12,7 +12,7 @@ import os
 
 import pytest
 
-from byakugan import enrich, pipeline
+from engine import enrich, pipeline
 from go_engine import go_normalize
 
 _SAMPLES = os.path.join(os.path.dirname(__file__), "..", "..", "data_store",

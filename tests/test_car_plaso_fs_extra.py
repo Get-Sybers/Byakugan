@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 import uuid
 
-from byakugan import pipeline
+from engine import pipeline
 from go_engine import go_normalize
 
 _PE_HEADER = {  # synthetic; the header TimeDateStamp row (compile/link time)

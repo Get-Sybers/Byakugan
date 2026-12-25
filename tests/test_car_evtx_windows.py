@@ -13,7 +13,7 @@ import os
 
 import pytest
 
-from byakugan import pipeline
+from engine import pipeline
 from go_engine import go_normalize
 
 _EVIDENCE = ("/opt/github/DX_DFIR/data_store/processed/windows_logs/lonewolf"

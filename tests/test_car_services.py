@@ -11,7 +11,8 @@
 """
 import json
 
-from byakugan import carmodel, spindle
+from byakugan import spindle
+from engine import carmodel
 from go_engine import go_events, go_normalize
 
 

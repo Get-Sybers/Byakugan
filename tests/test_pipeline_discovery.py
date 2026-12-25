@@ -7,10 +7,16 @@ import os
 
 import pytest
 
-from byakugan import pipeline
+from engine import pipeline
 from go_engine import _binary
 from processed_fixtures import (GOESE_INDEX, GOESE_NETWORK_USAGE, GOEVTX_4624, GORE_VALUE, PSORT_PREFETCH,
                                 _GOESE_ITEM, jsonl, write_framework_tree)
+
+
+# The GoDFIR-toolz Go tools: each has a godfir-toolz/<tool>/ output folder, and
+# the engine has to know what to do with each one's <tool>.jsonl.
+GODFIR_TOOLS = ("gore", "gojle", "gole", "goamcache", "goappcompat", "gosbe",
+                "gorb", "gomft", "goese", "goprefetch", "gowxt")
 
 
 def test_framework_files_are_routed():
@@ -28,7 +34,7 @@ def test_framework_files_are_routed():
     for name in ("goese.jsonl", "gomft.jsonl", "gosbe.jsonl", "gowxt.jsonl"):
         assert pipeline.route(name) == [], name
     # every known Go tool's <tool>.jsonl has an explicit route (mapped, or to nothing)
-    for tool in pipeline.GODFIR_TOOLS:
+    for tool in GODFIR_TOOLS:
         assert any(pattern in f"{tool}.jsonl" for pattern, _keys in pipeline.ROUTES), tool
 
 

@@ -1,7 +1,7 @@
 """BITS -> http and TerminalServices -> user_session grabs (epic #86)."""
 import json
 
-from byakugan import enrich
+from engine import enrich
 from go_engine import go_normalize
 
 

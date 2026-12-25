@@ -9,7 +9,8 @@ import os
 
 import pytest
 
-from byakugan import carmodel, gen_sources, mappings, sources_model
+from byakugan import gen_sources, mappings, sources_model
+from engine import carmodel
 
 
 
@@ -75,13 +76,19 @@ def test_evtx_family_records_both_derivations():
 
 
 def test_action_resolver_covers_marker_shapes():
-    from byakugan.normalize import const, first, map_value
+    from byakugan.mappings import _from_ir
+
+    def marker(*envelope):
+        """A marker as the IR writes it: the generators read it decoded."""
+        return {"!": list(envelope)}
+
+    decode = _from_ir._decode_src                                    # noqa: SLF001
     assert sources_model.resolve_actions("create") == {"create"}
-    assert sources_model.resolve_actions(const("get")) == {"get"}
+    assert sources_model.resolve_actions(decode(marker("const", "get"))) == {"get"}
     assert sources_model.resolve_actions(
-        map_value("m", {"GET": "get", "POST": "post"})) == {"get", "post"}
-    assert sources_model.resolve_actions(
-        first(map_value("t", {"7": "unlock"}), const("login"))) == {"unlock", "login"}
+        decode(marker("map_value", "m", {"GET": "get", "POST": "post"}, False))) == {"get", "post"}
+    assert sources_model.resolve_actions(decode(marker(
+        "first", marker("map_value", "t", {"7": "unlock"}, False), marker("const", "login")))) == {"unlock", "login"}
     with pytest.raises(ValueError):
         sources_model.resolve_actions(("basename", "x"))   # unresolvable action
 

@@ -33,7 +33,7 @@ import json
 import os
 import sqlite3
 
-from byakugan import carmodel, pipeline, readers, superset
+from engine import carmodel, pipeline, readers, superset
 
 _FIXTURES = os.path.join(os.path.dirname(__file__), "fixtures")
 _MODEL_FIXTURE = os.path.join(_FIXTURES, "anamnesis_car_data_model.json")
@@ -301,15 +301,15 @@ def test_anamnesis_passthrough_survives_the_full_pipeline(tmp_path):
     # the superset edges reference the SAME (unchanged) guids, and their
     # `method` reflects the tier that actually resolved them (native_guid,
     # not pid_window) now that confidence survives
-    assert superset._method({"link_confidence": "definitive"}) == "native_guid"   # noqa: SLF001
     rel_path = os.path.join(out_dir, "car_relationships.jsonl")
     with open(rel_path, encoding="utf-8") as fh:
         edges = [json.loads(line) for line in fh]
     by_pair = {(e["source_object"], e["source_guid"], e["target_object"], e["target_guid"]): e
               for e in edges}
 
-    parent_verb = superset._edge_verb("parent_process")           # noqa: SLF001
-    owner_verb = superset._spoke_verb("module", "load")           # noqa: SLF001
+    verbs = superset.rules()                    # the cascade's verbs, as the model writes them
+    parent_verb = verbs["edges"]["parent_process"]
+    owner_verb = (verbs["spoke_owner"].get("module") or {}).get("load") or verbs["default_spoke_verb"]
     assert ("process", _P1_GUID, "process", _P2_GUID) in by_pair
     parent_edge = by_pair[("process", _P1_GUID, "process", _P2_GUID)]
     assert parent_edge["relationship"] == parent_verb

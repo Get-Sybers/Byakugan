@@ -60,19 +60,23 @@ func usage() {
   byakugan-parse store-export --in EVENTS.jsonl|- --out-dir DIR
   byakugan-parse store-read --car-dir DIR [--objects o1,o2]
   byakugan-parse fold --in EVENTS.jsonl|- [--mode additive|most_populated]
-  byakugan-parse native-ids --in EVENTS.jsonl|-
+  byakugan-parse native-ids --in EVENTS.jsonl|- [--values]
   byakugan-parse enrich --in EVENTS.jsonl|-
   byakugan-parse relationships --in EVENTS.jsonl|- --out-dir DIR [--derive]
+  byakugan-parse relationships --in EVENTS.jsonl|- --print
   byakugan-parse derive --car-dir DIR
+  byakugan-parse derive --content (--car-dir DIR | --in EVENTS.jsonl|-)
+  byakugan-parse derive --stage links|actors|reconstruct --in EVENTS.jsonl|- [--observed JSON]
   byakugan-parse discover --processed DIR
   byakugan-parse route --in FILE|DIR
-  byakugan-parse build --in FILE|DIR --out DIR [--artefacts k1,k2] [--host H] [--derive]
-  byakugan-parse build --batch DIR [--out ROOT] [--force] [--derive]
+  byakugan-parse build --in FILE|DIR --out DIR [--artefacts k1,k2] [--host H] [--derive] [--stix]
+  byakugan-parse build --batch DIR [--out ROOT] [--force] [--derive] [--stix]
   byakugan-parse verify [CAR_DIR]
   byakugan-parse timeline CAR_DIR [--out FILE] [--host H] [--after ISO] [--before ISO]
-                          [--objects-only | --edges-only] [--in-range-only] [--entries FILE|-]
+                          [--objects-only | --edges-only] [--in-range-only]
+                          [--entries FILE|- | --elastic URL [--namespace NS] [--es-...]]
   byakugan-parse crosssource CASE_DIR [--out FILE] [--registry DB]
-  byakugan-parse analytics [--json | --car-dir DIR]
+  byakugan-parse analytics [--json | --catalogue | --car-dir DIR | --in ROWS.jsonl|-]
   byakugan-parse sigma --rules-json FILE|- [--car-dir DIR [--hits]] [--include-noisy]
 `)
 }

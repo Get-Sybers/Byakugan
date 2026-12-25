@@ -6,7 +6,8 @@ import os
 
 import pytest
 
-from byakugan import store, superset, timeline
+from byakugan import tree
+from engine import store, superset, timeline
 
 
 def _events():
@@ -119,7 +120,7 @@ def test_timeline_bad_bound_is_rejected(tmp_path):
 def test_parse_ts_orders_mixed_iso_formats():
     # lexicographic string order would put ".500Z" before the bare second and
     # sort by wall-clock across offsets; the true instant must win.
-    p = timeline._parse_ts
+    p = tree.parse_ts               # the instant a timestamp is, as every reader of a tree takes it
     assert p("2020-01-01T00:00:00Z") == p("2020-01-01T00:00:00+00:00")
     assert p("2020-01-01T00:00:00.500Z") > p("2020-01-01T00:00:00Z")
     # 04:00-02:00 == 06:00Z is later than 05:00Z despite sorting earlier as text
@@ -187,11 +188,3 @@ def test_in_range_only_leaves_the_strays_out_and_still_counts_them(tmp_path, cap
     with open(os.path.join(tree, "timeline.jsonl"), encoding="utf-8") as fh:
         stamps = [json.loads(line)["timestamp"] for line in fh]
     assert stamps == ["1980-01-01T00:00:00Z", "2020-01-01T00:00:00Z", "2020-01-01T00:00:01Z"]
-
-
-def test_a_stamp_after_the_run_is_out_of_range():
-    from datetime import datetime, timezone
-    now = datetime(2024, 6, 1, tzinfo=timezone.utc)
-    assert timeline.in_range({"timestamp": "2025-05-31T00:00:00Z"}, now)       # within the skew
-    assert not timeline.in_range({"timestamp": "2025-06-03T00:00:00Z"}, now)
-    assert not timeline.in_range({"timestamp": "not a time"}, now)

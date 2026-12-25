@@ -171,3 +171,38 @@ func TestGateDigitsAreASCII(t *testing.T) {
 		t.Error("a SID with a digit beyond ASCII passes the gate: the regex adapter's \\d has changed")
 	}
 }
+
+// Every reconstruct rule carries its scope, and the scope tells events
+// apart. An unquoted `on:` in the YAML is the boolean true there and scopes
+// nothing: the rules are written with the key quoted, and this holds them to
+// it.
+func TestReconstructRulesCarryAWorkingScope(t *testing.T) {
+	rs, err := load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	byName := map[string]reconstructRule{}
+	for _, r := range rs.reconstruct {
+		if on, ok := r.on.(string); !ok || on == "" {
+			t.Errorf("reconstruct rule %s has no scope: %v", r.name, r.on)
+		}
+		byName[r.name] = r
+	}
+	for _, c := range []struct{ rule, object, action string }{
+		{"auth_session_target", "authentication", "failure"},
+		{"parent_process", "process", "terminate"},
+		{"owning_process", "process", "create"},
+	} {
+		rule, known := byName[c.rule]
+		if !known {
+			t.Errorf("no reconstruct rule %s", c.rule)
+			continue
+		}
+		ev := pyjson.NewObject()
+		ev.Set("car_object", c.object)
+		ev.Set("car_action", c.action)
+		if in, err := inScope(rule.on, ev); err != nil || in {
+			t.Errorf("%s (on %v) takes a %s %s: %v, %v", c.rule, rule.on, c.object, c.action, in, err)
+		}
+	}
+}
