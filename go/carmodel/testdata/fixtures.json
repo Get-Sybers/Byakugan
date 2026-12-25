@@ -48,6 +48,42 @@
    }
   },
   {
+   "name": "email.from-a-capture",
+   "valid": true,
+   "class": "Email",
+   "row": {
+    "timestamp": "2024-04-21T06:36:00.000000Z",
+    "car_action": "deliver",
+    "guid": "email-Csmtp1-1",
+    "source_artefact": "zeek_smtp",
+    "source_host": "cap",
+    "native": {
+     "uid": "Csmtp1",
+     "trans_depth": 1,
+     "last_reply": "250 ok"
+    },
+    "dest_ip": "192.0.2.25",
+    "dest_port": 25,
+    "dest_address": [
+     "bob@example.com",
+     "carol@example.com"
+    ],
+    "server_relay": [
+     "192.0.2.25",
+     "10.0.0.5"
+    ],
+    "from": "Alice <alice@example.com>",
+    "src_address": "alice@example.com",
+    "src_domain": "example.com",
+    "subject": "Quarterly report",
+    "src_ip": "10.0.0.5",
+    "src_port": 49210,
+    "to": [
+     "Bob <bob@example.com>"
+    ]
+   }
+  },
+  {
    "name": "file.created",
    "valid": true,
    "class": "File",
@@ -128,6 +164,28 @@
    }
   },
   {
+   "name": "module.from-a-memory-image",
+   "valid": true,
+   "class": "Module",
+   "row": {
+    "timestamp": "2024-06-01T00:00:06Z",
+    "car_action": "load",
+    "guid": "mod-fffff8a000003000",
+    "owning_guid": "proc-fffff8a000002080",
+    "link_confidence": "definitive",
+    "source_artefact": "memory/windows.anamnesis.modules",
+    "source_host": "WORKSTATION1",
+    "native": {
+     "foo": "bar"
+    },
+    "hostname": "WORKSTATION1",
+    "base_address": "140695483154432",
+    "image_path": "C:\\Users\\bob\\evil.dll",
+    "module_name": "evil.dll",
+    "pid": 200
+   }
+  },
+  {
    "name": "process.from-a-memory-image",
    "valid": true,
    "class": "Process",
@@ -172,8 +230,8 @@
     "sha256_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "parent_exe": "C:\\Windows\\explorer.exe",
     "parent_image_path": "C:\\Windows\\explorer.exe",
-    "pid": "100",
-    "ppid": "4",
+    "pid": 100,
+    "ppid": 4,
     "user": "CORP\\alice"
    }
   },
@@ -221,6 +279,29 @@
      "user_session-HOST01-Security-1234"
     ],
     "properties": null
+   }
+  },
+  {
+   "name": "socket.a-udp-listener-in-a-memory-image",
+   "valid": true,
+   "class": "Socket",
+   "row": {
+    "timestamp": "2024-06-01T00:00:07Z",
+    "car_action": "listen",
+    "guid": "socket-udp-53",
+    "owning_guid": "proc-fffff8a000002080",
+    "link_confidence": "definitive",
+    "source_artefact": "memory/windows.anamnesis.network",
+    "source_host": "IMG-7",
+    "native": {},
+    "pid": 200,
+    "success": true,
+    "family": "AF_INET",
+    "protocol": "UDP",
+    "local_address": "0.0.0.0",
+    "local_port": 53,
+    "remote_port": 0,
+    "remote_address": "*"
    }
   },
   {
@@ -321,6 +402,57 @@
    }
   },
   {
+   "name": "module.base-address-is-a-number",
+   "valid": false,
+   "class": "Module",
+   "row": {
+    "timestamp": "2024-06-01T00:00:06Z",
+    "car_action": "load",
+    "guid": "mod-fffff8a000003000",
+    "owning_guid": "proc-fffff8a000002080",
+    "link_confidence": "definitive",
+    "source_artefact": "memory/windows.anamnesis.modules",
+    "source_host": "WORKSTATION1",
+    "native": {
+     "foo": "bar"
+    },
+    "hostname": "WORKSTATION1",
+    "base_address": 140695483154432,
+    "image_path": "C:\\Users\\bob\\evil.dll",
+    "module_name": "evil.dll",
+    "pid": 200
+   }
+  },
+  {
+   "name": "process.pid-is-text",
+   "valid": false,
+   "class": "Process",
+   "row": {
+    "timestamp": "2020-01-01T00:00:01Z",
+    "car_action": "create",
+    "guid": "{P-1}",
+    "source_artefact": "evtx_sysmon",
+    "source_host": "HOSTA",
+    "native": {
+     "EventId": 1,
+     "EventRecordId": 1,
+     "Channel": "Microsoft-Windows-Sysmon/Operational",
+     "Computer": "HOSTA"
+    },
+    "hostname": "HOSTA",
+    "command_line": "evil.exe /x",
+    "exe": "C:\\evil.exe",
+    "image_path": "C:\\evil.exe",
+    "md5_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "sha256_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "parent_exe": "C:\\Windows\\explorer.exe",
+    "parent_image_path": "C:\\Windows\\explorer.exe",
+    "pid": "100",
+    "ppid": 4,
+    "user": "CORP\\alice"
+   }
+  },
+  {
    "name": "process.unknown-action",
    "valid": false,
    "class": "Process",
@@ -344,8 +476,8 @@
     "sha256_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "parent_exe": "C:\\Windows\\explorer.exe",
     "parent_image_path": "C:\\Windows\\explorer.exe",
-    "pid": "100",
-    "ppid": "4",
+    "pid": 100,
+    "ppid": 4,
     "user": "CORP\\alice"
    }
   },
@@ -373,8 +505,8 @@
     "sha256_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "parent_exe": "C:\\Windows\\explorer.exe",
     "parent_image_path": "C:\\Windows\\explorer.exe",
-    "pid": "100",
-    "ppid": "4",
+    "pid": 100,
+    "ppid": 4,
     "user": "CORP\\alice",
     "favourite_colour": "blue"
    }
@@ -403,8 +535,8 @@
     "sha256_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "parent_exe": "C:\\Windows\\explorer.exe",
     "parent_image_path": "C:\\Windows\\explorer.exe",
-    "pid": "100",
-    "ppid": "4",
+    "pid": 100,
+    "ppid": 4,
     "user": "CORP\\alice",
     "link_confidence": "probably"
    }
@@ -430,6 +562,30 @@
     "properties": {
      "base_address": "0x7ffe0000"
     }
+   }
+  },
+  {
+   "name": "user_session.login-successful-is-a-word",
+   "valid": false,
+   "class": "UserSession",
+   "row": {
+    "timestamp": "2020-01-01T00:00:00.0000000Z",
+    "car_action": "login",
+    "guid": "user_session-HOST01-Security-1234",
+    "source_artefact": "evtx_security_sessions",
+    "source_host": "HOST01",
+    "native": {
+     "EventId": 4624,
+     "EventRecordId": 1234,
+     "Channel": "Security",
+     "Computer": "HOST01"
+    },
+    "hostname": "HOST01",
+    "login_id": "0x18846",
+    "user": "alice",
+    "login_type": "interactive",
+    "uid": "S-1-5-21-1-2-3-1000",
+    "login_successful": "True"
    }
   },
   {

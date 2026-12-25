@@ -192,8 +192,8 @@ def test_coercion_long_ip_boolean_date_success_and_failure():
     _, _, sdoc2 = pj.project_event(good_sock, "default")
     assert sdoc2["destination"]["ip"] == "10.0.0.1"
 
-    # boolean: SQLite round-trips a mapping-asserted True as the int 1 (see
-    # go/internal/store) — must still coerce to a real boolean
+    # boolean: a tree of an older engine has True as SQLite does, as the int 1:
+    # it must still coerce to a real boolean
     proc_sig = _process_event(signature_valid=1)
     assert pj.project_event(proc_sig, "default")[2]["process"]["code_signature"]["valid"] is True
 

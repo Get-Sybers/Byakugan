@@ -13,7 +13,7 @@ def test_smtp_starttls_stays_raw_but_content_maps_to_email():
                    **{"from": "A <a@evil.com>", "to": "v@corp.com"}, subject="hi")
     ev = go_normalize("zeek_smtp", withmsg)
     assert ev["car_object"] == "email" and ev["car_action"] == "deliver"
-    assert ev["src_address"] == "a@evil.com" and ev["dest_address"] == "v@corp.com"
+    assert ev["src_address"] == "a@evil.com" and ev["dest_address"] == ev["to"] == ["v@corp.com"]   # a list, of one here
     assert ev["src_domain"] == "evil.com" and ev["subject"] == "hi"
 
 

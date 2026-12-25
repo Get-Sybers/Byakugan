@@ -236,12 +236,18 @@ How it was held to what was there before:
 
 Things to know:
 
-- **Values are recorded as they arrive.** MITRE's model has no types. 34
-  fields are numbers by meaning and 5 are truth values, and each arrives as
-  one from some sources and as text from others (a pid is `"100"` from an
-  event log and `100` from a memory image). The schema says so: such a field
-  is `any_of` the two. Making the engine write one kind is a change to what
-  it writes, to make on purpose.
+- **A column holds one kind of value, whatever the source wrote.** MITRE's
+  model has no types, and sources differ: a pid is `"100"` in a Sysmon record
+  and `100` in a memory image. The schema gives each field one range, the build
+  writes the ones that are not text into `car_model.json` (`kinds`), and the
+  engine converts where it makes an event (`go/internal/kinds`, called by
+  `normalize` and by the `car.db` reader). What was found on the way: a memory
+  image's addresses were numbers or text by their size, its truth values were 1
+  and 0, and a Zeek mail's recipients are a list. A value that is not of the
+  kind stays in `native.unconverted`. The conversion comes after the row's
+  identity is minted, so no guid moved. `tests/golden/` did, on purpose: the
+  whole content behind all 460 records was compared before they were recorded
+  again, and every difference is text that became the number it says.
 - **The header's Elasticsearch homes are on its columns**, in
   `car/header.yaml`, and the process object's two additions to them are in
   its own module. The `common_header` block of `conventions.yml` and the
@@ -274,9 +280,9 @@ Things to know:
   (`go/carmodel/types.go`, in the module other repositories import) and Pydantic
   models (`elastic/loader/car_models.py`). One repair is needed: gen-golang
   writes "any value" as an empty struct, which nothing decodes into, so the
-  build writes `type Any = any`. A pid is an `*Any` until the engine writes one
-  kind of value. Neither has a user in this repository yet; the tests hold both
-  to the fixtures, and the Python ones to every row the engine builds.
+  build writes `type Any = any`. Neither has a user in this repository yet; the
+  tests hold both to the fixtures, and the Python ones to every row the engine
+  builds.
 - **A map is held to the schema where the IR is made.** `BuildIR`
   (`go/internal/authoring/model.go`) refuses one that names an object, an action
   or a field the model lacks, or that takes its action from the record as it is.
@@ -285,7 +291,7 @@ Things to know:
   F), which takes every valid one, and each stream's mapping there is compared
   with the schema, field for field.
 - **The Elasticsearch type of a field is on the field** (`es_type`), where
-  its home is not a keyword. The hand-written table by ECS path
+  it is not what the field's range gives. The hand-written table by ECS path
   (`projection/ecs_types.yml`) is gone: the table the loader and the renderer
   look types up in is generated, and was compared with the hand-written one
   before that was deleted. The build holds one path to one type.
@@ -906,8 +912,6 @@ updated. What is worth knowing afterwards:
 ## 9. Open decisions
 
 - Is `import` run-time ingestion or a refresh that commits model data?
-- When does the engine write one kind of value for a number or a truth
-  value? Today the schema records both kinds (section 5a).
 - Are mappings still authored in Go, or moved to data that Go reads?
 - Are Logstash and Beats real targets? Nothing in the repository configures
   either today.
@@ -922,7 +926,9 @@ updated. What is worth knowing afterwards:
   under `go/**/testdata/` were recorded from the Python engine, and nothing
   records them again. A change to the model that moves what a stage returns
   (a new field in an object, say, which the store writes as a column) fails
-  the Go tests that replay them, and today the vector is then edited by hand.
+  the Go tests that replay them, and today the vector is then edited by hand
+  (one kind of value for each column took three events of one vector file,
+  because the stages after `normalize` take what they are given).
   The alternative is an update mode in the Go tests, which writes what the
   engine returns back into the vector; that makes each vector a second
   golden file. `tests/golden/` already works that way (`make golden`).

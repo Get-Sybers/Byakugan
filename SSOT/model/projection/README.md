@@ -137,7 +137,9 @@ The loader follows these. The code and the notes in the schema cite them by name
   `ip`) and the value does not parse, the value is kept verbatim at
   `car.unconverted.<field>` and the home is left unset: a UDP socket's remote
   address in a memory image is `*`, which is no address. Ports and byte counts are
-  integers, durations are nanoseconds, timestamps are UTC.
+  integers, durations are nanoseconds, timestamps are UTC. In a row the engine
+  writes, a number is a number and a truth value is one, so what may not parse
+  is a time or an address; the rest of the rule is for a tree of an older engine.
 - **`rules.verbatim`** Values are projected as they are. The only changes are the
   ones ECS's own definition of a field asks for (lower-case `network.transport`
   and `network.protocol`, the words of `network.direction`, the abbreviations of

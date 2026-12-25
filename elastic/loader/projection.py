@@ -185,9 +185,8 @@ def _coerce_float(value):
 
 
 def _coerce_boolean(value):
-    """A real bool; a SQLite-round-tripped 0/1 (Python's sqlite3 has no bool
-    storage class — see go/internal/store — so a mapping-asserted True/False
-    comes back as an int); or one of cli.py's own boolean-ish words."""
+    """A real bool, which is what a row holds; or, from a tree of an older
+    engine, 0/1 (how SQLite has one) or a boolean-ish word."""
     if isinstance(value, bool):
         return True, value
     if isinstance(value, int) and value in (0, 1):

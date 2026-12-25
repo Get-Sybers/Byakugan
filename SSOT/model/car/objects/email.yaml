@@ -49,15 +49,11 @@ classes:
         description: Filesize of the attachment.
         examples:
         - value: 567 Kb
-        range: Any
-        any_of:
-        - range: integer
-        - range: string
+        range: integer
         annotations:
           ecs_field: email.attachments.file.size
-          es_type: long
-          ecs_note: bytes (long); CAR carries loose text ("567 Kb") — rules.coercion keeps an unparseable
-            value verbatim.
+          ecs_note: bytes. MITRE's example is loose text ("567 Kb"), which is not a number; the engine
+            keeps such a value in car.native.unconverted.
       attachment_mime_type:
         description: The MIME type of the attachment.
         examples:
@@ -76,17 +72,14 @@ classes:
         description: The destination port for the email.
         examples:
         - value: '993'
-        range: Any
-        any_of:
-        - range: integer
-        - range: string
+        range: integer
         annotations:
           ecs_field: destination.port
-          es_type: long
       dest_address:
         description: Recipient email address, taken from the SMTP "Recipient" field.
         examples:
         - value: adam@example.com
+        multivalued: true
         annotations:
           ecs_field: email.to.address
           ecs_note: the envelope recipient (SMTP RCPT TO) — the real recipient, which is what ECS email.to
@@ -103,6 +96,7 @@ classes:
         description: The Received portion of the SMTP header, which provides the chain of hosts that the
           email passed through during delivery; each link usually contains an IP address, domain, and
           datetime group.
+        multivalued: true
         annotations:
           es_native: true
           es_type: text
@@ -178,13 +172,9 @@ classes:
         description: Originating port.
         examples:
         - value: '1248'
-        range: Any
-        any_of:
-        - range: integer
-        - range: string
+        range: integer
         annotations:
           ecs_field: source.port
-          es_type: long
       message_type:
         description: Content protocol of the message body
         examples:
@@ -198,6 +188,7 @@ classes:
           real recipients.
         examples:
         - value: adam@example.com
+        multivalued: true
         annotations:
           ecs_field: email.to.address
           ecs_fallback: true

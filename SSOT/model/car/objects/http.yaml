@@ -48,13 +48,9 @@ classes:
         description: Integer value corresponding to the total number of bytes in the request.
         examples:
         - value: '180'
-        range: Any
-        any_of:
-        - range: integer
-        - range: string
+        range: integer
         annotations:
           ecs_field: http.request.body.bytes
-          es_type: long
       http_version:
         description: HTTP version that is specified in the header.
         examples:
@@ -83,13 +79,9 @@ classes:
         description: Integer value corresponding to the total number of bytes in the response.
         examples:
         - value: '2910'
-        range: Any
-        any_of:
-        - range: integer
-        - range: string
+        range: integer
         annotations:
           ecs_field: http.response.body.bytes
-          es_type: long
       response_body_content:
         description: Content of the response (does not include header).
         annotations:
@@ -98,13 +90,9 @@ classes:
         description: HTTP protocol status code in response header
         examples:
         - value: '200'
-        range: Any
-        any_of:
-        - range: integer
-        - range: string
+        range: integer
         annotations:
           ecs_field: http.response.status_code
-          es_type: long
       url_full:
         description: URL to which the HTTP request was sent
         examples:

@@ -1,4 +1,4 @@
-# A process from a memory image: the same ids arrive as numbers.
+# A process from a memory image, which has the same ids as numbers.
 timestamp: '2024-06-01T00:00:00Z'
 car_action: create
 guid: proc-fffff8a000001040

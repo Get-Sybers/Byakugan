@@ -92,7 +92,7 @@
   "native": {
    "ecs": "car.native",
    "type": "flattened",
-   "note": "the JSON bag of source evidence with no CAR home (EvtxECmd Payload, ExecutableInfo, Sysmon UtcTime, TargetProcessGUID, executed_as_process_guid ...), plus the row identity's own keys on a minted row (spindle_key, spindle_scope, spindle_ref) and the fold's on a folded one (coalesced_sources, coalesced_conflicts, contributions, contributed_by). Keys are verbatim; the flattened type makes every key searchable without a mapping per key."
+   "note": "the JSON bag of source evidence with no CAR home (EvtxECmd Payload, ExecutableInfo, Sysmon UtcTime, TargetProcessGUID, executed_as_process_guid ...), plus the row identity's own keys on a minted row (spindle_key, spindle_scope, spindle_ref) and the fold's on a folded one (coalesced_sources, coalesced_conflicts, contributions, contributed_by), and `unconverted`, the values that are not of their column's kind, by column. Keys are verbatim; the flattened type makes every key searchable without a mapping per key."
   }
  },
  "objects": {
@@ -157,7 +157,7 @@
     {
      "car": "response_time",
      "ecs": "event.duration",
-     "note": "nanoseconds; CAR carries a loose duration (\"12ms\") — rules.coercion keeps an unparseable value verbatim."
+     "note": "nanoseconds. MITRE's example is a loose duration (\"12ms\"), which is not a number; the engine keeps such a value in car.native.unconverted."
     },
     {
      "car": "fqdn",
@@ -373,7 +373,7 @@
     {
      "car": "attachment_size",
      "ecs": "email.attachments.file.size",
-     "note": "bytes (long); CAR carries loose text (\"567 Kb\") — rules.coercion keeps an unparseable value verbatim."
+     "note": "bytes. MITRE's example is loose text (\"567 Kb\"), which is not a number; the engine keeps such a value in car.native.unconverted."
     },
     {
      "car": "attachment_mime_type",

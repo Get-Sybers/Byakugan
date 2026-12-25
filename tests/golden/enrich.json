@@ -6,9 +6,9 @@
  "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf": "1 lines, sha256 17fe94f81bb31226520eafbc72dc523c13670de5b78eb1d0653b0b193bd0b458",
  "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE": "1 lines, sha256 a562ff868dca7a536db8604737a6dc3290da78c6d9e145176d16aaf86328eb24",
  "l2t_M57-JO.E01": "1 lines, sha256 ef94ac16e70f96d05b0ca927cf48b8e11f27b028ad39cef37097aea1d3cf7a5e",
- "links-host": "28 lines, sha256 3a208fac86262a9511809d75d08797463f38c29d4a1d11916f025669eb465484",
+ "links-host": "28 lines, sha256 3883f17a675e4989624ab78dfff302b8cd422ce645857f3f1f81012bf1d10bd3",
  "links-memory": "5 lines, sha256 5f2449cebdd799feda9ac72067a4609082f578c5d13533bad3beb321798730a7",
  "links-zeek": "9 lines, sha256 9f4222f7b8875c0edd4dc50132e10d280a88af56437503548a281e6ca8471db2",
- "sysmon": "5 lines, sha256 22295016c760648bc0ac2a4fcdcd6a4fb024a5a449f067803df786f6de378882",
- "windows_logs_HOST01_Security.evtx": "2 lines, sha256 52e73f876e0cb56e5de652425f824fef691da87087e9474b297e2734ae0395d5"
+ "sysmon": "5 lines, sha256 bda6f42ab0935f91aeffdb477404597adc889231172296e472b210996ab1e693",
+ "windows_logs_HOST01_Security.evtx": "2 lines, sha256 626644fee1b84ba4ebd7ce774dc207b1abd9c91337c439dc3d12c1eb603ec24d"
 }

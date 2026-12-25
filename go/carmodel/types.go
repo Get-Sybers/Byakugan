@@ -232,13 +232,13 @@ type CarDbRow struct {
 	// The row's identity, made from the kernel address of the thing it is about, such as proc-<hex> for a process.
 	Guid *string `json:"guid,omitempty"`
 	// The process id of the process the row belongs to. Ids are reused, so it is a hint, not an identity.
-	OwningPid *Any `json:"owning_pid,omitempty"`
+	OwningPid *int `json:"owning_pid,omitempty"`
 	// The kernel address of the process the row belongs to. It is a number, or text where it is above the largest signed 64-bit number.
 	OwningOffset *Any `json:"owning_offset,omitempty"`
 	// The guid of the process the row belongs to, where the producer resolved it.
 	OwningGuid *string `json:"owning_guid,omitempty"`
 	// For a process, the process id of its parent. Ids are reused, so it is a hint, not an identity.
-	ParentPid *Any `json:"parent_pid,omitempty"`
+	ParentPid *int `json:"parent_pid,omitempty"`
 	// For a process, the guid of its parent, where the producer resolved it.
 	ParentGuid *string `json:"parent_guid,omitempty"`
 	// How the producer resolved the row's owner or parent. Only a definitive link is handed on; the engine makes the others again itself.
@@ -278,7 +278,7 @@ type Authentication struct {
 	// The justification for approving or denying an authentication request.
 	DecisionReason *string `json:"decision_reason,omitempty"`
 	// Duration of time it took for an authentication response to be received.
-	ResponseTime *Any `json:"response_time,omitempty"`
+	ResponseTime *int `json:"response_time,omitempty"`
 	// The fully qualified domain name for the host from which authentication was requested.
 	Fqdn *string `json:"fqdn,omitempty"`
 	// Hostname of the host from which authentication was requested.
@@ -328,9 +328,9 @@ type Driver struct {
 	// The name of the organization which signed the driver.
 	Signer *string `json:"signer,omitempty"`
 	// The Process ID that loaded or unloaded the driver
-	Pid *Any `json:"pid,omitempty"`
+	Pid *int `json:"pid,omitempty"`
 	// Boolean indicator of whether the driver is signed and whether the signature is current and not revoked
-	SignatureValid *Any `json:"signature_valid,omitempty"`
+	SignatureValid *bool `json:"signature_valid,omitempty"`
 }
 
 // Email events are at the mail server level.
@@ -342,19 +342,19 @@ type Email struct {
 	// Filename of any email attachment that may exist.
 	AttachmentName *string `json:"attachment_name,omitempty"`
 	// Filesize of the attachment.
-	AttachmentSize *Any `json:"attachment_size,omitempty"`
+	AttachmentSize *int `json:"attachment_size,omitempty"`
 	// The MIME type of the attachment.
 	AttachmentMimeType *string `json:"attachment_mime_type,omitempty"`
 	// The destination IP address for the email.
 	DestIp *string `json:"dest_ip,omitempty"`
 	// The destination port for the email.
-	DestPort *Any `json:"dest_port,omitempty"`
+	DestPort *int `json:"dest_port,omitempty"`
 	// Recipient email address, taken from the SMTP "Recipient" field.
-	DestAddress *string `json:"dest_address,omitempty"`
+	DestAddress []string `json:"dest_address,omitempty"`
 	// SMTP date header, which is actually a date time group.
 	Date *string `json:"date,omitempty"`
 	// The Received portion of the SMTP header, which provides the chain of hosts that the email passed through during delivery; each link usually contains an IP address, domain, and datetime group.
-	ServerRelay *string `json:"server_relay,omitempty"`
+	ServerRelay []string `json:"server_relay,omitempty"`
 	// Displayed sender name from the Message Information header; can be easily forged.
 	From *string `json:"from,omitempty"`
 	// Distinct ID used to distinguish emails.
@@ -374,11 +374,11 @@ type Email struct {
 	// Originating IP address.
 	SrcIp *string `json:"src_ip,omitempty"`
 	// Originating port.
-	SrcPort *Any `json:"src_port,omitempty"`
+	SrcPort *int `json:"src_port,omitempty"`
 	// Content protocol of the message body
 	MessageType *string `json:"message_type,omitempty"`
 	// the content of the To field in the email header; does not necessarily match up with real recipients.
-	To *string `json:"to,omitempty"`
+	To []string `json:"to,omitempty"`
 }
 
 // A resource for storing information available to a computer program.
@@ -402,9 +402,9 @@ type File struct {
 	// The SHA256 hash of the contents of the file located at `image_path`.
 	Sha256Hash *string `json:"sha256_hash,omitempty"`
 	// The process ID for the process that generated this file event, represented in decimal notation.
-	Pid *Any `json:"pid,omitempty"`
+	Pid *int `json:"pid,omitempty"`
 	// The process ID of the parent process of the process associated with this file event, represented in decimal notation.
-	Ppid *Any `json:"ppid,omitempty"`
+	Ppid *int `json:"ppid,omitempty"`
 	// The creation_time associated with the file before it was changed for this file event.
 	PreviousCreationTime *string `json:"previous_creation_time,omitempty"`
 	// The company listed on the certificate of the program at `image_path` if that program is signed.
@@ -434,7 +434,7 @@ type File struct {
 	// The mode or permissions set of the file.
 	Mode *string `json:"mode,omitempty"`
 	// Boolean indicator of whether the signature is valid; empty if file is not signed.
-	SignatureValid *Any `json:"signature_valid,omitempty"`
+	SignatureValid *bool `json:"signature_valid,omitempty"`
 	// The user ID or SID for the acting entity.
 	Uid *string `json:"uid,omitempty"`
 }
@@ -452,11 +452,11 @@ type Flow struct {
 	// The destination IP address of the flow.
 	DestIp *string `json:"dest_ip,omitempty"`
 	// The destination port of the flow.
-	DestPort *Any `json:"dest_port,omitempty"`
+	DestPort *int `json:"dest_port,omitempty"`
 	// The source IP address of the flow.
 	SrcIp *string `json:"src_ip,omitempty"`
 	// The source port of the flow.
-	SrcPort *Any `json:"src_port,omitempty"`
+	SrcPort *int `json:"src_port,omitempty"`
 	// The starting time date stamp, in UTC, of the flow data.
 	StartTime *string `json:"start_time,omitempty"`
 	// The datetime stamp, in UTC, when the flow ended.
@@ -466,11 +466,11 @@ type Flow struct {
 	// The file system path of the process that opened the flow. This will need to be collected from the host.
 	ImagePath *string `json:"image_path,omitempty"`
 	// The total packet count seen at time of logging.
-	PacketCount *Any `json:"packet_count,omitempty"`
+	PacketCount *int `json:"packet_count,omitempty"`
 	// The total packet count seen at time of logging.
-	Pid *Any `json:"pid,omitempty"`
+	Pid *int `json:"pid,omitempty"`
 	// The process ID for the process’s parent that owns the socket responsible for the flow, represented in decimal notation. This will need to be collected from the host.
-	Ppid *Any `json:"ppid,omitempty"`
+	Ppid *int `json:"ppid,omitempty"`
 	// A text decoded version of traffic in the flow specific to the protocol. The application layer information from the flow parsed according to the protocol in question. For instance, SMB information or HTTP headers and content.
 	ProtoInfo *string `json:"proto_info,omitempty"`
 	// The user that ran the process.
@@ -486,9 +486,9 @@ type Flow struct {
 	// Name of the layer 7 protocol contained within the flow.
 	ApplicationProtocol *string `json:"application_protocol,omitempty"`
 	// Integer value of total number of bytes received.
-	InBytes *Any `json:"in_bytes,omitempty"`
+	InBytes *int `json:"in_bytes,omitempty"`
 	// Integer value of total number of bytes sent.
-	OutBytes *Any `json:"out_bytes,omitempty"`
+	OutBytes *int `json:"out_bytes,omitempty"`
 	// Direction of the original of the flow initiator, relative to network perimiter.
 	NetworkDirection *string `json:"network_direction,omitempty"`
 	// flags turned on in the TCP header.
@@ -506,7 +506,7 @@ type Http struct {
 	// hostname on which the request was seen.
 	Hostname *string `json:"hostname,omitempty"`
 	// Integer value corresponding to the total number of bytes in the request.
-	RequestBodyBytes *Any `json:"request_body_bytes,omitempty"`
+	RequestBodyBytes *int `json:"request_body_bytes,omitempty"`
 	// HTTP version that is specified in the header.
 	HttpVersion *string `json:"http_version,omitempty"`
 	// Body of the HTTP request; usually specifies the exact content being requested.
@@ -516,11 +516,11 @@ type Http struct {
 	// IP address from which the request was made.
 	RequesterIpAddress *string `json:"requester_ip_address,omitempty"`
 	// Integer value corresponding to the total number of bytes in the response.
-	ResponseBodyBytes *Any `json:"response_body_bytes,omitempty"`
+	ResponseBodyBytes *int `json:"response_body_bytes,omitempty"`
 	// Content of the response (does not include header).
 	ResponseBodyContent *string `json:"response_body_content,omitempty"`
 	// HTTP protocol status code in response header
-	ResponseStatusCode *Any `json:"response_status_code,omitempty"`
+	ResponseStatusCode *int `json:"response_status_code,omitempty"`
 	// URL to which the HTTP request was sent
 	UrlFull *string `json:"url_full,omitempty"`
 	// Domain portion of the URL.
@@ -562,13 +562,13 @@ type Module struct {
 	// The name of the file where the module is loaded on disk. This is also the string that is used internally by the program to lookup information about the module.
 	ModuleName *string `json:"module_name,omitempty"`
 	// Process ID of the process in which the module is loaded (or unloaded).
-	Pid *Any `json:"pid,omitempty"`
+	Pid *int `json:"pid,omitempty"`
 	// The name of the organization which signed the module.
 	Signer *string `json:"signer,omitempty"`
 	// The thread ID of the thread responsible for the load or unload event.
-	Tid *Any `json:"tid,omitempty"`
+	Tid *int `json:"tid,omitempty"`
 	// Boolean indicator of whether the signature is current and not revoked
-	SignatureValid *Any `json:"signature_valid,omitempty"`
+	SignatureValid *bool `json:"signature_valid,omitempty"`
 }
 
 // A process is a running program on a computer.
@@ -596,9 +596,9 @@ type Process struct {
 	// The `image_path` field of the parent process.
 	ParentImagePath *string `json:"parent_image_path,omitempty"`
 	// The process ID for the process, represented in decimal notation.
-	Pid *Any `json:"pid,omitempty"`
+	Pid *int `json:"pid,omitempty"`
 	// The process ID for the process's parent, represented in decimal notation. In the parent process, this will be the `pid` field.
-	Ppid *Any `json:"ppid,omitempty"`
+	Ppid *int `json:"ppid,omitempty"`
 	// The Windows security identifier of the `user` token that the process is running under.
 	Sid *string `json:"sid,omitempty"`
 	// The name of the company that signed the file.
@@ -622,11 +622,11 @@ type Process struct {
 	// Global unique identifier of the parent of the initiating process.
 	ParentGuid *string `json:"parent_guid,omitempty"`
 	// Boolean indicator of whether signature is current and not revoked.
-	SignatureValid *Any `json:"signature_valid,omitempty"`
+	SignatureValid *bool `json:"signature_valid,omitempty"`
 	// Global Unique Identifier for the target process (only for process access events).
 	TargetGuid *string `json:"target_guid,omitempty"`
 	// ID of the target process (only for process access events).
-	TargetPid *Any `json:"target_pid,omitempty"`
+	TargetPid *int `json:"target_pid,omitempty"`
 	// Specific address range which is accessed by another process.
 	TargetAddress *string `json:"target_address,omitempty"`
 	// Name of the process that is accessed.
@@ -656,7 +656,7 @@ type Registry struct {
 	// Inherited from the [process](https://car.mitre.org/data_model/process) that made the registry access.
 	ImagePath *string `json:"image_path,omitempty"`
 	// Inherited from the [process](https://car.mitre.org/data_model/process) that made the registry access.
-	Pid *Any `json:"pid,omitempty"`
+	Pid *int `json:"pid,omitempty"`
 	// The user in the context of the process that performed the action on the registry key.
 	User *string `json:"user,omitempty"`
 	// The data within the new value, or the new name of a key, after an edit event.
@@ -682,9 +682,9 @@ type Service struct {
 	// The name of the service.
 	Name *string `json:"name,omitempty"`
 	// The process ID for the process of the service, represented in decimal notation.
-	Pid *Any `json:"pid,omitempty"`
+	Pid *int `json:"pid,omitempty"`
 	// The process ID of the process’s parent or the service, represented in decimal notation. In the parent process, this will be the pid field.
-	Ppid *Any `json:"ppid,omitempty"`
+	Ppid *int `json:"ppid,omitempty"`
 	// The ID of SID of the user who acted on the service
 	Uid *string `json:"uid,omitempty"`
 }
@@ -694,11 +694,11 @@ type Socket struct {
 	// Embedded types for inheritance
 	CarRow `json:",inline"`
 	// ID of the process that acted on the socket
-	Pid *Any `json:"pid,omitempty"`
+	Pid *int `json:"pid,omitempty"`
 	// Path to the executable that initiated the socket event.
 	ImagePath *string `json:"image_path,omitempty"`
 	// Boolean indicator of whether the socket event was successful (e.g. the socket was created as requested)
-	Success *string `json:"success,omitempty"`
+	Success *bool `json:"success,omitempty"`
 	// The type of socket in question
 	Family *string `json:"family,omitempty"`
 	// The type of connection that was attempted on the socket
@@ -706,9 +706,9 @@ type Socket struct {
 	// IP address on which the socket will accept connections; does not include the port number.
 	LocalAddress *string `json:"local_address,omitempty"`
 	// Port number on which the socket is bound at the local end. This pertains to TCP and UDP sockets but not IP sockets.
-	LocalPort *Any `json:"local_port,omitempty"`
+	LocalPort *int `json:"local_port,omitempty"`
 	// Port number on which the socket is bound at the remote end.
-	RemotePort *Any `json:"remote_port,omitempty"`
+	RemotePort *int `json:"remote_port,omitempty"`
 	// IP address with which the socket is communicating on the remote end.
 	RemoteAddress *string `json:"remote_address,omitempty"`
 	// In the case that a socket is used for local interprocess communication, the socket binds to a local filepath, and will usually be visible in the filesystem. This is the case with AF_UNIX type sockets.
@@ -722,13 +722,13 @@ type Thread struct {
 	// The hostname of the active host, without the domain.
 	Hostname *string `json:"hostname,omitempty"`
 	// The process ID of the process that created the thread.
-	SrcPid *Any `json:"src_pid,omitempty"`
+	SrcPid *int `json:"src_pid,omitempty"`
 	// The thread ID of the thread that created the event.
-	SrcTid *Any `json:"src_tid,omitempty"`
+	SrcTid *int `json:"src_tid,omitempty"`
 	// The process ID of the process in which the new thread runs.
-	TgtPid *Any `json:"tgt_pid,omitempty"`
+	TgtPid *int `json:"tgt_pid,omitempty"`
 	// The thread ID of the new thread that was created.
-	TgtTid *Any `json:"tgt_tid,omitempty"`
+	TgtTid *int `json:"tgt_tid,omitempty"`
 	// The base address of the thread's stack.
 	StackBase *string `json:"stack_base,omitempty"`
 	// The limit of the thread's stack.
@@ -758,7 +758,7 @@ type UserSession struct {
 	// The destination IP address of the user session. Only applicable to remote or RDP sessions.
 	DestIp *string `json:"dest_ip,omitempty"`
 	// The destination port of the user session. Only applicable to remote or RDP sessions.
-	DestPort *Any `json:"dest_port,omitempty"`
+	DestPort *int `json:"dest_port,omitempty"`
 	// The hostname of the host, without the domain.
 	Hostname *string `json:"hostname,omitempty"`
 	// A hex value corresponding to the session. The logon id will persist until logout occurs.
@@ -766,7 +766,7 @@ type UserSession struct {
 	// The source IP address of the user session. Only applicable to remote or RDP sessions.
 	SrcIp *string `json:"src_ip,omitempty"`
 	// The source port of the user session. Only applicable to remote or RDP sessions.
-	SrcPort *Any `json:"src_port,omitempty"`
+	SrcPort *int `json:"src_port,omitempty"`
 	// The user affiliated with the session. May be a local, domain or SYSTEM user.
 	User *string `json:"user,omitempty"`
 	// The type of login that was accomplished or attempted
@@ -774,7 +774,7 @@ type UserSession struct {
 	// ID or SID of the user for which a session event occurred
 	Uid *string `json:"uid,omitempty"`
 	// Boolean indicator of whether a login attempt was successful
-	LoginSuccessful *Any `json:"login_successful,omitempty"`
+	LoginSuccessful *bool `json:"login_successful,omitempty"`
 }
 
 // One edge of a source's relationship timeline: what one thing did to another, when, and how that is known. Each end is a row of an object, an inferred node or a content node, named by its guid.

@@ -1,7 +1,8 @@
 // Package anamnesis reads Anamnesis's finished CAR, the car.db it writes for a
 // memory image, into the engine's events: the memory passthrough. It is the Go
 // port of load_anamnesis_car in byakugan/readers.py and returns the same
-// events; the vectors under testdata/ were recorded from that function.
+// events, with each value in its column's one kind (internal/kinds); the vectors
+// under testdata/ were recorded from that function.
 //
 // It is its own module because it needs SQLite (modernc.org/sqlite, no cgo),
 // and the engine module at ../ has no dependencies.
@@ -19,6 +20,7 @@ import (
 	_ "modernc.org/sqlite" // pure-Go SQLite driver (no cgo)
 
 	"github.com/Get-Sybers/Byakugan/go/internal/carmodel"
+	"github.com/Get-Sybers/Byakugan/go/internal/kinds"
 	"github.com/Get-Sybers/Byakugan/go/internal/markers"
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
 	"github.com/Get-Sybers/Byakugan/go/internal/record"
@@ -190,8 +192,8 @@ func present(v pyjson.Value) bool {
 }
 
 // event translates one car.db row into an event, one to one: nothing is mapped
-// again and nothing derived again. header names the columns that are not
-// properties of the object.
+// again and nothing derived again, and each value is given the kind its column
+// has. header names the columns that are not properties of the object.
 func event(table string, row *pyjson.Object, imageName string, header map[string]bool) (*pyjson.Object, error) {
 	get := func(k string) pyjson.Value {
 		v, _ := row.Get(k)
@@ -258,6 +260,11 @@ func event(table string, row *pyjson.Object, imageName string, header map[string
 			return nil, err
 		}
 		ev.Set("user", canon)
+	}
+	// SQLite holds a truth value as 1 or 0, and an address as a number until it
+	// is too large for one, and then as text.
+	if err := kinds.Apply(ev); err != nil {
+		return nil, err
 	}
 	return ev, nil
 }

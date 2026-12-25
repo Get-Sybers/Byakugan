@@ -11,8 +11,11 @@
 # A stored row carries one more key after its columns: `car_object`, the name of its object
 # (the `car_object` annotation of its class).
 #
-# Values are as the source gives them. A number or a truth value arrives as one from some
-# sources and as text from others, so such a field is `any_of` the two (car/objects/).
+# A column holds one kind of value, its `range`: text where it states none, a whole number
+# (`integer`, signed, 64 bits), a truth value (`boolean`), or a list of texts (`multivalued`).
+# Sources differ: one writes a process id as 100, another as "100" or "0x64". The engine gives
+# every value its column's kind where it makes a row (go/internal/kinds). A value that is not of
+# the kind however it is read leaves the column empty and is kept in `native`, under `unconverted`.
 #
 # Every column states its home (`ecs_field`) and its Elasticsearch type (`es_type`). An object
 # may add to a column's home for its own rows, on the column, in its own module: the process
@@ -148,7 +151,8 @@ classes:
           ecs_note: the JSON bag of source evidence with no CAR home (EvtxECmd Payload, ExecutableInfo,
             Sysmon UtcTime, TargetProcessGUID, executed_as_process_guid ...), plus the row identity's
             own keys on a minted row (spindle_key, spindle_scope, spindle_ref) and the fold's on a folded
-            one (coalesced_sources, coalesced_conflicts, contributions, contributed_by). Keys are verbatim;
+            one (coalesced_sources, coalesced_conflicts, contributions, contributed_by), and `unconverted`,
+            the values that are not of their column's kind, by column. Keys are verbatim;
             the flattened type makes every key searchable without a mapping per key.
 enums:
   LinkConfidence:

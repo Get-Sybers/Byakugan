@@ -11,8 +11,9 @@
 // the model of that version and cannot drift from it.
 //
 // types.go has the same classes as Go types, for a program that handles rows: a
-// struct for each, and constants for each closed set of values. A value that
-// arrives as a number from one source and as text from another is an *Any.
+// struct for each, and constants for each closed set of values. A column holds
+// one kind of value, whatever the source of a row wrote: a process id is a
+// number, and an address, which can be too large for one, is a text.
 //
 // It is its own module, with no dependency, so that importing it brings in
 // nothing else. The engine at ../ embeds the same generated file.

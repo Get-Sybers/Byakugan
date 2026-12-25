@@ -352,6 +352,15 @@ All notable changes are documented here, following
   `cti.index-template.json`) is in `SSOT/utils/import/cti_stix/`. Each old
   path is a link to the new file, so the engine, the commands and the built
   package are unchanged.
+- **A column of a stored row holds one kind of value, whatever the source
+  wrote.** 40 fields were a number or a truth value from some sources and text
+  from others: a Sysmon process id was `"100"`, and is now `100` like every other.
+  An address is always text, a truth value from a memory image is `true` and not
+  `1`, and the recipients of an email are always a list. The schema says which
+  (a field's `range`), and the engine converts where it makes a row. A value that
+  is not of its column's kind, `"N/A"` for a process id, leaves the column empty
+  and is kept in `native.unconverted`. No `guid` changes, and neither does what
+  Elasticsearch indexes: the loader converted these already.
 - The schema's classes are generated as types: Go structs and constants in the
   shared module (`go/carmodel/types.go`), and Pydantic models
   (`elastic/loader/car_models.py`). Each takes every valid fixture and gives it

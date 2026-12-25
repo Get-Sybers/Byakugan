@@ -13,6 +13,8 @@ package carmodel
 import (
 	_ "embed"
 	"fmt"
+	"maps"
+	"slices"
 	"sync"
 
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
@@ -21,12 +23,25 @@ import (
 //go:embed car_model.json
 var raw []byte
 
+// Kind is what a column holds. It is one thing for each column, whatever the
+// source of a row wrote.
+type Kind string
+
+// The kinds. A List is of texts.
+const (
+	Text    Kind = "text"
+	Integer Kind = "integer"
+	Boolean Kind = "boolean"
+	List    Kind = "list"
+)
+
 // Object is one CAR object: its name, its fields in model order and the
 // actions an event of it may carry.
 type Object struct {
 	Name    string
 	Fields  []string
 	Actions []string
+	kinds   map[string]Kind
 }
 
 // Model is the loaded CAR model.
@@ -44,6 +59,7 @@ type CarDB struct {
 	Key    string
 	Header []string
 	Tables map[string][]string
+	kinds  map[string]Kind // of the process ids an event is linked by
 }
 
 var (
@@ -113,10 +129,44 @@ func parse(data []byte) (*Model, error) {
 		if err != nil {
 			return nil, fmt.Errorf("carmodel: object %q: %w", name, err)
 		}
-		m.objects = append(m.objects, Object{Name: name, Fields: fields, Actions: actions})
+		listed, err := listedKinds(o, fields)
+		if err != nil {
+			return nil, fmt.Errorf("carmodel: object %q: %w", name, err)
+		}
+		kinds := maps.Clone(carDB.kinds)
+		for _, column := range slices.Concat(header, fields) {
+			if column != native {
+				kinds[column] = Text
+			}
+		}
+		maps.Copy(kinds, listed)
+		m.objects = append(m.objects, Object{Name: name, Fields: fields, Actions: actions, kinds: kinds})
 		m.index[name] = i
 	}
 	return m, nil
+}
+
+// native is the one column that is not of a kind: the source's own record.
+const native = "native"
+
+// listedKinds is the kinds o lists: those of its columns that are not text.
+func listedKinds(o *pyjson.Object, columns []string) (map[string]Kind, error) {
+	v, _ := o.Get("kinds")
+	listed, ok := v.(*pyjson.Object)
+	if !ok {
+		return nil, fmt.Errorf("it does not say which of its columns are not text")
+	}
+	kinds := make(map[string]Kind, listed.Len())
+	for _, column := range listed.Keys() {
+		v, _ := listed.Get(column)
+		s, _ := v.(string)
+		kind := Kind(s)
+		if !slices.Contains(columns, column) || (kind != Integer && kind != Boolean && kind != List) {
+			return nil, fmt.Errorf("kinds: %s is %q", column, s)
+		}
+		kinds[column] = kind
+	}
+	return kinds, nil
 }
 
 // rowColumns reads the columns of each kind of row that is not an object's,
@@ -156,7 +206,11 @@ func carDBShape(doc *pyjson.Object) (CarDB, error) {
 			return CarDB{}, err
 		}
 	}
-	return CarDB{Key: key, Header: header, Tables: tables}, nil
+	kinds, err := listedKinds(o, header)
+	if err != nil {
+		return CarDB{}, fmt.Errorf("car_db: %w", err)
+	}
+	return CarDB{Key: key, Header: header, Tables: tables, kinds: kinds}, nil
 }
 
 // columnsByName reads an object of column lists; what says of what, in an error.
@@ -229,6 +283,16 @@ func (m *Model) Names() []string {
 		out[i] = o.Name
 	}
 	return out
+}
+
+// Kinds returns the kind of each column of a row of the named object, the
+// header's columns among them, and of the process ids an event is linked by: a
+// car.db hands those over, a map gives an event the same, and no row stores
+// them. `native` has none: it holds the source's own record as it is. The map is
+// nil for a name the model does not have (the caller must not mutate).
+func (m *Model) Kinds(object string) map[string]Kind {
+	o, _ := m.Get(object)
+	return o.kinds
 }
 
 // Get returns the named object and whether the model has it.

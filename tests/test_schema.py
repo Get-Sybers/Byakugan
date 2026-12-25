@@ -112,16 +112,28 @@ def test_the_schema_keeps_its_own_rules(tmp_path):
     assert len(found) == 1 and found[0].startswith("Process.guid: an object may add") and "`ecs_field`" in found[0]
     # one path in Elasticsearch has one type, whichever field goes there
     found = _broken_copy(tmp_path, "car/objects/flow.yaml",
-                         "          ecs_field: source.port\n          es_type: long\n",
+                         "          ecs_field: source.port\n",
                          "          ecs_field: source.port\n          es_type: ip\n")
     assert len(found) == 1 and found[0].startswith("source.port: one field in Elasticsearch has one type"), found
     assert "ip (Flow.src_port)" in found[0] and "long (" in found[0]
-    # a field that is a number where it goes says that it arrives as a number or as text
+    # a field that is a number where it goes holds a number
     found = _broken_copy(tmp_path, "car/objects/process.yaml",
                          "          ecs_field: process.command_line\n",
                          "          ecs_field: process.command_line\n          es_type: long\n")
-    assert "Process.command_line: its `es_type` is a number, so it is `any_of` a number and a string" in found
+    assert "Process.command_line: its `es_type` is a number, so its `range` is integer" in found
     assert len(found) == 2      # and the service object's command line goes to the same path, as a keyword
+    # a field holds one kind of value: neither "a number or a text", nor a kind the engine does not know
+    one_kind = "a field has one kind of value, its `range`: string, integer, boolean"
+    pid = "        range: integer\n        annotations:\n          ecs_field: process.pid\n"
+    for other in ("        range: Any\n        any_of:\n        - range: integer\n        - range: string\n",
+                  "        range: datetime\n"):
+        found = _broken_copy(tmp_path, "car/objects/process.yaml", pid, pid.replace("        range: integer\n", other))
+        assert f"Process.pid: {one_kind}" in found, found
+    # what a range gives is not said twice, and a list is of texts
+    assert _broken_copy(tmp_path, "car/objects/process.yaml", pid, pid + "          es_type: long\n") == [
+        "Process.pid: long is what its range gives: leave the `es_type` out"]
+    assert _broken_copy(tmp_path, "car/objects/process.yaml", pid, "        multivalued: true\n" + pid) == [
+        "Process.pid: a list is of texts"]
     # a row in an object's table of a car.db has one key, and its columns have no Elasticsearch home
     assert _broken_copy(tmp_path, "car/car_db.yaml", "        identifier: true\n", "") == [
         "CarDbRow: a row has one key, an `identifier`: it has 0"]
@@ -159,6 +171,10 @@ def test_the_schema_says_where_a_field_goes_and_says_it_right(tmp_path):
     assert _broken_copy(tmp_path, "car/objects/file.yaml", "          ecs_event_type: deletion\n", "          ecs_event_outcome: maybe\n") == [
         "FileAction.delete: an action names its `ecs_event_type`",
         "FileAction.delete: `ecs_event_outcome` is one of success, failure, unknown"]
+    # success or failure is worked out from a truth value
+    assert _broken_copy(tmp_path, "car/objects/socket.yaml", "        range: boolean\n", "") == [
+        "Socket.success: `event.outcome` is worked out from it, so it is a boolean",
+        "Socket.success: keyword is what its range gives: leave the `es_type` out"]
     # the two sides of a join have one type
     found = _broken_copy(tmp_path, "relationships/lookup.yaml", "          ecs_field: event.id\n          es_type: keyword\n",
                          "          ecs_field: event.id\n          es_type: text\n")
@@ -255,7 +271,7 @@ def test_the_schema_holds_the_pinned_upstream_model():
 
 def test_the_schema_accepts_the_valid_fixtures_and_rejects_the_invalid_ones():
     valid, invalid = _fixtures("valid"), _fixtures("invalid")
-    assert len(valid) >= 10 and len(invalid) >= 8
+    assert len(valid) >= 13 and len(invalid) >= 11
     for name, row in valid:
         assert _errors(row, _rows_of(name)) == [], name
     for name, row in invalid:
@@ -267,8 +283,10 @@ def test_the_schema_accepts_the_valid_fixtures_and_rejects_the_invalid_ones():
 
 
 def _typed(cname: str, row: dict):
-    """The row as the generated Python model of its class."""
-    return getattr(car_models, cname)(**{column: value for column, value in row.items() if column != "car_object"})
+    """The row as the generated Python model of its class. The check is strict: a model takes the
+    text "100" for a number if it is asked nicely, and a stored row has the number."""
+    text = json.dumps({column: value for column, value in row.items() if column != "car_object"})
+    return getattr(car_models, cname).model_validate_json(text, strict=True)
 
 
 def test_the_python_models_hold_the_fixtures():

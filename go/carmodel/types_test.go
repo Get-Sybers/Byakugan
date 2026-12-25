@@ -16,11 +16,14 @@ var rawFixtures []byte
 var types = map[string]func() any{
 	"Authentication": func() any { return new(Authentication) },
 	"ContentNode":    func() any { return new(ContentNode) },
+	"Email":          func() any { return new(Email) },
 	"File":           func() any { return new(File) },
 	"Flow":           func() any { return new(Flow) },
 	"InferredNode":   func() any { return new(InferredNode) },
+	"Module":         func() any { return new(Module) },
 	"Process":        func() any { return new(Process) },
 	"Relationship":   func() any { return new(Relationship) },
+	"Socket":         func() any { return new(Socket) },
 	"UserSession":    func() any { return new(UserSession) },
 }
 
@@ -36,8 +39,7 @@ func decode(row []byte, into any) error {
 // The fixtures are the contract (SSOT/fixtures/): every valid row goes into
 // its generated type and comes back the same. A struct holds the names of the
 // columns and the kind of each value, so it refuses the invalid rows that
-// break one of those. A word outside a closed set, and a value of the wrong
-// kind where the schema allows two, are the schema's to refuse.
+// break one of those. A word outside a closed set is the schema's to refuse.
 func TestTheTypesHoldTheFixtures(t *testing.T) {
 	var file struct {
 		Fixtures []struct {
@@ -91,12 +93,13 @@ func TestTheTypesHoldTheFixtures(t *testing.T) {
 			t.Errorf("%s came back different:\n got %v\nwant %v", f.Name, got, want)
 		}
 	}
-	if len(valid) < 10 {
+	if len(valid) < 13 {
 		t.Errorf("%d valid fixtures: %v", len(valid), valid)
 	}
 	want := []string{
-		"content.ref-count-is-text", "inferred.unknown-column",
-		"process.unknown-column", "user_session.timestamp-is-a-number",
+		"content.ref-count-is-text", "flow.port-is-an-object", "inferred.unknown-column",
+		"module.base-address-is-a-number", "process.pid-is-text", "process.unknown-column",
+		"user_session.login-successful-is-a-word", "user_session.timestamp-is-a-number",
 	}
 	if !slices.Equal(refused, want) {
 		t.Errorf("the types refuse %v, want %v", refused, want)

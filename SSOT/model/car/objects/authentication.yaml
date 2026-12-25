@@ -84,15 +84,11 @@ classes:
         description: Duration of time it took for an authentication response to be received.
         examples:
         - value: 12ms
-        range: Any
-        any_of:
-        - range: integer
-        - range: string
+        range: integer
         annotations:
           ecs_field: event.duration
-          es_type: long
-          ecs_note: nanoseconds; CAR carries a loose duration ("12ms") — rules.coercion keeps an unparseable
-            value verbatim.
+          ecs_note: nanoseconds. MITRE's example is a loose duration ("12ms"), which is not a number;
+            the engine keeps such a value in car.native.unconverted.
       fqdn:
         description: The fully qualified domain name for the host from which authentication was requested.
         examples:

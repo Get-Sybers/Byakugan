@@ -5,14 +5,14 @@
  },
  "doubled": {
   "given": 6,
-  "folded": "3 lines, sha256 422e2136ca1fd4bf0218a21b34019459f4cba86723cbf601c5eba71d6e6acb19"
+  "folded": "3 lines, sha256 25371a800c1143f7abe2498e1099eebd1927b9495a6c031ea10c46f7ae8903cd"
  },
  "doubled/build": {
   "printed": "{\"input\": \"ROOT/doubled\", \"artefacts\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"events\": 3, \"objects\": {\"file\": 1, \"module\": 1, \"process\": 1}, \"exported\": {\"file\": 1, \"module\": 1, \"process\": 1}, \"car_dir\": \"OUT\", \"sources\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 2, \"relationships_exported\": 2}",
   "tree": {
-   "car_file.jsonl": "1 lines, sha256 608d6164db6984d9ed01a8d085b9e27662b5890f18e6100ef7496a48f3aa2162",
-   "car_module.jsonl": "1 lines, sha256 d4bdf0ebd86e527d4cbb2fbb23dfd21b1b12220a417c5aaad582fd5cdbbae39f",
-   "car_process.jsonl": "1 lines, sha256 26932c995bb48721851fd4f81411148fc01c335986a3d8793cd6e5602fcf1f59",
+   "car_file.jsonl": "1 lines, sha256 3e3fb409d5fa725ec9804856452f8edcf2aa1681b81f6fe6c280e3e463896df7",
+   "car_module.jsonl": "1 lines, sha256 07c3085d45921bf0ba42175ea01240765f0681ecfd9675af30cafbaf05da1148",
+   "car_process.jsonl": "1 lines, sha256 c210eba73e53323e104d5608c5d2d362ff1c8fc2cd3b4ff5281394be396c81df",
    "car_relationships.jsonl": "2 lines, sha256 3c81f70236e79f8e28dd5052987dc13c2c11f6e981eabcc76424fb614258c69d",
    "sources.yaml": "1013 lines, sha256 6b49d7e84310a42fe5a44886fa30c0d6c210c1d9c2c580d92f895121e2125b7b"
   }
@@ -43,10 +43,10 @@
  },
  "sysmon": {
   "given": 5,
-  "folded": "5 lines, sha256 6ad5dbc34e69f510e8195b31436a697755c509322eb7d114a5e736714e3f8b47"
+  "folded": "5 lines, sha256 4235d7eeb9dda459389b5e7ef70f69b9d07f3c2a1e48f432871ed51024f55af3"
  },
  "windows_logs_HOST01_Security.evtx": {
   "given": 2,
-  "folded": "2 lines, sha256 d3c3d880f275cc43258acb750db87106a40d538d6535c108907fad49479e5b5f"
+  "folded": "2 lines, sha256 8d55f9a74cec0cd7e5285ea720baf91c34c4759ae3dc2a4aa4291ae968244988"
  }
 }

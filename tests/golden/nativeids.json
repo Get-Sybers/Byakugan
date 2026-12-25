@@ -9,9 +9,9 @@
  "identifiers/build": {
   "printed": "{\"input\": \"ROOT/identifiers\", \"artefacts\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"events\": 3, \"objects\": {\"file\": 1, \"process\": 1, \"registry\": 1}, \"exported\": {\"file\": 1, \"process\": 1, \"registry\": 1}, \"car_dir\": \"OUT\", \"sources\": [\"evtx_security\", \"evtx_security_sessions\", \"evtx_process\", \"evtx_services\", \"evtx_sysmon\", \"evtx_bits\", \"evtx_rdp\", \"evtx_more\", \"evtx_kerberos_ntlm\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 2, \"relationships_exported\": 2}",
   "tree": {
-   "car_file.jsonl": "1 lines, sha256 caacbd512ded5c904aa184aa144e3427cb996ec205bfaa21de738e7f70de1cd9",
-   "car_process.jsonl": "1 lines, sha256 8168f69ffded3f81d325d9ab835217a46b555ad58ae67e7654749eae090233e7",
-   "car_registry.jsonl": "1 lines, sha256 e557a6eedbeb1a6c2b2c0289c3d1611b83f9bfbf7e865a5cbdad53d7070737bc",
+   "car_file.jsonl": "1 lines, sha256 52e80912d7867c72f473c457939dad00b96672eb0f0823248429e3f09f4ad1f1",
+   "car_process.jsonl": "1 lines, sha256 65d067e0448391e2dd0936b20d8677cb8b2c104bf990242966a644a154e003ee",
+   "car_registry.jsonl": "1 lines, sha256 e259aa8c53d278f7491476485a8ad43d8db2c01cd050e8e57b2a28c7ba7f6824",
    "car_relationships.jsonl": "2 lines, sha256 3e97c4b394258cc2d14966444da3beb034eef53928f6163474691f380205b99e",
    "sources.yaml": "1013 lines, sha256 6b49d7e84310a42fe5a44886fa30c0d6c210c1d9c2c580d92f895121e2125b7b"
   }

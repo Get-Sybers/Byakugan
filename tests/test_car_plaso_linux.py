@@ -200,7 +200,7 @@ def test_ssh_login_maps_source_and_keeps_method_native():
     ev = go_normalize("l2t_text", _wrap("text/syslog_traditional", _SSH))
     assert ev["car_object"] == "user_session" and ev["car_action"] == "login"
     assert ev["user"] == "insec"
-    assert ev["src_ip"] == "156.59.33.60" and ev["src_port"] == "54544"
+    assert ev["src_ip"] == "156.59.33.60" and ev["src_port"] == 54544
     assert ev["owning_pid"] == 3756           # the handling sshd, join candidate
     assert ev["_native"]["authentication_method"] == "password"
     assert ev["_native"]["hostname"] == "pits-insec"  # reporter host — native

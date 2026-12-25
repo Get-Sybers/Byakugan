@@ -1,0 +1,17 @@
+# A module from a memory image. An address is text: a kernel's is too large for a signed
+# 64-bit number, and a column holds one kind of value.
+timestamp: '2024-06-01T00:00:06Z'
+car_action: load
+guid: mod-fffff8a000003000
+owning_guid: proc-fffff8a000002080
+link_confidence: definitive
+source_artefact: memory/windows.anamnesis.modules
+source_host: WORKSTATION1
+native:
+  foo: bar
+hostname: WORKSTATION1
+base_address: '140695483154432'
+image_path: C:\Users\bob\evil.dll
+module_name: evil.dll
+pid: 200
+car_object: module

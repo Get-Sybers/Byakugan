@@ -62,6 +62,21 @@ of the vendored file with its header pin (ATT&CK data sources), then
 `python -m SSOT.utils.generator.snapshots`. If the bump changes an object, a field or an
 action, `tests/test_schema.py` fails until the schema takes the change.
 
+## One kind of value for each column
+
+MITRE's model gives its fields no types, and sources differ: a Sysmon record has
+a process id as `"100"`, a Security record as `"0x64"`, a memory image as `100`.
+The schema gives each field one kind of value, its `range`: text unless it says
+otherwise, a whole number (signed, 64 bits), a truth value, or a list of texts.
+The engine converts every value to it where it makes a row, whatever the source
+(`go/internal/kinds`), so whoever reads a row meets one kind. An address is text:
+a kernel's does not fit in a signed 64-bit number.
+
+A value that is not of the kind however it is read, such as `"N/A"` for a
+process id, leaves its column empty and is kept as it was in
+`native.unconverted`, by column. A row's identity is made before the conversion,
+from what the source wrote, so no `guid` depends on it.
+
 ## The stored header
 
 The stored header (`SSOT/model/car/header.yaml`, from which the engine's is

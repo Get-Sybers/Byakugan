@@ -6,6 +6,6 @@
  "read/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf": "1 lines, sha256 74e238de6f49a5a0ac37f9a0d4c22ec428b3230804f9586a526439acadb73bef",
  "read/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE": "1 lines, sha256 a997de5db8febee42de39bbb190751c6109086f8dbc5874863cf61a1ddc0a04d",
  "read/l2t_M57-JO.E01": "1 lines, sha256 1962700bd2e7cf3b89f33eddd36cf0ea1c4e62529c93e3bf805aa71d3438f3e1",
- "read/sysmon": "5 lines, sha256 1265054e7467b7a72dec07175be00b53f669ef6a65c3db7fb840ce011f85f5c9",
+ "read/sysmon": "5 lines, sha256 37ad230eca4e05952747f7b28dea2cf850cb1126a67cb8b7264af353ca9e3240",
  "read/windows_logs_HOST01_Security.evtx": "2 lines, sha256 02c737665626b74b9effa811edd8127bf9760cb443871ba9fb8ebd033dd350fe"
 }

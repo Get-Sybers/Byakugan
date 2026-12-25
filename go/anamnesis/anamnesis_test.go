@@ -10,8 +10,9 @@ import (
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
 )
 
-// vectors loads testdata/anamnesis_vectors.json: the events byakugan/readers.py
-// returns for each car.db, recorded before it was retired.
+// vectors loads testdata/anamnesis_vectors.json: the events of each car.db. The
+// Python reader returned them before it was retired, but for the kinds of their
+// values: it handed a value on as SQLite holds it, and a column has one kind now.
 func vectors(t *testing.T) *pyjson.Object {
 	t.Helper()
 	raw, err := os.ReadFile("testdata/anamnesis_vectors.json")
@@ -93,7 +94,7 @@ func TestLoadVectors(t *testing.T) {
 					t.Fatalf("event %d: %v", i, err)
 				}
 				if line != want[i].(string) {
-					t.Errorf("event %d differs from the Python reader's:\n got %s\nwant %s", i, line, want[i])
+					t.Errorf("event %d differs from the vector's:\n got %s\nwant %s", i, line, want[i])
 				}
 			}
 		})

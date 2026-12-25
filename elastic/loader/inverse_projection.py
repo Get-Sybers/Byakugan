@@ -73,8 +73,9 @@ this module does not attempt to undo:
      object the identical value.
   2. A CAR value for a TYPED ECS target (date/long/float/boolean/ip —
      the five coercion buckets the schema's fields state) whose JSON TYPE differs from its
-     coerced form (e.g. a pid supplied as the STRING "4536" rather than the
-     int 4536, or a timestamp not already in `@timestamp`'s own canonical
+     coerced form (e.g. a pid that a tree of an older engine has as the STRING
+     "4536" rather than the int 4536 every row holds now, or a timestamp not
+     already in `@timestamp`'s own canonical
      'Z'-suffixed rendering) loses that original representation the moment
      coercion succeeds (rules.coercion) — the coerced value
      is all the document ever carries; there is no overflow capture for a

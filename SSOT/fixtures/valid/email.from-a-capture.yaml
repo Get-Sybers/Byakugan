@@ -1,0 +1,27 @@
+# An email from a Zeek capture. Who it went to is a list, of one or of many.
+timestamp: '2024-04-21T06:36:00.000000Z'
+car_action: deliver
+guid: email-Csmtp1-1
+source_artefact: zeek_smtp
+source_host: cap
+native:
+  uid: Csmtp1
+  trans_depth: 1
+  last_reply: 250 ok
+dest_ip: 192.0.2.25
+dest_port: 25
+dest_address:
+- bob@example.com
+- carol@example.com
+server_relay:
+- 192.0.2.25
+- 10.0.0.5
+from: Alice <alice@example.com>
+src_address: alice@example.com
+src_domain: example.com
+subject: Quarterly report
+src_ip: 10.0.0.5
+src_port: 49210
+to:
+- Bob <bob@example.com>
+car_object: email

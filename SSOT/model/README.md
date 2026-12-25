@@ -73,14 +73,19 @@ One module per file. The root, `byakugan.yaml`, only imports them.
   for its own rows (`ecs_also`, `ecs_fallback`, `ecs_note`), on the column, in
   its own module: the process object does, for `guid` and `owning_guid`. It
   may not move the column.
-- **Values are as the source gives them.** A number or a truth value arrives
-  as one from some sources and as text from others, so such a field is
-  `any_of` the two. Every other field is text.
-- **A field states the Elasticsearch type of its home** (`es_type`) when it is
-  not a keyword: a `long`, a `date`, an `ip`, a `boolean`. A copy of the value
-  (`ecs_also`) has the same type. The build holds one path to one type,
-  whichever fields go there, and a field whose type is a number or a boolean
-  to being `any_of` one and a string.
+- **A column holds one kind of value**, whatever the source wrote: its `range`.
+  That is text where it states none, `integer` (a whole number that fits in 64
+  bits, signed), `boolean`, or a list of texts (`multivalued`). One source writes
+  a process id as `100`, another as `"100"` or `"0x64"`; a row holds `100`. The
+  engine converts every value where it makes a row, by the range it finds here
+  (`go/internal/kinds`). A value that is not of the kind however it is read
+  leaves its column empty, and `native.unconverted` keeps it as it was.
+- **A field states the Elasticsearch type of its home** (`es_type`) when that is
+  not what its range gives: a `keyword` for text, a `long` for an integer, a
+  `boolean` for a truth value. So a `date` and an `ip` are stated. A copy of the
+  value (`ecs_also`) has the same type. The build holds one path to one type,
+  whichever fields go there, and a number or a boolean there to a field that
+  holds one.
 - **What a target needs to know is an annotation** with that target's prefix.
   This is the whole vocabulary, and the build fails on any other key:
 
@@ -101,7 +106,7 @@ One module per file. The root, `byakugan.yaml`, only imports them.
 | `es_also_type` | column | on a column of a row that is not an object's: the Elasticsearch type of its copy |
 | `ecs_note` | field | what a reader of the projection has to know about the field |
 | `es_native` | field | `true`: ECS has no home for it, so it is kept under `car.<object>.<field>` |
-| `es_type` | field or column | the Elasticsearch type of the value where it goes. A field with an `ecs_field` states it when it is not a keyword; a native field and a column always state it |
+| `es_type` | field or column | the Elasticsearch type of the value where it goes. A field with an `ecs_field` states it when it is not what its range gives; a native field and a column always state it |
 | `es_rationale` | field | why a native field has no ECS home |
 | `es_join_key` | column | on a column of a lookup index's row, `true`: a `LOOKUP JOIN` matches on where it goes |
 | `ecs_derived_field`, `ecs_derived_note` | field | an ECS field that is built from this one, and how |
@@ -114,8 +119,8 @@ The build's own rules, beyond LinkML's lint: a field has an `ecs_field` or is
 fields of an object share is owned by one of them; a native field states its
 type and its reason; a header column states its home and its type; an object
 names its data stream and its category, and each of its actions its
-`event.type`; one path in Elasticsearch has one type; a document id is made
-from columns the row has.
+`event.type`; a field holds one kind of value; one path in Elasticsearch has
+one type; a document id is made from columns the row has.
 
 [`SSOT/fixtures/`](../fixtures/README.md) holds rows the schema must accept
 and rows it must reject, and `tests/test_schema.py` also holds every row the

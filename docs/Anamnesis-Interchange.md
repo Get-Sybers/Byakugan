@@ -97,9 +97,15 @@ what it does, not what seems sensible):
   `link_confidence`** pass through **verbatim** — whatever Anamnesis's own
   memory-lane enrichment already resolved (see below).
 - **Everything else** — every column that is neither in the header nor
-  `event_id` — passes through unchanged as a CAR **property** of the event
+  `event_id` — passes through as a CAR **property** of the event
   (`pid`, `exe`, `image_path`, `module_name`, ... whatever that object's CAR
   fields are).
+- **Each value is given the kind its column has** in the schema
+  (`go/internal/kinds`). SQLite has no truth value and no number above 63 bits,
+  so a `car.db` holds `login_successful` as `1`, and a `base_address` as a
+  number until it is too large for one and then as text. A row holds `true`, and
+  every address as text. What is not of its column's kind however it is read is
+  kept in the row's `native`, under `unconverted`.
 - **`user`** gets one additional fold: Anamnesis renders well-known
   principals as friendly names (`Local System`, `Local Service` /
   `Network Service` — and, specifically in its registry plugin, the
