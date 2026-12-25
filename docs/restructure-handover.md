@@ -192,20 +192,23 @@ Built as the design doc describes, in the repository's own layout:
 | the annotation vocabulary, and the lint that rejects unknown keys | `VOCABULARY` in `build.py`; the table in `SSOT/model/README.md` |
 | CI: lint, fixtures, build, consumer tests | `make drift`, a CI step, `tests/test_schema.py` |
 
-What is in the schema: the row header (11 columns), the 13 objects with their
-219 fields and their actions, and where each field goes in Elasticsearch
-(its ECS field, its copies, or that it is native and why; each action's
-`event.type`).
+What is in the schema: every row the engine writes. The row header (11
+columns), the 13 objects with their 219 fields and their actions, and the
+relationship, inferred-node and content-node rows (14, 11 and 8 columns),
+with where each column and field goes in Elasticsearch (its ECS field, its
+copies, or that it is native and why; each action's `event.type`).
 
 What is generated from it, and who uses it:
 
-- `go/internal/carmodel/car_model.json`: the Go engine embeds it. The header
-  and the object list that were written out in Go code (`store.Header`,
-  `verify.Objects`) are gone: both come from this file. The Python tools read
-  the same file (`SSOT/utils/tree.py`).
+- `go/internal/carmodel/car_model.json`: the Go engine embeds it. The header,
+  the object list and the three column lists that were written out in Go code
+  (`store.Header`, `verify.Objects`, `superset.RelColumns` and its two
+  siblings) are gone: all come from this file. The Python tools read the same
+  file (`SSOT/utils/tree.py`).
 - `elastic/loader/car_projection.json`: the loader projects by it, the
   projection's validator checks it, and `render_elastic.py` renders the
-  `logs-car@<object>` templates from it.
+  `logs-car@header`, `logs-car@<object>`, `@rel`, `@inferred` and `@content`
+  templates from it.
 
 What it replaced, all deleted: the 13 generated object files
 (`SSOT/model/car/objects/*.yml`), the 13 hand-written projection files
@@ -801,7 +804,7 @@ updated. What is worth knowing afterwards:
 
 - **A check that cannot fail.** `make drift` runs
   `python SSOT/model/generate.py --check`, but the script has no check mode:
-  it rewrites its outputs and exits 0. Hand edits to the 5 files it still
+  it rewrites its outputs and exits 0. Hand edits to the 4 files it still
   writes under `SSOT/model/superset/` and `SSOT/model/relationships/` pass
   every check and the whole test suite. (The 13 object files it wrote are
   gone: the schema replaced them, and `build.py --check` is a real check.)
