@@ -1,0 +1,173 @@
+# The `http` CAR object: its fields, its actions, and where each field goes in Elasticsearch.
+#
+# This file is the source. The engine's model, the loader's projection and the Elastic
+# templates are generated from it: python -m SSOT.utils.generator.build
+#
+# The fields and their descriptions began as MITRE's (SSOT/model/sources/car, pinned).
+#
+# CAR to ECS:
+#   CAR `http` -> ECS 8.x url.* / http.* / user_agent.*. Header: ../conventions.yml.
+#   Fields the loader derives from CAR data (not a CAR field of their own).
+
+id: https://github.com/Get-Sybers/Byakugan/model/car/objects/http
+name: car_http
+prefixes:
+  linkml: https://w3id.org/linkml/
+  car: https://github.com/Get-Sybers/Byakugan/model/car/
+default_prefix: car
+default_range: string
+imports:
+- linkml:types
+- ../header
+classes:
+  Http:
+    is_a: CarRow
+    description: HTTP events represents requests made over the network via the HTTP protocol.
+    annotations:
+      car_object: http
+      es_data_stream: logs-car.http-*
+      ecs_category: network,web
+    slot_usage:
+      car_action:
+        range: HttpAction
+        annotations:
+          ecs_derived_field: http.request.method
+          ecs_derived_note: the CAR action IS the method — upper-cased per ECS (get -> GET); tunnel ->
+            CONNECT.
+    attributes:
+      hostname:
+        description: hostname on which the request was seen.
+        examples:
+        - value: HOST1
+        annotations:
+          ecs_field: host.hostname
+          ecs_also: related.hosts
+          ecs_note: the host on which the request was seen (the Zeek sensor / the client when inherited
+            from the flow).
+      request_body_bytes:
+        description: Integer value corresponding to the total number of bytes in the request.
+        examples:
+        - value: '180'
+        range: Any
+        any_of:
+        - range: integer
+        - range: string
+        annotations:
+          ecs_field: http.request.body.bytes
+      http_version:
+        description: HTTP version that is specified in the header.
+        examples:
+        - value: '1.1'
+        annotations:
+          ecs_field: http.version
+      request_body_content:
+        description: Body of the HTTP request; usually specifies the exact content being requested.
+        annotations:
+          ecs_field: http.request.body.content
+      request_referrer:
+        description: The URL from which the request was referred, if applicable.
+        examples:
+        - value: http://cnn.com
+        annotations:
+          ecs_field: http.request.referrer
+      requester_ip_address:
+        description: IP address from which the request was made.
+        examples:
+        - value: 10.0.211.200
+        annotations:
+          ecs_field: source.ip
+          ecs_also: related.ip
+      response_body_bytes:
+        description: Integer value corresponding to the total number of bytes in the response.
+        examples:
+        - value: '2910'
+        range: Any
+        any_of:
+        - range: integer
+        - range: string
+        annotations:
+          ecs_field: http.response.body.bytes
+      response_body_content:
+        description: Content of the response (does not include header).
+        annotations:
+          ecs_field: http.response.body.content
+      response_status_code:
+        description: HTTP protocol status code in response header
+        examples:
+        - value: '200'
+        range: Any
+        any_of:
+        - range: integer
+        - range: string
+        annotations:
+          ecs_field: http.response.status_code
+      url_full:
+        description: URL to which the HTTP request was sent
+        examples:
+        - value: https://www.mitre.org/about/corporate-overview
+        annotations:
+          ecs_field: url.full
+      url_domain:
+        description: Domain portion of the URL.
+        examples:
+        - value: www.mitre.org
+        annotations:
+          ecs_field: url.domain
+          ecs_also: related.hosts
+      url_remainder:
+        description: the path after the root domain
+        examples:
+        - value: /about/corporate-overview
+        annotations:
+          ecs_field: url.path
+          ecs_note: CAR's "path after the root domain" may carry a query string; ECS url.path excludes
+            it — a loader that splits it puts the remainder in url.query, else the value stays verbatim
+            in url.path.
+      url_scheme:
+        description: type of user that initiated the request.
+        examples:
+        - value: https
+        annotations:
+          ecs_field: url.scheme
+      user_agent_full:
+        description: User agent string associated with the request
+        examples:
+        - value: HOST1\LOCALUSER1
+        annotations:
+          ecs_field: user_agent.original
+      user_agent_name:
+        description: The user agent through which the request was made.
+        examples:
+        - value: Mozilla/5.0 (Linux; Android 7.0; SM-G930VC Build/NRD90M; wv) AppleWebKit/537.36 (KHTML,
+            like Gecko) Version/4.0 Chrome/58.0.3029.83 Mobile Safari/537.36
+        annotations:
+          ecs_field: user_agent.name
+      user_agent_device:
+        description: Device type from which request was made, identified by user_agent substring
+        examples:
+        - value: SM-G930VC (Samgsung Galaxy S7)
+        annotations:
+          ecs_field: user_agent.device.name
+      user_agent_version:
+        description: User Agent Version. Note that some User Agent strings may not label versions in the
+          same way.
+        examples:
+        - value: '4.0'
+        annotations:
+          ecs_field: user_agent.version
+enums:
+  HttpAction:
+    description: 'What can happen to a `http`: the actions a row of it may carry.'
+    permissible_values:
+      get:
+        annotations:
+          ecs_event_type: access
+      post:
+        annotations:
+          ecs_event_type: access
+      put:
+        annotations:
+          ecs_event_type: access
+      tunnel:
+        annotations:
+          ecs_event_type: connection

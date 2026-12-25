@@ -1,8 +1,13 @@
 # `elastic/` — Byakugan's Elastic config tree
 
-**Generated. Committed. Drift-gated.** Rendered from the hand-authored CAR → ECS
-boundary contract in [`SSOT/model/projection/`](../SSOT/model/projection/README.md) by
-`python SSOT/model/projection/render_elastic.py`; never edited here. It is laid out
+**Generated. Committed. Drift-gated.** Rendered from the model: where each
+field of an object goes is written on the field in the schema
+([`SSOT/model/car/objects/`](../SSOT/model/README.md#the-schema)), and the rest
+of the CAR → ECS contract is in [`SSOT/model/projection/`](../SSOT/model/projection/README.md).
+`python -m SSOT.utils.generator.build` writes the objects' projection
+(`loader/car_projection.json`), and
+`python SSOT/model/projection/render_elastic.py` renders the tree from it;
+neither is edited here. It is laid out
 the way DX_DFIR's own `elastic/` tree is — *configuration as data*: templates by
 kind, a Kibana space as a directory — so the same walk deploys either.
 
@@ -148,13 +153,15 @@ DX_DFIR checkout; the image imports it.
 ## Regenerating
 
 ```sh
+python -m SSOT.utils.generator.build                      # the objects' projection, from the schema
 python SSOT/model/projection/validate.py                  # the contract is in step with the CAR model
 python SSOT/model/projection/render_elastic.py            # rewrite templates/ and dashboards/
 python SSOT/model/projection/render_elastic.py --check    # CI: byte-compare against a fresh render
 pytest -q tests/test_projection_contract.py tests/test_kibana_assets.py
 ```
 
-A projection decision changes in `SSOT/model/projection/` (see its README); this
+A projection decision changes on a field in the schema (`SSOT/model/car/objects/`),
+or in `SSOT/model/projection/` for what is not per field (see its README); this
 tree is re-rendered and committed with it. `--check` refuses a missing,
 drifted or orphan file under `templates/` and `dashboards/` (this README is the
 one hand-written file here). The live proof — real templates, the real space,

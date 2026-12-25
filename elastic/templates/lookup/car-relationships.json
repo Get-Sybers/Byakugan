@@ -8,7 +8,7 @@
       "event.id",
       "process.entity_id"
     ],
-    "recompute_on": "any projection change (conventions.yml, objects/*.yml, ecs_types.yml, relationships.yml, inferred.yml)",
+    "recompute_on": "any change to an object in the schema (SSOT/model/car/objects/*.yaml) or to the projection (conventions.yml, ecs_types.yml, relationships.yml, inferred.yml)",
     "source": [
       "SSOT/model/projection/conventions.yml",
       "SSOT/model/projection/rel_lookup.yml"

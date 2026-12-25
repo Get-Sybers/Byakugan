@@ -1,0 +1,152 @@
+# The `user_session` CAR object: its fields, its actions, and where each field goes in Elasticsearch.
+#
+# This file is the source. The engine's model, the loader's projection and the Elastic
+# templates are generated from it: python -m SSOT.utils.generator.build
+#
+# The fields and their descriptions began as MITRE's (SSOT/model/sources/car, pinned).
+#
+# CAR to ECS:
+#   CAR `user_session` -> ECS 8.x user.* / related.user / source.* / destination.*.
+#   Header: ../conventions.yml. ECS has no session fieldset: the session
+#   specifics (logon id, logon type) go native under car.user_session.* — the
+#   logon id is the LUID join key of the authentication <-> user_session cascade.
+
+id: https://github.com/Get-Sybers/Byakugan/model/car/objects/user_session
+name: car_user_session
+prefixes:
+  linkml: https://w3id.org/linkml/
+  car: https://github.com/Get-Sybers/Byakugan/model/car/
+default_prefix: car
+default_range: string
+imports:
+- linkml:types
+- ../header
+classes:
+  UserSession:
+    is_a: CarRow
+    description: User sessions are the user activities undertaken on the computer in the course of conducting
+      standard user actions.
+    annotations:
+      car_object: user_session
+      es_data_stream: logs-car.user_session-*
+      ecs_category: session
+      ecs_outcome_from_field: login_successful
+    slot_usage:
+      car_action:
+        range: UserSessionAction
+    attributes:
+      dest_ip:
+        description: The destination IP address of the user session. Only applicable to remote or RDP
+          sessions.
+        examples:
+        - value: 192.168.1.5
+        annotations:
+          ecs_field: destination.ip
+          ecs_also: related.ip
+          ecs_note: remote/RDP sessions only.
+      dest_port:
+        description: The destination port of the user session. Only applicable to remote or RDP sessions.
+        examples:
+        - value: '1900'
+        range: Any
+        any_of:
+        - range: integer
+        - range: string
+        annotations:
+          ecs_field: destination.port
+      hostname:
+        description: The hostname of the host, without the domain.
+        examples:
+        - value: HOST1
+        annotations:
+          ecs_field: host.hostname
+          ecs_also: related.hosts
+      login_id:
+        description: A hex value corresponding to the session. The logon id will persist until logout
+          occurs.
+        examples:
+        - value: '1008115'
+        annotations:
+          es_native: true
+          es_type: keyword
+          es_rationale: ECS has no logon-session id (Elastic keeps it as winlog.logon.id); this is the
+            LUID the cascade joins on.
+      src_ip:
+        description: The source IP address of the user session. Only applicable to remote or RDP sessions.
+        examples:
+        - value: 10.0.0.54
+        annotations:
+          ecs_field: source.ip
+          ecs_also: related.ip
+          ecs_note: remote/RDP sessions only.
+      src_port:
+        description: The source port of the user session. Only applicable to remote or RDP sessions.
+        examples:
+        - value: '50438'
+        range: Any
+        any_of:
+        - range: integer
+        - range: string
+        annotations:
+          ecs_field: source.port
+      user:
+        description: The user affiliated with the session. May be a local, domain or SYSTEM user.
+        examples:
+        - value: HOST1\LOCALUSER
+        annotations:
+          ecs_field: user.name
+          ecs_also: related.user
+      login_type:
+        description: The type of login that was accomplished or attempted
+        examples:
+        - value: interactive,local,rdp,remote
+        annotations:
+          es_native: true
+          es_type: keyword
+          es_rationale: ECS has no logon-type field; CAR's vocabulary (interactive, local, rdp, remote)
+            is not the Windows numeric type either.
+      uid:
+        description: ID or SID of the user for which a session event occurred
+        examples:
+        - value: S-1-5-18
+        annotations:
+          ecs_field: user.id
+      login_successful:
+        description: Boolean indicator of whether a login attempt was successful
+        examples:
+        - value: 'False'
+        range: Any
+        any_of:
+        - range: boolean
+        - range: string
+        annotations:
+          ecs_field: event.outcome
+          ecs_note: boolean -> success / failure.
+enums:
+  UserSessionAction:
+    description: 'What can happen to a `user_session`: the actions a row of it may carry.'
+    permissible_values:
+      create:
+        annotations:
+          ecs_event_type: start
+      lock:
+        annotations:
+          ecs_event_type: end
+      login:
+        annotations:
+          ecs_event_type: start
+      logout:
+        annotations:
+          ecs_event_type: end
+      metadata:
+        annotations:
+          ecs_event_type: info
+      reconnect:
+        annotations:
+          ecs_event_type: start
+      terminate:
+        annotations:
+          ecs_event_type: end
+      unlock:
+        annotations:
+          ecs_event_type: start

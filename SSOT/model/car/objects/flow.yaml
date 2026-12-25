@@ -1,0 +1,283 @@
+# The `flow` CAR object: its fields, its actions, and where each field goes in Elasticsearch.
+#
+# This file is the source. The engine's model, the loader's projection and the Elastic
+# templates are generated from it: python -m SSOT.utils.generator.build
+#
+# The fields and their descriptions began as MITRE's (SSOT/model/sources/car, pinned).
+#
+# CAR to ECS:
+#   CAR `flow` -> ECS 8.x network.* / source.* / destination.*. Header: ../conventions.yml.
+#   Perspective: source = the flow initiator (Zeek orig), destination = the
+#   responder; the host-side process that opened the flow is process.*.
+
+id: https://github.com/Get-Sybers/Byakugan/model/car/objects/flow
+name: car_flow
+prefixes:
+  linkml: https://w3id.org/linkml/
+  car: https://github.com/Get-Sybers/Byakugan/model/car/
+default_prefix: car
+default_range: string
+imports:
+- linkml:types
+- ../header
+classes:
+  Flow:
+    is_a: CarRow
+    description: A sequence of packets from a source computer to a destination, which may be another host,
+      a multicast group, or a broadcast domain. This may be captured at network or host level.
+    annotations:
+      car_object: flow
+      es_data_stream: logs-car.flow-*
+      ecs_category: network
+    slot_usage:
+      car_action:
+        range: FlowAction
+    attributes:
+      fqdn:
+        description: The fully qualified domain name of the host. Contains the hostname appended with
+          the domain.
+        examples:
+        - value: HOST1.EXAMPLE_DOMAIN.COM
+        annotations:
+          ecs_field: host.hostname
+          ecs_fallback: true
+          ecs_also: related.hosts
+          ecs_note: the observing host's FQDN.
+      hostname:
+        description: The hostname of the host, without the domain.
+        examples:
+        - value: HOST1
+        annotations:
+          ecs_field: host.hostname
+          ecs_also: related.hosts
+      content:
+        description: The ASCII printable characters of the flow. This corresponds to content from PCAP
+          data or similar formats.
+        examples:
+        - value: GET https://www.google.com/ HTTP/1.1
+        annotations:
+          es_native: true
+          es_type: text
+          es_rationale: printable flow payload has no ECS field (message is the log line).
+      dest_ip:
+        description: The destination IP address of the flow.
+        examples:
+        - value: 192.168.1.5
+        annotations:
+          ecs_field: destination.ip
+          ecs_also: related.ip
+      dest_port:
+        description: The destination port of the flow.
+        examples:
+        - value: 192.168.1.5
+        range: Any
+        any_of:
+        - range: integer
+        - range: string
+        annotations:
+          ecs_field: destination.port
+      src_ip:
+        description: The source IP address of the flow.
+        examples:
+        - value: 10.0.0.54
+        annotations:
+          ecs_field: source.ip
+          ecs_also: related.ip
+      src_port:
+        description: The source port of the flow.
+        examples:
+        - value: '50438'
+        range: Any
+        any_of:
+        - range: integer
+        - range: string
+        annotations:
+          ecs_field: source.port
+      start_time:
+        description: The starting time date stamp, in UTC, of the flow data.
+        examples:
+        - value: 05/14/2015 11:59:59 PM
+        annotations:
+          ecs_field: event.start
+      end_time:
+        description: The datetime stamp, in UTC, when the flow ended.
+        examples:
+        - value: 05/15/2015 03:59:53.176 AM
+        annotations:
+          ecs_field: event.end
+      exe:
+        description: The basename of the `image_path`. This will need to be collected from the host.
+        examples:
+        - value: Chrome.exe
+        annotations:
+          ecs_field: process.name
+      image_path:
+        description: The file system path of the process that opened the flow. This will need to be collected
+          from the host.
+        examples:
+        - value: C:\path\to\example.exe
+        annotations:
+          ecs_field: process.executable
+      packet_count:
+        description: The total packet count seen at time of logging.
+        examples:
+        - value: '4'
+        range: Any
+        any_of:
+        - range: integer
+        - range: string
+        annotations:
+          ecs_field: network.packets
+      pid:
+        description: The total packet count seen at time of logging.
+        examples:
+        - value: '738'
+        range: Any
+        any_of:
+        - range: integer
+        - range: string
+        annotations:
+          ecs_field: process.pid
+      ppid:
+        description: The process ID for the process’s parent that owns the socket responsible for the
+          flow, represented in decimal notation. This will need to be collected from the host.
+        examples:
+        - value: '1860'
+        range: Any
+        any_of:
+        - range: integer
+        - range: string
+        annotations:
+          ecs_field: process.parent.pid
+      proto_info:
+        description: A text decoded version of traffic in the flow specific to the protocol. The application
+          layer information from the flow parsed according to the protocol in question. For instance,
+          SMB information or HTTP headers and content.
+        examples:
+        - value: SMB2 Write Request Len:165 Off:0 Fileusername\private\filename.pptx, SRVSVC NetShareGetInfo
+            response
+        annotations:
+          es_native: true
+          es_type: text
+          es_rationale: decoded application-layer text (SMB request lines, HTTP headers) has no ECS field;
+            the http object carries structured HTTP.
+      user:
+        description: The user that ran the process.
+        examples:
+        - value: HOST1\LOCALUSER
+        annotations:
+          ecs_field: user.name
+          ecs_also: related.user
+      src_fqdn:
+        description: The fully qualified domain name that corresponds to `src_ip`.
+        examples:
+        - value: src_domain.example.com
+        annotations:
+          ecs_field: source.domain
+          ecs_also: related.hosts
+      src_hostname:
+        description: The hostname that corresponds to `src_ip`.
+        examples:
+        - value: src_example
+        annotations:
+          ecs_field: source.domain
+          ecs_fallback: true
+          ecs_also: related.hosts
+          ecs_note: fills source.domain only when src_fqdn is absent (ECS source.domain accepts a hostname
+            or an FQDN).
+      dest_fqdn:
+        description: The fully qualified domain name that corresponds to `dest_ip`.
+        examples:
+        - value: dest_example.example.com
+        annotations:
+          ecs_field: destination.domain
+          ecs_also: related.hosts
+      dest_hostname:
+        description: The hostname that corresponds to `dest_ip`.
+        examples:
+        - value: dest_example
+        annotations:
+          ecs_field: destination.domain
+          ecs_fallback: true
+          ecs_also: related.hosts
+      application_protocol:
+        description: Name of the layer 7 protocol contained within the flow.
+        examples:
+        - value: HTTP
+        annotations:
+          ecs_field: network.protocol
+          ecs_note: lower-case per ECS (HTTP -> http).
+      in_bytes:
+        description: Integer value of total number of bytes received.
+        examples:
+        - value: '13200'
+        range: Any
+        any_of:
+        - range: integer
+        - range: string
+        annotations:
+          ecs_field: destination.bytes
+          ecs_note: bytes received by the initiator = bytes sent by the destination (ECS destination.bytes;
+            Zeek resp_bytes).
+      out_bytes:
+        description: Integer value of total number of bytes sent.
+        examples:
+        - value: '1337'
+        range: Any
+        any_of:
+        - range: integer
+        - range: string
+        annotations:
+          ecs_field: source.bytes
+          ecs_note: bytes sent by the initiator (ECS source.bytes; Zeek orig_bytes).
+      network_direction:
+        description: Direction of the original of the flow initiator, relative to network perimiter.
+        examples:
+        - value: in (flow originated outside the network and was directed into it)
+        annotations:
+          ecs_field: network.direction
+          ecs_note: ECS vocabulary — CAR "in" -> inbound, "out" -> outbound; other values verbatim (internal,
+            external, unknown).
+      tcp_flags:
+        description: flags turned on in the TCP header.
+        examples:
+        - value: ACK, PSH
+        annotations:
+          es_native: true
+          es_type: keyword
+          es_rationale: ECS has no TCP-flags field (Zeek history is a custom field in Elastic too).
+      transport_protocol:
+        description: Layer 4 protocol contained within the flow.
+        examples:
+        - value: TCP
+        annotations:
+          ecs_field: network.transport
+          ecs_note: lower-case per ECS (TCP -> tcp).
+      uid:
+        description: User ID or SID of the flow-handling entity.
+        examples:
+        - value: S-1-5-18
+        annotations:
+          ecs_field: user.id
+enums:
+  FlowAction:
+    description: 'What can happen to a `flow`: the actions a row of it may carry.'
+    permissible_values:
+      content:
+        annotations:
+          ecs_event_type: connection,info
+      create:
+        annotations:
+          ecs_event_type: connection,start
+      end:
+        annotations:
+          ecs_event_type: connection,end
+      flow:
+        annotations:
+          ecs_event_type: connection
+      message:
+        annotations:
+          ecs_event_type: connection,info
+      start:
+        annotations:
+          ecs_event_type: connection,start

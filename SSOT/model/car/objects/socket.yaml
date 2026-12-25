@@ -1,0 +1,136 @@
+# The `socket` CAR object: its fields, its actions, and where each field goes in Elasticsearch.
+#
+# This file is the source. The engine's model, the loader's projection and the Elastic
+# templates are generated from it: python -m SSOT.utils.generator.build
+#
+# The fields and their descriptions began as MITRE's (SSOT/model/sources/car, pinned).
+#
+# CAR to ECS:
+#   CAR `socket` -> ECS 8.x network.* / source.* / destination.*. Header: ../conventions.yml.
+#   Perspective (host-centric, as Sysmon 3 / auditd): the LOCAL end of the
+#   socket is source.*, the REMOTE end is destination.* — so a bind/listen row
+#   carries only source.ip/port.
+
+id: https://github.com/Get-Sybers/Byakugan/model/car/objects/socket
+name: car_socket
+prefixes:
+  linkml: https://w3id.org/linkml/
+  car: https://github.com/Get-Sybers/Byakugan/model/car/
+default_prefix: car
+default_range: string
+imports:
+- linkml:types
+- ../header
+classes:
+  Socket:
+    is_a: CarRow
+    description: Socket events are low-level events that may or may not result in a flow. Socket listenining
+      events in particular can be helpful in detecting malicious activity.
+    annotations:
+      car_object: socket
+      es_data_stream: logs-car.socket-*
+      ecs_category: network
+      ecs_outcome_from_field: success
+    slot_usage:
+      car_action:
+        range: SocketAction
+    attributes:
+      pid:
+        description: ID of the process that acted on the socket
+        examples:
+        - value: '3930'
+        range: Any
+        any_of:
+        - range: integer
+        - range: string
+        annotations:
+          ecs_field: process.pid
+      image_path:
+        description: Path to the executable that initiated the socket event.
+        examples:
+        - value: C:/user/adam/malware.exe
+        annotations:
+          ecs_field: process.executable
+      success:
+        description: Boolean indicator of whether the socket event was successful (e.g. the socket was
+          created as requested)
+        examples:
+        - value: 'True'
+        annotations:
+          ecs_field: event.outcome
+          ecs_note: boolean -> success / failure.
+      family:
+        description: The type of socket in question
+        examples:
+        - value: AF_UNIX, AF_INET, AF_INET6
+        annotations:
+          ecs_field: network.type
+          ecs_note: ECS network.type is the network-layer family (ipv4, ipv6) — AF_INET -> ipv4, AF_INET6
+            -> ipv6, AF_UNIX -> unix.
+      protocol:
+        description: The type of connection that was attempted on the socket
+        examples:
+        - value: TCP
+        annotations:
+          ecs_field: network.transport
+          ecs_note: lower-case per ECS (TCP -> tcp).
+      local_address:
+        description: IP address on which the socket will accept connections; does not include the port
+          number.
+        examples:
+        - value: 10.0.211.200
+        annotations:
+          ecs_field: source.ip
+          ecs_also: related.ip
+          ecs_note: the local end.
+      local_port:
+        description: Port number on which the socket is bound at the local end. This pertains to TCP and
+          UDP sockets but not IP sockets.
+        examples:
+        - value: '48777'
+        range: Any
+        any_of:
+        - range: integer
+        - range: string
+        annotations:
+          ecs_field: source.port
+      remote_port:
+        description: Port number on which the socket is bound at the remote end.
+        examples:
+        - value: '559'
+        range: Any
+        any_of:
+        - range: integer
+        - range: string
+        annotations:
+          ecs_field: destination.port
+      remote_address:
+        description: IP address with which the socket is communicating on the remote end.
+        examples:
+        - value: 199.121.21.20
+        annotations:
+          ecs_field: destination.ip
+          ecs_also: related.ip
+          ecs_note: the remote end.
+      local_path:
+        description: In the case that a socket is used for local interprocess communication, the socket
+          binds to a local filepath, and will usually be visible in the filesystem. This is the case with
+          AF_UNIX type sockets.
+        examples:
+        - value: /tmp/foo
+        annotations:
+          ecs_field: file.path
+          ecs_note: an AF_UNIX socket binds to a filesystem path — a file.
+enums:
+  SocketAction:
+    description: 'What can happen to a `socket`: the actions a row of it may carry.'
+    permissible_values:
+      bind:
+        annotations:
+          ecs_event_type: info
+      listen:
+        annotations:
+          ecs_event_type: start
+      close:
+        annotations:
+          ecs_event_type: end

@@ -7,11 +7,12 @@ assembled. This folder holds the tools that work on it.
 
 | file | what it does | how it is used |
 | --- | --- | --- |
+| `build.py` | **the schema's build**: reads the LinkML schema (`SSOT/model/byakugan.yaml`), checks it against its own rules and the annotation vocabulary, and writes what is generated from it: the Go engine's model (`go/internal/carmodel/car_model.json`) and the loader's projection (`elastic/loader/car_projection.json`). Needs LinkML, a development dependency; nothing that runs in the image imports it | `python -m SSOT.utils.generator.build` (`--check` verifies without writing; part of `make drift` and CI) |
 | `schema_gen.py` | writes the generated files under `SSOT/model/schema/` | `python -m SSOT.utils.generator.schema_gen` (`--check` verifies without writing) |
 | `conform.py` | the conformance rules over `SSOT/model/schema/` and the files generated from it | `python -m SSOT.utils.generator.conform --strict` |
 | `gen_sources.py` | exports the per-source manifests for reading, and writes them as the Go build embeds them (`go/internal/pipeline/source_manifests.json`) | `python -m SSOT.utils.generator.gen_sources --out DIR`; `--write-go` (`--check-go` verifies without writing) |
 | `sources_model.py` | builds the per-source manifests from the maps, and holds `DERIVATIONS`, the hand-written provenance of each source | imported |
-| `build_data_model.py` | rebuilds the CAR model and the CAR + ATT&CK superset from `SSOT/model/sources/` | imported by the other generators; `python -m SSOT.utils.generator.build_data_model --write DIR` exports it, and `--write-go-model` writes the copy the Go engine embeds (`go/internal/carmodel/car_model.json`) |
+| `build_data_model.py` | reads the upstream model: MITRE's CAR objects and the CAR + ATT&CK superset, from the pinned files under `SSOT/model/sources/`. The schema began as a copy of its objects, and `tests/test_schema.py` fails when the two differ | imported by the other generators; `python -m SSOT.utils.generator.build_data_model --write DIR` exports it |
 | `schemadata.py` | finds the `SSOT/model/schema/` directory at run time | imported |
 | `go_inputs.py` | writes the files the Go engine embeds beside the Go code: the two hand-written rule files as JSON (`go/internal/rules/relationships.json` and `cascade_relationships.json`), because the engine module has no YAML reader, a copy of the well-known GUID nodes (`go/internal/nativeids/wellknown_guid_nodes.json`), and the pinned MITRE CAR analytics, cut down to what the behaviour layer reads (`go/internal/analytics/car_analytics.json`) | `python SSOT/utils/generator/go_inputs.py` (`--check` verifies without writing); it stands alone and has no link in `byakugan/` |
 | `sigma_fields.py` | writes the map from a Sigma rule's field to the CAR columns the engine's own maps put it in, for each object (`go/internal/sigma/sigma_fields.json`) | `python SSOT/utils/generator/sigma_fields.py` (`--check` verifies without writing); run by path |
@@ -26,8 +27,8 @@ the stored header and the relationship columns from the projection contract
 (`SSOT/model/projection/conventions.yml` and `relationships.yml`), the
 relationship rules from `SSOT/model/relationships/`, through `tree.py`.
 
-`generator/linkml_trial/` is a trial of the LinkML schema that is to replace
-these generators; see its README.
+`build.py` is the first of these to work from the schema, and the layers the
+others generate move to it one at a time (issue 158).
 
 ## `stix_validator/`
 
@@ -70,7 +71,8 @@ they read them. The Elastic loader and the STIX export use it, and so does
 
 | what | where it comes from |
 | --- | --- |
-| the CAR model: `objects()`, `object_fields()`, `actions()`, `header()` | the published files, `SSOT/model/car/objects/*.yml` |
+| the CAR model: `objects()`, `object_fields()`, `actions()`, `header()` | the model generated from the schema, as the engine embeds it (`go/internal/carmodel/car_model.json`) |
+| each object's projection to ECS: `projection_objects()` | generated from the schema (`elastic/loader/car_projection.json`) |
 | the strong identities: `identity()`, `accepts()`, `normalize()` | `SSOT/model/relationships/relationships.yml` |
 | a tree's rows: `read_jsonl()`, `read_object_jsonl()`, `read_events()` | the tree's own JSONL files |
 | values: `parse_ts()`, `to_int()` | no rule in them |

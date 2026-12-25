@@ -26,7 +26,7 @@ build: ## the Go engine and its two SQLite readers (go/bin/)
 # SSOT/model/generate.py comes before schema_gen: schema_gen reads the SSOT/model/car,
 # SSOT/model/superset and SSOT/model/relationships snapshots it writes.
 regen: ## regenerate every generated layer, in dependency order, then run drift
-	$(PYTHON) -m SSOT.utils.generator.build_data_model --write-go-model
+	$(PYTHON) -m SSOT.utils.generator.build
 	$(PYTHON) -m SSOT.utils.generator.gen_sources --write-go
 	$(PYTHON) SSOT/utils/generator/go_inputs.py
 	$(MAKE) -C go gen-ir
@@ -45,7 +45,8 @@ golden: build ## record again what the engine writes for the real sources (tests
 drift: ## every drift gate and validator: the generated layers match their sources
 	$(MAKE) -C go gen-ir-check ir-check
 	$(MAKE) -C go/l1physical ddl-check
-	$(PYTHON) -m SSOT.utils.generator.build_data_model --check-go-model
+	$(PYTHON) -m linkml.linter.cli SSOT/model/byakugan.yaml
+	$(PYTHON) -m SSOT.utils.generator.build --check
 	$(PYTHON) -m SSOT.utils.generator.gen_sources --check-go
 	$(PYTHON) SSOT/utils/generator/go_inputs.py --check
 	$(PYTHON) SSOT/utils/generator/sigma_fields.py --check

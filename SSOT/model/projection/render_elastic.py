@@ -44,7 +44,6 @@ Dependencies: pyyaml only.
 from __future__ import annotations
 
 import argparse
-import glob
 import json
 import os
 import sys
@@ -55,7 +54,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # SSOT/model/projection -> the repo root (three levels up) -> elastic/, the rendered tree
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 CONVENTIONS_PATH = os.path.join(HERE, "conventions.yml")
-OBJECTS_DIR = os.path.join(HERE, "objects")
+# each object's projection, generated from the schema (python -m SSOT.utils.generator.build)
+PROJECTION_PATH = os.path.join(REPO_ROOT, "elastic", "loader", "car_projection.json")
 RELATIONSHIPS_PATH = os.path.join(HERE, "relationships.yml")
 INFERRED_PATH = os.path.join(HERE, "inferred.yml")
 CONTENT_PATH = os.path.join(HERE, "content.yml")
@@ -125,8 +125,8 @@ def _component_meta(contract: dict, extra_sources: list[str]) -> dict:
         "version": contract.get("version"),
         "source": ["SSOT/model/projection/conventions.yml", *extra_sources],
         "generated_by": "python SSOT/model/projection/render_elastic.py",
-        "recompute_on": ("any projection change (conventions.yml, objects/*.yml, "
-                         "ecs_types.yml, relationships.yml, inferred.yml)"),
+        "recompute_on": ("any change to an object in the schema (SSOT/model/car/objects/*.yaml) or to the "
+                         "projection (conventions.yml, ecs_types.yml, relationships.yml, inferred.yml)"),
     }
 
 
@@ -525,9 +525,8 @@ def render_all() -> tuple[dict[str, str], list[str]]:
     """({published path under elastic/: file content}, alias-collision warnings)."""
     conventions = _load(CONVENTIONS_PATH)
     contract = conventions.get("contract") or {}
-    objects: dict[str, dict] = {}
-    for path in sorted(glob.glob(os.path.join(OBJECTS_DIR, "*.yml"))):
-        objects[os.path.splitext(os.path.basename(path))[0]] = _load(path)
+    with open(PROJECTION_PATH, encoding="utf-8") as fh:
+        objects: dict[str, dict] = dict(sorted(json.load(fh)["objects"].items()))
     relationships = _load(RELATIONSHIPS_PATH)
     inferred = _load(INFERRED_PATH)
     content = _load(CONTENT_PATH)
@@ -541,7 +540,7 @@ def render_all() -> tuple[dict[str, str], list[str]]:
     files[f"templates/component/{HEADER_COMPONENT}.json"] = _dump_json(header_body)
 
     for name, doc in objects.items():
-        extra_sources = [f"SSOT/model/projection/objects/{name}.yml", "SSOT/model/projection/ecs_types.yml"]
+        extra_sources = [f"SSOT/model/car/objects/{name}.yaml", "SSOT/model/projection/ecs_types.yml"]
         body, w = render_object_component(name, doc, ecs_types, header_paths, contract, extra_sources)
         warnings += w
         files[f"templates/component/logs-car@{name}.json"] = _dump_json(body)

@@ -1,0 +1,34 @@
+# Byakugan's data model, as one LinkML schema. This is the single source: a field, a type or a
+# closed set of values is written here and nowhere else, and what the Go engine, the Elastic
+# loader and the Elastic templates use is generated from it.
+#
+#     python -m SSOT.utils.generator.build            write every generated file
+#     python -m SSOT.utils.generator.build --check    fail if one differs from the schema
+#
+# One file per module. This root only imports them.
+
+id: https://github.com/Get-Sybers/Byakugan/model
+name: byakugan
+version: 1.0.0
+description: The CAR row header and the 13 CAR objects, with where each field goes in Elasticsearch.
+prefixes:
+  linkml: https://w3id.org/linkml/
+  car: https://github.com/Get-Sybers/Byakugan/model/car/
+default_prefix: car
+default_range: string
+imports:
+- linkml:types
+- car/header
+- car/objects/authentication
+- car/objects/driver
+- car/objects/email
+- car/objects/file
+- car/objects/flow
+- car/objects/http
+- car/objects/module
+- car/objects/process
+- car/objects/registry
+- car/objects/service
+- car/objects/socket
+- car/objects/thread
+- car/objects/user_session

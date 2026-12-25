@@ -1,0 +1,23 @@
+# A file event with the process that owns it.
+timestamp: '2018-04-05T08:32:48.677000+00:00'
+car_action: read
+guid: file-/input/img/export/AutomaticDestinations/fb3b0dbfee58fac8.automaticDestinations-ms-1
+mac_address: 28:e3:47:01:77:77
+source_artefact: jlecmd_dest
+source_host: desktop-pm6c56d
+native:
+  AppId: fb3b0dbfee58fac8
+  AppDescription: Microsoft Word 2016 64-bit
+  InteractionCount: 13
+  CreatedOn: '2018-03-27T21:45:39.502000+00:00'
+  EntryNumber: 1
+  MRUPosition: 0
+  Pinned: false
+  MacAddress: 28:e3:47:01:77:77
+  VolumeDroid: bc75
+  SourceFile: /input/img/export/AutomaticDestinations/fb3b0dbfee58fac8.automaticDestinations-ms
+file_name: Planning.docx
+hostname: desktop-pm6c56d
+file_path: C:\Users\jcloudy\Desktop\Planning.docx
+extension: docx
+car_object: file

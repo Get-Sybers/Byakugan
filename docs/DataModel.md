@@ -45,22 +45,27 @@ relationship *instances* land in `SupersetStore.relationships`, exported as
 
 ## Regenerating / inspecting
 
-The models are built on demand; the readable snapshot under `SSOT/model/` is
-generated from them (`python SSOT/model/generate.py`), never hand-edited. To export
-them for inspection:
+The objects, their fields and actions, and the row header are written in the
+schema (`SSOT/model/byakugan.yaml`), and what the engine and the loader use is
+generated from it (`python -m SSOT.utils.generator.build`). The superset and
+the readable relationship model under `SSOT/model/` are still snapshots
+generated from the pinned sources (`python SSOT/model/generate.py`), never
+hand-edited. To export the upstream models for inspection:
 
 ```sh
 git submodule update --init SSOT/model/sources/car
 python -m SSOT.utils.generator.build_data_model --write out/
 ```
 
-A model refresh is a **submodule-pin bump** (CAR) or a refresh of the vendored
-file with its header pin (ATT&CK data sources) — then `python SSOT/model/generate.py`
-— never a hand edit of the model.
+A refresh of the upstream model is a **submodule-pin bump** (CAR) or a refresh
+of the vendored file with its header pin (ATT&CK data sources), then
+`python SSOT/model/generate.py`. If the bump changes an object, a field or an
+action, `tests/test_schema.py` fails until the schema takes the change.
 
 ## The stored header
 
-The stored header (`go/internal/store` `HEADER`) is deliberately minimal
+The stored header (`SSOT/model/car/header.yaml`, from which the engine's is
+generated) is deliberately minimal
 and MITRE-faithful: event metadata (`timestamp`, `car_action`), the row
 identity (`guid` — also the MITRE process guid), enrichment confidence
 (`link_confidence`) and provenance — everything else is a MITRE field of

@@ -1,0 +1,218 @@
+# The `email` CAR object: its fields, its actions, and where each field goes in Elasticsearch.
+#
+# This file is the source. The engine's model, the loader's projection and the Elastic
+# templates are generated from it: python -m SSOT.utils.generator.build
+#
+# The fields and their descriptions began as MITRE's (SSOT/model/sources/car, pinned).
+#
+# CAR to ECS:
+#   CAR `email` -> ECS 8.x email.* (ECS >= 8.1). Header fields: see ../conventions.yml.
+#   ECS distinguishes envelope sender (email.sender) from header From (email.from)
+#   but has ONE recipient list (email.to): the envelope recipient wins it, the
+#   header To falls back / overflows.
+
+id: https://github.com/Get-Sybers/Byakugan/model/car/objects/email
+name: car_email
+prefixes:
+  linkml: https://w3id.org/linkml/
+  car: https://github.com/Get-Sybers/Byakugan/model/car/
+default_prefix: car
+default_range: string
+imports:
+- linkml:types
+- ../header
+classes:
+  Email:
+    is_a: CarRow
+    description: Email events are at the mail server level.
+    annotations:
+      car_object: email
+      es_data_stream: logs-car.email-*
+      ecs_category: email
+    slot_usage:
+      car_action:
+        range: EmailAction
+    attributes:
+      action_reason:
+        description: The rationale given for blocking, redirecting, or quarantining an email.
+        examples:
+        - value: Malformed Message
+        annotations:
+          ecs_field: event.reason
+      attachment_name:
+        description: Filename of any email attachment that may exist.
+        examples:
+        - value: cuddly-cats.pdf
+        annotations:
+          ecs_field: email.attachments.file.name
+      attachment_size:
+        description: Filesize of the attachment.
+        examples:
+        - value: 567 Kb
+        range: Any
+        any_of:
+        - range: integer
+        - range: string
+        annotations:
+          ecs_field: email.attachments.file.size
+          ecs_note: bytes (long); CAR carries loose text ("567 Kb") — rules.coercion keeps an unparseable
+            value verbatim.
+      attachment_mime_type:
+        description: The MIME type of the attachment.
+        examples:
+        - value: .docx
+        annotations:
+          ecs_field: email.attachments.file.mime_type
+      dest_ip:
+        description: The destination IP address for the email.
+        examples:
+        - value: 221.174.222.111
+        annotations:
+          ecs_field: destination.ip
+          ecs_also: related.ip
+      dest_port:
+        description: The destination port for the email.
+        examples:
+        - value: '993'
+        range: Any
+        any_of:
+        - range: integer
+        - range: string
+        annotations:
+          ecs_field: destination.port
+      dest_address:
+        description: Recipient email address, taken from the SMTP "Recipient" field.
+        examples:
+        - value: adam@example.com
+        annotations:
+          ecs_field: email.to.address
+          ecs_note: the envelope recipient (SMTP RCPT TO) — the real recipient, which is what ECS email.to
+            means.
+      date:
+        description: SMTP date header, which is actually a date time group.
+        examples:
+        - value: Thu Jul 18 09:30:00 PDT 2019
+        annotations:
+          ecs_field: email.origination_timestamp
+          ecs_note: the SMTP Date header, parsed to UTC (RFC 5322 date).
+      server_relay:
+        description: The Received portion of the SMTP header, which provides the chain of hosts that the
+          email passed through during delivery; each link usually contains an IP address, domain, and
+          datetime group.
+        annotations:
+          es_native: true
+          es_type: text
+          es_rationale: the Received header chain has no ECS field.
+      from:
+        description: Displayed sender name from the Message Information header; can be easily forged.
+        examples:
+        - value: eve@trusted-advisors.com
+        annotations:
+          ecs_field: email.from.address
+          ecs_note: the header From (display sender; forgeable).
+      smtp_uid:
+        description: Distinct ID used to distinguish emails.
+        examples:
+        - value: MN2PR09MB4876CCE7F183A83E6BA1C4C1CBF50@PP34399.prod.outlook.com
+        annotations:
+          ecs_field: email.message_id
+      message_links:
+        description: URLs extracted from the email body.
+        examples:
+        - value: https://www.cnn.com
+        annotations:
+          es_native: true
+          es_type: keyword
+          es_rationale: ECS url.* describes one URL per event; a list of URLs extracted from a body has
+            no ECS home.
+      src_address:
+        description: Email address of the sender, taken from the "Sender" SMTP field.
+        examples:
+        - value: eve@example.com
+        annotations:
+          ecs_field: email.sender.address
+          ecs_note: the envelope sender (SMTP MAIL FROM) — exactly ECS email.sender.
+      src_domain:
+        description: The domain portion of the src_address.
+        examples:
+        - value: example.com
+        annotations:
+          es_native: true
+          es_type: keyword
+          es_rationale: ECS has no sender-mailbox-domain field; source.domain would describe the sending
+            system, not the mailbox.
+      return_address:
+        description: Email address to which replies should be sent, also known as Return-Path or Reply-To;
+          may differ from the src_address.
+        examples:
+        - value: eve_secondary@example.com
+        annotations:
+          ecs_field: email.reply_to.address
+      message_body:
+        description: Content of the email, not including subject.
+        examples:
+        - value: Hello World
+        annotations:
+          es_native: true
+          es_type: text
+          es_rationale: ECS has no message-body field (message is the log line, not the mail body).
+      subject:
+        description: Subject line of the email.
+        examples:
+        - value: Lo0k Younger Whl1e L0slng We19ht!!
+        annotations:
+          ecs_field: email.subject
+      src_ip:
+        description: Originating IP address.
+        examples:
+        - value: 172.183.195.200
+        annotations:
+          ecs_field: source.ip
+          ecs_also: related.ip
+      src_port:
+        description: Originating port.
+        examples:
+        - value: '1248'
+        range: Any
+        any_of:
+        - range: integer
+        - range: string
+        annotations:
+          ecs_field: source.port
+      message_type:
+        description: Content protocol of the message body
+        examples:
+        - value: html
+        annotations:
+          ecs_field: email.content_type
+          ecs_note: CAR gives the body protocol ("html"); ECS expects the Content-Type header — projected
+            verbatim.
+      to:
+        description: the content of the To field in the email header; does not necessarily match up with
+          real recipients.
+        examples:
+        - value: adam@example.com
+        annotations:
+          ecs_field: email.to.address
+          ecs_fallback: true
+          ecs_note: the header To; when the envelope recipient already filled email.to.address it overflows
+            to car.email.to (rules.fallback).
+enums:
+  EmailAction:
+    description: 'What can happen to a `email`: the actions a row of it may carry.'
+    permissible_values:
+      deliver:
+        annotations:
+          ecs_event_type: info
+      block:
+        annotations:
+          ecs_event_type: denied
+      redirect:
+        annotations:
+          ecs_event_type: change
+      quarantine:
+        annotations:
+          ecs_event_type: denied
+      delete:
+        annotations:
+          ecs_event_type: deletion

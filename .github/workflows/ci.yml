@@ -95,6 +95,10 @@ jobs:
       - name: Build the parse engine
         working-directory: go
         run: go build -o bin/byakugan-parse ./cmd/byakugan-parse
+      - name: The schema lints, and every file generated from it matches it
+        run: |
+          python -m linkml.linter.cli SSOT/model/byakugan.yaml
+          python -m SSOT.utils.generator.build --check
       - name: Spindle identity registry and SSOT/model/spindle snapshot match the code
         run: python -m SSOT.utils.generator.spindle --check
       - name: L1-physical registry DDL matches the code

@@ -1,43 +1,107 @@
-# `SSOT/model/` — the materialized data model
+# `SSOT/model/` — the data model
 
-A **human-navigable, human-readable** snapshot of the two models this project
-runs on, materialized as static YAML (plus the SQL schema snapshots) so the shape
-of the model is reviewable without checking out the submodules or running the
-pipeline. Everything here is **generated from the project's own model code** at
-the pinned submodules — never hand-written — and is fully regenerable, with
-two deliberate exceptions, the hand-authored boundary contracts that decide
-how the model leaves the engine: [`projection/`](projection/README.md)
-(CAR → ECS, from which the repo-root `elastic/` config tree is rendered) and
-[`stix/`](stix/README.md) (CAR → STIX); both are *validated against* the
-generated model here — see below.
+The model is written here once, and everything that uses it is generated.
 
-This implements the intent of issue #33: keep the static relationship/data-source
-model as YAML, co-located with a generator and this README.
+**The source is a [LinkML](https://linkml.io/) schema**: [`byakugan.yaml`](byakugan.yaml)
+and the modules it imports. Today it holds the object layer: the row header
+([`car/header.yaml`](car/header.yaml)) and the 13 CAR objects
+([`car/objects/`](car/objects/)), each with its fields, its actions and where
+each field goes in Elasticsearch. A field, a closed set of values or the
+Elasticsearch home of a field is written there and nowhere else.
 
-## Source of truth
+```sh
+python -m SSOT.utils.generator.build            # write every file generated from the schema
+python -m SSOT.utils.generator.build --check    # fail if one differs, or the schema breaks a rule
+```
 
-The live source of truth is **not** this directory — it is the pinned submodules
-and the code that reconstructs the models from them:
+| generated file | who uses it |
+| --- | --- |
+| `go/internal/carmodel/car_model.json` | the Go engine embeds it: the header, and each object's fields and actions. The Python tools read the same file |
+| `elastic/loader/car_projection.json` | the Elastic loader projects rows by it, and the `logs-car@<object>` templates under `elastic/` are rendered from it |
+
+A generated file is never edited: `--check` runs in `make drift` and in CI.
+
+The layers that are not in the schema yet are still written the older way,
+and are listed below: the relationship rules and rows, the identity registry,
+the superset, the JSON Schemas, and the parts of the Elastic projection that
+are not per field. Issue 158 tracks moving each one.
+
+## The schema
+
+One module per file. The root, `byakugan.yaml`, only imports them.
+
+- **A class per object**, named in PascalCase (`UserSession`), extending
+  `CarRow`, the header. Its `car_object` annotation is the object's name on a
+  row and in file and stream names (`user_session`).
+- **A field is an attribute** of its object, in snake_case, with a
+  description. Its order in the file is its column order.
+- **An object's actions are an enum** (`ProcessAction`), which its
+  `car_action` is restricted to.
+- **Values are as the source gives them.** A number or a truth value arrives
+  as one from some sources and as text from others, so such a field is
+  `any_of` the two. Every other field is text.
+- **What a target needs to know is an annotation** with that target's prefix.
+  This is the whole vocabulary, and the build fails on any other key:
+
+| annotation | on | meaning |
+| --- | --- | --- |
+| `car_object` | class | the object's name on a row and in file and stream names |
+| `es_data_stream` | class | the data stream its rows are loaded into |
+| `ecs_category` | class | its `event.category`: one value, or several separated by commas |
+| `ecs_outcome_from_field` | class | the field whose value decides `event.outcome` |
+| `ecs_field` | field | the ECS field the value goes to |
+| `ecs_fallback` | field | `true`: the value goes there only when the field that owns it is empty |
+| `ecs_also` | field | ECS fields the value is copied to as well, separated by commas |
+| `ecs_note` | field | what a reader of the projection has to know about the field |
+| `es_native` | field | `true`: ECS has no home for it, so it is kept under `car.<object>.<field>` |
+| `es_type`, `es_rationale` | field | a native field's Elasticsearch type, and why it has no ECS home |
+| `ecs_derived_field`, `ecs_derived_note` | field | an ECS field that is built from this one, and how |
+| `ecs_event_type` | action | the `event.type` of a row with this action |
+| `ecs_event_outcome` | action | the `event.outcome` of a row with this action |
+
+The build's own rules, beyond LinkML's lint: a field has an `ecs_field` or is
+`es_native`, never both; a native field states its type and its reason; an
+object names its data stream and its category.
+
+[`SSOT/fixtures/`](../fixtures/README.md) holds rows the schema must accept
+and rows it must reject, and `tests/test_schema.py` also holds every row the
+engine builds in the tests to the schema.
+
+### Where MITRE comes in
+
+The objects, their fields and their descriptions began as MITRE's CAR data
+model, which is pinned under [`sources/car`](sources/car), with the actions
+of the CAR and ATT&CK superset. The schema is now Byakugan's own copy: a
+correction to a description is made in the schema. `tests/test_schema.py`
+fails when the schema's objects, fields or actions differ from the pinned
+files, which is what a bump of the pin looks like until the schema takes the
+change.
+
+## The other layers: generated snapshots
+
+The files below are still **generated from the project's own model code** at
+the pinned submodules, never hand-written, with two exceptions: the
+hand-written rule files they are rendered from, and the boundary contracts
+[`projection/`](projection/README.md) (CAR → ECS) and
+[`stix/`](stix/README.md) (CAR → STIX).
 
 | Submodule | Pinned commit |
 | --- | --- |
 | [`SSOT/model/sources/car`](sources/car) (MITRE CAR data model) | `1b922fe1527d956e222a99473472e594f10f610b` |
 | [`SSOT/model/sources/attack-datasources/`](sources/attack-datasources/) (ATT&CK data sources — vendored frozen file; upstream archived) | `5d50f731de441eb09078623a2c29cc3420a01949` (in the envelope header) |
 
-The files under `SSOT/model/` are a **materialized snapshot of that pinned model**
-(materialized 2026-09-02). A model refresh is a **submodule-pin bump** followed by
-re-running the generator — never a hand edit here. This is consistent with the
-repo's guiding principle: *everything is data, reconstructed from source* (the
-CAR/superset models are otherwise built on demand and nothing generated is
-normally committed; see [`docs/DataModel.md`](../../docs/DataModel.md)).
+A refresh of these is a **submodule-pin bump** followed by re-running the
+generator — never a hand edit ([`docs/DataModel.md`](../../docs/DataModel.md)).
 
 ## Layout
 
 ```text
 SSOT/model/
-├── generate.py                      the ONE generator — reproduces everything below
+├── byakugan.yaml                    THE SOURCE: the schema's root, which imports its modules
 ├── car/
-│   └── objects/<object>.yml         one file per CAR object (13)
+│   ├── header.yaml                  the row header (source)
+│   └── objects/<object>.yaml        one module per CAR object (13) (source)
+├── generate.py                      the generator of the snapshots below
 ├── superset/
 │   ├── model-objects.yml            the CAR + ATT&CK object catalogue (38)
 │   ├── relationship-types.yml       the ATT&CK relationship vocabulary (243 edge-types)
@@ -71,28 +135,6 @@ register behind the declarations is
 
 (`projection/` and `stix/` — the hand-authored boundary contracts — sit beside
 these; see their own READMEs.)
-
-### `car/objects/<object>.yml` — the 13 CAR objects
-
-One file per canonical MITRE CAR object (`authentication`, `driver`, `email`,
-`file`, `flow`, `http`, `module`, `process`, `registry`, `service`, `socket`,
-`thread`, `user_session`). Each file carries the object's name and description,
-its `car_action` list (from the superset `model_object.actions`), and its
-`properties`, **clearly separated** into:
-
-- **`common_header`** — the eight fields every CAR event row shares
-  (`timestamp`, `car_action`, `guid`, `owning_guid`, `link_confidence`,
-  `source_artefact`, `source_host`, `native`), defined by
-  [`go/internal/store`](../../go/internal/store) (`HEADER`); and
-- **`object_fields`** — the object's MITRE CAR fields, with the description and
-  example the CAR data model provides for each.
-
-> **Descriptions and examples are copied verbatim from the upstream MITRE CAR
-> data model** (the pinned `SSOT/model/sources/car` submodule). They are intentionally
-> *not* edited here — this directory is a faithful snapshot — so they may carry
-> upstream typos or imperfect example values (e.g. a `flow.dest_port` example
-> that shows an IP address). Corrections belong upstream in the car data model,
-> not in this snapshot; a submodule-pin bump + regenerate then brings them in.
 
 ### `superset/` — the CAR + ATT&CK superset
 
@@ -173,11 +215,13 @@ its version. See `docs/CAR-Pipeline.md` §7.1.
 
 ### `projection/` — the hand-authored CAR → ECS boundary contract
 
-The static YAML that decides how each CAR object and field lands in ECS 8.x
-(`conventions.yml`, `objects/<object>.yml`, `relationships.yml`,
-`inferred.yml`, `content.yml`, `ecs_types.yml`). Hand-authored, **validated
-against** `car/objects/*.yml` (`validate.py`: a CAR field without a decision
-fails), and **rendered** by `render_elastic.py` into the repo-root
+How the model lands in ECS 8.x. Where each **field** of an object goes is
+written on the field, in the schema (`car/objects/`). What is written here by
+hand is the rest: the conventions and the header's homes (`conventions.yml`),
+the relationship, inferred and content rows (`relationships.yml`,
+`inferred.yml`, `content.yml`) and the type of each ECS path
+(`ecs_types.yml`). `validate.py` holds it all to the model (a field without a
+decision fails), and it is **rendered** by `render_elastic.py` into the repo-root
 [`elastic/`](../../elastic/README.md) config tree — the `logs-car.*`
 component/index templates and the Byakugan Kibana space — which is the
 generated, drift-gated artefact `byakugan load --setup` applies. See
@@ -185,26 +229,23 @@ generated, drift-gated artefact `byakugan load --setup` applies. See
 
 ## Regenerating
 
-One command, from the repo root, after the submodules are checked out and the
-package is installed:
+`make regen` runs every generator in order. By hand, from the repo root, after
+the submodules are checked out and the development dependencies installed:
 
 ```sh
 git submodule update --init SSOT/model/sources/car   # attack-datasources is vendored (SSOT/model/sources/attack-datasources/)
-pip install -e .
-python SSOT/model/generate.py
+pip install -e '.[dev]'
+python -m SSOT.utils.generator.build                 # what the schema generates
+python SSOT/model/generate.py                        # the snapshots
 ```
 
-[`SSOT/model/generate.py`](generate.py) reproduces **every** file above — the
-per-object YAML and the superset YAML — deterministically from the pinned
-submodules. It re-uses the project's own model code rather than
+[`SSOT/model/generate.py`](generate.py) reproduces the snapshots — the
+superset, the readable relationship model and the spindle files —
+deterministically from the pinned submodules. It re-uses the project's own model code rather than
 re-implementing anything:
 
-- [`go/internal/carmodel`](../../go/internal/carmodel) — loads the 13
-  CAR objects (fields + actions) from the pinned car submodule.
 - [`SSOT/utils/generator/build_data_model.py`](../utils/generator/build_data_model.py) —
   builds the CAR + ATT&CK superset (objects) and the relationship catalogue.
-- [`go/internal/store`](../../go/internal/store) — the `CarStore`
-  header (`HEADER`, common to every CAR object).
 - [`go/internal/superset`](../../go/internal/superset) — the
   `SupersetStore` row shapes (`REL_COLUMNS`/`INFERRED_COLUMNS`).
 - [`SSOT/utils/generator/spindle.py`](../../SSOT/utils/generator/spindle.py) — the spindle

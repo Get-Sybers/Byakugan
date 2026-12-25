@@ -12,12 +12,15 @@ stream per CAR object, one ECS document per CAR event row, no envelope — and
 the source the repo-root [`elastic/`](../../../elastic/README.md) config tree
 (templates + the Byakugan Kibana space) is rendered from.
 
-Unlike the generated model data under `SSOT/model/`, nothing here is generated: a
-projection is a *decision* (which ECS field is the honest home for
+A projection is a *decision* (which ECS field is the honest home for
 `thread.start_address`? none — so it stays native), and decisions are
-authored, reviewed and versioned by hand. What *is* mechanical is keeping
-those decisions in step with the generated CAR model (`SSOT/model/car/objects/`)
-— that is `validate.py`'s job, and it fails the build on drift.
+authored, reviewed and versioned by hand.
+
+**Where each field of an object goes is written on the field itself, in the
+schema** (`SSOT/model/car/objects/<object>.yaml`), so a field and its home
+cannot drift apart: there is one list of fields. What is written in this
+folder is what is not per field. `validate.py` holds all of it to the model
+and fails the build on drift.
 
 ## Layout
 
@@ -26,14 +29,14 @@ SSOT/model/projection/
 ├── README.md                      this file
 ├── conventions.yml                cross-cutting rules: the common header, data-stream shape,
 │                                  the car.* custom namespace, precedence/coercion rules
-├── objects/<object>.yml           one file per CAR object (13): every object_field -> ECS, or native
+│                                  (each object's fields are in the schema: ../car/objects/<object>.yaml)
 ├── relationships.yml              relationship-timeline row (REL_COLUMNS) -> logs-car.rel-* (the edge timeline)
 ├── inferred.yml                   inferred-node row (INFERRED_COLUMNS) -> logs-car.inferred-*
 ├── content.yml                    content-node row (CONTENT_COLUMNS) -> logs-car.content-*
 ├── rel_lookup.yml                 the car-relationships LOOKUP index (one row per edge-endpoint) — a
 │                                  NATIVE-Elastic ES|QL LOOKUP JOIN layer over relationships.yml's edges
 ├── ecs_types.yml                  mapping-type overrides (date/long/ip/float/boolean) for the
-│                                  non-keyword `ecs:`/`also:`/`derived:` targets objects/*.yml uses
+│                                  non-keyword targets the objects' fields and the rows here use
 ├── validate.py                    the drift check (pyyaml only) — exit 1 on any problem
 └── render_elastic.py              renders the repo-root elastic/ tree from the contract (pyyaml only)
                                    — --check for drift
@@ -75,26 +78,48 @@ elastic/                           GENERATED, committed (see elastic/README.md)
   stamped on every document, a recommended deterministic `_id`) and the default
   `event.category` per object.
 
-### `objects/<object>.yml`
+### An object's fields: in the schema
 
 ```yaml
-object: process
-data_stream: logs-car.process-*
-event_defaults:
-  category: [process]              # ECS event.category for the object
-  type_by_action: {create: [start], terminate: [end], ...}   # every car_action, no more
-fields:
-  - car: command_line              # a CAR object_field (must exist in SSOT/model/car/objects/process.yml)
-    ecs: process.command_line      # its ONE primary ECS home ...
-    also: [related.user]           # ... plus optional unconditional copies
-  - car: uid
-    ecs: user.id
-    fallback: true                 # shares user.id with `sid`: fills it only when sid is null
-  - car: integrity_level
-    native: true                   # ECS has no honest home -> car.process.integrity_level
-    type: keyword                  # its mapping type there
-    rationale: ECS has no process integrity-level field ...
+# SSOT/model/car/objects/process.yaml
+classes:
+  Process:
+    is_a: CarRow
+    annotations:
+      car_object: process
+      es_data_stream: logs-car.process-*
+      ecs_category: process            # ECS event.category for the object
+    attributes:
+      command_line:
+        description: ...
+        annotations:
+          ecs_field: process.command_line   # its ONE primary ECS home ...
+      user:
+        annotations:
+          ecs_field: user.name
+          ecs_also: related.user            # ... plus optional unconditional copies
+      uid:
+        annotations:
+          ecs_field: user.id
+          ecs_fallback: true                # shares user.id with `sid`: fills it only when sid is null
+      integrity_level:
+        annotations:
+          es_native: true                   # ECS has no honest home -> car.process.integrity_level
+          es_type: keyword                  # its mapping type there
+          es_rationale: ECS has no process integrity-level field ...
+enums:
+  ProcessAction:
+    permissible_values:
+      create:
+        annotations:
+          ecs_event_type: start             # every car_action has its event.type
 ```
+
+`python -m SSOT.utils.generator.build` writes these as
+`elastic/loader/car_projection.json`, in the shape the `objects/<object>.yml`
+files had (`fields:` entries with `car`, `ecs`, `also`, `fallback`, `native`,
+`type`, `rationale`), which is what the loader, `validate.py` and
+`render_elastic.py` read.
 
 An entry is **mapped** (`ecs:`) or **native** (`native: true` + `rationale` +
 `type`) — never both, never neither. `derived:` entries name ECS fields the
@@ -152,7 +177,7 @@ index would reject any drift).
 ## Rendered assets
 
 `render_elastic.py` (pyyaml only, like `validate.py`) renders the contract —
-`conventions.yml` + `objects/*.yml` + `relationships.yml` + `inferred.yml` +
+`conventions.yml` + the objects' fields (generated from the schema) + `relationships.yml` + `inferred.yml` +
 `content.yml` + `ecs_types.yml` — into the repo-root **`elastic/`** config
 tree (committed output, drift-gated), laid out the way DX_DFIR's own
 `elastic/` tree is so either deployer can walk it — `byakugan load --setup`
@@ -219,11 +244,11 @@ row shapes, not just their own declared coverage.
 
 ## Changing it
 
-- **A CAR model refresh** (submodule-pin bump + `python SSOT/model/generate.py`)
-  that adds or renames a field makes `validate.py` fail until the new field has
-  a decision here. That is the intended coupling.
-- **A mapping decision** changes in `objects/<object>.yml` (or, for the header,
-  `conventions.yml`); bump `contract.version` in `conventions.yml` when a target
+- **A new field** is added to its object in the schema, with its decision on
+  it: the build fails on a field that has neither an `ecs_field` nor
+  `es_native`.
+- **A mapping decision** changes on the field in the schema (or, for the
+  header, in `conventions.yml`), followed by `make regen`; bump `contract.version` in `conventions.yml` when a target
   field *path* changes — the loader and any rule written against the old path
   need to know.
 - Do not add a `car.*` path as an `ecs:` target; mark the field `native: true`

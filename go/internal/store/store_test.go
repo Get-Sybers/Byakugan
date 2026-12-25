@@ -7,6 +7,7 @@ import (
 	"sort"
 	"testing"
 
+	"github.com/Get-Sybers/Byakugan/go/internal/carmodel"
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
 )
 
@@ -84,14 +85,20 @@ func sameEvents(t *testing.T, got []*pyjson.Object, want []pyjson.Value) {
 	}
 }
 
+// The header the schema generates is the one the Python store wrote rows by.
 func TestHeaderMatchesThePythonStore(t *testing.T) {
-	want := list(t, vectors(t), "header")
-	if len(want) != len(Header) {
-		t.Fatalf("Header has %d columns, the Python store %d", len(Header), len(want))
+	model, err := carmodel.Load()
+	if err != nil {
+		t.Fatal(err)
 	}
-	for i, h := range Header {
+	header := model.Header()
+	want := list(t, vectors(t), "header")
+	if len(want) != len(header) {
+		t.Fatalf("the header has %d columns, the Python store %d", len(header), len(want))
+	}
+	for i, h := range header {
 		if h != want[i].(string) {
-			t.Errorf("Header[%d] = %q, want %q", i, h, want[i])
+			t.Errorf("header[%d] = %q, want %q", i, h, want[i])
 		}
 	}
 }

@@ -1,0 +1,1620 @@
+{
+ "generated_by": "python -m SSOT.utils.generator.build (from SSOT/model/byakugan.yaml). DO NOT EDIT.",
+ "objects": {
+  "authentication": {
+   "object": "authentication",
+   "data_stream": "logs-car.authentication-*",
+   "event_defaults": {
+    "category": [
+     "authentication"
+    ],
+    "type_by_action": {
+     "success": [
+      "start"
+     ],
+     "failure": [
+      "start"
+     ],
+     "error": [
+      "error"
+     ]
+    },
+    "outcome_from_action": {
+     "success": "success",
+     "failure": "failure",
+     "error": "unknown"
+    }
+   },
+   "fields": [
+    {
+     "car": "app_name",
+     "ecs": "process.name",
+     "note": "the requesting application (4624 LogonProcessName basename, \"ssh\") — the process making the request."
+    },
+    {
+     "car": "method",
+     "native": true,
+     "type": "keyword",
+     "rationale": "ECS has no authentication-method field (Kerberos/NTLM/SAML); Elastic itself keeps AuthenticationPackageName outside ECS core."
+    },
+    {
+     "car": "auth_service",
+     "ecs": "service.name",
+     "note": "the service that performed the authentication (Okta, Active Directory, sshd)."
+    },
+    {
+     "car": "auth_target",
+     "ecs": "destination.domain",
+     "also": [
+      "related.hosts"
+     ],
+     "note": "the machine authentication was requested FOR; host.name stays the evidence host."
+    },
+    {
+     "car": "target_ad_domain",
+     "ecs": "user.domain",
+     "note": "domain of the account being authenticated (4624 TargetDomainName)."
+    },
+    {
+     "car": "decision_reason",
+     "ecs": "event.reason"
+    },
+    {
+     "car": "response_time",
+     "ecs": "event.duration",
+     "note": "nanoseconds; CAR carries a loose duration (\"12ms\") — rules.coercion keeps an unparseable value verbatim."
+    },
+    {
+     "car": "fqdn",
+     "ecs": "source.domain",
+     "fallback": true,
+     "also": [
+      "related.hosts"
+     ],
+     "note": "FQDN of the requesting host; fills source.domain only when the short hostname is absent."
+    },
+    {
+     "car": "hostname",
+     "ecs": "source.domain",
+     "also": [
+      "related.hosts"
+     ],
+     "note": "the host the request came FROM (4624 WorkstationName) — Elastic's own convention for source.domain."
+    },
+    {
+     "car": "ad_domain",
+     "ecs": "user.domain",
+     "fallback": true,
+     "also": [
+      "source.user.domain"
+     ],
+     "note": "domain of the initiating account (4624 SubjectDomainName)."
+    },
+    {
+     "car": "uid",
+     "ecs": "user.id",
+     "fallback": true,
+     "also": [
+      "source.user.id"
+     ],
+     "note": "SID/uid of the initiating account (4624 SubjectUserSid)."
+    },
+    {
+     "car": "user_role",
+     "ecs": "user.roles",
+     "fallback": true,
+     "also": [
+      "source.user.roles"
+     ],
+     "note": "e.g. the 4672 companion row marks user_role=administrator."
+    },
+    {
+     "car": "user_type",
+     "native": true,
+     "type": "keyword",
+     "rationale": "ECS has no user-type field (Administrator/Standard/Guest); user.roles is a role list, not a type."
+    },
+    {
+     "car": "user",
+     "ecs": "user.name",
+     "fallback": true,
+     "also": [
+      "source.user.name",
+      "related.user"
+     ],
+     "note": "the initiating account (4624 SubjectUserName, or the sole account on ssh/okta rows) — fills user.name only when target_user is absent."
+    },
+    {
+     "car": "user_agent",
+     "ecs": "user_agent.original"
+    },
+    {
+     "car": "target_uid",
+     "ecs": "user.id",
+     "note": "SID/uid of the account being authenticated (4624 TargetUserSid)."
+    },
+    {
+     "car": "target_user_role",
+     "ecs": "user.roles"
+    },
+    {
+     "car": "target_user_type",
+     "native": true,
+     "type": "keyword",
+     "rationale": "ECS has no user-type field; see user_type."
+    },
+    {
+     "car": "target_user",
+     "ecs": "user.name",
+     "also": [
+      "related.user"
+     ],
+     "note": "the account being authenticated (4624 TargetUserName) — where ECS and Elastic's Windows integration put the logon subject."
+    }
+   ]
+  },
+  "driver": {
+   "object": "driver",
+   "data_stream": "logs-car.driver-*",
+   "event_defaults": {
+    "category": [
+     "driver"
+    ],
+    "type_by_action": {
+     "load": [
+      "start"
+     ],
+     "metadata": [
+      "info"
+     ],
+     "unload": [
+      "end"
+     ]
+    }
+   },
+   "fields": [
+    {
+     "car": "fqdn",
+     "ecs": "host.hostname",
+     "fallback": true,
+     "also": [
+      "related.hosts"
+     ],
+     "note": "fills host.hostname only when the short hostname is absent; always a related.hosts pivot."
+    },
+    {
+     "car": "hostname",
+     "ecs": "host.hostname",
+     "also": [
+      "related.hosts"
+     ]
+    },
+    {
+     "car": "base_address",
+     "native": true,
+     "type": "keyword",
+     "rationale": "ECS has no load-address field; the value (a kernel address) exceeds signed 64-bit, so it is kept as text."
+    },
+    {
+     "car": "image_path",
+     "ecs": "file.path",
+     "note": "the driver image on disk (Sysmon 6 ImageLoaded)."
+    },
+    {
+     "car": "md5_hash",
+     "ecs": "file.hash.md5",
+     "also": [
+      "related.hash"
+     ]
+    },
+    {
+     "car": "sha1_hash",
+     "ecs": "file.hash.sha1",
+     "also": [
+      "related.hash"
+     ]
+    },
+    {
+     "car": "sha256_hash",
+     "ecs": "file.hash.sha256",
+     "also": [
+      "related.hash"
+     ]
+    },
+    {
+     "car": "module_name",
+     "ecs": "file.name"
+    },
+    {
+     "car": "signer",
+     "ecs": "file.code_signature.subject_name"
+    },
+    {
+     "car": "pid",
+     "ecs": "process.pid",
+     "note": "the process that loaded/unloaded the driver, when the source names one (Sysmon 6 does not)."
+    },
+    {
+     "car": "signature_valid",
+     "ecs": "file.code_signature.valid",
+     "note": "boolean; only a true 'Valid' status maps to true — every other status stays in car.native (see mappings/sysmon.py)."
+    }
+   ]
+  },
+  "email": {
+   "object": "email",
+   "data_stream": "logs-car.email-*",
+   "event_defaults": {
+    "category": [
+     "email"
+    ],
+    "type_by_action": {
+     "deliver": [
+      "info"
+     ],
+     "block": [
+      "denied"
+     ],
+     "redirect": [
+      "change"
+     ],
+     "quarantine": [
+      "denied"
+     ],
+     "delete": [
+      "deletion"
+     ]
+    }
+   },
+   "fields": [
+    {
+     "car": "action_reason",
+     "ecs": "event.reason"
+    },
+    {
+     "car": "attachment_name",
+     "ecs": "email.attachments.file.name"
+    },
+    {
+     "car": "attachment_size",
+     "ecs": "email.attachments.file.size",
+     "note": "bytes (long); CAR carries loose text (\"567 Kb\") — rules.coercion keeps an unparseable value verbatim."
+    },
+    {
+     "car": "attachment_mime_type",
+     "ecs": "email.attachments.file.mime_type"
+    },
+    {
+     "car": "dest_ip",
+     "ecs": "destination.ip",
+     "also": [
+      "related.ip"
+     ]
+    },
+    {
+     "car": "dest_port",
+     "ecs": "destination.port"
+    },
+    {
+     "car": "dest_address",
+     "ecs": "email.to.address",
+     "note": "the envelope recipient (SMTP RCPT TO) — the real recipient, which is what ECS email.to means."
+    },
+    {
+     "car": "date",
+     "ecs": "email.origination_timestamp",
+     "note": "the SMTP Date header, parsed to UTC (RFC 5322 date)."
+    },
+    {
+     "car": "server_relay",
+     "native": true,
+     "type": "text",
+     "rationale": "the Received header chain has no ECS field."
+    },
+    {
+     "car": "from",
+     "ecs": "email.from.address",
+     "note": "the header From (display sender; forgeable)."
+    },
+    {
+     "car": "smtp_uid",
+     "ecs": "email.message_id"
+    },
+    {
+     "car": "message_links",
+     "native": true,
+     "type": "keyword",
+     "rationale": "ECS url.* describes one URL per event; a list of URLs extracted from a body has no ECS home."
+    },
+    {
+     "car": "src_address",
+     "ecs": "email.sender.address",
+     "note": "the envelope sender (SMTP MAIL FROM) — exactly ECS email.sender."
+    },
+    {
+     "car": "src_domain",
+     "native": true,
+     "type": "keyword",
+     "rationale": "ECS has no sender-mailbox-domain field; source.domain would describe the sending system, not the mailbox."
+    },
+    {
+     "car": "return_address",
+     "ecs": "email.reply_to.address"
+    },
+    {
+     "car": "message_body",
+     "native": true,
+     "type": "text",
+     "rationale": "ECS has no message-body field (message is the log line, not the mail body)."
+    },
+    {
+     "car": "subject",
+     "ecs": "email.subject"
+    },
+    {
+     "car": "src_ip",
+     "ecs": "source.ip",
+     "also": [
+      "related.ip"
+     ]
+    },
+    {
+     "car": "src_port",
+     "ecs": "source.port"
+    },
+    {
+     "car": "message_type",
+     "ecs": "email.content_type",
+     "note": "CAR gives the body protocol (\"html\"); ECS expects the Content-Type header — projected verbatim."
+    },
+    {
+     "car": "to",
+     "ecs": "email.to.address",
+     "fallback": true,
+     "note": "the header To; when the envelope recipient already filled email.to.address it overflows to car.email.to (rules.fallback)."
+    }
+   ]
+  },
+  "file": {
+   "object": "file",
+   "data_stream": "logs-car.file-*",
+   "event_defaults": {
+    "category": [
+     "file"
+    ],
+    "type_by_action": {
+     "access": [
+      "access"
+     ],
+     "acl_modify": [
+      "change"
+     ],
+     "content": [
+      "info"
+     ],
+     "create": [
+      "creation"
+     ],
+     "delete": [
+      "deletion"
+     ],
+     "metadata": [
+      "info"
+     ],
+     "modify": [
+      "change"
+     ],
+     "read": [
+      "access"
+     ],
+     "timestomp": [
+      "change"
+     ],
+     "write": [
+      "change"
+     ]
+    }
+   },
+   "fields": [
+    {
+     "car": "creation_time",
+     "ecs": "file.created",
+     "note": "UTC date."
+    },
+    {
+     "car": "file_name",
+     "ecs": "file.name"
+    },
+    {
+     "car": "fqdn",
+     "ecs": "host.hostname",
+     "fallback": true,
+     "also": [
+      "related.hosts"
+     ]
+    },
+    {
+     "car": "hostname",
+     "ecs": "host.hostname",
+     "also": [
+      "related.hosts"
+     ]
+    },
+    {
+     "car": "image_path",
+     "ecs": "process.executable",
+     "note": "the executable of the process that generated the file event."
+    },
+    {
+     "car": "md5_hash",
+     "ecs": "file.hash.md5",
+     "also": [
+      "related.hash"
+     ]
+    },
+    {
+     "car": "sha1_hash",
+     "ecs": "file.hash.sha1",
+     "also": [
+      "related.hash"
+     ]
+    },
+    {
+     "car": "sha256_hash",
+     "ecs": "file.hash.sha256",
+     "also": [
+      "related.hash"
+     ]
+    },
+    {
+     "car": "pid",
+     "ecs": "process.pid"
+    },
+    {
+     "car": "ppid",
+     "ecs": "process.parent.pid"
+    },
+    {
+     "car": "previous_creation_time",
+     "native": true,
+     "type": "date",
+     "rationale": "ECS has no previous-timestamp field (timestomp evidence); Elastic keeps Sysmon 2 PreviousCreationUtcTime outside ECS core."
+    },
+    {
+     "car": "signer",
+     "ecs": "file.code_signature.subject_name"
+    },
+    {
+     "car": "user",
+     "ecs": "user.name",
+     "also": [
+      "related.user"
+     ],
+     "note": "the acting user context, verbatim (<DOMAIN>\\<USER>); a loader that splits the domain into user.domain must keep the verbatim string in related.user."
+    },
+    {
+     "car": "company",
+     "ecs": "file.pe.company"
+    },
+    {
+     "car": "file_path",
+     "ecs": "file.path"
+    },
+    {
+     "car": "owner_uid",
+     "ecs": "file.uid"
+    },
+    {
+     "car": "owner",
+     "ecs": "file.owner"
+    },
+    {
+     "car": "content",
+     "native": true,
+     "type": "text",
+     "rationale": "ECS has no file-content field."
+    },
+    {
+     "car": "extension",
+     "ecs": "file.extension",
+     "note": "ECS stores the extension without the leading dot; CAR carries \".docx\" — strip the dot (rules.verbatim exception, demanded by the ECS definition)."
+    },
+    {
+     "car": "gid",
+     "ecs": "file.gid"
+    },
+    {
+     "car": "group",
+     "ecs": "file.group"
+    },
+    {
+     "car": "link_target",
+     "ecs": "file.target_path"
+    },
+    {
+     "car": "mime_type",
+     "ecs": "file.mime_type"
+    },
+    {
+     "car": "mode",
+     "ecs": "file.mode",
+     "note": "ECS expects an octal mode (\"0644\"); an NTFS ACL string does not parse and stays verbatim (rules.coercion)."
+    },
+    {
+     "car": "signature_valid",
+     "ecs": "file.code_signature.valid",
+     "note": "boolean; empty when the file is not signed."
+    },
+    {
+     "car": "uid",
+     "ecs": "user.id"
+    }
+   ]
+  },
+  "flow": {
+   "object": "flow",
+   "data_stream": "logs-car.flow-*",
+   "event_defaults": {
+    "category": [
+     "network"
+    ],
+    "type_by_action": {
+     "content": [
+      "connection",
+      "info"
+     ],
+     "create": [
+      "connection",
+      "start"
+     ],
+     "end": [
+      "connection",
+      "end"
+     ],
+     "flow": [
+      "connection"
+     ],
+     "message": [
+      "connection",
+      "info"
+     ],
+     "start": [
+      "connection",
+      "start"
+     ]
+    }
+   },
+   "fields": [
+    {
+     "car": "fqdn",
+     "ecs": "host.hostname",
+     "fallback": true,
+     "also": [
+      "related.hosts"
+     ],
+     "note": "the observing host's FQDN."
+    },
+    {
+     "car": "hostname",
+     "ecs": "host.hostname",
+     "also": [
+      "related.hosts"
+     ]
+    },
+    {
+     "car": "content",
+     "native": true,
+     "type": "text",
+     "rationale": "printable flow payload has no ECS field (message is the log line)."
+    },
+    {
+     "car": "dest_ip",
+     "ecs": "destination.ip",
+     "also": [
+      "related.ip"
+     ]
+    },
+    {
+     "car": "dest_port",
+     "ecs": "destination.port"
+    },
+    {
+     "car": "src_ip",
+     "ecs": "source.ip",
+     "also": [
+      "related.ip"
+     ]
+    },
+    {
+     "car": "src_port",
+     "ecs": "source.port"
+    },
+    {
+     "car": "start_time",
+     "ecs": "event.start"
+    },
+    {
+     "car": "end_time",
+     "ecs": "event.end"
+    },
+    {
+     "car": "exe",
+     "ecs": "process.name"
+    },
+    {
+     "car": "image_path",
+     "ecs": "process.executable"
+    },
+    {
+     "car": "packet_count",
+     "ecs": "network.packets"
+    },
+    {
+     "car": "pid",
+     "ecs": "process.pid"
+    },
+    {
+     "car": "ppid",
+     "ecs": "process.parent.pid"
+    },
+    {
+     "car": "proto_info",
+     "native": true,
+     "type": "text",
+     "rationale": "decoded application-layer text (SMB request lines, HTTP headers) has no ECS field; the http object carries structured HTTP."
+    },
+    {
+     "car": "user",
+     "ecs": "user.name",
+     "also": [
+      "related.user"
+     ]
+    },
+    {
+     "car": "src_fqdn",
+     "ecs": "source.domain",
+     "also": [
+      "related.hosts"
+     ]
+    },
+    {
+     "car": "src_hostname",
+     "ecs": "source.domain",
+     "fallback": true,
+     "also": [
+      "related.hosts"
+     ],
+     "note": "fills source.domain only when src_fqdn is absent (ECS source.domain accepts a hostname or an FQDN)."
+    },
+    {
+     "car": "dest_fqdn",
+     "ecs": "destination.domain",
+     "also": [
+      "related.hosts"
+     ]
+    },
+    {
+     "car": "dest_hostname",
+     "ecs": "destination.domain",
+     "fallback": true,
+     "also": [
+      "related.hosts"
+     ]
+    },
+    {
+     "car": "application_protocol",
+     "ecs": "network.protocol",
+     "note": "lower-case per ECS (HTTP -> http)."
+    },
+    {
+     "car": "in_bytes",
+     "ecs": "destination.bytes",
+     "note": "bytes received by the initiator = bytes sent by the destination (ECS destination.bytes; Zeek resp_bytes)."
+    },
+    {
+     "car": "out_bytes",
+     "ecs": "source.bytes",
+     "note": "bytes sent by the initiator (ECS source.bytes; Zeek orig_bytes)."
+    },
+    {
+     "car": "network_direction",
+     "ecs": "network.direction",
+     "note": "ECS vocabulary — CAR \"in\" -> inbound, \"out\" -> outbound; other values verbatim (internal, external, unknown)."
+    },
+    {
+     "car": "tcp_flags",
+     "native": true,
+     "type": "keyword",
+     "rationale": "ECS has no TCP-flags field (Zeek history is a custom field in Elastic too)."
+    },
+    {
+     "car": "transport_protocol",
+     "ecs": "network.transport",
+     "note": "lower-case per ECS (TCP -> tcp)."
+    },
+    {
+     "car": "uid",
+     "ecs": "user.id"
+    }
+   ]
+  },
+  "http": {
+   "object": "http",
+   "data_stream": "logs-car.http-*",
+   "event_defaults": {
+    "category": [
+     "network",
+     "web"
+    ],
+    "type_by_action": {
+     "get": [
+      "access"
+     ],
+     "post": [
+      "access"
+     ],
+     "put": [
+      "access"
+     ],
+     "tunnel": [
+      "connection"
+     ]
+    }
+   },
+   "fields": [
+    {
+     "car": "hostname",
+     "ecs": "host.hostname",
+     "also": [
+      "related.hosts"
+     ],
+     "note": "the host on which the request was seen (the Zeek sensor / the client when inherited from the flow)."
+    },
+    {
+     "car": "request_body_bytes",
+     "ecs": "http.request.body.bytes"
+    },
+    {
+     "car": "http_version",
+     "ecs": "http.version"
+    },
+    {
+     "car": "request_body_content",
+     "ecs": "http.request.body.content"
+    },
+    {
+     "car": "request_referrer",
+     "ecs": "http.request.referrer"
+    },
+    {
+     "car": "requester_ip_address",
+     "ecs": "source.ip",
+     "also": [
+      "related.ip"
+     ]
+    },
+    {
+     "car": "response_body_bytes",
+     "ecs": "http.response.body.bytes"
+    },
+    {
+     "car": "response_body_content",
+     "ecs": "http.response.body.content"
+    },
+    {
+     "car": "response_status_code",
+     "ecs": "http.response.status_code"
+    },
+    {
+     "car": "url_full",
+     "ecs": "url.full"
+    },
+    {
+     "car": "url_domain",
+     "ecs": "url.domain",
+     "also": [
+      "related.hosts"
+     ]
+    },
+    {
+     "car": "url_remainder",
+     "ecs": "url.path",
+     "note": "CAR's \"path after the root domain\" may carry a query string; ECS url.path excludes it — a loader that splits it puts the remainder in url.query, else the value stays verbatim in url.path."
+    },
+    {
+     "car": "url_scheme",
+     "ecs": "url.scheme"
+    },
+    {
+     "car": "user_agent_full",
+     "ecs": "user_agent.original"
+    },
+    {
+     "car": "user_agent_name",
+     "ecs": "user_agent.name"
+    },
+    {
+     "car": "user_agent_device",
+     "ecs": "user_agent.device.name"
+    },
+    {
+     "car": "user_agent_version",
+     "ecs": "user_agent.version"
+    }
+   ],
+   "derived": [
+    {
+     "ecs": "http.request.method",
+     "from": "car_action",
+     "note": "the CAR action IS the method — upper-cased per ECS (get -> GET); tunnel -> CONNECT."
+    }
+   ]
+  },
+  "module": {
+   "object": "module",
+   "data_stream": "logs-car.module-*",
+   "event_defaults": {
+    "category": [
+     "library"
+    ],
+    "type_by_action": {
+     "content": [
+      "info"
+     ],
+     "load": [
+      "start"
+     ],
+     "metadata": [
+      "info"
+     ],
+     "unload": [
+      "end"
+     ]
+    }
+   },
+   "fields": [
+    {
+     "car": "fqdn",
+     "ecs": "host.hostname",
+     "fallback": true,
+     "also": [
+      "related.hosts"
+     ]
+    },
+    {
+     "car": "hostname",
+     "ecs": "host.hostname",
+     "also": [
+      "related.hosts"
+     ]
+    },
+    {
+     "car": "base_address",
+     "native": true,
+     "type": "keyword",
+     "rationale": "ECS has no load-address field; the value exceeds signed 64-bit, so it is kept as text."
+    },
+    {
+     "car": "image_path",
+     "ecs": "process.executable",
+     "note": "the image of the process the module is loaded into (Sysmon 7 Image)."
+    },
+    {
+     "car": "md5_hash",
+     "ecs": "dll.hash.md5",
+     "also": [
+      "file.hash.md5",
+      "related.hash"
+     ],
+     "note": "hash of the module at module_path (upstream CAR wording alternates between module_path and image_path; the sources hash the loaded module)."
+    },
+    {
+     "car": "sha1_hash",
+     "ecs": "dll.hash.sha1",
+     "also": [
+      "file.hash.sha1",
+      "related.hash"
+     ]
+    },
+    {
+     "car": "sha256_hash",
+     "ecs": "dll.hash.sha256",
+     "also": [
+      "file.hash.sha256",
+      "related.hash"
+     ]
+    },
+    {
+     "car": "module_path",
+     "ecs": "dll.path",
+     "also": [
+      "file.path"
+     ]
+    },
+    {
+     "car": "module_name",
+     "ecs": "dll.name",
+     "also": [
+      "file.name"
+     ]
+    },
+    {
+     "car": "pid",
+     "ecs": "process.pid"
+    },
+    {
+     "car": "signer",
+     "ecs": "dll.code_signature.subject_name",
+     "also": [
+      "file.code_signature.subject_name"
+     ]
+    },
+    {
+     "car": "tid",
+     "ecs": "process.thread.id"
+    },
+    {
+     "car": "signature_valid",
+     "ecs": "dll.code_signature.valid",
+     "also": [
+      "file.code_signature.valid"
+     ],
+     "note": "boolean; only a true 'Valid' status maps to true (see mappings/sysmon.py)."
+    }
+   ]
+  },
+  "process": {
+   "object": "process",
+   "data_stream": "logs-car.process-*",
+   "event_defaults": {
+    "category": [
+     "process"
+    ],
+    "type_by_action": {
+     "access": [
+      "access"
+     ],
+     "create": [
+      "start"
+     ],
+     "execute": [
+      "start"
+     ],
+     "metadata": [
+      "info"
+     ],
+     "modify": [
+      "change"
+     ],
+     "terminate": [
+      "end"
+     ]
+    }
+   },
+   "fields": [
+    {
+     "car": "fqdn",
+     "ecs": "host.hostname",
+     "fallback": true,
+     "also": [
+      "related.hosts"
+     ]
+    },
+    {
+     "car": "hostname",
+     "ecs": "host.hostname",
+     "also": [
+      "related.hosts"
+     ]
+    },
+    {
+     "car": "command_line",
+     "ecs": "process.command_line"
+    },
+    {
+     "car": "exe",
+     "ecs": "process.name"
+    },
+    {
+     "car": "image_path",
+     "ecs": "process.executable"
+    },
+    {
+     "car": "md5_hash",
+     "ecs": "process.hash.md5",
+     "also": [
+      "related.hash"
+     ]
+    },
+    {
+     "car": "sha1_hash",
+     "ecs": "process.hash.sha1",
+     "also": [
+      "related.hash"
+     ]
+    },
+    {
+     "car": "sha256_hash",
+     "ecs": "process.hash.sha256",
+     "also": [
+      "related.hash"
+     ]
+    },
+    {
+     "car": "parent_exe",
+     "ecs": "process.parent.name"
+    },
+    {
+     "car": "parent_image_path",
+     "ecs": "process.parent.executable"
+    },
+    {
+     "car": "pid",
+     "ecs": "process.pid"
+    },
+    {
+     "car": "ppid",
+     "ecs": "process.parent.pid"
+    },
+    {
+     "car": "sid",
+     "ecs": "user.id",
+     "note": "the Windows SID of the process token; POSIX rows carry uid instead (see uid)."
+    },
+    {
+     "car": "signer",
+     "ecs": "process.code_signature.subject_name"
+    },
+    {
+     "car": "user",
+     "ecs": "user.name",
+     "also": [
+      "related.user"
+     ],
+     "note": "verbatim (<DOMAIN>\\<USER>); a loader that splits the domain into user.domain must keep the verbatim string in related.user."
+    },
+    {
+     "car": "integrity_level",
+     "native": true,
+     "type": "keyword",
+     "rationale": "ECS has no process integrity-level field (Elastic keeps Sysmon IntegrityLevel outside ECS core)."
+    },
+    {
+     "car": "parent_command_line",
+     "ecs": "process.parent.command_line"
+    },
+    {
+     "car": "current_working_directory",
+     "ecs": "process.working_directory"
+    },
+    {
+     "car": "env_vars",
+     "ecs": "process.env_vars",
+     "note": "ECS is a keyword array of NAME=value bindings; CAR stores one string — split on newline, else a single-element array."
+    },
+    {
+     "car": "access_level",
+     "native": true,
+     "type": "keyword",
+     "rationale": "the requested access mask of a process-access event (Sysmon 10 GrantedAccess) has no ECS field."
+    },
+    {
+     "car": "call_trace",
+     "native": true,
+     "type": "text",
+     "rationale": "ECS has no stack-trace field for process access."
+    },
+    {
+     "car": "parent_guid",
+     "ecs": "process.parent.entity_id",
+     "note": "the parent linkage (Sysmon ParentProcessGuid, or the cascade's ppid-window match — link_confidence says which)."
+    },
+    {
+     "car": "signature_valid",
+     "ecs": "process.code_signature.valid"
+    },
+    {
+     "car": "target_guid",
+     "native": true,
+     "type": "keyword",
+     "rationale": "ECS has no target-process entity on an access event; kept as a join key for the car-detections lookup (matches another row's event.id)."
+    },
+    {
+     "car": "target_pid",
+     "native": true,
+     "type": "long",
+     "rationale": "ECS has no target-process block (process.* is the acting process)."
+    },
+    {
+     "car": "target_address",
+     "native": true,
+     "type": "keyword",
+     "rationale": "an accessed address range has no ECS field."
+    },
+    {
+     "car": "target_name",
+     "native": true,
+     "type": "keyword",
+     "rationale": "ECS has no target-process block; the accessed image (Sysmon 10 TargetImage) stays queryable here."
+    },
+    {
+     "car": "uid",
+     "ecs": "user.id",
+     "fallback": true,
+     "note": "POSIX uid of the process owner; fills user.id only when sid is absent (rules.fallback)."
+    }
+   ]
+  },
+  "registry": {
+   "object": "registry",
+   "data_stream": "logs-car.registry-*",
+   "event_defaults": {
+    "category": [
+     "registry"
+    ],
+    "type_by_action": {
+     "access": [
+      "access"
+     ],
+     "add": [
+      "creation"
+     ],
+     "create": [
+      "creation"
+     ],
+     "delete": [
+      "deletion"
+     ],
+     "key_edit": [
+      "change"
+     ],
+     "modify": [
+      "change"
+     ],
+     "remove": [
+      "deletion"
+     ],
+     "value_edit": [
+      "change"
+     ]
+    }
+   },
+   "fields": [
+    {
+     "car": "fqdn",
+     "ecs": "host.hostname",
+     "fallback": true,
+     "also": [
+      "related.hosts"
+     ]
+    },
+    {
+     "car": "hostname",
+     "ecs": "host.hostname",
+     "also": [
+      "related.hosts"
+     ]
+    },
+    {
+     "car": "key",
+     "ecs": "registry.key",
+     "note": "CAR key carries the hive prefix (HKLM\\...) and, for Sysmon value events, the value name; ECS registry.key is hive-relative. Projected verbatim — a loader that splits it fills registry.hive / registry.path as ECS defines them."
+    },
+    {
+     "car": "value",
+     "ecs": "registry.value"
+    },
+    {
+     "car": "data",
+     "ecs": "registry.data.strings",
+     "note": "ECS keeps written content as strings (numbers in decimal); binary content is base64 in registry.data.bytes — CAR gives text, so strings."
+    },
+    {
+     "car": "type",
+     "ecs": "registry.data.type",
+     "note": "REG_SZ / REG_BINARY / REG_DWORD ... verbatim."
+    },
+    {
+     "car": "hive",
+     "ecs": "registry.hive",
+     "note": "ECS uses the abbreviated hive (HKLM, HKCU, HKU, HKCR, HKCC); CAR gives HKEY_LOCAL_MACHINE — abbreviate (an ECS-demanded normalisation)."
+    },
+    {
+     "car": "image_path",
+     "ecs": "process.executable"
+    },
+    {
+     "car": "pid",
+     "ecs": "process.pid"
+    },
+    {
+     "car": "user",
+     "ecs": "user.name",
+     "also": [
+      "related.user"
+     ]
+    },
+    {
+     "car": "new_content",
+     "native": true,
+     "type": "keyword",
+     "rationale": "ECS has no after-edit field (new value data or new key name on a rename; Elastic keeps Sysmon 14 NewName outside ECS core)."
+    }
+   ]
+  },
+  "service": {
+   "object": "service",
+   "data_stream": "logs-car.service-*",
+   "event_defaults": {
+    "category": [
+     "configuration"
+    ],
+    "type_by_action": {
+     "access": [
+      "access"
+     ],
+     "create": [
+      "creation"
+     ],
+     "delete": [
+      "deletion"
+     ],
+     "enumerate": [
+      "info"
+     ],
+     "metadata": [
+      "info"
+     ],
+     "modify": [
+      "change"
+     ],
+     "pause": [
+      "end"
+     ],
+     "start": [
+      "start"
+     ],
+     "stop": [
+      "end"
+     ]
+    }
+   },
+   "fields": [
+    {
+     "car": "fqdn",
+     "ecs": "host.hostname",
+     "fallback": true,
+     "also": [
+      "related.hosts"
+     ]
+    },
+    {
+     "car": "hostname",
+     "ecs": "host.hostname",
+     "also": [
+      "related.hosts"
+     ]
+    },
+    {
+     "car": "user",
+     "ecs": "user.name",
+     "also": [
+      "related.user"
+     ],
+     "note": "the account the service was created with (7045 AccountName / ServiceAccount) — the user relevant to the event."
+    },
+    {
+     "car": "command_line",
+     "ecs": "process.command_line"
+    },
+    {
+     "car": "exe",
+     "ecs": "process.name"
+    },
+    {
+     "car": "image_path",
+     "ecs": "process.executable"
+    },
+    {
+     "car": "name",
+     "ecs": "service.name"
+    },
+    {
+     "car": "pid",
+     "ecs": "process.pid"
+    },
+    {
+     "car": "ppid",
+     "ecs": "process.parent.pid"
+    },
+    {
+     "car": "uid",
+     "ecs": "user.id"
+    }
+   ]
+  },
+  "socket": {
+   "object": "socket",
+   "data_stream": "logs-car.socket-*",
+   "event_defaults": {
+    "category": [
+     "network"
+    ],
+    "type_by_action": {
+     "bind": [
+      "info"
+     ],
+     "listen": [
+      "start"
+     ],
+     "close": [
+      "end"
+     ]
+    },
+    "outcome_from_field": "success"
+   },
+   "fields": [
+    {
+     "car": "pid",
+     "ecs": "process.pid"
+    },
+    {
+     "car": "image_path",
+     "ecs": "process.executable"
+    },
+    {
+     "car": "success",
+     "ecs": "event.outcome",
+     "note": "boolean -> success / failure."
+    },
+    {
+     "car": "family",
+     "ecs": "network.type",
+     "note": "ECS network.type is the network-layer family (ipv4, ipv6) — AF_INET -> ipv4, AF_INET6 -> ipv6, AF_UNIX -> unix."
+    },
+    {
+     "car": "protocol",
+     "ecs": "network.transport",
+     "note": "lower-case per ECS (TCP -> tcp)."
+    },
+    {
+     "car": "local_address",
+     "ecs": "source.ip",
+     "also": [
+      "related.ip"
+     ],
+     "note": "the local end."
+    },
+    {
+     "car": "local_port",
+     "ecs": "source.port"
+    },
+    {
+     "car": "remote_port",
+     "ecs": "destination.port"
+    },
+    {
+     "car": "remote_address",
+     "ecs": "destination.ip",
+     "also": [
+      "related.ip"
+     ],
+     "note": "the remote end."
+    },
+    {
+     "car": "local_path",
+     "ecs": "file.path",
+     "note": "an AF_UNIX socket binds to a filesystem path — a file."
+    }
+   ]
+  },
+  "thread": {
+   "object": "thread",
+   "data_stream": "logs-car.thread-*",
+   "event_defaults": {
+    "category": [
+     "process"
+    ],
+    "type_by_action": {
+     "create": [
+      "start"
+     ],
+     "suspend": [
+      "change"
+     ],
+     "terminate": [
+      "end"
+     ],
+     "remote_create": [
+      "start"
+     ]
+    }
+   },
+   "fields": [
+    {
+     "car": "hostname",
+     "ecs": "host.hostname",
+     "also": [
+      "related.hosts"
+     ]
+    },
+    {
+     "car": "src_pid",
+     "ecs": "process.pid",
+     "note": "the creating (acting) process — consistent with owning_guid -> process.entity_id."
+    },
+    {
+     "car": "src_tid",
+     "ecs": "process.thread.id",
+     "note": "the acting thread."
+    },
+    {
+     "car": "tgt_pid",
+     "native": true,
+     "type": "long",
+     "rationale": "ECS has no target-process block; Elastic keeps Sysmon 8 TargetProcessId outside ECS core."
+    },
+    {
+     "car": "tgt_tid",
+     "native": true,
+     "type": "long",
+     "rationale": "the new/target thread id has no ECS field (process.thread.id is the acting thread)."
+    },
+    {
+     "car": "stack_base",
+     "native": true,
+     "type": "keyword",
+     "rationale": "ECS has no stack-address fields; values exceed signed 64-bit, kept as text."
+    },
+    {
+     "car": "stack_limit",
+     "native": true,
+     "type": "keyword",
+     "rationale": "see stack_base."
+    },
+    {
+     "car": "start_address",
+     "native": true,
+     "type": "keyword",
+     "rationale": "ECS has no thread start-address field (injection evidence); kept as text."
+    },
+    {
+     "car": "user",
+     "ecs": "user.name",
+     "also": [
+      "related.user"
+     ],
+     "note": "the source thread's user context, verbatim (<DOMAIN>\\<USER>)."
+    },
+    {
+     "car": "user_stack_base",
+     "native": true,
+     "type": "keyword",
+     "rationale": "see stack_base."
+    },
+    {
+     "car": "user_stack_limit",
+     "native": true,
+     "type": "keyword",
+     "rationale": "see stack_base."
+    },
+    {
+     "car": "start_function",
+     "native": true,
+     "type": "keyword",
+     "rationale": "ECS has no thread start-function field (LoadLibrary etc. is injection evidence)."
+    },
+    {
+     "car": "start_module",
+     "ecs": "dll.path",
+     "note": "the library the start address resides in — an ECS dll (a code library referenced by the event)."
+    },
+    {
+     "car": "start_module_name",
+     "ecs": "dll.name"
+    },
+    {
+     "car": "uid",
+     "ecs": "user.id"
+    }
+   ]
+  },
+  "user_session": {
+   "object": "user_session",
+   "data_stream": "logs-car.user_session-*",
+   "event_defaults": {
+    "category": [
+     "session"
+    ],
+    "type_by_action": {
+     "create": [
+      "start"
+     ],
+     "lock": [
+      "end"
+     ],
+     "login": [
+      "start"
+     ],
+     "logout": [
+      "end"
+     ],
+     "metadata": [
+      "info"
+     ],
+     "reconnect": [
+      "start"
+     ],
+     "terminate": [
+      "end"
+     ],
+     "unlock": [
+      "start"
+     ]
+    },
+    "outcome_from_field": "login_successful"
+   },
+   "fields": [
+    {
+     "car": "dest_ip",
+     "ecs": "destination.ip",
+     "also": [
+      "related.ip"
+     ],
+     "note": "remote/RDP sessions only."
+    },
+    {
+     "car": "dest_port",
+     "ecs": "destination.port"
+    },
+    {
+     "car": "hostname",
+     "ecs": "host.hostname",
+     "also": [
+      "related.hosts"
+     ]
+    },
+    {
+     "car": "login_id",
+     "native": true,
+     "type": "keyword",
+     "rationale": "ECS has no logon-session id (Elastic keeps it as winlog.logon.id); this is the LUID the cascade joins on."
+    },
+    {
+     "car": "src_ip",
+     "ecs": "source.ip",
+     "also": [
+      "related.ip"
+     ],
+     "note": "remote/RDP sessions only."
+    },
+    {
+     "car": "src_port",
+     "ecs": "source.port"
+    },
+    {
+     "car": "user",
+     "ecs": "user.name",
+     "also": [
+      "related.user"
+     ]
+    },
+    {
+     "car": "login_type",
+     "native": true,
+     "type": "keyword",
+     "rationale": "ECS has no logon-type field; CAR's vocabulary (interactive, local, rdp, remote) is not the Windows numeric type either."
+    },
+    {
+     "car": "uid",
+     "ecs": "user.id"
+    },
+    {
+     "car": "login_successful",
+     "ecs": "event.outcome",
+     "note": "boolean -> success / failure."
+    }
+   ]
+  }
+ }
+}

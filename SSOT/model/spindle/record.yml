@@ -14,8 +14,8 @@ description: 'A spindle is a CAR event row whose guid was MINTED from the record
   in native, the readable key its guid was minted from, the scope that identity holds for, and the record''s
   provenance outside the key. Sysmon / EVTX rows are not spindles: their guids are the sensor''s own (the
   registry''s external forms).'
-is_a: CAR event row — SSOT/model/car/objects/<car_object>.yml (common_header + object_fields); no column
-  is added
+is_a: CAR event row — SSOT/model/car/objects/<car_object>.yaml (the header, CarRow, and the object's fields);
+  no column is added
 minted_by: go/internal/spindle (the parse engine), from the IR's registry entry (identity.yml is its snapshot)
   via go/internal/ids — the recipe SSOT.utils.generator.ids.mint shares
 properties:
