@@ -1,4 +1,4 @@
-"""Structural checks for the rendered Kibana assets (elastic/dashboards/).
+"""Structural checks for the rendered Kibana assets (elastic/kibana/dashboards/).
 
 Mirrors the idea in /home/user/uSaid/tests/test_kibana_views.py: a saved-object
 bundle is an import artifact, not code, so nothing catches a renamed/typo'd
@@ -25,9 +25,9 @@ import os
 import pytest
 
 ELASTIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "elastic")
-DASHBOARDS_DIR = os.path.join(ELASTIC, "dashboards")
-COMPONENT_DIR = os.path.join(ELASTIC, "templates", "component")
-INDEX_DIR = os.path.join(ELASTIC, "templates", "index")
+DASHBOARDS_DIR = os.path.join(ELASTIC, "kibana", "dashboards")
+COMPONENT_DIR = os.path.join(ELASTIC, "elasticsearch", "templates", "component")
+INDEX_DIR = os.path.join(ELASTIC, "elasticsearch", "templates", "index")
 
 BUNDLES = sorted(glob.glob(os.path.join(DASHBOARDS_DIR, "*.ndjson"))
                  + glob.glob(os.path.join(DASHBOARDS_DIR, "*", "*.ndjson")))
@@ -135,7 +135,7 @@ def test_space_json_is_what_the_spaces_api_takes(path):
     """space.json: the id names its directory, and the fields are the ones
     POST /api/spaces/space accepts (id, name, initials <= 2 chars, a hex
     colour, disabledFeatures a list) — the same shape DX_DFIR's
-    elastic/dashboards/<id>/space.json carries, so either deployer reads it."""
+    elastic/kibana/dashboards/<id>/space.json carries, so either deployer reads it."""
     space = _load_json(path)
     assert space["id"] == os.path.basename(os.path.dirname(path))
     assert space["id"] == space["id"].lower() and " " not in space["id"]

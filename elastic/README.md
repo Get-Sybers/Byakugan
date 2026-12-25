@@ -8,8 +8,9 @@ of the CAR → ECS contract is in [`SSOT/model/projection/`](../SSOT/model/proje
 (`loader/car_projection.json`), and
 `python -m SSOT.utils.generator.render_elastic` renders the tree from it;
 neither is edited here. It is laid out
-the way DX_DFIR's own `elastic/` tree is — *configuration as data*: templates by
-kind, a Kibana space as a directory — so the same walk deploys either.
+the way DX_DFIR's own `elastic/` tree is — *configuration as data*, a folder for
+each Elastic product: templates by kind, a Kibana space as a directory — so the
+same walk deploys either.
 
 One folder here is not generated: [`loader/`](loader/__init__.py) is the hand-written
 Python that projects CAR rows to ECS and loads them (`byakugan load`). It is
@@ -19,21 +20,23 @@ the package `elastic.loader`, named by its path.
 elastic/
 ├── loader/                    # hand-written, not generated: the Elastic runtime (elastic.loader):
 │                              #   projection.py, inverse_projection.py, load.py, _http.py
-├── templates/
-│   ├── component/             # component templates, one logs-car@<model> each:
-│   │                          #   logs-car@header (the common header every stream composes first),
-│   │                          #   logs-car@<object> (13), logs-car@rel, logs-car@inferred, logs-car@content
-│   ├── index/                 # one index template per data stream (logs-car-<object> ×13, -rel, -inferred, -content):
-│   │                          #   index_patterns logs-car.<stream>-*, data_stream: {}, priority 500,
-│   │                          #   composed_of [logs-car@header, logs-car@<stream>, logs-car@custom]
-│   └── lookup/                # the relationship LOOKUP index template (NOT a data stream):
+├── elasticsearch/
+│   └── templates/
+│       ├── component/         # component templates, one logs-car@<model> each:
+│       │                      #   logs-car@header (the common header every stream composes first),
+│       │                      #   logs-car@<object> (13), logs-car@rel, logs-car@inferred, logs-car@content
+│       ├── index/             # one index template per data stream (logs-car-<object> ×13, -rel, -inferred, -content):
+│       │                      #   index_patterns logs-car.<stream>-*, data_stream: {}, priority 500,
+│       │                      #   composed_of [logs-car@header, logs-car@<stream>, logs-car@custom]
+│       └── lookup/            # the relationship LOOKUP index template (NOT a data stream):
 │                              #   car-relationships (index.mode: lookup, dynamic: strict, priority 500,
 │                              #   index_patterns car-relationships-*) — the ES|QL LOOKUP JOIN layer
-└── dashboards/
-    └── byakugan/              # the Byakugan Kibana SPACE: space.json + its saved objects
-        ├── space.json         #   id byakugan, name Byakugan, initials By, steel blue (#4682B4), every feature enabled
-        ├── 00-data-views.ndjson   # the logs-car.* data view (car-logs-all)
-        └── car-timeline.ndjson    # the CAR timeline: saved search, Lens histogram by car.object, the dashboard
+└── kibana/
+    └── dashboards/
+        └── byakugan/          # the Byakugan Kibana SPACE: space.json + its saved objects
+            ├── space.json     #   id byakugan, name Byakugan, initials By, steel blue (#4682B4), every feature enabled
+            ├── 00-data-views.ndjson   # the logs-car.* data view (car-logs-all)
+            └── car-timeline.ndjson    # the CAR timeline: saved search, Lens histogram by car.object, the dashboard
 ```
 
 Template **names are the filenames** (minus `.json`): `logs-car@<model>` for a
@@ -59,7 +62,7 @@ The relationships Byakugan derives reach Elastic two ways, and the second is
   edge, interleaved with the object events on the `@timestamp` axis. What the
   export-timeline union reads.
 - **`car-relationships-<namespace>`** — a native-Elastic **lookup index**
-  (`templates/lookup/car-relationships.json`, rendered from
+  (`elasticsearch/templates/lookup/car-relationships.json`, rendered from
   [`SSOT/model/projection/rel_lookup.yml`](../SSOT/model/projection/README.md)): one row
   per **(edge, endpoint)**, so an object can be resolved to its relationships
   *inline, at query time* — the one thing a flat edge stream cannot do itself.
@@ -93,19 +96,19 @@ stream reads (deterministic `_id`, 409-tolerant, like every other stream), and
 
 `byakugan load` reads this tree out of the engine's own checkout — or, in the
 `get-sybers/byakugan` image [GoDFIR-toolz](https://github.com/Get-Sybers/GoDFIR-toolz/tree/main/byakugan)
-builds from this repository, out of the baked `/opt/elastic/loader/` — and
+builds from this repository, out of the baked `/opt/byakugan/elastic/` — and
 applies it on a push-mode run with `--setup` (`BYAKUGAN_LOAD_SETUP=1`):
 
-1. every `templates/component/*.json` is PUT as `_component_template/<name>`,
-   then every `templates/index/*.json` and `templates/lookup/*.json` (the
-   `car-relationships` lookup index) as `_index_template/<name>` — each GET
+1. in `elasticsearch/templates/`, every `component/*.json` is PUT as
+   `_component_template/<name>`, then every `index/*.json` and `lookup/*.json`
+   (the `car-relationships` lookup index) as `_index_template/<name>` — each GET
    first and left alone when the stored body already matches, so a re-setup
-   is a no-op;
+   is a no-op. A kind with no template fails the setup;
 2. with a Kibana URL (`--kibana-url` / `BYAKUGAN_LOAD_KIBANA_URL`): the
-   `byakugan` space is created from `dashboards/byakugan/space.json` (or
+   `byakugan` space is created from `kibana/dashboards/byakugan/space.json` (or
    updated when a field differs), then that directory's `*.ndjson` are
    imported **into the space** (`/s/byakugan/api/saved_objects/_import`,
-   `overwrite=true`) as one payload, in file order. Any `dashboards/*.ndjson`
+   `overwrite=true`) as one payload, in file order. Any `kibana/dashboards/*.ndjson`
    at the top level would go to the default space the same way (none are
    rendered today — the slot DX_DFIR's tree shape has).
 
@@ -155,7 +158,7 @@ DX_DFIR checkout; the image imports it.
 ```sh
 python -m SSOT.utils.generator.build                      # the objects' projection, from the schema
 python -m SSOT.utils.generator.validate_elastic                  # the contract is in step with the CAR model
-python -m SSOT.utils.generator.render_elastic            # rewrite templates/ and dashboards/
+python -m SSOT.utils.generator.render_elastic            # rewrite elasticsearch/ and kibana/
 python -m SSOT.utils.generator.render_elastic --check    # CI: byte-compare against a fresh render
 pytest -q tests/test_projection_contract.py tests/test_kibana_assets.py
 ```
@@ -164,8 +167,8 @@ A projection decision changes on a header column or a field in the schema
 (`SSOT/model/car/`), or in `SSOT/model/projection/` for what is not per column
 or per field (see its README); this
 tree is re-rendered and committed with it. `--check` refuses a missing,
-drifted or orphan file under `templates/` and `dashboards/` (this README is the
-one hand-written file here). The live proof — real templates, the real space,
+drifted or orphan file under `elasticsearch/` and `kibana/` (`loader/` and this
+README are hand-written). The live proof — real templates, the real space,
 a real least-privilege re-push — is `scripts/e2e_elastic.py`, run by the
 `elastic-e2e` workflow against a throwaway Elasticsearch + Kibana started with
 plain `docker run`: this repository ships no compose file, Dockerfile or stack

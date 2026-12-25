@@ -36,9 +36,9 @@ framework's `network: optional` requires):
           `<es>/<stream>/_bulk` in chunks, treats 409 (version_conflict) as
           already-present, and verifies per-stream document counts with an
           `_search` ids query. `--setup` additionally PUTs the rendered
-          component/index/lookup templates (the repo-root elastic/templates/)
+          component/index/lookup templates (elastic/elasticsearch/templates/)
           before loading, and — with `--kibana-url` — creates the Byakugan Kibana
-          space and imports its saved objects (elastic/dashboards/byakugan/).
+          space and imports its saved objects (elastic/kibana/dashboards/byakugan/).
 
 Discovery mirrors go/internal/timeline's `_find_stores`, keyed on the JSONL
 export (`car_*.jsonl` — the engine's only on-disk product, no SQLite anywhere):
@@ -402,13 +402,13 @@ def push_all(es_url: str, streams: dict, headers: dict, context: ssl.SSLContext 
 
 # --------------------------------------------------------------------------- #
 # Setup: the rendered elastic/ config tree (SSOT/utils/generator/render_elastic.py)
-# — templates/component + templates/index + templates/lookup PUT in that order,
-# then the Kibana spaces: every dashboards/<id>/space.json created (or updated
+# — elasticsearch/templates/{component,index,lookup} PUT in that order, then the
+# Kibana spaces: every kibana/dashboards/<id>/space.json created (or updated
 # when a field differs) and that directory's *.ndjson imported into it as ONE
 # payload, the same walk DX_DFIR's dxdfir_stack role does over its own tree.
 # --------------------------------------------------------------------------- #
-TEMPLATES_DIR = os.path.join(projection.ELASTIC_DIR, "templates")
-DASHBOARDS_DIR = os.path.join(projection.ELASTIC_DIR, "dashboards")
+TEMPLATES_DIR = os.path.join(projection.ELASTIC_DIR, "elasticsearch", "templates")
+DASHBOARDS_DIR = os.path.join(projection.ELASTIC_DIR, "kibana", "dashboards")
 # the fields of a space.json the spaces API round-trips — compared to decide
 # "unchanged" vs "updated" (Kibana adds its own, e.g. `_reserved`)
 _SPACE_KEYS = ("name", "description", "initials", "color", "disabledFeatures")
@@ -506,7 +506,7 @@ def _ensure_space(kibana_url: str, space: dict, headers: dict,
 def discover_spaces(dashboards_dir: str = DASHBOARDS_DIR) -> list[tuple[dict, list[str]]]:
     """Every `<dashboards_dir>/<id>/space.json` (the space, as its file
     declares it) with that directory's sorted *.ndjson — the Kibana half of
-    the rendered tree, in the shape DX_DFIR's elastic/dashboards/ uses."""
+    the rendered tree, in the shape DX_DFIR's elastic/kibana/dashboards/ uses."""
     spaces = []
     for path in sorted(glob.glob(os.path.join(dashboards_dir, "*", "space.json"))):
         with open(path, encoding="utf-8") as fh:
@@ -520,7 +520,8 @@ def run_kibana_setup(kibana_url: str, headers: dict, context: ssl.SSLContext | N
                      dashboards_dir: str = DASHBOARDS_DIR) -> dict:
     """The Kibana half of `--setup`: the default space's `dashboards/*.ndjson`
     (none rendered today — the slot DX_DFIR's tree shape has), then every
-    space directory: the space ensured, its objects imported into it."""
+    space directory: the space ensured, its objects imported into it. A tree
+    with nothing to import is an error, not a quiet success."""
     result: dict = {"ok": True, "spaces": {}}
     default_files = sorted(glob.glob(os.path.join(dashboards_dir, "*.ndjson")))
     if default_files:
@@ -528,7 +529,10 @@ def run_kibana_setup(kibana_url: str, headers: dict, context: ssl.SSLContext | N
                                   "byakugan-saved-objects.ndjson", headers, context)
         result["default"] = imported
         result["ok"] = result["ok"] and imported["ok"]
-    for space, files in discover_spaces(dashboards_dir):
+    spaces = discover_spaces(dashboards_dir)
+    if not (default_files or spaces):
+        return {"ok": False, "spaces": {}, "error": f"no Kibana space or saved objects under {dashboards_dir}"}
+    for space, files in spaces:
         ok, action = _ensure_space(kibana_url, space, headers, context)
         entry: dict = {"space": action if ok else "failed"}
         if not ok:
@@ -552,21 +556,25 @@ def run_kibana_setup(kibana_url: str, headers: dict, context: ssl.SSLContext | N
 def run_setup(es_url: str, headers: dict, context: ssl.SSLContext | None,
              kibana_url: str | None) -> dict:
     """PUT every rendered component template, then index template, then lookup
-    index template (elastic/templates/{component,index,lookup}/ — the last is
-    car-relationships, index.mode=lookup), skipping any already applied
-    unchanged; with `kibana_url`, also the Kibana spaces and their saved
-    objects (elastic/dashboards/) — see run_kibana_setup."""
+    index template (elastic/elasticsearch/templates/{component,index,lookup}/ —
+    the last is car-relationships, index.mode=lookup), skipping any already
+    applied unchanged; with `kibana_url`, also the Kibana spaces and their saved
+    objects (elastic/kibana/dashboards/) — see run_kibana_setup. A kind with no
+    template is an error: the documents would load untyped."""
     applied: list[str] = []
     unchanged: list[str] = []
     errors: list[str] = []
     # component first (the index templates compose them), then the data-stream
     # index templates, then the standalone lookup index template(s)
-    # (templates/lookup/ — car-relationships, index.mode=lookup — PUT as an
-    # ordinary _index_template; it composes nothing, so its order is free).
+    # (lookup/ — car-relationships, index.mode=lookup — PUT as an ordinary
+    # _index_template; it composes nothing, so its order is free).
     for kind, prefix in (("component", "_component_template"),
                          ("index", "_index_template"),
                          ("lookup", "_index_template")):
-        for path in sorted(glob.glob(os.path.join(TEMPLATES_DIR, kind, "*.json"))):
+        paths = sorted(glob.glob(os.path.join(TEMPLATES_DIR, kind, "*.json")))
+        if not paths:
+            errors.append(f"no {kind} templates under {TEMPLATES_DIR}")
+        for path in paths:
             name = os.path.splitext(os.path.basename(path))[0]
             with open(path, encoding="utf-8") as fh:
                 body = json.load(fh)

@@ -45,10 +45,11 @@ SSOT/utils/generator/              the scripts (the model folder holds only the 
                                    — --check for drift
 
 elastic/                           GENERATED, committed (see elastic/README.md)
-├── templates/component/           logs-car@header, logs-car@<object> (13), @rel, @inferred, @content
-├── templates/index/               logs-car-<object> (13), -rel, -inferred, -content
-├── templates/lookup/              car-relationships (index.mode: lookup; the ES|QL LOOKUP JOIN layer)
-└── dashboards/byakugan/           the Byakugan Kibana space: space.json + its saved objects
+├── elasticsearch/templates/
+│   ├── component/                 logs-car@header, logs-car@<object> (13), @rel, @inferred, @content
+│   ├── index/                     logs-car-<object> (13), -rel, -inferred, -content
+│   └── lookup/                    car-relationships (index.mode: lookup; the ES|QL LOOKUP JOIN layer)
+└── kibana/dashboards/byakugan/    the Byakugan Kibana space: space.json + its saved objects
 ```
 
 ## The shape of the contract
@@ -196,12 +197,12 @@ tree (committed output, drift-gated), laid out the way DX_DFIR's own
 (from the engine's checkout or the baked image) or a stack role that deploys
 such a tree verbatim:
 
-- `elastic/templates/component/logs-car@header.json` — the common-header
+- `elastic/elasticsearch/templates/component/logs-car@header.json` — the common-header
   mapping every stream shares (composed first everywhere): the eleven
   `go/internal/store` HEADER fields at their ECS/custom homes, plus the
   CAR-name aliases (`car.guid → event.id`, `car.owning_guid → process.entity_id`, ...)
   a query can use either name through.
-- `elastic/templates/component/logs-car@<object>.json` (13) /
+- `elastic/elasticsearch/templates/component/logs-car@<object>.json` (13) /
   `logs-car@rel.json` / `logs-car@inferred.json` / `logs-car@content.json` —
   one stream's own mapped fields (typed by the `es_type` each states in the
   schema, keyword by default), its `native: true` fields as concrete `car.<object>.<field>`, and
@@ -210,13 +211,13 @@ such a tree verbatim:
   `process.entity_id`, ... Component templates are named `logs-car@<model>`,
   Elastic's own `<type>@<name>` convention and the one DX_DFIR's
   `logs-dxdfir@<lane>` tree uses.
-- `elastic/templates/index/logs-car-<object>.json` (13) + `logs-car-rel.json` +
+- `elastic/elasticsearch/templates/index/logs-car-<object>.json` (13) + `logs-car-rel.json` +
   `logs-car-inferred.json` + `logs-car-content.json` — `index_patterns`,
   `data_stream: {}`, `composed_of: [logs-car@header, the stream's own
   component, logs-car@custom]`, with `ignore_missing_component_templates` so
   the template applies before DX_DFIR creates its own `@custom`
   customization component.
-- `elastic/templates/lookup/car-relationships.json` — the relationship LOOKUP
+- `elastic/elasticsearch/templates/lookup/car-relationships.json` — the relationship LOOKUP
   index (`rel_lookup.yml`): NOT a composed data-stream template but a single
   self-contained index template (`index.mode: lookup`, `dynamic: strict`,
   `index_patterns: car-relationships-*`), in the shape
@@ -227,7 +228,7 @@ such a tree verbatim:
   never replacing them. The loader derives its rows from the same
   `car_relationships.jsonl` (one edge → up to two per-endpoint rows;
   `elastic.loader.projection.project_relationship_lookup`).
-- `elastic/dashboards/byakugan/` — the **Byakugan Kibana space**:
+- `elastic/kibana/dashboards/byakugan/` — the **Byakugan Kibana space**:
   `space.json` (id `byakugan`, steel blue, as Kibana's spaces API takes it),
   `00-data-views.ndjson` (the `logs-car.*` data view) and
   `car-timeline.ndjson` (the CAR timeline saved search, its Lens histogram
@@ -236,7 +237,7 @@ such a tree verbatim:
   space directory is imported as one payload, so a reference may cross files.
 
 ```sh
-python -m SSOT.utils.generator.render_elastic           # write elastic/templates + elastic/dashboards
+python -m SSOT.utils.generator.render_elastic           # write elastic/elasticsearch + elastic/kibana
 python -m SSOT.utils.generator.render_elastic --check    # verify elastic/ is in sync; write nothing
 ```
 
@@ -244,8 +245,8 @@ python -m SSOT.utils.generator.render_elastic --check    # verify elastic/ is in
 it re-renders to memory and byte-compares against the files on disk, exiting 1
 with a missing/drifted/orphan-file list on any mismatch — so `elastic/` going
 stale after a contract edit is caught exactly like an un-regenerated `SSOT/model/spindle/`
-manifest is (only `templates/` and `dashboards/` are the renderer's;
-`elastic/README.md` is hand-written). `tests/test_projection_contract.py` runs
+manifest is (only `elasticsearch/` and `kibana/` are the renderer's;
+`loader/` and `elastic/README.md` are hand-written). `tests/test_projection_contract.py` runs
 `--check` in CI; `tests/test_kibana_assets.py` separately checks the Kibana
 assets' own internal consistency (every column/sort/timeField resolves against
 the rendered mappings of the streams its data view matches, references resolve

@@ -7,25 +7,26 @@ columns of the relationship, inferred-node and content-node rows go
 elastic/loader/car_projection.json, with the type of each path), and
 conventions.yml + rel_lookup.yml (this directory, SSOT/model/projection/)
 decide the rest of the projection; this renders that DECISION into Byakugan's Elastic config tree —
-the same configuration-as-data shape DX_DFIR's own elastic/ tree uses
-(templates/component, templates/index, dashboards/<space>/), committed output:
+the same configuration-as-data shape DX_DFIR's own elastic/ tree uses, a
+folder for each Elastic product, committed output:
 
-    elastic/
-      templates/component/logs-car@header.json        the shared header (every stream)
-      templates/component/logs-car@<object>.json (13) one CAR object's own fields
-      templates/component/logs-car@rel.json           the relationship-timeline stream
-      templates/component/logs-car@inferred.json      the inferred-node stream
-      templates/component/logs-car@content.json       the content-node stream (the attribution layer)
-      templates/index/logs-car-<object>.json (13)     index_patterns + composed_of
-      templates/index/logs-car-rel.json
-      templates/index/logs-car-inferred.json
-      templates/index/logs-car-content.json
-      templates/lookup/car-relationships.json         the relationship LOOKUP index (index.mode=lookup;
-                                                      ES|QL LOOKUP JOIN; rel_lookup.yml) — in addition
-                                                      to logs-car.rel-*, never replacing it
-      dashboards/byakugan/space.json                  the Byakugan Kibana SPACE (id byakugan)
-      dashboards/byakugan/00-data-views.ndjson        the logs-car.* data view
-      dashboards/byakugan/car-timeline.ndjson         the CAR timeline: saved search, Lens histogram, dashboard
+    elastic/elasticsearch/templates/
+      component/logs-car@header.json        the shared header (every stream)
+      component/logs-car@<object>.json (13) one CAR object's own fields
+      component/logs-car@rel.json           the relationship-timeline stream
+      component/logs-car@inferred.json      the inferred-node stream
+      component/logs-car@content.json       the content-node stream (the attribution layer)
+      index/logs-car-<object>.json (13)     index_patterns + composed_of
+      index/logs-car-rel.json
+      index/logs-car-inferred.json
+      index/logs-car-content.json
+      lookup/car-relationships.json         the relationship LOOKUP index (index.mode=lookup;
+                                            ES|QL LOOKUP JOIN; rel_lookup.yml) — in addition
+                                            to logs-car.rel-*, never replacing it
+    elastic/kibana/dashboards/
+      byakugan/space.json                   the Byakugan Kibana SPACE (id byakugan)
+      byakugan/00-data-views.ndjson         the logs-car.* data view
+      byakugan/car-timeline.ndjson          the CAR timeline: saved search, Lens histogram, dashboard
 
 Names follow Elastic's own convention (and DX_DFIR's tree): a component
 template is `<family>@<model>`, an index template `<family>-<stream>`, and a
@@ -41,7 +42,7 @@ with the CAR model — run it first). Nothing here talks to a live cluster;
 
 Dependencies: pyyaml only.
 
-    python -m SSOT.utils.generator.render_elastic            # write elastic/templates + elastic/dashboards
+    python -m SSOT.utils.generator.render_elastic            # write elastic/elasticsearch + elastic/kibana
     python -m SSOT.utils.generator.render_elastic --check     # verify elastic/ is in sync; write nothing
 """
 from __future__ import annotations
@@ -54,7 +55,7 @@ import sys
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# SSOT/model/projection -> the repo root (three levels up) -> elastic/, the rendered tree
+# SSOT/utils/generator -> the repo root (three levels up) -> elastic/, the rendered tree
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 PROJECTION_DIR = os.path.join(REPO_ROOT, "SSOT", "model", "projection")
 CONVENTIONS_PATH = os.path.join(PROJECTION_DIR, "conventions.yml")
@@ -63,14 +64,16 @@ PROJECTION_PATH = os.path.join(REPO_ROOT, "elastic", "loader", "car_projection.j
 REL_LOOKUP_PATH = os.path.join(PROJECTION_DIR, "rel_lookup.yml")
 ELASTIC_DIR = os.path.join(REPO_ROOT, "elastic")
 # the subtrees of elastic/ this renderer OWNS (written, drift-checked, orphans
-# refused); anything else under elastic/ (its README.md) is hand-written
-RENDERED_SUBDIRS = ("templates", "dashboards")
+# refused); anything else under elastic/ (loader/, its README.md) is hand-written
+RENDERED_SUBDIRS = ("elasticsearch", "kibana")
+TEMPLATES = "elasticsearch/templates"
+DASHBOARDS = "kibana/dashboards"
 
 # The component-template family: `logs-car@<model>` (Elastic's own
 # `<type>@<name>` convention, the one DX_DFIR's logs-dxdfir@<lane> tree uses);
 # index templates are `logs-car-<stream>`.
 HEADER_COMPONENT = "logs-car@header"
-# The Byakugan Kibana space (dashboards/byakugan/): every saved object this
+# The Byakugan Kibana space (kibana/dashboards/byakugan/): every saved object this
 # renderer writes is imported INTO it, never into the default space.
 SPACE_ID = "byakugan"
 
@@ -311,7 +314,7 @@ def render_index_template(index_pattern: str, component_name: str, extra_sources
 # with index.mode=lookup, in the shape rules/car-detections/car-detections.index-
 # template.json uses, so ES|QL `LOOKUP JOIN car-relationships-<ns> ON event.id`
 # can stamp each CAR object with its relationships. The loader's run_setup PUTs
-# it from templates/lookup/ alongside the component/index templates.
+# it from elasticsearch/templates/lookup/ alongside the component/index templates.
 # --------------------------------------------------------------------------- #
 def render_rel_lookup(doc: dict, contract: dict) -> dict:
     """rel_lookup.yml -> the car-relationships lookup index template. The mapping
@@ -342,7 +345,7 @@ def render_rel_lookup(doc: dict, contract: dict) -> dict:
 
 
 # --------------------------------------------------------------------------- #
-# Kibana assets, as ONE SPACE (dashboards/byakugan/): space.json + the data
+# Kibana assets, as ONE SPACE (kibana/dashboards/byakugan/): space.json + the data
 # view (00-data-views.ndjson) + the CAR timeline (car-timeline.ndjson: saved
 # search + Lens histogram + the dashboard, the dashboard LAST in its file —
 # test_kibana_assets.py enforces it). A space directory is imported as one
@@ -529,31 +532,31 @@ def render_all() -> tuple[dict[str, str], list[str]]:
     warnings: list[str] = []
 
     header_body, header_paths = render_header(contract, header, conventions.get("constants") or {}, ecs_types)
-    files[f"templates/component/{HEADER_COMPONENT}.json"] = _dump_json(header_body)
+    files[f"{TEMPLATES}/component/{HEADER_COMPONENT}.json"] = _dump_json(header_body)
 
     for name, doc in objects.items():
         extra_sources = [f"SSOT/model/car/objects/{name}.yaml"]
         body, w = render_object_component(name, doc, ecs_types, header_paths, contract, extra_sources)
         warnings += w
-        files[f"templates/component/logs-car@{name}.json"] = _dump_json(body)
-        files[f"templates/index/logs-car-{name}.json"] = _dump_json(
+        files[f"{TEMPLATES}/component/logs-car@{name}.json"] = _dump_json(body)
+        files[f"{TEMPLATES}/index/logs-car-{name}.json"] = _dump_json(
             render_index_template(f"logs-car.{name}-*", f"logs-car@{name}", extra_sources, contract))
 
     rows_source = "SSOT/model/relationships/rows.yaml"
     for stream, doc, source in (("rel", relationships, rows_source),
                                 ("inferred", inferred, rows_source),
                                 ("content", content, rows_source)):
-        files[f"templates/component/logs-car@{stream}.json"] = _dump_json(
+        files[f"{TEMPLATES}/component/logs-car@{stream}.json"] = _dump_json(
             render_edge_component(doc, header_paths, contract, source))
-        files[f"templates/index/logs-car-{stream}.json"] = _dump_json(render_index_template(
+        files[f"{TEMPLATES}/index/logs-car-{stream}.json"] = _dump_json(render_index_template(
             f"logs-car.{stream}-*", f"logs-car@{stream}", [source], contract))
 
-    files[f"templates/lookup/{rel_lookup['index']}.json"] = _dump_json(
+    files[f"{TEMPLATES}/lookup/{rel_lookup['index']}.json"] = _dump_json(
         render_rel_lookup(rel_lookup, contract))
 
-    files[f"dashboards/{SPACE_ID}/space.json"] = _dump_json(render_space())
-    files[f"dashboards/{SPACE_ID}/00-data-views.ndjson"] = render_data_views_ndjson()
-    files[f"dashboards/{SPACE_ID}/car-timeline.ndjson"] = render_car_timeline_ndjson()
+    files[f"{DASHBOARDS}/{SPACE_ID}/space.json"] = _dump_json(render_space())
+    files[f"{DASHBOARDS}/{SPACE_ID}/00-data-views.ndjson"] = render_data_views_ndjson()
+    files[f"{DASHBOARDS}/{SPACE_ID}/car-timeline.ndjson"] = render_car_timeline_ndjson()
 
     return files, warnings
 
@@ -573,7 +576,7 @@ def write(out_dir: str = ELASTIC_DIR) -> list[str]:
 def check(out_dir: str = ELASTIC_DIR) -> list[str]:
     """Every way the rendered subtrees of elastic/ can be stale; [] means they
     match a fresh render. Only RENDERED_SUBDIRS are walked: the hand-written
-    files beside them (elastic/README.md) are not this renderer's."""
+    files beside them (elastic/loader/, elastic/README.md) are not this renderer's."""
     files, warnings = render_all()
     problems = [f"alias collision: {w}" for w in warnings]
     on_disk: dict[str, str] = {}
@@ -599,11 +602,11 @@ def check(out_dir: str = ELASTIC_DIR) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
-        prog="model.projection.render_elastic",
+        prog="SSOT.utils.generator.render_elastic",
         description="render the repo-root elastic/ config tree (component/index templates + "
                     "the Byakugan Kibana space) from the CAR->ECS projection contract")
     ap.add_argument("--check", action="store_true",
-                    help="verify elastic/templates + elastic/dashboards match a fresh render; write nothing")
+                    help="verify elastic/elasticsearch + elastic/kibana match a fresh render; write nothing")
     args = ap.parse_args(argv)
 
     if args.check:
