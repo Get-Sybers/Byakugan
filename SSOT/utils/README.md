@@ -23,8 +23,9 @@ assembled. This folder holds the tools that work on it.
 
 The engine is Go, and none of them imports it or runs it. What they need of
 the engine they take from what the engine writes (`ir.json`) or from the model's own files:
-the stored header and the relationship columns from the projection contract
-(`SSOT/model/projection/conventions.yml` and `relationships.yml`), the
+the stored header and the objects from the model generated from the schema
+(`go/internal/carmodel/car_model.json`), the relationship columns from the
+projection contract (`SSOT/model/projection/relationships.yml`), the
 relationship rules from `SSOT/model/relationships/`, through `tree.py`.
 
 `build.py` is the first of these to work from the schema, and the layers the

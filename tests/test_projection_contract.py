@@ -38,11 +38,27 @@ def test_render_elastic_check_passes():
 def test_orphan_and_missing_fields_are_drift():
     v = _validator()
     car = v.load_car_model()
-    conventions, objects = v.load_contract()
-    assert v.validate(car, conventions, objects) == []
+    conventions, header, objects = v.load_contract()
+    assert v.validate(car, conventions, header, objects) == []
 
     objects["process"]["fields"].append({"car": "not_a_car_field", "ecs": "process.name"})
     dropped = objects["file"]["fields"].pop()
-    errors = v.validate(car, conventions, objects)
+    errors = v.validate(car, conventions, header, objects)
     assert any("not_a_car_field" in e and "orphan" in e for e in errors)
     assert any(dropped["car"] in e and "no projection entry" in e for e in errors)
+
+
+def test_a_header_home_outside_the_contract_is_drift():
+    """The header's projection is generated from the schema's header; the
+    validator still holds each home to ECS and to the declared custom namespace."""
+    v = _validator()
+    car = v.load_car_model()
+    conventions, header, objects = v.load_contract()
+
+    header["volume_guid"]["ecs"] = "car.not_declared"
+    header["link_confidence"]["type"] = "keyword"
+    del header["source_host"]
+    errors = v.validate(car, conventions, header, objects)
+    assert any("header.volume_guid" in e and "not declared in custom_namespace" in e for e in errors)
+    assert any("header.link_confidence" in e and "declares car.link_confidence as 'float'" in e for e in errors)
+    assert any("'source_host' has no projection" in e for e in errors)

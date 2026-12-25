@@ -84,7 +84,7 @@ import re
 
 import yaml
 
-from SSOT.utils.tree import parse_ts, projection_objects
+from SSOT.utils.tree import parse_ts, projection_header, projection_objects
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(os.path.dirname(_HERE))
@@ -410,7 +410,9 @@ _cache: dict | None = None
 
 def load_contract() -> dict:
     """The compiled contract, cached process-wide: {"conventions", "ecs_types",
-    "objects": {name: compiled}, "relationships": compiled, "inferred": compiled}."""
+    "header": {column: entry}, "objects": {name: compiled}, "relationships":
+    compiled, "inferred": compiled}. The header's projection and the objects'
+    are generated from the schema; the rest is the hand-written contract."""
     global _cache
     if _cache is not None:
         return _cache
@@ -419,6 +421,7 @@ def load_contract() -> dict:
     _cache = {
         "conventions": _yaml(CONVENTIONS_PATH),
         "ecs_types": ecs_types,
+        "header": projection_header(),
         "objects": objects,
         "relationships": _compile_edge(_yaml(RELATIONSHIPS_PATH)),
         "inferred": _compile_edge(_yaml(INFERRED_PATH)),
@@ -455,16 +458,15 @@ def _apply_constants(doc: dict, constants: dict, object_name: str | None) -> Non
 
 
 # --------------------------------------------------------------------------- #
-# The common header (conventions.yml common_header / go/internal/store
-# HEADER) — 11 fields. 6 are a plain typed copy (read generically off the
-# loaded contract, so a future conventions.yml edit to one of their target
-# paths needs no code change); the other 5 (timestamp, guid, owning_guid,
-# link_confidence, native) are irregular enough (per-object overrides, a
-# vocabulary lookup, a verbatim companion render_elastic.py's own comment
-# calls a RENDERING convention rather than contract data) that they are
-# hard-coded here exactly as conventions.yml's prose states them — timestamp
-# itself is handled by the two project_* callers (it decides the whole row's
-# fate), not here.
+# The common header — 11 columns, projected as the schema says on each
+# (SSOT/model/car/header.yaml, generated into car_projection.json's `header`).
+# 6 are a plain typed copy (read generically off the generated header, so a
+# change of one of their homes in the schema needs no code change); the other
+# 5 (timestamp, guid, owning_guid, link_confidence, native) are irregular
+# enough (per-object overrides, a vocabulary lookup, a verbatim companion)
+# that they are hard-coded here exactly as the columns' notes state them —
+# timestamp itself is handled by the two project_* callers (it decides the
+# whole row's fate), not here.
 # --------------------------------------------------------------------------- #
 _HEADER_SIMPLE = ("car_action", "source_artefact", "source_host",
                   "volume_guid", "mac_address", "device_serial")
@@ -482,7 +484,7 @@ def _apply_header(doc: dict, row: dict, name: str, header: dict) -> None:
 
     # guid -> event.id, always (the row identity, in every case); on a
     # process row it ALSO wins process.entity_id when owning_guid is absent
-    # (conventions.yml common_header.guid.per_object.process — a fallback:
+    # (the process object's own addition to guid's home — a fallback:
     # true pairing with owning_guid's process.entity_id, but guid's own
     # primary target (event.id) already carries it either way, so there is
     # no separate car.* capture needed when it loses that pairing).
@@ -496,9 +498,9 @@ def _apply_header(doc: dict, row: dict, name: str, header: dict) -> None:
         _nest_set(doc, "process.entity_id", guid)
 
     # link_confidence -> car.link_confidence (the pipeline word looked up in
-    # conventions.yml's own vocabulary -> a float) + labels.link_confidence
-    # (the word itself, unconditionally — conventions.yml: "the verbatim word
-    # is kept as a label").
+    # the schema's own vocabulary, the LinkConfidence enum -> a float) +
+    # labels.link_confidence (the word itself, unconditionally: "the verbatim
+    # word is kept as a label").
     conf = row.get("link_confidence")
     if not _blank(conf):
         _nest_set(doc, "labels.link_confidence", conf)
@@ -672,7 +674,7 @@ def project_event(ev: dict, namespace: str):
     _nest_set(doc, "data_stream.namespace", namespace)
     _nest_set(doc, "@timestamp", _format_iso_z(dt))
     _nest_set(doc, "car.timestamp", ev.get("timestamp"))       # verbatim, id-reproducibility companion
-    _apply_header(doc, ev, name, conv.get("common_header") or {})
+    _apply_header(doc, ev, name, contract["header"])
     _apply_object_fields(doc, plan, ev, name, contract["ecs_types"])
     _apply_derived(doc, plan, ev, name)
     _apply_event_defaults(doc, plan, ev, name)

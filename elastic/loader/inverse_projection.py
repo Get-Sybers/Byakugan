@@ -26,8 +26,8 @@ never a second, hand-written field table:
   - every `ecs:` / `also:` / `native: true` home in objects/<object>.yml is
     walked BACKWARDS to its CAR field name (`plan["groups"]`/`plan["natives"]`,
     the exact structures `_apply_object_fields` itself walks forwards);
-  - conventions.yml's `common_header` is inverted the same way for the 6
-    fields it maps generically (car_action, source_artefact, source_host,
+  - the header's projection (generated from the schema's header) is inverted
+    the same way for the 6 columns it maps generically (car_action, source_artefact, source_host,
     volume_guid, mac_address, device_serial); guid/owning_guid/link_confidence
     keep the per-field handling `_apply_header` itself gives them (see
     `_header_value` below — a direct mirror, one branch per irregular field);
@@ -157,9 +157,9 @@ def _header_value(doc: dict, name: str, field: str, header: dict, guid):
             return None
         if name == "process" and owning == guid:
             # on a process object event.id IS the guid and process.entity_id
-            # merely DUPLICATES it (conventions.yml common_header.guid.
-            # per_object.process: guid also wins process.entity_id, but only
-            # when owning_guid is absent) -- not an independent owning_guid.
+            # merely DUPLICATES it (the process object's addition to guid's
+            # home: guid also wins process.entity_id, but only when
+            # owning_guid is absent) -- not an independent owning_guid.
             # On every other object process.entity_id IS owning_guid, always.
             return None
         return owning
@@ -239,7 +239,7 @@ def invert_object(doc: dict) -> dict:
         raise ValueError(f"not a recognised logs-car object document (car.object={name!r})")
     conv = contract["conventions"]
     plan = contract["objects"][name]
-    header = conv.get("common_header") or {}
+    header = contract["header"]
 
     entry: dict = {"timestamp": _doc_get(doc, "car.timestamp"), "kind": "object", "object": name}
 

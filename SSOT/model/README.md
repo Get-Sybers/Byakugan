@@ -6,7 +6,7 @@ The model is written here once, and everything that uses it is generated.
 and the modules it imports. Today it holds the object layer: the row header
 ([`car/header.yaml`](car/header.yaml)) and the 13 CAR objects
 ([`car/objects/`](car/objects/)), each with its fields, its actions and where
-each field goes in Elasticsearch. A field, a closed set of values or the
+each column and field goes in Elasticsearch. A field, a closed set of values or the
 Elasticsearch home of a field is written there and nowhere else.
 
 ```sh
@@ -17,7 +17,7 @@ python -m SSOT.utils.generator.build --check    # fail if one differs, or the sc
 | generated file | who uses it |
 | --- | --- |
 | `go/internal/carmodel/car_model.json` | the Go engine embeds it: the header, and each object's fields and actions. The Python tools read the same file |
-| `elastic/loader/car_projection.json` | the Elastic loader projects rows by it, and the `logs-car@<object>` templates under `elastic/` are rendered from it |
+| `elastic/loader/car_projection.json` | the Elastic loader projects rows by it (the header and each object), and the `logs-car@header` and `logs-car@<object>` templates under `elastic/` are rendered from it |
 
 A generated file is never edited: `--check` runs in `make drift` and in CI.
 
@@ -36,7 +36,13 @@ One module per file. The root, `byakugan.yaml`, only imports them.
 - **A field is an attribute** of its object, in snake_case, with a
   description. Its order in the file is its column order.
 - **An object's actions are an enum** (`ProcessAction`), which its
-  `car_action` is restricted to.
+  `car_action` is restricted to. Any other closed set of values is an enum
+  too: `LinkConfidence`, for the header's `link_confidence`.
+- **A header column states its home and its type** (`ecs_field`, `es_type`),
+  on the column, in `car/header.yaml`. An object may add to a column's home
+  for its own rows (`ecs_also`, `ecs_fallback`, `ecs_note`), on the column, in
+  its own module: the process object does, for `guid` and `owning_guid`. It
+  may not move the column.
 - **Values are as the source gives them.** A number or a truth value arrives
   as one from some sources and as text from others, so such a field is
   `any_of` the two. Every other field is text.
@@ -54,14 +60,16 @@ One module per file. The root, `byakugan.yaml`, only imports them.
 | `ecs_also` | field | ECS fields the value is copied to as well, separated by commas |
 | `ecs_note` | field | what a reader of the projection has to know about the field |
 | `es_native` | field | `true`: ECS has no home for it, so it is kept under `car.<object>.<field>` |
-| `es_type`, `es_rationale` | field | a native field's Elasticsearch type, and why it has no ECS home |
+| `es_type`, `es_rationale` | field | a native field's Elasticsearch type, and why it has no ECS home. A header column states its `es_type` too |
 | `ecs_derived_field`, `ecs_derived_note` | field | an ECS field that is built from this one, and how |
 | `ecs_event_type` | action | the `event.type` of a row with this action |
 | `ecs_event_outcome` | action | the `event.outcome` of a row with this action |
+| `es_value` | value of an enum | the number the value is stored as in Elasticsearch, beside the word itself |
 
 The build's own rules, beyond LinkML's lint: a field has an `ecs_field` or is
-`es_native`, never both; a native field states its type and its reason; an
-object names its data stream and its category.
+`es_native`, never both; a native field states its type and its reason; a
+header column states its home and its type; an object names its data stream
+and its category.
 
 [`SSOT/fixtures/`](../fixtures/README.md) holds rows the schema must accept
 and rows it must reject, and `tests/test_schema.py` also holds every row the
@@ -215,10 +223,11 @@ its version. See `docs/CAR-Pipeline.md` §7.1.
 
 ### `projection/` — the hand-authored CAR → ECS boundary contract
 
-How the model lands in ECS 8.x. Where each **field** of an object goes is
-written on the field, in the schema (`car/objects/`). What is written here by
-hand is the rest: the conventions and the header's homes (`conventions.yml`),
-the relationship, inferred and content rows (`relationships.yml`,
+How the model lands in ECS 8.x. Where each header **column** and each
+**field** of an object goes is written on it, in the schema (`car/header.yaml`,
+`car/objects/`). What is written here by hand is the rest: the conventions
+(`conventions.yml`: the data streams, the constants, the custom namespace, the
+rules), the relationship, inferred and content rows (`relationships.yml`,
 `inferred.yml`, `content.yml`) and the type of each ECS path
 (`ecs_types.yml`). `validate.py` holds it all to the model (a field without a
 decision fails), and it is **rendered** by `render_elastic.py` into the repo-root

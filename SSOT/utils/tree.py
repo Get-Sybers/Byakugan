@@ -64,6 +64,12 @@ def model() -> dict[str, dict]:
             for o in doc["objects"]}
 
 
+def projection_header() -> dict[str, dict]:
+    """The header's projection to ECS, as generated from the schema for the
+    loader: {column: {"ecs", "type", "also", "values", "note", "per_object"}}."""
+    return _generated(PROJECTION)["header"]
+
+
 def projection_objects() -> dict[str, dict]:
     """Each object's projection to ECS, as generated from the schema for the
     loader: {object: {"object", "data_stream", "event_defaults", "fields", ...}}."""

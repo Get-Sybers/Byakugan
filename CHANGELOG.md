@@ -92,6 +92,16 @@ All notable changes are documented here, following
     schema.
   - LinkML 1.12.2 is a development dependency. Nothing that runs in the
     image needs it.
+- **The header's Elasticsearch homes are in the schema**, on the header's
+  columns (`SSOT/model/car/header.yaml`): each column states its ECS field
+  and its type, and the process object's two additions to them are in its own
+  module. `link_confidence` is an enum, `LinkConfidence`, whose values carry
+  the number each is stored as. The loader's header projection and the
+  `logs-car@header` template are generated from it; the template's mappings
+  are unchanged.
+  - Deleted: the `common_header` block and the `event_categorisation` table
+    of `SSOT/model/projection/conventions.yml`, and the header tables that
+    were written out again in `render_elastic.py`.
 - **`byakugan/` is deleted: the engine is Go.** The 16 Python engine
   modules, the package's own two files and its 20 links are gone. The
   command is the Go binary `go/bin/byakugan`; `python -m byakugan` and the

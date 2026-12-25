@@ -6,9 +6,9 @@ field is written. This writes what each consumer uses of it:
 
     go/internal/carmodel/car_model.json     the Go engine's model: the header, and each
                                             object's fields and actions
-    elastic/loader/car_projection.json      the loader's projection of each object's fields
-                                            to ECS, which the Elastic templates are
-                                            rendered from
+    elastic/loader/car_projection.json      the loader's projection to ECS of the header and
+                                            of each object's fields, which the Elastic
+                                            templates are rendered from
 
     python -m SSOT.utils.generator.build            write them
     python -m SSOT.utils.generator.build --check    fail if one differs from the schema, or
@@ -54,7 +54,7 @@ VOCABULARY = {
         "ecs_also": "ECS fields the value is copied to as well, separated by commas",
         "ecs_note": "what a reader of the projection has to know about this field",
         "es_native": "true: ECS has no home for it, so it is kept under `car.<object>.<field>`",
-        "es_type": "the Elasticsearch type of a native field",
+        "es_type": "the Elasticsearch type of a native field, or of a header column",
         "es_rationale": "why a native field has no ECS home",
         "ecs_derived_field": "an ECS field that is built from this one",
         "ecs_derived_note": "how the derived field is built",
@@ -62,8 +62,11 @@ VOCABULARY = {
     "value": {
         "ecs_event_type": "the `event.type` of a row with this action: one value, or several separated by commas",
         "ecs_event_outcome": "the `event.outcome` of a row with this action",
+        "es_value": "the number the value is stored as in Elasticsearch, beside the word itself",
     },
 }
+# What an object may add, for its own rows, to the home of a header column.
+HEADER_OVERRIDES = ("ecs_also", "ecs_fallback", "ecs_note")
 _SNAKE = re.compile(r"^[a-z][a-z0-9_]*$")
 
 
@@ -111,6 +114,19 @@ class Model:
         enum = self.action_enum(obj)
         return list(enum.permissible_values) if enum is not None else []
 
+    def header_slot(self, name: str):
+        return self.view.get_class(HEADER_CLASS).attributes[name]
+
+    def header_override(self, obj: str, name: str):
+        """What the object's own module says of a header column: the column
+        declared again among its fields, or a `slot_usage` of it. None if neither."""
+        cls = self.cls(obj)
+        return cls.attributes.get(name) or cls.slot_usage.get(name)
+
+    def enum_of(self, slot):
+        """The enum a slot's values are restricted to, if it has one."""
+        return self.view.get_enum(slot.range) if slot.range in self.view.all_enums() else None
+
 
 def problems(model: Model) -> list[str]:
     """Every rule of its own that the schema breaks."""
@@ -124,9 +140,22 @@ def problems(model: Model) -> list[str]:
         return ann
 
     for name in model.header:
+        where, slot = f"{HEADER_CLASS}.{name}", model.header_slot(name)
         if not _SNAKE.match(name):
-            found.append(f"{HEADER_CLASS}.{name}: a name is lowercase snake_case")
-        check(f"{HEADER_CLASS}.{name}", model.view.get_class(HEADER_CLASS).attributes[name], "slot")
+            found.append(f"{where}: a name is lowercase snake_case")
+        if not slot.description:
+            found.append(f"{where}: a column has a description")
+        a = check(where, slot, "slot")
+        if not (a.get("ecs_field") and a.get("es_type")):
+            found.append(f"{where}: a header column states its `ecs_field` and its `es_type`")
+        for key in sorted(set(a) - {"ecs_field", "es_type", "ecs_also", "ecs_note"}):
+            if key in VOCABULARY["slot"]:
+                found.append(f"{where}: `{key}` is not for a header column")
+        enum = model.enum_of(slot)
+        if enum is not None:
+            numbered = [v for v, pv in enum.permissible_values.items() if "es_value" in check(f"{enum.name}.{v}", pv, "value")]
+            if numbered and len(numbered) != len(enum.permissible_values):
+                found.append(f"{enum.name}: every value has an `es_value`, or none has")
     for obj, cname in model.objects.items():
         cls = model.cls(obj)
         ann = check(cname, cls, "class")
@@ -155,9 +184,7 @@ def problems(model: Model) -> list[str]:
                 found.append(f"{where}: a field has a description")
             a = check(where, slot, "slot")
             if fname in model.header:
-                if a:
-                    found.append(f"{where}: a header column's Elasticsearch home is the header's, not the object's")
-                continue
+                continue          # a header column declared again: checked with the overrides below
             native, home = _truthy(a.get("es_native", "")), a.get("ecs_field")
             if native == bool(home):
                 found.append(f"{where}: a field has an `ecs_field`, or is `es_native`, and not both")
@@ -167,6 +194,17 @@ def problems(model: Model) -> list[str]:
                 found.append(f"{where}: `es_type` and `es_rationale` are for native fields")
             if native and (a.get("ecs_also") or a.get("ecs_fallback")):
                 found.append(f"{where}: `ecs_also` and `ecs_fallback` are for fields with an `ecs_field`")
+        for name in model.header:
+            override = model.header_override(obj, name)
+            if override is None or name == "car_action":
+                continue
+            for key in check(f"{cname}.{name}", override, "slot"):
+                if key in VOCABULARY["slot"] and key not in HEADER_OVERRIDES:
+                    found.append(f"{cname}.{name}: an object may add {', '.join(HEADER_OVERRIDES)} to a header "
+                                 f"column's home, not `{key}`: the home is the header's")
+        for name in cls.slot_usage:
+            if name not in model.header:
+                found.append(f"{cname}: `slot_usage` names {name}, which is not a header column")
     return found
 
 
@@ -220,9 +258,46 @@ def projection_object(model: Model, obj: str) -> dict:
     return doc
 
 
+def projection_header(model: Model) -> dict:
+    """The header's projection to ECS, as the loader reads it: by column, in stored order."""
+    out = {}
+    for name in model.header:
+        slot = model.header_slot(name)
+        a = _annotations(slot)
+        entry: dict = {"ecs": str(a["ecs_field"]), "type": str(a["es_type"])}
+        if a.get("ecs_also"):
+            entry["also"] = _list(a["ecs_also"])
+        enum = model.enum_of(slot)
+        if enum is not None:
+            values = {v: float(_annotations(pv)["es_value"])
+                      for v, pv in enum.permissible_values.items() if "es_value" in _annotations(pv)}
+            if values:
+                entry["values"] = values
+        if a.get("ecs_note"):
+            entry["note"] = str(a["ecs_note"])
+        per_object = {}
+        for obj in model.objects:
+            override = model.header_override(obj, name)
+            o = _annotations(override) if override is not None and name != "car_action" else {}
+            mine: dict = {}
+            if o.get("ecs_also"):
+                mine["also"] = _list(o["ecs_also"])
+            if _truthy(o.get("ecs_fallback", "")):
+                mine["fallback"] = True
+            if o.get("ecs_note"):
+                mine["note"] = str(o["ecs_note"])
+            if mine:
+                per_object[obj] = mine
+        if per_object:
+            entry["per_object"] = per_object
+        out[name] = entry
+    return out
+
+
 def projection(model: Model) -> str:
-    """Every object's projection, as the loader and the Elastic renderer read it."""
+    """The header's projection and every object's, as the loader and the Elastic renderer read them."""
     doc = {"generated_by": GENERATED_BY,
+           "header": projection_header(model),
            "objects": {obj: projection_object(model, obj) for obj in model.objects}}
     return json.dumps(doc, indent=1, ensure_ascii=False) + "\n"
 

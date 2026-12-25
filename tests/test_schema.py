@@ -64,19 +64,48 @@ def _fixtures(kind: str) -> list[tuple[str, dict]]:
     return out
 
 
+def _broken_copy(tmp_path, module: str, old: str, new: str) -> list[str]:
+    """The problems the build finds in a copy of the schema with one edit to one module."""
+    root = tmp_path / f"copy{len(list(tmp_path.iterdir()))}"
+    shutil.copytree(os.path.dirname(build.SCHEMA), root,
+                    ignore=shutil.ignore_patterns("sources", "schema", "__pycache__"))
+    path = root / module
+    text = path.read_text(encoding="utf-8")
+    assert text.count(old) == 1, (module, old)
+    path.write_text(text.replace(old, new), encoding="utf-8")
+    return build.problems(build.Model(str(root / "byakugan.yaml")))
+
+
 def test_the_schema_keeps_its_own_rules(tmp_path):
     assert build.problems(_model()) == []
-    # a copy with an annotation that is not in the vocabulary: the build says which, and where
-    shutil.copytree(os.path.dirname(build.SCHEMA), tmp_path / "model",
-                    ignore=shutil.ignore_patterns("sources", "schema", "__pycache__"))
-    module = tmp_path / "model" / "car" / "objects" / "process.yaml"
-    text = module.read_text(encoding="utf-8")
-    assert "          ecs_field: process.command_line\n" in text
-    module.write_text(text.replace("          ecs_field: process.command_line\n",
-                                   "          ecs_field: process.command_line\n          es_colour: blue\n"),
-                      encoding="utf-8")
-    found = build.problems(build.Model(str(tmp_path / "model" / "byakugan.yaml")))
-    assert found == ["Process.command_line: annotation `es_colour` is not in the vocabulary for a slot"]
+    # an annotation that is not in the vocabulary: the build says which, and where
+    assert _broken_copy(tmp_path, "car/objects/process.yaml",
+                        "          ecs_field: process.command_line\n",
+                        "          ecs_field: process.command_line\n          es_colour: blue\n") == [
+        "Process.command_line: annotation `es_colour` is not in the vocabulary for a slot"]
+    # a header column without its type
+    assert _broken_copy(tmp_path, "car/header.yaml", "          es_type: flattened\n", "") == [
+        "CarRow.native: a header column states its `ecs_field` and its `es_type`"]
+    # an object may add to a header column's home for its own rows; it may not move the column
+    found = _broken_copy(tmp_path, "car/objects/process.yaml",
+                         "          ecs_also: process.entity_id\n",
+                         "          ecs_also: process.entity_id\n          ecs_field: event.code\n")
+    assert len(found) == 1 and found[0].startswith("Process.guid: an object may add") and "`ecs_field`" in found[0]
+
+
+def test_the_header_projection_is_the_schemas():
+    """What the loader reads of the header is what the schema says on its columns."""
+    header = tree.projection_header()
+    assert list(header) == _model().header == tree.header()
+    assert header["timestamp"]["ecs"] == "@timestamp" and header["timestamp"]["type"] == "date"
+    # a closed set of values is an enum, and its numbers are the enum's
+    assert header["link_confidence"]["values"] == {"definitive": 1.0, "heuristic": 0.5}
+    assert header["link_confidence"]["also"] == ["labels.link_confidence"]
+    # the one object that adds to a column's home says so in its own module
+    assert {column: sorted(entry["per_object"]) for column, entry in header.items() if "per_object" in entry} == {
+        "guid": ["process"], "owning_guid": ["process"]}
+    assert header["guid"]["per_object"]["process"]["also"] == ["process.entity_id"]
+    assert header["guid"]["per_object"]["process"]["fallback"] is True
 
 
 def test_the_generated_files_are_the_ones_the_schema_gives():

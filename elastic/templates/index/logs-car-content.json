@@ -3,7 +3,7 @@
     "contract": "car-ecs-projection",
     "generated_by": "python SSOT/model/projection/render_elastic.py",
     "notes": "logs-car@custom is the optional DX_DFIR-owned customization component; ignore_missing_component_templates lets this template apply before DX_DFIR creates it (the riskgate remedy hook).",
-    "recompute_on": "any change to an object in the schema (SSOT/model/car/objects/*.yaml) or to the projection (conventions.yml, ecs_types.yml, relationships.yml, inferred.yml)",
+    "recompute_on": "any change to the header or an object in the schema (SSOT/model/car/) or to the projection (conventions.yml, ecs_types.yml, relationships.yml, inferred.yml)",
     "source": [
       "SSOT/model/projection/conventions.yml",
       "SSOT/model/projection/content.yml"

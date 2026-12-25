@@ -16,10 +16,11 @@ A projection is a *decision* (which ECS field is the honest home for
 `thread.start_address`? none — so it stays native), and decisions are
 authored, reviewed and versioned by hand.
 
-**Where each field of an object goes is written on the field itself, in the
-schema** (`SSOT/model/car/objects/<object>.yaml`), so a field and its home
-cannot drift apart: there is one list of fields. What is written in this
-folder is what is not per field. `validate.py` holds all of it to the model
+**Where each header column and each field of an object goes is written on it,
+in the schema** (`SSOT/model/car/header.yaml`,
+`SSOT/model/car/objects/<object>.yaml`), so a field and its home cannot drift
+apart: there is one list of columns and one list of fields. What is written
+in this folder is what is not per column or per field. `validate.py` holds all of it to the model
 and fails the build on drift.
 
 ## Layout
@@ -27,7 +28,7 @@ and fails the build on drift.
 ```text
 SSOT/model/projection/
 ├── README.md                      this file
-├── conventions.yml                cross-cutting rules: the common header, data-stream shape,
+├── conventions.yml                cross-cutting rules: data-stream shape, the constants,
 │                                  the car.* custom namespace, precedence/coercion rules
 │                                  (each object's fields are in the schema: ../car/objects/<object>.yaml)
 ├── relationships.yml              relationship-timeline row (REL_COLUMNS) -> logs-car.rel-* (the edge timeline)
@@ -50,33 +51,42 @@ elastic/                           GENERATED, committed (see elastic/README.md)
 
 ## The shape of the contract
 
-### `conventions.yml`
+### The header: in the schema
+
+Each column's home is on the column, in `SSOT/model/car/header.yaml`
+(`ecs_field`, `es_type`, `ecs_also`, `ecs_note`). The decisions:
 
 - **Identity.** `timestamp → @timestamp`, `car_action → event.action` (the CAR
   verb, verbatim), `guid → event.id` (and, for `process`, `process.entity_id`),
   `owning_guid → process.entity_id` (the owning/acting process — in ECS the
   `process.*` block on a file/registry/module/… event *is* the process that
-  acted), `parent_guid → process.parent.entity_id` (a MITRE `process` field, in
-  `objects/process.yml`).
+  acted), `parent_guid → process.parent.entity_id` (a MITRE `process` field, on
+  the process object). The process object's addition to `guid`'s home is in its
+  own module, on `guid`.
 - **Provenance / scope.** `source_artefact → event.provider`,
   `source_host → host.name`; `event.dataset` / `data_stream.dataset` are the
   constant `car.<object>`.
 - **Confidence.** `link_confidence → car.link_confidence` (float:
-  `definitive = 1.0`, `heuristic = 0.5`) plus the verbatim word in
-  `labels.link_confidence`. Deliberately *not* `event.risk_score` — it measures
+  `definitive = 1.0`, `heuristic = 0.5`, the `es_value` of each value of the
+  `LinkConfidence` enum) plus the verbatim word in `labels.link_confidence`. Deliberately *not* `event.risk_score` — it measures
   the owner/parent join, not event risk, and the Detection Engine's
   `risk_score_mapping` would otherwise read it as such.
 - **Native.** `native → car.native` (ECS `flattened`): the source-evidence bag,
   keys verbatim. CAR *object* fields ECS cannot home land at
   `car.<object>.<field>` with a declared type. **Nothing homeless is dropped.**
-- **Rules** the object files rely on: `one_home`, `fallback` (explicit
+
+### `conventions.yml`
+
+- **The custom namespace**: every `car.*` path, declared. A header column whose
+  home is a `car.*` path must be declared there, with the same type.
+- **Rules** the projection relies on: `one_home`, `fallback` (explicit
   precedence when two CAR fields share an ECS target), `coercion` (an
   unparseable value for a typed ECS field is kept verbatim under `car.*`),
   `verbatim` (only ECS-demanded normalisations, each called out on its entry),
   `nulls`, `event_action`.
 - The **data-stream shape** (`logs-car.<object>-<namespace>`, the constants
-  stamped on every document, a recommended deterministic `_id`) and the default
-  `event.category` per object.
+  stamped on every document, a recommended deterministic `_id`). Each object's
+  `event.category` is on its class, in the schema (`ecs_category`).
 
 ### An object's fields: in the schema
 
@@ -247,8 +257,8 @@ row shapes, not just their own declared coverage.
 - **A new field** is added to its object in the schema, with its decision on
   it: the build fails on a field that has neither an `ecs_field` nor
   `es_native`.
-- **A mapping decision** changes on the field in the schema (or, for the
-  header, in `conventions.yml`), followed by `make regen`; bump `contract.version` in `conventions.yml` when a target
+- **A mapping decision** changes on the field or the header column in the
+  schema, followed by `make regen`; bump `contract.version` in `conventions.yml` when a target
   field *path* changes — the loader and any rule written against the old path
   need to know.
 - Do not add a `car.*` path as an `ecs:` target; mark the field `native: true`

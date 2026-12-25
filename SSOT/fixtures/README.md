@@ -17,8 +17,9 @@ invalid/    rows every target must reject, each with the reason as its first lin
 | the engine's run-through (`byakugan verify`), over the rows as one tree | passes | fails on the action the model does not have |
 
 The run-through checks a tree, not a row, and it does not look for a column
-that should not be there or a value of the wrong kind: those two invalid rows
-are the schema's to reject. When a target is added, it is tested against the
+that should not be there, a value of the wrong kind, or a word outside a
+closed set other than the actions: those invalid rows are the schema's to
+reject. When a target is added, it is tested against the
 same files.
 
 The same test file also holds every row the engine builds from the test

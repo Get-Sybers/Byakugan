@@ -7,7 +7,7 @@
 #
 # CAR to ECS:
 #   CAR `user_session` -> ECS 8.x user.* / related.user / source.* / destination.*.
-#   Header: ../conventions.yml. ECS has no session fieldset: the session
+#   Header: ../header.yaml. ECS has no session fieldset: the session
 #   specifics (logon id, logon type) go native under car.user_session.* — the
 #   logon id is the LUID join key of the authentication <-> user_session cascade.
 

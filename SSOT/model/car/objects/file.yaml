@@ -6,7 +6,7 @@
 # The fields and their descriptions began as MITRE's (SSOT/model/sources/car, pinned).
 #
 # CAR to ECS:
-#   CAR `file` -> ECS 8.x. Header fields: see ../conventions.yml.
+#   CAR `file` -> ECS 8.x. Header: ../header.yaml.
 #   Decision: hash/signature/company describe the FILE (file.*). Upstream CAR
 #   wording says "of the file located at image_path", but every source this
 #   pipeline has (Zeek files.log, Sysmon 23, memory) supplies the file's own

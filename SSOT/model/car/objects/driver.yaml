@@ -6,7 +6,7 @@
 # The fields and their descriptions began as MITRE's (SSOT/model/sources/car, pinned).
 #
 # CAR to ECS:
-#   CAR `driver` -> ECS 8.x. Header fields: see ../conventions.yml.
+#   CAR `driver` -> ECS 8.x. Header: ../header.yaml.
 #   ECS has no driver object: the driver image is a file (file.*), exactly as
 #   Elastic's own Sysmon 6 mapping does; kernel-load specifics go native.
 

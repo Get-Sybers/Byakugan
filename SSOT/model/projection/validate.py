@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
 """Validate the CAR->ECS projection contract against the CAR model.
 
-Each object's projection is written on its fields in the schema
-(SSOT/model/car/objects/<object>.yaml) and reaches this script as the file
-generated from it (elastic/loader/car_projection.json), in the shape the
-`objects/<object>.yml` files had. The conventions, the ECS type table and the
-relationship, inferred and content projections are still written by hand
-here. This script holds them all to the model — any drift is a non-zero exit:
+The header's projection and each object's are written in the schema, on the
+header's columns (SSOT/model/car/header.yaml) and on each object's fields
+(SSOT/model/car/objects/<object>.yaml), and reach this script as the file
+generated from them (elastic/loader/car_projection.json), in the shape the
+`common_header` block and the `objects/<object>.yml` files had. The
+conventions, the ECS type table and the relationship, inferred and content
+projections are still written by hand here. This script holds them all to the
+model — any drift is a non-zero exit:
 
   * every CAR object has an objects/<object>.yml, and there is no orphan file;
   * every object_field of every object has exactly ONE projection entry —
     mapped (`ecs: <path>`) or explicitly homeless (`native: true` + `rationale`
     + `type`) — and no entry names a CAR field the object does not have;
-  * conventions.yml projects every common_header field exactly once, and its
-    per-object overrides / custom-namespace roots name real objects / fields;
+  * every header column is projected exactly once, and its per-object
+    overrides / custom-namespace roots name real objects / fields;
   * every `ecs:` path looks like ECS (lower-case dotted, a known ECS 8.x
     top-level field set); custom homes are expressed as `native: true`, never
     as an `ecs:` path under `car.`;
@@ -130,10 +132,12 @@ def load_car_model() -> dict[str, dict]:
             for o in doc["objects"]}
 
 
-def load_contract() -> tuple[dict, dict[str, dict]]:
-    """(conventions, {object: its projection}). The objects' projection is
-    generated from the schema (elastic/loader/car_projection.json)."""
-    return _load(CONVENTIONS_PATH), dict(sorted(_generated(PROJECTION_PATH)["objects"].items()))
+def load_contract() -> tuple[dict, dict[str, dict], dict[str, dict]]:
+    """(conventions, {header column: its projection}, {object: its projection}).
+    The header's projection and the objects' are generated from the schema
+    (elastic/loader/car_projection.json)."""
+    generated = _generated(PROJECTION_PATH)
+    return _load(CONVENTIONS_PATH), generated["header"], dict(sorted(generated["objects"].items()))
 
 
 def _check_path(path, where: str, errors: list[str], allow_custom: bool = False) -> None:
@@ -152,30 +156,35 @@ def _check_path(path, where: str, errors: list[str], allow_custom: bool = False)
         errors.append(f"{where}: '{path}' — '{root}' is not an ECS 8.x top-level field set")
 
 
-def _validate_conventions(conv: dict, car: dict[str, dict], errors: list[str]) -> None:
+def _validate_header(conv: dict, entries: dict, car: dict[str, dict], errors: list[str]) -> None:
+    """The header's projection (written on the header's columns in the schema),
+    held to the model's header and to conventions.yml's custom namespace."""
     if not isinstance(conv, dict):
         errors.append("conventions.yml: top-level document must be a mapping")
         return
     header_union: set[str] = set()
     for m in car.values():
         header_union |= set(m["header"])
-    entries = conv.get("common_header")
     if not isinstance(entries, dict):
-        errors.append("conventions.yml: common_header: must be a mapping of header field -> entry")
+        errors.append("header: must be a mapping of header column -> entry")
         return
     for h in sorted(header_union - set(entries)):
-        errors.append(f"conventions.yml common_header: CAR header field '{h}' has no projection")
+        errors.append(f"header: CAR header field '{h}' has no projection")
     for h in sorted(set(entries) - header_union):
-        errors.append(f"conventions.yml common_header.{h}: orphan — not a CAR header field")
+        errors.append(f"header.{h}: orphan — not a CAR header field")
     custom = conv.get("custom_namespace") or {}
     for h, entry in entries.items():
-        where = f"conventions.yml common_header.{h}"
+        where = f"header.{h}"
         if not isinstance(entry, dict) or not entry.get("ecs"):
             errors.append(f"{where}: needs an ecs: target")
             continue
         _check_path(entry["ecs"], where, errors, allow_custom=True)
         if str(entry["ecs"]).startswith(CUSTOM_ROOT + ".") and entry["ecs"] not in custom:
             errors.append(f"{where}: custom target '{entry['ecs']}' is not declared in custom_namespace")
+        declared = (custom.get(entry["ecs"]) or {}).get("type")
+        if declared is not None and declared != entry.get("type"):
+            errors.append(f"{where}: its type is {entry.get('type')!r}, but conventions.yml custom_namespace "
+                          f"declares {entry['ecs']} as {declared!r}")
         for a in entry.get("also") or []:
             _check_path(a, f"{where} also", errors, allow_custom=True)
         for obj, override in (entry.get("per_object") or {}).items():
@@ -183,9 +192,6 @@ def _validate_conventions(conv: dict, car: dict[str, dict], errors: list[str]) -
                 errors.append(f"{where}.per_object: '{obj}' is not a CAR object")
             for a in (override or {}).get("also") or []:
                 _check_path(a, f"{where}.per_object.{obj} also", errors, allow_custom=True)
-    for obj in conv.get("event_categorisation") or {}:
-        if obj not in car:
-            errors.append(f"conventions.yml event_categorisation: '{obj}' is not a CAR object")
 
 
 def _validate_object(name: str, model: dict, doc: dict, header_union: set[str],
@@ -212,7 +218,7 @@ def _validate_object(name: str, model: dict, doc: dict, header_union: set[str],
         f = e["car"]
         ew = f"{where} fields[{f}]"
         if f not in model["fields"]:
-            hint = (" (a common_header field — projected by conventions.yml)"
+            hint = (" (a header column — projected on the column, in car/header.yaml)"
                     if f in header_union else "")
             errors.append(f"{ew}: orphan — CAR object '{name}' has no field '{f}'{hint}")
             continue
@@ -457,13 +463,13 @@ def _validate_rel_lookup(where: str, doc: dict, rel_columns: list[str], errors: 
         errors.append(f"{where} document_id: needs a note:")
 
 
-def _collect_used_ecs_paths(conventions: dict, objects: dict[str, dict],
+def _collect_used_ecs_paths(conventions: dict, header: dict, objects: dict[str, dict],
                             rel_doc: dict, inferred_doc: dict,
                             content_doc: dict | None = None) -> set[str]:
     """Every ECS/car.* target path any contract file actually names — what
     ecs_types.yml's dead-override check treats as 'used'."""
     used: set[str] = set()
-    for entry in (conventions.get("common_header") or {}).values():
+    for entry in (header or {}).values():
         if not isinstance(entry, dict):
             continue
         if "ecs" in entry:
@@ -518,7 +524,7 @@ def load_edge_docs() -> tuple[dict, dict, dict, dict, dict]:
             _load(REL_LOOKUP_PATH), ecs_types)
 
 
-def validate_edges(conventions: dict, objects: dict[str, dict], rel_doc: dict,
+def validate_edges(conventions: dict, header: dict, objects: dict[str, dict], rel_doc: dict,
                    inferred_doc: dict, content_doc: dict, rel_lookup_doc: dict,
                    ecs_types: dict) -> list[str]:
     """Every relationships.yml / inferred.yml / content.yml / rel_lookup.yml /
@@ -534,7 +540,7 @@ def validate_edges(conventions: dict, objects: dict[str, dict], rel_doc: dict,
     _validate_edge("content.yml", content_doc, "content", "logs-car.content-*", "car.content",
                   CONTENT_COLUMNS, ecs_types, errors, used_paths)
     _validate_rel_lookup("rel_lookup.yml", rel_lookup_doc, REL_COLUMNS, errors)
-    used_paths |= _collect_used_ecs_paths(conventions, objects, rel_doc, inferred_doc,
+    used_paths |= _collect_used_ecs_paths(conventions, header, objects, rel_doc, inferred_doc,
                                           content_doc)
     _validate_ecs_types(ecs_types, used_paths, errors)
     return errors
@@ -547,14 +553,15 @@ def edge_summary(rel_doc: dict, inferred_doc: dict, content_doc: dict, rel_looku
             f"rel_lookup: {len(rel_lookup_doc.get('fields') or [])} fields")
 
 
-def validate(car: dict[str, dict], conventions: dict, objects: dict[str, dict]) -> list[str]:
+def validate(car: dict[str, dict], conventions: dict, header: dict,
+             objects: dict[str, dict]) -> list[str]:
     """Every contract problem as a message; an empty list means the contract is in step."""
     errors: list[str] = []
     for o in sorted(set(car) - set(objects)):
         errors.append(f"objects/{o}.yml: missing — CAR object '{o}' has no projection")
     for o in sorted(set(objects) - set(car)):
         errors.append(f"objects/{o}.yml: orphan — there is no CAR object '{o}'")
-    _validate_conventions(conventions, car, errors)
+    _validate_header(conventions, header, car, errors)
     header_union: set[str] = set()
     for m in car.values():
         header_union |= set(m["header"])
@@ -563,7 +570,7 @@ def validate(car: dict[str, dict], conventions: dict, objects: dict[str, dict]) 
     return errors
 
 
-def summary(car: dict[str, dict], conventions: dict, objects: dict[str, dict]) -> str:
+def summary(car: dict[str, dict], conventions: dict, header: dict, objects: dict[str, dict]) -> str:
     n_fields = sum(len(m["fields"]) for m in car.values())
     entries = [e for o in objects.values() for e in o.get("fields") or []]
     n_native = sum(1 for e in entries if e.get("native") is True)
@@ -573,7 +580,7 @@ def summary(car: dict[str, dict], conventions: dict, objects: dict[str, dict]) -
     return (f"car-ecs projection OK: {len(car)} objects | {n_fields} CAR fields -> "
             f"{n_fields - n_native} ECS-mapped, {n_native} native (car.<object>.*) | "
             f"{len(targets)} distinct ECS targets | header: "
-            f"{len(conventions.get('common_header') or {})} fields | "
+            f"{len(header)} fields | "
             f"ECS {conventions.get('contract', {}).get('ecs_version', '?')}")
 
 
@@ -582,17 +589,17 @@ def main() -> int:
     if not car:
         print(f"no CAR objects in {GO_MODEL_PATH}", file=sys.stderr)
         return 1
-    conventions, objects = load_contract()
+    conventions, header, objects = load_contract()
     rel_doc, inferred_doc, content_doc, rel_lookup_doc, ecs_types = load_edge_docs()
-    errors = validate(car, conventions, objects)
-    errors += validate_edges(conventions, objects, rel_doc, inferred_doc, content_doc,
+    errors = validate(car, conventions, header, objects)
+    errors += validate_edges(conventions, header, objects, rel_doc, inferred_doc, content_doc,
                              rel_lookup_doc, ecs_types)
     if errors:
         print(f"car-ecs projection DRIFT: {len(errors)} problem(s)", file=sys.stderr)
         for e in errors:
             print(f"  - {e}", file=sys.stderr)
         return 1
-    print(summary(car, conventions, objects)
+    print(summary(car, conventions, header, objects)
           + edge_summary(rel_doc, inferred_doc, content_doc, rel_lookup_doc))
     return 0
 

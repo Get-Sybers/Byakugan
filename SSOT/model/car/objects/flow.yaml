@@ -6,7 +6,7 @@
 # The fields and their descriptions began as MITRE's (SSOT/model/sources/car, pinned).
 #
 # CAR to ECS:
-#   CAR `flow` -> ECS 8.x network.* / source.* / destination.*. Header: ../conventions.yml.
+#   CAR `flow` -> ECS 8.x network.* / source.* / destination.*. Header: ../header.yaml.
 #   Perspective: source = the flow initiator (Zeek orig), destination = the
 #   responder; the host-side process that opened the flow is process.*.
 

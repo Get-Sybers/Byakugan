@@ -94,7 +94,7 @@ each directory is):
 | the cascade rules, the relationship-verb bridge | `SSOT/model/relationships/relationships.yml`, `SSOT/model/relationships/cascade_relationships.yml` | `python SSOT/model/generate.py` (→ `SSOT/model/relationships/`) |
 | the Artefact Class / Parser Profile seeds | `SSOT/model/schema/classes-seed.yaml`, `SSOT/model/schema/profiles-seed.yaml` | `python -m SSOT.utils.generator.schema_gen` |
 | a source's provenance (tool, parser, URL, what it is derived from) | `DERIVATIONS` in `SSOT/utils/generator/sources_model.py` | nothing — the manifests are built from the maps on demand (every build writes its `sources.yaml`; `python -m SSOT.utils.generator.gen_sources --out DIR` exports the set for reading) |
-| the rest of the CAR → ECS projection: the header's homes, the relationship, inferred and content rows, the type of an ECS path | `SSOT/model/projection/*.yml` (hand-authored) | `python SSOT/model/projection/validate.py`, then `python SSOT/model/projection/render_elastic.py` (→ the repo-root `elastic/` tree: `templates/`, `dashboards/byakugan/`) |
+| the rest of the CAR → ECS projection: the relationship, inferred and content rows, the type of an ECS path, the constants and the custom namespace | `SSOT/model/projection/*.yml` (hand-authored) | `python SSOT/model/projection/validate.py`, then `python SSOT/model/projection/render_elastic.py` (→ the repo-root `elastic/` tree: `templates/`, `dashboards/byakugan/`) |
 | the CAR → STIX projection | `SSOT/model/stix/*.yml` (hand-authored) | `python SSOT/utils/stix_validator/validate.py` |
 | a detection rule | `rules/<id>.yml` (+ `PINNED_IDS` in `rules/validate.py`) | `python rules/validate.py` |
 
