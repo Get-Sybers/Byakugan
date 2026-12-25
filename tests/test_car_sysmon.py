@@ -57,7 +57,7 @@ def test_eid1_process_create_full_extraction():
     assert ev["parent_command_line"] == r"C:\Windows\Explorer.EXE"
     assert ev["current_working_directory"].startswith(r"C:\Users")
     assert ev["integrity_level"] == "High"
-    assert ev["pid"] == "3836" and ev["ppid"] == "1372"
+    assert ev["pid"] == 3836 and ev["ppid"] == 1372      # the record has them as text
     # hashes are canonicalised to LOWERCASE at extraction (Sysmon stamps them
     # UPPERCASE) — one hash format across every source, so cross-source equality
     # and a Sigma/hayabusa lowercase-hash rule both match.
@@ -69,7 +69,7 @@ def test_eid1_process_create_full_extraction():
     # parent link + session join candidates surfaced native, never canonical
     assert ev["_native"]["ParentProcessGuid"] == _PGUID
     assert ev["_native"]["LogonId"] == "0x12962"
-    assert ev["parent_pid"] == "1372"
+    assert ev["parent_pid"] == 1372
     assert ev["_native"]["UtcTime"] == "2019-05-26 04:01:42.375"
 
 
@@ -96,10 +96,10 @@ def test_eid3_flow_with_direction_and_transport_protocol():
     assert ev["transport_protocol"] == "tcp"        # model name, not stale `protocol`
     assert "protocol" not in ev
     assert ev["network_direction"] == "outbound"    # Initiated=True
-    assert ev["src_ip"] == "127.0.0.1" and ev["dest_port"] == "135"
+    assert ev["src_ip"] == "127.0.0.1" and ev["dest_port"] == 135
     assert ev["start_time"] == ev["timestamp"]
     assert ev.get("application_protocol") is None   # PortName guess stays native
-    assert ev["owning_guid_native"] == _GUID and ev["owning_pid"] == "3388"
+    assert ev["owning_guid_native"] == _GUID and ev["owning_pid"] == 3388
 
 
 def test_eid11_file_create_and_eid23_delete_hashes():
@@ -217,12 +217,12 @@ def test_eid8_remote_thread_owner_is_the_source():
         "StartModule": r"C:\Windows\System32\kernel32.dll",
         "StartFunction": "LoadLibraryA"}))
     assert ev["car_object"] == "thread" and ev["car_action"] == "remote_create"
-    assert ev["src_pid"] == "3836" and ev["tgt_pid"] == "2996"
-    assert ev["tgt_tid"] == "2072" and ev["start_function"] == "LoadLibraryA"
+    assert ev["src_pid"] == 3836 and ev["tgt_pid"] == 2996
+    assert ev["tgt_tid"] == 2072 and ev["start_function"] == "LoadLibraryA"
     assert ev["start_module_name"] == "kernel32.dll"
     # the ACTING process (source) is the owner; the injected target is a join
     # candidate surfaced native (thread has no guid column for it)
-    assert ev["owning_guid_native"] == _GUID and ev["owning_pid"] == "3836"
+    assert ev["owning_guid_native"] == _GUID and ev["owning_pid"] == 3836
     assert ev["_native"]["TargetProcessGuid"] == _PGUID
     assert "fqdn" not in ev                              # thread model has no fqdn
 

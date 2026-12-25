@@ -72,6 +72,17 @@ def _events(host: str, prefix: str) -> list[dict]:
          "source_host": host, "timestamp": "2020-01-01T00:00:04Z",
          "owning_guid": f"{prefix}P1", "success": 0, "local_address": "10.0.0.6",
          "local_port": 81},
+        # an address that is none, as a memory image has for a UDP socket: kept beside the typed home
+        {"car_object": "socket", "car_action": "listen", "guid": f"{prefix}S3",
+         "source_host": host, "timestamp": "2020-01-01T00:00:04Z",
+         "owning_guid": f"{prefix}P1", "local_address": "0.0.0.0", "remote_address": "*",
+         "local_port": 53},
+        # two users who share a home, and a process with both of the ids that share one
+        {"car_object": "authentication", "car_action": "success", "guid": f"{prefix}A1",
+         "source_host": host, "timestamp": "2020-01-01T00:00:04Z",
+         "user": "SYSTEM", "target_user": "alice", "uid": "S-1-5-18", "target_uid": "S-1-5-21-1"},
+        {"car_object": "process", "car_action": "create", "guid": f"{prefix}P3",
+         "source_host": host, "timestamp": "2020-01-01T00:00:04Z", "sid": "S-1-5-18", "uid": "1000", "pid": 4},
         {"car_object": "registry", "car_action": "create", "guid": f"{prefix}R1",
          "source_host": host, "timestamp": "2020-01-01T00:00:05Z",
          "owning_guid": f"{prefix}P1", "hive": "HKLM", "key": r"HKLM\Software\X"},

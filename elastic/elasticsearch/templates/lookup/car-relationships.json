@@ -13,7 +13,7 @@
       "SSOT/model/relationships/lookup.yaml",
       "SSOT/model/projection/elasticsearch.yml"
     ],
-    "version": 3
+    "version": 4
   },
   "index_patterns": [
     "car-relationships-*"

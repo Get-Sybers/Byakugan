@@ -57,7 +57,7 @@ def test_4624_interactive_login():
     assert ev["login_id"] == "0x18846"                       # the LUID join key
     assert ev["hostname"] == "WIN-1M3263ACE5D"
     assert ev["src_ip"] is None and ev["src_port"] is None   # "-" is a blank
-    assert ev["owning_pid"] == "0x1FC"                       # hex, enrich parses it
+    assert ev["owning_pid"] == 0x1FC                         # the record has it in hex
     assert ev["guid"] == "user_session-WIN-1M3263ACE5D-Security-1234"
     # join keys / non-canonical detail surfaced into _native, never canonical
     assert ev["_native"]["SubjectLogonId"] == "0x3e7"
@@ -86,7 +86,7 @@ def test_4624_logon_type_7_is_unlock_action_not_a_type():
 def test_4624_network_logon_src_endpoint():
     data = dict(_4624_DATA, LogonType="3", IpAddress="10.0.0.9", IpPort="49731")
     ev = go_normalize("evtx_security_sessions", _evtx(4624, "Security", data))
-    assert ev["src_ip"] == "10.0.0.9" and ev["src_port"] == "49731"
+    assert ev["src_ip"] == "10.0.0.9" and ev["src_port"] == 49731
     # loopback origins carry no origin information — nulled per the view
     for ip in ("127.0.0.1", "::1"):
         ev = go_normalize("evtx_security_sessions",
@@ -289,7 +289,7 @@ def test_sec_4688_maps_parent_process_and_subject_user():
     assert ev["sid"] == "S-1-5-18"                        # Target is the NULL SID -> Subject
     assert ev["user"] == "WIN-ABC$"                       # Target "-" -> Subject
     assert ev["command_line"] is None                    # cmdline auditing off — honest null
-    assert ev["parent_pid"] == "0x4"                     # raw for enrich's hex-aware join
+    assert ev["parent_pid"] == 4                         # what the join to its parent goes by
     assert ev["_native"]["SubjectLogonId"] == "0x3e7"    # process -> user_session key
     # a process running AS a distinct target user keeps that user, not the creator
     ev2 = go_normalize("evtx_process", _sec_4688_parent(Payload=__import__("json").dumps(

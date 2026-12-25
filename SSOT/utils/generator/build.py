@@ -86,7 +86,8 @@ VOCABULARY = {
         "ecs_note": "what a reader of the projection has to know about this field",
         "es_native": "true: ECS has no home for it, so it is kept under `car.<object>.<field>`",
         "es_type": "the Elasticsearch type of the value where it goes. A field with an `ecs_field` states it "
-                   "when it is not a keyword; a native field and a column always state it",
+                   "when it is not what its range gives: a keyword for text, a long for an integer, a boolean "
+                   "for a truth value. A native field and a column always state it",
         "es_rationale": "why a native field has no ECS home",
         "es_join_key": "true: on a column of a lookup index's row, a LOOKUP JOIN matches on where it goes",
         "ecs_derived_field": "an ECS field that is built from this one",
@@ -104,6 +105,9 @@ HEADER_OVERRIDES = ("ecs_also", "ecs_fallback", "ecs_note")
 ES_TYPES = ("keyword", "text", "long", "double", "float", "boolean", "date", "ip", "flattened")
 ES_NUMBERS = ("long", "double", "float")
 KEYWORD = "keyword"
+# The kinds of value an object's field may have, by its range, and the Elasticsearch type of each.
+# The engine gives every value its column's kind (go/internal/kinds), so it knows each of these.
+RANGE_TYPES = {"string": KEYWORD, "integer": "long", "boolean": "boolean"}
 # What a path in Elasticsearch may start with: ECS 8.x's field sets and base fields, against a slip
 # such as `proccess.name` (the ECS schema itself is not vendored), and the one namespace of our own.
 ECS_FIELD_SETS = frozenset("""
@@ -161,6 +165,13 @@ class Model:
 
     def cls(self, obj: str):
         return self.view.get_class(self.objects[obj])
+
+    def kinds(self, slots: dict) -> dict[str, str]:
+        """The kind of each of the fields that is not text: `integer`, `boolean`, or `list`, of texts.
+        A closed set of words is text too. A car.db's `owning_offset`, which may be a number or a
+        text, has no kind and is not listed."""
+        return {name: "list" if slot.multivalued else _range(slot) for name, slot in slots.items()
+                if slot.multivalued or _range(slot) in ("integer", "boolean")}
 
     def fields(self, obj: str) -> list[str]:
         """The fields the object declares, in the order it declares them."""
@@ -281,6 +292,8 @@ def problems(model: Model) -> list[str]:
         outcome_field = ann.get("ecs_outcome_from_field")
         if outcome_field and outcome_field not in cls.attributes:
             found.append(f"{cname}: `ecs_outcome_from_field` names {outcome_field}, which is not one of its fields")
+        elif outcome_field and _range(cls.attributes[outcome_field]) != "boolean":
+            found.append(f"{cname}.{outcome_field}: `event.outcome` is worked out from it, so it is a boolean")
         owners: dict[str, list[tuple[str, bool]]] = {}      # {home: (field, whether it is a fallback)}
         for fname, slot in cls.attributes.items():
             where = f"{cname}.{fname}"
@@ -302,14 +315,18 @@ def problems(model: Model) -> list[str]:
                 found.append(f"{where}: a native field states its `es_type` and its `es_rationale`")
             if not native and a.get("es_rationale"):
                 found.append(f"{where}: `es_rationale` is for native fields")
-            if not native and a.get("es_type") == KEYWORD:
-                found.append(f"{where}: a keyword is what a field is when it states no `es_type`: leave it out")
-            # a number or a truth value arrives as one or as text, by its source: the field says so
-            kinds = {str(option.range) for option in slot.any_of or []}
-            if a.get("es_type") in ES_NUMBERS and not kinds & {"integer", "float"}:
-                found.append(f"{where}: its `es_type` is a number, so it is `any_of` a number and a string")
-            if a.get("es_type") == "boolean" and "boolean" not in kinds:
-                found.append(f"{where}: its `es_type` is boolean, so it is `any_of` a boolean and a string")
+            # one kind of value, whatever the source wrote: the engine gives it that kind
+            if slot.any_of or _range(slot) not in RANGE_TYPES:
+                found.append(f"{where}: a field has one kind of value, its `range`: {', '.join(RANGE_TYPES)}")
+                continue
+            if slot.multivalued and _range(slot) != "string":
+                found.append(f"{where}: a list is of texts")
+            if not native and a.get("es_type") == RANGE_TYPES[_range(slot)]:
+                found.append(f"{where}: {a['es_type']} is what its range gives: leave the `es_type` out")
+            if a.get("es_type") in ES_NUMBERS and _range(slot) != "integer":
+                found.append(f"{where}: its `es_type` is a number, so its `range` is integer")
+            if a.get("es_type") == "boolean" and _range(slot) != "boolean":
+                found.append(f"{where}: its `es_type` is boolean, so its `range` is too")
             if native and (a.get("ecs_also") or a.get("ecs_fallback")):
                 found.append(f"{where}: `ecs_also` and `ecs_fallback` are for fields with an `ecs_field`")
         for home, fields in owners.items():
@@ -389,6 +406,15 @@ def problems(model: Model) -> list[str]:
     return found
 
 
+def _range(slot) -> str:
+    return str(slot.range or "string")
+
+
+def _type_of(slot) -> str:
+    """The Elasticsearch type of an object's field: the one it states, or what its range gives."""
+    return str(_annotations(slot).get("es_type") or RANGE_TYPES.get(_range(slot), KEYWORD))
+
+
 def _homes(annotations: dict) -> list[str]:
     """Where a column or a field goes in Elasticsearch: its home and its copies."""
     return _list(annotations.get("ecs_field", "")) + _list(annotations.get("ecs_also", ""))
@@ -426,9 +452,9 @@ def _stated_types(model: Model):
 
 def _path_types(model: Model) -> dict[str, dict[str, set[str]]]:
     """{path in Elasticsearch: {type: the fields that give it that type}}, over every home and
-    every copy the schema names. A field's home has its `es_type`, a keyword if it states none.
-    A copy of an object's field has the field's type; a copy of a column of a row that is not an
-    object's has its `es_also_type`; a copy of a header column is a keyword."""
+    every copy the schema names. A field's home has its `es_type`, or what its range gives if it
+    states none. A copy of an object's field has the field's type; a copy of a column of a row that
+    is not an object's has its `es_also_type`; a copy of a header column is a keyword."""
     out: dict[str, dict[str, set[str]]] = {}
 
     def add(path, es_type, where) -> None:
@@ -446,7 +472,7 @@ def _path_types(model: Model) -> dict[str, dict[str, set[str]]]:
             if fname in model.header or not a.get("ecs_field"):
                 continue
             for path in [a["ecs_field"]] + _list(a.get("ecs_also", "")):
-                add(path, a.get("es_type", KEYWORD), f"{cname}.{fname}")
+                add(path, _type_of(slot), f"{cname}.{fname}")
     for cname in [*model.rows.values(), LOOKUP_CLASS]:
         for fname, slot in model.view.get_class(cname).attributes.items():
             a = _annotations(slot)
@@ -466,10 +492,10 @@ def projection_types(model: Model) -> dict[str, dict]:
     for obj in model.objects:
         for fname, slot in model.cls(obj).attributes.items():
             a = _annotations(slot)
-            if fname in model.header or not a.get("ecs_field") or a.get("es_type", KEYWORD) == KEYWORD:
+            if fname in model.header or not a.get("ecs_field") or _type_of(slot) == KEYWORD:
                 continue
             for path in [str(a["ecs_field"])] + _list(a.get("ecs_also", "")):
-                out[path] = {"type": str(a["es_type"])}
+                out[path] = {"type": _type_of(slot)}
     return dict(sorted(out.items()))
 
 
@@ -485,11 +511,13 @@ def go_model(model: Model) -> str:
     doc = {"generated_by": GENERATED_BY,
            "version": str(model.view.schema.version),
            "header": model.header,
-           "objects": [{"name": obj, "fields": model.fields(obj), "actions": model.actions(obj)}
-                       for obj in model.objects],
+           "objects": [{"name": obj, "fields": model.fields(obj), "kinds": model.kinds(model.cls(obj).attributes),
+                        "actions": model.actions(obj)} for obj in model.objects],
            "rows": {rows: model.columns(rows) for rows in model.rows},
            "car_db": {"key": model.car_db_key()[0],
                       "header": [name for name in model.car_db if name not in model.car_db_key()],
+                      "kinds": {name: kind for name, kind in model.kinds(model.car_db).items()
+                                if name not in model.car_db_key()},
                       "tables": {table: list(model.view.get_class(cname).attributes)
                                  for table, cname in model.car_db_tables.items()}}}
     return json.dumps(doc, indent=1) + "\n"

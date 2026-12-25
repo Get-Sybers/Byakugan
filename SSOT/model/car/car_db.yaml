@@ -11,7 +11,13 @@
 #
 # This header is not the stored row's (header.yaml). It carries what the memory producer knows
 # and the engine still has to resolve: the process ids and kernel addresses a link is made from,
-# and the plugin and image a row came from. The reader turns it into the stored header.
+# and the plugin and image a row came from. The reader turns it into the stored header. An event
+# from any other source has the same two process ids while the engine works on it, and they are
+# numbers there too.
+#
+# SQLite has no truth value, and its numbers are signed 64-bit: a truth value is 1 or 0 here, and
+# an address is a number until it is too large for one, and then text. The reader gives every
+# value the kind its column has in the stored row (header.yaml).
 #
 # A row of a car.db is read, never loaded into Elasticsearch, so no column here states a home.
 
@@ -46,10 +52,7 @@ classes:
       owning_pid:
         description: The process id of the process the row belongs to. Ids are reused, so it is a
           hint, not an identity.
-        range: Any
-        any_of:
-        - range: integer
-        - range: string
+        range: integer
       owning_offset:
         description: The kernel address of the process the row belongs to. It is a number, or
           text where it is above the largest signed 64-bit number.
@@ -62,10 +65,7 @@ classes:
       parent_pid:
         description: For a process, the process id of its parent. Ids are reused, so it is a hint,
           not an identity.
-        range: Any
-        any_of:
-        - range: integer
-        - range: string
+        range: integer
       parent_guid:
         description: For a process, the guid of its parent, where the producer resolved it.
       link_confidence:

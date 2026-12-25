@@ -49,13 +49,9 @@ classes:
         description: The destination port of the user session. Only applicable to remote or RDP sessions.
         examples:
         - value: '1900'
-        range: Any
-        any_of:
-        - range: integer
-        - range: string
+        range: integer
         annotations:
           ecs_field: destination.port
-          es_type: long
       hostname:
         description: The hostname of the host, without the domain.
         examples:
@@ -86,13 +82,9 @@ classes:
         description: The source port of the user session. Only applicable to remote or RDP sessions.
         examples:
         - value: '50438'
-        range: Any
-        any_of:
-        - range: integer
-        - range: string
+        range: integer
         annotations:
           ecs_field: source.port
-          es_type: long
       user:
         description: The user affiliated with the session. May be a local, domain or SYSTEM user.
         examples:
@@ -119,12 +111,10 @@ classes:
         description: Boolean indicator of whether a login attempt was successful
         examples:
         - value: 'False'
-        range: Any
-        any_of:
-        - range: boolean
-        - range: string
+        range: boolean
         annotations:
           ecs_field: event.outcome
+          es_type: keyword
           ecs_note: boolean -> success / failure.
 enums:
   UserSessionAction:

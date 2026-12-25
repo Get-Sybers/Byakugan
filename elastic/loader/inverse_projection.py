@@ -73,8 +73,9 @@ this module does not attempt to undo:
      object the identical value.
   2. A CAR value for a TYPED ECS target (date/long/float/boolean/ip —
      the five coercion buckets the schema's fields state) whose JSON TYPE differs from its
-     coerced form (e.g. a pid supplied as the STRING "4536" rather than the
-     int 4536, or a timestamp not already in `@timestamp`'s own canonical
+     coerced form (e.g. a pid that a tree of an older engine has as the STRING
+     "4536" rather than the int 4536 every row holds now, or a timestamp not
+     already in `@timestamp`'s own canonical
      'Z'-suffixed rendering) loses that original representation the moment
      coercion succeeds (rules.coercion) — the coerced value
      is all the document ever carries; there is no overflow capture for a
@@ -176,17 +177,20 @@ def _header_value(doc: dict, name: str, field: str, header: dict, guid):
 # --------------------------------------------------------------------------- #
 def _invert_group(doc: dict, name: str, target: str, group: dict) -> dict:
     """{car field name: value} for every member of one shared-target group
-    (one entry for a solo, unshared target). A fallback's own value is
-    ALWAYS its car.<object>.<field> capture (elastic/loader/projection.py's fix:
-    that path is written unconditionally whenever the fallback has a value,
-    win or lose, coercion success or failure). The primary's value is the
+    (one entry for a solo, unshared target). A value whose coercion failed is
+    its car.unconverted.<field> capture: nothing else writes that path. A
+    fallback's own value is otherwise ALWAYS its car.<object>.<field> capture
+    (elastic/loader/projection.py's fix: that path is written whenever the
+    fallback has a value, win or lose). The primary's value is otherwise the
     ECS target UNLESS a fallback's own capture already accounts for it (the
-    residual, documented ambiguity — see module docstring) or the primary's
-    OWN coercion failed (its own car.<object>.<field> capture, unambiguous:
-    nothing else ever writes that specific path)."""
+    residual, documented ambiguity — see module docstring)."""
     out: dict = {}
     fallback_raw: dict[str, object] = {}
     for fb in group["fallbacks"]:
+        failed = _doc_get(doc, f"{projection.UNCONVERTED}.{fb['car']}")
+        if failed is not None:
+            out[fb["car"]] = _untransform(name, fb["car"], failed)
+            continue
         v = _doc_get(doc, f"car.{name}.{fb['car']}")
         if v is not None:
             fallback_raw[fb["car"]] = v             # pre-untransform, for the equality check below
@@ -196,9 +200,9 @@ def _invert_group(doc: dict, name: str, target: str, group: dict) -> dict:
     if primary is None:
         return out
     p_car = primary["car"]
-    p_overflow = _doc_get(doc, f"car.{name}.{p_car}")
-    if p_overflow is not None:
-        out[p_car] = _untransform(name, p_car, p_overflow)   # the primary's own coercion failed
+    failed = _doc_get(doc, f"{projection.UNCONVERTED}.{p_car}")
+    if failed is not None:
+        out[p_car] = _untransform(name, p_car, failed)
         return out
     t = _doc_get(doc, target)
     if t is not None and not any(v == t for v in fallback_raw.values()):
@@ -216,6 +220,8 @@ def _invert_object_fields(doc: dict, name: str, plan: dict) -> dict:
         out.update(_invert_group(doc, name, target, group))
     for entry in plan["natives"]:
         v = _doc_get(doc, f"car.{name}.{entry['car']}")
+        if v is None:
+            v = _doc_get(doc, f"{projection.UNCONVERTED}.{entry['car']}")
         if v is not None:
             out[entry["car"]] = v
     outcome_field = (plan["event_defaults"] or {}).get("outcome_from_field")

@@ -6,8 +6,8 @@
     go/carmodel/testdata/fixtures.json   the fixtures, for that module's own test: it has no YAML reader
     elastic/loader/car_models.py         a Pydantic model for each class
 
-A value that arrives as a number from one source and as text from another is `any_of` the two in
-the schema: `*Any` in Go, `Union[int, str]` in Python.
+A column holds one kind of value, so a field of a type does too: an `int`, a `bool`, a text or a
+list of texts. `Any` is left for a source's own record, and for a car.db's `owning_offset`.
 
 Needs LinkML (a development dependency) and, for the Go file, gofmt.
 """

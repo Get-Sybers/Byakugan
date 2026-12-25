@@ -38,6 +38,9 @@
     "target_user_type",
     "target_user"
    ],
+   "kinds": {
+    "response_time": "integer"
+   },
    "actions": [
     "success",
     "failure",
@@ -59,6 +62,10 @@
     "pid",
     "signature_valid"
    ],
+   "kinds": {
+    "pid": "integer",
+    "signature_valid": "boolean"
+   },
    "actions": [
     "load",
     "metadata",
@@ -90,6 +97,14 @@
     "message_type",
     "to"
    ],
+   "kinds": {
+    "attachment_size": "integer",
+    "dest_port": "integer",
+    "dest_address": "list",
+    "server_relay": "list",
+    "src_port": "integer",
+    "to": "list"
+   },
    "actions": [
     "deliver",
     "block",
@@ -128,6 +143,11 @@
     "signature_valid",
     "uid"
    ],
+   "kinds": {
+    "pid": "integer",
+    "ppid": "integer",
+    "signature_valid": "boolean"
+   },
    "actions": [
     "access",
     "acl_modify",
@@ -172,6 +192,15 @@
     "transport_protocol",
     "uid"
    ],
+   "kinds": {
+    "dest_port": "integer",
+    "src_port": "integer",
+    "packet_count": "integer",
+    "pid": "integer",
+    "ppid": "integer",
+    "in_bytes": "integer",
+    "out_bytes": "integer"
+   },
    "actions": [
     "content",
     "create",
@@ -202,6 +231,11 @@
     "user_agent_device",
     "user_agent_version"
    ],
+   "kinds": {
+    "request_body_bytes": "integer",
+    "response_body_bytes": "integer",
+    "response_status_code": "integer"
+   },
    "actions": [
     "get",
     "post",
@@ -226,6 +260,11 @@
     "tid",
     "signature_valid"
    ],
+   "kinds": {
+    "pid": "integer",
+    "tid": "integer",
+    "signature_valid": "boolean"
+   },
    "actions": [
     "content",
     "load",
@@ -266,6 +305,12 @@
     "target_name",
     "uid"
    ],
+   "kinds": {
+    "pid": "integer",
+    "ppid": "integer",
+    "signature_valid": "boolean",
+    "target_pid": "integer"
+   },
    "actions": [
     "access",
     "create",
@@ -290,6 +335,9 @@
     "user",
     "new_content"
    ],
+   "kinds": {
+    "pid": "integer"
+   },
    "actions": [
     "access",
     "add",
@@ -315,6 +363,10 @@
     "ppid",
     "uid"
    ],
+   "kinds": {
+    "pid": "integer",
+    "ppid": "integer"
+   },
    "actions": [
     "access",
     "create",
@@ -341,6 +393,12 @@
     "remote_address",
     "local_path"
    ],
+   "kinds": {
+    "pid": "integer",
+    "success": "boolean",
+    "local_port": "integer",
+    "remote_port": "integer"
+   },
    "actions": [
     "bind",
     "listen",
@@ -366,6 +424,12 @@
     "start_module_name",
     "uid"
    ],
+   "kinds": {
+    "src_pid": "integer",
+    "src_tid": "integer",
+    "tgt_pid": "integer",
+    "tgt_tid": "integer"
+   },
    "actions": [
     "create",
     "suspend",
@@ -387,6 +451,11 @@
     "uid",
     "login_successful"
    ],
+   "kinds": {
+    "dest_port": "integer",
+    "src_port": "integer",
+    "login_successful": "boolean"
+   },
    "actions": [
     "create",
     "lock",
@@ -456,6 +525,10 @@
    "source_image",
    "native"
   ],
+  "kinds": {
+   "owning_pid": "integer",
+   "parent_pid": "integer"
+  },
   "tables": {
    "image_context": [
     "source_image",

@@ -92,7 +92,11 @@ class Templates:
     def object_targets(self, name: str, doc: dict) -> tuple[dict[str, str], dict[str, str]]:
         """The same of one object's own fields: each mapped field's home, its copies and the field
         derived from it, each native field at car.<object>.<field>, and that name as an alias for
-        every mapped field. No alias can meet a field: only a native field's home is a car.* path."""
+        every mapped field that has its home to itself or owns it.
+
+        Elasticsearch refuses a whole document that writes to an alias, so a name the loader writes a
+        value to is a field: a native field's, and that of a field which is a fallback for its home
+        (the loader keeps its value under its own name too, whether or not the home was free)."""
         paths: dict[str, str] = {}
         mapped: list[tuple[str, str]] = []
         for field in doc["fields"]:
@@ -106,7 +110,10 @@ class Templates:
             else:
                 for path in [field["ecs"], *(field.get("also") or [])]:
                     paths.setdefault(path, _type_of(path, self.types))
-                mapped.append((own, field["ecs"]))
+                if field.get("fallback"):
+                    paths[own] = _type_of(field["ecs"], self.types)
+                else:
+                    mapped.append((own, field["ecs"]))
         for derived in doc.get("derived") or []:
             paths.setdefault(derived["ecs"], _type_of(derived["ecs"], self.types))
         return paths, dict(mapped)

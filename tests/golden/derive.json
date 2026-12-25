@@ -50,8 +50,8 @@
  "again/links-host": {
   "printed": "{\"relationships\": 29, \"derived\": 7, \"inferred_nodes\": 2, \"content_nodes\": 5, \"entity_refs\": 12, \"relationships_exported\": 29, \"inferred_exported\": 2, \"content_exported\": 5}\n",
   "files": {
-   "car_relationships.jsonl": "29 lines, sha256 4564636cd29d6637eb10943195b4028fb593cca2b924e973f713e29f1536d460",
-   "car_inferred.jsonl": "2 lines, sha256 8547f267b718a98bbb7e60b7a8b11c447ffdbd78ed09156871b48511a3cfbd3e",
+   "car_relationships.jsonl": "29 lines, sha256 404e762ad80ee0c72200a1c6b81c5220e908592351d7015feb670d591698a25d",
+   "car_inferred.jsonl": "2 lines, sha256 100869062906f31976eb7d849b8789049bc74eb9564e46c2cd58503a1da17f48",
    "car_content.jsonl": "5 lines, sha256 b2cf4e4a5c181894201da77a162d934814105782d47efc7fc284daa16282a859"
   }
  },
@@ -75,7 +75,7 @@
   "printed": "{\"relationships\": 5, \"derived\": 1, \"inferred_nodes\": 1, \"content_nodes\": 2, \"entity_refs\": 3, \"relationships_exported\": 5, \"inferred_exported\": 1, \"content_exported\": 2}\n",
   "files": {
    "car_relationships.jsonl": "5 lines, sha256 91e1764312fdc7442d03ad47d0f715a1de5a5a7d8ba71ce5cdad0d15515214c2",
-   "car_inferred.jsonl": "1 lines, sha256 220ffc434d8b926ff6644e8f1b716254eb1ae80de08d6613c637585316a759e9",
+   "car_inferred.jsonl": "1 lines, sha256 d343de7d38b3edc1915d6fd1c7f42e3fb34bff3618bc5b153705c6964f6bd92f",
    "car_content.jsonl": "2 lines, sha256 13638bb8fcb3a7c54459f5dff226bb8ad21223d73409ca776d530d27ec5276c6"
   }
  },

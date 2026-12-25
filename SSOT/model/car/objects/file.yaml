@@ -99,25 +99,17 @@ classes:
           notation.
         examples:
         - value: '738'
-        range: Any
-        any_of:
-        - range: integer
-        - range: string
+        range: integer
         annotations:
           ecs_field: process.pid
-          es_type: long
       ppid:
         description: The process ID of the parent process of the process associated with this file event,
           represented in decimal notation.
         examples:
         - value: '1860'
-        range: Any
-        any_of:
-        - range: integer
-        - range: string
+        range: integer
         annotations:
           ecs_field: process.parent.pid
-          es_type: long
       previous_creation_time:
         description: The creation_time associated with the file before it was changed for this file event.
         examples:
@@ -219,13 +211,9 @@ classes:
         description: Boolean indicator of whether the signature is valid; empty if file is not signed.
         examples:
         - value: 'True'
-        range: Any
-        any_of:
-        - range: boolean
-        - range: string
+        range: boolean
         annotations:
           ecs_field: file.code_signature.valid
-          es_type: boolean
           ecs_note: boolean; empty when the file is not signed.
       uid:
         description: The user ID or SID for the acting entity.

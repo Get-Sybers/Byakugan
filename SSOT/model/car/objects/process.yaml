@@ -111,25 +111,17 @@ classes:
         description: The process ID for the process, represented in decimal notation.
         examples:
         - value: '738'
-        range: Any
-        any_of:
-        - range: integer
-        - range: string
+        range: integer
         annotations:
           ecs_field: process.pid
-          es_type: long
       ppid:
         description: The process ID for the process's parent, represented in decimal notation. In the
           parent process, this will be the `pid` field.
         examples:
         - value: '1860'
-        range: Any
-        any_of:
-        - range: integer
-        - range: string
+        range: integer
         annotations:
           ecs_field: process.parent.pid
-          es_type: long
       sid:
         description: The Windows security identifier of the `user` token that the process is running under.
         examples:
@@ -222,13 +214,9 @@ classes:
         description: Boolean indicator of whether signature is current and not revoked.
         examples:
         - value: 'True'
-        range: Any
-        any_of:
-        - range: boolean
-        - range: string
+        range: boolean
         annotations:
           ecs_field: process.code_signature.valid
-          es_type: boolean
       target_guid:
         description: Global Unique Identifier for the target process (only for process access events).
         annotations:
@@ -238,10 +226,7 @@ classes:
             car-detections lookup (matches another row's event.id).
       target_pid:
         description: ID of the target process (only for process access events).
-        range: Any
-        any_of:
-        - range: integer
-        - range: string
+        range: integer
         annotations:
           es_native: true
           es_type: long

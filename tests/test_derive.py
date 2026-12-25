@@ -354,6 +354,6 @@ def test_pipeline_derive_stage_is_optional(tmp_path):
     assert s["objects"] == {"module": 1} and s["derived"] == 1 and s["inferred_nodes"] == 1
     inf = json.loads(open(tmp_path / "on" / "car_inferred.jsonl").readline())
     assert inf["node_id"] == "{LOST-OWNER}" and inf["object"] == "process"
-    # what the spoke said about its owner, verbatim (Sysmon renders the pid as text)
-    assert inf["properties"]["pid"] == "4242" and inf["properties"]["image_path"] == r"C:\evil.exe"
+    # what the spoke said about its owner; a pid is a number (Sysmon renders it as text)
+    assert inf["properties"]["pid"] == 4242 and inf["properties"]["image_path"] == r"C:\evil.exe"
     assert not os.path.exists(tmp_path / "on" / "car_process.jsonl")

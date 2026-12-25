@@ -39,13 +39,9 @@ classes:
         description: ID of the process that acted on the socket
         examples:
         - value: '3930'
-        range: Any
-        any_of:
-        - range: integer
-        - range: string
+        range: integer
         annotations:
           ecs_field: process.pid
-          es_type: long
       image_path:
         description: Path to the executable that initiated the socket event.
         examples:
@@ -57,8 +53,10 @@ classes:
           created as requested)
         examples:
         - value: 'True'
+        range: boolean
         annotations:
           ecs_field: event.outcome
+          es_type: keyword
           ecs_note: boolean -> success / failure.
       family:
         description: The type of socket in question
@@ -90,24 +88,16 @@ classes:
           UDP sockets but not IP sockets.
         examples:
         - value: '48777'
-        range: Any
-        any_of:
-        - range: integer
-        - range: string
+        range: integer
         annotations:
           ecs_field: source.port
-          es_type: long
       remote_port:
         description: Port number on which the socket is bound at the remote end.
         examples:
         - value: '559'
-        range: Any
-        any_of:
-        - range: integer
-        - range: string
+        range: integer
         annotations:
           ecs_field: destination.port
-          es_type: long
       remote_address:
         description: IP address with which the socket is communicating on the remote end.
         examples:

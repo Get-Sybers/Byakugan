@@ -352,6 +352,15 @@ All notable changes are documented here, following
   `cti.index-template.json`) is in `SSOT/utils/import/cti_stix/`. Each old
   path is a link to the new file, so the engine, the commands and the built
   package are unchanged.
+- **A column of a stored row holds one kind of value, whatever the source
+  wrote.** 40 fields were a number or a truth value from some sources and text
+  from others: a Sysmon process id was `"100"`, and is now `100` like every other.
+  An address is always text, a truth value from a memory image is `true` and not
+  `1`, and the recipients of an email are always a list. The schema says which
+  (a field's `range`), and the engine converts where it makes a row. A value that
+  is not of its column's kind, `"N/A"` for a process id, leaves the column empty
+  and is kept in `native.unconverted`. No `guid` changes, and neither does what
+  Elasticsearch indexes: the loader converted these already.
 - The schema's classes are generated as types: Go structs and constants in the
   shared module (`go/carmodel/types.go`), and Pydantic models
   (`elastic/loader/car_models.py`). Each takes every valid fixture and gives it
@@ -385,6 +394,16 @@ All notable changes are documented here, following
 
 ### Fixed
 
+- **Elasticsearch takes the rows it refused**: every Windows logon (4624 and
+  4625), Zeek DNS queries, the processes of a memory image that have a SID, and
+  its UDP sockets. It refuses a document that writes to a field alias, and the
+  loader wrote to one for a field that shares its home with another, and for a
+  value that its home cannot hold. The first is a field under its own name now;
+  the second is kept at `car.unconverted.<field>`. The contract's version is 4.
+  A case that is loaded already has to be loaded again: `elastic/README.md` says
+  how.
+- The loader counts a refused document once, and no longer reports `partial`
+  because two rows of a tree are the same document.
 - The Go regex adapter reads two more Python forms: `\uXXXX` and the repeat
   `{,n}`.
 - The Go engine reads a number as Python's `int()` does in two more cases:

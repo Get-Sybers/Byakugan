@@ -3,8 +3,8 @@
 // variant select via predicates → resolve action (nil aborts the row) →
 // event built in the EXACT Python key order → _native (keep order, then
 // native_extract order, then the spindle natives) → props merged in
-// declaration order → guid minted LAST (a spindle id reads the normalized
-// event's own values).
+// declaration order → guid minted (a spindle id reads the normalized event's
+// own values) → every column given its kind.
 package normalize
 
 import (
@@ -12,6 +12,7 @@ import (
 
 	"github.com/Get-Sybers/Byakugan/go/internal/ids"
 	"github.com/Get-Sybers/Byakugan/go/internal/ir"
+	"github.com/Get-Sybers/Byakugan/go/internal/kinds"
 	"github.com/Get-Sybers/Byakugan/go/internal/markers"
 	"github.com/Get-Sybers/Byakugan/go/internal/predicates"
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
@@ -88,7 +89,7 @@ func Normalize(artefact string, rec *record.Record) (*pyjson.Object, error) {
 		}
 		ev.Set("timestamp", markers.CleanTs(v))
 	}
-	ev.Set("guid", nil) // the row identity — filled LAST (below)
+	ev.Set("guid", nil) // the row identity — filled below
 	for _, h := range [...][2]string{
 		{"owning_pid", "owning_pid"},
 		{"owning_guid_native", "owning_guid"},
@@ -152,7 +153,8 @@ func Normalize(artefact string, rec *record.Record) (*pyjson.Object, error) {
 		ev.Set(p.k, p.v)
 	}
 
-	// the identity — minted LAST, over the finished event.
+	// the identity — minted over the finished event, from the values as the
+	// source gave them.
 	guidSpec, _ := leaf.Get("guid")
 	guid, idNative, err := identity(guidSpec, obj, rec, ev)
 	if err != nil {
@@ -164,6 +166,9 @@ func Normalize(artefact string, rec *record.Record) (*pyjson.Object, error) {
 			v, _ := idNative.Get(k)
 			native.Set(k, v)
 		}
+	}
+	if err := kinds.Apply(ev); err != nil {
+		return nil, fmt.Errorf("normalize: %s: %w", artefact, err)
 	}
 	return ev, nil
 }

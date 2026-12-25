@@ -7,7 +7,7 @@
       "SSOT/model/car/objects/authentication.yaml",
       "SSOT/model/projection/elasticsearch.yml"
     ],
-    "version": 3
+    "version": 4
   },
   "template": {
     "mappings": {
@@ -17,8 +17,7 @@
             "authentication": {
               "properties": {
                 "ad_domain": {
-                  "path": "user.domain",
-                  "type": "alias"
+                  "type": "keyword"
                 },
                 "app_name": {
                   "path": "process.name",
@@ -37,8 +36,7 @@
                   "type": "alias"
                 },
                 "fqdn": {
-                  "path": "source.domain",
-                  "type": "alias"
+                  "type": "keyword"
                 },
                 "hostname": {
                   "path": "source.domain",
@@ -71,20 +69,17 @@
                   "type": "keyword"
                 },
                 "uid": {
-                  "path": "user.id",
-                  "type": "alias"
+                  "type": "keyword"
                 },
                 "user": {
-                  "path": "user.name",
-                  "type": "alias"
+                  "type": "keyword"
                 },
                 "user_agent": {
                   "path": "user_agent.original",
                   "type": "alias"
                 },
                 "user_role": {
-                  "path": "user.roles",
-                  "type": "alias"
+                  "type": "keyword"
                 },
                 "user_type": {
                   "type": "keyword"

@@ -32,7 +32,8 @@ Python drift gates and the test suite.
 | `internal/markers` | the 23-kind resolver (the Python marker DSL's `_resolve`), `parse_ts`, `_clean_ts`, epoch/isoformat rendering; vectors globbed from `testdata/marker_vectors/*.json` (`core.json` = the engine-wide set) |
 | `internal/predicates` | `Register(name, fn)` registry, one `predicates_<family>.go` per map family — all 98 IR predicates; `Check` is a HARD completeness gate (`ir-check` exits 1, `TestRegistryAgainstIR` fails). Vectors globbed from `testdata/predicate_vectors/*.json`, one file per family |
 | `internal/spindle` | identity resolution over the normalized event + positional fallback + spindle natives, and the rule for when rows of two sources are the same record (`EquatableAcrossSources`); vectors under `testdata/` |
-| `internal/normalize` | the orchestrator: variant select → action gate → exact event key order → natives → props → guid LAST |
+| `internal/normalize` | the orchestrator: variant select → action gate → exact event key order → natives → props → guid → each column's kind |
+| `internal/kinds` | gives each value the one kind its column has in the schema: a number, a truth value, a text or a list of texts. Used where an event is made, by `internal/normalize` and by the `car.db` reader |
 | `internal/adapt` | the winevt RULES table (wrapped Plaso winevt/winevtx row → EvtxECmd shape) and the jlecmd DestList flatten, ported from `byakugan/adapters/` |
 | `internal/split` | the raw-l2t container splitter (`byakugan/adapters/l2t_split.py`): physical-line `RecordId`, `L2t<Camel>` table names, plaso-µs `Timestamp` |
 | `internal/carmodel` | the CAR object model the store lays rows out by (objects in model order, their fields and actions), embedded from the generated `car_model.json` |
@@ -636,10 +637,12 @@ takes as they are. `go/anamnesis/testdata/anamnesis_vectors.json` was
 recorded from the Python reader before it was retired, and
 `tests/test_go_anamnesis.py` holds the reader to it and to the record.
 
-Two deliberate differences from the Python reader, both refusals: a BLOB
+Three deliberate differences from the Python reader. Two are refusals: a BLOB
 column is an error (Python would hand the bytes on), and a missing file is
-an error (Python would create an empty database). The file is opened
-read-only.
+an error (Python would create an empty database). And each value has the kind
+its column has in a stored row (`internal/kinds`), where Python handed it on as
+SQLite holds it: a truth value as 1, and an address as a number until it is too
+large for one. The file is opened read-only.
 
 ## Asking a stage what it makes
 

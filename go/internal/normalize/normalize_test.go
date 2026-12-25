@@ -80,3 +80,39 @@ func TestUnmappedAndDropped(t *testing.T) {
 		t.Fatalf("unknown artefact should be nil: ev=%v err=%v", ev, err)
 	}
 }
+
+// A row's identity is made from what the source wrote, and the columns are
+// given their kinds after it: so no id depends on how a column holds a value.
+// This cron line's process id is in its identity.
+func TestAnIdentityIsMadeBeforeTheKinds(t *testing.T) {
+	run := func(pid string) *pyjson.Object {
+		t.Helper()
+		v, err := pyjson.DecodeString(`{"SourceImage": "t.jsonl", "RecordId": 7, "Timestamp": "2024-01-01T00:00:00Z", "Record": {` +
+			`"data_type": "syslog:cron:task_run", "command": "/usr/bin/x", "username": "root", "image_hostname": "h", "pid": ` + pid + `}}`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ev, err := Normalize("plaso_exec_cron", record.New(v.(*pyjson.Object)))
+		if err != nil || ev == nil {
+			t.Fatalf("pid %s: ev=%v err=%v", pid, ev, err)
+		}
+		if got, _ := pyjson.Dumps(event(ev, "pid")); got != "2534" {
+			t.Errorf("pid %s is stored as %s, want the number 2534", pid, got)
+		}
+		return ev
+	}
+	number, text, padded := run(`2534`), run(`"2534"`), run(`"02534"`)
+	if event(number, "guid") != event(text, "guid") {
+		t.Errorf("the same id, as a number and as text, makes two identities: %v and %v", event(number, "guid"), event(text, "guid"))
+	}
+	native, _ := event(padded, "_native").(*pyjson.Object)
+	key, _ := event(native, "spindle_key").(*pyjson.Object)
+	if got := event(key, "pid"); got != "02534" {
+		t.Errorf("the identity has the process id %v, want 02534, as the source wrote it", got)
+	}
+}
+
+func event(o *pyjson.Object, key string) pyjson.Value {
+	v, _ := o.Get(key)
+	return v
+}

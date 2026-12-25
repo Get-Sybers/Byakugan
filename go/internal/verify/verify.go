@@ -100,8 +100,7 @@ func get(row *pyjson.Object, field string) pyjson.Value {
 	return v
 }
 
-// Empty is CAR's notion of unset: null or a blank string. A number-like field
-// is a string, the value as it was recorded, so "0" is a value.
+// Empty is CAR's notion of unset: null or a blank string. A zero is a value.
 func Empty(v pyjson.Value) bool {
 	if v == nil {
 		return true
@@ -110,8 +109,9 @@ func Empty(v pyjson.Value) bool {
 	return ok && record.Strip(s) == ""
 }
 
-// Int reads a numeric field in either of the encodings a Windows pid comes
-// in, decimal and 0x-hex. ok is false for anything else.
+// Int reads a number. A row holds one as a number; a tree of an older engine
+// may have it in either of the encodings a Windows pid comes in, decimal and
+// 0x-hex. ok is false for anything else.
 func Int(v pyjson.Value) (n *big.Int, ok bool) {
 	s := record.Strip(record.PyStr(v))
 	if n, ok = record.PyIntParse(s, 10); ok {

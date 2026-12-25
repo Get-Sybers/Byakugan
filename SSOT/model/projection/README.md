@@ -128,12 +128,18 @@ The loader follows these. The code and the notes in the schema cite them by name
 - **`rules.fallback`** Two fields of one object may share a home only when exactly
   one of them owns it and every other is an `ecs_fallback`. The home takes the
   owner's value, or, when that is empty, the first fallback's that is not, in the
-  order of the model. A fallback whose home is already filled is kept verbatim at
-  `car.<object>.<field>`, so nothing is lost.
+  order of the model. A fallback's own value is also kept verbatim at
+  `car.<object>.<field>`, whether or not its home was free, so nothing is lost. That
+  name is a field of its own in the template. The name of every other mapped field
+  is an alias of its home, and no document may write to it: Elasticsearch refuses
+  the whole document.
 - **`rules.coercion`** Where the home is typed (`date`, `long`, `float`, `boolean`,
   `ip`) and the value does not parse, the value is kept verbatim at
-  `car.<object>.<field>` and the home is left unset. Ports and byte counts are
-  integers, durations are nanoseconds, timestamps are UTC.
+  `car.unconverted.<field>` and the home is left unset: a UDP socket's remote
+  address in a memory image is `*`, which is no address. Ports and byte counts are
+  integers, durations are nanoseconds, timestamps are UTC. In a row the engine
+  writes, a number is a number and a truth value is one, so what may not parse
+  is a time or an address; the rest of the rule is for a tree of an older engine.
 - **`rules.verbatim`** Values are projected as they are. The only changes are the
   ones ECS's own definition of a field asks for (lower-case `network.transport`
   and `network.protocol`, the words of `network.direction`, the abbreviations of

@@ -386,16 +386,18 @@ def push_all(es_url: str, streams: dict, headers: dict, context: ssl.SSLContext 
     for stream in sorted(streams):
         docs = streams[stream]
         result = push_stream(es_url, stream, docs, headers, context)
+        ids = list(dict.fromkeys(doc_id for doc_id, _ in docs))     # two rows of one id are one document
         try:
-            total = verify_stream(es_url, stream, [d for d, _ in docs], headers, context)
+            total = verify_stream(es_url, stream, ids, headers, context)
         except (RuntimeError, OSError) as e:
             result["verified"] = False
             result["verify_error"] = str(e)
         else:
             result["verify_total"] = total
-            result["verified"] = total == len(docs)
+            result["verified"] = total == len(ids)
             if not result["verified"]:
-                result["failed"] += max(0, len(docs) - total)
+                # a document that was refused is one of those that are not there: count it once
+                result["failed"] = max(result["failed"], len(ids) - total)
         out[stream] = result
     return out
 

@@ -1,5 +1,5 @@
 {
- "generated_by": "python tests/gen_go_anamnesis_vectors.py",
+ "generated_by": "the Python reader, before it was retired; since then each value has the kind of its column",
  "path": "memory/IMG-7/car.db",
  "cases": [
   {
@@ -85,9 +85,9 @@
     "{\"car_object\": \"driver\", \"car_action\": null, \"timestamp\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid_native\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_artefact\": \"memory/modules\", \"source_host\": \"WS01\", \"_native\": {}, \"hostname\": \"WS01\", \"driver_name\": \"plugin and host\"}",
     "{\"car_object\": \"driver\", \"car_action\": null, \"timestamp\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid_native\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_artefact\": \"memory/unknown\", \"source_host\": \"IMG-7\", \"_native\": {}, \"hostname\": null, \"driver_name\": \"neither\"}",
     "{\"car_object\": \"driver\", \"car_action\": null, \"timestamp\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid_native\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_artefact\": \"memory/unknown\", \"source_host\": \"IMG-7\", \"_native\": {}, \"hostname\": \"\", \"driver_name\": \"empty text\"}",
-    "{\"car_object\": \"driver\", \"car_action\": null, \"timestamp\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid_native\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_artefact\": \"memory/unknown\", \"source_host\": \"IMG-7\", \"_native\": {}, \"hostname\": 0, \"driver_name\": \"zeros\"}",
-    "{\"car_object\": \"driver\", \"car_action\": null, \"timestamp\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid_native\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_artefact\": \"memory/5\", \"source_host\": 7, \"_native\": {}, \"hostname\": 7, \"driver_name\": \"numbers\"}",
-    "{\"car_object\": \"driver\", \"car_action\": null, \"timestamp\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid_native\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_artefact\": \"memory/1.5\", \"source_host\": 2.5, \"_native\": {}, \"hostname\": 2.5, \"driver_name\": \"real\"}"
+    "{\"car_object\": \"driver\", \"car_action\": null, \"timestamp\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid_native\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_artefact\": \"memory/unknown\", \"source_host\": \"IMG-7\", \"_native\": {}, \"hostname\": \"0\", \"driver_name\": \"zeros\"}",
+    "{\"car_object\": \"driver\", \"car_action\": null, \"timestamp\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid_native\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_artefact\": \"memory/5\", \"source_host\": \"7\", \"_native\": {}, \"hostname\": \"7\", \"driver_name\": \"numbers\"}",
+    "{\"car_object\": \"driver\", \"car_action\": null, \"timestamp\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid_native\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_artefact\": \"memory/1.5\", \"source_host\": \"2.5\", \"_native\": {}, \"hostname\": \"2.5\", \"driver_name\": \"real\"}"
    ]
   },
   {
@@ -196,6 +196,21 @@
    "image_name": null,
    "sql": [],
    "events": []
+  },
+  {
+   "name": "each value has the kind of its column",
+   "image_name": null,
+   "sql": [
+    "CREATE TABLE \"module\" (event_id INTEGER PRIMARY KEY, \"owning_pid\", \"native\", \"base_address\", \"pid\", \"signature_valid\")",
+    "INSERT INTO \"module\" (\"owning_pid\", \"base_address\", \"pid\", \"signature_valid\") VALUES (4, 140695483154432, 4, 1)",
+    "INSERT INTO \"module\" (\"base_address\", \"pid\", \"signature_valid\") VALUES ('18446735277684027392', '0x64', 0)",
+    "INSERT INTO \"module\" (\"native\", \"pid\", \"signature_valid\") VALUES ('{\"Hidden\": true}', 'N/A', 'Valid')"
+   ],
+   "events": [
+    "{\"car_object\": \"module\", \"car_action\": null, \"timestamp\": null, \"guid\": null, \"owning_pid\": 4, \"owning_offset\": null, \"owning_guid_native\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_artefact\": \"memory/unknown\", \"source_host\": \"IMG-7\", \"_native\": {}, \"base_address\": \"140695483154432\", \"pid\": 4, \"signature_valid\": true}",
+    "{\"car_object\": \"module\", \"car_action\": null, \"timestamp\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid_native\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_artefact\": \"memory/unknown\", \"source_host\": \"IMG-7\", \"_native\": {}, \"base_address\": \"18446735277684027392\", \"pid\": 100, \"signature_valid\": false}",
+    "{\"car_object\": \"module\", \"car_action\": null, \"timestamp\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid_native\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_artefact\": \"memory/unknown\", \"source_host\": \"IMG-7\", \"_native\": {\"Hidden\": true, \"unconverted\": {\"pid\": \"N/A\", \"signature_valid\": \"Valid\"}}, \"base_address\": null, \"pid\": null, \"signature_valid\": null}"
+   ]
   }
  ],
  "error_cases": [

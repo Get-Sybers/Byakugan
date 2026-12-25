@@ -7,7 +7,7 @@
       "SSOT/model/car/objects/email.yaml",
       "SSOT/model/projection/elasticsearch.yml"
     ],
-    "version": 3
+    "version": 4
   },
   "template": {
     "mappings": {
@@ -93,8 +93,7 @@
                   "type": "alias"
                 },
                 "to": {
-                  "path": "email.to.address",
-                  "type": "alias"
+                  "type": "keyword"
                 }
               }
             }

@@ -111,13 +111,9 @@ classes:
         description: Process ID of the process in which the module is loaded (or unloaded).
         examples:
         - value: '738'
-        range: Any
-        any_of:
-        - range: integer
-        - range: string
+        range: integer
         annotations:
           ecs_field: process.pid
-          es_type: long
       signer:
         description: The name of the organization which signed the module.
         examples:
@@ -129,24 +125,16 @@ classes:
         description: The thread ID of the thread responsible for the load or unload event.
         examples:
         - value: '50'
-        range: Any
-        any_of:
-        - range: integer
-        - range: string
+        range: integer
         annotations:
           ecs_field: process.thread.id
-          es_type: long
       signature_valid:
         description: Boolean indicator of whether the signature is current and not revoked
         examples:
         - value: 'True'
-        range: Any
-        any_of:
-        - range: boolean
-        - range: string
+        range: boolean
         annotations:
           ecs_field: dll.code_signature.valid
-          es_type: boolean
           ecs_also: file.code_signature.valid
           ecs_note: boolean; only a true 'Valid' status maps to true (see mappings/sysmon.py).
 enums:

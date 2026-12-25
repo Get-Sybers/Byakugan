@@ -2,10 +2,10 @@
  "a registry named": "1 lines, sha256 a4a68436851acd695a4a2934218801db3364de03218b7acff3823129868d9d29",
  "real case": {
   "printed": "{\"convergences\": 152, \"by_tier\": {\"definitive_record\": 113, \"definitive_content\": 9, \"heuristic_image\": 30}, \"by_object\": {\"authentication\": 3, \"file\": 32, \"flow\": 7, \"module\": 23, \"process\": 73, \"registry\": 3, \"thread\": 1, \"user_session\": 10}, \"case_dir\": \"ROOT/case\", \"out\": \"OUT\"}\n",
-  "written": "152 lines, sha256 d00964c08ecbf9e33917907890d4d3d70a67c5894aa519328b98ec67a4179735"
+  "written": "152 lines, sha256 253e3b580dbe7e8d02aa6939a38e526e9391fd026b02349084a9630ca6ff0fc7"
  },
  "real case, with a registry": {
   "printed": "{\"convergences\": 153, \"by_tier\": {\"definitive_record\": 114, \"definitive_content\": 9, \"heuristic_image\": 30}, \"by_object\": {\"authentication\": 3, \"file\": 32, \"flow\": 7, \"module\": 23, \"process\": 74, \"registry\": 3, \"thread\": 1, \"user_session\": 10}, \"case_dir\": \"ROOT/case\", \"out\": \"OUT\"}\n",
-  "written": "153 lines, sha256 646cbda3b67e533f3ad7ba222652150c3cf2785ff87fe4acb0ce472a77b1bddd"
+  "written": "153 lines, sha256 3362744193592295bcf9359c4c115320feea19926f786ff51da888e3bc9f773d"
  }
 }

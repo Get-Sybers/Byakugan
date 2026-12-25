@@ -99,13 +99,9 @@ classes:
           the registry access.
         examples:
         - value: '738'
-        range: Any
-        any_of:
-        - range: integer
-        - range: string
+        range: integer
         annotations:
           ecs_field: process.pid
-          es_type: long
       user:
         description: The user in the context of the process that performed the action on the registry
           key.

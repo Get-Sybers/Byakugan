@@ -81,7 +81,7 @@ def test_bundle_mode_streams_ids_and_manifest(tmp_path):
 
     manifest = json.load(open(os.path.join(elastic, "manifest.json"), encoding="utf-8"))
     assert manifest["namespace"] == "default" and manifest["mode"] == "bundle"
-    assert manifest["contract"]["version"] == 3
+    assert manifest["contract"]["version"] == 4
     proc = manifest["streams"]["logs-car.process-default"]
     assert proc["documents"] == 2                        # one process row per source
     # per-line create ids: match project_event's own id for each row, and
@@ -393,8 +393,28 @@ def test_push_mode_one_stream_failing_is_partial(tmp_path, es_stub):
 
     assert summary["status"] == "partial"
     assert summary["streams"]["logs-car.process-default"]["failed"] == 0
-    assert summary["streams"]["logs-car.module-default"]["failed"] > 0
-    assert summary["streams"]["logs-car.module-default"]["verified"] is False
+    # the push is refused and the check does not find the document: that is one failure, not two
+    module = summary["streams"]["logs-car.module-default"]
+    assert module["failed"] == module["documents"] == 1 and module["verified"] is False
+    assert summary["failed"] == 1 and summary["processed"] == summary["records"] - 1
+
+
+def test_two_rows_of_one_id_are_one_document(tmp_path, es_stub):
+    """The engine writes the edge of a logon twice when the session that asked for
+    it is the one it opened. One document is right, and nothing failed."""
+    es_url, _state = es_stub
+    car = str(tmp_path / "car")
+    _build_tree(car, sources=("s1",))
+    path = os.path.join(car, "s1", "car_relationships.jsonl")
+    with open(path, encoding="utf-8") as fh:
+        edges = fh.read()
+    with open(path, "a", encoding="utf-8") as fh:
+        fh.write(edges)
+    summary = load.run(car, str(tmp_path / "out"), "default", es_url=es_url)
+    rel = summary["streams"]["logs-car.rel-default"]
+    assert rel["documents"] == 2 * rel["created"] and rel["already_present"] == rel["created"] > 0
+    assert rel["verified"] is True and rel["failed"] == 0
+    assert summary["status"] == "ok" and summary["failed"] == 0
 
 
 def test_push_mode_every_stream_failing_is_failed(tmp_path, es_stub):

@@ -500,7 +500,7 @@
   "out/elastic/logs-car.registry-default.ndjson": "2 lines, sha256 1cc44f0b47167bf927d8e47dcef10329359f0a9a309fa9e71dabccf2ae3b3623",
   "out/elastic/logs-car.rel-default.ndjson": "4 lines, sha256 25b0743cdc4caeb7344043c23e6e5faef32f5755dc6903fde6fb3d1ba57e60c1",
   "out/elastic/logs-car.user_session-default.ndjson": "2 lines, sha256 2bd5ac3146fe360a6fcd395a3994621f82f84fc3e73004387e11762d324c8041",
-  "out/elastic/manifest.json": "92 lines, sha256 4bf08c8a41ac339a1fea6919ede02d7fd7dc1ff4bdd2df834889f7d820a32f0a",
+  "out/elastic/manifest.json": "92 lines, sha256 b062be17dbe86eef56a8c98753315f4040a7ecce2af41b066155e7fa5642aa80",
   "out/load.txt": "24 lines, sha256 bbbb4f9a0c72d211f35dcab9a02a5b4f6a0e21319fde17d75db599e79442dd0e"
  },
  "test_a_subtool_with_arguments_is_the_engines_own_command #1: timeline TMP/car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat --out {root}/t.jsonl": {
@@ -586,7 +586,7 @@
    "processed": 1,
    "skipped": 0,
    "failed": 0,
-   "records": 26,
+   "records": 34,
    "outputs": [
     "ROOT/local"
    ],
@@ -594,9 +594,9 @@
    "engine": {
     "car_dir": "TMP/car",
     "timeline": "ROOT/local/timeline.jsonl",
-    "entries": 26,
-    "objects": 14,
-    "relationships": 12,
+    "entries": 34,
+    "objects": 20,
+    "relationships": 14,
     "first": "2020-01-01T00:00:00Z",
     "last": "2020-01-01T00:00:06Z",
     "out_of_range": 0
@@ -615,7 +615,7 @@
    "processed": 1,
    "skipped": 0,
    "failed": 0,
-   "records": 26,
+   "records": 34,
    "outputs": [
     "ROOT/es"
    ],
@@ -623,21 +623,21 @@
    "engine": {
     "car_dir": "TMP",
     "timeline": "ROOT/es/timeline.jsonl",
-    "entries": 26,
-    "objects": 14,
-    "relationships": 12,
+    "entries": 34,
+    "objects": 20,
+    "relationships": 14,
     "first": "2020-01-01T00:00:00Z",
     "last": "2020-01-01T00:00:06Z",
     "out_of_range": 0
    }
   },
-  "stderr": "byakugan timeline: timeline ROOT/es/timeline.jsonl: 26 entries\n"
+  "stderr": "byakugan timeline: timeline ROOT/es/timeline.jsonl: 34 entries\n"
  },
  "test_a_timeline_from_elasticsearch #3: files under es": {
-  "es/timeline.jsonl": "26 lines, sha256 9f44482363e91821fa4c29025fdb95acaecaff92c3ef9388398270e560b673bb"
+  "es/timeline.jsonl": "34 lines, sha256 a267d7b734e58c07dd490de8f841e39f895b151c878ace7f319a0ba5b7e7bb17"
  },
  "test_a_timeline_from_elasticsearch #4: files under local": {
-  "local/timeline.jsonl": "26 lines, sha256 9f44482363e91821fa4c29025fdb95acaecaff92c3ef9388398270e560b673bb"
+  "local/timeline.jsonl": "34 lines, sha256 a267d7b734e58c07dd490de8f841e39f895b151c878ace7f319a0ba5b7e7bb17"
  },
  "test_a_timeline_from_elasticsearch #5: timeline": {
   "code": 0,
@@ -651,7 +651,7 @@
    "processed": 1,
    "skipped": 0,
    "failed": 0,
-   "records": 7,
+   "records": 10,
    "outputs": [
     "ROOT/es"
    ],
@@ -659,8 +659,8 @@
    "engine": {
     "car_dir": "TMP",
     "timeline": "ROOT/es/timeline.jsonl",
-    "entries": 7,
-    "objects": 7,
+    "entries": 10,
+    "objects": 10,
     "relationships": 0,
     "first": "2020-01-01T00:00:00Z",
     "last": "2020-01-01T00:00:06Z",
@@ -669,7 +669,7 @@
   }
  },
  "test_a_timeline_from_elasticsearch #6: files under es": {
-  "es/timeline.jsonl": "7 lines, sha256 89b38cec2fa67853af8203aacaa4807b4845183c1c67a67ebcb7ebcb5b6f544d"
+  "es/timeline.jsonl": "10 lines, sha256 d3645c7637d96506f1840bf99eec7b0c87e91a7d070e7ef972454129b104d63c"
  },
  "test_a_timeline_from_elasticsearch #7: timeline": {
   "code": 2,
@@ -1746,7 +1746,7 @@
   "load/elastic/logs-car.registry-case-7.ndjson": "2 lines, sha256 21a26023ea8111c70d14d9e2bd11f15a9d68fc53869f75fef98627b73eaa7d3c",
   "load/elastic/logs-car.rel-case-7.ndjson": "4 lines, sha256 a5d24fc48fd94528a9d52ff11cd43becff98033f3e2b1d0808484fb3eaa1da91",
   "load/elastic/logs-car.user_session-case-7.ndjson": "2 lines, sha256 ac8571a53ef49e4e9f1e974332bc5fedaad44593186378b7324ebd0d29a8e698",
-  "load/elastic/manifest.json": "92 lines, sha256 597458d4da2bdbb4e5c365c30395198acc965c59cc39d59403a7f665f135c504",
+  "load/elastic/manifest.json": "92 lines, sha256 897df01cf07be79861c100caedc30303f31bf66ebfaf538c3165ffe72dd89087",
   "load/load.txt": "23 lines, sha256 319dc0a7f55cf44aba64fe97846185e616192b85f5bf459bafc8f0a2da6164b5"
  },
  "test_load_from_its_variables #3: load": {
@@ -2013,7 +2013,7 @@
   "load/elastic/logs-car.registry-case-7.ndjson": "2 lines, sha256 21a26023ea8111c70d14d9e2bd11f15a9d68fc53869f75fef98627b73eaa7d3c",
   "load/elastic/logs-car.rel-case-7.ndjson": "4 lines, sha256 a5d24fc48fd94528a9d52ff11cd43becff98033f3e2b1d0808484fb3eaa1da91",
   "load/elastic/logs-car.user_session-case-7.ndjson": "2 lines, sha256 ac8571a53ef49e4e9f1e974332bc5fedaad44593186378b7324ebd0d29a8e698",
-  "load/elastic/manifest.json": "92 lines, sha256 597458d4da2bdbb4e5c365c30395198acc965c59cc39d59403a7f665f135c504",
+  "load/elastic/manifest.json": "92 lines, sha256 897df01cf07be79861c100caedc30303f31bf66ebfaf538c3165ffe72dd89087",
   "load/load.txt": "23 lines, sha256 319dc0a7f55cf44aba64fe97846185e616192b85f5bf459bafc8f0a2da6164b5"
  },
  "test_load_from_its_variables #6: load": {

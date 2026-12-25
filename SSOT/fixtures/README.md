@@ -23,6 +23,11 @@ invalid/    rows every target must reject, each with the reason as its first lin
 | the Go types (`go/carmodel/types.go`, tested in that module) | go in and come back the same | refused when a column is unknown or a value is of the wrong kind |
 | a real Elasticsearch, through the loader (`scripts/e2e_elastic.py`, the `elastic-e2e` workflow) | every row is taken, and each stream's mapping there is the schema's | not sent |
 
+Every column of a row holds one kind of value, the range its field has in the
+schema, whatever the source wrote (`go/internal/kinds`). So a fixture's process
+id is a number and its addresses are texts, and a row with the other kind is an
+invalid one.
+
 The run-through checks a tree, not a row, and it does not look for a column
 that should not be there, a value of the wrong kind, or a word outside a
 closed set other than the actions: those invalid rows are the schema's to

@@ -71,13 +71,9 @@ classes:
         description: The destination port of the flow.
         examples:
         - value: 192.168.1.5
-        range: Any
-        any_of:
-        - range: integer
-        - range: string
+        range: integer
         annotations:
           ecs_field: destination.port
-          es_type: long
       src_ip:
         description: The source IP address of the flow.
         examples:
@@ -90,13 +86,9 @@ classes:
         description: The source port of the flow.
         examples:
         - value: '50438'
-        range: Any
-        any_of:
-        - range: integer
-        - range: string
+        range: integer
         annotations:
           ecs_field: source.port
-          es_type: long
       start_time:
         description: The starting time date stamp, in UTC, of the flow data.
         examples:
@@ -128,36 +120,24 @@ classes:
         description: The total packet count seen at time of logging.
         examples:
         - value: '4'
-        range: Any
-        any_of:
-        - range: integer
-        - range: string
+        range: integer
         annotations:
           ecs_field: network.packets
-          es_type: long
       pid:
         description: The total packet count seen at time of logging.
         examples:
         - value: '738'
-        range: Any
-        any_of:
-        - range: integer
-        - range: string
+        range: integer
         annotations:
           ecs_field: process.pid
-          es_type: long
       ppid:
         description: The process ID for the process’s parent that owns the socket responsible for the
           flow, represented in decimal notation. This will need to be collected from the host.
         examples:
         - value: '1860'
-        range: Any
-        any_of:
-        - range: integer
-        - range: string
+        range: integer
         annotations:
           ecs_field: process.parent.pid
-          es_type: long
       proto_info:
         description: A text decoded version of traffic in the flow specific to the protocol. The application
           layer information from the flow parsed according to the protocol in question. For instance,
@@ -220,26 +200,18 @@ classes:
         description: Integer value of total number of bytes received.
         examples:
         - value: '13200'
-        range: Any
-        any_of:
-        - range: integer
-        - range: string
+        range: integer
         annotations:
           ecs_field: destination.bytes
-          es_type: long
           ecs_note: bytes received by the initiator = bytes sent by the destination (ECS destination.bytes;
             Zeek resp_bytes).
       out_bytes:
         description: Integer value of total number of bytes sent.
         examples:
         - value: '1337'
-        range: Any
-        any_of:
-        - range: integer
-        - range: string
+        range: integer
         annotations:
           ecs_field: source.bytes
-          es_type: long
           ecs_note: bytes sent by the initiator (ECS source.bytes; Zeek orig_bytes).
       network_direction:
         description: Direction of the original of the flow initiator, relative to network perimiter.
