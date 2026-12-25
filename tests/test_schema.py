@@ -83,15 +83,18 @@ def _fixtures(kind: str) -> list[tuple[str, dict]]:
     return out
 
 
-def _broken_copy(tmp_path, module: str, old: str, new: str) -> list[str]:
-    """The problems the build finds in a copy of the schema with one edit to one module."""
+def _broken_copy(tmp_path, module: str, *edit: str | tuple[str, str]) -> list[str]:
+    """The problems the build finds in a copy of the schema with one edit to one module
+    (the old text and the new), or with several, each such a pair."""
     root = tmp_path / f"copy{len(list(tmp_path.iterdir()))}"
     shutil.copytree(os.path.dirname(build.SCHEMA), root,
                     ignore=shutil.ignore_patterns("sources", "schema", "__pycache__"))
     path = root / module
     text = path.read_text(encoding="utf-8")
-    assert text.count(old) == 1, (module, old)
-    path.write_text(text.replace(old, new), encoding="utf-8")
+    for old, new in [edit] if isinstance(edit[0], str) else edit:
+        assert text.count(old) == 1, (module, old)
+        text = text.replace(old, new)
+    path.write_text(text, encoding="utf-8")
     return build.problems(build.Model(str(root / "byakugan.yaml")))
 
 

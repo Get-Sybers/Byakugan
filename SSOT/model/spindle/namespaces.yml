@@ -1,0 +1,36 @@
+---
+# The namespaces that ids are made under.
+#
+# Every id that was ever written depends on one of these, in stores, in bundles that were handed on
+# and in Elasticsearch. So a value here never changes. A namespace that is made from another says
+# from which, and the build works it out again: the uuid beside it has to be the result.
+# Who uses them: go/internal/ids (generated from here) and, through SSOT/utils/tree.py, the tools.
+
+namespaces:
+  STIX_NS:
+    uuid: 00abedb4-aa42-466c-9c01-fed23315a9b7
+    description: >-
+      The one STIX 2.1 gives (section 2.9), for the id of an observable that its content identifies.
+      Nothing else is made under it.
+  CAR_NS:
+    parent: NAMESPACE_URL
+    seed: https://github.com/Get-Sybers/Byakugan/stix
+    uuid: 1fba557d-9fd4-5bcc-9546-d3ea3e787f02
+    description: >-
+      This project's. A case has its own under it, uuid5(CAR_NS, "case|<case>"). The name is a seed,
+      not a link: it stays when the page moves.
+  SPINDLE_NS:
+    parent: CAR_NS
+    seed: spindle
+    uuid: afab0259-176f-58d2-9e88-8f508fb46232
+    description: The guid of a row (spindle.yml), and never the id of a STIX object.
+  CATALOGUE_NS:
+    parent: CAR_NS
+    seed: catalogue
+    uuid: 8832849d-b348-5a22-a5a3-d3105be4680f
+    description: An indicator, and what it indicates. The same in every case.
+  DX_NAMESPACE:
+    parent: NAMESPACE_URL
+    seed: https://github.com/Get-Sybers/DX_DFIR/stix
+    uuid: 518ade0c-8157-5d44-a810-9563a8af74ef
+    description: What the exchange with other tools makes, its extension definitions among them.

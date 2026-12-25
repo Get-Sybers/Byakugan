@@ -20,11 +20,12 @@ assembled. This folder holds the tools that work on it.
 | `rule_files.py` | holds the two hand-written rule files to the schema (`SSOT/model/relationships/rules.yaml`) and to the names the model has, and gives them as the JSON the Go engine embeds (`go/internal/rules/`), because the engine module has no YAML reader | imported by `build.py` |
 | `go_inputs.py` | writes what the Go engine embeds from the pinned sources: a copy of the well-known GUID nodes (`go/internal/nativeids/wellknown_guid_nodes.json`), and the pinned MITRE CAR analytics, cut down to what the behaviour layer reads (`go/internal/analytics/car_analytics.json`) | `python SSOT/utils/generator/go_inputs.py` (`--check` verifies without writing) |
 | `sigma_fields.py` | writes the map from a Sigma rule's field to the CAR columns the engine's own maps put it in, for each object (`go/internal/sigma/sigma_fields.json`) | `python SSOT/utils/generator/sigma_fields.py` (`--check` verifies without writing); run by path |
-| `spindle.py` | assembles the row-identity registry from the IR's `spindle` and `golden` sections and the notes in `SSOT/model/spindle/spindle.yml`, checks it against the maps, the model and the vectors the IR pins, and writes its snapshot (`SSOT/model/spindle/identity.yml`, `record.yml`, `golden.yml`) | `python -m SSOT.utils.generator.spindle` (`--check` verifies without writing); `SSOT/utils/generator/snapshots.py` |
+| `identity_files.py` | holds the identity registry and the id namespaces (`SSOT/model/spindle/`) to the schema, to the model and to the recipe, and gives what the Go engine embeds of them (`go/internal/authoring/identity.json`, `go/internal/ids/namespaces.go`) | imported by `build.py` |
+| `spindle.py` | holds the identity registry and the maps together: each map's entry reads what the map emits, and each guid that is not made here has one of the registry's external forms | `python -m SSOT.utils.generator.spindle` |
 | `mappings/` | reads the engine's maps, routing table and EVTX family back from `go/internal/ir/ir.json`, as data the generators can walk. It runs no map | imported |
-| `ids.py` | the id recipe as the registry and its golden vectors state it: the namespaces, canonical JSON, and `mint`. The engine's own is `go/internal/ids`, and both are pinned by the same vectors | imported by `spindle.py` and `conform.py` |
+| `ids.py` | the id recipe: canonical JSON and `mint`. The engine's own is `go/internal/ids`, and both are held to the samples in the registry | imported by `identity_files.py` and the tests |
 | `l1physical_ddl.py` | renders the L1-physical registry's DDL from its column definitions (`go/l1physical/schema.sql`, which the Go module embeds) | `python -m SSOT.utils.generator.l1physical_ddl` (`--check` verifies without writing); `SSOT/utils/generator/snapshots.py` |
-| `snapshots.py` | writes the snapshots under `SSOT/model/` that are still generated from the pinned sources and the rule files: the superset, the readable relationship model, the spindle files, and the L1-physical DDL | `python -m SSOT.utils.generator.snapshots` (`--check` writes nothing and fails on a snapshot of the superset or of the relationship model that differs; part of `make drift`) |
+| `snapshots.py` | writes the snapshots under `SSOT/model/` that are still generated from the pinned sources and the rule files: the superset, the readable relationship model, and the L1-physical DDL | `python -m SSOT.utils.generator.snapshots` (`--check` writes nothing and fails on a snapshot of the superset or of the relationship model that differs; part of `make drift`) |
 
 The engine is Go, and none of them imports it or runs it. What they need of
 the engine they take from what the engine writes (`ir.json`) or from the model's own files:
@@ -81,6 +82,7 @@ they read them. The Elastic loader and the STIX export use it, and so does
 | the columns of the relationship, inferred-node and content-node rows: `rows()` | the same generated model (`car_model.json`, `rows`) |
 | the projection to ECS, whole (`projection()`), or of the header, of each object and of those rows: `projection_header()`, `projection_objects()`, `projection_rows()` | generated from the schema (`elastic/loader/car_projection.json`) |
 | the strong identities: `identity()`, `accepts()`, `normalize()` | `SSOT/model/relationships/relationships.yml` |
+| the namespaces ids are made under: `namespace()` | `SSOT/model/spindle/namespaces.yml` |
 | a tree's rows: `read_jsonl()`, `read_object_jsonl()`, `read_events()` | the tree's own JSONL files |
 | values: `parse_ts()`, `to_int()` | no rule in them |
 | `content_entities()`, `analytics_catalogue()`, `behaviour_hits()`, `engine()` | the engine's binary, `byakugan-parse` |

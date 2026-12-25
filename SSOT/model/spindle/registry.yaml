@@ -1,0 +1,259 @@
+# The shape of the two files beside this one: spindle.yml (which fields identify a row that comes
+# without an id of its own) and namespaces.yml (what ids are made under).
+#
+# Both are data, written by hand. This says what an entry is made of. The build holds both files to
+# it with LinkML's own validator, then checks what a shape cannot say: a field that an entry reads is
+# one its object has, and each guid written down is the one the recipe gives
+# (SSOT/utils/generator/identity_files.py). The engine embeds the registry as JSON, which the same
+# build writes: python -m SSOT.utils.generator.build
+#
+# It is a schema of its own, not a module of ../byakugan.yaml: that one describes rows, and what is
+# generated from it is for programs that read or write rows.
+
+id: https://github.com/Get-Sybers/Byakugan/model/spindle/registry
+name: car_identity_registry
+description: What the identity registry and the id namespaces are made of.
+prefixes:
+  linkml: https://w3id.org/linkml/
+  car: https://github.com/Get-Sybers/Byakugan/model/car/
+default_prefix: car
+default_range: string
+imports:
+- linkml:types
+classes:
+  IdentityRegistry:
+    description: The file spindle.yml.
+    attributes:
+      version:
+        description: The version of the registry as a whole, which a source manifest names.
+        range: integer
+        required: true
+        minimum_value: 1
+      positional:
+        description: What identifies a row whose own identity is not complete.
+        range: PositionalIdentity
+        required: true
+      identities:
+        description: What identifies a row, by the map that makes it.
+        range: RowIdentity
+        multivalued: true
+        inlined: true
+        required: true
+      external:
+        description: The ids that a sensor or a tool gave its own record, taken as they are.
+        range: ExternalForm
+        multivalued: true
+        inlined: true
+        required: true
+  PositionalIdentity:
+    description: The place of a record in its source. It is the same in every run over that source,
+      and says nothing about a row of another source.
+    attributes:
+      version:
+        description: The version that goes into the key.
+        range: integer
+        required: true
+        minimum_value: 1
+      fields:
+        description: The fields of the raw record that go into the key.
+        multivalued: true
+        required: true
+      golden:
+        description: One record, and the guid it gets.
+        range: PositionalSample
+        required: true
+  RowIdentity:
+    description: What identifies the rows of one map.
+    attributes:
+      name:
+        description: The map, or <map>/<variant>.
+        key: true
+        pattern: ^[a-z][a-z0-9_]*(/[a-z][a-z0-9_]*)?$
+      object:
+        description: The object its rows are of. It goes into the key.
+        required: true
+      kind:
+        description: What it means when two rows have the same guid.
+        range: KeyKind
+        required: true
+      version:
+        description: The version that goes into the key. It rises with any change of what
+          identifies a row, and then every guid of the entry changes.
+        range: integer
+        required: true
+        minimum_value: 1
+      identity:
+        description: What goes into the key, by its name there, and where it is read.
+        range: KeyField
+        multivalued: true
+        inlined: true
+        required: true
+      validated_against:
+        description: The tools whose maps were seen to give the same key for one real record.
+        multivalued: true
+        required: true
+        minimum_cardinality: 1
+      stable_across:
+        description: What the key holds across, in words.
+        required: true
+        pattern: \S
+      golden:
+        description: One row, and the guid it gets.
+        range: Sample
+        required: true
+  KeyField:
+    description: One value of a key.
+    attributes:
+      name:
+        description: Its name in the key. Names keep apart two values that happen to be equal.
+        key: true
+        pattern: ^[a-z][a-z0-9_]*$
+      source:
+        description: Where it is read. A field of the object, `timestamp`, `owning_pid`, or a key
+          of the native record.
+        required: true
+        pattern: ^(native\.)?[A-Za-z][A-Za-z0-9_]*$
+  ExternalForm:
+    description: The form of an id that a sensor or a tool gave its own record.
+    attributes:
+      name:
+        description: What the registry calls it.
+        key: true
+        pattern: ^[a-z][a-z0-9_]*$
+      object:
+        description: The object its rows are of.
+        required: true
+      kind:
+        description: What it means when two rows have the same guid.
+        range: KeyKind
+        required: true
+      carried_by:
+        description: The producer that makes the id and hands it over with its rows. No map here
+          makes one.
+        pattern: \S
+      form:
+        description: How the id is written.
+        range: GuidForm
+        required: true
+      stable_across:
+        description: What the id holds across, in words.
+        required: true
+        pattern: \S
+      golden:
+        description: One record, and the guid it gets.
+        range: Sample
+        required: true
+  GuidForm:
+    description: How an id is written. One of these, and only one.
+    attributes:
+      field:
+        description: The value of this field, as it is.
+      fields:
+        description: The values of these fields after the object, joined with a hyphen.
+        multivalued: true
+      marker:
+        description: A value out of the event's payload.
+        range: PayloadMarker
+      form:
+        description: The text, with `{hex}` for the value in hex or `{value}` for the value as it is.
+        pattern: '\{(hex|value)\}'
+  PayloadMarker:
+    description: A key of the event's payload.
+    attributes:
+      payload:
+        description: The key.
+        required: true
+  Sample:
+    description: One record, and the guid it gets. The guid is written down, so that a change of
+      what identifies a row cannot go unseen.
+    attributes:
+      source:
+        description: Where the record is from.
+        range: SampleSource
+        required: true
+      values:
+        description: The values that go into the guid, by name.
+        range: SampleValue
+        multivalued: true
+        inlined: true
+        required: true
+      guid:
+        description: The guid.
+        required: true
+  PositionalSample:
+    description: One record without an identity of its own, and the guid it gets.
+    attributes:
+      object:
+        description: The object its row is of.
+        required: true
+      source:
+        description: Where the record is from.
+        range: SampleSource
+        required: true
+      values:
+        description: The values that go into the guid, by name.
+        range: SampleValue
+        multivalued: true
+        inlined: true
+        required: true
+      guid:
+        description: The guid.
+        required: true
+  SampleValue:
+    description: One value of a sample.
+    attributes:
+      name:
+        description: Its name.
+        key: true
+      value:
+        description: The value.
+        range: Any
+        required: true
+  Any:
+    description: Any value.
+    class_uri: linkml:Any
+  Namespaces:
+    description: The file namespaces.yml.
+    attributes:
+      namespaces:
+        description: The namespaces, by name.
+        range: IdNamespace
+        multivalued: true
+        inlined: true
+        required: true
+  IdNamespace:
+    description: What ids of one kind are made under.
+    attributes:
+      name:
+        description: What the code calls it.
+        key: true
+        pattern: ^[A-Z][A-Z_]*$
+      uuid:
+        description: The namespace itself. It never changes.
+        required: true
+        pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      parent:
+        description: The namespace this one is made from, when it is. `NAMESPACE_URL` is the one that
+          RFC 4122 gives for URLs.
+      seed:
+        description: The name that makes it, under its parent.
+      description:
+        description: What is made under it.
+        required: true
+enums:
+  KeyKind:
+    description: What it means when two rows have the same guid.
+    permissible_values:
+      record:
+        description: They are the same record. The key is a number that the system gives each of them,
+          an MFT entry, a USN record, a journal id.
+      entity:
+        description: They are about the same thing. The key is what the record says of it, such as a
+          path and a hash, a path and a time, a program and when it ran.
+  SampleSource:
+    description: Where a sample is from.
+    permissible_values:
+      real:
+        description: A record of real evidence.
+      synthetic:
+        description: Made up, in the shape such a record has.

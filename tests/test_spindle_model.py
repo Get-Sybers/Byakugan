@@ -1,30 +1,26 @@
-"""The spindle identity model as DATA.
+"""The identity registry (SSOT/model/spindle/spindle.yml): the rules that say which
+fields identify a row that comes without an id of its own.
 
-The IR's spindle + golden sections (go/internal/authoring/ir_sections.go), joined
-with the notes in SSOT/model/spindle/spindle.yml, are the single source of the per-artefact identity
-rules the engine mints disk-image guids from (the relationships.yml discipline:
-rules are data, the engine is mechanics); SSOT/model/spindle/ holds its deterministic
-snapshot plus the spindle record's shape, generated like SSOT/utils/generator/snapshots.py
-generates the CAR objects. These tests hold the three — registry, maps/engine,
-committed snapshot — in step, the way test_car_sources holds sources/ to the maps.
+Three things hold it. The build holds the file to the schema and to the model, and
+makes each guid in it again; the maps, in Go, have to fit it; and the rows that the
+engine writes have to be what it says. Here is a broken copy for each rule of the
+first two, and the third on rows of every kind and on a whole build.
 """
-import copy
 import json
-import os
 import pathlib
 import subprocess
 import sys
 import uuid
 
 import pytest
-import yaml
 
-from SSOT.utils.generator import ids, mappings, sources_model, spindle
-from engine import enrich, pipeline, store
+from SSOT.utils.generator import identity_files, ids, mappings, sources_model, spindle
+from engine import pipeline
 from go_engine import go_normalize
+from spindle_rows import validate_record
+from test_schema import _broken_copy, _model
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MODEL_SPINDLE = ROOT / "SSOT" / "model" / "spindle"
 _TS = "2020-09-16T13:14:30.462820Z"
 
 
@@ -65,36 +61,112 @@ _ROWS = {  # one real-shaped record per artefact family (values from the sibling
 
 
 # --------------------------------------------------------------------------- #
-# the registry: consistent with the maps and the engine constants
+# the file: held to the schema, to the model and to the recipe
 # --------------------------------------------------------------------------- #
-def test_registry_is_consistent_with_maps_and_engine():
-    assert spindle.verify_registry() == []
+REGISTRY, SPACES = "spindle/spindle.yml", "spindle/namespaces.yml"
+_MFT_GUID = "068d2085-7fa8-5c23-b8a0-708ad624c773"
 
 
-def test_registry_declares_the_recipe_the_engine_uses():
-    r = spindle.rules()["spindle"]
-    assert uuid.uuid5(ids.CAR_NS, r["namespace"]["label"]) == ids.SPINDLE_NS
-    assert r["namespace"]["parent"] == "CAR_NS" and r["object_key"] == ids.OBJECT_KEY == "_obj"
-    assert r["version_key"] == ids.VERSION_KEY == "_v"
-    assert r["rendering"] == ids.RENDER_STR and r["normalize"] == list(ids.RENDERINGS) == ["str", "json"]
-    assert spindle.positional() == ["SourceImage", "RecordId"] and spindle.positional_version() == 1
-    assert set(r["scopes"]) == set(spindle.SCOPES) == {"intrinsic", "positional"}
-    assert set(r["kinds"]) == set(spindle.KINDS) == {"record", "entity"}
-    # every entry: a CAR object, a kind, a scope, a version, what it is validated
-    # against (plaso only — cross-run within the tool — until a second tool's
-    # map renders the same key on a real record), what it holds across, an
-    # ordered identity of event paths
-    for name, e in spindle.identities().items():
-        assert e["kind"] in spindle.KINDS and e["scope"] == "intrinsic" and e["identity"], name
-        assert isinstance(e["version"], int) and e["version"] >= 1, name
-        assert e["validated_against"] == ["plaso"] and e["stable_across"].strip(), name
-        for iname, source, mode in spindle.identity_fields(e):
-            assert mode is None, (name, iname)                 # no rendering override in v1
-            assert source in ("timestamp", "owning_pid") or source.startswith("native.") \
-                or source in store.HEADER or "_" in source or source.isalpha(), (name, source)
-        # a golden sample for every identity name, labelled real or synthetic
-        g = spindle.golden(e)
-        assert g["source"] in spindle.GOLDEN_SOURCES and set(g["values"]) == set(e["identity"]), name
+def test_the_registry_and_the_namespaces_keep_to_their_shape_and_to_the_recipe():
+    assert identity_files.problems(_model().identity, _model(), str(ROOT)) == []
+
+
+@pytest.mark.parametrize(("module", "old", "new", "found"), [
+    # the shape: LinkML's own validator
+    (REGISTRY, "    kind: record\n    version: 1\n    identity: {usn:", "    kind: row\n    version: 1\n    identity: {usn:",
+     "'row' is not one of ['record', 'entity'] in /identities/l2t_usnjrnl/kind"),
+    (REGISTRY, "    version: 1\n    identity: {usn:", "    version: one\n    identity: {usn:",
+     "'one' is not of type 'integer' in /identities/l2t_usnjrnl/version"),
+    (REGISTRY, "      source: synthetic          # no real mft row", "      source: guess          # no real mft row",
+     "'guess' is not one of ['real', 'synthetic'] in /identities/l2t_mft/golden/source"),
+    (REGISTRY, "    form: {fields: [Computer, Channel, EventRecordId]}\n", "",
+     "'form' is a required property in /external/evtx_record"),
+    (REGISTRY, "      tools, runs and sources: path + content hash; no stamp\n", "", "'' does not match '\\\\S' in /identities/plaso_pecoff/stable_across"),
+    # the names: what a shape cannot say
+    (REGISTRY, "  l2t_filestat:\n    object: file\n    kind: entity\n    version: 1\n    identity: {file_path: file_path,",
+     "  l2t_filestat:\n    object: file\n    kind: entity\n    version: 1\n    identity: {file_path: file_pth,",
+     "spindle.yml: l2t_filestat: file_pth is not a field of file"),
+    (REGISTRY, "  l2t_mft:\n    object: file\n", "  l2t_mft:\n    object: fil\n", "spindle.yml: l2t_mft: fil is not an object"),
+    (REGISTRY, "      values: {usn: '1048576', file_reference:", "      values: {us: '1048576', file_reference:",
+     "spindle.yml: l2t_usnjrnl: the sample has file_reference, us; the guid is made of file_reference, usn"),
+    (REGISTRY, "      values: {usn: '1048576', file_reference:", "      values: {usn: '', file_reference:",
+     "spindle.yml: l2t_usnjrnl: a value of the sample is blank"),
+    (REGISTRY, "    form: {field: fingerprint}\n", "    form: {field: fingerprint, fields: [fuid]}\n",
+     "spindle.yml: external zeek_cert_fp: a form is one of field, fields, marker and form"),
+    (REGISTRY, "      guid: process-WIN-1M3263ACE5D-Security-2623\n", "      guid: process-WIN-1M3263ACE5D-Security-2624\n",
+     "spindle.yml: external evtx_record: the sample gives process-WIN-1M3263ACE5D-Security-2623, and"),
+    # the namespaces: they never change
+    (SPACES, "    uuid: afab0259-176f-58d2-9e88-8f508fb46232\n", "    uuid: afab0259-176f-58d2-9e88-8f508fb46233\n",
+     "namespaces.yml: SPINDLE_NS: its parent and its seed give afab0259-176f-58d2-9e88-8f508fb46232. A namespace never changes"),
+    (SPACES, "    seed: catalogue\n", "", "namespaces.yml: CATALOGUE_NS: a `parent` and a `seed` go together"),
+    (SPACES, "    parent: CAR_NS\n    seed: catalogue\n", "    parent: CAR\n    seed: catalogue\n",
+     "namespaces.yml: CATALOGUE_NS: CAR is not a namespace"),
+], ids=lambda v: None)
+def test_the_build_says_which_identity_is_wrong(tmp_path, module, old, new, found):
+    problems = _broken_copy(tmp_path, module, old, new)
+    assert problems and found in problems[0], problems
+
+
+def test_a_guid_moves_only_with_the_version_of_its_entry(tmp_path):
+    """The change protocol. Stores hold rows with the guid an entry gives today, so
+    another way to identify a row needs another version. What is written beside the
+    sample, and what the engine has, make sure that nobody does it unseen."""
+    def changed(n: int, *pairs: tuple[str, str]) -> list[str]:
+        folder = tmp_path / str(n)
+        folder.mkdir()
+        return _broken_copy(folder, REGISTRY, *pairs)
+    sample = "values: {file_reference: '843', event_time: '2020-09-16T13:14:30.462820Z'}"
+    other = sample.replace("843", "844")
+    by_hand = str(ids.mint("file", {"file_reference": "844", "event_time": _TS}, 1)[0])
+    raised = str(ids.mint("file", {"file_reference": "844", "event_time": _TS}, 2)[0])
+    # changed, and the guid beside it is the old one
+    assert [p for p in changed(1, (sample, other)) if f"the sample gives {by_hand}, and {_MFT_GUID} is written" in p]
+    # changed with its guid, and the version is still the same: the engine's copy tells
+    [problem] = changed(2, (sample, other), (_MFT_GUID, by_hand))
+    assert "l2t_mft: the guid of its sample changes, and its version is still 1. Raise `version`" in problem
+    # changed with its guid and its version: that is how it is done
+    entry = "    kind: record\n    version: 1\n    identity: {file_reference: native.file_reference, event_time: timestamp}\n"
+    assert changed(3, (sample, other), (_MFT_GUID, raised), (entry, entry.replace("version: 1", "version: 2"))) == []
+
+
+def test_the_engine_gives_real_rows_the_guids_in_the_registry():
+    want = {name: e["golden"]["guid"] for name, e in spindle.identities().items()}
+    usn = go_normalize("l2t_usnjrnl", _wrap(*_ROWS["l2t_usnjrnl"]))
+    assert usn["guid"] == want["l2t_usnjrnl"]
+    pf = go_normalize("plaso_exec_prefetch", _wrap("prefetch", _ROWS["plaso_exec_prefetch"][1], ts="2009-11-20T09:31:29.671875Z"))
+    assert pf["guid"] == want["plaso_exec_prefetch"]
+    fs = go_normalize("l2t_filestat", _wrap("filestat", {
+        "data_type": "fs:stat", "display_name": "NTFS:\\Program Files\\app\\FPEXT.MSG",
+        "filename": "\\Program Files\\app\\FPEXT.MSG", "image_hostname": "M57-JO",
+        "timestamp_desc": "Content Modification Time"}))
+    assert fs["guid"] == want["l2t_filestat"]
+    # without what identifies it, a row has its place in its source
+    pos = go_normalize("l2t_mft", _wrap("mft", {k: v for k, v in _ROWS["l2t_mft"][1].items() if k != "file_reference"}, record_id=42))
+    assert pos["guid"] == spindle.registry()["positional"]["golden"]["guid"]
+    # and a log's own record has the id the log gave it
+    ev = go_normalize("evtx_process", {
+        "EventId": 4688, "Channel": "Security", "Computer": "WIN-1M3263ACE5D", "EventRecordId": 2623,
+        "TimeCreated": "2018-03-27T12:11:42Z",
+        "Payload": json.dumps({"EventData": {"Data": [{"@Name": "NewProcessName", "#text": r"C:\smss.exe"},
+                                                      {"@Name": "NewProcessId", "#text": "0x174"}]}})})
+    assert ev["guid"] == spindle.externals()["evtx_record"]["golden"]["guid"]
+
+
+def test_a_key_is_written_in_the_order_of_its_entry():
+    for name, (parser, rec) in _ROWS.items():
+        ev = go_normalize(name, _wrap(parser, rec))
+        key = ev["_native"]["spindle_key"]
+        [entry] = [e for n, e in spindle.identities().items() if n.split("/")[0] == name and list(e["identity"]) == list(key)[2:]]
+        assert list(key)[:2] == ["_obj", "_v"] and (key["_obj"], key["_v"]) == (ev["car_object"], entry["version"])
+
+
+# --------------------------------------------------------------------------- #
+# the maps: they and the registry fit together
+# --------------------------------------------------------------------------- #
+def test_the_registry_and_the_maps_fit_together():
+    assert spindle.problems() == []
+    proc = subprocess.run([sys.executable, "-m", "SSOT.utils.generator.spindle"], capture_output=True, text=True, check=False, cwd=str(ROOT))
+    assert proc.returncode == 0 and proc.stdout.startswith("OK: 28 identities and 29 external forms"), proc.stdout + proc.stderr
 
 
 def test_every_plaso_map_mints_from_the_registry_and_no_evtx_map_does():
@@ -112,375 +184,71 @@ def test_every_plaso_map_mints_from_the_registry_and_no_evtx_map_does():
             assert "spindle" not in (leaf.get("guid") or {}), key
 
 
-def test_registry_drift_is_caught(monkeypatch):
-    """A map naming an unregistered entry, an entry nobody names, an entry of
-    the wrong object, a source the leaf does not emit — each is a problem."""
-    good = copy.deepcopy(spindle.rules())
-    bad = copy.deepcopy(good)
-    bad["identities"]["l2t_mft"]["object"] = "registry"
-    bad["identities"]["l2t_usnjrnl"]["identity"]["usn"] = "native.no_such_key"
-    bad["identities"]["nobody_names_me"] = {"object": "file", "scope": "intrinsic",
-                                            "version": 1, "identity": {"x": "file_path"}}
-    del bad["identities"]["l2t_lnk"]
-    bad["identities"]["l2t_text"]["version"] = "one"
-    bad["identities"]["l2t_utmp"]["identity"]["pid"] = {"source": "owning_pid", "normalize": "hex"}
-    bad["identities"]["plaso_olecf"]["golden"]["source"] = "guess"
-    bad["identities"]["l2t_javaidx"]["golden"]["values"]["visit_time"] = ""
-    del bad["identities"]["l2t_recyclebin"]["golden"]["values"]["file_path"]
-    bad["spindle"]["positional"]["golden"]["values"] = {"SourceImage": "x"}
-    bad["identities"]["plaso_olecf"]["kind"] = "thing"
-    del bad["identities"]["plaso_fseventsd"]["validated_against"]
-    bad["identities"]["plaso_fseventsd"]["stable_across"] = ""
-    monkeypatch.setattr(spindle, "_rules_cache", bad)
-    problems = "\n".join(spindle.verify_registry())
-    assert "plaso_olecf: kind must be one of ['record', 'entity']" in problems
-    assert "plaso_fseventsd: validated_against must be" in problems
-    assert "plaso_fseventsd: stable_across must" in problems
-    assert "l2t_mft" in problems and "declared for 'registry'" in problems
-    assert "native.no_such_key" in problems
-    assert "nobody_names_me" in problems and "referenced by no map" in problems
-    assert "l2t_lnk" in problems and "unregistered" in problems
-    assert "l2t_text: version must be an int" in problems
-    assert "l2t_utmp: identity 'pid' normalize 'hex'" in problems
-    assert "plaso_olecf: golden.source" in problems
-    assert "l2t_javaidx: a golden value is blank" in problems
-    assert "l2t_recyclebin: golden.values names" in problems
-    assert "spindle.positional.golden.values" in problems
-    monkeypatch.setattr(spindle, "_rules_cache", good)
-    assert spindle.verify_registry() == []
+def test_the_check_says_what_does_not_fit(monkeypatch):
+    registry = json.loads(json.dumps(spindle.registry()))
+    entries, external = registry["identities"], registry["external"]
+    entries["l2t_mft"]["object"] = "registry"
+    entries["l2t_usnjrnl"]["identity"]["usn"] = "native.no_such_key"
+    entries["nobody_names_me"] = entries["l2t_text"]
+    del entries["l2t_lnk"], external["zeek_fuid"]
+    external["nobody_has_me"] = dict(external["jlecmd_entry"], form={"field": "Nope"})
+    external["memory_proc_offset"]["form"] = {"form": "eprocess-{hex}"}
+    monkeypatch.setattr(spindle, "registry", lambda: registry)
+    problems = "\n".join(spindle.problems())
+    for found in ("l2t_mft is for registry, and the map makes a file",
+                  "l2t_usnjrnl reads native.no_such_key for its usn, which the map does not emit",
+                  "nobody_names_me: no map names this identity",
+                  "l2t_lnk is not an identity of the registry",
+                  "zeek_files[zeek_is_file]: its guid {'fields': ['fuid']} has 0 of the registry's external forms, not one",
+                  "external nobody_has_me: no map has a guid of this form",
+                  "external memory_proc_offset: no map has a guid of this form"):
+        assert found in problems, problems
 
 
-# --------------------------------------------------------------------------- #
-# the snapshot: deterministic, committed in sync, drift caught
-# --------------------------------------------------------------------------- #
-def test_snapshot_is_deterministic_and_the_committed_one_is_in_sync(tmp_path):
-    first = spindle.write_snapshot(str(tmp_path / "a"))
-    again = spindle.write_snapshot(str(tmp_path / "b"))
-    assert [os.path.basename(p) for p in first] == ["identity.yml", "record.yml", "golden.yml"]
-    for p, q in zip(first, again):
-        assert open(p, encoding="utf-8").read() == open(q, encoding="utf-8").read()
-    assert spindle.verify_snapshot(str(tmp_path / "a")) == []
-    # the COMMITTED snapshot matches what the registry + maps + engine render now
-    assert spindle.verify_snapshot(str(MODEL_SPINDLE)) == []
-    # drift is caught, missing files too
-    (tmp_path / "a" / "identity.yml").write_text("identities: []\n", encoding="utf-8")
-    (tmp_path / "a" / "record.yml").unlink()
-    problems = spindle.verify_snapshot(str(tmp_path / "a"))
-    assert len(problems) == 2 and any("drifted" in p for p in problems) and any("missing" in p for p in problems)
-
-
-def test_snapshot_registry_materializes_the_resolved_identities():
-    doc = yaml.safe_load((MODEL_SPINDLE / "identity.yml").read_text(encoding="utf-8"))
-    spec = doc["spindle"]
-    assert spec["namespace"] == {"STIX_NS": str(ids.STIX_NS), "CAR_NS": str(ids.CAR_NS),
-                                 "SPINDLE_NS": str(ids.SPINDLE_NS)}
-    assert spec["recipe"]["SPINDLE_NS"] == 'uuid5(CAR_NS, "spindle")'
-    assert spec["mint"].startswith('uuid5(SPINDLE_NS, canonical_json({"_obj": <car_object>, "_v": <version>')
-    assert spec["positional"] == {"fields": ["SourceImage", "RecordId"], "version": 1}
-    assert spec["object_key"] == "_obj" and spec["version_key"] == "_v"
-    assert spec["rendering"] == "str" and spec["normalize"] == ["str", "json"]
-    entries = {e["name"]: e for e in doc["identities"]}
-    assert list(entries) == sorted(entries) and set(entries) == set(spindle.identities())
-    assert entries["l2t_mft"] == {
-        "name": "l2t_mft", "map": "l2t_mft",
-        "variants": ["l2t_td_create", "l2t_td_delete", "l2t_td_modify", "l2t_td_read"],
-        "car_object": "file", "car_action": ["create", "delete", "modify", "read"],
-        "kind": "record", "scope": "intrinsic", "version": 1, "validated_against": ["plaso"],
-        "stable_across": spindle.entry("l2t_mft")["stable_across"],
-        "identity": [{"name": "file_reference", "source": "native.file_reference"},
-                     {"name": "event_time", "source": "timestamp"}],
-        "fallback": {"scope": "positional", "fields": ["SourceImage", "RecordId"], "version": 1}}
-    assert entries["plaso_exec_winreg/amcache"]["variants"] == ["plaso_is_amcache"]
-    assert entries["l2t_srum/network_usage"]["car_object"] == "flow"
-    assert {e["kind"] for e in entries.values()} == {"record", "entity"}
-    assert {n for n, e in entries.items() if e["kind"] == "record"} == {"l2t_mft", "l2t_usnjrnl", "plaso_fseventsd"}
-    # the external forms, resolved to the maps that carry them; the equality rule as data
-    ext = {e["name"]: e for e in doc["external"]}
-    assert set(ext) == set(spindle.externals()) and list(ext) == sorted(ext)
-    assert ext["evtx_record"]["form"] == {"fields": ["Computer", "Channel", "EventRecordId"]}
-    assert set(pipeline.EVTX_MAPS) <= set(ext["evtx_record"]["maps"]) and "process" in ext["evtx_record"]["car_object"]
-    assert ext["sysmon_process_guid"] == {"name": "sysmon_process_guid", "kind": "entity",
-                                          "form": {"marker": {"payload": "ProcessGuid"}}, "maps": ["evtx_sysmon"],
-                                          "car_object": ["process"],
-                                          "stable_across": spindle.externals()["sysmon_process_guid"]["stable_across"]}
-    assert ext["zeek_uid"]["maps"] == ["zeek_conn", "zeek_ssl"] and ext["zeek_fuid"]["maps"] == ["zeek_files"]
-    assert ext["zeek_uid_trans_depth"]["maps"] == ["zeek_http", "zeek_smtp"]
-    assert ext["jlecmd_entry"]["maps"] == ["jlecmd_dest"] and ext["recmd_value"]["maps"] == ["recmd_batch"]
-    assert ext["memory_proc_offset"] ["maps"] == [] and ext["memory_proc_offset"]["form"] == {"form": "proc-{hex}"}
-    assert doc["equality"]["rule"] == "exact" and doc["equality"]["key"] == ["case", "source_host", "car_object", "guid"]
-    assert doc["equality"]["requires"] == {"scope": "intrinsic", "kind": ["record", "entity"], "same_version": True}
-    assert doc["equality"]["never"] == "positional"
-    # a minted row's key reads _obj, _v, then the entry's declared order, values as strings
-    for name, (parser, rec) in _ROWS.items():
-        ev = go_normalize(name, _wrap(parser, rec))
-        entry = next(e for e in doc["identities"]
-                     if e["map"] == name and set(ev["_native"]["spindle_key"]) - {"_obj", "_v"}
-                     == {i["name"] for i in e["identity"]})
-        assert list(ev["_native"]["spindle_key"]) == ["_obj", "_v"] + [i["name"] for i in entry["identity"]]
-        assert ev["_native"]["spindle_key"]["_v"] == entry["version"] == 1
-
-
-# --------------------------------------------------------------------------- #
-# the golden vectors: the mint pinned per entry, and the change protocol's gate
-# --------------------------------------------------------------------------- #
-def test_golden_vectors_pin_the_mint_and_gate_the_change_protocol(tmp_path, monkeypatch):
-    doc = yaml.safe_load((MODEL_SPINDLE / "golden.yml").read_text(encoding="utf-8"))
-    recipe = doc["spindle"]["recipe"]
-    assert recipe["canonical_json"] == {"input": {"b": 1, "a": "é"}, "output": '{"a":"é","b":1}'}
-    assert recipe["namespaces"] == {"STIX_NS": str(ids.STIX_NS), "CAR_NS": str(ids.CAR_NS),
-                                    "SPINDLE_NS": str(ids.SPINDLE_NS)}
-    entries = {e["name"]: e for e in doc["identities"]}
-    assert list(entries) == sorted(entries) and set(entries) == set(spindle.identities())
-    # every vector is what the ONE seam yields for the entry's sample at its version
-    for name, g in entries.items():
-        e = spindle.entry(name)
-        guid, key = ids.mint(e["object"], e["golden"]["values"], e["version"])
-        assert (g["guid"], g["key"], g["version"], g["source"]) == \
-            (guid, key, e["version"], e["golden"]["source"]), name
-        assert ids.guid_of(g["key"]) == g["guid"] and g["key"]["_v"] == g["version"]
-    assert {g["source"] for g in entries.values()} == {"real", "synthetic"}
-    assert doc["positional"] == {"version": 1, "fields": ["SourceImage", "RecordId"], "source": "synthetic",
-                                 "key": {"_obj": "file", "_v": 1, "SourceImage": "M57-JO.jsonl", "RecordId": "42"},
-                                 "guid": ids.mint("file", {"SourceImage": "M57-JO.jsonl", "RecordId": 42}, 1)[0]}
-    # the engine mints the SAME guid for a row carrying the sample (the real M57 rows)
-    usn = go_normalize("l2t_usnjrnl", _wrap(*_ROWS["l2t_usnjrnl"]))
-    assert usn["guid"] == entries["l2t_usnjrnl"]["guid"]
-    pf = go_normalize("plaso_exec_prefetch", _wrap("prefetch", _ROWS["plaso_exec_prefetch"][1],
-                                                          ts="2009-11-20T09:31:29.671875Z"))
-    assert pf["guid"] == entries["plaso_exec_prefetch"]["guid"]
-    fs = go_normalize("l2t_filestat", _wrap("filestat", {
-        "data_type": "fs:stat", "display_name": "NTFS:\\Program Files\\app\\FPEXT.MSG",
-        "filename": "\\Program Files\\app\\FPEXT.MSG", "image_hostname": "M57-JO",
-        "timestamp_desc": "Content Modification Time"}))
-    assert fs["guid"] == entries["l2t_filestat"]["guid"]
-    pos = go_normalize("l2t_mft", _wrap("mft", {k: v for k, v in _ROWS["l2t_mft"][1].items()
-                                                       if k != "file_reference"}, record_id=42))
-    assert pos["guid"] == doc["positional"]["guid"]
-    # the gate: against a committed table, a sample (or identity) that moves
-    # the guid without a version bump is refused — by the check AND the writer
-    out = tmp_path / "m"
-    spindle.write_snapshot(str(out))
-    assert spindle.verify_golden(str(out)) == []
-    good = spindle.rules()
-    bad = copy.deepcopy(good)
-    bad["identities"]["l2t_mft"]["golden"]["values"]["file_reference"] = 844
-    monkeypatch.setattr(spindle, "_rules_cache", bad)
-    problems = spindle.verify_golden(str(out))
-    assert len(problems) == 1 and problems[0].startswith("l2t_mft:") and "without a version bump" in problems[0]
-    with pytest.raises(ValueError, match="l2t_mft"):
-        spindle.write_snapshot(str(out))
-    # bumped with it: legitimate (the snapshot is then merely out of date)
-    bad["identities"]["l2t_mft"]["version"] = 2
-    assert spindle.verify_golden(str(out)) == [] and spindle.verify_snapshot(str(out))
-    # the positional vector is gated the same way
-    bad["spindle"]["positional"]["golden"]["values"]["RecordId"] = 43
-    assert [p for p in spindle.verify_golden(str(out)) if p.startswith("positional:")]
-    monkeypatch.setattr(spindle, "_rules_cache", good)
-    # a committed vector whose version moved without its guid, and a moved recipe
-    stale = yaml.safe_load((out / "golden.yml").read_text(encoding="utf-8"))
-    next(e for e in stale["identities"] if e["name"] == "l2t_usnjrnl")["version"] = 2
-    stale["spindle"]["recipe"]["namespaces"]["SPINDLE_NS"] = str(uuid.uuid4())
-    (out / "golden.yml").write_text(yaml.safe_dump(stale, allow_unicode=True), encoding="utf-8")
-    problems = spindle.verify_golden(str(out))
-    assert any("recipe vector moved" in p for p in problems)
-    assert any(p.startswith("l2t_usnjrnl:") and "stale" in p for p in problems)
-    # the CLI refuses the same way (INVALID, before the snapshot comparison)
-    r = subprocess.run([sys.executable, "-m", "SSOT.utils.generator.spindle", "--check", "--out", str(out)],
-                       capture_output=True, text=True, check=False, cwd=str(ROOT))
-    assert r.returncode == 1 and "INVALID" in r.stderr and "recipe vector" in r.stderr
-
-
-# --------------------------------------------------------------------------- #
-# the external forms: every raw guid form a map carries, as data, drift-tested
-# --------------------------------------------------------------------------- #
-def test_external_forms_are_exactly_the_raw_guid_forms_the_maps_carry():
-    forms = {n: spindle._form_of(e) for n, e in spindle.externals().items()}   # noqa: SLF001
-    assert all(f is not None for f in forms.values())
-    plaso = {k for k, d in sources_model.DERIVATIONS.items() if d.tool == sources_model.PLASO_TOOL}
-    carried = set()
-    for key in set(mappings.MAPPINGS) - plaso:
-        for leaf in sources_model._leaves(mappings.MAPPINGS[key]):   # noqa: SLF001
-            form = spindle._leaf_form(leaf["guid"])                  # noqa: SLF001
-            hits = [n for n, f in forms.items() if f == form]
-            assert len(hits) == 1, (key, leaf["guid"])               # exactly one declared form
-            carried.add(hits[0])
-    # every map-shaped form is carried by a leaf, is a derive rule's rendering,
-    # or is an interchange producer's own form (carried_by — the Anamnesis
-    # passthrough): the registry's three holders, each explicit
-    derive_held = {"memory_proc_offset", "memory_file_object"}
-    interchange = {n for n, e in spindle.externals().items() if e.get("carried_by")}
-    assert all(spindle.externals()[n]["carried_by"] == "anamnesis" for n in interchange)
-    assert carried == set(forms) - derive_held - interchange
-    derived_forms = {d["guid_form"] for d in enrich.rules()["derived"]["identities"].values()
-                     if isinstance(d, dict) and d.get("guid_form")}
-    for n in derive_held:
-        assert forms[n]["form"] in derived_forms
-    # the session form doubles as the luid reconstruct rule's guid_form
-    assert forms["memory_session_luid"]["form"] in derived_forms
-    assert {e["kind"] for e in spindle.externals().values()} == {"record", "entity"}
-    # the golden vectors are what the engine renders for the samples
-    doc = yaml.safe_load((MODEL_SPINDLE / "golden.yml").read_text(encoding="utf-8"))
-    vectors = {e["name"]: e["guid"] for e in doc["external"]}
-    assert vectors == {
-        "evtx_record": "process-WIN-1M3263ACE5D-Security-2623",         # the real LoneWolf 4688 record
-        "sysmon_process_guid": "{DFAE8213-70EB-5CDD-0000-0010F66D0A00}",  # a real Sysmon ProcessGuid
-        "zeek_uid": "CtEReq24zLXEGt4V67", "zeek_uid_trans_depth": "http-Cno6-1",
-        "zeek_uid_trans_id": "flow-CEVU-23150", "zeek_fuid": "file-FdEQ",
-        "zeek_cert_fp": "bac9e9e2d4e38c7716fc17dcd701dd45e226cd9b623f21e9a145921fb5b6dc4d",
-        "jlecmd_entry": "file-/in/fb3b.automaticDestinations-ms-1",
-        "recmd_value": "registry-/in/UsrClass.dat-S-1-5-21-1_Classes\\X-LangID",
-        # the Get-Sybers Go parsers (ese_dump / prefetch_dump)
-        "esedump_srum_network": "flow-102-8-1689399632855040-2024-02-20T07:50:00Z-2100-1440",
-        "esedump_srum_application": "process-388-951-2024-02-20T07:50:59Z",
-        "prefetch_dump_pf": "process-ADDINUTIL.EXE-0x4E6085D4",
-        # the gowindowlicker sub-tools: the records each writes for its own test artefact
-        "gorb_record": "file-/input/_Recycle.Bin/S-1-5-21-1-2-3-1001/_IQ3K5N7.docx",
-        "goappcompat_entry": "process-/input/Windows/System32/config/SYSTEM-1-0",
-        "goamcache_entry": "process-c:\\windows\\system32\\notepad.exe-2024-03-01T12:00:00Z",
-        "gole_lnk": "file-/input/Users/IEUser/Desktop/sample.lnk",
-        "memory_proc_offset": "proc-1a2b", "memory_file_object": "file-1a2b",
-        # the Anamnesis interchange forms (carried_by — register §5): the
-        # fields form renders DECIMAL, so file_scan (file-6699) sits beside
-        # the hex FILE_OBJECT form (file-1a2b) — the recorded divergence
-        "memory_thread_offset": "thread-6699",
-        "memory_module_load": "module-10-1904640",
-        "memory_driver_offset": "driver-6700",
-        "memory_service_offset": "service-6701",
-        "memory_socket_tuple": "socket-TCPv4-0.0.0.0-135-924",
-        "memory_flow_tuple": "flow-TCPv4-10.0.0.5-49713-100.101.0.42-443",
-        "memory_registry_value":
-            "registry-\\REGISTRY\\MACHINE\\SOFTWARE-Microsoft\\Windows\\CurrentVersion\\Run-Updater",
-        "memory_session_luid": "user_session-0x51ca9",
-        "memory_session_index": "user_session-1-jo",
-        "memory_file_mft": "file-mft-843",
-        "memory_file_scan_offset": "file-6699"}
-    for e in doc["external"]:
-        assert e["guid"] == spindle.external_vector(spindle.externals()[e["name"]])
-        assert e["kind"] == spindle.externals()[e["name"]]["kind"] and e["source"] in ("real", "synthetic")
-    # through the maps: the Sysmon row carries the ProcessGuid form, the EVTX record form
-    ev = go_normalize("evtx_process", {
-        "EventId": 4688, "Channel": "Security", "Computer": "WIN-1M3263ACE5D", "EventRecordId": 2623,
-        "TimeCreated": "2018-03-27T12:11:42Z",
-        "Payload": json.dumps({"EventData": {"Data": [{"@Name": "NewProcessName", "#text": r"C:\smss.exe"},
-                                                      {"@Name": "NewProcessId", "#text": "0x174"}]}})})
-    assert ev["guid"] == vectors["evtx_record"]
-
-
-def test_external_and_equality_drift_is_caught(monkeypatch):
-    good = copy.deepcopy(spindle.rules())
-    bad = copy.deepcopy(good)
-    del bad["external"]["zeek_fuid"]                                     # a leaf's form now undeclared
-    bad["external"]["nobody_carries_me"] = dict(bad["external"]["jlecmd_entry"], form={"field": "Nope"})
-    bad["external"]["memory_proc_offset"]["form"] = {"form": "eprocess-{hex}"}
-    bad["external"]["recmd_value"]["kind"] = "row"
-    bad["external"]["zeek_uid"]["golden"]["values"] = {"uid": "", "extra": 1}
-    bad["external"]["evtx_record"]["form"] = {"fields": [], "field": "x"}
-    bad["equality"]["requires"]["same_version"] = False
-    bad["equality"]["never"] = "nothing"
-    bad["spindle"]["kinds"] = {"record": "x"}
-    monkeypatch.setattr(spindle, "_rules_cache", bad)
-    problems = "\n".join(spindle.verify_registry())
-    assert any(p.startswith("zeek_files") and "raw guid form {'fields': ['fuid']} matches 0 external entries" in p
-               for p in problems.splitlines())
-    assert "external nobody_carries_me: carried by no map leaf" in problems
-    assert "external memory_proc_offset: form 'eprocess-{hex}' is not a relationships.yml derived.identities guid_form" in problems
-    assert "external recmd_value: kind must be one of" in problems
-    assert "external zeek_uid: golden.values must sample exactly ['uid']" in problems
-    assert "external evtx_record: form must be exactly one of" in problems
-    assert "equality.requires must be" in problems and "equality.never must be positional" in problems
-    assert "spindle.kinds must be exactly" in problems
-    # a leaf that declares no guid form at all: no mapped row may be guid-less
-    monkeypatch.setattr(spindle, "_rules_cache", good)
+def test_no_mapped_row_is_without_a_guid(monkeypatch):
     leaf = sources_model._leaves(mappings.MAPPINGS["zeek_conn"])[0]    # noqa: SLF001
     monkeypatch.setitem(leaf, "guid", {"none": True})
-    assert any("zeek_conn" in p and "no mapped row is guid-less" in p for p in spindle.verify_registry())
+    assert any(p.startswith("zeek_conn") and "no row is without one" in p for p in spindle.problems())
 
 
 # --------------------------------------------------------------------------- #
-# the #41 predicate: what may be equated across sources
+# the rows: what the engine writes is what the registry says
 # --------------------------------------------------------------------------- #
-def test_equatable_across_sources_is_intrinsic_record_or_entity_or_an_external_form():
-    intrinsic = go_normalize("l2t_usnjrnl", _wrap(*_ROWS["l2t_usnjrnl"]))
-    assert spindle.entry_of(intrinsic) is spindle.entry("l2t_usnjrnl")
-    assert spindle.equatable_across_sources(intrinsic)
-    # its stored form too
-    assert spindle.equatable_across_sources(dict(intrinsic, native=intrinsic["_native"], _native=None))
-    # an entity-kind spindle (a PE, no time) is equatable; a positional row never is
-    pe = go_normalize("plaso_pecoff", _wrap("pe", {
-        "data_type": "pe_coff:file", "display_name": "NTFS:\\Windows\\System32\\evil.dll",
-        "image_hostname": "M57-JO", "sha256_hash": "b5de10a0" + "0" * 56, "timestamp_desc": "Creation Time"}))
-    assert spindle.entry_of(pe)["kind"] == "entity" and spindle.equatable_across_sources(pe)
-    pos = go_normalize("l2t_mft", _wrap("mft", {k: v for k, v in _ROWS["l2t_mft"][1].items()
-                                                       if k != "file_reference"}))
-    assert pos["_native"]["spindle_scope"] == "positional" and spindle.entry_of(pos) is None
-    assert not spindle.equatable_across_sources(pos)
-    # an intrinsic-looking key that matches no entry resolves to no kind: not equatable
-    nat = dict(intrinsic["_native"], spindle_key={"_obj": "file", "_v": 1, "something": "1"})
-    assert not spindle.equatable_across_sources(dict(intrinsic, _native=nat))
-    # an external form (a sensor's own id) equates by exact value; a guid-less row never
-    assert spindle.equatable_across_sources({"car_object": "process", "guid": "{P-1}", "_native": {}})
-    assert spindle.equatable_across_sources({"car_object": "process", "guid": "proc-1a2b", "_native": {}})
-    assert not spindle.equatable_across_sources({"car_object": "process", "guid": None, "_native": {}})
-    assert not spindle.equatable_across_sources(dict(intrinsic, guid=None))
-
-
-# --------------------------------------------------------------------------- #
-# the record shape: what a spindle IS, and rows validate against it
-# --------------------------------------------------------------------------- #
-def test_record_shape_is_the_car_row_plus_the_two_native_keys():
-    doc = yaml.safe_load((MODEL_SPINDLE / "record.yml").read_text(encoding="utf-8"))
-    assert doc["name"] == "spindle" and doc["properties"]["common_header"] == list(store.HEADER)
-    fields = {f["name"]: f for f in doc["properties"]["spindle"]}
-    assert {"guid", "car_object", "car_action", "host", "timestamp", "contributing_artefact",
-            "spindle_key", "spindle_scope", "spindle_ref", "container"} <= set(fields)
-    assert fields["spindle_ref"]["column"] == "native.spindle_ref" and \
-        set(fields["spindle_ref"]["shape"]) == {"SourceImage", "RecordId"}
-    assert fields["spindle_scope"]["values"] == ["intrinsic", "positional"]
-    assert fields["kind"]["values"] == ["record", "entity"]
-    assert any("equatable across sources" in i for i in doc["invariants"])
-    assert fields["spindle_key"]["shape"] == {"_obj": "car_object", "_v": "identity-key version (int)",
-                                              "<name>": "string"}
-    assert fields["spindle_key"]["positional_names"] == ["SourceImage", "RecordId"]
-    assert {"file_reference", "usn", "url", "last_write", "run_time"} <= set(fields["spindle_key"]["names"])
-    assert fields["contributing_artefact"]["column"] == "source_artefact"
-    assert any("re-mint" in i or "uuid5(SPINDLE_NS" in i for i in doc["invariants"])
-
-
-def test_rows_validate_against_the_record_shape_and_tampering_is_caught():
+def test_a_minted_row_is_what_the_registry_says_and_tampering_is_caught():
     for name, (parser, rec) in _ROWS.items():
         ev = go_normalize(name, _wrap(parser, rec))
-        assert spindle.validate_record(ev) == [], name
+        assert validate_record(ev) == [], name
         # the stored form (native, not _native) validates the same way
         stored = dict(ev, native=ev["_native"])
         del stored["_native"]
-        assert spindle.validate_record(stored) == [], name
+        assert validate_record(stored) == [], name
     ev = go_normalize("l2t_mft", _wrap(*_ROWS["l2t_mft"]))
     # a positional row validates too
     pos = go_normalize("l2t_mft", _wrap("mft", {k: v for k, v in _ROWS["l2t_mft"][1].items()
                                                        if k != "file_reference"}))
-    assert pos["_native"]["spindle_scope"] == "positional" and spindle.validate_record(pos) == []
+    assert pos["_native"]["spindle_scope"] == "positional" and validate_record(pos) == []
     # tampering: a non-v5 guid, a foreign v5 guid, a wrong scope, a key naming no entry, a wrong object
-    assert any("version-5" in p for p in spindle.validate_record(dict(ev, guid=str(uuid.uuid4()))))
+    assert any("version-5" in p for p in validate_record(dict(ev, guid=str(uuid.uuid4()))))
     foreign = ids.mint("file", {"file_reference": "844", "event_time": _TS}, 1)[0]
-    assert any("re-mint" in p for p in spindle.validate_record(dict(ev, guid=foreign)))
+    assert any("re-mint" in p for p in validate_record(dict(ev, guid=foreign)))
     nat = dict(ev["_native"], spindle_scope="artefact")
-    assert any("spindle_scope" in p for p in spindle.validate_record(dict(ev, _native=nat)))
+    assert any("spindle_scope" in p for p in validate_record(dict(ev, _native=nat)))
     nat = dict(ev["_native"], spindle_key={"_obj": "file", "_v": 1, "something_else": "1"})
-    problems = spindle.validate_record(dict(ev, _native=nat))
+    problems = validate_record(dict(ev, _native=nat))
     assert any("match no registry entry" in p for p in problems) and any("re-mint" in p for p in problems)
-    assert any("!= car_object" in p for p in spindle.validate_record(dict(ev, car_object="registry")))
+    assert any("!= car_object" in p for p in validate_record(dict(ev, car_object="registry")))
     # a key at another identity-key version than the entry's: neither re-mints nor matches
     nat = dict(ev["_native"], spindle_key=dict(ev["_native"]["spindle_key"], _v=2))
-    problems = spindle.validate_record(dict(ev, _native=nat))
+    problems = validate_record(dict(ev, _native=nat))
     assert any("re-mint" in p for p in problems) and any("version 2" in p for p in problems)
     nat = dict(ev["_native"], spindle_key={k: v for k, v in ev["_native"]["spindle_key"].items() if k != "_v"})
-    assert any("_v: missing" in p for p in spindle.validate_record(dict(ev, _native=nat)))
+    assert any("_v: missing" in p for p in validate_record(dict(ev, _native=nat)))
     # the provenance outside the key is part of the shape: every minted row carries it
     assert ev["_native"]["spindle_ref"] == {"SourceImage": "M57-JO.jsonl", "RecordId": 7}
     nat = {k: v for k, v in ev["_native"].items() if k != "spindle_ref"}
-    assert any("spindle_ref: missing" in p for p in spindle.validate_record(dict(ev, _native=nat)))
+    assert any("spindle_ref: missing" in p for p in validate_record(dict(ev, _native=nat)))
     # a row that never had a minted identity (Sysmon) is not a spindle
-    assert spindle.validate_record({"car_object": "process", "guid": "{x}", "_native": {}})
+    assert validate_record({"car_object": "process", "guid": "{x}", "_native": {}})
 
 
 def _raw_l2t(rec, parser, ts_us=1600262070462820):
@@ -526,7 +294,7 @@ def test_every_minted_row_of_a_full_pipeline_run_remints_from_its_own_key(tmp_pa
     assert len(minted) >= 7 and all(e["guid"] for e in events)
     for ev in minted:
         assert ev["guid"] == ids.guid_of(ev["_native"]["spindle_key"]), ev["source_artefact"]
-        assert spindle.validate_record(ev) == [], ev["source_artefact"]
+        assert validate_record(ev) == [], ev["source_artefact"]
         assert ev["_native"]["spindle_ref"]["SourceImage"] == "image.jsonl"        # provenance, outside the key
     assert {e["_native"]["spindle_scope"] for e in minted} == {"intrinsic", "positional"}
     # the duplicate usnjrnl line, the $SI/$FN mft twins and the two PE stamp rows
@@ -540,18 +308,3 @@ def test_every_minted_row_of_a_full_pipeline_run_remints_from_its_own_key(tmp_pa
         and "pe_table_time" in folded["plaso_pecoff"]
     sysmon = [e for e in events if "spindle_key" not in e["_native"]]
     assert [e["guid"] for e in sysmon] == ["{P-1}"] and "spindle_ref" not in sysmon[0]["_native"]
-
-
-# --------------------------------------------------------------------------- #
-# the generator wiring: the CLI --check (CI) and SSOT/utils/generator/snapshots.py
-# --------------------------------------------------------------------------- #
-def test_check_cli_passes_and_model_generate_wires_the_same_writer():
-    r = subprocess.run([sys.executable, "-m", "SSOT.utils.generator.spindle", "--check"],
-                       capture_output=True, text=True, check=False, cwd=str(ROOT))
-    assert r.returncode == 0 and "OK" in r.stdout, r.stdout + r.stderr
-    src = (ROOT / "SSOT" / "utils" / "generator" / "snapshots.py").read_text(encoding="utf-8")
-    assert "spindle.write_snapshot" in src and "spindle.verify_registry" in src
-    # the committed snapshot is exactly the CLI's rendering (the --check contract)
-    assert json.dumps(yaml.safe_load(spindle.render("identity.yml")), sort_keys=True) == \
-        json.dumps(yaml.safe_load((MODEL_SPINDLE / "identity.yml").read_text(encoding="utf-8")),
-                   sort_keys=True)

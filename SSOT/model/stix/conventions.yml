@@ -171,7 +171,7 @@ identity_conventions:
     map renders (<object>-<host>-<channel>-<record number> for an EVTX record; the JLECmd /
     RECmd field forms), a memory-object offset (Anamnesis's proc-<hex>), or the spindle uuid5 a
     disk-image row is MINTED with — uuid5(SPINDLE_NS, canonical_json(native.spindle_key)), the
-    registry SSOT/model/spindle/spindle.yml (snapshot SSOT/model/spindle/): native.spindle_key is the
+    registry SSOT/model/spindle/spindle.yml: native.spindle_key is the
     readable key (_obj, _v = the entry's identity-key version, the identity names),
     native.spindle_scope is intrinsic | positional, native.spindle_ref is where the record came
     from (outside the key). The forms are the registry's `external:` section and its entries.
@@ -219,7 +219,7 @@ observation:
     a path, an account, an address), but no row-keyed SCO, no x-car-record and no observed-data
     are minted (counted as observations_skipped_no_identity) — an id is never derived from a
     row's position in the export (A9). No mapped row is guid-less by design
-    (spindle.verify_registry refuses a map leaf without a guid form): such a row is a malformed
+    (spindle.problems refuses a map leaf without a guid form): such a row is a malformed
     record.
   additive: >-
     two rows on one entity (a process create then its terminate; a key set twice) fill the SAME

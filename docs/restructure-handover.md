@@ -188,7 +188,7 @@ Built as the design doc describes, in the repository's own layout:
 
 | the design doc's | here |
 | --- | --- |
-| `schema/*.yaml`, one file per module | `SSOT/model/byakugan.yaml` (the root), `car/header.yaml`, `car/objects/<object>.yaml`, `relationships/rows.yaml`, `relationships/lookup.yaml`; and `relationships/rules.yaml`, the shape of the rule files |
+| `schema/*.yaml`, one file per module | `SSOT/model/byakugan.yaml` (the root), `car/header.yaml`, `car/objects/<object>.yaml`, `relationships/rows.yaml`, `relationships/lookup.yaml`; and `relationships/rules.yaml` and `spindle/registry.yaml`, the shapes of the rule files and of the identity registry |
 | `manual/es/`, what the schema cannot say about a target | `SSOT/model/projection/elasticsearch.yml` |
 | `fixtures/valid`, `fixtures/invalid` | `SSOT/fixtures/` |
 | `tools/build.py` | `SSOT/utils/generator/build.py` (`python -m SSOT.utils.generator.build`, `--check`) |
@@ -299,6 +299,19 @@ Things to know:
   when the session a logon opened is the one it was asked from. `tests/golden/`
   moved for that alone: in the whole content behind all 460 records, the only
   difference is a row that was the same as another, and the counts of rows.
+- **The identity registry is one file.** `SSOT/model/spindle/spindle.yml` has the
+  rules, the samples with their guids, and the notes. The rules and the samples
+  were 1,400 lines of Go tables, and `identity.yml`, `record.yml` and `golden.yml`
+  were generated from both halves; all of that is gone. `registry.yaml` is its
+  shape, and the build (`identity_files.py`) checks what a shape cannot say, makes
+  each guid again, and refuses one that moved without its `version`. It writes the
+  IR's `spindle` and `golden` sections, which `ir.json` has byte for byte as
+  before. `spindle.py` still holds the registry and the maps together, because the
+  maps are in Go.
+- **The namespaces are one file too** (`namespaces.yml`). They were written out in
+  `ids.py`, `ids.go`, `stix.py`, twice in `objects.py`, and in `constants.yaml`.
+  The tools read the file at run time (`tree.namespace`), and `ids.go` gets the two
+  seeds it needs from the build.
 - **The fixtures go into a real Elasticsearch** (`scripts/e2e_elastic.py`, step
   F), which takes every valid one, and each stream's mapping there is compared
   with the schema, field for field.
@@ -876,10 +889,10 @@ updated. What is worth knowing afterwards:
   the rows by hand with bare fuids as guids. Joining on `native.fuid` would
   fix it; it is a rule change, not part of the port, and both engines agree
   on today's behaviour.
-- **Truth flows from code into the schema today.** `constants.yaml` is
-  generated from `ids.py`, the `x_car_*` list is collected by a regex over
-  `stix.py`, and the mapping files are generated from about 4,400 lines of Go
-  tables. LinkML needs the arrow reversed, one layer at a time.
+- **Truth still flows from code into the schema in places.** `constants.yaml`
+  takes the extension ids from `objects.py`, the `x_car_*` list is collected by a
+  regex over `stix.py`, and the mapping files are generated from about 4,400 lines
+  of Go tables. LinkML needs the arrow reversed, one layer at a time.
 - **The plan's STIX emitter does not fit yet.** It makes one custom object
   per class with the `stix2` library. Byakugan maps one row to several
   standard objects and does not use `stix2`. The STIX homes in

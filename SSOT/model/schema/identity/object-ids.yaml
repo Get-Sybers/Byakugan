@@ -28,5 +28,5 @@ scopes:
     mints: extension-definition objects
   row:                       # R5 — row identity, never an object id
     namespace: SPINDLE_NS
-    recipe: SSOT/model/spindle/spindle.yml (the registry this layer validates in place)
+    recipe: SSOT/model/spindle/spindle.yml
     mints: nothing — rides only in x_car_event_id / native.spindle_key

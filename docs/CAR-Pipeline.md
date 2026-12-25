@@ -234,39 +234,17 @@ path convention `relationships.yml` already uses); and a **golden** sample
 (real M57-JO / dualserver values where a real row exists, a labelled
 synthetic sample otherwise). A map only names its entry
 (`{"spindle": "l2t_mft"}` as its guid) and never spells fields, so registry
-and maps cannot drift: `spindle.verify_registry()` holds registry ↔ maps ↔
-engine in step; `SSOT/model/spindle/identity.yml` is the resolved snapshot,
-`SSOT/model/spindle/record.yml` the spindle's shape and `SSOT/model/spindle/golden.yml`
-the golden vectors — per entry the key and the guid the engine mints for its
-sample (all `python -m SSOT.utils.generator.snapshots`; `python -m SSOT.utils.generator.spindle
---check` in CI). Each source manifest (built by `SSOT.utils.generator.sources_model`; `<out>/sources.yaml` on every build, `python -m SSOT.utils.generator.gen_sources --out DIR` for the whole set) states
+and maps cannot drift: the build holds the registry to the schema and to the
+recipe, and `python -m SSOT.utils.generator.spindle` holds it and the maps
+together, both in CI. Each source manifest (built by
+`SSOT.utils.generator.sources_model`; `<out>/sources.yaml` on every build,
+`python -m SSOT.utils.generator.gen_sources --out DIR` for the whole set) states
 the identity its guid carries — the registry entries with their kind, scope
-and version, or the external form. The registry today:
+and version, or the external form.
 
-| map | object | identity (`native.spindle_key`) |
-| --- | --- | --- |
-| `l2t_mft` | file | `file_reference`, `event_time` |
-| `l2t_usnjrnl` | file | `usn`, `file_reference` |
-| `l2t_filestat` | file | `file_path`, `event_time` |
-| `l2t_lnk` | file | `lnk_file`, `file_path`, `event_time` |
-| `l2t_recyclebin` | file | `artefact_file`, `file_path`, `event_time` |
-| `plaso_shellitem` | file | `origin`, `file_path`, `event_time` |
-| `plaso_fseventsd` | file | `event_identifier`, `file_path` |
-| `plaso_pecoff` | file | `file_path`, `sha256` — time-free: every PE stamp is internal to the binary, so one PE's header / table / placeholder rows share the identity |
-| `plaso_olecf` | file | `file_path`, `event_time` |
-| `plaso_exec_prefetch` | process | `exe`, `prefetch_hash`, `run_time` |
-| `plaso_exec_winreg` amcache | process | `image_path`, `recorded_time` (the key-write / MAC stamp — never a run time) |
-| `plaso_exec_winreg` amcache Link Time | file | `file_path`, `sha1` — time-free: the compile stamp is not an event |
-| `plaso_exec_winreg` userassist | process | `key_path`, `value_name`, `event_time` |
-| `plaso_exec_winreg` bam | process | `key_path`, `image_path`, `event_time` |
-| `plaso_exec_winreg` appcompatcache | process | `image_path`, `recorded_time` (the cached file's mtime; the per-ControlSet copies collapse) |
-| `plaso_exec_cron` | process | `command`, `pid`, `event_time` |
-| `plaso_registry` | registry | `hive`, `key_path`, `last_write` |
-| `l2t_msiecf` / `l2t_firefox_cache` / `l2t_firefox_places` / `l2t_javaidx` | http | `db_path`, `url`, `visit_time` |
-| `l2t_srum` network_usage | flow | `application`, `user_identifier`, `interface_luid`, `recorded_time` |
-| `l2t_srum` application_usage | process | `application`, `user_identifier`, `recorded_time` |
-| `l2t_utmp` / `l2t_utmpx` | user_session | `pid`, `terminal`, `event_time` |
-| `l2t_text` (sshd login) | user_session | `pid`, `user`, `event_time` |
+What identifies the rows of each map is in the registry itself,
+[`SSOT/model/spindle/spindle.yml`](../SSOT/model/spindle/spindle.yml), with what
+each key holds across.
 
 `event_time` (and its per-artefact names `last_write` / `visit_time` /
 `run_time` / `recorded_time`) is the row's own CAR timestamp (the `timestamp`
@@ -296,29 +274,25 @@ route through the evtx maps — the Zeek `uid` / `uid+trans_depth` / `fuid`, the
 JLECmd and RECmd field forms and Anamnesis's `proc-<hex>` are left exactly as
 they were: a sensor's or tool's own id, never wrapped in uuid5. They are
 declared as data too — the registry's `external:` section, each with a kind
-and a golden sample — and `verify_registry` holds every map leaf's raw guid
-spec to exactly one declared form (and refuses a leaf with none), so no raw
-form is undeclared and **no mapped row is guid-less by design**.
+and a golden sample — and every map leaf's raw guid spec has exactly one
+declared form (a leaf with none is refused), so no raw form is undeclared and
+**no mapped row is guid-less by design**.
 
-**Equality across sources (#41).** The registry's `equality:` block writes the
-rule the cross-source pass will implement (#41 PR B, `union_edges`): two rows
-of two sources are the same row-identity **only** on exact equality of
+**Equality across sources (#41).** Two rows of two sources are the same
+row-identity **only** on exact equality of
 `(case, source_host, car_object, guid)`, both rows `intrinsic`, both entries of
 kind `record` | `entity`, both keys at the same `_v` (a store pair at mixed
 versions is refused, never bridged); a `positional` identity is never equated;
 an external form equates by exact value. The boundary is the **case** — the
 batch tree (`--case`, default its basename); no header field is added.
-`spindle.equatable_across_sources(row)` is the predicate; PR-1 ships the rule
-and the predicate only, `crosssource.py` is untouched.
+`EquatableAcrossSources` in `go/internal/spindle` is the predicate.
 
-**Change protocol.** An entry's identity fields, names, rendering or golden
-sample change only with a `version` bump: edit → bump `version` →
-`python -m SSOT.utils.generator.snapshots` → commit `SSOT/model/spindle/` (golden.yml included) and
-the regenerated `SSOT/model/spindle/` → rebuild the stores (`--batch --force`; every guid
-of that entry re-mints — a remint/audit tool is a follow-up). `spindle --check`
-and the generator refuse a golden guid that moved without its version, a
-version that moved without its guid, and any move of the recipe vector (that
-would move every guid: a new spindle, not a bump). **The P7 rule:** every
+**Change protocol.** What identifies an entry's rows changes only with a raised
+`version`, and every guid of that entry with it: rebuild the stores (`--batch
+--force`; a remint/audit tool is a follow-up). The steps are in
+[Spindle-Identity.md](Spindle-Identity.md#changing-an-entry-the-change-protocol).
+The build refuses a guid that moved without its version, and any move of the
+recipe vector (that would move every guid: a new spindle, not a bump). **The P7 rule:** every
 timestamp-less leaf (`ts: None` — a PE stamp, an amcache Link Time) MUST name
 a time-free `kind: entity` entry; a timed identity on an untimed leaf is
 refused, and a Plaso leaf without an entry is refused. The shapes not yet

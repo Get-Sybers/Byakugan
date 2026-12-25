@@ -21,7 +21,7 @@ nothing a re-export could disagree with.
                     guid keys NOTHING off itself — its content- and path-keyed
                     SCOs stand, no row-keyed SCO, no record, no observation
                     (A9; no mapped row is guid-less by design —
-                    spindle.verify_registry refuses a leaf without a guid form)
+                    spindle.problems refuses a leaf without a guid form)
     relationship    one SRO per relationship-timeline row, labelled with its
                     class (declared | derived) and its method
     x-car-inferred-node
@@ -98,16 +98,11 @@ from .exchange.objects import (EVIDENCE_EXTENSION_ID, EVIDENCE_EXTENSION_OBJECTS
 
 _parse_ts = tree.parse_ts  # the one tolerant ISO-8601 parser
 
-# The id recipe: the §2.9 namespace, the project namespace, canonical JSON.
-# The engine mints the CAR row identity the same way, one level under CAR_NS
-# (go/internal/ids); SSOT/utils/generator/conform.py holds the two in step.
-# STIX 2.1 §2.9: the namespace every spec-deterministic SCO id is minted under
-STIX_NS = uuid.UUID("00abedb4-aa42-466c-9c01-fed23315a9b7")
-# the project namespace: case-scoped STIX ids hang off it (case_ns = uuid5(CAR_NS, "case|<case>"))
-# This string SEEDS every deterministic id that is minted: changing it re-mints
-# every id ever issued, so it only moves with a major version. A seed, not a link.
-CAR_NS_URL = "https://github.com/Get-Sybers/Byakugan/stix"
-CAR_NS = uuid.uuid5(uuid.NAMESPACE_URL, CAR_NS_URL)
+# The id recipe: a namespace of the model's (SSOT/model/spindle/namespaces.yml) and
+# canonical JSON. The engine mints the CAR row identity the same way (go/internal/ids).
+# STIX_NS is the one STIX 2.1 §2.9 gives, for an SCO whose id the spec determines; a
+# case's ids hang off CAR_NS (case_ns = uuid5(CAR_NS, "case|<case>")).
+STIX_NS, CAR_NS = tree.namespace("STIX_NS"), tree.namespace("CAR_NS")
 
 
 def canonical_json(props: dict) -> str:
@@ -217,7 +212,7 @@ def case_namespace(case: str) -> uuid.UUID:
 # The catalogue namespace (contract v6, id rule R3): global SDO/SRO catalogue
 # content — the indicator per analytic and its `indicates` SROs — mints under a
 # producer-owned uuid5 tree, never under the §2.9 SCO namespace.
-CATALOGUE_NS = uuid.uuid5(CAR_NS, "catalogue")
+CATALOGUE_NS = tree.namespace("CATALOGUE_NS")
 
 
 def catalogue_id(obj_type: str, *parts) -> str:
@@ -721,7 +716,7 @@ class Projection:
             # A9: a row with no identity keys nothing off itself — its content-
             # and path-keyed SCOs stand (a file at a path, an account, an
             # address); no row-keyed SCO, no record and no observation were
-            # minted. No mapped row is guid-less by design (spindle.verify_registry
+            # minted. No mapped row is guid-less by design (spindle.problems
             # refuses a leaf without a guid form): this is a malformed record.
             self.stats["observations_skipped_no_identity"] += 1
             return

@@ -10,8 +10,8 @@ this page records where the *authoring* side stands.
 
 - **Authoring is Go.** The map tables live in `go/internal/authoring/maps_<family>.go`,
   the predicates in `go/internal/predicates/predicates_<family>.go`, the static
-  sections (marker kinds, routes, evtx_maps, adapters, canon_user, spindle,
-  golden) in `go/internal/authoring/ir_sections.go`. `byakugan-parse gen-ir`
+  sections (marker kinds, routes, evtx_maps, adapters, canon_user) in
+  `go/internal/authoring/ir_sections.go`. `byakugan-parse gen-ir`
   serialises them to the embedded `go/internal/ir/ir.json`; `gen-ir --check`
   and `ir-check` gate drift and completeness in CI.
 - **Python reads the IR.** `SSOT/utils/generator/mappings/` is `_from_ir.py`
@@ -19,12 +19,11 @@ this page records where the *authoring* side stands.
   for the generators: `sources_model`, `spindle`, `sigma_fields`). Nothing on
   the Python side runs a map, and the routes and the EVTX family are read
   from the IR's `routes` / `evtx_maps` — the Python literals are gone.
-- **The spindle registry is read from the IR.** The identity rules (entries,
-  positional fallback, engine-minted external forms, golden vectors) have one
-  home, the `spindle` and `golden` sections of `ir_sections.go`;
-  `SSOT.utils.generator.spindle` assembles its registry from `ir.json` plus the notes that
-  stay in `SSOT/model/spindle/spindle.yml` (prose, the equality rule, the passthrough's
-  forms) and re-mints every pinned golden vector as a guard.
+- **The identity registry is the model's.** The identity rules (entries,
+  positional fallback, external forms, golden samples) have one home,
+  `SSOT/model/spindle/spindle.yml`. The schema's build writes the `spindle` and
+  `golden` sections of the IR from it (`go/internal/authoring/identity.json`), and
+  makes every pinned guid again as a guard.
 - **Retired:** `byakugan/export_ir.py` (replaced by `gen-ir`); `tests/parity/`
   and `tests/reference_plumbing.py` (the CAR tests drive the Go engine directly
   through `tests/go_engine.py`); `scripts/bench-parse.py` (it drove the deleted

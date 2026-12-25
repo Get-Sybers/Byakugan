@@ -176,6 +176,11 @@ anamnesis's `internal/normalize/mappings.yaml` resolver grammar
 
 ### Identity Rules — deterministic ID minting
 
+> Built another way than planned here. The registry and the namespaces are two
+> files under `SSOT/model/spindle/`, held to a LinkML schema beside them
+> (`registry.yaml`), so there is no `identity-rules.schema.json`, and
+> `constants.yaml` takes the namespaces from there.
+
 Already data: `SSOT/model/spindle/spindle.yml` is a versioned registry of GUID
 recipes with golden vectors; `ids.py` holds the CAR/spindle namespaces
 (`CAR_NS`/`SPINDLE_NS`) and `exchange/objects.py` the dxdfir tree
@@ -243,7 +248,7 @@ SSOT/model/schema/
   model-mapping.schema.json          + mappings/*.yaml
   object-class.schema.json
   relationship.schema.json           + objects/*.yaml, relationships/*.yaml
-  identity-rules.schema.json         + identity/*.yaml
+  identity/*.yaml
   vendor/oasis/                      published STIX 2.1 JSON schemas, verbatim
   constants.yaml                     uuid5 roots, extension ids, spec version
 ```

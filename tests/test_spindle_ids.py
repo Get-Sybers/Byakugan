@@ -18,6 +18,7 @@ import uuid
 import pytest
 
 from SSOT.utils.generator import ids, mappings, sources_model, spindle
+from spindle_rows import validate_record
 
 from SSOT.utils.stix_export import stix
 from engine import derive, enrich, pipeline, store, superset
@@ -99,7 +100,7 @@ def test_recipe_is_the_stix_one_and_namespaced_under_car_ns():
     for props in ({"b": 1, "a": "é"}, {}, {"_obj": "file", "_v": 1, "x": "843"}, {"n": [1, {"z": None, "a": True}], "s": "a\"b\\c\n"},
                   {"k": 1.5, "j": -0, "big": 2 ** 70, "u": "\u2028\U0001f600"}):
         assert stix.canonical_json(props) == ids.canonical_json(props)
-    assert stix.CAR_NS == ids.CAR_NS and stix.STIX_NS == ids.STIX_NS and stix.CAR_NS_URL == ids.CAR_NS_URL
+    assert stix.CAR_NS == ids.CAR_NS and stix.STIX_NS == ids.STIX_NS
     assert ids.SPINDLE_NS == uuid.uuid5(ids.CAR_NS, "spindle")
     assert ids.SPINDLE_NS not in (ids.CAR_NS, ids.STIX_NS)
     # §2.9 canonical JSON: sorted keys, no whitespace, UTF-8 kept
@@ -229,7 +230,7 @@ def test_additive_fold_keeps_every_contribution_and_counts_the_contributors():
         {"source_artefact": "plaso_pecoff", "value": "Not a time"}]
     assert "native.spindle_ref" not in nat["coalesced_conflicts"]  # provenance is listed, never a conflict
     assert nat["spindle_ref"] == {"SourceImage": "M57-JO.jsonl", "RecordId": 1}
-    assert spindle.validate_record(one) == []
+    assert validate_record(one) == []
     # the $MFT entry's $SI and $FN rows at the SAME time: one row, both natives, two contributors
     si = go_normalize("l2t_mft", _wrap("mft", _MFT, record_id=10))
     fn = go_normalize("l2t_mft", _wrap("mft", dict(_MFT, name=None), record_id=11))
@@ -385,11 +386,11 @@ def test_sysmon_and_evtx_guids_are_unchanged_and_never_wrapped():
 
 
 def test_every_plaso_map_leaf_names_a_registry_entry_and_evtx_never_does():
-    """The completeness lock (spindle.verify_registry is the full guard): every
+    """The completeness lock (spindle.problems is the full guard): every
     l2t/Plaso-derived leaf mints from the registry by name only — no field is
     spelled in a map — and every EVTX-family leaf keeps its raw record /
     Sysmon guid form."""
-    assert spindle.verify_registry() == []
+    assert spindle.problems() == []
     plaso = {k for k, d in sources_model.DERIVATIONS.items() if d.tool == sources_model.PLASO_TOOL}
     assert len(plaso) >= 20
     for key in sorted(plaso):

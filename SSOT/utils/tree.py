@@ -26,6 +26,7 @@ import re
 import shutil
 import subprocess
 import types
+import uuid
 from datetime import datetime, timedelta, timezone
 
 import yaml
@@ -70,6 +71,18 @@ def declared() -> dict[str, dict]:
     the object declares again (a process's `guid`) among them."""
     return {o["name"]: {"fields": list(o["fields"]), "actions": list(o["actions"])}
             for o in _generated(GO_MODEL)["objects"]}
+
+
+@functools.lru_cache(maxsize=None)
+def _namespaces() -> dict[str, dict]:
+    with open(os.path.join(MODEL, "spindle", "namespaces.yml"), encoding="utf-8") as fh:
+        return yaml.safe_load(fh)["namespaces"]
+
+
+def namespace(name: str) -> uuid.UUID:
+    """A namespace that ids are made under, by the name the model gives it
+    (SSOT/model/spindle/namespaces.yml)."""
+    return uuid.UUID(_namespaces()[name]["uuid"])
 
 
 def projection() -> dict:

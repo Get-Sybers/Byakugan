@@ -4,9 +4,10 @@
 //	guid = uuid5(SPINDLE_NS, canonical_json({"_obj": <car_object>, "_v": <version>,
 //	                                         <name>: <value>, ...}))
 //
-// Every constant, rendering and seam mirrors the Python module byte for byte;
-// SSOT/model/spindle/golden.yml (embedded in the IR) is the pinned vector table
-// both engines must satisfy.
+// Every rendering and seam mirrors the Python module byte for byte. The
+// vectors in SSOT/model/spindle/spindle.yml (in the IR: golden) hold both to it.
+// The namespaces are the model's too (SSOT/model/spindle/namespaces.yml):
+// their seeds are in namespaces.go, which is generated.
 package ids
 
 import (
@@ -16,14 +17,6 @@ import (
 
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
 )
-
-// CarNSURL seeds every deterministic id the engine mints — changing it
-// re-mints every id ever issued, so it only moves with a major version.
-// A seed, not a link.
-const CarNSURL = "https://github.com/Get-Sybers/Byakugan/stix"
-
-// SpindleLabel is the CAR row-identity namespace label under CAR_NS.
-const SpindleLabel = "spindle"
 
 // UUID is an RFC 4122 UUID as raw bytes.
 type UUID [16]byte

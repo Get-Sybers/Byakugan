@@ -1,9 +1,8 @@
-// Package spindle resolves a row's minted identity from the IR's spindle
-// registry — the Go side of byakugan/normalize.py _spindle over
-// SSOT/utils/generator/spindle.py's registry accessors: identity fields are paths on the
-// NORMALIZED event, a blank component falls the row back to its positional
-// (SourceImage, RecordId) identity, and every minted row carries
-// spindle_key / spindle_scope / spindle_ref in _native.
+// Package spindle resolves a row's minted identity from the identity registry
+// (SSOT/model/spindle/spindle.yml, in the IR its spindle section): identity
+// fields are paths on the NORMALIZED event, a blank component falls the row back
+// to its positional (SourceImage, RecordId) identity, and every minted row
+// carries spindle_key / spindle_scope / spindle_ref in _native.
 package spindle
 
 import (
@@ -18,7 +17,7 @@ import (
 	"github.com/Get-Sybers/Byakugan/go/internal/record"
 )
 
-// The native keys and scope vocabulary (SSOT/utils/generator/spindle.py).
+// The native keys a minted row carries, and its two scopes (docs/Spindle-Identity.md).
 const (
 	NativeKey   = "spindle_key"
 	NativeScope = "spindle_scope"

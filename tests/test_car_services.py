@@ -11,7 +11,7 @@
 """
 import json
 
-from SSOT.utils.generator import spindle
+from spindle_rows import validate_record
 from engine import carmodel
 from go_engine import go_events, go_normalize
 
@@ -76,7 +76,7 @@ def test_services_identity_is_the_subkey_and_has_no_time():
     assert live["_native"]["spindle_key"] == {
         "_obj": "service", "_v": 1,
         "key_path": "HKEY_LOCAL_MACHINE\\System\\ControlSet001\\Services\\BITS"}
-    assert spindle.validate_record(live) == []
+    assert validate_record(live) == []
     # the shadow copy of one key is the same entity; another control set is another key
     assert go_normalize("plaso_services", shadow)["guid"] == live["guid"]
     assert go_normalize("plaso_services", other_set)["guid"] != live["guid"]
@@ -112,7 +112,7 @@ def test_driver_subkey_is_a_timeless_driver_state_row():
     assert ev["hostname"] == "DESKTOP-PM6C56D"
     assert ev["_native"]["service_type"] == 1 and ev["_native"]["start_type"] == 3
     assert ev["_native"]["spindle_key"]["_obj"] == "driver"
-    assert spindle.validate_record(ev) == []
+    assert validate_record(ev) == []
     for runtime_only in ("base_address", "pid", "sha256_hash", "signer"):
         assert ev.get(runtime_only) is None
 

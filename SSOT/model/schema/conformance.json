@@ -27,12 +27,6 @@
    "proves": "identity/object-ids.yaml (the R1-R5 scope table) names exactly the five"
   },
   {
-   "name": "identity-registry",
-   "engine": "python",
-   "command": "python -m SSOT.utils.generator.conform --strict",
-   "proves": "The assembled spindle registry validates against the Identity Rules"
-  },
-  {
    "name": "mapping-coverage",
    "engine": "python",
    "command": "python -m SSOT.utils.generator.conform --strict",
@@ -79,12 +73,6 @@
    "engine": "python",
    "command": "python -m SSOT.utils.generator.conform --strict",
    "proves": "Every JSON file under SSOT/model/schema/ parses"
-  },
-  {
-   "name": "schema-namespace-values",
-   "engine": "python",
-   "command": "python -m SSOT.utils.generator.conform --strict",
-   "proves": "The literal uuids in constants.yaml equal the code-derived values"
   },
   {
    "name": "schema-version-lockstep",

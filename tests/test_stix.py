@@ -314,7 +314,7 @@ def test_export_step_cli_and_pipeline_flag(tmp_path, capsys):
 # A9: nothing is keyed off a row's position; a guid-less row has no observation
 # --------------------------------------------------------------------------- #
 def test_a9_a_guid_less_row_yields_its_scos_and_no_observation():
-    """A row with no guid (a malformed record — spindle.verify_registry leaves
+    """A row with no guid (a malformed record — spindle.problems leaves
     no mapped row guid-less) keeps its content- and path-keyed SCOs, mints no
     row-keyed SCO, no x-car-record and no observed-data, and is counted; the
     ids never depend on the rows' order in the export."""

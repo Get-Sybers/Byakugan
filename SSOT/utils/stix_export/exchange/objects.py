@@ -51,18 +51,17 @@ import json
 import re
 import uuid
 
+from ... import tree
+
 SPEC_VERSION = "2.1"
 DEFAULT_PRODUCER = "DX_DFIR"
 # BP §3.4: an identity that is not anonymised should carry contact information.
 DEFAULT_CONTACT = "https://github.com/Get-Sybers/Byakugan/issues"
 
-# uuid5(NAMESPACE_URL, "https://github.com/Get-Sybers/DX_DFIR/stix") — the root of
-# every DX_DFIR-global deterministic id. Fixed for the life of the exchange:
-# changing it forks every previously exported indicator / identity.
-DX_NAMESPACE = uuid.UUID("518ade0c-8157-5d44-a810-9563a8af74ef")
-# STIX 2.1 §2.9 — the namespace every producer uses for SCO ids (and MUST NOT
-# use for anything else).
-SCO_NAMESPACE = uuid.UUID("00abedb4-aa42-466c-9c01-fed23315a9b7")
+# The root of every DX_DFIR-global deterministic id, and the one namespace every
+# producer uses for SCO ids and for nothing else (STIX 2.1 §2.9). Both are the
+# model's (SSOT/model/spindle/namespaces.yml).
+DX_NAMESPACE, SCO_NAMESPACE = tree.namespace("DX_NAMESPACE"), tree.namespace("STIX_NS")
 
 # The identities' version: ``created`` is the exchange's first release and
 # never moves; bump IDENTITY_MODIFIED when producer_identity() / host_identity()
