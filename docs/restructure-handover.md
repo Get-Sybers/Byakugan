@@ -239,6 +239,16 @@ Things to know:
   the generated header was compared with the block before it was deleted,
   and the header template's mappings did not change. `link_confidence` is an
   enum (`LinkConfidence`), whose values carry the number each is stored as.
+- **The relationship, inferred-node and content-node rows are in the
+  schema** (`SSOT/model/relationships/rows.yaml`), with their Elasticsearch
+  homes. The engine's three column lists are generated into `car_model.json`
+  (`rows`) and no longer written in Go. The three hand-written projection
+  files, the copies of the lists in `validate.py`, the test that compared the
+  copies and the generated snapshot `superset/relationship-schema.yml` are
+  gone. Each generated projection was compared with its hand-written file
+  before the file was deleted, and every relationship and node the engine
+  builds in the tests (about 3,900) is valid against the schema. The
+  constants a stream is stamped with are written once, in `conventions.yml`.
 - **MITRE is upstream, not the source.** `build_data_model.py` still reads
   the pinned files, for the superset, and `tests/test_schema.py` fails when
   the schema's objects, fields or actions differ from them.

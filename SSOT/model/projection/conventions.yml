@@ -16,7 +16,7 @@ contract:
                                  # 2: the row identity's forms (event.id: the spindle uuid5 +
                                  #    car.native.spindle_*), the fold's native keys
                                  # 3: relationship + inferred stream projections
-                                 #    (relationships.yml / inferred.yml), rendered Elastic
+                                 #    (now SSOT/model/relationships/rows.yaml), rendered Elastic
                                  #    assets (render_elastic.py -> the repo-root elastic/
                                  #    tree: templates/component logs-car@<model>,
                                  #    templates/index logs-car-<stream>, the byakugan space)

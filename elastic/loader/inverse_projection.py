@@ -263,12 +263,12 @@ def invert_object(doc: dict) -> dict:
 
 
 # --------------------------------------------------------------------------- #
-# relationships.yml, inverted (mirrors _project_edge).
+# the relationship projection, inverted (mirrors _project_edge).
 # --------------------------------------------------------------------------- #
 def _invert_edge_fields(doc: dict, plan: dict) -> dict:
-    """{car field name: value} for every relationships.yml `fields:` entry.
+    """{car field name: value} for every `fields:` entry of the relationship projection.
     The byte-exact ORIGINAL comes from `also:` when it is typed differently
-    to the primary (relationships.yml's own verbatim-string companion,
+    to the primary (the relationship projection's own verbatim-string companion,
     car.rel.timestamp, alongside the coerced/reformatted @timestamp — the
     same id-reproducibility concern conventions.yml states for the object
     streams' own car.timestamp); the primary `ecs:` target otherwise
@@ -300,7 +300,7 @@ def invert_relationship(doc: dict) -> dict:
     """A logs-car.rel-* ES `_source` -> the RELATIONSHIP timeline entry
     the timeline (`go/internal/timeline`) makes of a row of
     `car_relationships.jsonl` -- the same 9 fields (not every
-    relationships.yml column: class/identity_key/inferred_end/
+    column of a relationship row: class/identity_key/inferred_end/
     corroborated_by ride along in the document but are not part of the
     timeline's own relationship-entry shape, so they are simply not among
     RELATIONSHIP_ENTRY_FIELDS). Every field is present even when null (the

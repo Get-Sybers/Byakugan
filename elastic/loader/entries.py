@@ -10,7 +10,7 @@ orders and writes the entries exactly as it does a tree's: no local file is
 read, and the two sources give the same timeline. Two datasets are not events
 and the query leaves them out: `car.inferred` (reconstructed evidence about
 an object) and `car.content` (the attribution layer's content nodes). See
-SSOT/model/projection/inferred.yml and content.yml.
+the inferred-node and content-node rows in SSOT/model/relationships/rows.yaml.
 
 Auth and TLS are the loader's own (`_http`): `--es-api-key`, or `--es-user`
 with `--es-password` or `--es-password-file`, and `--es-ca-file`. A connection

@@ -1,0 +1,11 @@
+# A count is a number.
+node_id: md5:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+kind: file_content
+identity_key: md5_hash
+identity_value: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ref_count: three
+properties:
+  file_name:
+  - evil.exe
+first_seen: '2024-04-21T06:35:01.000000Z'
+last_seen: '2024-04-21T06:35:01.000000Z'

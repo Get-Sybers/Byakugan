@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Render the repo-root `elastic/` config tree from the CAR->ECS projection contract.
 
-The schema decides where the header's columns and each object's fields go
-(SSOT/model/car/, generated into elastic/loader/car_projection.json), and
-conventions.yml + relationships.yml + inferred.yml + content.yml +
-ecs_types.yml (this directory, SSOT/model/projection/) decide the rest of the
+The schema decides where the header's columns, each object's fields and the
+columns of the relationship, inferred-node and content-node rows go
+(SSOT/model/car/, SSOT/model/relationships/rows.yaml, generated into
+elastic/loader/car_projection.json), and conventions.yml + ecs_types.yml +
+rel_lookup.yml (this directory, SSOT/model/projection/) decide the rest of the
 projection; this renders that DECISION into Byakugan's Elastic config tree —
 the same configuration-as-data shape DX_DFIR's own elastic/ tree uses
 (templates/component, templates/index, dashboards/<space>/), committed output:
@@ -58,9 +59,6 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 CONVENTIONS_PATH = os.path.join(HERE, "conventions.yml")
 # each object's projection, generated from the schema (python -m SSOT.utils.generator.build)
 PROJECTION_PATH = os.path.join(REPO_ROOT, "elastic", "loader", "car_projection.json")
-RELATIONSHIPS_PATH = os.path.join(HERE, "relationships.yml")
-INFERRED_PATH = os.path.join(HERE, "inferred.yml")
-CONTENT_PATH = os.path.join(HERE, "content.yml")
 REL_LOOKUP_PATH = os.path.join(HERE, "rel_lookup.yml")
 ECS_TYPES_PATH = os.path.join(HERE, "ecs_types.yml")
 ELASTIC_DIR = os.path.join(REPO_ROOT, "elastic")
@@ -127,8 +125,8 @@ def _component_meta(contract: dict, extra_sources: list[str]) -> dict:
         "version": contract.get("version"),
         "source": ["SSOT/model/projection/conventions.yml", *extra_sources],
         "generated_by": "python SSOT/model/projection/render_elastic.py",
-        "recompute_on": ("any change to the header or an object in the schema (SSOT/model/car/) or to the "
-                         "projection (conventions.yml, ecs_types.yml, relationships.yml, inferred.yml)"),
+        "recompute_on": ("any change to the schema (SSOT/model/car/, SSOT/model/relationships/rows.yaml) or to "
+                         "the projection (conventions.yml, ecs_types.yml, rel_lookup.yml)"),
     }
 
 
@@ -267,8 +265,8 @@ def render_object_component(name: str, doc: dict, ecs_types: dict, header_paths:
 
 
 # --------------------------------------------------------------------------- #
-# relationships.yml / inferred.yml component templates — every field entry
-# already carries its own explicit type: (no ecs_types.yml lookup needed).
+# The relationship, inferred-node and content-node component templates —
+# every column states its own type in the schema (no ecs_types.yml lookup).
 # --------------------------------------------------------------------------- #
 def render_edge_component(doc: dict, header_paths: set[str], contract: dict,
                           source_path: str) -> dict:
@@ -522,9 +520,7 @@ def render_all() -> tuple[dict[str, str], list[str]]:
         generated = json.load(fh)
     header: dict[str, dict] = generated["header"]
     objects: dict[str, dict] = dict(sorted(generated["objects"].items()))
-    relationships = _load(RELATIONSHIPS_PATH)
-    inferred = _load(INFERRED_PATH)
-    content = _load(CONTENT_PATH)
+    relationships, inferred, content = (generated["rows"][name] for name in ("relationships", "inferred", "content"))
     rel_lookup = _load(REL_LOOKUP_PATH)
     ecs_types = (_load(ECS_TYPES_PATH) or {}).get("types") or {}
 
@@ -542,9 +538,10 @@ def render_all() -> tuple[dict[str, str], list[str]]:
         files[f"templates/index/logs-car-{name}.json"] = _dump_json(
             render_index_template(f"logs-car.{name}-*", f"logs-car@{name}", extra_sources, contract))
 
-    for stream, doc, source in (("rel", relationships, "SSOT/model/projection/relationships.yml"),
-                                ("inferred", inferred, "SSOT/model/projection/inferred.yml"),
-                                ("content", content, "SSOT/model/projection/content.yml")):
+    rows_source = "SSOT/model/relationships/rows.yaml"
+    for stream, doc, source in (("rel", relationships, rows_source),
+                                ("inferred", inferred, rows_source),
+                                ("content", content, rows_source)):
         files[f"templates/component/logs-car@{stream}.json"] = _dump_json(
             render_edge_component(doc, header_paths, contract, source))
         files[f"templates/index/logs-car-{stream}.json"] = _dump_json(render_index_template(

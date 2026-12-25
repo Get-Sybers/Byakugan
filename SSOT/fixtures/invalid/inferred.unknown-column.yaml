@@ -1,0 +1,16 @@
+# An inferred node has no such column.
+node_id: proc-f0000000
+source_host: WORKSTATION1
+object: process
+identity_key: offset
+identity_value: '4026531840'
+reason: 'owning_process_memory: referenced by 1 observed record(s) via offset; no process event observed
+  (reconstructed, not evidence)'
+method: memory_offset
+corroborated_by:
+- module-orphan
+properties:
+  pid: 999
+first_seen: '2024-06-01T00:00:09Z'
+last_seen: '2024-06-01T00:00:09Z'
+hostname: HOSTA

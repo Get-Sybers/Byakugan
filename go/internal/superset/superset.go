@@ -21,6 +21,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/Get-Sybers/Byakugan/go/internal/carmodel"
 	"github.com/Get-Sybers/Byakugan/go/internal/event"
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
 	"github.com/Get-Sybers/Byakugan/go/internal/record"
@@ -41,18 +42,30 @@ const (
 	ContentFile       = "car_content.jsonl"
 )
 
-// The row shapes: the exporters write exactly these keys, in this order.
-// SSOT/model/projection/relationships.yml and inferred.yml declare the same
-// lists.
+// The row shapes: the exporters write exactly these keys, in this order. They
+// are the model's (SSOT/model/relationships/rows.yaml), as generated into the
+// embedded car_model.json: no column name is written here.
 var (
-	RelColumns = []string{"timestamp", "source_host", "relationship", "source_object", "source_guid",
-		"target_object", "target_guid", "confidence", "method", "class",
-		"identity_key", "inferred_end", "corroborated_by", "properties"}
-	InferredColumns = []string{"node_id", "source_host", "object", "identity_key", "identity_value",
-		"reason", "method", "corroborated_by", "properties", "first_seen", "last_seen"}
-	ContentColumns = []string{"node_id", "kind", "identity_key", "identity_value", "ref_count",
-		"properties", "first_seen", "last_seen"}
+	RelColumns      = columns("relationships")
+	InferredColumns = columns("inferred")
+	ContentColumns  = columns("content")
 )
+
+// columns returns the model's columns for the named rows. The model is
+// embedded and its own tests hold it readable, so a model that does not load,
+// or has no such rows, is a build that cannot write a row: it stops here
+// rather than write rows with no columns.
+func columns(rows string) []string {
+	model, err := carmodel.Load()
+	if err != nil {
+		panic(err)
+	}
+	cols := model.Rows(rows)
+	if len(cols) == 0 {
+		panic("superset: the model has no " + rows + " rows")
+	}
+	return cols
+}
 
 func get(o *pyjson.Object, key string) pyjson.Value { return event.Get(o, key) }
 

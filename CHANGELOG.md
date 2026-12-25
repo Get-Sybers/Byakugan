@@ -102,6 +102,24 @@ All notable changes are documented here, following
   - Deleted: the `common_header` block and the `event_categorisation` table
     of `SSOT/model/projection/conventions.yml`, and the header tables that
     were written out again in `render_elastic.py`.
+- **The relationship, inferred-node and content-node rows are in the
+  schema**: `SSOT/model/relationships/rows.yaml` holds the columns of each, in
+  stored order, with where each goes in Elasticsearch, the data stream of each
+  and how a document's id is made. A relationship's `class` and
+  `inferred_end` are enums.
+  - The Go engine's three column lists (`RelColumns`, `InferredColumns`,
+    `ContentColumns`) are no longer written in Go: they come from the
+    generated model, which gains `rows`.
+  - The loader's projections of the three rows and the `logs-car@rel`,
+    `logs-car@inferred` and `logs-car@content` templates are generated from
+    the schema. The templates' mappings are unchanged.
+  - The constants each stream is stamped with are written once, in
+    `conventions.yml`. The three copies in the deleted files are gone.
+  - Deleted: `SSOT/model/projection/relationships.yml`, `inferred.yml` and
+    `content.yml`; the column lists written out again in
+    `projection/validate.py`; `tests/test_projection_rel_drift.py`, which
+    only compared the copies; and the generated snapshot
+    `SSOT/model/superset/relationship-schema.yml`, which nothing read.
 - **`byakugan/` is deleted: the engine is Go.** The 16 Python engine
   modules, the package's own two files and its 20 links are gone. The
   command is the Go binary `go/bin/byakugan`; `python -m byakugan` and the

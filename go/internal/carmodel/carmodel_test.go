@@ -29,6 +29,14 @@ func TestLoadEmbeddedModel(t *testing.T) {
 	if _, ok := m.Get("no_such_object"); ok {
 		t.Error(`Get("no_such_object"): reported present`)
 	}
+	for _, rows := range []string{"relationships", "inferred", "content"} {
+		if len(m.Rows(rows)) == 0 {
+			t.Errorf("Rows(%q): the model has no columns for them", rows)
+		}
+	}
+	if m.Rows("no_such_rows") != nil {
+		t.Error(`Rows("no_such_rows"): reported present`)
+	}
 }
 
 func TestParseRejectsBrokenModels(t *testing.T) {
@@ -40,6 +48,11 @@ func TestParseRejectsBrokenModels(t *testing.T) {
 		"duplicate name":     `{"objects": [{"name": "file"}, {"name": "file"}]}`,
 		"fields not a list":  `{"objects": [{"name": "file", "fields": "a"}]}`,
 		"field not a string": `{"objects": [{"name": "file", "fields": ["a", 1]}]}`,
+		"no rows":            `{"header": ["guid"], "objects": [{"name": "file"}]}`,
+		"rows without columns": `{"header": ["guid"], "objects": [{"name": "file"}],
+			"rows": {"relationships": []}}`,
+		"a column not a string": `{"header": ["guid"], "objects": [{"name": "file"}],
+			"rows": {"relationships": ["timestamp", 1]}}`,
 	}
 	for name, doc := range cases {
 		if _, err := parse([]byte(doc)); err == nil {

@@ -70,6 +70,13 @@ def projection_header() -> dict[str, dict]:
     return _generated(PROJECTION)["header"]
 
 
+def projection_rows() -> dict[str, dict]:
+    """The projection to ECS of each kind of row that is not an object's, as
+    generated from the schema for the loader: {"relationships" | "inferred" |
+    "content": {"object", "stream", "dataset", "document_id", "fields"}}."""
+    return _generated(PROJECTION)["rows"]
+
+
 def projection_objects() -> dict[str, dict]:
     """Each object's projection to ECS, as generated from the schema for the
     loader: {object: {"object", "data_stream", "event_defaults", "fields", ...}}."""
@@ -102,10 +109,16 @@ def header() -> list[str]:
     return list(_generated(GO_MODEL)["header"])
 
 
+def rows(name: str) -> list[str]:
+    """The columns, in stored order, of the rows that are not an object's:
+    "relationships", "inferred" or "content", as in the name of their file.
+    The schema writes them down once (SSOT/model/relationships/rows.yaml)."""
+    return list(_generated(GO_MODEL)["rows"][name])
+
+
 def relationship_columns() -> list[str]:
-    """The columns of a relationship row, in their order: the projection
-    contract's (projection/relationships.yml, `fields`)."""
-    return [f["car"] for f in _yaml("projection", "relationships.yml")["fields"]]
+    """The columns of a relationship row, in their order."""
+    return rows("relationships")
 
 
 def relationship_rules() -> dict:

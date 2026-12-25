@@ -397,5 +397,46 @@
     "unlock"
    ]
   }
- ]
+ ],
+ "rows": {
+  "relationships": [
+   "timestamp",
+   "source_host",
+   "relationship",
+   "source_object",
+   "source_guid",
+   "target_object",
+   "target_guid",
+   "confidence",
+   "method",
+   "class",
+   "identity_key",
+   "inferred_end",
+   "corroborated_by",
+   "properties"
+  ],
+  "inferred": [
+   "node_id",
+   "source_host",
+   "object",
+   "identity_key",
+   "identity_value",
+   "reason",
+   "method",
+   "corroborated_by",
+   "properties",
+   "first_seen",
+   "last_seen"
+  ],
+  "content": [
+   "node_id",
+   "kind",
+   "identity_key",
+   "identity_value",
+   "ref_count",
+   "properties",
+   "first_seen",
+   "last_seen"
+  ]
+ }
 }

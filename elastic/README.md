@@ -55,7 +55,7 @@ The relationships Byakugan derives reach Elastic two ways, and the second is
 `dx byakugan export-timeline` (`byakugan timeline`) writes:
 
 - **`logs-car.rel-<namespace>`** — the relationship *timeline* stream
-  (`relationships.yml`): one flat `source →verb→ target` edge document per
+  (the schema's `Relationship` row, `SSOT/model/relationships/rows.yaml`): one flat `source →verb→ target` edge document per
   edge, interleaved with the object events on the `@timestamp` axis. What the
   export-timeline union reads.
 - **`car-relationships-<namespace>`** — a native-Elastic **lookup index**

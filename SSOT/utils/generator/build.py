@@ -4,11 +4,12 @@ The schema (LinkML, `SSOT/model/byakugan.yaml` and the modules it imports) is
 the one place a field, a closed set of values or the Elasticsearch home of a
 field is written. This writes what each consumer uses of it:
 
-    go/internal/carmodel/car_model.json     the Go engine's model: the header, and each
-                                            object's fields and actions
-    elastic/loader/car_projection.json      the loader's projection to ECS of the header and
-                                            of each object's fields, which the Elastic
-                                            templates are rendered from
+    go/internal/carmodel/car_model.json     the Go engine's model: the header, each object's
+                                            fields and actions, and the columns of the
+                                            relationship, inferred-node and content-node rows
+    elastic/loader/car_projection.json      the loader's projection to ECS of the header, of
+                                            each object's fields and of those three rows,
+                                            which the Elastic templates are rendered from
 
     python -m SSOT.utils.generator.build            write them
     python -m SSOT.utils.generator.build --check    fail if one differs from the schema, or
@@ -44,7 +45,11 @@ HEADER_CLASS = "CarRow"
 VOCABULARY = {
     "class": {
         "car_object": "the object's name on a row (`car_object`) and in file and stream names",
+        "car_rows": "for a row that is not an object's: its name in its file's name, car_<name>.jsonl",
         "es_data_stream": "the data stream its rows are loaded into",
+        "es_dataset": "for a row that is not an object's: its dataset, car.<short name>",
+        "es_document_id": "for a row that is not an object's: how a document's id is made from its columns",
+        "es_document_id_note": "why the document id is made that way",
         "ecs_category": "its `event.category`: one value, or several separated by commas",
         "ecs_outcome_from_field": "the field whose value decides `event.outcome`",
     },
@@ -52,6 +57,7 @@ VOCABULARY = {
         "ecs_field": "the ECS field the value goes to",
         "ecs_fallback": "true: the value goes to `ecs_field` only when the field that owns it is empty",
         "ecs_also": "ECS fields the value is copied to as well, separated by commas",
+        "es_also_type": "on a column of a row that is not an object's: the Elasticsearch type of its copy",
         "ecs_note": "what a reader of the projection has to know about this field",
         "es_native": "true: ECS has no home for it, so it is kept under `car.<object>.<field>`",
         "es_type": "the Elasticsearch type of a native field, or of a header column",
@@ -98,6 +104,10 @@ class Model:
             if name is not None:
                 self.objects[str(name)] = cname
         self.objects = dict(sorted(self.objects.items()))
+        # the rows that are not an object's (a relationship, an inferred node, a content node),
+        # by the name in their file's name, in the order the schema declares them
+        self.rows = {str(_annotations(cls)["car_rows"]): cname
+                     for cname, cls in self.view.all_classes().items() if "car_rows" in _annotations(cls)}
 
     def cls(self, obj: str):
         return self.view.get_class(self.objects[obj])
@@ -113,6 +123,10 @@ class Model:
     def actions(self, obj: str) -> list[str]:
         enum = self.action_enum(obj)
         return list(enum.permissible_values) if enum is not None else []
+
+    def columns(self, rows: str) -> list[str]:
+        """The columns of a row that is not an object's, in stored order."""
+        return list(self.view.get_class(self.rows[rows]).attributes)
 
     def header_slot(self, name: str):
         return self.view.get_class(HEADER_CLASS).attributes[name]
@@ -205,7 +219,41 @@ def problems(model: Model) -> list[str]:
         for name in cls.slot_usage:
             if name not in model.header:
                 found.append(f"{cname}: `slot_usage` names {name}, which is not a header column")
+    for rows, cname in model.rows.items():
+        cls = model.view.get_class(cname)
+        ann = check(cname, cls, "class")
+        if not _SNAKE.match(rows):
+            found.append(f"{cname}: `car_rows` is lowercase snake_case")
+        for key in ("es_data_stream", "es_dataset", "es_document_id", "es_document_id_note"):
+            if not ann.get(key):
+                found.append(f"{cname}: a row names its `{key}`")
+        if ann.get("es_data_stream") != f"logs-{ann.get('es_dataset')}-*":
+            found.append(f"{cname}: `es_data_stream` is logs-<es_dataset>-*")
+        for part in _recipe_columns(str(ann.get("es_document_id", ""))):
+            if part not in cls.attributes:
+                found.append(f"{cname}: `es_document_id` names {part}, which is not one of its columns")
+        for fname, slot in cls.attributes.items():
+            where = f"{cname}.{fname}"
+            if not _SNAKE.match(fname):
+                found.append(f"{where}: a name is lowercase snake_case")
+            if not slot.description:
+                found.append(f"{where}: a column has a description")
+            a = check(where, slot, "slot")
+            if not (a.get("ecs_field") and a.get("es_type")):
+                found.append(f"{where}: a column states its `ecs_field` and its `es_type`")
+            if bool(a.get("ecs_also")) != bool(a.get("es_also_type")):
+                found.append(f"{where}: `ecs_also` and `es_also_type` come together")
+            for key in sorted(set(a) - {"ecs_field", "es_type", "ecs_also", "es_also_type", "ecs_note"}):
+                if key in VOCABULARY["slot"]:
+                    found.append(f"{where}: `{key}` is not for a column of a row that is not an object's")
     return found
+
+
+def _recipe_columns(recipe: str) -> list[str]:
+    """The columns a document id is made from: the `|`-joined arguments of sha1(...), or the
+    one column the recipe names."""
+    m = re.match(r"^sha1\((.*)\)$", recipe.strip())
+    return [part.strip() for part in (m.group(1) if m else recipe).split("|") if part.strip()]
 
 
 def go_model(model: Model) -> str:
@@ -213,7 +261,8 @@ def go_model(model: Model) -> str:
     doc = {"generated_by": GENERATED_BY,
            "header": model.header,
            "objects": [{"name": obj, "fields": model.fields(obj), "actions": model.actions(obj)}
-                       for obj in model.objects]}
+                       for obj in model.objects],
+           "rows": {rows: model.columns(rows) for rows in model.rows}}
     return json.dumps(doc, indent=1) + "\n"
 
 
@@ -294,11 +343,32 @@ def projection_header(model: Model) -> dict:
     return out
 
 
+def projection_rows(model: Model, rows: str) -> dict:
+    """The projection to ECS of a row that is not an object's, as the loader reads it."""
+    cls = model.view.get_class(model.rows[rows])
+    ann = _annotations(cls)
+    dataset = str(ann["es_dataset"])
+    fields = []
+    for fname, slot in cls.attributes.items():
+        a = _annotations(slot)
+        entry: dict = {"car": fname, "ecs": str(a["ecs_field"]), "type": str(a["es_type"])}
+        if a.get("ecs_also"):
+            entry.update(also=str(a["ecs_also"]), also_type=str(a["es_also_type"]))
+        if a.get("ecs_note"):
+            entry["note"] = str(a["ecs_note"])
+        fields.append(entry)
+    return {"object": dataset.split(".", 1)[1], "stream": str(ann["es_data_stream"]), "dataset": dataset,
+            "document_id": {"recipe": str(ann["es_document_id"]), "note": str(ann["es_document_id_note"])},
+            "fields": fields}
+
+
 def projection(model: Model) -> str:
-    """The header's projection and every object's, as the loader and the Elastic renderer read them."""
+    """The header's projection, every object's and each other row's, as the loader and the
+    Elastic renderer read them."""
     doc = {"generated_by": GENERATED_BY,
            "header": projection_header(model),
-           "objects": {obj: projection_object(model, obj) for obj in model.objects}}
+           "objects": {obj: projection_object(model, obj) for obj in model.objects},
+           "rows": {rows: projection_rows(model, rows) for rows in model.rows}}
     return json.dumps(doc, indent=1, ensure_ascii=False) + "\n"
 
 
@@ -342,7 +412,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     if args.check:
         print(f"generated files OK: {len(outputs(model))} match the schema "
-              f"({len(model.objects)} objects, {len(model.header)} header columns)")
+              f"({len(model.objects)} objects, {len(model.header)} header columns, "
+              f"{len(model.rows)} other kinds of row)")
     return 0
 
 

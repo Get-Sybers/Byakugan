@@ -2,7 +2,7 @@
 # rendered by `python SSOT/model/projection/render_elastic.py`.
 #
 # The `car-relationships-<namespace>` LOOKUP INDEX: a NATIVE-Elastic join layer
-# over the same declared + derived edges relationships.yml projects to the
+# over the same declared + derived edges the schema's Relationship row projects to the
 # logs-car.rel-<namespace> timeline stream. It exists IN ADDITION to that stream
 # and to `byakugan timeline` / `dx byakugan export-timeline` (the flat,
 # materialised union) — neither changes. What this adds is the one thing a flat
@@ -21,7 +21,7 @@
 # rows are emitted: one keyed on S's guid (direction `out`, related = T) and one
 # keyed on T's guid (direction `in`, related = S) — so a join from EITHER
 # endpoint finds the edge. This is NOT a straight column -> field projection like
-# relationships.yml: the per-endpoint fan-out, the direction, the conditional
+# the relationship row's own: the per-endpoint fan-out, the direction, the conditional
 # process.entity_id key and the inferred-endpoint flag are the TRANSFORM, which
 # lives in elastic/loader/projection.py (`project_relationship_lookup`) — the
 # mapping is data, the transform is code (docs/design/schema-layers.md). This file
@@ -29,8 +29,8 @@
 # deterministic _id) — the single source the renderer and the projector agree on,
 # which tests/test_projection_rel_lookup.py binds them to.
 #
-# Source: a car_relationships.jsonl row (go/internal/superset REL_COLUMNS — the
-# same rows relationships.yml projects). No new CAR data, no new source column.
+# Source: a car_relationships.jsonl row (the schema's Relationship row,
+# SSOT/model/relationships/rows.yaml). No new CAR data, no new source column.
 
 object: rel_lookup
 index: car-relationships              # the lookup index base name; the per-namespace index is
@@ -72,7 +72,7 @@ document_id:
     edge fans out to never collide and a re-load is idempotent. local_guid / related_guid / direction
     are the per-endpoint synthetics (source_guid|target_guid and out|in — see `synthetics`);
     relationship / timestamp / class / identity_key are the edge's own car_relationships.jsonl columns
-    — the SAME discriminators relationships.yml's own document_id hashes, so a null component renders
+    — the SAME discriminators the relationship row's own document id hashes, so a null component renders
     as an empty string (joiner positions fixed) and timestamp is the RAW verbatim string
     (car.related.timestamp), never the normalised one, for the same id-reproducibility reason.
 

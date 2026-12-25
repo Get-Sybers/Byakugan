@@ -3,10 +3,12 @@
 The model is written here once, and everything that uses it is generated.
 
 **The source is a [LinkML](https://linkml.io/) schema**: [`byakugan.yaml`](byakugan.yaml)
-and the modules it imports. Today it holds the object layer: the row header
-([`car/header.yaml`](car/header.yaml)) and the 13 CAR objects
-([`car/objects/`](car/objects/)), each with its fields, its actions and where
-each column and field goes in Elasticsearch. A field, a closed set of values or the
+and the modules it imports. Today it holds every row the engine writes: the
+row header ([`car/header.yaml`](car/header.yaml)), the 13 CAR objects
+([`car/objects/`](car/objects/)), each with its fields and its actions, and
+the relationship, inferred-node and content-node rows
+([`relationships/rows.yaml`](relationships/rows.yaml)), with where each
+column and field goes in Elasticsearch. A field, a closed set of values or the
 Elasticsearch home of a field is written there and nowhere else.
 
 ```sh
@@ -16,15 +18,15 @@ python -m SSOT.utils.generator.build --check    # fail if one differs, or the sc
 
 | generated file | who uses it |
 | --- | --- |
-| `go/internal/carmodel/car_model.json` | the Go engine embeds it: the header, and each object's fields and actions. The Python tools read the same file |
-| `elastic/loader/car_projection.json` | the Elastic loader projects rows by it (the header and each object), and the `logs-car@header` and `logs-car@<object>` templates under `elastic/` are rendered from it |
+| `go/internal/carmodel/car_model.json` | the Go engine embeds it: the header, each object's fields and actions, and the columns of the relationship, inferred-node and content-node rows. The Python tools read the same file |
+| `elastic/loader/car_projection.json` | the Elastic loader projects rows by it (the header, each object, and the relationship, inferred-node and content-node rows), and the `logs-car@*` templates under `elastic/` are rendered from it |
 
 A generated file is never edited: `--check` runs in `make drift` and in CI.
 
 The layers that are not in the schema yet are still written the older way,
-and are listed below: the relationship rules and rows, the identity registry,
-the superset, the JSON Schemas, and the parts of the Elastic projection that
-are not per field. Issue 158 tracks moving each one.
+and are listed below: the relationship rules, the identity registry, the
+superset, the JSON Schemas, and the parts of the Elastic projection that are
+not per column or per field. Issue 158 tracks moving each one.
 
 ## The schema
 
@@ -38,6 +40,12 @@ One module per file. The root, `byakugan.yaml`, only imports them.
 - **An object's actions are an enum** (`ProcessAction`), which its
   `car_action` is restricted to. Any other closed set of values is an enum
   too: `LinkConfidence`, for the header's `link_confidence`.
+- **A row that is not an object's is a class too**: `Relationship`,
+  `InferredNode` and `ContentNode`, in `relationships/rows.yaml`. Its
+  `car_rows` annotation is the name in its file's name
+  (`car_relationships.jsonl`), and its columns are in stored order. Each column
+  states its home and its type; the class states its data stream, its dataset
+  and how a document's id is made from its columns.
 - **A header column states its home and its type** (`ecs_field`, `es_type`),
   on the column, in `car/header.yaml`. An object may add to a column's home
   for its own rows (`ecs_also`, `ecs_fallback`, `ecs_note`), on the column, in
@@ -52,12 +60,16 @@ One module per file. The root, `byakugan.yaml`, only imports them.
 | annotation | on | meaning |
 | --- | --- | --- |
 | `car_object` | class | the object's name on a row and in file and stream names |
+| `car_rows` | class | for a row that is not an object's: its name in its file's name, `car_<name>.jsonl` |
 | `es_data_stream` | class | the data stream its rows are loaded into |
+| `es_dataset` | class | for a row that is not an object's: its dataset, `car.<short name>` |
+| `es_document_id`, `es_document_id_note` | class | for a row that is not an object's: how a document's id is made from its columns, and why |
 | `ecs_category` | class | its `event.category`: one value, or several separated by commas |
 | `ecs_outcome_from_field` | class | the field whose value decides `event.outcome` |
 | `ecs_field` | field | the ECS field the value goes to |
 | `ecs_fallback` | field | `true`: the value goes there only when the field that owns it is empty |
 | `ecs_also` | field | ECS fields the value is copied to as well, separated by commas |
+| `es_also_type` | column | on a column of a row that is not an object's: the Elasticsearch type of its copy |
 | `ecs_note` | field | what a reader of the projection has to know about the field |
 | `es_native` | field | `true`: ECS has no home for it, so it is kept under `car.<object>.<field>` |
 | `es_type`, `es_rationale` | field | a native field's Elasticsearch type, and why it has no ECS home. A header column states its `es_type` too |
@@ -112,9 +124,11 @@ SSOT/model/
 ├── generate.py                      the generator of the snapshots below
 ├── superset/
 │   ├── model-objects.yml            the CAR + ATT&CK object catalogue (38)
-│   ├── relationship-types.yml       the ATT&CK relationship vocabulary (243 edge-types)
-│   └── relationship-schema.yml      the relationship-instance row shape
+│   └── relationship-types.yml       the ATT&CK relationship vocabulary (243 edge-types)
 ├── relationships/
+│   ├── rows.yaml                    the relationship, inferred-node and content-node rows (source)
+│   ├── relationships.yml,           the relationship rules (hand-written data, the source of
+│   │   cascade_relationships.yml    what the engine embeds)
 │   ├── declared.yml                 the DECLARED relationship model: per object the owner-edge
 │   │                                verb per action, the special edges, the association
 │   │                                properties each edge carries — typing-tiered (exact |
@@ -152,10 +166,6 @@ these; see their own READMEs.)
 - **`relationship-types.yml`** — the 243 identified ATT&CK relationships, each a
   `source --relationship--> target` edge, grouped by source element for
   navigability. This is the cascade *vocabulary*.
-- **`relationship-schema.yml`** — the row shape of `SupersetStore.relationships`
-  (`timestamp`, `source_host`, `relationship`, `source_object`, `source_guid`,
-  `target_object`, `target_guid`, `confidence`, `method`, `class`,
-  `identity_key`, `inferred_end`, `corroborated_by` — `superset.REL_COLUMNS`).
 
 > **Identifier note.** `relationship-types.yml` uses the upstream ATT&CK
 > *data-element labels* (spaced, lower-case — e.g. `application log`), whereas
@@ -163,10 +173,11 @@ these; see their own READMEs.)
 > (underscored — e.g. `application_log`). They correspond one-to-one but are
 > **not string-identical**, so don't join the two files on the raw label.
 
-`relationship-schema.yml` is the row shape of `SupersetStore.relationships`
-(`go/internal/superset`'s `REL_COLUMNS`) — the engine holds this collection in
-memory for the duration of a build and writes only `car_relationships.jsonl`;
-there is no SQLite schema to snapshot any more (the `sql/` directory that used
+The row shape of a relationship is not a snapshot here: it is the schema's
+`Relationship` row ([`relationships/rows.yaml`](relationships/rows.yaml)),
+which the engine's column list is generated from. The engine holds the
+relationships in memory for the duration of a build and writes only
+`car_relationships.jsonl`; there is no SQLite schema to snapshot any more (the `sql/` directory that used
 to hold `car.sql`/`superset.sql` dumps of the old per-source SQLite stores is
 gone — Byakugan is an elastic engine now, and the materialised JSONL tree is
 its only on-disk product; see [docs/Architecture.md](../../docs/Architecture.md)).
@@ -223,13 +234,14 @@ its version. See `docs/CAR-Pipeline.md` §7.1.
 
 ### `projection/` — the hand-authored CAR → ECS boundary contract
 
-How the model lands in ECS 8.x. Where each header **column** and each
-**field** of an object goes is written on it, in the schema (`car/header.yaml`,
-`car/objects/`). What is written here by hand is the rest: the conventions
+How the model lands in ECS 8.x. Where each **column** of the header, each
+**field** of an object and each column of a relationship, an inferred node or
+a content node goes is written on it, in the schema (`car/header.yaml`,
+`car/objects/`, `relationships/rows.yaml`). What is written here by hand is
+the rest: the conventions
 (`conventions.yml`: the data streams, the constants, the custom namespace, the
-rules), the relationship, inferred and content rows (`relationships.yml`,
-`inferred.yml`, `content.yml`) and the type of each ECS path
-(`ecs_types.yml`). `validate.py` holds it all to the model (a field without a
+rules), the relationship lookup index (`rel_lookup.yml`) and the type of each
+ECS path (`ecs_types.yml`). `validate.py` holds it all to the model (a field without a
 decision fails), and it is **rendered** by `render_elastic.py` into the repo-root
 [`elastic/`](../../elastic/README.md) config tree — the `logs-car.*`
 component/index templates and the Byakugan Kibana space — which is the

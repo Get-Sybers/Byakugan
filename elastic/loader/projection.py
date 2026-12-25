@@ -1,9 +1,10 @@
 """The CAR->ECS forward projector: a `car_<object>.jsonl` / `car_relationships.jsonl`
-/ `car_inferred.jsonl` row -> its Elasticsearch document, per the hand-authored
-contract in `SSOT/model/projection/` (conventions.yml + objects/<object>.yml (13) +
-relationships.yml + inferred.yml + ecs_types.yml — read those first; this
-module is deliberately silent on WHY a field lands where it does, since the
-contract already says so at length).
+/ `car_inferred.jsonl` row -> its Elasticsearch document, per the contract: where
+each column and field goes is written in the schema (`SSOT/model/`, read here as
+the generated `car_projection.json`), and the rest is hand-authored in
+`SSOT/model/projection/` (conventions.yml + ecs_types.yml + rel_lookup.yml) —
+read those first; this module is deliberately silent on WHY a field lands where
+it does, since the contract already says so at length).
 
 Pure and import-light (stdlib + pyyaml only, like the contract's own
 validate.py/render_elastic.py) so `elastic.loader.load` — and any other
@@ -84,7 +85,7 @@ import re
 
 import yaml
 
-from SSOT.utils.tree import parse_ts, projection_header, projection_objects
+from SSOT.utils.tree import parse_ts, projection_header, projection_objects, projection_rows
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(os.path.dirname(_HERE))
@@ -93,9 +94,6 @@ MODEL_DIR = os.path.join(_ROOT, "SSOT", "model", "projection")
 # what `byakugan load --setup` PUTs / imports
 ELASTIC_DIR = os.path.join(_ROOT, "elastic")
 CONVENTIONS_PATH = os.path.join(MODEL_DIR, "conventions.yml")
-RELATIONSHIPS_PATH = os.path.join(MODEL_DIR, "relationships.yml")
-INFERRED_PATH = os.path.join(MODEL_DIR, "inferred.yml")
-CONTENT_PATH = os.path.join(MODEL_DIR, "content.yml")
 REL_LOOKUP_PATH = os.path.join(MODEL_DIR, "rel_lookup.yml")
 ECS_TYPES_PATH = os.path.join(MODEL_DIR, "ecs_types.yml")
 
@@ -310,7 +308,7 @@ _DERIVED_TRANSFORMS = {
 
 # --------------------------------------------------------------------------- #
 # document_id: one shared sha1 helper (conventions.yml data_stream.document_id
-# / relationships.yml document_id — inferred.yml's is the bare node_id, no
+# / the relationship projection document_id — the inferred-node projection's is the bare node_id, no
 # hash: see project_inferred).
 # --------------------------------------------------------------------------- #
 _RECIPE_SHA1 = re.compile(r"^sha1\((.*)\)$")
@@ -338,7 +336,7 @@ def _object_document_id(recipe: str, row: dict, name: str) -> str:
     component is a plain row field, `timestamp` included — the RAW verbatim
     string (row["timestamp"], the same value car.timestamp keeps), not the
     normalised @timestamp: an id must reproduce from the exact bytes it was
-    minted from (the same principle relationships.yml's own note states for
+    minted from (the same principle the relationship projection's own note states for
     its own timestamp component)."""
     parts = [name if c == "<object>" else row.get(c) for c in _recipe_components(recipe)]
     return sha1_id(*parts)
@@ -349,8 +347,9 @@ def _edge_document_id(recipe: str, row: dict) -> str:
 
 
 # --------------------------------------------------------------------------- #
-# Contract loading: conventions.yml + objects/*.yml (13) + relationships.yml
-# + inferred.yml + ecs_types.yml, compiled once into the small per-stream
+# Contract loading: conventions.yml + ecs_types.yml + what the schema generates
+# (the header, the 13 objects, the relationship, inferred-node and content-node
+# rows: car_projection.json), compiled once into the small per-stream
 # plans _apply_object_fields / _project_edge actually walk. Cached — the
 # contract is read-only process-wide (mirrors carmodel.load()'s own caching).
 # --------------------------------------------------------------------------- #
@@ -389,19 +388,26 @@ def _compile_object(doc: dict, ecs_types: dict) -> dict:
            "event_defaults": doc.get("event_defaults") or {}}
 
 
-def _compile_edge(doc: dict) -> dict:
-    """relationships.yml / inferred.yml -> {"constants", "fields", "document_id"}.
-    Unlike objects/*.yml, every entry already carries an explicit `ecs:` +
-    `type:` (+ optional `also:`/`also_type:`) — no fallback groups, no
-    `native: true`, no per-object variation — so there is nothing to resolve
-    beyond defaulting a missing `type:` to keyword (validate.py allows that
-    when the path resolves via ecs_types.yml instead; every entry in both
-    files declares `type:` explicitly today, but this stays honest either way)."""
+def stream_constants(constants: dict, dataset: str) -> dict:
+    """conventions.yml's constants, for a stream that is not an object's: the
+    same values with the stream's own dataset, and no car.object (a
+    relationship or a node is not a CAR object). They are written once, there."""
+    return {path: (val.replace("car.<object>", dataset) if isinstance(val, str) else val)
+            for path, val in constants.items() if path != "car.object"}
+
+
+def _compile_edge(doc: dict, constants: dict) -> dict:
+    """The projection of a relationship, an inferred node or a content node
+    (generated from SSOT/model/relationships/rows.yaml) -> {"constants",
+    "fields", "document_id"}. Unlike an object's, every entry carries an
+    explicit `ecs:` + `type:` (+ optional `also:`/`also_type:`) — no fallback
+    groups, no `native: true`, no per-object variation — so there is nothing
+    to resolve beyond defaulting a missing `type:` to keyword."""
     fields = []
     for e in doc.get("fields") or []:
         fields.append({"car": e["car"], "ecs": e["ecs"], "type": e.get("type") or "keyword",
                        "also": e.get("also"), "also_type": e.get("also_type")})
-    return {"constants": doc.get("constants") or {}, "fields": fields,
+    return {"constants": stream_constants(constants, doc["dataset"]), "fields": fields,
            "document_id": doc.get("document_id") or {}}
 
 
@@ -418,16 +424,19 @@ def load_contract() -> dict:
         return _cache
     ecs_types = (_yaml(ECS_TYPES_PATH) or {}).get("types") or {}
     objects = {name: _compile_object(doc, ecs_types) for name, doc in sorted(projection_objects().items())}
+    conventions = _yaml(CONVENTIONS_PATH)
+    constants = conventions.get("constants") or {}
+    rows = projection_rows()
     _cache = {
-        "conventions": _yaml(CONVENTIONS_PATH),
+        "conventions": conventions,
         "ecs_types": ecs_types,
         "header": projection_header(),
         "objects": objects,
-        "relationships": _compile_edge(_yaml(RELATIONSHIPS_PATH)),
-        "inferred": _compile_edge(_yaml(INFERRED_PATH)),
-        "content": _compile_edge(_yaml(CONTENT_PATH)),
+        "relationships": _compile_edge(rows["relationships"], constants),
+        "inferred": _compile_edge(rows["inferred"], constants),
+        "content": _compile_edge(rows["content"], constants),
         # the car-relationships-<ns> lookup index is a DERIVED view of the same
-        # edges relationships.yml projects (project_relationship_lookup owns the
+        # edges the relationship projection projects (project_relationship_lookup owns the
         # per-endpoint fan-out transform; the mapping is data, the transform is
         # code). Loaded raw — only `index` is read at runtime; validate.py and
         # render_elastic.py read the rest of the declared shape.
@@ -444,11 +453,11 @@ def known_objects() -> frozenset:
 
 
 # --------------------------------------------------------------------------- #
-# Constants (conventions.yml constants / relationships.yml constants /
-# inferred.yml constants): identical shape, `<object>` substituted in object
-# streams' values only — the loader-chosen `data_stream.namespace` is not
-# one of these (it comes from the caller), applied separately by each of the
-# three project_* functions.
+# Constants (conventions.yml constants; a stream that is not an object's takes
+# them through stream_constants): `<object>` substituted in object streams'
+# values only — the loader-chosen `data_stream.namespace` is not one of these
+# (it comes from the caller), applied separately by each of the three
+# project_* functions.
 # --------------------------------------------------------------------------- #
 def _apply_constants(doc: dict, constants: dict, object_name: str | None) -> None:
     for path, val in constants.items():
@@ -622,14 +631,14 @@ def _apply_event_defaults(doc: dict, plan: dict, row: dict, name: str) -> None:
 
 
 # --------------------------------------------------------------------------- #
-# relationships.yml / inferred.yml: one shared engine (both files are shaped
-# identically — see _compile_edge). Every field entry already names its own
+# The relationship, inferred-node and content-node projections: one shared
+# engine (all three are shaped identically — see _compile_edge). Every field entry already names its own
 # `type:` and, where it has one, an `also_type:` that may legitimately DIFFER
 # from the primary's — the timestamp/first_seen fields' `also:` (car.rel.
 # timestamp keyword, car.inferred.first_seen date) is exactly this: when the
 # types differ the also: copy takes the RAW value (the verbatim
-# id-reproducibility companion relationships.yml documents); when they match
-# (inferred.yml's first_seen, both date) it takes the SAME coerced value as
+# id-reproducibility companion the relationship projection documents); when they match
+# (the inferred-node projection's first_seen, both date) it takes the SAME coerced value as
 # the primary — one rule covers both, faithfully, with no special-casing.
 # --------------------------------------------------------------------------- #
 def _project_edge(row: dict, namespace: str, plan: dict) -> dict | None:
@@ -770,7 +779,7 @@ def project_inferred(row: dict, namespace: str):
     the `inferred_node` table: `corroborated_by`/`properties` JSON-decoded)
     -> `(stream, doc_id, doc)`, or `None` when `row["first_seen"]` does not
     parse (SKIP_NO_TIMESTAMP). `document_id` is `node_id` verbatim — already
-    deterministic by construction (inferred.yml), never hashed."""
+    deterministic by construction (the inferred-node projection), never hashed."""
     plan = load_contract()["inferred"]
     doc = _project_edge(row, namespace, plan)
     if doc is None:
@@ -785,8 +794,8 @@ def project_content(row: dict, namespace: str):
     """A `car_content.jsonl` line (go/internal/superset CONTENT_COLUMNS — the
     content-keyed attribution nodes) -> `(stream, doc_id, doc)`, or `None`
     when `row["first_seen"]` does not parse (SKIP_NO_TIMESTAMP — see
-    content.yml). `document_id` is `node_id` verbatim: deterministic by
-    content (content.yml), never hashed; GLOBAL, so a re-load or a second
+    the content-node projection). `document_id` is `node_id` verbatim: deterministic by
+    content (the content-node projection), never hashed; GLOBAL, so a re-load or a second
     source carrying the same content overwrites, last write wins."""
     plan = load_contract()["content"]
     doc = _project_edge(row, namespace, plan)
