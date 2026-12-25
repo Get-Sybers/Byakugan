@@ -95,6 +95,7 @@ classes:
         - range: string
         annotations:
           ecs_field: process.pid
+          es_type: long
       ppid:
         description: The process ID of the process’s parent or the service, represented in decimal notation.
           In the parent process, this will be the pid field.
@@ -106,6 +107,7 @@ classes:
         - range: string
         annotations:
           ecs_field: process.parent.pid
+          es_type: long
       uid:
         description: The ID of SID of the user who acted on the service
         examples:

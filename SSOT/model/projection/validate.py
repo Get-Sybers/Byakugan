@@ -26,14 +26,13 @@ drift is a non-zero exit:
     object (and only those); outcome sources name real actions / fields;
   * `derived:` entries build from real header / object fields.
 
-The projections of the relationship, inferred-node and content-node rows and
-ecs_types.yml (the non-keyword mapping-type overrides) are checked too, on
-their own terms (validate_edges):
+The projections of the relationship, inferred-node and content-node rows are
+checked too, on their own terms (validate_edges):
 
   * their `fields:` cover exactly the row's columns, as the model has them —
     no duplicate, no unknown key, no column left unprojected;
-  * every field entry names an `ecs:` target and a `type:` (or an
-    `ecs_types.yml` match) — `also:`/`also_type:` come in pairs;
+  * every field entry names an `ecs:` target and a `type:` — `also:`/`also_type:`
+    come in pairs;
   * `document_id.recipe` names only real source columns; conventions.yml's
     `constants:` carries the data_stream identity every stream is stamped
     with (event.kind/module/dataset, data_stream.type/dataset, ecs.version);
@@ -42,8 +41,9 @@ their own terms (validate_edges):
     index.mode=lookup, join keys that are ECS-shaped AND mapped, each field a
     path+type, and a document_id recipe over the relationship columns + its
     declared synthetics;
-  * every ecs_types.yml path is ECS- or car.*-shaped, and every non-keyword
-    override is actually used by some contract file — no dead overrides.
+
+The type of a path is the `es_type` its field states in the schema; the build
+(SSOT/utils/generator/build.py) holds one path to one type.
 
 Dependencies: pyyaml only.
 
@@ -67,7 +67,6 @@ GO_MODEL_PATH = os.path.join(REPO_ROOT, "go", "internal", "carmodel", "car_model
 PROJECTION_PATH = os.path.join(REPO_ROOT, "elastic", "loader", "car_projection.json")
 CONVENTIONS_PATH = os.path.join(HERE, "conventions.yml")
 REL_LOOKUP_PATH = os.path.join(HERE, "rel_lookup.yml")
-ECS_TYPES_PATH = os.path.join(HERE, "ecs_types.yml")
 
 # ECS 8.x top-level field sets (+ the base fields). A cheap guard against
 # typos (`proccess.name`) — the full ECS schema is deliberately not vendored.
@@ -329,7 +328,7 @@ def _validate_edge_fields(where: str, doc: dict, columns: list[str], ecs_types: 
             used_paths.add(str(e["ecs"]))
         if e.get("type") not in NATIVE_TYPES and str(e.get("ecs")) not in ecs_types:
             errors.append(f"{ew}: needs a type: (one of {sorted(NATIVE_TYPES)}) — every field entry "
-                          "here carries its own type explicitly (or resolves via ecs_types.yml)")
+                          "here carries its own type explicitly")
         also = e.get("also")
         if also is None:
             if "also_type" in e:
@@ -448,59 +447,6 @@ def _validate_rel_lookup(where: str, doc: dict, rel_columns: list[str], errors: 
         errors.append(f"{where} document_id: needs a note:")
 
 
-def _collect_used_ecs_paths(conventions: dict, header: dict, objects: dict[str, dict],
-                            rel_doc: dict, inferred_doc: dict,
-                            content_doc: dict | None = None) -> set[str]:
-    """Every ECS/car.* target path any contract file actually names — what
-    ecs_types.yml's dead-override check treats as 'used'."""
-    used: set[str] = set()
-    for entry in (header or {}).values():
-        if not isinstance(entry, dict):
-            continue
-        if "ecs" in entry:
-            used.add(str(entry["ecs"]))
-        used.update(str(a) for a in entry.get("also") or [])
-        for override in (entry.get("per_object") or {}).values():
-            used.update(str(a) for a in (override or {}).get("also") or [])
-    used.update(conventions.get("custom_namespace") or {})
-    for doc in objects.values():
-        for e in doc.get("fields") or []:
-            if not isinstance(e, dict):
-                continue
-            if "ecs" in e:
-                used.add(str(e["ecs"]))
-            used.update(str(a) for a in e.get("also") or [])
-        for d in doc.get("derived") or []:
-            if isinstance(d, dict) and d.get("ecs"):
-                used.add(str(d["ecs"]))
-    for doc in (rel_doc, inferred_doc, content_doc):
-        for e in (doc or {}).get("fields") or []:
-            if not isinstance(e, dict):
-                continue
-            if "ecs" in e:
-                used.add(str(e["ecs"]))
-            if e.get("also"):
-                used.add(str(e["also"]))
-    return used
-
-
-def _validate_ecs_types(ecs_types: dict, used_paths: set[str], errors: list[str]) -> None:
-    for path, spec in ecs_types.items():
-        where = f"ecs_types.yml types.{path}"
-        if path != "@timestamp" and not ECS_PATH.match(str(path)):
-            errors.append(f"{where}: {path!r} is not an ECS- or car.*-shaped field path")
-        else:
-            root = str(path).split(".", 1)[0]
-            if path != "@timestamp" and root != CUSTOM_ROOT and root not in ECS_TOP_LEVEL:
-                errors.append(f"{where}: '{root}' is neither an ECS 8.x top-level field set nor '{CUSTOM_ROOT}'")
-        if not isinstance(spec, dict) or spec.get("type") not in NATIVE_TYPES:
-            errors.append(f"{where}: needs type: one of {sorted(NATIVE_TYPES)}")
-            continue
-        if spec["type"] != "keyword" and path not in used_paths:
-            errors.append(f"{where}: type override '{spec['type']}' is not used by any contract file "
-                          "(the schema's header, objects and rows, conventions.yml) — dead override")
-
-
 def load_row_columns() -> dict[str, list[str]]:
     """The columns, in stored order, of the rows that are not an object's, as
     generated from the schema (go/internal/carmodel/car_model.json):
@@ -510,17 +456,18 @@ def load_row_columns() -> dict[str, list[str]]:
 
 def load_edge_docs() -> tuple[dict, dict, dict, dict, dict]:
     """(the relationship, inferred-node and content-node projections, as
-    generated from the schema; rel_lookup.yml; ecs_types.yml {path: {type, note}})."""
-    ecs_types = (_load(ECS_TYPES_PATH) or {}).get("types") or {}
-    rows = _generated(PROJECTION_PATH)["rows"]
+    generated from the schema; rel_lookup.yml; the generated table of types,
+    {path: {type}})."""
+    generated = _generated(PROJECTION_PATH)
+    ecs_types = generated["ecs_types"]
+    rows = generated["rows"]
     return (rows["relationships"], rows["inferred"], rows["content"], _load(REL_LOOKUP_PATH), ecs_types)
 
 
-def validate_edges(conventions: dict, header: dict, objects: dict[str, dict], rel_doc: dict,
-                   inferred_doc: dict, content_doc: dict, rel_lookup_doc: dict,
-                   ecs_types: dict) -> list[str]:
+def validate_edges(conventions: dict, rel_doc: dict, inferred_doc: dict, content_doc: dict,
+                   rel_lookup_doc: dict, ecs_types: dict) -> list[str]:
     """Every problem of the relationship, inferred-node and content-node
-    projections, rel_lookup.yml and ecs_types.yml; [] means in step. Kept
+    projections and rel_lookup.yml; [] means in step. Kept
     separate from validate() (which stays exactly the objects <-> CAR-model
     check it always was) so neither check's signature or behaviour disturbs
     the other."""
@@ -535,9 +482,6 @@ def validate_edges(conventions: dict, header: dict, objects: dict[str, dict], re
     _validate_edge("content rows", content_doc, "content", "logs-car.content-*", "car.content",
                   columns["content"], ecs_types, errors, used_paths)
     _validate_rel_lookup("rel_lookup.yml", rel_lookup_doc, columns["relationships"], errors)
-    used_paths |= _collect_used_ecs_paths(conventions, header, objects, rel_doc, inferred_doc,
-                                          content_doc)
-    _validate_ecs_types(ecs_types, used_paths, errors)
     return errors
 
 
@@ -587,8 +531,7 @@ def main() -> int:
     conventions, header, objects = load_contract()
     rel_doc, inferred_doc, content_doc, rel_lookup_doc, ecs_types = load_edge_docs()
     errors = validate(car, conventions, header, objects)
-    errors += validate_edges(conventions, header, objects, rel_doc, inferred_doc, content_doc,
-                             rel_lookup_doc, ecs_types)
+    errors += validate_edges(conventions, rel_doc, inferred_doc, content_doc, rel_lookup_doc, ecs_types)
     if errors:
         print(f"car-ecs projection DRIFT: {len(errors)} problem(s)", file=sys.stderr)
         for e in errors:

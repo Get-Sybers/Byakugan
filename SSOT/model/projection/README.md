@@ -38,8 +38,6 @@ SSOT/model/projection/
 │                                  ../relationships/rows.yaml)
 ├── rel_lookup.yml                 the car-relationships LOOKUP index (one row per edge-endpoint) — a
 │                                  NATIVE-Elastic ES|QL LOOKUP JOIN layer over the relationship rows
-├── ecs_types.yml                  mapping-type overrides (date/long/ip/float/boolean) for the
-│                                  non-keyword targets the objects' fields and the rows here use
 ├── validate.py                    the drift check (pyyaml only) — exit 1 on any problem
 └── render_elastic.py              renders the repo-root elastic/ tree from the contract (pyyaml only)
                                    — --check for drift
@@ -174,12 +172,11 @@ ECS-shaped (a known ECS 8.x top-level field set — `car.*` homes must be
 `event_defaults` cover every `car_action` and only those; `derived:` sources
 exist. The same run also checks the projections of the relationship, inferred-node and content-node rows: their
 `fields:` cover exactly the exported `relationship` / `inferred_node`
-column lists (no dup, no unknown key), every entry's `type:` (or an
-`ecs_types.yml` match) is explicit, the `document_id.recipe` names real source
-columns, and `constants:` carries the data_stream identity — and it checks
-`ecs_types.yml` itself: every path is ECS- or `car.*`-shaped, and every
-non-keyword override is actually used somewhere in the contract (no dead
-overrides). It also checks `rel_lookup.yml` (the car-relationships LOOKUP-index
+column lists (no dup, no unknown key), every entry's `type:` is explicit, the
+`document_id.recipe` names real source columns, and `constants:` carries the
+data_stream identity. The type of a path is not checked here: it is the
+`es_type` its field states in the schema, and the build holds one path to one
+type. It also checks `rel_lookup.yml` (the car-relationships LOOKUP-index
 projection): `index.mode: lookup`, join keys that are ECS-shaped and mapped,
 each field a `path` + `type`, and a `document_id.recipe` over `REL_COLUMNS` plus
 its declared synthetics — while `tests/test_projection_rel_lookup.py` binds the
@@ -190,8 +187,8 @@ index would reject any drift).
 
 `render_elastic.py` (pyyaml only, like `validate.py`) renders the contract —
 what the schema generates (the header, the objects' fields, the relationship,
-inferred-node and content-node rows) + `conventions.yml` + `ecs_types.yml` +
-`rel_lookup.yml` — into the repo-root **`elastic/`** config
+inferred-node and content-node rows, the type of each path) +
+`conventions.yml` + `rel_lookup.yml` — into the repo-root **`elastic/`** config
 tree (committed output, drift-gated), laid out the way DX_DFIR's own
 `elastic/` tree is so either deployer can walk it — `byakugan load --setup`
 (from the engine's checkout or the baked image) or a stack role that deploys
@@ -204,8 +201,8 @@ such a tree verbatim:
   a query can use either name through.
 - `elastic/templates/component/logs-car@<object>.json` (13) /
   `logs-car@rel.json` / `logs-car@inferred.json` / `logs-car@content.json` —
-  one stream's own mapped fields (typed via `ecs_types.yml`, keyword by
-  default), its `native: true` fields as concrete `car.<object>.<field>`, and
+  one stream's own mapped fields (typed by the `es_type` each states in the
+  schema, keyword by default), its `native: true` fields as concrete `car.<object>.<field>`, and
   (objects only) a CAR-name alias for every mapped field — deduplicated
   against the header, which already supplies `@timestamp`, `host.name`,
   `process.entity_id`, ... Component templates are named `logs-car@<model>`,

@@ -45,6 +45,7 @@ classes:
         - range: string
         annotations:
           ecs_field: process.pid
+          es_type: long
       image_path:
         description: Path to the executable that initiated the socket event.
         examples:
@@ -81,6 +82,7 @@ classes:
         - value: 10.0.211.200
         annotations:
           ecs_field: source.ip
+          es_type: ip
           ecs_also: related.ip
           ecs_note: the local end.
       local_port:
@@ -94,6 +96,7 @@ classes:
         - range: string
         annotations:
           ecs_field: source.port
+          es_type: long
       remote_port:
         description: Port number on which the socket is bound at the remote end.
         examples:
@@ -104,12 +107,14 @@ classes:
         - range: string
         annotations:
           ecs_field: destination.port
+          es_type: long
       remote_address:
         description: IP address with which the socket is communicating on the remote end.
         examples:
         - value: 199.121.21.20
         annotations:
           ecs_field: destination.ip
+          es_type: ip
           ecs_also: related.ip
           ecs_note: the remote end.
       local_path:

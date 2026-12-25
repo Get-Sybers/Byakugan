@@ -42,6 +42,7 @@ classes:
         - value: 192.168.1.5
         annotations:
           ecs_field: destination.ip
+          es_type: ip
           ecs_also: related.ip
           ecs_note: remote/RDP sessions only.
       dest_port:
@@ -54,6 +55,7 @@ classes:
         - range: string
         annotations:
           ecs_field: destination.port
+          es_type: long
       hostname:
         description: The hostname of the host, without the domain.
         examples:
@@ -77,6 +79,7 @@ classes:
         - value: 10.0.0.54
         annotations:
           ecs_field: source.ip
+          es_type: ip
           ecs_also: related.ip
           ecs_note: remote/RDP sessions only.
       src_port:
@@ -89,6 +92,7 @@ classes:
         - range: string
         annotations:
           ecs_field: source.port
+          es_type: long
       user:
         description: The user affiliated with the session. May be a local, domain or SYSTEM user.
         examples:

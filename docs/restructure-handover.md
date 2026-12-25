@@ -252,6 +252,11 @@ Things to know:
   before the file was deleted, and every relationship and node the engine
   builds in the tests (about 3,900) is valid against the schema. The
   constants a stream is stamped with are written once, in `conventions.yml`.
+- **The Elasticsearch type of a field is on the field** (`es_type`), where
+  its home is not a keyword. The hand-written table by ECS path
+  (`projection/ecs_types.yml`) is gone: the table the loader and the renderer
+  look types up in is generated, and was compared with the hand-written one
+  before that was deleted. The build holds one path to one type.
 - **MITRE is upstream, not the source.** `build_data_model.py` still reads
   the pinned files, for the superset, and `tests/test_schema.py` fails when
   the schema's objects, fields or actions differ from them.

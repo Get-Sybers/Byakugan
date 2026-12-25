@@ -120,6 +120,13 @@ All notable changes are documented here, following
     `projection/validate.py`; `tests/test_projection_rel_drift.py`, which
     only compared the copies; and the generated snapshot
     `SSOT/model/superset/relationship-schema.yml`, which nothing read.
+- **The Elasticsearch type of a field is on the field**, in the schema
+  (`es_type`), where its home is not a keyword: 48 fields. It was a separate
+  hand-written table by ECS path. The table the loader and the renderer look
+  types up in is generated (`car_projection.json`, `ecs_types`), and the build
+  holds one path to one type. The templates' mappings are unchanged.
+  - Deleted: `SSOT/model/projection/ecs_types.yml`, and the validator's checks
+    that existed only for it.
 - **`byakugan/` is deleted: the engine is Go.** The 16 Python engine
   modules, the package's own two files and its 20 links are gone. The
   command is the Go binary `go/bin/byakugan`; `python -m byakugan` and the

@@ -112,6 +112,7 @@ classes:
         - range: string
         annotations:
           ecs_field: process.pid
+          es_type: long
           ecs_note: the process that loaded/unloaded the driver, when the source names one (Sysmon 6 does
             not).
       signature_valid:
@@ -125,6 +126,7 @@ classes:
         - range: string
         annotations:
           ecs_field: file.code_signature.valid
+          es_type: boolean
           ecs_note: boolean; only a true 'Valid' status maps to true — every other status stays in car.native
             (see mappings/sysmon.py).
 enums:

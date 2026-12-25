@@ -1933,5 +1933,76 @@
     }
    ]
   }
+ },
+ "ecs_types": {
+  "destination.bytes": {
+   "type": "long"
+  },
+  "destination.ip": {
+   "type": "ip"
+  },
+  "destination.port": {
+   "type": "long"
+  },
+  "dll.code_signature.valid": {
+   "type": "boolean"
+  },
+  "email.attachments.file.size": {
+   "type": "long"
+  },
+  "email.origination_timestamp": {
+   "type": "date"
+  },
+  "event.duration": {
+   "type": "long"
+  },
+  "event.end": {
+   "type": "date"
+  },
+  "event.start": {
+   "type": "date"
+  },
+  "file.code_signature.valid": {
+   "type": "boolean"
+  },
+  "file.created": {
+   "type": "date"
+  },
+  "http.request.body.bytes": {
+   "type": "long"
+  },
+  "http.response.body.bytes": {
+   "type": "long"
+  },
+  "http.response.status_code": {
+   "type": "long"
+  },
+  "network.packets": {
+   "type": "long"
+  },
+  "process.code_signature.valid": {
+   "type": "boolean"
+  },
+  "process.parent.pid": {
+   "type": "long"
+  },
+  "process.pid": {
+   "type": "long"
+  },
+  "process.thread.id": {
+   "type": "long"
+  },
+  "related.ip": {
+   "type": "ip"
+  },
+  "source.bytes": {
+   "type": "long"
+  },
+  "source.ip": {
+   "type": "ip"
+  },
+  "source.port": {
+   "type": "long"
+  }
  }
 }

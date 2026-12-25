@@ -60,7 +60,8 @@ VOCABULARY = {
         "es_also_type": "on a column of a row that is not an object's: the Elasticsearch type of its copy",
         "ecs_note": "what a reader of the projection has to know about this field",
         "es_native": "true: ECS has no home for it, so it is kept under `car.<object>.<field>`",
-        "es_type": "the Elasticsearch type of a native field, or of a header column",
+        "es_type": "the Elasticsearch type of the value where it goes. A field with an `ecs_field` states it "
+                   "when it is not a keyword; a native field and a column always state it",
         "es_rationale": "why a native field has no ECS home",
         "ecs_derived_field": "an ECS field that is built from this one",
         "ecs_derived_note": "how the derived field is built",
@@ -73,6 +74,10 @@ VOCABULARY = {
 }
 # What an object may add, for its own rows, to the home of a header column.
 HEADER_OVERRIDES = ("ecs_also", "ecs_fallback", "ecs_note")
+# The Elasticsearch types a value may be given, and what each says of the value itself.
+ES_TYPES = ("keyword", "text", "long", "double", "float", "boolean", "date", "ip", "flattened")
+ES_NUMBERS = ("long", "double", "float")
+KEYWORD = "keyword"
 _SNAKE = re.compile(r"^[a-z][a-z0-9_]*$")
 
 
@@ -204,8 +209,16 @@ def problems(model: Model) -> list[str]:
                 found.append(f"{where}: a field has an `ecs_field`, or is `es_native`, and not both")
             if native and not (a.get("es_type") and a.get("es_rationale")):
                 found.append(f"{where}: a native field states its `es_type` and its `es_rationale`")
-            if not native and (a.get("es_type") or a.get("es_rationale")):
-                found.append(f"{where}: `es_type` and `es_rationale` are for native fields")
+            if not native and a.get("es_rationale"):
+                found.append(f"{where}: `es_rationale` is for native fields")
+            if not native and a.get("es_type") == KEYWORD:
+                found.append(f"{where}: a keyword is what a field is when it states no `es_type`: leave it out")
+            # a number or a truth value arrives as one or as text, by its source: the field says so
+            kinds = {str(option.range) for option in slot.any_of or []}
+            if a.get("es_type") in ES_NUMBERS and not kinds & {"integer", "float"}:
+                found.append(f"{where}: its `es_type` is a number, so it is `any_of` a number and a string")
+            if a.get("es_type") == "boolean" and "boolean" not in kinds:
+                found.append(f"{where}: its `es_type` is boolean, so it is `any_of` a boolean and a string")
             if native and (a.get("ecs_also") or a.get("ecs_fallback")):
                 found.append(f"{where}: `ecs_also` and `ecs_fallback` are for fields with an `ecs_field`")
         for name in model.header:
@@ -246,7 +259,72 @@ def problems(model: Model) -> list[str]:
             for key in sorted(set(a) - {"ecs_field", "es_type", "ecs_also", "es_also_type", "ecs_note"}):
                 if key in VOCABULARY["slot"]:
                     found.append(f"{where}: `{key}` is not for a column of a row that is not an object's")
+    for where, es_type in _stated_types(model):
+        if es_type not in ES_TYPES:
+            found.append(f"{where}: `es_type` {es_type} is not one of {', '.join(ES_TYPES)}")
+    for path, types in sorted(_path_types(model).items()):
+        if len(types) > 1:
+            said = "; ".join(f"{t} ({', '.join(sorted(where))})" for t, where in sorted(types.items()))
+            found.append(f"{path}: one field in Elasticsearch has one type, and this one is given several: {said}")
     return found
+
+
+def _stated_types(model: Model):
+    """(where, type) for every `es_type` and `es_also_type` the schema states."""
+    classes = [HEADER_CLASS] + list(model.objects.values()) + list(model.rows.values())
+    for cname in classes:
+        for fname, slot in model.view.get_class(cname).attributes.items():
+            a = _annotations(slot)
+            for key in ("es_type", "es_also_type"):
+                if a.get(key):
+                    yield f"{cname}.{fname}", str(a[key])
+
+
+def _path_types(model: Model) -> dict[str, dict[str, set[str]]]:
+    """{path in Elasticsearch: {type: the fields that give it that type}}, over every home and
+    every copy the schema names. A field's home has its `es_type`, a keyword if it states none.
+    A copy of an object's field has the field's type; a copy of a column of a row that is not an
+    object's has its `es_also_type`; a copy of a header column is a keyword."""
+    out: dict[str, dict[str, set[str]]] = {}
+
+    def add(path, es_type, where) -> None:
+        out.setdefault(str(path), {}).setdefault(str(es_type), set()).add(where)
+
+    for name in model.header:
+        a = _annotations(model.header_slot(name))
+        if a.get("ecs_field"):
+            add(a["ecs_field"], a.get("es_type", KEYWORD), f"{HEADER_CLASS}.{name}")
+        for also in _list(a.get("ecs_also", "")):
+            add(also, KEYWORD, f"{HEADER_CLASS}.{name}")
+    for obj, cname in model.objects.items():
+        for fname, slot in model.cls(obj).attributes.items():
+            a = _annotations(slot)
+            if fname in model.header or not a.get("ecs_field"):
+                continue
+            for path in [a["ecs_field"]] + _list(a.get("ecs_also", "")):
+                add(path, a.get("es_type", KEYWORD), f"{cname}.{fname}")
+    for cname in model.rows.values():
+        for fname, slot in model.view.get_class(cname).attributes.items():
+            a = _annotations(slot)
+            if a.get("ecs_field"):
+                add(a["ecs_field"], a.get("es_type", KEYWORD), f"{cname}.{fname}")
+            if a.get("ecs_also"):
+                add(a["ecs_also"], a.get("es_also_type", KEYWORD), f"{cname}.{fname}")
+    return out
+
+
+def projection_types(model: Model) -> dict[str, dict]:
+    """The Elasticsearch type of each path an object's field goes or is copied to, where it is
+    not a keyword: {path: {"type": type}}, as the loader and the Elastic renderer look it up."""
+    out = {}
+    for obj in model.objects:
+        for fname, slot in model.cls(obj).attributes.items():
+            a = _annotations(slot)
+            if fname in model.header or not a.get("ecs_field") or a.get("es_type", KEYWORD) == KEYWORD:
+                continue
+            for path in [str(a["ecs_field"])] + _list(a.get("ecs_also", "")):
+                out[path] = {"type": str(a["es_type"])}
+    return dict(sorted(out.items()))
 
 
 def _recipe_columns(recipe: str) -> list[str]:
@@ -368,7 +446,8 @@ def projection(model: Model) -> str:
     doc = {"generated_by": GENERATED_BY,
            "header": projection_header(model),
            "objects": {obj: projection_object(model, obj) for obj in model.objects},
-           "rows": {rows: projection_rows(model, rows) for rows in model.rows}}
+           "rows": {rows: projection_rows(model, rows) for rows in model.rows},
+           "ecs_types": projection_types(model)}
     return json.dumps(doc, indent=1, ensure_ascii=False) + "\n"
 
 

@@ -4,9 +4,9 @@
 The schema decides where the header's columns, each object's fields and the
 columns of the relationship, inferred-node and content-node rows go
 (SSOT/model/car/, SSOT/model/relationships/rows.yaml, generated into
-elastic/loader/car_projection.json), and conventions.yml + ecs_types.yml +
-rel_lookup.yml (this directory, SSOT/model/projection/) decide the rest of the
-projection; this renders that DECISION into Byakugan's Elastic config tree —
+elastic/loader/car_projection.json, with the type of each path), and
+conventions.yml + rel_lookup.yml (this directory, SSOT/model/projection/)
+decide the rest of the projection; this renders that DECISION into Byakugan's Elastic config tree —
 the same configuration-as-data shape DX_DFIR's own elastic/ tree uses
 (templates/component, templates/index, dashboards/<space>/), committed output:
 
@@ -60,7 +60,6 @@ CONVENTIONS_PATH = os.path.join(HERE, "conventions.yml")
 # each object's projection, generated from the schema (python -m SSOT.utils.generator.build)
 PROJECTION_PATH = os.path.join(REPO_ROOT, "elastic", "loader", "car_projection.json")
 REL_LOOKUP_PATH = os.path.join(HERE, "rel_lookup.yml")
-ECS_TYPES_PATH = os.path.join(HERE, "ecs_types.yml")
 ELASTIC_DIR = os.path.join(REPO_ROOT, "elastic")
 # the subtrees of elastic/ this renderer OWNS (written, drift-checked, orphans
 # refused); anything else under elastic/ (its README.md) is hand-written
@@ -111,7 +110,7 @@ def _nest(flat: dict[str, dict]) -> dict:
 
 
 def _ecs_type(path: str, ecs_types: dict) -> str:
-    """A target path's mapping type: ecs_types.yml's override, else keyword
+    """A target path's mapping type: the `es_type` its field states in the schema, else keyword
     (ECS's own default, and the honest fallback for anything this contract
     does not positively know to be a date/long/ip/float/boolean)."""
     return (ecs_types.get(path) or {}).get("type", "keyword")
@@ -126,7 +125,7 @@ def _component_meta(contract: dict, extra_sources: list[str]) -> dict:
         "source": ["SSOT/model/projection/conventions.yml", *extra_sources],
         "generated_by": "python SSOT/model/projection/render_elastic.py",
         "recompute_on": ("any change to the schema (SSOT/model/car/, SSOT/model/relationships/rows.yaml) or to "
-                         "the projection (conventions.yml, ecs_types.yml, rel_lookup.yml)"),
+                         "the projection (conventions.yml, rel_lookup.yml)"),
     }
 
 
@@ -151,7 +150,8 @@ def header_targets(header: dict, constants: dict, ecs_types: dict) -> tuple[dict
     header component.
 
     Concrete: each column's home, with the type the schema states; its copies,
-    and the copies an object adds for its own rows (typed by ecs_types.yml);
+    and the copies an object adds for its own rows (keywords, unless an
+    object's field gives the path another type);
     the constants (a data_stream.* field is a constant_keyword, as in every
     Elastic data stream; the others vary by stream, so they are keywords); and
     what the loader stamps.
@@ -204,7 +204,7 @@ def object_targets(name: str, doc: dict, ecs_types: dict,
                    header_paths: set[str]) -> tuple[dict, dict, list[str]]:
     """(concrete {path: spec}, aliases {car.<object>.<field>: target ecs path},
     warnings) for one objects/<object>.yml — every mapped entry's primary home
-    + also: copies + derived: targets (typed via ecs_types.yml), every native:
+    + also: copies + derived: targets (typed by the schema's fields), every native:
     true entry as its own concrete car.<object>.<field>, and a CAR-name alias
     for every mapped entry. Anything already concrete on the header is
     dropped (composed_of already supplies it — see logs-car@header.json)."""
@@ -266,7 +266,7 @@ def render_object_component(name: str, doc: dict, ecs_types: dict, header_paths:
 
 # --------------------------------------------------------------------------- #
 # The relationship, inferred-node and content-node component templates —
-# every column states its own type in the schema (no ecs_types.yml lookup).
+# every column states its own type in the schema.
 # --------------------------------------------------------------------------- #
 def render_edge_component(doc: dict, header_paths: set[str], contract: dict,
                           source_path: str) -> dict:
@@ -522,7 +522,7 @@ def render_all() -> tuple[dict[str, str], list[str]]:
     objects: dict[str, dict] = dict(sorted(generated["objects"].items()))
     relationships, inferred, content = (generated["rows"][name] for name in ("relationships", "inferred", "content"))
     rel_lookup = _load(REL_LOOKUP_PATH)
-    ecs_types = (_load(ECS_TYPES_PATH) or {}).get("types") or {}
+    ecs_types: dict[str, dict] = generated["ecs_types"]
 
     files: dict[str, str] = {}
     warnings: list[str] = []
@@ -531,7 +531,7 @@ def render_all() -> tuple[dict[str, str], list[str]]:
     files[f"templates/component/{HEADER_COMPONENT}.json"] = _dump_json(header_body)
 
     for name, doc in objects.items():
-        extra_sources = [f"SSOT/model/car/objects/{name}.yaml", "SSOT/model/projection/ecs_types.yml"]
+        extra_sources = [f"SSOT/model/car/objects/{name}.yaml"]
         body, w = render_object_component(name, doc, ecs_types, header_paths, contract, extra_sources)
         warnings += w
         files[f"templates/component/logs-car@{name}.json"] = _dump_json(body)

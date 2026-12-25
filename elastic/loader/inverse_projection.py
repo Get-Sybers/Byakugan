@@ -72,7 +72,7 @@ this module does not attempt to undo:
      CONSTRUCTION: the fixture never gives a primary/fallback pair of one
      object the identical value.
   2. A CAR value for a TYPED ECS target (date/long/float/boolean/ip —
-     ecs_types.yml's five coercion buckets) whose JSON TYPE differs from its
+     the five coercion buckets the schema's fields state) whose JSON TYPE differs from its
      coerced form (e.g. a pid supplied as the STRING "4536" rather than the
      int 4536, or a timestamp not already in `@timestamp`'s own canonical
      'Z'-suffixed rendering) loses that original representation the moment

@@ -54,6 +54,11 @@ One module per file. The root, `byakugan.yaml`, only imports them.
 - **Values are as the source gives them.** A number or a truth value arrives
   as one from some sources and as text from others, so such a field is
   `any_of` the two. Every other field is text.
+- **A field states the Elasticsearch type of its home** (`es_type`) when it is
+  not a keyword: a `long`, a `date`, an `ip`, a `boolean`. A copy of the value
+  (`ecs_also`) has the same type. The build holds one path to one type,
+  whichever fields go there, and a field whose type is a number or a boolean
+  to being `any_of` one and a string.
 - **What a target needs to know is an annotation** with that target's prefix.
   This is the whole vocabulary, and the build fails on any other key:
 
@@ -72,7 +77,8 @@ One module per file. The root, `byakugan.yaml`, only imports them.
 | `es_also_type` | column | on a column of a row that is not an object's: the Elasticsearch type of its copy |
 | `ecs_note` | field | what a reader of the projection has to know about the field |
 | `es_native` | field | `true`: ECS has no home for it, so it is kept under `car.<object>.<field>` |
-| `es_type`, `es_rationale` | field | a native field's Elasticsearch type, and why it has no ECS home. A header column states its `es_type` too |
+| `es_type` | field or column | the Elasticsearch type of the value where it goes. A field with an `ecs_field` states it when it is not a keyword; a native field and a column always state it |
+| `es_rationale` | field | why a native field has no ECS home |
 | `ecs_derived_field`, `ecs_derived_note` | field | an ECS field that is built from this one, and how |
 | `ecs_event_type` | action | the `event.type` of a row with this action |
 | `ecs_event_outcome` | action | the `event.outcome` of a row with this action |
@@ -240,8 +246,7 @@ a content node goes is written on it, in the schema (`car/header.yaml`,
 `car/objects/`, `relationships/rows.yaml`). What is written here by hand is
 the rest: the conventions
 (`conventions.yml`: the data streams, the constants, the custom namespace, the
-rules), the relationship lookup index (`rel_lookup.yml`) and the type of each
-ECS path (`ecs_types.yml`). `validate.py` holds it all to the model (a field without a
+rules) and the relationship lookup index (`rel_lookup.yml`). `validate.py` holds it all to the model (a field without a
 decision fails), and it is **rendered** by `render_elastic.py` into the repo-root
 [`elastic/`](../../elastic/README.md) config tree — the `logs-car.*`
 component/index templates and the Byakugan Kibana space — which is the

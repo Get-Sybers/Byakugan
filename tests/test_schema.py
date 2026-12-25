@@ -103,11 +103,35 @@ def test_the_schema_keeps_its_own_rules(tmp_path):
                          "          ecs_also: process.entity_id\n",
                          "          ecs_also: process.entity_id\n          ecs_field: event.code\n")
     assert len(found) == 1 and found[0].startswith("Process.guid: an object may add") and "`ecs_field`" in found[0]
+    # one path in Elasticsearch has one type, whichever field goes there
+    found = _broken_copy(tmp_path, "car/objects/flow.yaml",
+                         "          ecs_field: source.port\n          es_type: long\n",
+                         "          ecs_field: source.port\n          es_type: ip\n")
+    assert len(found) == 1 and found[0].startswith("source.port: one field in Elasticsearch has one type"), found
+    assert "ip (Flow.src_port)" in found[0] and "long (" in found[0]
+    # a field that is a number where it goes says that it arrives as a number or as text
+    found = _broken_copy(tmp_path, "car/objects/process.yaml",
+                         "          ecs_field: process.command_line\n",
+                         "          ecs_field: process.command_line\n          es_type: long\n")
+    assert "Process.command_line: its `es_type` is a number, so it is `any_of` a number and a string" in found
+    assert len(found) == 2      # and the service object's command line goes to the same path, as a keyword
     # a document id is made from columns the row has
     assert _broken_copy(tmp_path, "relationships/rows.yaml",
                         "      es_document_id: sha1(source_host | source_guid |",
                         "      es_document_id: sha1(source_host | no_such_column | source_guid |") == [
         "Relationship: `es_document_id` names no_such_column, which is not one of its columns"]
+
+
+def test_the_type_of_a_path_is_the_type_its_field_states():
+    """The loader and the renderer look a path's type up in a table. The table
+    is generated: a path is there because a field that goes there says so."""
+    table = tree.projection_types()
+    assert table["process.pid"] == {"type": "long"} and table["source.ip"] == {"type": "ip"}
+    assert table["related.ip"] == {"type": "ip"}                   # a copy has its field's type
+    assert "user.name" not in table and "@timestamp" not in table  # a keyword is not listed; a column states its own
+    stated = {(obj, f["car"]) for obj, doc in tree.projection_objects().items() for f in doc["fields"]
+              if "ecs" in f and f["ecs"] in table}
+    assert len(stated) == 48
 
 
 def test_the_header_projection_is_the_schemas():
