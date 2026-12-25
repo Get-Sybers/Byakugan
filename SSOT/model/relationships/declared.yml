@@ -2,7 +2,7 @@
 # The DECLARED relationship model (class=declared), readable: per CAR object the
 # owner-edge verb per action, the special edges, and the association properties
 # each edge carries (facts OF the relationship — the #108 pattern). Rendered from
-# SSOT/model/relationships/cascade_relationships.yml; the engine is byakugan/superset.py.
+# SSOT/model/relationships/cascade_relationships.yml; the engine is go/internal/superset.
 # typing: exact = the (source element, verb, target element) triple exists in the
 # pinned ATT&CK catalogue (element aliasing in SSOT/model/generate.py); extension = a
 # catalogue verb applied where Byakugan's evidence is finer-grained than ATT&CK's

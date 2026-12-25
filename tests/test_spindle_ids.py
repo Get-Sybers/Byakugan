@@ -20,7 +20,6 @@ import pytest
 from byakugan import (derive, enrich, ids, mappings, pipeline, sources_model,
                             spindle, stix, store, superset)
 from go_engine import go_events, go_normalize, go_split
-from byakugan.mappings import _common
 
 _TS = "2020-09-16T13:14:30.462820Z"
 
@@ -344,7 +343,8 @@ def _sysmon(eid, data, record_id="4857"):
 
 def test_sysmon_and_evtx_guids_are_unchanged_and_never_wrapped():
     guid = "365abb72-0fa6-5cea-0000-001049b50a00"
-    assert _common.EVTX_RECORD_GUID == {"fields": ["Computer", "Channel", "EventRecordId"]}
+    # the form the registry declares for an event-log record that carries no guid of its own
+    assert spindle.externals()["evtx_record"]["form"] == {"fields": ["Computer", "Channel", "EventRecordId"]}
     proc = go_normalize("evtx_sysmon", _sysmon(1, {"ProcessGuid": guid, "ProcessId": "3836",
                                                           "Image": r"C:\x.exe"}))
     assert proc["guid"] == guid and "spindle_key" not in proc["_native"]      # raw ProcessGuid

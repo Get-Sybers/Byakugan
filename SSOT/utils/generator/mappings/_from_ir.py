@@ -43,8 +43,8 @@ def _ir_path() -> str:
     env = os.environ.get("BYAKUGAN_IR")
     if env:
         return env
-    here = os.path.dirname(os.path.abspath(__file__))          # byakugan/mappings
-    repo = os.path.dirname(os.path.dirname(here))              # repo root
+    here = os.path.dirname(os.path.realpath(__file__))         # SSOT/utils/generator/mappings
+    repo = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(here))))
     return os.path.join(repo, "go", "internal", "ir", "ir.json")
 
 

@@ -66,22 +66,41 @@ def actions(obj: str) -> list[str]:
     return model()[obj]["actions"]
 
 
+@functools.lru_cache(maxsize=None)
+def _yaml(*parts: str):
+    with open(os.path.join(MODEL, *parts), encoding="utf-8") as fh:
+        return yaml.safe_load(fh)
+
+
 def header() -> list[str]:
     """The stored header: the columns every CAR row has, in their order
-    (docs/DataModel.md, "The stored header")."""
-    return next(iter(model().values()))["header"]
+    (docs/DataModel.md, "The stored header"). The model writes it down once,
+    in the projection contract (projection/conventions.yml, `common_header`),
+    and the published object files repeat it."""
+    return list(_yaml("projection", "conventions.yml")["common_header"])
 
 
-@functools.lru_cache(maxsize=None)
-def _relationship_rules() -> dict:
-    with open(os.path.join(MODEL, "relationships", "relationships.yml"), encoding="utf-8") as fh:
-        return yaml.safe_load(fh)
+def relationship_columns() -> list[str]:
+    """The columns of a relationship row, in their order: the projection
+    contract's (projection/relationships.yml, `fields`)."""
+    return [f["car"] for f in _yaml("projection", "relationships.yml")["fields"]]
+
+
+def relationship_rules() -> dict:
+    """The relationship rules of the model as written (relationships.yml):
+    what the engine reads, through the copy generated beside its code."""
+    return _yaml("relationships", "relationships.yml")
+
+
+def cascade_rules() -> dict:
+    """The cascade's relationship verbs as written (cascade_relationships.yml)."""
+    return _yaml("relationships", "cascade_relationships.yml")
 
 
 def identity(name: str) -> dict:
     """One strong identity of the model (relationships.yml, `derived.identities`):
     what it accepts and how it is written."""
-    return _relationship_rules()["derived"]["identities"][name]
+    return relationship_rules()["derived"]["identities"][name]
 
 
 @functools.lru_cache(maxsize=None)

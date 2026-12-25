@@ -1011,11 +1011,10 @@ def render_profiles() -> dict[str, str]:
 # closed (object, action) vocabulary the classes ride.
 # --------------------------------------------------------------------------- #
 def render_row() -> str:
-    import importlib
-    store = importlib.import_module("byakugan.store")
+    from . import tree
     header_props = {name: (True if name == "native"
                            else {"type": ["string", "number", "null"]})
-                    for name in store.HEADER}
+                    for name in tree.header()}
     car_objects = sorted(
         name[:-4] for name in os.listdir(CAR_OBJECTS_DIR) if name.endswith(".yml"))
     legal = _legal_actions()

@@ -230,7 +230,7 @@ field's canonical value, `timestamp`, `owning_pid`, or `native.<key>` — the
 path convention `relationships.yml` already uses); and a **golden** sample
 (real M57-JO / dualserver values where a real row exists, a labelled
 synthetic sample otherwise). A map only names its entry
-(`"guid": _common.spindle("l2t_mft")`) and never spells fields, so registry
+(`{"spindle": "l2t_mft"}` as its guid) and never spells fields, so registry
 and maps cannot drift: `spindle.verify_registry()` holds registry ↔ maps ↔
 engine in step; `SSOT/model/spindle/identity.yml` is the resolved snapshot,
 `SSOT/model/spindle/record.yml` the spindle's shape and `SSOT/model/spindle/golden.yml`

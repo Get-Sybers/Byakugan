@@ -34,6 +34,8 @@ def test_the_model_read_is_the_model_the_engine_embeds():
     assert tree.objects() == [o["name"] for o in embedded]              # in the engine's order
     header = tree.header()
     assert header[:3] == ["timestamp", "car_action", "guid"] and header[-1] == "native" and len(header) == 11
+    columns = tree.relationship_columns()
+    assert columns[:3] == ["timestamp", "source_host", "relationship"] and "class" in columns and len(columns) == 14
     for obj in embedded:
         assert tree.object_fields(obj["name"]) == [f for f in obj["fields"] if f not in header]
         assert tree.actions(obj["name"]) == obj["actions"]

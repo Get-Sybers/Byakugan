@@ -37,7 +37,8 @@ SSOT/model/spindle/spindle.yml declares).
 """
 from __future__ import annotations
 
-from . import carmodel, mappings
+from . import build_data_model, mappings
+from .mappings import _from_ir
 
 # --- how each artefact key is DERIVED --------------------------------------
 # The owner's rule: every source must be traceable to HOW it was produced — the
@@ -354,13 +355,13 @@ def _route_patterns() -> dict[str, list[str]]:
     The ``l2t_winevt`` route key is an ADAPTER that fans one Plaso winevt/winevtx
     table out to every evtx_* map, so its patterns are attributed to each of
     them (that is the alternate derivation of the evtx family)."""
-    from . import pipeline
     out: dict[str, list[str]] = {}
-    for pattern, keys in pipeline.ROUTES:
+    evtx_maps = _from_ir.load_evtx_maps()
+    for pattern, keys in _from_ir.load_routes():   # the engine's routing table, as the IR has it
         expanded: list[str] = []
         for k in keys:
             if k == "l2t_winevt":
-                expanded.extend(pipeline.EVTX_MAPS)   # adapter fan-out
+                expanded.extend(evtx_maps)         # adapter fan-out
             else:
                 expanded.append(k)
         for k in expanded:
@@ -564,7 +565,7 @@ def verify_registry() -> list[str]:
 def validate_against_car_model() -> list[str]:
     """Every (object, action, field) a source claims must exist in the CAR data
     model. Returns human-readable problems ([] when clean)."""
-    model = carmodel.load()
+    model = build_data_model.car_model()
     problems: list[str] = []
     for key in DERIVATIONS:
         for m in build_source_doc(key)["mappings"]:

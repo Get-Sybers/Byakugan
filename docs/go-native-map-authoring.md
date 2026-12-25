@@ -14,12 +14,11 @@ this page records where the *authoring* side stands.
   golden) in `go/internal/authoring/ir_sections.go`. `byakugan-parse gen-ir`
   serialises them to the embedded `go/internal/ir/ir.json`; `gen-ir --check`
   and `ir-check` gate drift and completeness in CI.
-- **Python reads the IR.** `byakugan/mappings/` is `_from_ir.py` (decodes
-  `MAPPINGS`, the routing table and the EVTX family from `ir.json` for the
-  pipeline, `sources_model`, `spindle`, `sigma` and the tests) plus
-  `_common.py` (helpers the spindle tests use). Nothing on the Python side
-  runs a map, and `pipeline.ROUTES` / `EVTX_MAPS` are read from the IR's
-  `routes` / `evtx_maps` — the Python literals are gone.
+- **Python reads the IR.** `SSOT/utils/generator/mappings/` is `_from_ir.py`
+  (decodes `MAPPINGS`, the routing table and the EVTX family from `ir.json`
+  for the generators: `sources_model`, `spindle`, `sigma_fields`). Nothing on
+  the Python side runs a map, and the routes and the EVTX family are read
+  from the IR's `routes` / `evtx_maps` — the Python literals are gone.
 - **The spindle registry is read from the IR.** The identity rules (entries,
   positional fallback, engine-minted external forms, golden vectors) have one
   home, the `spindle` and `golden` sections of `ir_sections.go`;
