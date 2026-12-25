@@ -9,7 +9,7 @@ A Sigma rule names the fields of the event a tool recorded (`CommandLine`,
 for each object, so that is how a rule's field is resolved over CAR rows. The
 map is derived from the maps, never written by hand:
 
-    go/internal/ir/ir.json (the maps, read back by byakugan.mappings) -> go/internal/sigma/sigma_fields.json
+    go/internal/ir/ir.json (the maps, read back by SSOT.utils.generator.mappings) -> go/internal/sigma/sigma_fields.json
 
 A field like `ProcessId` lands in `pid` on a process event but in
 `owning_pid` or `src_pid` elsewhere, so the map is kept by CAR object: the
@@ -25,7 +25,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.a
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-from byakugan.mappings import MAPPINGS  # noqa: E402
+from SSOT.utils.generator.mappings import MAPPINGS  # noqa: E402
 
 TARGET = os.path.join("go", "internal", "sigma", "sigma_fields.json")
 

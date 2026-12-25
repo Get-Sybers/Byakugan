@@ -3,8 +3,9 @@ object model both repos must agree on, and the `readers.load_anamnesis_car`
 translation from Anamnesis's own `car.db` schema into this store's event
 shape. Two drift guards:
 
-  (a) the CAR object model — `byakugan.carmodel.load()` (reconstructed LIVE
-      from the pinned `SSOT/model/sources/car` submodule) vs.
+  (a) the CAR object model — the one the engine embeds
+      (`go/internal/carmodel/car_model.json`, written from the pinned
+      `SSOT/model/sources/car` submodule) vs.
       `tests/fixtures/anamnesis_car_data_model.json` (a committed COPY of
       Anamnesis's own embedded, statically-compiled copy of the same model,
       `internal/carmodel/car_data_model.json`) — must match exactly, in
@@ -145,7 +146,7 @@ def test_car_model_matches_the_anamnesis_fixture_exactly():
 
     live_objs, fixture_objs = set(live), set(fixture)
     assert live_objs == fixture_objs, (
-        "byakugan.carmodel.load() and tests/fixtures/anamnesis_car_data_model.json disagree "
+        "the engine's embedded CAR model and tests/fixtures/anamnesis_car_data_model.json disagree "
         f"on the CAR OBJECT SET — byakugan-only: {sorted(live_objs - fixture_objs)}, "
         f"fixture-only: {sorted(fixture_objs - live_objs)}. Refresh "
         "tests/fixtures/anamnesis_car_data_model.json from a current Anamnesis checkout "
@@ -164,7 +165,7 @@ def test_car_model_matches_the_anamnesis_fixture_exactly():
             problems.append(f"{obj}: ACTIONS differ — byakugan-only {sorted(la - fa)}, "
                             f"fixture-only {sorted(fa - la)}")
     assert not problems, (
-        "byakugan.carmodel.load() and the Anamnesis fixture disagree per-object:\n  "
+        "the engine's embedded CAR model and the Anamnesis fixture disagree per-object:\n  "
         + "\n  ".join(problems) +
         "\nRefresh tests/fixtures/anamnesis_car_data_model.json from a current Anamnesis "
         "checkout (internal/carmodel/car_data_model.json) — see "

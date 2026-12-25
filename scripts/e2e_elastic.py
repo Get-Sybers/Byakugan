@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The live-Elasticsearch end-to-end gate (epic #99 phase 8): the one claim
 unit tests cannot make — that a real Elasticsearch + Kibana, driven only
-through `byakugan.elastic.load`/`byakugan.timeline`'s own public surface,
+through `elastic.loader.load`/`go/internal/timeline`'s own public surface,
 actually behaves the way the projection contract and the rendered elastic/
 tree promise. `tests/test_load.py` (a stdlib `http.server` stand-in) and
 `tests/test_timeline_elastic.py` already prove the WIRE PROTOCOL against a
@@ -58,9 +58,9 @@ B-E's Elasticsearch/Kibana calls only run in CI.
 Every assertion failure prints exactly what differed (to stderr) and exits
 non-zero; success prints a compact proof summary and exits 0.
 
-Dependencies: the standard library + the `byakugan` package only (no
+Dependencies: the standard library and this repository's own Python tools (no
 `requests`, no elasticsearch client — the same stdlib-`urllib` posture as
-`byakugan.elastic.load` itself, via `byakugan.elastic.load`'s own re-exported
+`elastic.loader.load` itself, via `elastic.loader.load`'s own re-exported
 `_http` helpers).
 """
 from __future__ import annotations
@@ -74,8 +74,14 @@ import sys
 import tempfile
 import uuid
 
-from byakugan import tree
-from byakugan.elastic import load
+# The tools are modules named by their path, found from the repository's root:
+# put it on this process's path, and on the path of the tools the engine starts.
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, _ROOT)
+os.environ["PYTHONPATH"] = os.pathsep.join(p for p in (_ROOT, os.environ.get("PYTHONPATH")) if p)
+
+from SSOT.utils import tree  # noqa: E402
+from elastic.loader import load  # noqa: E402
 
 # the engine's timeline starts the Elasticsearch reader with this interpreter
 os.environ.setdefault("BYAKUGAN_PYTHON", sys.executable)
@@ -217,7 +223,7 @@ def _first_difference(path_a: str, path_b: str, label_a: str, label_b: str) -> s
 
 
 # --------------------------------------------------------------------------- #
-# HTTP: byakugan.elastic.load's own stdlib-urllib helpers (auth/TLS/request),
+# HTTP: elastic.loader.load's own stdlib-urllib helpers (auth/TLS/request),
 # re-exported off `load` — no separate client, no separate auth code path.
 # --------------------------------------------------------------------------- #
 def _get(url: str, user: str, password: str):
@@ -433,9 +439,9 @@ def step_e_timeline_bytecompare(args, car_dir: str, work_dir: str) -> None:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         prog="scripts/e2e_elastic.py",
-        description="the live-Elasticsearch end-to-end gate: a real byakugan.elastic.load push, "
+        description="the live-Elasticsearch end-to-end gate: a real elastic.loader.load push, "
                     "the CAR-name aliases, the byakugan_loader least-privilege identity, an "
-                    "idempotent re-push and a byte-identical byakugan.timeline --elastic, against "
+                    "idempotent re-push and a byte-identical go/internal/timeline --elastic, against "
                     "a real Elasticsearch + Kibana (.github/workflows/elastic-e2e.yml, in CI).")
     ap.add_argument("--es-url", default="", help="Elasticsearch base URL (e.g. http://127.0.0.1:9200)")
     ap.add_argument("--kibana-url", default="", help="Kibana base URL (e.g. http://127.0.0.1:5601)")

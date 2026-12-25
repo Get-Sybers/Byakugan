@@ -21,7 +21,7 @@ import pytest
 import golden
 import port_sources
 import vectors
-from byakugan import tree as published
+from SSOT.utils import tree as published
 from go_engine import _binary
 
 _REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))

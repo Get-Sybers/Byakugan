@@ -1,7 +1,7 @@
 package authoring
 
 // plaso_shellitem — Plaso shell items → CAR file (Go-native port of
-// byakugan/mappings/plaso_shellitem.py). windows:shell_item:file_entry rows
+// SSOT/utils/generator/mappings/plaso_shellitem.py). windows:shell_item:file_entry rows
 // (embedded in LNK targets, shellbags, MRU lists) → file, action by
 // timestamp_desc (create/modify/read). plr = payload scoped to "Record"; guid is
 // the minted spindle id. Predicates plasoshell_* are already in Go.

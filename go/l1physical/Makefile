@@ -32,8 +32,8 @@ tidy-check: ## fail if go.mod or go.sum is not tidy
 
 # The embedded schema.sql is written by `python SSOT/model/generate.py`; the
 # Python side owns the DDL.
-ddl-check: ## fail if schema.sql has drifted from byakugan.l1physical
-	cd ../.. && $(PYTHON) -m byakugan.l1physical --check
+ddl-check: ## fail if schema.sql has drifted from the DDL's source (SSOT/utils/generator/l1physical_ddl.py)
+	cd ../.. && $(PYTHON) -m SSOT.utils.generator.l1physical_ddl --check
 
 cross: ## the arm64 build CI also runs
 	GOOS=linux GOARCH=arm64 $(GO) build ./...

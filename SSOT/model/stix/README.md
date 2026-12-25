@@ -191,7 +191,7 @@ not modeled.
 
 The third pillar (*normalise → relate → **flag TTPs***). After the SCOs,
 observations and SROs are projected, the finished object events are read back
-through the **runnable MITRE CAR analytics** (`byakugan/analytics.py` — the events
+through the **runnable MITRE CAR analytics** (`go/internal/analytics` — the events
 only, so the "derived from the stores" contract holds) and each hit becomes STIX:
 
 - one **`indicator`** per runnable analytic (the detection; `pattern_type: car`,
@@ -241,8 +241,8 @@ and strict mode fails `--check` on a nonzero tally.
 ```sh
 python SSOT/utils/stix_validator/validate.py               # the drift check
 pytest -q tests/test_stix.py                          # + the engine/contract lock-step and the smoke export
-python -m byakugan.stix export <car-dir> [--out FILE] [--case ID] [--as-of ISO]
-python -m byakugan --in <src> --out <dir> --derive --stix   # export as a pipeline step
+python -m SSOT.utils.stix_export.stix export <car-dir> [--out FILE] [--case ID] [--as-of ISO]
+byakugan build --in <src> --out <dir> --derive --stix       # export as a pipeline step
 ```
 
 ## Changing it

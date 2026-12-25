@@ -1,1 +1,0 @@
-../SSOT/utils/generator/build_data_model.py

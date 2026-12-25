@@ -71,6 +71,24 @@ All notable changes are documented here, following
   or `--car-dir` (the behaviour hits). The bundles are byte-identical.
   `scripts/e2e_elastic.py` builds its tree and its timelines with the engine
   too, and its workflow builds the engine first.
+- **`byakugan/` is deleted: the engine is Go.** The 16 Python engine
+  modules, the package's own two files and its 20 links are gone. The
+  command is the Go binary `go/bin/byakugan`; `python -m byakugan` and the
+  `byakugan` console script no longer exist.
+  - The Python tools are modules named by their paths, run with the
+    repository's root on the Python path (the working directory,
+    `PYTHONPATH`, or `pip install -e .`): `python -m elastic.loader.load`,
+    `python -m SSOT.utils.stix_export.stix`,
+    `python -m SSOT.utils.stix_export.exchange`,
+    `python -m SSOT.utils.generator.<name>`,
+    `python -m SSOT.utils.stix_validator.wirecheck`. Before, each was
+    `byakugan.<name>` through a link.
+  - Nothing the engine or a tool writes changed. The extension schema's
+    published address is kept as published.
+  - The node set of the well-known GUIDs moved to
+    `SSOT/model/sources/wellknown_guid_nodes.json`.
+  - The image (GoDFIR-toolz) has to change with this: its entry point and
+    its import check named the Python engine.
 - No test needs the Python engine. The 15 files that compared the two
   engines (`tests/test_go_*.py`) now hold the Go engine to two records: the
   vectors recorded from each Python stage, now frozen, and `tests/golden/`,

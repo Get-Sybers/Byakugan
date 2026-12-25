@@ -1,10 +1,10 @@
-"""The ECS->CAR inverse projector: `byakugan.elastic.projection`'s companion,
+"""The ECS->CAR inverse projector: `elastic.loader.projection`'s companion,
 used only by `byakugan timeline --elastic` (epic #99 phase 5).
 
-`byakugan.elastic.projection` turns a CAR row into an Elasticsearch document.
+`elastic.loader.projection` turns a CAR row into an Elasticsearch document.
 This module undoes exactly that move — a `logs-car.<object>-*` / `logs-car.rel-*`
 document (an ES hit's `_source`) back into the SAME shape
-`byakugan/timeline.py`'s own `_object_entries` / `_edge_entries` already
+`go/internal/timeline`'s own `_object_entries` / `_edge_entries` already
 build from the local materialised JSONL tree directly — so a timeline built from
 Elastic and a timeline built locally are the same rows, ordered and filtered
 by the SAME code (`build_timeline`'s --host/--after/--before, `_sort_key`,
@@ -19,7 +19,7 @@ by the SAME code (`build_timeline`'s --host/--after/--before, `_sort_key`,
                                 source_guid, target_object, target_guid,
                                 confidence, method}
 
-Mechanically derived, every time, from `byakugan.elastic.projection.load_contract()`
+Mechanically derived, every time, from `elastic.loader.projection.load_contract()`
 — the SAME compiled contract `project_event`/`project_relationship` read —
 never a second, hand-written field table:
 
@@ -46,7 +46,7 @@ data — timeline.py's OBJECT entries do not carry them either (the materialised
 tree has no field for them), so there is nothing to invert. car.link_confidence (the
 float) is specifically NOT the source for `link_confidence`:
 labels.link_confidence carries the verbatim pipeline word back, exactly as
-the module docstring of `byakugan.elastic.projection` documents.
+the module docstring of `elastic.loader.projection` documents.
 
 --------------------------------------------------------------------------- #
 Round-trip fidelity, and what stays genuinely irrecoverable
@@ -104,7 +104,7 @@ this module does not attempt to undo:
 """
 from __future__ import annotations
 
-from .. import tree
+from SSOT.utils import tree
 from . import projection
 
 # the stored header minus the two fields handled outside this generic pass
@@ -228,8 +228,8 @@ def _invert_object_fields(doc: dict, name: str, plan: dict) -> dict:
 
 def invert_object(doc: dict) -> dict:
     """A logs-car.<object>-* ES `_source` -> the OBJECT timeline entry
-    `byakugan/timeline.py`'s `_object_entries` emits from the local
-    materialised tree directly.
+    the timeline (`go/internal/timeline`) makes of an object row of the
+    local materialised tree.
     Raises ValueError when `doc` does not carry a recognised `car.object`
     (the loader-stamped constant every object stream document has — a
     malformed/foreign document, never a normal projection outcome)."""
@@ -285,9 +285,9 @@ def _invert_edge_fields(doc: dict, plan: dict) -> dict:
     return row
 
 
-# byakugan/timeline.py's _edge_entries picks this narrow 9-field subset of
+# go/internal/timeline's _edge_entries picks this narrow 9-field subset of
 # the relationship table (not class/identity_key/inferred_end/corroborated_by)
-# -- kept in step with that dict literal by hand: byakugan.timeline imports
+# -- kept in step with that dict literal by hand: go/internal/timeline imports
 # THIS module (for its --elastic source), so the reverse import that would
 # let this module read _edge_entries back is not available without a cycle.
 # tests/test_timeline_elastic.py proves the two agree, byte-for-byte, on
@@ -298,8 +298,8 @@ RELATIONSHIP_ENTRY_FIELDS = ("source_host", "relationship", "source_object", "so
 
 def invert_relationship(doc: dict) -> dict:
     """A logs-car.rel-* ES `_source` -> the RELATIONSHIP timeline entry
-    `byakugan/timeline.py`'s `_edge_entries` emits from
-    `car_relationships.jsonl` directly -- the same 9 fields (not every
+    the timeline (`go/internal/timeline`) makes of a row of
+    `car_relationships.jsonl` -- the same 9 fields (not every
     relationships.yml column: class/identity_key/inferred_end/
     corroborated_by ride along in the document but are not part of the
     timeline's own relationship-entry shape, so they are simply not among

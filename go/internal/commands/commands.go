@@ -100,10 +100,10 @@ const PythonEnv = "BYAKUGAN_PYTHON"
 
 // The tools that stay Python, by the module each is run as.
 const (
-	LoaderModule   = "byakugan.elastic.load"    // the Elastic loader
-	EntriesModule  = "byakugan.elastic.entries" // the timeline's Elasticsearch source
-	ExchangeModule = "byakugan.exchange"        // the STIX exchange: its four verbs
-	StixModule     = "byakugan.stix"            // the STIX projection of a built tree
+	LoaderModule   = "elastic.loader.load"             // the Elastic loader
+	EntriesModule  = "elastic.loader.entries"          // the timeline's Elasticsearch source
+	ExchangeModule = "SSOT.utils.stix_export.exchange" // the STIX exchange: its four verbs
+	StixModule     = "SSOT.utils.stix_export.stix"     // the STIX projection of a built tree
 )
 
 // Python returns a command that runs a Python tool with the given arguments,
@@ -229,7 +229,7 @@ func (l *lastLine) end(well bool) string {
 }
 
 // stixExport runs the STIX projection over a built tree and returns its
-// summary. The projection is Python: `python -m byakugan.stix export`.
+// summary. The projection is Python: `python -m SSOT.utils.stix_export.stix export`.
 func stixExport(carDir, caseName string, stderr io.Writer) (pyjson.Value, error) {
 	args := []string{"export", carDir}
 	if caseName != "" {
@@ -250,7 +250,7 @@ func stixExport(carDir, caseName string, stderr io.Writer) (pyjson.Value, error)
 }
 
 // elasticEntries reads the timeline's entries from Elasticsearch, with the
-// loader's reader (`python -m byakugan.elastic.entries`). message is what the
+// loader's reader (`python -m elastic.loader.entries`). message is what the
 // reader stopped on: a connection that failed, or a refusal.
 func elasticEntries(args []string, stderr io.Writer) (entries []*pyjson.Object, message string, err error) {
 	ran, err := Run{Module: EntriesModule, Args: args, Stderr: stderr, Withhold: true}.Do()
@@ -310,7 +310,7 @@ func Build(args []string, stdout, stderr io.Writer) Result {
 	batch := fs.String("batch", "", "build every source found under this processed tree")
 	force := fs.Bool("force", false, "batch: build again a source that is built already")
 	derived := fs.Bool("derive", false, "add the derived pass: links on a shared identity, inferred and content nodes")
-	stix := fs.Bool("stix", false, "also write the STIX 2.1 bundle of each finished tree (python -m byakugan.stix export)")
+	stix := fs.Bool("stix", false, "also write the STIX 2.1 bundle of each finished tree (python -m SSOT.utils.stix_export.stix export)")
 	parsed := fs.Bool("parsed", false,
 		"one source: build nothing; print the events its files parse to, one a line, as enrichment is handed them")
 	if err := fs.Parse(args); err != nil {

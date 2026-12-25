@@ -17,7 +17,7 @@ import sqlite3
 
 import pytest
 
-from byakugan import l1physical_ddl
+from SSOT.utils.generator import l1physical_ddl
 from engine import l1physical
 
 
@@ -35,7 +35,7 @@ def test_committed_ddl_in_sync():
     # module embeds this very file, so a stale commit would ship a wrong schema.
     assert l1physical_ddl.verify_ddl() == [], (
         "go/l1physical/schema.sql is stale — run `python SSOT/model/generate.py` "
-        "(or `python -m byakugan.l1physical_ddl --out go/l1physical/schema.sql`)")
+        "(or `python -m SSOT.utils.generator.l1physical_ddl --out go/l1physical/schema.sql`)")
     assert os.path.exists(l1physical_ddl.DDL_PATH)
 
 

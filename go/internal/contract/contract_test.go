@@ -360,7 +360,7 @@ func TestLoadFromItsVariables(t *testing.T) {
 	started := python(t, `{"status": "ok", "mode": "bundle", "records": 12, "processed": 2, "skipped": 0, "failed": 0, "sources": ["a", "b"]}`+"\n", "the loader's report\n", 0)
 	code, printed, logged := invoke(t, env, "load")
 	s := summary(t, printed)
-	if want := "-m byakugan.elastic.load " + in + " --out " + out + " --namespace case-7-\nkey= password=\n"; started() != want {
+	if want := "-m elastic.loader.load " + in + " --out " + out + " --namespace case-7-\nkey= password=\n"; started() != want {
 		t.Errorf("the loader was started as %q, want %q", started(), want)
 	}
 	for key, want := range map[string]string{"status": `"ok"`, "exit": "0", "records": "12", "processed": "2", "inputs": "2", "outputs": fmt.Sprintf("[%q]", out+"/elastic")} {
@@ -388,7 +388,7 @@ func TestLoadPushesWithItsSecretsOffTheCommandLine(t *testing.T) {
 		`"logs-car.process-default": {"failed": 0, "verified": false}, "logs-car.rel-default": {"failed": 0, "verified": true}}}`+"\n", "", 0)
 	code, printed, logged := invoke(t, env, "load")
 	s := summary(t, printed)
-	want := "-m byakugan.elastic.load " + in + " --out " + out + " --namespace default --force --es-url https://es:9200 --es-user elastic " +
+	want := "-m elastic.loader.load " + in + " --out " + out + " --namespace default --force --es-url https://es:9200 --es-user elastic " +
 		"--es-password-file /run/pw --es-ca-file /my/ca.crt --kibana-url https://kb:5601 --setup --extra flag\nkey=s3cret-key password=s3cret-pw\n"
 	if started() != want {
 		t.Errorf("the loader was started as %q, want %q", started(), want)
@@ -482,7 +482,7 @@ func TestExchangeVerbsFromTheirVariables(t *testing.T) {
 		started := python(t, `{"ok": true, "summary": {"objects": 9}, "inputs": ["x", "y", "z"]}`+"\n", "the exchange's own summary\n", 0)
 		code, printed, logged := invoke(t, env, verb)
 		s := summary(t, printed)
-		if want := "-m byakugan.exchange " + verb + " " + c.argv + "\n"; !strings.HasPrefix(started(), want) {
+		if want := "-m SSOT.utils.stix_export.exchange " + verb + " " + c.argv + "\n"; !strings.HasPrefix(started(), want) {
 			t.Errorf("%s was started as %q, want %q", verb, started(), want)
 		}
 		if code != exitOK || field(t, s, "records") != "9" || field(t, s, "inputs") != "3" || field(t, s, "processed") != "1" || field(t, s, "outputs") != fmt.Sprintf("[%q]", out) {
@@ -537,9 +537,9 @@ func TestExchangeThatRefuses(t *testing.T) {
 // with this command's streams and the tool's exit code.
 func TestPythonSubtoolsWithArgumentsAreTheToolsOwn(t *testing.T) {
 	for argv, want := range map[string]string{
-		"load dir --force":            "-m byakugan.elastic.load dir --force\n",
-		"cti-pull --since x":          "-m byakugan.exchange cti-pull --since x\n",
-		"stix-export --hits h --push": "-m byakugan.exchange stix-export --hits h --push\n",
+		"load dir --force":            "-m elastic.loader.load dir --force\n",
+		"cti-pull --since x":          "-m SSOT.utils.stix_export.exchange cti-pull --since x\n",
+		"stix-export --hits h --push": "-m SSOT.utils.stix_export.exchange stix-export --hits h --push\n",
 	} {
 		started := python(t, "its own output\n", "its own log\n", 3)
 		code, out, errs := invoke(t, nil, strings.Fields(argv)...)
@@ -569,7 +569,7 @@ func TestTimelineFromElasticsearch(t *testing.T) {
 		t.Fatalf("exit %d, %s, logged %q", code, printed, logged)
 	}
 	// the reader's own flags are passed on in name order, which is nothing to it
-	if want := "-m byakugan.elastic.entries --elastic http://es:9200 --es-api-key k --namespace case-7\n"; !strings.HasPrefix(started(), want) {
+	if want := "-m elastic.loader.entries --elastic http://es:9200 --es-api-key k --namespace case-7\n"; !strings.HasPrefix(started(), want) {
 		t.Errorf("the reader was started as %q, want %q", started(), want)
 	}
 	written, err := os.ReadFile(out + "/timeline.jsonl")

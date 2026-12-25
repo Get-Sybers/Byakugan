@@ -12,7 +12,7 @@ import json
 import pathlib
 import uuid
 
-from byakugan import stix
+from SSOT.utils.stix_export import stix
 from engine import derive, enrich, store, superset
 
 _H = "HOSTA"
@@ -40,7 +40,7 @@ def _build(d, events):
 def _cat_modified():
     """Catalogue `modified` derives from BOTH pins (R3/F8): the later of the
     CAR corpus and the ATT&CK index."""
-    from byakugan.exchange.attack_index import load_attack_index
+    from SSOT.utils.stix_export.exchange.attack_index import load_attack_index
     return stix.catalogue_modified(load_attack_index())
 
 
@@ -79,7 +79,7 @@ def test_behaviour_hit_projects_indicator_attack_pattern_and_sighting(tmp_path):
 
     # attack-patterns are REFERENCED via the airway, never bundle members
     assert _of(b, "attack-pattern") == []
-    from byakugan.exchange.attack_index import load_attack_index
+    from SSOT.utils.stix_export.exchange.attack_index import load_attack_index
     index = load_attack_index()
     expected_targets = {index.resolve(t).technique.id for t in ("T1059", "T1059.003")}
 

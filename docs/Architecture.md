@@ -10,7 +10,7 @@
   a second map set.
 - **One source → one database.** Enrichment is self-contained within a source;
   no source ever depends on another being present. Cross-source correlation is a
-  separate, opt-in end stage over the finished trees (`byakugan.crosssource`,
+  separate, opt-in end stage over the finished trees (`go/internal/crosssource`,
   [CAR-CrossSource.md](CAR-CrossSource.md)).
 - **Grab maximally, never fake.** Every record that carries a valid CAR object +
   a canonical action is normalised (file MAC times and browser visits as much as
@@ -33,7 +33,7 @@ that source's finished CAR events and relationship edges **in memory** —
 `store.CarStore` (the object events) and `superset.SupersetStore` (the
 relationship instances) — and writes only the materialised JSONL tree.
 There is no SQLite anywhere in the engine (the one exception is
-`byakugan/readers.py`'s read of an Anamnesis `car.db` — Anamnesis's own output
+`go/anamnesis`'s read of an Anamnesis `car.db` — Anamnesis's own output
 format, a component boundary, not Byakugan's store).
 
 - **`store.CarStore`** — the CAR **object** events: one in-memory list per CAR
@@ -47,28 +47,28 @@ format, a component boundary, not Byakugan's store).
   `car_inferred.jsonl`.
 
 That materialised JSONL tree — never the in-memory stores behind it — is the
-one contract every consumer reads: downstream ingestion, `byakugan.verify`,
-`byakugan.timeline`, `byakugan.elastic.load`, `byakugan.stix`, `byakugan.crosssource`.
+one contract every consumer reads: downstream ingestion, `go/internal/verify`,
+`go/internal/timeline`, `elastic.loader.load`, `SSOT.utils.stix_export.stix`, `go/internal/crosssource`.
 
 ## Components
 
 | | |
 | --- | --- |
-| `byakugan/carmodel.py` | the 13 CAR objects, reconstructed live from the pinned car submodule |
+| `go/internal/carmodel` | the 13 CAR objects, reconstructed live from the pinned car submodule |
 | `SSOT/utils/generator/build_data_model.py` | reconstructs CAR (13) and the CAR+ATT&CK superset (38) + the ATT&CK relationship catalogue from the pinned submodules |
-| `go/internal/authoring/` → `go/internal/ir/ir.json` | the declarative per-artefact maps, authored in Go (one `maps_<family>.go` per family, predicates in `go/internal/predicates/`) and serialised to the IR the engine embeds; `byakugan/mappings/` decodes the same tables from `ir.json` for the Python introspection consumers |
-| `byakugan/normalize.py` | the marker DSL constructors and value normalisers — the introspection substrate for `sources_model`, `spindle` and `sigma`; the resolver that runs the markers at parse time is `go/internal/markers` |
+| `go/internal/authoring/` → `go/internal/ir/ir.json` | the declarative per-artefact maps, authored in Go (one `maps_<family>.go` per family, predicates in `go/internal/predicates/`) and serialised to the IR the engine embeds; `SSOT/utils/generator/mappings/` decodes the same tables from `ir.json` for the Python introspection consumers |
+| `go/internal/normalize` | the marker DSL constructors and value normalisers — the introspection substrate for `sources_model`, `spindle` and `sigma`; the resolver that runs the markers at parse time is `go/internal/markers` |
 | `go/` | the **parse engine** (`go/bin/byakugan-parse`, `make -C go build`): line reading, the format adapters (Plaso winevt(x) → EvtxECmd shape; jump lists), l2t container splitting, the marker resolver and the spindle identity — proven byte-identical to the Python path it replaced before that path was retired; the committed Go vectors are the spec now |
 | `SSOT/model/relationships/relationships.yml` | the within-source cascade & inheritance rules, as data |
 | `SSOT/model/relationships/cascade_relationships.yml` | the CAR-action → ATT&CK-verb bridge for relationship instances |
-| `byakugan/enrich.py` | the cascade: identity, two-tier owner/parent links, LUID auth↔session join, file→process, null-only inheritance, dedupe |
-| `byakugan/superset.py` | the in-memory `SupersetStore`: materialises relationship instances, exports `car_relationships.jsonl`/`car_inferred.jsonl` |
+| `go/internal/enrich` | the cascade: identity, two-tier owner/parent links, LUID auth↔session join, file→process, null-only inheritance, dedupe |
+| `go/internal/superset` | the in-memory `SupersetStore`: materialises relationship instances, exports `car_relationships.jsonl`/`car_inferred.jsonl` |
 | `SSOT/utils/generator/sources_model.py` + `gen_sources.py` | generates the per-source manifests (objects/actions/properties + provenance) from the maps |
-| `byakugan/store.py` | the in-memory `CarStore` + `car_<object>.jsonl` export/read-back |
-| `byakugan/pipeline.py` | source discovery, routing, batch mode; drives the parse engine per file |
-| `byakugan/native_ids.py` | mines the native join keys no CAR field carries (volume GUID, hardware MAC, USB serial) out of `native` |
-| `byakugan/crosssource.py` | the opt-in end stage: converges rows of different sources that describe one entity, by tier, with host identity reconciled over the L1-physical registry |
-| `byakugan/l1physical.py` | the L1-physical registry's DDL and read path ([L1-Physical-Registry.md](L1-Physical-Registry.md)) |
+| `go/internal/store` | the in-memory `CarStore` + `car_<object>.jsonl` export/read-back |
+| `go/internal/pipeline` | source discovery, routing, batch mode; drives the parse engine per file |
+| `go/internal/nativeids` | mines the native join keys no CAR field carries (volume GUID, hardware MAC, USB serial) out of `native` |
+| `go/internal/crosssource` | the opt-in end stage: converges rows of different sources that describe one entity, by tier, with host identity reconciled over the L1-physical registry |
+| `go/l1physical` | the L1-physical registry's DDL and read path ([L1-Physical-Registry.md](L1-Physical-Registry.md)) |
 
 ## Coverage
 

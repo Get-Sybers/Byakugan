@@ -7,8 +7,8 @@ both engines read."""
 import json
 import os
 
-from byakugan import conform as c
-from byakugan import schemadata
+from SSOT.utils.generator import conform as c
+from SSOT.utils.generator import schemadata
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -28,17 +28,17 @@ def test_schema_dir_resolution_order(tmp_path, monkeypatch):
         schemadata.schema_dir()
 
 
-def test_packaged_schema_symlink_and_package_data():
-    link = os.path.join(_ROOT, "byakugan", "_schema")
-    assert os.path.islink(link)
-    assert os.path.realpath(link) == os.path.realpath(
-        os.path.join(_ROOT, "SSOT", "model", "schema"))
+def test_the_schema_has_one_path_and_nothing_packages_a_copy():
+    # byakugan/_schema was a link to the schema, and the wheel carried what it
+    # pointed at: a second path to the one authority. Both are gone.
+    assert not os.path.lexists(os.path.join(_ROOT, "byakugan"))
+    assert os.path.isdir(os.path.join(schemadata.schema_dir(), "wire"))
     pyproject = open(os.path.join(_ROOT, "pyproject.toml"), encoding="utf-8").read()
-    assert '"_schema/wire/*.json"' in pyproject
+    assert "_schema" not in pyproject and "SSOT/model" not in pyproject.split("[tool.setuptools.package-data]")[1]
 
 
 def test_load_gate_tallies_nonconforming_rows(tmp_path):
-    from byakugan.elastic import load as elload
+    from elastic.loader import load as elload
     src = tmp_path / "case" / "host"
     src.mkdir(parents=True)
     rows = [

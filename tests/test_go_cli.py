@@ -1,5 +1,5 @@
 """The Go `byakugan` command (go/cmd/byakugan, go/internal/contract) against
-the record of the Python one it replaced (byakugan/cli.py).
+the record of the Python one it replaced (go/internal/contract).
 
 The command is the container contract: a sub-tool named by the first
 argument, driven by its BYAKUGAN_<SUBTOOL>_* variables, one JSON summary line
@@ -30,7 +30,7 @@ import pytest
 import golden
 import test_timeline_elastic as es
 import vectors
-from byakugan.elastic import load as loader
+from elastic.loader import load as loader
 from engine import pipeline
 from go_engine import _REPO, _binary
 from port_trees import write_tree

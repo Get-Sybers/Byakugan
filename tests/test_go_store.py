@@ -21,8 +21,8 @@ import pytest
 import golden
 import port_sources
 import vectors
-from byakugan import build_data_model
-from byakugan import tree as published
+from SSOT.utils.generator import build_data_model
+from SSOT.utils import tree as published
 from engine import carmodel
 from go_engine import _binary
 
@@ -59,7 +59,7 @@ def test_go_embeds_the_published_model():
     with open(build_data_model.GO_MODEL_PATH, encoding="utf-8") as fh:
         committed = fh.read()
     assert committed == build_data_model.go_model(), (
-        "run python -m byakugan.build_data_model --write-go-model")
+        "run python -m SSOT.utils.generator.build_data_model --write-go-model")
     doc = json.loads(committed)
     assert [o["name"] for o in doc["objects"]] == published.objects()
     # an object's own fields, as published; the engine also lists a header

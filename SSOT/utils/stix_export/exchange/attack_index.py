@@ -13,7 +13,7 @@ beside this module (``data/attack-index.json``): technique external id ->
 attack-pattern id, name, kill-chain phases and revocation; tactic id -> phase
 name (for ``kill_chain_phases``). Regenerate it from a downloaded bundle::
 
-    python -m byakugan.exchange.attack_index enterprise-attack.json
+    python -m SSOT.utils.stix_export.exchange.attack_index enterprise-attack.json
 
 ``StixConfig.attack_index`` (``BYAKUGAN_STIX_ATTACK_INDEX``) points at another
 index, or straight at an ATT&CK STIX bundle (told apart by its ``type``).
@@ -200,7 +200,7 @@ def load_attack_index(path: str | None = None) -> AttackIndex:
 
 # ------------------------------------------------------------------------ main
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="python -m byakugan.exchange.attack_index",
+    ap = argparse.ArgumentParser(prog="python -m SSOT.utils.stix_export.exchange.attack_index",
                                  description="Regenerate the committed ATT&CK technique index from a MITRE STIX bundle.")
     ap.add_argument("bundle", help="enterprise-attack.json (MITRE attack-stix-data / mitre/cti)")
     ap.add_argument("-o", "--out", default=DEFAULT_INDEX_PATH, help=f"where to write (default: {DEFAULT_INDEX_PATH})")

@@ -1,7 +1,7 @@
 package authoring
 
 // zeek_conn — Zeek conn.log → CAR flow (Go-native port of
-// byakugan/mappings/zeek_conn.py, epic #86). One flow variant, gated on a
+// SSOT/utils/generator/mappings/zeek_conn.py, epic #86). One flow variant, gated on a
 // non-empty conn_state. The predicate zeek_conn_has_state (which also stamps the
 // _zc_end_time / _zc_packet_count derivations) is already in go/internal/predicates;
 // this module only references its name.

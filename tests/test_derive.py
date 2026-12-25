@@ -142,7 +142,7 @@ def test_prefer_field_still_ambiguous_makes_no_edge():
 def test_all_derived_verbs_are_attack_vocabulary():
     """Every verb the derived rules can emit is a real ATT&CK verb — the same
     typed-edge contract the declared cascade is held to."""
-    from byakugan import build_data_model
+    from SSOT.utils.generator import build_data_model
     _, rels = build_data_model.build_superset()
     vocab = {r["relationship"] for r in rels}
     verbs = {r["relationship"] for r in derive.rules()["links"]}

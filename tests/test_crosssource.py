@@ -11,7 +11,7 @@ import sqlite3
 
 import pytest
 
-from byakugan import ids, l1physical_ddl as l1physical
+from SSOT.utils.generator import ids, l1physical_ddl as l1physical
 from engine import crosssource, store
 
 

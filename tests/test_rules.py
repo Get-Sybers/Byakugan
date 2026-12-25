@@ -4,7 +4,7 @@ Two legs. The first runs the same validator the image build runs
 (``rules/validate.py``): structure, the query checks, the car-detections
 contract and the ``PINNED_IDS`` set — a rule can neither be dropped silently
 nor added unnoticed. The second is what sharing a home restores: the cti
-indicator-match rule cross-checked against the REAL ``byakugan.exchange.cti``
+indicator-match rule cross-checked against the REAL ``SSOT.utils.stix_export.exchange.cti``
 index template and pattern mapping — every ``threat_mapping`` value a field
 the cti-* copy fills, every ``threat_index`` pattern one the template covers —
 checks that were homeless while rule and template lived in different
@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from byakugan.exchange.cti import indicators as ind
+from SSOT.utils.stix_export.exchange.cti import indicators as ind
 
 REPO = Path(__file__).resolve().parents[1]
 RULES = REPO / "rules"
@@ -65,7 +65,7 @@ def test_template_cross_checks_reject_drift(patch):
 def test_every_rule_resolves_through_the_engine_reader():
     # the same reader stix-export uses at run time accepts the committed set:
     # a ported rule yields its indicator source, a stub the counted reason
-    from byakugan.exchange import export
+    from SSOT.utils.stix_export.exchange import export
     rules = export.rules_source(str(RULES))
     for r in rv.list_rules():
         loaded, reason = rules._load(r["id"])

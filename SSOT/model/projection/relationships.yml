@@ -1,5 +1,5 @@
 # HAND-AUTHORED contract — validated by `python SSOT/model/projection/validate.py`.
-# Projection of a relationship-timeline row (byakugan/superset.py
+# Projection of a relationship-timeline row (go/internal/superset
 # REL_COLUMNS, exported as car_relationships.jsonl) onto the logs-car.rel-<namespace>
 # data stream — the granular relationship TIMELINE (source_object --relationship-->
 # target_object edges, both DECLARED and DERIVED), as distinct from the
@@ -91,7 +91,7 @@ fields:
     note: >-
       the pipeline's confidence WORD for this edge (definitive / heuristic from the cascade,
       inferred from a reconstruct edge, or a derive.py rule's own word) — open-ended across
-      DECLARED and DERIVED edges (byakugan/derive.py), unlike the object stream's
+      DECLARED and DERIVED edges (go/internal/derive), unlike the object stream's
       link_confidence (a closed two-word vocabulary conventions.yml maps to a float). Kept a
       word, not coerced to a number, rather than force a vocabulary this projection cannot
       promise is closed.
@@ -104,7 +104,7 @@ fields:
   - car: class
     ecs: car.rel.class
     type: keyword
-    note: 'declared | derived (byakugan.superset.DECLARED/DERIVED) — the D4 relationship model''s provenance tier.'
+    note: 'declared | derived (the two classes go/internal/superset writes) — the D4 relationship model''s provenance tier.'
   - car: identity_key
     ecs: car.rel.identity_key
     type: keyword
@@ -123,7 +123,7 @@ fields:
     ecs: car.rel.corroborated_by
     type: keyword
     note: >-
-      the guids corroborating a DERIVED edge (byakugan/superset.py _JSON_COLS: stored as JSON
+      the guids corroborating a DERIVED edge (go/internal/superset _JSON_COLS: stored as JSON
       text, decoded on export) — an ECS array of keyword, not a nested object; array-valued.
   - car: properties
     ecs: car.rel.properties
@@ -131,6 +131,6 @@ fields:
     note: >-
       the association's OWN properties — facts of the process->object edge, not of either
       endpoint object (a File handle's access_level = GrantedAccess, and handle_value; see
-      byakugan/superset.py _edge_properties). Null on an edge with none. flattened, like
+      go/internal/superset _edge_properties). Null on an edge with none. flattened, like
       car.native / the inferred-node properties: shape varies per (object, action), every key
       searchable without a per-key mapping. Descriptive, so NOT a document_id discriminator.

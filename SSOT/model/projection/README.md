@@ -6,7 +6,7 @@
 This directory is the one place that decides *how a finished MITRE CAR event
 lands in Elastic*: the mapping of every CAR object and every CAR field onto
 **Elastic Common Schema 8.x** (`ecs.version: 8.11.0`). It is the boundary
-contract `byakugan load` (`byakugan.elastic.projection`) projects by to write
+contract `byakugan load` (`elastic.loader.projection`) projects by to write
 CAR events into Elastic as `logs-car.<object>-*` data streams — one data
 stream per CAR object, one ECS document per CAR event row, no envelope — and
 the source the repo-root [`elastic/`](../../../elastic/README.md) config tree
@@ -161,7 +161,7 @@ such a tree verbatim:
 
 - `elastic/templates/component/logs-car@header.json` — the common-header
   mapping every stream shares (composed first everywhere): the eleven
-  `byakugan/store.py` HEADER fields at their ECS/custom homes, plus the
+  `go/internal/store` HEADER fields at their ECS/custom homes, plus the
   CAR-name aliases (`car.guid → event.id`, `car.owning_guid → process.entity_id`, ...)
   a query can use either name through.
 - `elastic/templates/component/logs-car@<object>.json` (13) /
@@ -189,7 +189,7 @@ such a tree verbatim:
   layer ON TOP of the `logs-car.rel-*` edge stream and `byakugan timeline`,
   never replacing them. The loader derives its rows from the same
   `car_relationships.jsonl` (one edge → up to two per-endpoint rows;
-  `byakugan.elastic.projection.project_relationship_lookup`).
+  `elastic.loader.projection.project_relationship_lookup`).
 - `elastic/dashboards/byakugan/` — the **Byakugan Kibana space**:
   `space.json` (id `byakugan`, steel blue, as Kibana's spaces API takes it),
   `00-data-views.ndjson` (the `logs-car.*` data view) and
@@ -203,7 +203,7 @@ python SSOT/model/projection/render_elastic.py           # write elastic/templat
 python SSOT/model/projection/render_elastic.py --check    # verify elastic/ is in sync; write nothing
 ```
 
-`--check` is the drift guard (the same idea as `byakugan.gen_sources --check`):
+`--check` is the drift guard (the same idea as `SSOT.utils.generator.gen_sources --check`):
 it re-renders to memory and byte-compares against the files on disk, exiting 1
 with a missing/drifted/orphan-file list on any mismatch — so `elastic/` going
 stale after a contract edit is caught exactly like an un-regenerated `SSOT/model/spindle/`
@@ -235,7 +235,7 @@ row shapes, not just their own declared coverage.
   templates and the Kibana space ARE rendered from here (`render_elastic.py`
   → `elastic/`); *putting* them (`_component_template` / `_index_template`,
   the spaces and saved-objects APIs) and writing CAR events into the
-  resulting streams is `byakugan.elastic.load` (`byakugan load --setup`), the
+  resulting streams is `elastic.loader.load` (`byakugan load --setup`), the
   engine's own runtime — DX_DFIR drives that same sub-tool from its image.
 - Not the Sigma/detection layer: rules are authored against the ECS fields this
   contract produces (and the `car-detections` lookup joins on `event.id`), in a

@@ -1,4 +1,4 @@
-// Variant predicates of byakugan/mappings/plaso_exec.py — the wrapped-l2t
+// Variant predicates of SSOT/utils/generator/mappings/plaso_exec.py — the wrapped-l2t
 // execution-evidence family (plaso_exec_prefetch / plaso_exec_winreg /
 // plaso_exec_cron), ported clause by clause.
 //

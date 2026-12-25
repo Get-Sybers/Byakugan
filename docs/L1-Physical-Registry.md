@@ -33,7 +33,7 @@ repos.
 One table, `spindle`, keyed per-asset. The DDL byakugan owns is
 [`../go/l1physical/schema.sql`](../go/l1physical/schema.sql), emitted by
 `python SSOT/model/generate.py` from the single renderer
-[`byakugan/l1physical.py`](../byakugan/l1physical.py) `render_ddl` — the source
+[`go/l1physical`](../go/l1physical) `render_ddl` — the source
 of truth the Go module embeds and the Python reader reads (drift-gated, like the
 spindle snapshot).
 
@@ -61,7 +61,7 @@ reconciliation**). This is decision 3.
 
 **Not the CAR row's `device_serial`.** A CAR event row already carries
 `volume_guid`, `device_serial` and `mac_address` columns
-([Spindle-Identity.md](Spindle-Identity.md), `byakugan/native_ids.py`), but
+([Spindle-Identity.md](Spindle-Identity.md), `go/internal/nativeids`), but
 `device_serial` there is the *USB* iSerialNumber mined from artefact text — a
 different thing from this registry's `disk_serial`, which is the *evidence
 disk's* serial from the gomount manifest. The names `volume_guid` and
@@ -125,7 +125,7 @@ reference, never as a key.
 
 byakugan **R2 reconciles at read time** — `reconcile_hosts` groups a case's
 assets by `host_id` and collects their labels and their *canonical* volume GUIDs
-and serials, reusing `byakugan.native_ids` (`canonical` / `as_serial`) — the
+and serials, reusing `go/internal/nativeids` (`canonical` / `as_serial`) — the
 canonicalisation byakugan already owns, not a second copy. The rules:
 
 - **As-is in, canonical out.** Rows are stored raw; canonicalisation happens
@@ -140,7 +140,7 @@ R2 mints the case-scoped STIX host identity from `(case, host_id)` under
 object-ids R2; this registry supplies the stable input it reconciles over.
 
 **Where it is read today.** The cross-source stage
-(`byakugan.crosssource`, [CAR-CrossSource.md](CAR-CrossSource.md)) calls
+(`go/internal/crosssource`, [CAR-CrossSource.md](CAR-CrossSource.md)) calls
 `reconcile_hosts` over the registry in the case directory (or `--registry`)
 and scopes its host-scoped join keys by `host_id`: the id a parser stamped on
 the record, else the id registered for the source's evidence asset (a
@@ -197,12 +197,15 @@ It is its **own** Go module (own `go.mod`/`go.sum`) so pulling the SQLite
 dependency never touches the deliberately stdlib-only parse engine at `go/`;
 consumers (DX, both engines) import it directly.
 
-**The Python read path** — [`../byakugan/l1physical.py`](../byakugan/l1physical.py)
-(stdlib `sqlite3` only, so byakugan's runtime deps do not grow): `render_ddl` /
-`write_ddl` emit the DDL; `load_ddl` / `verify_ddl` read and drift-gate it;
-`connect` (read-only), `spindles`, `get` and `reconcile_hosts` are byakugan R2's
-reader. `python -m byakugan.l1physical --check` is the CI drift gate (the committed
-`schema.sql` must equal `render_ddl()`).
+**The DDL's source and the read path.** The DDL is written in Python,
+[`../SSOT/utils/generator/l1physical_ddl.py`](../SSOT/utils/generator/l1physical_ddl.py):
+`render_ddl` / `write_ddl` emit it, `load_ddl` / `verify_ddl` read and
+drift-gate it, and `python -m SSOT.utils.generator.l1physical_ddl --check` is
+the CI drift gate (the committed `schema.sql` must equal `render_ddl()`). The
+reader is Go, [`../go/l1physical`](../go/l1physical): `byakugan-l1physical`
+opens the registry read-only, and the cross-source stage starts it when a case
+has one. It is a module of its own because it reads SQLite, and the engine's
+module uses the Go standard library only.
 
 ## Scope & boundary
 

@@ -2,7 +2,7 @@ package authoring
 
 import "sort"
 
-// registry is the Go-native equivalent of byakugan.mappings.MAPPINGS: each map
+// registry is the Go-native equivalent of SSOT.utils.generator.mappings.MAPPINGS: each map
 // module registers its entries in an init(). It is UNEXPORTED so callers cannot
 // add/replace entries or bypass register()'s duplicate-key guard; read access is
 // through Keys()/Lookup(). (Lookup returns the Entry by value; since Entry holds

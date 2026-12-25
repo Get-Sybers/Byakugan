@@ -1,7 +1,7 @@
 package authoring
 
 // plaso_web — Plaso browser/download evidence → CAR http (Go-native port of
-// byakugan/mappings/plaso_web.py). Endpoint-side records that a URL was
+// SSOT/utils/generator/mappings/plaso_web.py). Endpoint-side records that a URL was
 // requested (IE index.dat, Firefox cache, browser history, Java download cache).
 // Predicates plasoweb_is_ie_visit / _ff_cache / _ff_visit / _javaidx are already
 // in go/internal/predicates. (plr is defined in maps_plasolinux.go.)

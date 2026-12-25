@@ -1,7 +1,7 @@
 package authoring
 
 // zeek_ssl — Zeek ssl.log → CAR flow (Go-native port of
-// byakugan/mappings/zeek_ssl.py, B2). One record per TLS connection, sharing the
+// SSOT/utils/generator/mappings/zeek_ssl.py, B2). One record per TLS connection, sharing the
 // conn uid (so guid = uid alone, unlike dns). The SNI lands in dest_fqdn.
 // Predicate zeek_ssl_is_tls is already in go/internal/predicates.
 

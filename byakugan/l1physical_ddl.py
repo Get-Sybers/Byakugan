@@ -1,1 +1,0 @@
-../SSOT/utils/generator/l1physical_ddl.py

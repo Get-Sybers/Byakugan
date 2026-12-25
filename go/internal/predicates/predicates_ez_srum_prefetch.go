@@ -2,9 +2,9 @@
 // SRUM and Prefetch parsers (Get-Sybers/GoDFIR-toolz), each its own artefact
 // key / map:
 //
-//	byakugan/mappings/esedump_srum.py   → esedump_srum_is_network_usage,
+//	SSOT/utils/generator/mappings/esedump_srum.py   → esedump_srum_is_network_usage,
 //	                                      esedump_srum_is_application_usage  (esedump_srum)
-//	byakugan/mappings/prefetch_dump.py  → prefetch_dump_is_execution        (prefetch_dump)
+//	SSOT/utils/generator/mappings/prefetch_dump.py  → prefetch_dump_is_execution        (prefetch_dump)
 //
 // These read the tool's OWN UNWRAPPED record directly (like the RECmd/JLECmd
 // gates), not a wrapped plaso Record: ese_dump tags each row with `TableAlias`

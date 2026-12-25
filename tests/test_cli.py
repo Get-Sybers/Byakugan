@@ -9,7 +9,7 @@ import sys
 
 import pytest
 
-from engine import carmodel, cli
+from engine import carmodel, cli, command_binary
 from go_engine import _binary
 from processed_fixtures import write_framework_tree
 
@@ -151,8 +151,8 @@ def test_verify_named_output_dir_must_be_writable(tmp_path, env, vocab, capsys):
 
 def test_verify_is_dispatchable_from_the_command(tmp_path):
     """`byakugan verify` with nothing else — what the container ENTRYPOINT runs —
-    dispatches through __main__ to the env-driven sub-tool; `byakugan verify
-    <dir>` is the pass-through to the engine's own CLI."""
+    is the env-driven sub-tool of the Go command; `byakugan verify <dir>` is
+    the pass-through to the engine's own CLI."""
     if not _model_present():
         pytest.skip("the pinned CAR model (SSOT/model/sources/car) is not checked out")
     car = tmp_path / "car"
@@ -161,8 +161,7 @@ def test_verify_is_dispatchable_from_the_command(tmp_path):
     env = {k: v for k, v in os.environ.items() if not k.startswith("BYAKUGAN_")}
     env["BYAKUGAN_VERIFY_INPUT_DIR"] = str(car)
     env["BYAKUGAN_VERIFY_OUT_DIR"] = str(tmp_path / "out")
-    r = subprocess.run([sys.executable, "-m", "byakugan", "verify"], env=env,
-                       capture_output=True, text=True)
+    r = subprocess.run([command_binary(), "verify"], env=env, capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     lines = [line for line in r.stdout.splitlines() if line.strip()]
     assert len(lines) == 1, r.stdout
@@ -171,7 +170,7 @@ def test_verify_is_dispatchable_from_the_command(tmp_path):
     assert "CAR run-through passed" in r.stderr
     assert (tmp_path / "out" / "verify.txt").is_file()
 
-    r = subprocess.run([sys.executable, "-m", "byakugan", "verify", str(car)], env=env,
+    r = subprocess.run([command_binary(), "verify", str(car)], env=env,
                        capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     assert "CAR run-through passed" in r.stdout                     # the engine CLI's own stdout

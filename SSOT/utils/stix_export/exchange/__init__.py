@@ -13,7 +13,7 @@ The engine stays Elastic; this package is the EXCHANGE interface of Byakugan
    Engine alert, a query-stamped evidence line, a ``car-detections`` lookup
    row, or a whole ``_search`` response (:mod:`.hits`).
 2. **Projection bundles pass through.** The engine projects its CAR stores to
-   STIX itself (:mod:`byakugan.stix`: SCOs / observed-data / SROs derived from
+   STIX itself (:mod:`SSOT.utils.stix_export.stix`: SCOs / observed-data / SROs derived from
    the materialised CAR JSONL + native, both relationship classes labelled
    ``declared`` / ``derived``). The exchange never re-derives that: a
    projection bundle is merged object-for-object, ids untouched, into the

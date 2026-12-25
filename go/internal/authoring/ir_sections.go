@@ -537,10 +537,10 @@ func irSpindle() pyjson.Value {
 	// The row-identity registry's RULES: the namespace recipe, the object and
 	// version keys, the renderings, the positional fallback, one entry per
 	// identity (object, kind, scope, version, the ordered identity fields) and
-	// the external forms the engine's other maps carry verbatim. byakugan.spindle
+	// the external forms the engine's other maps carry verbatim. SSOT.utils.generator.spindle
 	// reads this back from ir.json and joins the notes in SSOT/model/spindle/spindle.yml
 	// (prose, the equality rule, the passthrough's forms); `python -m
-	// byakugan.spindle --check` holds it, the maps, the recipe and the golden
+	// SSOT.utils.generator.spindle --check` holds it, the maps, the recipe and the golden
 	// pins (irGolden) in step. Changing an entry's identity: bump its version and
 	// re-pin its golden vector — docs/Spindle-Identity.md, the change protocol.
 	return po(
@@ -1306,7 +1306,7 @@ func irGolden() pyjson.Value {
 	// The golden vectors: per entry the rendered key and the guid the recipe
 	// mints for its sample (a real corpus row, or a labelled synthetic one), the
 	// positional vector, one vector per external form and the recipe vector.
-	// Pins, not derivations: ids_test replays them here and byakugan.spindle
+	// Pins, not derivations: ids_test replays them here and SSOT.utils.generator.spindle
 	// re-mints them in Python, so a changed identity or sample without a new pin
 	// (and version) fails both. Each sample's provenance: the comment above it.
 	return po(

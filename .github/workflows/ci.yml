@@ -96,9 +96,9 @@ jobs:
         working-directory: go
         run: go build -o bin/byakugan-parse ./cmd/byakugan-parse
       - name: Spindle identity registry and SSOT/model/spindle snapshot match the code
-        run: python -m byakugan.spindle --check
+        run: python -m SSOT.utils.generator.spindle --check
       - name: L1-physical registry DDL matches the code
-        run: python -m byakugan.l1physical --check
+        run: python -m SSOT.utils.generator.l1physical_ddl --check
       - name: Every IR predicate is ported to the Go engine
         run: ./go/bin/byakugan-parse ir-check --in go/internal/ir/ir.json
       - name: ir.json matches the Go authoring tables

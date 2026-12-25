@@ -1,4 +1,4 @@
-// The byakugan/mappings/zeek_dns.py gate — zeek_dns_is_query.
+// The SSOT/utils/generator/mappings/zeek_dns.py gate — zeek_dns_is_query.
 //
 // A dns.log row is CAR-worthy once it names a query (the resolved name); a
 // malformed row with no query stays raw. Python:

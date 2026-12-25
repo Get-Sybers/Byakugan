@@ -1,7 +1,7 @@
 package authoring
 
 // zeek_extra — the Zeek logs beyond conn/http/dns/ssl/x509 that carry a CAR
-// object (Go-native port of byakugan/mappings/zeek_extra.py, epic #86):
+// object (Go-native port of SSOT/utils/generator/mappings/zeek_extra.py, epic #86):
 // smtp → email (only when message content is present) and files → file (a
 // network-observed file object). Predicates zeek_is_smtp_message / zeek_is_file
 // are already in go/internal/predicates.

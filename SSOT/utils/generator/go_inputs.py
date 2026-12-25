@@ -11,7 +11,7 @@ A JSON file is copied as it is.
 
     SSOT/model/relationships/relationships.yml         -> go/internal/rules/relationships.json
     SSOT/model/relationships/cascade_relationships.yml -> go/internal/rules/cascade_relationships.json
-    byakugan/wellknown_guid_nodes.json                 -> go/internal/nativeids/wellknown_guid_nodes.json
+    SSOT/model/sources/wellknown_guid_nodes.json                 -> go/internal/nativeids/wellknown_guid_nodes.json
     SSOT/model/sources/car/analytics/*.yaml            -> go/internal/analytics/car_analytics.json
 
 The last is the pinned MITRE CAR analytics, one entry a file, each cut down
@@ -37,7 +37,7 @@ INPUTS = [
      os.path.join("go", "internal", "rules", "relationships.json")),
     (os.path.join("SSOT", "model", "relationships", "cascade_relationships.yml"),
      os.path.join("go", "internal", "rules", "cascade_relationships.json")),
-    (os.path.join("byakugan", "wellknown_guid_nodes.json"),
+    (os.path.join("SSOT", "model", "sources", "wellknown_guid_nodes.json"),
      os.path.join("go", "internal", "nativeids", "wellknown_guid_nodes.json")),
 ]
 

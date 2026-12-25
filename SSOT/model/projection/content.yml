@@ -1,5 +1,5 @@
 # HAND-AUTHORED contract — validated by `python SSOT/model/projection/validate.py`.
-# Projection of a content-node row (byakugan/superset.py CONTENT_COLUMNS,
+# Projection of a content-node row (go/internal/superset CONTENT_COLUMNS,
 # car_content.jsonl) onto logs-car.content-* — the attribution layer made
 # ECS-streamable (D5, register §9). A content_node names the SAME content
 # wherever seen (bytes by hash, a real account by SID); GLOBAL by
@@ -34,7 +34,7 @@ fields:
     also: car.content.first_seen
     also_type: date
     note: >-
-      the earliest record carrying the content (byakugan/derive.py _seen). A node whose
+      the earliest record carrying the content (go/internal/derive _seen). A node whose
       carrying records have no parseable time is SKIPPED, exactly like the inferred stream
       (SKIP_NO_TIMESTAMP): a data stream document needs its time axis; the node still reaches
       STIX, which has no such constraint.
@@ -72,7 +72,7 @@ fields:
     type: flattened
     note: >-
       the context the carrying records gave the node, unioned additively and capped
-      (byakugan/derive.py _PROP_CAP — a hash seen at many paths): file_path/image_path/
+      (go/internal/derive _PROP_CAP — a hash seen at many paths): file_path/image_path/
       module_path/file_name/signer for content files, user/hostname for accounts
       (relationships.yml derived.identities.<name>.properties). Shape varies per kind, so
       flattened, like car.native.

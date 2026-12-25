@@ -396,7 +396,7 @@ def test_all_mapped_props_exist_on_the_model_objects():
     model = _cm.load()
     # the map DATA is now Go-authored (decoded from ir.json into the aggregate
     # registry); this module owns these three keys.
-    from byakugan.mappings import MAPPINGS
+    from SSOT.utils.generator.mappings import MAPPINGS
     plaso_exec_keys = ("plaso_exec_prefetch", "plaso_exec_winreg", "plaso_exec_cron")
 
     def maps(entry):

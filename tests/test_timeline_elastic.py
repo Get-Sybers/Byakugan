@@ -6,7 +6,7 @@ source.
 
 A: the LOCAL timeline (build_timeline + write_jsonl) over a synthetic
    materialised tree.
-B: `byakugan.elastic.load` bundle mode over the SAME tree, served from a
+B: `elastic.loader.load` bundle mode over the SAME tree, served from a
    stdlib http.server ES stub (point-in-time + search_after, 2+ pages),
    fetched with `timeline.build_timeline_from_elastic` + write_jsonl.
 
@@ -25,7 +25,7 @@ import threading
 import pytest
 
 from engine import derive, superset, timeline, write_events, write_rows
-from byakugan.elastic import load
+from elastic.loader import load
 
 NAMESPACE = "default"
 
@@ -107,7 +107,7 @@ def _build_tree(root: str, sources=("sysmon1", "sysmon2")) -> str:
 
 # --------------------------------------------------------------------------- #
 # The ES stub: point-in-time open/close + search_after paging, serving the
-# EXACT (doc_id, doc) pairs `byakugan.elastic.load` bundle mode rendered (no _bulk
+# EXACT (doc_id, doc) pairs `elastic.loader.load` bundle mode rendered (no _bulk
 # round-trip needed -- bundle mode already produced the real projected
 # bytes; this just loads them into the stub's per-stream store).
 # --------------------------------------------------------------------------- #
@@ -256,13 +256,13 @@ def test_elastic_timeline_matches_local_byte_for_byte(tmp_path, es_stub, monkeyp
     out_a = str(tmp_path / "local.jsonl")
     timeline.write_jsonl(rows_a, out_a)
 
-    # B: byakugan.elastic.load bundle mode over the SAME tree -> the exact
+    # B: elastic.loader.load bundle mode over the SAME tree -> the exact
     # bulk (doc_id, doc) pairs a push would have sent -> the stub's own indices.
     out_dir = str(tmp_path / "out")
     summary = load.run(car, out_dir, NAMESPACE)
     assert summary["status"] == "ok"
     state["indices"] = _seed_from_bundles(os.path.join(out_dir, "elastic"))
-    assert state["indices"], "byakugan.elastic.load produced no bundles to seed the stub with"
+    assert state["indices"], "elastic.loader.load produced no bundles to seed the stub with"
 
     rows_b = timeline.build_timeline_from_elastic(es_url, NAMESPACE)
     out_b = str(tmp_path / "elastic.jsonl")
@@ -311,7 +311,7 @@ def test_elastic_timeline_host_filter_matches_local(tmp_path, es_stub, monkeypat
 
 
 def test_elastic_fetch_never_touches_the_non_timeline_streams_even_populated(tmp_path, es_stub):
-    """byakugan.elastic.projection.SKIP_NO_TIMESTAMP-independent sanity check: the
+    """elastic.loader.projection.SKIP_NO_TIMESTAMP-independent sanity check: the
     inferred AND content streams genuinely hold documents in this fixture
     (so their absence from streams_seen in the tests above is not just
     because there was nothing there to find)."""
@@ -335,7 +335,7 @@ def test_elastic_fetch_never_touches_the_non_timeline_streams_even_populated(tmp
 def test_elastic_connection_failure_is_a_clean_system_exit_not_a_traceback():
     """A connection failure (here: nothing listening) is reported the same
     way build_timeline's own --after/--before checks are: SystemExit, which
-    byakugan/cli.py's run_engine already turns into a clean config_error
+    go/internal/contract's run_engine already turns into a clean config_error
     summary — never an uncaught OSError crashing the container sub-tool."""
     with pytest.raises(SystemExit, match="--elastic"):
         timeline.build_timeline_from_elastic("http://127.0.0.1:1", NAMESPACE)

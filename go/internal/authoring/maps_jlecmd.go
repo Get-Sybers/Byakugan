@@ -1,7 +1,7 @@
 package authoring
 
 // jlecmd_dest — JLECmd jump-list destination entries (Go-native port of
-// byakugan/mappings/jlecmd.py). Each destination entry → file/read, timed at
+// SSOT/utils/generator/mappings/jlecmd.py). Each destination entry → file/read, timed at
 // the entry's LastModified, hosted by the jump list's Hostname. Predicate
 // jl_is_dest_entry is already in go/internal/predicates.
 

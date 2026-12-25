@@ -1,1 +1,0 @@
-../SSOT/utils/generator/sources_model.py

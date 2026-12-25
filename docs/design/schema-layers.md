@@ -102,7 +102,7 @@ when at least one Parser Profile or one collection surface exists in-house
 
 Seeded by triangulation: gomount's `materialise-sets.yml` (the collection
 surface — 17 materialise sets including the OS-surface sets), byakugan's
-the lane manifests `byakugan.sources_model` builds (the parsing surface), and the ForensicArtifacts
+the lane manifests `SSOT.utils.generator.sources_model` builds (the parsing surface), and the ForensicArtifacts
 index (naming, scope and citations only).
 
 ### Parser Profile — what one parser literally emits
@@ -121,7 +121,7 @@ wiring. One declaration per (parser, artefact class):
   wired without duplicated effort.
 
 The parser binding and routing already exist as data
-(`SSOT/model/sources/car_source_schema.yaml` + the lane manifests `byakugan.sources_model` builds); what has no
+(`SSOT/model/sources/car_source_schema.yaml` + the lane manifests `SSOT.utils.generator.sources_model` builds); what has no
 as-data source anywhere is the field/datatype surface — the record
 struct — which is authored fresh, mined from the Go record structs
 (read-only grounding from the toolz repos and anamnesis).

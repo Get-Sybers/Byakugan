@@ -22,7 +22,7 @@ import yaml
 import golden
 import port_sources
 import test_go_anamnesis
-from byakugan import gen_sources, sources_model
+from SSOT.utils.generator import gen_sources, sources_model
 from go_engine import _binary
 from processed_fixtures import write_framework_tree
 from test_pipeline_discovery import _write_tool_tree
@@ -59,7 +59,7 @@ def _built(proc: subprocess.CompletedProcess, out_dir, root) -> dict:
 def test_go_embeds_the_manifests_the_maps_imply():
     with open(gen_sources.GO_MANIFESTS, encoding="utf-8") as fh:
         text = fh.read()
-    assert text == gen_sources.go_manifests(), "run python -m byakugan.gen_sources --write-go"
+    assert text == gen_sources.go_manifests(), "run python -m SSOT.utils.generator.gen_sources --write-go"
     embedded = json.loads(text)
     docs = sources_model.all_source_docs()
     assert sorted(embedded["manifests"]) == sorted(docs)

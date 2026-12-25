@@ -1,7 +1,7 @@
 """The superset relationship timeline (epic #12).
 
-byakugan.store.CarStore holds the object events in memory; byakugan.superset's
-SupersetStore holds the relationship INSTANCES the cascade produces between
+The store (go/internal/store) holds the object events in memory; the superset
+(go/internal/superset) holds the relationship INSTANCES the cascade produces between
 those events — each a timestamped edge linking the object events by guid (the
 granular relationship timeline), exported as car_relationships.jsonl.
 """
@@ -105,7 +105,7 @@ def test_all_emittable_verbs_are_attack_vocabulary():
     (in the seeded catalogue) — the 'typed edge' contract, self-enforcing.
     Sweeps EVERY superset (object, action) pair as a spoke, plus every special
     edge branch, so a new declaration is covered the moment it lands."""
-    from byakugan import build_data_model
+    from SSOT.utils.generator import build_data_model
     from engine import carmodel, superset
     _, rels = build_data_model.build_superset()
     vocab = {r["relationship"] for r in rels}

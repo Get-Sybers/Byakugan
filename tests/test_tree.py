@@ -15,7 +15,9 @@ from datetime import datetime, timezone
 
 import pytest
 
-from byakugan import stix, tree
+from SSOT.utils import tree
+
+from SSOT.utils.stix_export import stix
 from go_engine import _REPO, _binary
 
 

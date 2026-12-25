@@ -1,1 +1,0 @@
-../SSOT/utils/stix_validator/wirecheck.py

@@ -1,14 +1,14 @@
 """Shared stdlib-only HTTP plumbing for talking to Elasticsearch (and, for
-`byakugan.elastic.load`, Kibana): auth headers, a TLS context, and the one
+`elastic.loader.load`, Kibana): auth headers, a TLS context, and the one
 JSON request primitive every ES/Kibana call in this package goes through.
 
-Split out of `byakugan.elastic.load` (epic #99 phase 5, `byakugan timeline
+Split out of `elastic.loader.load` (epic #99 phase 5, `byakugan timeline
 --elastic`'s own fetch needs the exact same auth/TLS/request handling load.py
 already had, and the two must never drift into two different ways of
 building an Authorization header or a CA-verified context) —
-`byakugan.elastic.load` re-exports these three names unchanged
+`elastic.loader.load` re-exports these three names unchanged
 (`from . import _http` then `load.auth_headers is _http.auth_headers`,
-etc.), so nothing that already imports them off `byakugan.elastic.load`
+etc.), so nothing that already imports them off `elastic.loader.load`
 needs to change.
 
 No elasticsearch client library: every network call in this package is

@@ -1,5 +1,5 @@
 // Package authoring is the Go-native map-authoring layer that will replace the
-// Python byakugan/mappings + byakugan/export_ir tables (DX_DFIR #188, initiative
+// Python SSOT/utils/generator/mappings + byakugan/export_ir tables (DX_DFIR #188, initiative
 // 1; docs/go-native-map-authoring.md). Maps are declared here as Go values whose
 // Encode() produces the SAME pyjson structure `export_ir.py` emits for the IR
 // `mappings` section — so the engine (which already consumes the decoded IR) is

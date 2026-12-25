@@ -9,7 +9,7 @@ import os
 
 import pytest
 
-from byakugan import gen_sources, mappings, sources_model
+from SSOT.utils.generator import gen_sources, mappings, sources_model
 from engine import carmodel
 
 
@@ -76,7 +76,7 @@ def test_evtx_family_records_both_derivations():
 
 
 def test_action_resolver_covers_marker_shapes():
-    from byakugan.mappings import _from_ir
+    from SSOT.utils.generator.mappings import _from_ir
 
     def marker(*envelope):
         """A marker as the IR writes it: the generators read it decoded."""
@@ -136,7 +136,7 @@ def test_source_docs_state_the_row_identity_from_the_registry():
 
     import yaml
 
-    from byakugan import gen_sources, spindle
+    from SSOT.utils.generator import gen_sources, spindle
     docs = sources_model.all_source_docs()
     plaso = {k for k, d in sources_model.DERIVATIONS.items() if d.tool == sources_model.PLASO_TOOL}
     for key in sources_model.DERIVATIONS:

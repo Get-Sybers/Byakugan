@@ -2,7 +2,7 @@
 // objects in model order, each with its fields and its actions.
 //
 // car_model.json is generated from the pinned CAR sources
-// (`python -m byakugan.build_data_model --write-go-model`) and `make drift`
+// (`python -m SSOT.utils.generator.build_data_model --write-go-model`) and `make drift`
 // holds it in step with them. It is the same model carmodel.load() gives the
 // Python engine.
 package carmodel

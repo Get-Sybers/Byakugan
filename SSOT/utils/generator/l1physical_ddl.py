@@ -17,7 +17,7 @@ Decision 3 (byakugan ratifies): store the raw per-asset spindle + the OS-native
 `host_id` (MachineGuid / machine-id / hw-UUID) AS-IS; the engine reconciles at
 read time; no cross-OS unification in v1.
 
-    python -m byakugan.l1physical_ddl [--out PATH] [--check]
+    python -m SSOT.utils.generator.l1physical_ddl [--out PATH] [--check]
 """
 from __future__ import annotations
 
@@ -144,7 +144,7 @@ def verify_ddl(path: str = DDL_PATH) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
-        prog="python -m byakugan.l1physical_ddl",
+        prog="python -m SSOT.utils.generator.l1physical_ddl",
         description="Render / check the L1-physical registry DDL.")
     ap.add_argument("--out", metavar="PATH", default=None,
                     help=f"write the DDL (default {DDL_PATH})")

@@ -1,4 +1,4 @@
-// Variant predicates of byakugan/mappings/plaso_web.py — the browser/download
+// Variant predicates of SSOT/utils/generator/mappings/plaso_web.py — the browser/download
 // evidence family (l2t_msiecf / l2t_firefox_cache / l2t_firefox_places /
 // l2t_javaidx), ported clause by clause.
 //

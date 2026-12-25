@@ -52,7 +52,9 @@ _ROOT = os.path.dirname(os.path.dirname(_HERE))
 if _ROOT not in sys.path:
     sys.path.insert(0, _ROOT)
 
-from byakugan import build_data_model, l1physical_ddl, spindle, tree  # noqa: E402
+from SSOT.utils import tree  # noqa: E402
+
+from SSOT.utils.generator import build_data_model, l1physical_ddl, spindle  # noqa: E402
 
 _CAR_DM = os.path.join(_ROOT, "SSOT", "model", "sources", "car", "data_model")
 
@@ -281,7 +283,7 @@ _ELEMENT_ALIASES = {
     "email": set(),                # no ATT&CK element (Application Log at best)
 }
 
-# The special edges' endpoints and triggers — mirrors byakugan.superset
+# The special edges' endpoints and triggers — mirrors go/internal/superset
 # edges_from_events (every branch is exercised by tests/test_superset.py).
 _EDGE_SHAPES = {
     "parent_process": ("process", ["process"],
@@ -449,7 +451,7 @@ def gen_relationships() -> tuple[int, int]:
                "The DERIVED relationship model (class=derived), readable: the strong identities,\n"
                "# the both-ends-observed 1:1 links, and the reconstruction rules whose missing end\n"
                "# becomes a flagged inferred_node. Rendered from SSOT/model/relationships/relationships.yml\n"
-               "# `derived:`; the engine is byakugan/derive.py."),
+               "# `derived:`; the engine is go/internal/derive."),
            _yaml({"derived_relationships": {
                "identities": identities, "links": links, "actors": actors,
                "reconstruct": recon}}))
@@ -459,7 +461,7 @@ def gen_relationships() -> tuple[int, int]:
 def gen_spindle() -> int:
     """SSOT/model/spindle/: the spindle row-identity registry snapshot + the spindle
     record shape — resolved from the IR's spindle section, the spindle.yml notes, the live maps and
-    ids.py by the SAME code the engine mints with (byakugan.spindle), so
+    ids.py by the SAME code the engine mints with (SSOT.utils.generator.spindle), so
     the snapshot can never describe an identity the pipeline does not mint."""
     problems = spindle.verify_registry()
     if problems:
@@ -475,7 +477,7 @@ def gen_l1_physical() -> str:
     """go/l1physical/schema.sql: the L1-physical registry DDL byakugan owns — the
     static source of truth the Go shared module (go/l1physical) go:embeds.
     Emitted here, like the spindle snapshot, from the one renderer
-    (l1physical_ddl.verify_ddl / `python -m byakugan.l1physical_ddl --check`).
+    (l1physical_ddl.verify_ddl / `python -m SSOT.utils.generator.l1physical_ddl --check`).
     It lives under go/ (not SSOT/model/) because go:embed cannot reach outside its
     module — the same shape as go/internal/ir/ir.json."""
     return l1physical_ddl.write_ddl()

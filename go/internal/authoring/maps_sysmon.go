@@ -1,7 +1,7 @@
 package authoring
 
 // evtx_sysmon — the Sysmon EVTX data source (Go-native port of
-// byakugan/mappings/sysmon.py + _common.py). The biggest single map: 13
+// SSOT/utils/generator/mappings/sysmon.py + _common.py). The biggest single map: 13
 // variants across process/flow/file/registry/module/driver/thread objects.
 // EID1/EID5 (process create/terminate) carry a record identity from the
 // ProcessGuid marker; every other variant uses the shared record-guid

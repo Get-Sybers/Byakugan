@@ -1,1 +1,0 @@
-../SSOT/utils/stix_export/stix.py

@@ -21,8 +21,8 @@ Rules:
                         list, or an x- type outside the declared extension
                         objects (the R6 count-and-carry gate)
 
-    python -m byakugan.wirecheck bundle.json            # report + tally
-    python -m byakugan.wirecheck bundle.json --strict   # exit 1 on findings
+    python -m SSOT.utils.stix_validator.wirecheck bundle.json            # report + tally
+    python -m SSOT.utils.stix_validator.wirecheck bundle.json --strict   # exit 1 on findings
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ import os
 import sys
 from typing import Iterator
 
-from .conform import Finding, SCHEMA_DIR
+from ..generator.conform import Finding, SCHEMA_DIR
 
 WIRE_DIR = os.path.join(SCHEMA_DIR, "wire")
 VENDOR_DIR = os.path.join(SCHEMA_DIR, "vendor", "oasis")
@@ -171,7 +171,7 @@ def _check_catalogue_id(oid: str, obj: dict) -> Iterator[Finding]:
     recipe over the analytic id — recomputed, not pattern-matched."""
     if obj.get("type") != "indicator" or not obj.get("x_car_analytic"):
         return
-    from .stix import catalogue_id
+    from ..stix_export.stix import catalogue_id
     want = catalogue_id("indicator", obj["x_car_analytic"])
     if oid != want:
         yield Finding(object_id=oid, rule="id-namespace",
@@ -189,7 +189,7 @@ def tally(findings: list[Finding]) -> dict[str, int]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="byakugan.wirecheck", description=__doc__)
+    ap = argparse.ArgumentParser(prog="SSOT.utils.stix_validator.wirecheck", description=__doc__)
     ap.add_argument("bundle", help="a produced STIX bundle (JSON)")
     ap.add_argument("--strict", action="store_true",
                     help="exit 1 when any finding is carried")

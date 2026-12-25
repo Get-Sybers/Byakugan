@@ -6,23 +6,23 @@ module is deliberately silent on WHY a field lands where it does, since the
 contract already says so at length).
 
 Pure and import-light (stdlib + pyyaml only, like the contract's own
-validate.py/render_elastic.py) so `byakugan.elastic.load` — and any other
+validate.py/render_elastic.py) so `elastic.loader.load` — and any other
 consumer — can import it without pulling in sqlite3, argparse or the rest of
 the engine. `load_contract()` resolves `SSOT/model/projection/` relative to the
-package the way `byakugan.build_data_model` resolves `SSOT/model/sources/` (its
+package the way `SSOT.utils.generator.build_data_model` resolves `SSOT/model/sources/` (its
 `_HERE`/`_ROOT`): two levels up from this file to the repo root — the same
 depth from `elastic/loader/`, where the file lives, and from
-`byakugan/elastic`, the link it is imported through — not an installed data
+`elastic/loader`, the link it is imported through — not an installed data
 file, because — like the CAR model itself —
 the contract is meant to be read from the checked-out source tree, never
 vendored. The RENDERED tree the contract produces (the repo-root `elastic/`:
 component/index templates + the Byakugan Kibana space) is what
-`byakugan.elastic.load --setup` applies; this module never reads it.
+`elastic.loader.load --setup` applies; this module never reads it.
 
 Design note: this is the FORWARD projection (CAR -> ECS, what `byakugan load`
 bulk-loads into Elasticsearch). The INVERSE (ECS -> CAR, reconstructing a CAR
 row from an Elastic document — `byakugan timeline --elastic`, epic #99 phase
-5) lives in the companion module `byakugan.elastic.inverse_projection`, which
+5) lives in the companion module `elastic.loader.inverse_projection`, which
 reuses this module's `load_contract()` rather than re-reading the YAML its
 own way, so the two directions can never see a different contract.
 
@@ -40,7 +40,7 @@ here):
     on the document. The one case this still cannot resolve — primary and
     fallback populated with the EXACT SAME string — is genuinely
     irrecoverable by design (documented, and excluded from the round-trip
-    test, in byakugan.elastic.inverse_projection's own docstring).
+    test, in elastic.loader.inverse_projection's own docstring).
   - event_defaults.outcome_from_field (socket.yml `success`, user_session.yml
     `login_successful`): these CAR fields' own `fields:` entry maps
     `ecs: event.outcome`, but _compile_object excludes every such entry from
@@ -85,7 +85,7 @@ import re
 
 import yaml
 
-from ..tree import parse_ts
+from SSOT.utils.tree import parse_ts
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(os.path.dirname(_HERE))
@@ -201,7 +201,7 @@ def _coerce_float(value):
 
 def _coerce_boolean(value):
     """A real bool; a SQLite-round-tripped 0/1 (Python's sqlite3 has no bool
-    storage class — see byakugan/store.py — so a mapping-asserted True/False
+    storage class — see go/internal/store — so a mapping-asserted True/False
     comes back as an int); or one of cli.py's own boolean-ish words."""
     if isinstance(value, bool):
         return True, value
@@ -440,7 +440,7 @@ def load_contract() -> dict:
 
 def known_objects() -> frozenset:
     """The CAR object names the contract projects (13) — the set of
-    `car_<object>.jsonl` basenames `byakugan.elastic.load`'s discovery should expect,
+    `car_<object>.jsonl` basenames `elastic.loader.load`'s discovery should expect,
     as distinct from `car_relationships.jsonl` / `car_inferred.jsonl`."""
     return frozenset(load_contract()["objects"])
 
@@ -460,7 +460,7 @@ def _apply_constants(doc: dict, constants: dict, object_name: str | None) -> Non
 
 
 # --------------------------------------------------------------------------- #
-# The common header (conventions.yml common_header / byakugan/store.py
+# The common header (conventions.yml common_header / go/internal/store
 # HEADER) — 11 fields. 6 are a plain typed copy (read generically off the
 # loaded contract, so a future conventions.yml edit to one of their target
 # paths needs no code change); the other 5 (timestamp, guid, owning_guid,
@@ -657,7 +657,7 @@ def _project_edge(row: dict, namespace: str, plan: dict) -> dict | None:
 # The three public entry points.
 # --------------------------------------------------------------------------- #
 def project_event(ev: dict, namespace: str):
-    """A `car_<object>.jsonl` line (byakugan/store.py export_jsonl: header
+    """A `car_<object>.jsonl` line (go/internal/store export_jsonl: header
     fields + the object's own fields flat, `native` a JSON object, `car_object`
     naming the object, no `event_id`) -> `(stream, doc_id, doc)`, or `None`
     when `ev["timestamp"]` does not parse (SKIP_NO_TIMESTAMP)."""
@@ -665,7 +665,7 @@ def project_event(ev: dict, namespace: str):
     name = ev.get("car_object")
     if not name or name not in contract["objects"]:
         raise ValueError(f"no projection contract for CAR object {name!r} "
-                         "(byakugan/store.py always sets car_object)")
+                         "(go/internal/store always sets car_object)")
     dt = parse_ts(ev.get("timestamp"))
     if dt is None:
         return None
@@ -688,7 +688,7 @@ def project_event(ev: dict, namespace: str):
 
 
 def project_relationship(row: dict, namespace: str):
-    """A `car_relationships.jsonl` line (byakugan/superset.py _export_table
+    """A `car_relationships.jsonl` line (go/internal/superset _export_table
     over the `relationship` table: every REL_COLUMNS column, `corroborated_by`
     JSON-decoded) -> `(stream, doc_id, doc)`, or `None` when `row["timestamp"]`
     does not parse (SKIP_NO_TIMESTAMP)."""
@@ -769,7 +769,7 @@ def project_relationship_lookup(row: dict, namespace: str) -> list[tuple[str, st
 
 
 def project_inferred(row: dict, namespace: str):
-    """A `car_inferred.jsonl` line (byakugan/superset.py _export_table over
+    """A `car_inferred.jsonl` line (go/internal/superset _export_table over
     the `inferred_node` table: `corroborated_by`/`properties` JSON-decoded)
     -> `(stream, doc_id, doc)`, or `None` when `row["first_seen"]` does not
     parse (SKIP_NO_TIMESTAMP). `document_id` is `node_id` verbatim — already
@@ -785,7 +785,7 @@ def project_inferred(row: dict, namespace: str):
 
 
 def project_content(row: dict, namespace: str):
-    """A `car_content.jsonl` line (byakugan/superset.py CONTENT_COLUMNS — the
+    """A `car_content.jsonl` line (go/internal/superset CONTENT_COLUMNS — the
     content-keyed attribution nodes) -> `(stream, doc_id, doc)`, or `None`
     when `row["first_seen"]` does not parse (SKIP_NO_TIMESTAMP — see
     content.yml). `document_id` is `node_id` verbatim: deterministic by

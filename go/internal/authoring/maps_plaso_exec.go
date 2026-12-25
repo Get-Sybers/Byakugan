@@ -1,7 +1,7 @@
 package authoring
 
 // plaso_exec — Plaso execution evidence → CAR process (Go-native port of
-// byakugan/mappings/plaso_exec.py). Three per-parser keys:
+// SSOT/utils/generator/mappings/plaso_exec.py). Three per-parser keys:
 //   - plaso_exec_prefetch : windows:prefetch:execution → process/create
 //   - plaso_exec_winreg   : amcache(link-time entity)/amcache/userassist/bam/
 //                           appcompatcache → file or process

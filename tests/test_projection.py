@@ -2,7 +2,7 @@
 the SSOT/model/projection/ contract (epic #99 phase 2)."""
 import hashlib
 
-from byakugan.elastic import projection as pj
+from elastic.loader import projection as pj
 
 
 def _process_event(**over):
@@ -192,7 +192,7 @@ def test_coercion_long_ip_boolean_date_success_and_failure():
     assert sdoc2["destination"]["ip"] == "10.0.0.1"
 
     # boolean: SQLite round-trips a mapping-asserted True as the int 1 (see
-    # byakugan/store.py) — must still coerce to a real boolean
+    # go/internal/store) — must still coerce to a real boolean
     proc_sig = _process_event(signature_valid=1)
     assert pj.project_event(proc_sig, "default")[2]["process"]["code_signature"]["valid"] is True
 

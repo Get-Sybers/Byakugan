@@ -1,4 +1,4 @@
-// The byakugan/mappings/zeek_conn.py predicate — zeek_conn_has_state — and
+// The SSOT/utils/generator/mappings/zeek_conn.py predicate — zeek_conn_has_state — and
 // its record-MUTATING derivation seam (_derive): before the map resolves it
 // stamps _zc_end_time (ts + duration as the datetime.isoformat() rendering
 // with '+00:00' folded to 'Z') and _zc_packet_count (int(orig_pkts +

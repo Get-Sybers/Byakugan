@@ -1,7 +1,7 @@
 package authoring
 
 // recmd_batch — the RECmd batch (Kroll) registry data source (Go-native port of
-// byakugan/mappings/recmd.py). Each live value record → registry/value_edit,
+// SSOT/utils/generator/mappings/recmd.py). Each live value record → registry/value_edit,
 // timestamped by its key's LastWriteTimestamp (normalised to ISO 'T' form).
 // Deleted records stay raw (default null). Predicate recmd_is_value_record is
 // already in go/internal/predicates.

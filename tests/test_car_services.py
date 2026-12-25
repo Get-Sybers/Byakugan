@@ -11,7 +11,7 @@
 """
 import json
 
-from byakugan import spindle
+from SSOT.utils.generator import spindle
 from engine import carmodel
 from go_engine import go_events, go_normalize
 

@@ -25,7 +25,7 @@
 #        python -m pytest -q
 #        python SSOT/model/projection/validate.py
 #        python SSOT/utils/stix_validator/validate.py
-#        python -m byakugan.spindle --check
+#        python -m SSOT.utils.generator.spindle --check
 #        ./go/bin/byakugan-parse gen-ir --check go/internal/ir/ir.json
 #        make -C go build test
 #

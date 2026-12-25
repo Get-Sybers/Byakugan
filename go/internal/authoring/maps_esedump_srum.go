@@ -1,7 +1,7 @@
 package authoring
 
 // esedump_srum — the Get-Sybers ese_dump SRUM data source (Go-native port of
-// byakugan/mappings/esedump_srum.py). Same CAR objects as the Plaso SRUM map,
+// SSOT/utils/generator/mappings/esedump_srum.py). Same CAR objects as the Plaso SRUM map,
 // its own positional identity. Predicates esedump_srum_is_network_usage /
 // _is_application_usage are already in go/internal/predicates.
 

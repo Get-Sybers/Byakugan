@@ -1,13 +1,13 @@
 package authoring
 
 // evtx_more — additional Windows event-log → CAR maps (Go-native port of
-// byakugan/mappings/evtx_more.py). One key, evtx_more, with eight variants:
+// SSOT/utils/generator/mappings/evtx_more.py). One key, evtx_more, with eight variants:
 //   4907(File)→file/acl_modify, WMI 5857→module/load, PnP 20003→service/create,
 //   SMB 30803→flow/start, Winlogon 7001/7002→user_session login/logout,
 //   SCM 7034→service/stop, SCM 7040→service/modify.
 //
 // Predicates em_is_* are already in go/internal/predicates. EVTX_HOST /
-// EVTX_FQDN / EVTX_KEEP mirror byakugan/mappings/_common.py.
+// EVTX_FQDN / EVTX_KEEP mirror SSOT/utils/generator/mappings/_common.py.
 
 var evtxMoreKeep = []string{
 	"EventId", "EventRecordId", "Channel", "Computer", "Provider",

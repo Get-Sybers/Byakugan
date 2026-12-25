@@ -84,6 +84,10 @@ EXTENSION_MODIFIED = "2026-10-08T00:00:00.000Z"
 EXTENSION_NAME = "DX_DFIR detection exchange"
 # Released STIX references the stable released branch (main), not dev (WIP), so
 # consumers of the extension schema/docs don't chase a moving target.
+#
+# A PUBLISHED ADDRESS: it is written into every bundle, so it does not follow
+# the file when the file moves (the schema is in extension/ beside this module
+# now). What replaces it when this tree becomes main is an open decision.
 EXTENSION_SCHEMA_URL = ("https://raw.githubusercontent.com/Get-Sybers/byakugan/main/"
                         "byakugan/exchange/extension/dxdfir-extension.schema.json")
 EXTENSION_DOC_URL = "https://github.com/Get-Sybers/Byakugan/blob/main/docs/STIX-Exchange.md"

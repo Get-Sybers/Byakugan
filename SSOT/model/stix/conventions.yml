@@ -56,8 +56,8 @@ output:
   # either re-mints every deterministic id ever issued, so they only move with
   # a major contract version (last: v4).
   producer: identity--<uuid5(CAR_NS, "identity|byakugan")> (name Byakugan, identity_class system)
-  cli: 'python -m byakugan.stix export <car-dir> [--out FILE] [--case ID] [--as-of ISO]'
-  pipeline_flag: '--stix (python -m byakugan --in/--batch ... --stix): export after the stores are built'
+  cli: 'python -m SSOT.utils.stix_export.stix export <car-dir> [--out FILE] [--case ID] [--as-of ISO]'
+  pipeline_flag: '--stix (byakugan build --in/--batch ... --stix): export after the stores are built'
   as_of: >-
     the `created`/`modified` stamp for objects that carry no evidence time (a relationship row
     without a timestamp, an inferred node without first_seen): --as-of, else the LATEST evidence

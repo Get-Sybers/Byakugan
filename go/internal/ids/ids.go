@@ -1,4 +1,4 @@
-// Package ids is the Go side of byakugan/ids.py — deterministic identity
+// Package ids is the Go side of SSOT/utils/generator/ids.py — deterministic identity
 // minting, THE one recipe every minted id derives from:
 //
 //	guid = uuid5(SPINDLE_NS, canonical_json({"_obj": <car_object>, "_v": <version>,

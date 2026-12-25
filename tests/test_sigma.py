@@ -210,7 +210,7 @@ def test_maps_retain_pe_metadata_under_sysmon_names():
     # a Sigma process_creation rule most references (OriginalFileName leads the
     # whole corpus) are now RETAINED natively under their Sysmon names, without
     # disturbing the canonical props the CAR output already carries.
-    from byakugan.mappings import MAPPINGS
+    from SSOT.utils.generator.mappings import MAPPINGS
     eid1 = dict(MAPPINGS["evtx_sysmon"]["variants"])["sysmon_proc_create"]
     native = eid1["native_extract"]
     for f in ("OriginalFileName", "Company", "Product", "Description",

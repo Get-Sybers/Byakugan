@@ -1,4 +1,4 @@
-"""The timeline's Elasticsearch source: `python -m byakugan.elastic.entries`.
+"""The timeline's Elasticsearch source: `python -m elastic.loader.entries`.
 
 Every document of `logs-car.*-<namespace>` that is an event, read with a
 point-in-time and `search_after`, and inverted back to the timeline entry the
@@ -107,7 +107,7 @@ def read_entries(es_url: str, namespace: str = "default", *, es_api_key: str = "
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
-        prog="byakugan.elastic.entries",
+        prog="elastic.loader.entries",
         description="the timeline entries of the logs-car.* data streams, one JSON object a line")
     ap.add_argument("--elastic", required=True, help="Elasticsearch base URL")
     ap.add_argument("--namespace", default="default", help="the Elastic data-stream namespace")

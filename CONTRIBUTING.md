@@ -40,11 +40,17 @@ The model sources, and when each is read:
   run time, CI does not need it, and only
   `SSOT/model/ingest_forensicartifacts.py` wants it checked out.
 
-**Go >= 1.27.5 is a prerequisite.** The parse stage (raw file → pre-enrichment CAR
-events) is the Go engine in `go/`; `python -m byakugan` shells out to
-`go/bin/byakugan-parse` for every file source and fails with a build hint if it
-is absent. Point `$BYAKUGAN_PARSE_BIN` at a binary to use one from elsewhere.
-See [go/README.md](go/README.md).
+**Go >= 1.27.5 is a prerequisite.** The engine is Go (`go/`): `make build`
+puts the `byakugan` command, the stage binary `byakugan-parse` and the two
+SQLite readers in `go/bin/`. The tests run against those binaries, and build
+them if Go is installed. Point `$BYAKUGAN_PARSE_BIN` at a stage binary to use
+one from elsewhere. See [go/README.md](go/README.md).
+
+**The Python that is left is tools**: the Elastic loader, the STIX export and
+the generators. Each is a module named by its path
+(`python -m SSOT.utils.generator.spindle`), and needs the repository's root
+on the Python path: run it from the checkout, or after `pip install -e .`.
+See [SSOT/utils/README.md](SSOT/utils/README.md).
 
 A model refresh is a **submodule-pin bump** (or, for the vendored ATT&CK file, a
 refresh with its header pin) followed by `python SSOT/model/generate.py` — never a
@@ -81,12 +87,12 @@ each directory is):
 
 | you want to change | edit | then regenerate |
 | --- | --- | --- |
-| a map (the object / action / props / guid of an artefact family), or one of its predicates | `go/internal/authoring/maps_<family>.go`, `go/internal/predicates/predicates_<family>.go` | `make -C go gen-ir` → `python -m byakugan.schema_gen` |
+| a map (the object / action / props / guid of an artefact family), or one of its predicates | `go/internal/authoring/maps_<family>.go`, `go/internal/predicates/predicates_<family>.go` | `make -C go gen-ir` → `python -m SSOT.utils.generator.schema_gen` |
 | which file names route to which maps | `irRoutes` / `irEvtxMaps` in `go/internal/authoring/ir_sections.go` (the pipeline reads them back from the IR) | as above |
-| a row identity (the fields a disk-image row's guid is minted from) | the `spindle` and `golden` sections of `go/internal/authoring/ir_sections.go` (+ the entry's note in `SSOT/model/spindle/spindle.yml`) | `make -C go gen-ir` → `python SSOT/model/generate.py` (→ `SSOT/model/spindle/`) → `python -m byakugan.schema_gen` |
+| a row identity (the fields a disk-image row's guid is minted from) | the `spindle` and `golden` sections of `go/internal/authoring/ir_sections.go` (+ the entry's note in `SSOT/model/spindle/spindle.yml`) | `make -C go gen-ir` → `python SSOT/model/generate.py` (→ `SSOT/model/spindle/`) → `python -m SSOT.utils.generator.schema_gen` |
 | the cascade rules, the relationship-verb bridge | `SSOT/model/relationships/relationships.yml`, `SSOT/model/relationships/cascade_relationships.yml` | `python SSOT/model/generate.py` (→ `SSOT/model/relationships/`) |
-| the Artefact Class / Parser Profile seeds | `SSOT/model/schema/classes-seed.yaml`, `SSOT/model/schema/profiles-seed.yaml` | `python -m byakugan.schema_gen` |
-| a source's provenance (tool, parser, URL, what it is derived from) | `DERIVATIONS` in `SSOT/utils/generator/sources_model.py` | nothing — the manifests are built from the maps on demand (every build writes its `sources.yaml`; `python -m byakugan.gen_sources --out DIR` exports the set for reading) |
+| the Artefact Class / Parser Profile seeds | `SSOT/model/schema/classes-seed.yaml`, `SSOT/model/schema/profiles-seed.yaml` | `python -m SSOT.utils.generator.schema_gen` |
+| a source's provenance (tool, parser, URL, what it is derived from) | `DERIVATIONS` in `SSOT/utils/generator/sources_model.py` | nothing — the manifests are built from the maps on demand (every build writes its `sources.yaml`; `python -m SSOT.utils.generator.gen_sources --out DIR` exports the set for reading) |
 | the CAR → ECS projection | `SSOT/model/projection/*.yml` (hand-authored) | `python SSOT/model/projection/validate.py`, then `python SSOT/model/projection/render_elastic.py` (→ the repo-root `elastic/` tree: `templates/`, `dashboards/byakugan/`) |
 | the CAR → STIX projection | `SSOT/model/stix/*.yml` (hand-authored) | `python SSOT/utils/stix_validator/validate.py` |
 | a detection rule | `rules/<id>.yml` (+ `PINNED_IDS` in `rules/validate.py`) | `python rules/validate.py` |
@@ -122,18 +128,19 @@ ever gains a third-party dependency.
 ## Everyday commands
 
 ```sh
-python -m byakugan --in <file-or-dir> --out <dir>   # run one source
-python -m byakugan --batch <processed_dir>          # every source
-python -m byakugan.timeline <car-dir>               # the unified CAR timeline over a materialised tree
-python -m byakugan.verify <car-dir>                 # the CAR run-through over a materialised tree
-python -m byakugan build|timeline|verify|car-vocab|load   # the env-driven sub-tools (cli.py; BYAKUGAN_<SUBTOOL>_*)
-python -m byakugan.build_data_model --write out/    # export the models for inspection
+go/bin/byakugan build --in <file-or-dir> --out <dir>   # run one source
+go/bin/byakugan build --batch <processed_dir>          # every source
+go/bin/byakugan timeline <car-dir>                     # the unified CAR timeline over a materialised tree
+go/bin/byakugan verify <car-dir>                       # the CAR run-through over a materialised tree
+go/bin/byakugan build|timeline|verify|car-vocab|load   # the env-driven sub-tools (BYAKUGAN_<SUBTOOL>_*)
+go/bin/byakugan-parse                                  # the stages one at a time: its usage lists them
+python -m SSOT.utils.generator.build_data_model --write out/    # export the models for inspection
 make check                                          # every drift gate, the Go gate and pytest
 make regen                                          # regenerate every generated layer, in order, then check for drift
 make -C go build test                               # build the parse engine + go vet/test
 make -C go gen-ir                                   # re-serialise ir.json after a map / route / identity change, and rebuild
-python -m byakugan.gen_sources --out DIR            # export the source manifests the maps imply (a reading copy; nothing is committed)
-python -m byakugan.schema_gen                       # regenerate SSOT/model/schema/{classes,mappings,profiles,vocab,wire}
+python -m SSOT.utils.generator.gen_sources --out DIR            # export the source manifests the maps imply (a reading copy; nothing is committed)
+python -m SSOT.utils.generator.schema_gen                       # regenerate SSOT/model/schema/{classes,mappings,profiles,vocab,wire}
 python SSOT/model/generate.py                            # regenerate SSOT/model/{car,superset,relationships,spindle}
 pytest -q                                           # the suite (the CAR map tests drive the Go engine)
 ```
@@ -172,12 +179,12 @@ of its own; the container is GoDFIR-toolz's `get-sybers/byakugan`.
   `Regex1`, `MapValue`, …) and the guid forms (`GuidFields`, `GuidSpindle`, …)
   live in `go/internal/authoring/authoring.go`; the one id recipe (namespaces +
   canonical JSON, shared by the STIX projection and the spindle row guid) in
-  `byakugan/ids.py` and `go/internal/ids`. Import them rather than re-defining.
+  `SSOT/utils/generator/ids.py` and `go/internal/ids`. Import them rather than re-defining.
 - **Data, not code** — the cascade rules (`relationships.yml`), the
   relationship-verb bridge (`cascade_relationships.yml`), the spindle
   row-identity registry (the IR's `spindle`/`golden` sections, with the notes
   in `spindle.yml`; snapshot `SSOT/model/spindle/`), the source
-  manifests (`byakugan.sources_model`, built from the IR) and the schema layers (`SSOT/model/schema/`) are
+  manifests (`SSOT.utils.generator.sources_model`, built from the IR) and the schema layers (`SSOT/model/schema/`) are
   data; the engines implement mechanics.
 - **Honest mapping** — map a record only when it fits a canonical CAR
   object + action; nulls/duplicates are fine, near-misses are not (see
@@ -197,13 +204,13 @@ of its own; the container is GoDFIR-toolz's `get-sybers/byakugan`.
    `go/internal/markers/testdata/marker_vectors/<family>.json` when the family
    needs marker coverage `core.json` does not already give).
 2. Route it: `irRoutes` (or `irEvtxMaps`, for a content-routed EVTX family) in
-   `go/internal/authoring/ir_sections.go` — `byakugan.pipeline` reads the table
+   `go/internal/authoring/ir_sections.go` — `go/internal/pipeline` reads the table
    back from the IR.
 3. A disk-image (l2t/Plaso) map names its row identity: add the entry to the
    `spindle` section of `ir_sections.go` — `object`, `kind` (`record` |
    `entity`), `scope: intrinsic`, `version: 1`, the ordered `identity` fields —
    pin its golden vector in the `golden` section (the sample's rendered key and
-   the guid the recipe mints for it: `python -m byakugan.spindle --check`
+   the guid the recipe mints for it: `python -m SSOT.utils.generator.spindle --check`
    refuses a stale pin and prints the right one) and add its note to
    `SSOT/model/spindle/spindle.yml` (`validated_against: [plaso]`, `stable_across`);
    reference it from the map with `Guid: GuidSpindle("<entry>")`. Any other
@@ -216,7 +223,7 @@ of its own; the container is GoDFIR-toolz's `get-sybers/byakugan`.
    `SSOT/model/schema/classes-seed.yaml` / `profiles-seed.yaml`.
 5. Regenerate and commit the outputs: `make regen`. It runs
    `make -C go gen-ir`, `python SSOT/model/generate.py`,
-   `python -m byakugan.schema_gen` and
+   `python -m SSOT.utils.generator.schema_gen` and
    `python SSOT/model/projection/render_elastic.py`, in that order —
    `schema_gen` reads the `SSOT/model/` snapshots `generate.py` writes — and then
    every drift gate.
@@ -230,7 +237,7 @@ with a `version` bump** — the version is hashed into every guid as `_v`:
 
 1. edit the entry in the `spindle` section of `go/internal/authoring/ir_sections.go`,
    bump its `version`, re-pin its golden vector in the `golden` section
-   (`python -m byakugan.spindle --check` prints the guid the recipe now yields)
+   (`python -m SSOT.utils.generator.spindle --check` prints the guid the recipe now yields)
    and `make -C go gen-ir`;
 2. `python SSOT/model/generate.py` — regenerates `SSOT/model/spindle/` (the golden vector
    moves with the version; the generator refuses a guid that moved without it);

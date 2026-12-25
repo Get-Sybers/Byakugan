@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Ingest the well-known-GUID corpora into the committed node set
-# byakugan/wellknown_guid_nodes.json (docs/research/guid-sources.md, F1).
+# SSOT/model/sources/wellknown_guid_nodes.json (docs/research/guid-sources.md, F1).
 # Refresh-time only: engines and tests read the committed file, never the
 # corpora, so a refresh is the one moment a checkout of each is needed.
 #
@@ -20,7 +20,7 @@ import sys
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.normpath(os.path.join(_HERE, "..", ".."))
-_OUT = os.path.join(_ROOT, "byakugan", "wellknown_guid_nodes.json")
+_OUT = os.path.join(_ROOT, "SSOT", "model", "sources", "wellknown_guid_nodes.json")
 _GUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 FORMAT = 1
 

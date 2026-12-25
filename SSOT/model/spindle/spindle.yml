@@ -6,13 +6,13 @@
 # engine-minted external forms; the golden vectors — are authored with the
 # maps, in Go (go/internal/authoring/ir_sections.go, the `spindle` and
 # `golden` sections), serialised into go/internal/ir/ir.json and read back by
-# byakugan.spindle: one statement, the one the engine mints with. This file
+# SSOT.utils.generator.spindle: one statement, the one the engine mints with. This file
 # carries what the engine does not need: the scope/kind vocabulary prose, a
 # note per entry (which tools the key is validated against; what it holds
 # across), the cross-source EQUALITY rule (a Python-side predicate), and the
 # external forms the Anamnesis memory passthrough brings in (never minted
-# here). byakugan.spindle.rules() assembles the two halves;
-# `python -m byakugan.spindle --check` holds them, the maps and the recipe in
+# here). SSOT.utils.generator.spindle.rules() assembles the two halves;
+# `python -m SSOT.utils.generator.spindle --check` holds them, the maps and the recipe in
 # step. The recipe, value sources, golden vectors and the version-bump change
 # protocol: docs/Spindle-Identity.md.
 

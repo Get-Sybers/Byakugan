@@ -70,7 +70,7 @@ owning_guid -> process.entity_id (the acting process; on a process row the guid
 itself unless owning_guid is set), parent_guid -> the parent, native ->
 car.native (here x_car_native). The contract is SSOT/model/stix/.
 
-    python -m byakugan.stix export <car-dir> [--out FILE] [--case ID]
+    python -m SSOT.utils.stix_export.stix export <car-dir> [--out FILE] [--case ID]
 """
 from __future__ import annotations
 
@@ -86,7 +86,7 @@ from collections import Counter, defaultdict
 
 # the built tree and the published model, and what only the engine computes
 # (content entities, the analytics, behaviour hits), asked of its binary
-from . import tree
+from .. import tree
 # the ATT&CK airway: techniques are REFERENCED by MITRE's authoritative
 # attack-pattern ids (revoked-by substitution included), never minted here
 from .exchange.attack_index import load_attack_index
@@ -1316,7 +1316,7 @@ def export(car_dir: str, out_path: str | None = None, case: str | None = None,
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="byakugan.stix",
+    ap = argparse.ArgumentParser(prog="SSOT.utils.stix_export.stix",
                                  description="STIX 2.1, derived from a source's stores at export")
     sub = ap.add_subparsers(dest="cmd", required=True)
     ex = sub.add_parser("export", help="derive <car-dir>/stix_bundle.json from the materialised CAR tree")

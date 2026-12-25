@@ -17,7 +17,9 @@ import uuid
 
 import pytest
 
-from byakugan import ids, mappings, sources_model, spindle, stix
+from SSOT.utils.generator import ids, mappings, sources_model, spindle
+
+from SSOT.utils.stix_export import stix
 from engine import derive, enrich, pipeline, store, superset
 from go_engine import go_events, go_normalize, go_split
 

@@ -138,8 +138,8 @@ WITHIN-source property (guid) and must stay there.
 
 ## What is built
 
-`python -m byakugan.crosssource <case-dir> [--registry DB]`
-(`byakugan/crosssource.py`) converges rows of two or more sources that
+`byakugan-parse crosssource <case-dir> [--registry DB]`
+(`go/internal/crosssource`) converges rows of two or more sources that
 describe one entity. Each group records the tier it was joined at, its join
 key, and which source supplied each property. No per-source tree is touched.
 

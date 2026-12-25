@@ -1,7 +1,7 @@
 package authoring
 
 // zeek_dns — Zeek dns.log → CAR flow (Go-native port of
-// byakugan/mappings/zeek_dns.py, B2). A DNS record is a granular view of the
+// SSOT/utils/generator/mappings/zeek_dns.py, B2). A DNS record is a granular view of the
 // connection it rode; guid = uid + trans_id, because one UDP :53 connection
 // carries many queries. Predicate zeek_dns_is_query is already in go/internal/predicates.
 

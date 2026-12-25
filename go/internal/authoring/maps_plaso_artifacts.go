@@ -1,7 +1,7 @@
 package authoring
 
 // plaso_artifacts — Plaso Windows file-artefact evidence → CAR file (Go-native
-// port of byakugan/mappings/plaso_artifacts.py). Two keys:
+// port of SSOT/utils/generator/mappings/plaso_artifacts.py). Two keys:
 //   - l2t_lnk        : windows:lnk:link → file, MAC times by timestamp_desc
 //   - l2t_recyclebin : windows:metadata:deleted_item → file/delete
 // Both consume the wrapped l2t row (plr = payload scoped to "Record"); the guid

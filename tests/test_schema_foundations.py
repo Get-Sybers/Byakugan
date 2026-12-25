@@ -9,7 +9,7 @@ import sys
 
 import yaml
 
-from byakugan import conform
+from SSOT.utils.generator import conform
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -20,7 +20,7 @@ def test_conform_rules_all_green():
 
 
 def test_conform_strict_cli_green():
-    out = subprocess.run([sys.executable, "-m", "byakugan.conform", "--strict"],
+    out = subprocess.run([sys.executable, "-m", "SSOT.utils.generator.conform", "--strict"],
                          capture_output=True, text=True, cwd=_ROOT)
     assert out.returncode == 0, out.stdout + out.stderr
     assert "0 findings" in out.stdout
@@ -61,7 +61,7 @@ def test_finding_shape_matches_defs_and_go():
 
 def test_constants_yaml_values():
     doc = yaml.safe_load(open(os.path.join(conform.SCHEMA_DIR, "constants.yaml")))
-    from byakugan.exchange.objects import EVIDENCE_EXTENSION_ID, EVIDENCE_EXTENSION_VERSION, EXTENSION_ID
+    from SSOT.utils.stix_export.exchange.objects import EVIDENCE_EXTENSION_ID, EVIDENCE_EXTENSION_VERSION, EXTENSION_ID
     assert doc["schema_version"] == EVIDENCE_EXTENSION_VERSION
     assert doc["extensions"]["dxdfir"] == EXTENSION_ID
     assert doc["extensions"]["dxdfir-evidence"] == EVIDENCE_EXTENSION_ID
@@ -85,12 +85,12 @@ def test_vendored_oasis_untouched_shape():
 # phase 2 (#131): the Artefact Class layer
 # --------------------------------------------------------------------------- #
 def test_classes_regenerate_byte_identical():
-    from byakugan import schema_gen
+    from SSOT.utils.generator import schema_gen
     assert schema_gen.check() == []
 
 
 def test_every_ir_lane_is_assigned_and_classes_cover_it():
-    from byakugan import schema_gen
+    from SSOT.utils.generator import schema_gen
     closure = schema_gen.ir_closure()["closure"]
     seed = yaml.safe_load(open(schema_gen.SEED_PATH))
     lanes = [l for spec in seed["families"].values() for l in (spec.get("lanes") or [])]
@@ -117,7 +117,7 @@ def test_class_rows_carry_overlay_semantics():
 
 
 def test_vocab_file_matches_car_model():
-    from byakugan import schema_gen
+    from SSOT.utils.generator import schema_gen
     vocab = json.load(open(schema_gen.VOCAB_PATH))
     legal = schema_gen._legal_actions()  # noqa: SLF001
     assert vocab["$defs"]["object"]["enum"] == sorted(legal)
@@ -131,22 +131,22 @@ def test_vocab_file_matches_car_model():
 def test_identity_registry_validates_in_place():
     """The assembled spindle registry passes the layer's structural gate; the meta-schema exists
     and its enums match the registry's vocabulary."""
-    from byakugan import conform as c
+    from SSOT.utils.generator import conform as c
     assert [f.as_dict() for f in c._RULES["identity-registry"]()] == []
     meta = json.load(open(os.path.join(c.SCHEMA_DIR, "identity-rules.schema.json")))
     assert meta["$defs"]["entry"]["properties"]["kind"]["enum"] == ["record", "entity"]
     assert meta["$defs"]["entry"]["properties"]["scope"]["enum"] == ["intrinsic", "positional"]
-    from byakugan import spindle
+    from SSOT.utils.generator import spindle
     assert len(spindle.identities()) >= 26
 
 
 def test_object_id_scopes_match_constants():
-    from byakugan import conform as c
+    from SSOT.utils.generator import conform as c
     assert [f.as_dict() for f in c._RULES["identity-object-ids"]()] == []
 
 
 def test_enrichment_rules_generated_and_grounded():
-    from byakugan import schema_gen, conform as c
+    from SSOT.utils.generator import schema_gen, conform as c
     doc = yaml.safe_load(open(os.path.join(c.SCHEMA_DIR, "enrichment", "rules.yaml")))
     rules = doc["rules"]
     ids = [r["id"] for r in rules]
@@ -166,15 +166,15 @@ def test_enrichment_rules_generated_and_grounded():
 def test_enrichment_structure_gate_catches_shape_defects():
     """enrichment-structure is a real gate: the committed file passes, and a
     rule stripped of a required field / given an illegal layer is a finding."""
-    from byakugan import conform as c
+    from SSOT.utils.generator import conform as c
     assert [f.as_dict() for f in c._RULES["enrichment-structure"]()] == []
 
 
 def test_layer_registries_ride_the_one_schema_version():
     """schema-version-lockstep covers the hand-authored identity scope table
     and the generated enrichment registry — a version bump cannot strand them."""
-    from byakugan import conform as c
-    from byakugan.exchange.objects import EVIDENCE_EXTENSION_VERSION
+    from SSOT.utils.generator import conform as c
+    from SSOT.utils.stix_export.exchange.objects import EVIDENCE_EXTENSION_VERSION
     for rel in ("identity/object-ids.yaml", "enrichment/rules.yaml"):
         doc = yaml.safe_load(open(os.path.join(c.SCHEMA_DIR, *rel.split("/"))))
         assert str(doc["schema_version"]) == EVIDENCE_EXTENSION_VERSION, rel

@@ -1,1 +1,0 @@
-../SSOT/utils/generator/spindle.py

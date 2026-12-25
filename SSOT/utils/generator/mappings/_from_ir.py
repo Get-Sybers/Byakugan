@@ -150,7 +150,7 @@ def load_ir() -> dict:
 def load_routes() -> list[tuple[str, list[str]]]:
     """The filename-pattern -> map-keys table, first match wins, exactly as
     the Go authoring layer declares it (go/internal/authoring/ir_sections.go
-    `irRoutes`): one home for a routing fact, read by byakugan.pipeline."""
+    `irRoutes`): one home for a routing fact, read by go/internal/pipeline."""
     return [(pattern, list(keys)) for pattern, keys in load_ir()["routes"]]
 
 

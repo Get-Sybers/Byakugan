@@ -1,19 +1,19 @@
 """Export the CAR source (sensor) definitions the maps imply (epic #86).
 
-    python -m byakugan.gen_sources --out DIR      # export, one <source_id>.yaml per source
-    python -m byakugan.gen_sources --check DIR    # verify an exported tree against the live maps
-    python -m byakugan.gen_sources --write-go     # write what the Go build embeds
-    python -m byakugan.gen_sources --check-go     # exit 1 if that file has drifted
+    python -m SSOT.utils.generator.gen_sources --out DIR      # export, one <source_id>.yaml per source
+    python -m SSOT.utils.generator.gen_sources --check DIR    # verify an exported tree against the live maps
+    python -m SSOT.utils.generator.gen_sources --write-go     # write what the Go build embeds
+    python -m SSOT.utils.generator.gen_sources --check-go     # exit 1 if that file has drifted
 
 Each file is a CAR-schema sensor document EXTENDED with end-to-end provenance
 (``derived_from`` / ``extractor`` / ``input_pattern``), all derived by
-introspecting :data:`byakugan.mappings.MAPPINGS` (decoded from the IR), the
-routing table and :data:`byakugan.sources_model.DERIVATIONS`. Output is
+introspecting :data:`SSOT.utils.generator.mappings.MAPPINGS` (decoded from the IR), the
+routing table and :data:`SSOT.utils.generator.sources_model.DERIVATIONS`. Output is
 deterministic (sorted keys, stable field order), so an export is idempotent.
 
 Nothing is committed: the manifests are built from the IR on demand — every
-build writes its own ``<out>/sources.yaml`` (byakugan.pipeline), the schema
-generator reads them in memory (byakugan.schema_gen) and the tests validate
+build writes its own ``<out>/sources.yaml`` (go/internal/pipeline), the schema
+generator reads them in memory (SSOT.utils.generator.schema_gen) and the tests validate
 them against ``car_source_schema.yaml``. This exporter is for reading them.
 
 The Go build cannot introspect the maps as this module does, and has no YAML
@@ -33,8 +33,8 @@ import yaml
 
 from . import sources_model
 
-_HEADER = ("# EXPORTED by `python -m byakugan.gen_sources --out` — a reading copy, never committed.\n"
-           "# Source: byakugan.mappings (coverage) + pipeline routing\n"
+_HEADER = ("# EXPORTED by `python -m SSOT.utils.generator.gen_sources --out` — a reading copy, never committed.\n"
+           "# Source: SSOT.utils.generator.mappings (coverage) + pipeline routing\n"
            "# (extractor/input_pattern). Regenerate after any map change.\n")
 
 
@@ -45,7 +45,7 @@ def _dump(doc: dict) -> str:
     return _HEADER + body
 
 
-_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 GO_MANIFESTS = os.path.join(_ROOT, "go", "internal", "pipeline", "source_manifests.json")
 
 
@@ -53,7 +53,7 @@ def go_manifests() -> str:
     """What the Go build embeds (GO_MANIFESTS): each source's manifest as one
     YAML document, rendered the way pipeline._write_source_manifests renders
     it, and the problems validate_against_car_model reports."""
-    doc = {"generated_by": "python -m byakugan.gen_sources --write-go",
+    doc = {"generated_by": "python -m SSOT.utils.generator.gen_sources --write-go",
            "manifests": {sid: yaml.safe_dump(d, sort_keys=False, allow_unicode=True)
                          for sid, d in sorted(sources_model.all_source_docs().items())},
            "problems": sources_model.validate_against_car_model()}
@@ -74,7 +74,7 @@ def _go(check: bool) -> int:
     except OSError:
         current = None
     if current != text:
-        print(f"{rel} has drifted from the maps: run python -m byakugan.gen_sources --write-go")
+        print(f"{rel} has drifted from the maps: run python -m SSOT.utils.generator.gen_sources --write-go")
         return 1
     print("go source manifests OK:", rel)
     return 0
@@ -100,7 +100,7 @@ def check(out_dir: str) -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="byakugan.gen_sources",
+    ap = argparse.ArgumentParser(prog="SSOT.utils.generator.gen_sources",
                                  description=__doc__.splitlines()[0])
     ap.add_argument("--out", metavar="DIR", help="export the source manifests into DIR")
     ap.add_argument("--check", metavar="DIR",
@@ -127,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
         if problems:
             for p in problems:
                 print(f"OUT OF DATE: {p}", file=sys.stderr)
-            print("run: python -m byakugan.gen_sources --out DIR", file=sys.stderr)
+            print("run: python -m SSOT.utils.generator.gen_sources --out DIR", file=sys.stderr)
             return 1
         print(f"OK: {len(sources_model.source_ids())} sources in sync ({out_dir})")
         return 0

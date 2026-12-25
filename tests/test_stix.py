@@ -10,7 +10,7 @@ import subprocess
 import sys
 import uuid
 
-from byakugan import stix
+from SSOT.utils.stix_export import stix
 from engine import derive, enrich, pipeline, store, superset
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -277,7 +277,7 @@ def test_export_step_cli_and_pipeline_flag(tmp_path, capsys):
     s = pipeline.process_file(str(src), str(out), derive_pass=True)
     assert s["events"] == 2 and s["inferred_nodes"] == 1
 
-    r = subprocess.run([sys.executable, "-m", "byakugan.stix", "export", str(out), "--case", "smoke"],
+    r = subprocess.run([sys.executable, "-m", "SSOT.utils.stix_export.stix", "export", str(out), "--case", "smoke"],
                        capture_output=True, text=True, check=False, cwd=str(ROOT))
     assert r.returncode == 0, r.stderr
     summary = json.loads(r.stdout)
@@ -396,7 +396,7 @@ def test_v6_behaviour_catalogue_references_mitre_attack_patterns():
     ind = cat["indicators"]["CAR-2013-01-002"]
     # catalogue-keyed (never the §2.9 SCO namespace), versioned from the corpus pin
     assert ind["id"] == stix.catalogue_id("indicator", "CAR-2013-01-002")
-    from byakugan.exchange.attack_index import load_attack_index
+    from SSOT.utils.stix_export.exchange.attack_index import load_attack_index
     assert ind["modified"] == stix.catalogue_modified(load_attack_index())
     assert ind["created"] == stix.EPOCH
     assert ind["indicator_types"] == ["malicious-activity"]
@@ -411,7 +411,7 @@ def test_v6_extension_version_lockstep_with_schema_file():
     # ONE version: the extension-definition's version and the schema file's
     # render from the same value — hand-edit drift fails here.
     import json as _json
-    from byakugan.exchange import objects as _x
+    from SSOT.utils.stix_export.exchange import objects as _x
     doc = _json.load(open(os.path.join(os.path.dirname(__file__), "..",
                                        "SSOT", "model", "schema", "extensions",
                                        "dxdfir-evidence.schema.json")))

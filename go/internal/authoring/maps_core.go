@@ -1,7 +1,7 @@
 package authoring
 
 // core — the DX_DFIR per-artefact core maps (Go-native port of
-// byakugan/mappings/core.py). Two keys live here:
+// SSOT/utils/generator/mappings/core.py). Two keys live here:
 //   - evtx_security : EvtxECmd Security channel 4624/4625/4672 → authentication
 //   - zeek_http     : Zeek http.log → http (origin request / CONNECT tunnel)
 //

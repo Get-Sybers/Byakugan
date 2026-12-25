@@ -568,7 +568,7 @@ class timeline:                                                       # noqa: N8
 # --------------------------------------------------------------------------- #
 class native_ids:                                                     # noqa: N801
     # the node set as it is written down, and as the engine embeds it
-    _NODES_PATH = os.path.join(_REPO, "byakugan", "wellknown_guid_nodes.json")
+    _NODES_PATH = os.path.join(_REPO, "SSOT", "model", "sources", "wellknown_guid_nodes.json")
     _EMBEDDED = os.path.join(_REPO, "go", "internal", "nativeids", "wellknown_guid_nodes.json")
 
     @staticmethod

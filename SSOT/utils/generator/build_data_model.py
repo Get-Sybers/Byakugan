@@ -26,7 +26,7 @@ import re
 import yaml
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-_ROOT = os.path.dirname(_HERE)
+_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(_HERE)))          # SSOT/utils/generator -> the repository
 # CAR is a PINNED submodule (living upstream — the model is reconstructed
 # from it, not validated against ourselves). The ATT&CK data-source objects
 # are a vendored FROZEN file: upstream (attack-datasources) is archived, the
@@ -202,14 +202,14 @@ GO_MODEL_PATH = os.path.join(_ROOT, "go", "internal", "carmodel", "car_model.jso
 
 def go_model() -> str:
     """car_model() as the Go engine embeds it (GO_MODEL_PATH)."""
-    doc = {"generated_by": "python -m byakugan.build_data_model --write-go-model",
+    doc = {"generated_by": "python -m SSOT.utils.generator.build_data_model --write-go-model",
            "objects": [{"name": name, "fields": spec["fields"], "actions": spec["actions"]}
                        for name, spec in car_model().items()]}
     return json.dumps(doc, indent=1) + "\n"
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="byakugan.build_data_model")
+    ap = argparse.ArgumentParser(prog="SSOT.utils.generator.build_data_model")
     ap.add_argument("--write", metavar="DIR", help="export the built models to DIR")
     ap.add_argument("--write-go-model", action="store_true",
                     help="write the CAR model the Go engine embeds")
@@ -229,7 +229,7 @@ def main(argv=None) -> int:
             current = None
         if current != go_model():
             print(f"{os.path.relpath(GO_MODEL_PATH, _ROOT)} has drifted from the pinned sources: "
-                  "run python -m byakugan.build_data_model --write-go-model")
+                  "run python -m SSOT.utils.generator.build_data_model --write-go-model")
             return 1
         print("go CAR model OK:", os.path.relpath(GO_MODEL_PATH, _ROOT))
         return 0

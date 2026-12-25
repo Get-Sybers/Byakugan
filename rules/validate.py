@@ -16,7 +16,7 @@ dropped silently nor added unnoticed — changing the set means changing the
 pin here, tracked and reviewed like the rules themselves. The one
 ``threat_match`` rule (``rules/cti/``) validates standalone; the cti-* index
 template its ``threat_index`` reads lives in the Byakugan engine
-(``byakugan.exchange.cti``), which carries the deep template cross-checks.
+(``SSOT.utils.stix_export.exchange.cti``), which carries the deep template cross-checks.
 
 Rule file shape (``rules/README.md`` documents the model in full)::
 
@@ -67,7 +67,7 @@ CAR_DETECTIONS_TEMPLATE = os.path.join(CAR_DETECTIONS_DIR, "car-detections.index
 CAR_DETECTIONS_JOIN_KEYS = os.path.join(CAR_DETECTIONS_DIR, "join-keys.yml")
 # The CTI indicator-match rule contract (rules/cti/): one Detection Engine
 # threat_match rule as data. The cti-* index template its threat_index reads
-# lives in the Byakugan engine now (byakugan.exchange.cti — the cti-pull
+# lives in the Byakugan engine now (SSOT.utils.stix_export.exchange.cti — the cti-pull
 # sub-tool fills it), so the rule validates standalone here; hand
 # validate_indicator_match a template (a copy a deployment kept) and the
 # cross-checks run too. The template<->pattern-mapping agreement itself is
@@ -93,7 +93,7 @@ THREAT_MATCH_REQUIRED = ("id", "name", "type", "status", "severity", "attack", "
                          "query", "threat_index", "threat_language", "threat_indicator_path",
                          "threat_mapping", "evidence", "car_join")
 # What the sightings push (the engine's cti-sightings sub-tool,
-# byakugan.exchange.cti.sightings) reads off an indicator-match alert: the
+# SSOT.utils.stix_export.exchange.cti.sightings) reads off an indicator-match alert: the
 # platform's indicator id and the value that matched.
 ROUND_TRIP_FIELDS = ("threat.enrichments.indicator.id", "threat.enrichments.matched.atomic")
 

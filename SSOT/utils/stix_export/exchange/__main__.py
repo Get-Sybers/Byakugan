@@ -1,4 +1,4 @@
-"""``python -m byakugan.exchange`` — run the STIX 2.1 / OpenCTI argparse CLI.
+"""``python -m SSOT.utils.stix_export.exchange`` — run the STIX 2.1 / OpenCTI argparse CLI.
 
 The dispatcher's exchange sub-tools (stix-export, stix-behaviour, cti-pull,
 cti-sightings) route through the same CLI, keeping its exact behaviour and

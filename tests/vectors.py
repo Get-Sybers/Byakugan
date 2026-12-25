@@ -13,7 +13,7 @@ import json
 import os
 import sqlite3
 
-from byakugan import l1physical_ddl
+from SSOT.utils.generator import l1physical_ddl
 
 _GO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "go"))
 _PACKAGE = {"anamnesis": "anamnesis", "fold": os.path.join("internal", "enrich")}
