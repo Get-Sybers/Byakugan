@@ -19,7 +19,7 @@ import json
 import subprocess
 
 import golden
-from engine import pipeline
+from engine import pipeline, sibling_binary
 from go_engine import _binary
 from processed_fixtures import write_framework_tree
 
@@ -355,6 +355,7 @@ class Build:
 def build(name: str, path: str, host: str | None, car_dir: str, derive_pass: bool = False) -> Build:
     """One source, built by the engine."""
     args = ["--in", path] + (["--host", host] if host is not None else [])
+    sibling_binary("byakugan-anamnesis", "anamnesis")         # a memory image's rows are read by it
     parsed = subprocess.run([_binary(), "build", *args, "--out", car_dir + "-parsed", "--parsed"],
                             capture_output=True, text=True, encoding="utf-8")
     assert parsed.returncode == 0, (name, parsed.stderr)

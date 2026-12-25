@@ -331,13 +331,17 @@ class crosssource:                                                    # noqa: N8
     @staticmethod
     def converge(case_dir: str, registry: str | None = None) -> list[dict]:
         """The convergences of a case's sources. The engine exits 1 when it
-        finds none, which is an answer."""
+        finds none, which is an answer; it prints its summary either way, and
+        nothing when it failed."""
+        sibling_binary("byakugan-l1physical", "l1physical")      # a case's registry is read by it
         with tempfile.TemporaryDirectory() as tmp:
             out = os.path.join(tmp, "crosssource.jsonl")
             args = ["crosssource", case_dir, "--out", out]
             if registry is not None:
                 args += ["--registry", registry]
-            run(args, ok=(0, 1))
+            proc = run(args, ok=(0, 1))
+            if not proc.stdout.strip():
+                raise EngineError(proc.stderr.strip())
             return read_jsonl(out)
 
 
