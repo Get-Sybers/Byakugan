@@ -92,8 +92,20 @@ func TestThePinnedCorpusCompilesAsPythonCompilesIt(t *testing.T) {
 		got.Set("clauses", clauses(an.Clauses))
 		hit := Hit{Analytic: an}
 		got.Set("coverage", get(hit.JSON(), "coverage"))
+		got.Set("pseudocode", optional(an.Pseudocode))
+		got.Set("severity", an.Severity)
 		if g, w := dumps(t, got), dumps(t, want[i]); g != w {
 			t.Errorf("analytic %d differs\n--- go ---\n%.900s\n--- python ---\n%.900s", i, g, w)
+		}
+		// as one object, it is the same analytic without its clauses
+		entry := an.JSON()
+		for _, key := range entry.Keys() {
+			if g, w := dumps(t, get(entry, key)), dumps(t, get(want[i], key)); g != w {
+				t.Errorf("analytic %d as JSON: %s = %s, the Python module has %s", i, key, g, w)
+			}
+		}
+		if len(entry.Keys()) != len(want[i].Keys())-1 {
+			t.Errorf("analytic %d as JSON has the fields %v", i, entry.Keys())
 		}
 	}
 	if g, w := dumps(t, CoverageReport(corpus)), dumps(t, get(doc, "report")); g != w {

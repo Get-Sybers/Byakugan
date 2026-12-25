@@ -27,11 +27,16 @@ func printHits(hits []analytics.Hit) error {
 
 // cmdAnalytics is `python -m byakugan.analytics`: how much of the pinned
 // MITRE CAR analytics compiles, as text or as JSON. With --car-dir it runs
-// them over a written tree instead and prints the behaviour hits, one a line.
+// them over a written tree instead and prints the behaviour hits, one a line;
+// with --in, over rows given one a line, each with its car_object. With
+// --catalogue it prints the analytics themselves, one a line: what each is
+// and covers, for a reader that does not run them (the STIX export).
 func cmdAnalytics(args []string) int {
 	fs := flag.NewFlagSet("analytics", flag.ContinueOnError)
 	asJSON := fs.Bool("json", false, "print the coverage report as JSON")
 	carDir := fs.String("car-dir", "", "run the analytics over this written tree and print the hits")
+	in := fs.String("in", "", "run the analytics over these rows (a JSONL file, or - for stdin; each row has its car_object) and print the hits")
+	catalogue := fs.Bool("catalogue", false, "print the analytics, one JSON object a line")
 	if err := fs.Parse(args); err != nil || fs.NArg() > 0 {
 		return 2
 	}
@@ -43,7 +48,29 @@ func cmdAnalytics(args []string) int {
 	if err != nil {
 		return fail(err)
 	}
-	if *carDir != "" {
+	switch {
+	case *catalogue:
+		entries := make([]*pyjson.Object, len(corpus))
+		for i, an := range corpus {
+			entries[i] = an.JSON()
+		}
+		return writeEvents("analytics", entries)
+	case *in != "":
+		rows, err := readEvents(*in)
+		if err != nil {
+			return fail(err)
+		}
+		byObject := map[string][]*pyjson.Object{}
+		for _, row := range rows {
+			obj, _ := row.Get("car_object")
+			name := record.PyStr(obj)
+			byObject[name] = append(byObject[name], row)
+		}
+		if err := printHits(analytics.FlagRows(byObject, corpus)); err != nil {
+			return fail(err)
+		}
+		return 0
+	case *carDir != "":
 		hits, err := analytics.FlagStore(*carDir, corpus)
 		if err == nil {
 			err = printHits(hits)

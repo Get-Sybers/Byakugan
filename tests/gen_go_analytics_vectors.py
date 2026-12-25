@@ -39,7 +39,8 @@ def _corpus(ans) -> list[dict]:
     return [{"id": a.id, "title": a.title, "runnable": a.runnable, "skip_reason": a.skip_reason,
              "car_object": a.car_object, "car_action": a.car_action,
              "clauses": [{"name": c.name, "source": c.source} for c in a.clauses],
-             "coverage": [dataclasses.asdict(c) for c in a.coverage]} for a in ans]
+             "coverage": [dataclasses.asdict(c) for c in a.coverage],
+             "pseudocode": a.pseudocode, "severity": a.severity} for a in ans]
 
 
 def _pseudocode() -> list[str]:

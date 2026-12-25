@@ -7,6 +7,7 @@ import (
 
 	"github.com/Get-Sybers/Byakugan/go/internal/derive"
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
+	"github.com/Get-Sybers/Byakugan/go/internal/store"
 	"github.com/Get-Sybers/Byakugan/go/internal/superset"
 )
 
@@ -49,14 +50,55 @@ func cmdRelationships(args []string) int {
 // relationship files there. Stdout gets what the pass counted and wrote.
 func cmdDerive(args []string) int {
 	fs := flag.NewFlagSet("derive", flag.ExitOnError)
-	carDir := fs.String("car-dir", "", "a source's car directory, holding its car_<object>.jsonl (required)")
+	carDir := fs.String("car-dir", "", "a source's car directory, holding its car_<object>.jsonl")
+	content := fs.Bool("content", false,
+		"write nothing: print the content entities of the events as one JSON object, {\"nodes\": [...], \"refs\": [...]}")
+	in := fs.String("in", "", "--content only: take the events from this JSONL file (- for stdin) instead of a tree")
 	_ = fs.Parse(args)
-	if *carDir == "" {
+	if *content && (*carDir != "") != (*in == "") {
+		fmt.Fprintln(os.Stderr, "byakugan-parse derive: --content takes --car-dir or --in, one of them")
+		return 2
+	}
+	if *content {
+		return printContent(*carDir, *in)
+	}
+	if *carDir == "" || *in != "" {
 		fmt.Fprintln(os.Stderr, "byakugan-parse derive: --car-dir is required")
 		return 2
 	}
 	summary, err := derive.Run(*carDir)
 	return printSummary("derive", summary, err)
+}
+
+// printContent prints the content entities of a tree's events, or of events
+// given one a line: the nodes, and each record's reference to one. It is what
+// the derived pass writes to car_content.jsonl, for a reader that wants them
+// of a tree built without that pass (the STIX export).
+func printContent(carDir, in string) int {
+	var events []*pyjson.Object
+	var err error
+	if in != "" {
+		events, err = readEvents(in)
+	} else {
+		events, err = store.ReadEvents(carDir, nil)
+	}
+	out := pyjson.NewObject()
+	if err == nil {
+		var nodes, refs []*pyjson.Object
+		if nodes, refs, err = derive.ContentEntities(events); err == nil {
+			out.Set("nodes", values(nodes))
+			out.Set("refs", values(refs))
+		}
+	}
+	return printSummary("derive", out, err)
+}
+
+func values(objects []*pyjson.Object) []pyjson.Value {
+	out := make([]pyjson.Value, len(objects))
+	for i, o := range objects {
+		out[i] = o
+	}
+	return out
 }
 
 // printSummary prints a stage's one-line JSON summary, or its error.
