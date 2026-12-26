@@ -7,8 +7,8 @@
 
 Each file is a CAR-schema sensor document EXTENDED with end-to-end provenance
 (``derived_from`` / ``extractor`` / ``input_pattern``), all derived by
-introspecting :data:`SSOT.utils.generator.mappings.MAPPINGS` (decoded from the IR), the
-routing table and :data:`SSOT.utils.generator.sources_model.DERIVATIONS`. Output is
+introspecting :data:`SSOT.utils.generator.mappings.MAPPINGS` (decoded from the IR) and the
+routing table, and from the list of parsers (SSOT/model/schema/profiles.yml). Output is
 deterministic (sorted keys, stable field order), so an export is idempotent.
 
 Nothing is committed: the manifests are built from the IR on demand — every

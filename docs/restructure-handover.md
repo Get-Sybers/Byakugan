@@ -340,12 +340,17 @@ Things to know:
   new check found a fault in the lists too: a rule was for the time `bounded|none`,
   as one word. CI skips the Python job for a change to `docs/` alone, so `ci.yml`
   has a job that runs it for these pages.
-- **What a source's parser is, is still in Python.** `DERIVATIONS`
-  (`sources_model.py`) has each parser's home, developer and evidence, which every
-  tree's `sources.yaml` says. `profiles.yml` has some of the same facts, and the two
-  disagree on the home of `ese_dump` and `prefetch_dump`. Four parsers of ours that
-  a map reads have no profile: `gorb`, `goappcompat`, `goamcache` and `gole`. The
-  table belongs in `profiles.yml`.
+- **A parser is one entry.** `schema/profiles.yml` had its versions and its record. Its
+  home, developer and evidence were a table in Python (`DERIVATIONS`), and which maps
+  read its files were 400 lines of Go (`irRoutes`). All of it is in the entry now: the
+  build gives the engine its routing table (`parsers.json`), and `sources_model.py`
+  reads the rest. The two old tables disagreed on the home of two parsers. Eight of the
+  twelve sub-tools of gowindowlicker had no entry, and the other four were read from an
+  older release.
+- **The longest name in a file's name decides.** The routing table was ordered by hand
+  and the first match won, so `.L2tUtmp` took the files of `.L2tUtmpx`: macOS logins
+  were written as `l2t_utmp`. The build writes the longest name first, so the order in
+  the list means nothing. Four recorded vectors held the wrong answer.
 - **The fixtures go into a real Elasticsearch** (`scripts/e2e_elastic.py`, step
   F), which takes every valid one, and each stream's mapping there is compared
   with the schema, field for field.
@@ -795,9 +800,8 @@ Stage 9e, which deleted it:
   - The extension schema's published address
     (`.../main/byakugan/exchange/extension/dxdfir-extension.schema.json`) is
     written into every STIX bundle. It is kept as published.
-  - Every tree's `sources.yaml` carries a sentence that names
-    `byakugan.mappings`. It is kept word for word, so that the record still
-    holds; rewording it is a change to make on purpose, with `make golden`.
+  - Every tree's `sources.yaml` carried a sentence that named
+    `byakugan.mappings`. It was reworded when the parsers became one list.
 - **The project file packages the tools, not an engine.** `pip install -e .`
   puts the checkout's `SSOT.utils` and `elastic.loader` on the path and
   installs the two dependencies. The `byakugan` console script is removed:
@@ -979,10 +983,6 @@ updated. What is worth knowing afterwards:
 - What replaces the published addresses at the swap? They name
   `.../main/model/...` and, for the `dxdfir` extension schema,
   `.../main/byakugan/exchange/extension/...`.
-- When is the sentence in every tree's `sources.yaml` that names
-  `byakugan.mappings` reworded? It is the one place the deleted package's
-  name is still written out. Rewording it moves the digest of `sources.yaml`
-  in every recorded build, and nothing else.
 - How is a vector changed when a change to a stage is meant? The vectors
   under `go/**/testdata/` were recorded from the Python engine, and nothing
   records them again. A change to the model that moves what a stage returns

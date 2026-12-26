@@ -6,73 +6,73 @@ What the maps make of each record a parser writes. This is the model's third lay
 
 ## Which maps read a file
 
-The first pattern that a file's name has in it decides. A `.jsonl` file whose name has none goes by its folder's. A file with no map is known, and skipped.
+What is in a file's name decides, and the longest one of these when several are. A `.jsonl` file whose name has none goes by its folder's. A file with no map is known, and skipped: [Parser-Profiles.md](Parser-Profiles.md) says why.
 
-| File | Maps |
-| --- | --- |
-| `_EvtxECmd_Output` | `evtx_security`, `evtx_security_sessions`, `evtx_process`, `evtx_services`, `evtx_sysmon`, `evtx_bits`, `evtx_rdp`, `evtx_more`, `evtx_kerberos_ntlm` |
-| `goevtx.jsonl` | `evtx_security`, `evtx_security_sessions`, `evtx_process`, `evtx_services`, `evtx_sysmon`, `evtx_bits`, `evtx_rdp`, `evtx_more`, `evtx_kerberos_ntlm` |
-| `conn.json` | `zeek_conn` |
-| `dns.json` | `zeek_dns` |
-| `http.json` | `zeek_http` |
-| `smtp.json` | `zeek_smtp` |
-| `files.json` | `zeek_files` |
-| `ssl.json` | `zeek_ssl` |
-| `x509.json` | `zeek_x509` |
-| `dhcp.json` | none |
-| `ntp.json` | none |
-| `snmp.json` | none |
-| `ocsp.json` | none |
-| `weird.json` | none |
-| `pe.json` | none |
-| `packet_filter.json` | none |
-| `.L2tPrefetch` | `plaso_exec_prefetch` |
-| `.L2tWinreg` | `plaso_exec_winreg`, `plaso_registry`, `plaso_shellitem`, `plaso_services`, `plaso_service_drivers` |
-| `.L2tSyslog` | `plaso_exec_cron`, `l2t_text` |
-| `.L2tCron` | `plaso_exec_cron` |
-| `.L2tFilestat` | `l2t_filestat` |
-| `.L2tMft` | `l2t_mft` |
-| `.L2tUsnjrnl` | `l2t_usnjrnl` |
-| `.L2tWinevt` | `l2t_winevt` |
-| `.L2tWinevtx` | `l2t_winevt` |
-| `.L2tMsiecf` | `l2t_msiecf` |
-| `.L2tFirefoxCache` | `l2t_firefox_cache` |
-| `.L2tSqlite` | `l2t_firefox_places` |
-| `.L2tJavaIdx` | `l2t_javaidx` |
-| `.L2tLnk` | `l2t_lnk`, `plaso_shellitem` |
-| `.L2tRecycleBinInfo2` | `l2t_recyclebin` |
-| `.L2tRecycleBin` | `l2t_recyclebin` |
-| `.L2tPe` | `plaso_pecoff` |
-| `.L2tOlecf` | `plaso_olecf` |
-| `.L2tRplog` | none |
-| `.L2tFseventsd` | `plaso_fseventsd` |
-| `.L2tEsedb` | `l2t_srum` |
-| `_RECmd_Batch_` | `recmd_batch` |
-| `jlecmd_AutomaticDestinations` | `jlecmd_dest` |
-| `jlecmd_CustomDestinations` | none |
-| `_LECmd_Output` | none |
-| `recmd_batch.json` | `recmd_batch` |
-| `NetworkDataUsage` | `esedump_srum` |
-| `ApplicationResourceUsage` | `esedump_srum` |
-| `PrefetchDump_Output` | `prefetch_dump` |
-| `gore.jsonl` | `recmd_batch` |
-| `goprefetch.jsonl` | `prefetch_dump` |
-| `gojle.jsonl` | `jlecmd_dest` |
-| `goese.jsonl` | none |
-| `gole.jsonl` | `gole_create`, `gole_modify`, `gole_read` |
-| `gorb.jsonl` | `gorb` |
-| `goamcache.jsonl` | `goamcache` |
-| `goappcompat.jsonl` | `goappcompat` |
-| `gomft.jsonl` | none |
-| `gosbe.jsonl` | none |
-| `gowxt.jsonl` | none |
-| `.L2tUtmp` | `l2t_utmp` |
-| `.L2tUtmpx` | `l2t_utmpx` |
-| `.L2tText` | `l2t_text` |
+| In the name of a file | Written by | Maps |
+| --- | --- | --- |
+| `.L2tCron` | log2timeline / Plaso | `plaso_exec_cron` |
+| `.L2tEsedb` | log2timeline / Plaso | `l2t_srum` |
+| `.L2tFilestat` | log2timeline / Plaso | `l2t_filestat` |
+| `.L2tFirefoxCache` | log2timeline / Plaso | `l2t_firefox_cache` |
+| `.L2tFseventsd` | log2timeline / Plaso | `plaso_fseventsd` |
+| `.L2tJavaIdx` | log2timeline / Plaso | `l2t_javaidx` |
+| `.L2tLnk` | log2timeline / Plaso | `l2t_lnk`, `plaso_shellitem` |
+| `.L2tMft` | log2timeline / Plaso | `l2t_mft` |
+| `.L2tMsiecf` | log2timeline / Plaso | `l2t_msiecf` |
+| `.L2tOlecf` | log2timeline / Plaso | `plaso_olecf` |
+| `.L2tPe` | log2timeline / Plaso | `plaso_pecoff` |
+| `.L2tPrefetch` | log2timeline / Plaso | `plaso_exec_prefetch` |
+| `.L2tRecycleBin` | log2timeline / Plaso | `l2t_recyclebin` |
+| `.L2tRecycleBinInfo2` | log2timeline / Plaso | `l2t_recyclebin` |
+| `.L2tRplog` | log2timeline / Plaso | none |
+| `.L2tSqlite` | log2timeline / Plaso | `l2t_firefox_places` |
+| `.L2tSyslog` | log2timeline / Plaso | `plaso_exec_cron`, `l2t_text` |
+| `.L2tText` | log2timeline / Plaso | `l2t_text` |
+| `.L2tUsnjrnl` | log2timeline / Plaso | `l2t_usnjrnl` |
+| `.L2tUtmp` | log2timeline / Plaso | `l2t_utmp` |
+| `.L2tUtmpx` | log2timeline / Plaso | `l2t_utmpx` |
+| `.L2tWinevt` | log2timeline / Plaso | `l2t_winevt` |
+| `.L2tWinevtx` | log2timeline / Plaso | `l2t_winevt` |
+| `.L2tWinreg` | log2timeline / Plaso | `plaso_exec_winreg`, `plaso_registry`, `plaso_shellitem`, `plaso_services`, `plaso_service_drivers` |
+| `_EvtxECmd_Output` | EvtxECmd | `evtx_security`, `evtx_security_sessions`, `evtx_process`, `evtx_services`, `evtx_sysmon`, `evtx_bits`, `evtx_rdp`, `evtx_more`, `evtx_kerberos_ntlm` |
+| `_LECmd_Output` | LECmd | none |
+| `_RECmd_Batch_` | RECmd | `recmd_batch` |
+| `ApplicationResourceUsage` | goese | `esedump_srum` |
+| `conn.json` | Zeek | `zeek_conn` |
+| `dhcp.json` | Zeek | none |
+| `dns.json` | Zeek | `zeek_dns` |
+| `files.json` | Zeek | `zeek_files` |
+| `goamcache.jsonl` | goamcache | `goamcache` |
+| `goappcompat.jsonl` | goappcompat | `goappcompat` |
+| `goese.jsonl` | goese | none |
+| `goevtx.jsonl` | goevtx | `evtx_security`, `evtx_security_sessions`, `evtx_process`, `evtx_services`, `evtx_sysmon`, `evtx_bits`, `evtx_rdp`, `evtx_more`, `evtx_kerberos_ntlm` |
+| `gojle.jsonl` | gojle | `jlecmd_dest` |
+| `gole.jsonl` | gole | `gole_create`, `gole_modify`, `gole_read` |
+| `gomft.jsonl` | gomft | none |
+| `goprefetch.jsonl` | goprefetch | `prefetch_dump` |
+| `gorb.jsonl` | gorb | `gorb` |
+| `gore.jsonl` | gore | `recmd_batch` |
+| `gosbe.jsonl` | gosbe | none |
+| `gowxt.jsonl` | gowxt | none |
+| `http.json` | Zeek | `zeek_http` |
+| `jlecmd_AutomaticDestinations` | JLECmd | `jlecmd_dest` |
+| `jlecmd_CustomDestinations` | JLECmd | none |
+| `NetworkDataUsage` | goese | `esedump_srum` |
+| `ntp.json` | Zeek | none |
+| `ocsp.json` | Zeek | none |
+| `packet_filter.json` | Zeek | none |
+| `pe.json` | Zeek | none |
+| `PrefetchDump_Output` | goprefetch | `prefetch_dump` |
+| `recmd_batch.json` | RECmd | `recmd_batch` |
+| `smtp.json` | Zeek | `zeek_smtp` |
+| `snmp.json` | Zeek | none |
+| `ssl.json` | Zeek | `zeek_ssl` |
+| `weird.json` | Zeek | none |
+| `x509.json` | Zeek | `zeek_x509` |
 
-Some files are taken apart first, and what comes out goes to the maps:
+An adapter takes some files apart first, and what comes out goes to the maps:
 
-| In the table above | Maps |
+| Adapter | Maps |
 | --- | --- |
 | `jlecmd_dest` | `jlecmd_dest` |
 | `l2t_winevt` | `evtx_security`, `evtx_security_sessions`, `evtx_process`, `evtx_services`, `evtx_sysmon`, `evtx_bits`, `evtx_rdp`, `evtx_more`, `evtx_kerberos_ntlm` |
@@ -83,7 +83,7 @@ A record gets the first row whose condition it meets, and no row when it meets n
 
 ### esedump_srum
 
-It reads `srum`, as ese_dump writes it.
+It reads `srum`, as goese writes it: SRUM (SRUDB.dat ESE database), from disk image (SRUDB.dat ESE database).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -92,7 +92,7 @@ It reads `srum`, as ese_dump writes it.
 
 ### evtx_bits
 
-It reads `evtx`, as EvtxECmd writes it.
+It reads `evtx`, as EvtxECmd writes it: Windows Event Log (.evtx) — Microsoft-Windows-Bits-Client/Operational (59/60), from raw Windows Event Log (.evtx).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -100,7 +100,7 @@ It reads `evtx`, as EvtxECmd writes it.
 
 ### evtx_kerberos_ntlm
 
-It reads `evtx`, as EvtxECmd writes it.
+It reads `evtx`, as EvtxECmd writes it: Windows Event Log (.evtx) — Security channel (4768/4769/4771/4776), from raw Windows Event Log (.evtx).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -114,7 +114,7 @@ It reads `evtx`, as EvtxECmd writes it.
 
 ### evtx_more
 
-It reads `evtx`, as EvtxECmd writes it.
+It reads `evtx`, as EvtxECmd writes it: Windows Event Log (.evtx) — assorted channels (4907/5857/20003/30803/7001/7002/7034), from raw Windows Event Log (.evtx).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -129,7 +129,7 @@ It reads `evtx`, as EvtxECmd writes it.
 
 ### evtx_process
 
-It reads `evtx`, as EvtxECmd writes it.
+It reads `evtx`, as EvtxECmd writes it: Windows Event Log (.evtx) — Security channel (4688), from raw Windows Event Log (.evtx).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -137,7 +137,7 @@ It reads `evtx`, as EvtxECmd writes it.
 
 ### evtx_rdp
 
-It reads `evtx`, as EvtxECmd writes it.
+It reads `evtx`, as EvtxECmd writes it: Windows Event Log (.evtx) — TerminalServices channels (21/24/25), from raw Windows Event Log (.evtx).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -145,7 +145,7 @@ It reads `evtx`, as EvtxECmd writes it.
 
 ### evtx_security
 
-It reads `evtx`, as EvtxECmd writes it.
+It reads `evtx`, as EvtxECmd writes it: Windows Event Log (.evtx) — Security channel (4624/4625/4672), from raw Windows Event Log (.evtx).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -155,7 +155,7 @@ It reads `evtx`, as EvtxECmd writes it.
 
 ### evtx_security_sessions
 
-It reads `evtx`, as EvtxECmd writes it.
+It reads `evtx`, as EvtxECmd writes it: Windows Event Log (.evtx) — Security channel (4624/4634/4647/4778/4779/4800/4801), from raw Windows Event Log (.evtx).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -167,7 +167,7 @@ It reads `evtx`, as EvtxECmd writes it.
 
 ### evtx_services
 
-It reads `evtx`, as EvtxECmd writes it.
+It reads `evtx`, as EvtxECmd writes it: Windows Event Log (.evtx) — System 7045 / Security 4697, from raw Windows Event Log (.evtx).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -176,7 +176,7 @@ It reads `evtx`, as EvtxECmd writes it.
 
 ### evtx_sysmon
 
-It reads `evtx`, as EvtxECmd writes it.
+It reads `evtx`, as EvtxECmd writes it: Windows Event Log (.evtx) — Microsoft-Windows-Sysmon/Operational, from raw Windows Event Log (.evtx).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -196,7 +196,7 @@ It reads `evtx`, as EvtxECmd writes it.
 
 ### goamcache
 
-It reads `amcache`, as goamcache writes it.
+It reads `amcache`, as goamcache writes it: Amcache.hve (InventoryApplicationFile), from disk image (Amcache.hve).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -204,7 +204,7 @@ It reads `amcache`, as goamcache writes it.
 
 ### goappcompat
 
-It reads `shimcache`, as goappcompat writes it.
+It reads `shimcache`, as goappcompat writes it: ShimCache (AppCompatCache value), from disk image (SYSTEM registry hive).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -212,7 +212,7 @@ It reads `shimcache`, as goappcompat writes it.
 
 ### gole_create
 
-It reads `lnk-jumplists`, as gole writes it.
+It reads `lnk-jumplists`, as gole writes it: Shell Link (.lnk) target creation time, from disk image (LNK shortcut files).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -220,7 +220,7 @@ It reads `lnk-jumplists`, as gole writes it.
 
 ### gole_modify
 
-It reads `lnk-jumplists`, as gole writes it.
+It reads `lnk-jumplists`, as gole writes it: Shell Link (.lnk) target modification time, from disk image (LNK shortcut files).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -228,7 +228,7 @@ It reads `lnk-jumplists`, as gole writes it.
 
 ### gole_read
 
-It reads `lnk-jumplists`, as gole writes it.
+It reads `lnk-jumplists`, as gole writes it: Shell Link (.lnk) target access time, from disk image (LNK shortcut files).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -236,7 +236,7 @@ It reads `lnk-jumplists`, as gole writes it.
 
 ### gorb
 
-It reads `recyclebin`, as gorb writes it.
+It reads `recyclebin`, as gorb writes it: Recycle Bin $I records, from disk image ($Recycle.Bin).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -244,7 +244,7 @@ It reads `recyclebin`, as gorb writes it.
 
 ### jlecmd_dest
 
-It reads `lnk-jumplists`, as JLECmd writes it.
+It reads `lnk-jumplists`, as JLECmd writes it: Jump Lists (AutomaticDestinations), from disk image (Jump List OLE files).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -252,7 +252,7 @@ It reads `lnk-jumplists`, as JLECmd writes it.
 
 ### l2t_filestat
 
-It reads `filestat`, as log2timeline / Plaso writes it.
+It reads `filestat`, as log2timeline / Plaso writes it: filestat (file-system $STANDARD_INFORMATION times), from disk image / file system.
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -263,7 +263,7 @@ It reads `filestat`, as log2timeline / Plaso writes it.
 
 ### l2t_firefox_cache
 
-It reads `browser-history`, as log2timeline / Plaso writes it.
+It reads `browser-history`, as log2timeline / Plaso writes it: firefox_cache, from disk image (Firefox cache).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -271,7 +271,7 @@ It reads `browser-history`, as log2timeline / Plaso writes it.
 
 ### l2t_firefox_places
 
-It reads `browser-history`, as log2timeline / Plaso writes it.
+It reads `browser-history`, as log2timeline / Plaso writes it: sqlite/firefox_history (places.sqlite), from disk image (Firefox places.sqlite).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -279,7 +279,7 @@ It reads `browser-history`, as log2timeline / Plaso writes it.
 
 ### l2t_javaidx
 
-It reads `browser-history`, as log2timeline / Plaso writes it.
+It reads `browser-history`, as log2timeline / Plaso writes it: java_idx (Java IDX download cache), from disk image (Java IDX cache).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -287,7 +287,7 @@ It reads `browser-history`, as log2timeline / Plaso writes it.
 
 ### l2t_lnk
 
-It reads `lnk-jumplists`, as log2timeline / Plaso writes it.
+It reads `lnk-jumplists`, as log2timeline / Plaso writes it: lnk (Windows Shortcut), from disk image (LNK shortcut files).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -297,7 +297,7 @@ It reads `lnk-jumplists`, as log2timeline / Plaso writes it.
 
 ### l2t_mft
 
-It reads `mft`, as log2timeline / Plaso writes it.
+It reads `mft`, as log2timeline / Plaso writes it: mft (NTFS $MFT), from disk image (NTFS $MFT).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -308,7 +308,7 @@ It reads `mft`, as log2timeline / Plaso writes it.
 
 ### l2t_msiecf
 
-It reads `browser-history`, as log2timeline / Plaso writes it.
+It reads `browser-history`, as log2timeline / Plaso writes it: msiecf (MS IE Cache File / index.dat), from disk image (IE index.dat).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -316,7 +316,7 @@ It reads `browser-history`, as log2timeline / Plaso writes it.
 
 ### l2t_recyclebin
 
-It reads `recyclebin`, as log2timeline / Plaso writes it.
+It reads `recyclebin`, as log2timeline / Plaso writes it: recycle_bin / recycle_bin_info2, from disk image ($Recycle.Bin).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -324,7 +324,7 @@ It reads `recyclebin`, as log2timeline / Plaso writes it.
 
 ### l2t_srum
 
-It reads `srum`, as log2timeline / Plaso writes it.
+It reads `srum`, as log2timeline / Plaso writes it: esedb/srum (System Resource Usage Monitor), from disk image (SRUDB.dat ESE database).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -333,7 +333,7 @@ It reads `srum`, as log2timeline / Plaso writes it.
 
 ### l2t_text
 
-It reads `syslog-auth`, as log2timeline / Plaso writes it.
+It reads `syslog-auth`, as log2timeline / Plaso writes it: syslog (text) — SSH login lines, from disk image (syslog text logs).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -341,7 +341,7 @@ It reads `syslog-auth`, as log2timeline / Plaso writes it.
 
 ### l2t_usnjrnl
 
-It reads `usnjrnl`, as log2timeline / Plaso writes it.
+It reads `usnjrnl`, as log2timeline / Plaso writes it: usnjrnl (NTFS $UsnJrnl:$J change journal), from disk image (NTFS $UsnJrnl:$J).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -351,7 +351,7 @@ It reads `usnjrnl`, as log2timeline / Plaso writes it.
 
 ### l2t_utmp
 
-It reads `wtmp`, as log2timeline / Plaso writes it.
+It reads `wtmp`, as log2timeline / Plaso writes it: utmp (Linux login records), from disk image (utmp login database).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -360,7 +360,7 @@ It reads `wtmp`, as log2timeline / Plaso writes it.
 
 ### l2t_utmpx
 
-It reads `utmpx`, as log2timeline / Plaso writes it.
+It reads `utmpx`, as log2timeline / Plaso writes it: utmpx (macOS/BSD login records), from disk image (utmpx login database).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -369,7 +369,7 @@ It reads `utmpx`, as log2timeline / Plaso writes it.
 
 ### plaso_exec_cron
 
-It reads `cron-persistence`, as log2timeline / Plaso writes it.
+It reads `cron-persistence`, as log2timeline / Plaso writes it: syslog/cron (task-run lines), from disk image (cron/syslog text logs).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -377,7 +377,7 @@ It reads `cron-persistence`, as log2timeline / Plaso writes it.
 
 ### plaso_exec_prefetch
 
-It reads `prefetch`, as log2timeline / Plaso writes it.
+It reads `prefetch`, as log2timeline / Plaso writes it: prefetch (Windows Prefetch), from disk image (Windows Prefetch).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -385,7 +385,7 @@ It reads `prefetch`, as log2timeline / Plaso writes it.
 
 ### plaso_exec_winreg
 
-It reads `amcache`, `registry-hives`, `shimcache`, `userassist`, as log2timeline / Plaso writes it.
+It reads `amcache`, `registry-hives`, `shimcache`, `userassist`, as log2timeline / Plaso writes it: winreg (amcache/userassist/bam/appcompatcache), from disk image (Windows registry hives).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -397,7 +397,7 @@ It reads `amcache`, `registry-hives`, `shimcache`, `userassist`, as log2timeline
 
 ### plaso_fseventsd
 
-It reads `fseventsd`, as log2timeline / Plaso writes it.
+It reads `fseventsd`, as log2timeline / Plaso writes it: fseventsd (macOS FSEvents), from disk image (macOS fseventsd).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -405,7 +405,7 @@ It reads `fseventsd`, as log2timeline / Plaso writes it.
 
 ### plaso_olecf
 
-It reads `olecf`, as log2timeline / Plaso writes it.
+It reads `olecf`, as log2timeline / Plaso writes it: olecf (OLE Compound File summary info), from disk image (OLE compound documents).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -414,7 +414,7 @@ It reads `olecf`, as log2timeline / Plaso writes it.
 
 ### plaso_pecoff
 
-It reads `pecoff`, as log2timeline / Plaso writes it.
+It reads `pecoff`, as log2timeline / Plaso writes it: pe (PE/COFF metadata), from disk image (PE/COFF executables).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -424,7 +424,7 @@ It reads `pecoff`, as log2timeline / Plaso writes it.
 
 ### plaso_registry
 
-It reads `registry-hives`, as log2timeline / Plaso writes it.
+It reads `registry-hives`, as log2timeline / Plaso writes it: winreg (registry key/value plugins), from disk image (Windows registry hives).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -432,7 +432,7 @@ It reads `registry-hives`, as log2timeline / Plaso writes it.
 
 ### plaso_service_drivers
 
-It reads `registry-hives`, as log2timeline / Plaso writes it.
+It reads `registry-hives`, as log2timeline / Plaso writes it: winreg/windows_services (Services subkeys of Type 1 or 2), from disk image (Windows registry hives).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -440,7 +440,7 @@ It reads `registry-hives`, as log2timeline / Plaso writes it.
 
 ### plaso_services
 
-It reads `registry-hives`, as log2timeline / Plaso writes it.
+It reads `registry-hives`, as log2timeline / Plaso writes it: winreg/windows_services (the SYSTEM hive's Services key), from disk image (Windows registry hives).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -448,7 +448,7 @@ It reads `registry-hives`, as log2timeline / Plaso writes it.
 
 ### plaso_shellitem
 
-It reads `shellbags`, as log2timeline / Plaso writes it.
+It reads `shellbags`, as log2timeline / Plaso writes it: shell items (embedded, e.g. in lnk/registry), from disk image (embedded shell items).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -458,7 +458,7 @@ It reads `shellbags`, as log2timeline / Plaso writes it.
 
 ### prefetch_dump
 
-It reads `prefetch`, as prefetch_dump writes it.
+It reads `prefetch`, as goprefetch writes it: Windows Prefetch (.pf), from disk image (Windows Prefetch).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -466,7 +466,7 @@ It reads `prefetch`, as prefetch_dump writes it.
 
 ### recmd_batch
 
-It reads `registry-hives`, as RECmd writes it.
+It reads `registry-hives`, as RECmd writes it: Registry (--json batch output), from disk image (Windows registry hives).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -474,7 +474,7 @@ It reads `registry-hives`, as RECmd writes it.
 
 ### zeek_conn
 
-It reads `zeek-logs`, as Zeek writes it.
+It reads `zeek-logs`, as Zeek writes it: conn.log, from network capture (pcap / live traffic).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -482,7 +482,7 @@ It reads `zeek-logs`, as Zeek writes it.
 
 ### zeek_dns
 
-It reads `zeek-logs`, as Zeek writes it.
+It reads `zeek-logs`, as Zeek writes it: dns.log, from network capture (pcap / live traffic).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -490,7 +490,7 @@ It reads `zeek-logs`, as Zeek writes it.
 
 ### zeek_files
 
-It reads `zeek-logs`, as Zeek writes it.
+It reads `zeek-logs`, as Zeek writes it: files.log, from network capture (pcap / live traffic).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -498,7 +498,7 @@ It reads `zeek-logs`, as Zeek writes it.
 
 ### zeek_http
 
-It reads `zeek-logs`, as Zeek writes it.
+It reads `zeek-logs`, as Zeek writes it: http.log, from network capture (pcap / live traffic).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -507,7 +507,7 @@ It reads `zeek-logs`, as Zeek writes it.
 
 ### zeek_smtp
 
-It reads `zeek-logs`, as Zeek writes it.
+It reads `zeek-logs`, as Zeek writes it: smtp.log, from network capture (pcap / live traffic).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -515,7 +515,7 @@ It reads `zeek-logs`, as Zeek writes it.
 
 ### zeek_ssl
 
-It reads `zeek-logs`, as Zeek writes it.
+It reads `zeek-logs`, as Zeek writes it: ssl.log, from network capture (pcap / live traffic).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |
@@ -523,7 +523,7 @@ It reads `zeek-logs`, as Zeek writes it.
 
 ### zeek_x509
 
-It reads `zeek-logs`, as Zeek writes it.
+It reads `zeek-logs`, as Zeek writes it: x509.log, from network capture (pcap / live traffic).
 
 | When | Object | Action | Identity | Columns |
 | --- | --- | --- | --- | --- |

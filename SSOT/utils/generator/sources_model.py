@@ -36,6 +36,8 @@ the identity registry, SSOT/model/spindle/spindle.yml).
 """
 from __future__ import annotations
 
+from typing import NamedTuple
+
 from SSOT.utils import tree
 
 from . import mappings
@@ -43,185 +45,41 @@ from .mappings import _from_ir
 
 # --- how each artefact key is DERIVED --------------------------------------
 # The owner's rule: every source must be traceable to HOW it was produced — the
-# parser/tool, not just the artefact. A `Derivation` is that provenance; several
-# maps can share one tool (all the plaso_* keys are one parser family each; the
-# evtx_* family is EvtxECmd, with the plaso winevt parser as an alternate route).
+# parser/tool, not just the artefact. Which parser that is, its home and what it
+# read are written in SSOT/model/schema/profiles.yml.
 
-_EZ = "Eric Zimmerman (EZ Tools)"
 # the tool every l2t-fed map derives from — the maps that MUST mint their row
 # identity from the spindle registry (spindle.problems keys on it)
 PLASO_TOOL = "log2timeline / Plaso"
-_PLASO_DEV = "log2timeline / Plaso project"
-_PLASO_URL = "https://github.com/log2timeline/plaso"
 
 
-class Derivation:
-    """Provenance of a source: the raw evidence, the wrapper/extractor that turns
-    it into this source's input, and the tool/parser its car.db is built from.
+class Derivation(NamedTuple):
+    """Provenance of a source: raw evidence -> the part of a tool that reads it -> a file -> the map -> CAR.
+    The file is in the routing table (see ``_route_patterns``), and the coverage is introspected."""
 
-    The owner's end-to-end contract per source is:
-        raw evidence  ->  extractor/wrapper  ->  input pattern  ->  map  ->  CAR.
-    ``evidence`` / ``tool`` / ``parser`` cover the left three legs; the input
-    pattern is derived from the pipeline routing table (see ``_route_patterns``);
-    the map coverage is introspected. Nothing here is hand-copied from the maps.
-    """
-
-    __slots__ = ("tool", "developer", "url", "parser", "evidence", "alt")
-
-    def __init__(self, tool, developer, url, parser, evidence, alt=None):
-        self.tool = tool            # extractor/wrapper name (EvtxECmd, Zeek, …)
-        self.developer = developer  # sensor_developer
-        self.url = url              # sensor_url (the extractor's home)
-        self.parser = parser        # the specific parser/channel/handler invoked
-        self.evidence = evidence    # raw evidence type the extractor consumes
-        self.alt = alt or []        # alternate derivations (same coverage), as str
+    tool: str         # the extractor (EvtxECmd, Zeek, ...)
+    developer: str    # sensor_developer
+    url: str          # sensor_url: the tool's home
+    parser: str       # the parser, channel or handler in it
+    evidence: str     # the raw evidence it reads
+    alt: list[str]    # what else writes the same record, in words
 
 
-def _plaso(parser: str, evidence: str = "disk image / file system",
-           alt=None) -> Derivation:
-    return Derivation(PLASO_TOOL, _PLASO_DEV, _PLASO_URL, parser, evidence, alt)
-
-
-# EvtxECmd is the primary route for the Windows event-log family; the Plaso
-# winevt/winevtx parser (via the l2t_winevt adapter) feeds the SAME maps, so it
-# is recorded as an alternate derivation on every evtx_* source.
-_WINEVT_ALT = "log2timeline / Plaso winevt/winevtx parser (via the l2t_winevt adapter)"
-
-
-def _evtxecmd(channel: str) -> Derivation:
-    return Derivation("EvtxECmd", _EZ, "https://github.com/EricZimmerman/evtx",
-                      f"Windows Event Log (.evtx) — {channel}",
-                      "raw Windows Event Log (.evtx)", alt=[_WINEVT_ALT])
-
-
-def _gowl(tool: str, parser: str, evidence: str) -> Derivation:
-    return Derivation(tool, "Get-Sybers", "https://github.com/Get-Sybers/gowindowlicker",
-                      parser, evidence)
+def _stand_ins(tool: str) -> list[str]:
+    """The other parsers whose files a tool's maps read."""
+    stands = ((name, t["stands_in_for"]) for name, t in tree.parsers().items() if "stands_in_for" in t)
+    return [name + (f" {s['parser']}" if "parser" in s else "") + (f" (via the {s['adapter']} adapter)" if "adapter" in s else "")
+            for name, s in stands if s["tool"] == tool]
 
 
 DERIVATIONS: dict[str, Derivation] = {
-    # ---- raw Windows event logs via EvtxECmd (alt: Plaso winevt adapter) -----
-    "evtx_security": _evtxecmd("Security channel (4624/4625/4672)"),
-    "evtx_security_sessions": _evtxecmd(
-        "Security channel (4624/4634/4647/4778/4779/4800/4801)"),
-    "evtx_process": _evtxecmd("Security channel (4688)"),
-    "evtx_services": _evtxecmd("System 7045 / Security 4697"),
-    "evtx_sysmon": _evtxecmd("Microsoft-Windows-Sysmon/Operational"),
-    "evtx_bits": _evtxecmd("Microsoft-Windows-Bits-Client/Operational (59/60)"),
-    "evtx_rdp": _evtxecmd("TerminalServices channels (21/24/25)"),
-    "evtx_more": _evtxecmd("assorted channels (4907/5857/20003/30803/7001/7002/7034)"),
-    "evtx_kerberos_ntlm": _evtxecmd("Security channel (4768/4769/4771/4776)"),
-    # ---- log2timeline / Plaso parsers ---------------------------------------
-    "l2t_filestat": _plaso("filestat (file-system $STANDARD_INFORMATION times)",
-                           "disk image / file system"),
-    "l2t_mft": _plaso("mft (NTFS $MFT)", "disk image (NTFS $MFT)"),
-    "l2t_usnjrnl": _plaso("usnjrnl (NTFS $UsnJrnl:$J change journal)",
-                          "disk image (NTFS $UsnJrnl:$J)"),
-    "l2t_lnk": _plaso("lnk (Windows Shortcut)", "disk image (LNK shortcut files)"),
-    "l2t_recyclebin": _plaso("recycle_bin / recycle_bin_info2",
-                             "disk image ($Recycle.Bin)"),
-    "l2t_msiecf": _plaso("msiecf (MS IE Cache File / index.dat)",
-                         "disk image (IE index.dat)"),
-    "l2t_firefox_cache": _plaso("firefox_cache", "disk image (Firefox cache)"),
-    "l2t_firefox_places": _plaso("sqlite/firefox_history (places.sqlite)",
-                                 "disk image (Firefox places.sqlite)"),
-    "l2t_javaidx": _plaso("java_idx (Java IDX download cache)",
-                          "disk image (Java IDX cache)"),
-    "l2t_srum": _plaso("esedb/srum (System Resource Usage Monitor)",
-                       "disk image (SRUDB.dat ESE database)"),
-    "l2t_text": _plaso("syslog (text) — SSH login lines",
-                       "disk image (syslog text logs)"),
-    "l2t_utmp": _plaso("utmp (Linux login records)",
-                       "disk image (utmp login database)"),
-    "l2t_utmpx": _plaso("utmpx (macOS/BSD login records)",
-                        "disk image (utmpx login database)"),
-    "plaso_exec_cron": _plaso("syslog/cron (task-run lines)",
-                              "disk image (cron/syslog text logs)"),
-    "plaso_exec_prefetch": _plaso("prefetch (Windows Prefetch)",
-                                  "disk image (Windows Prefetch)"),
-    "plaso_exec_winreg": _plaso("winreg (amcache/userassist/bam/appcompatcache)",
-                                "disk image (Windows registry hives)"),
-    "plaso_registry": _plaso("winreg (registry key/value plugins)",
-                             "disk image (Windows registry hives)"),
-    "plaso_services": _plaso("winreg/windows_services (the SYSTEM hive's Services key)",
-                             "disk image (Windows registry hives)"),
-    "plaso_service_drivers": _plaso("winreg/windows_services (Services subkeys of Type 1 or 2)",
-                                    "disk image (Windows registry hives)"),
-    "plaso_shellitem": _plaso("shell items (embedded, e.g. in lnk/registry)",
-                              "disk image (embedded shell items)"),
-    "plaso_fseventsd": _plaso("fseventsd (macOS FSEvents)",
-                              "disk image (macOS fseventsd)"),
-    "plaso_olecf": _plaso("olecf (OLE Compound File summary info)",
-                          "disk image (OLE compound documents)"),
-    "plaso_pecoff": _plaso("pe (PE/COFF metadata)",
-                           "disk image (PE/COFF executables)"),
-    # ---- Registry batch + Jump List sources ----------------------------------
-    "recmd_batch": Derivation("RECmd", _EZ, "https://github.com/EricZimmerman/RECmd",
-                              "Registry (--json batch output)",
-                              "disk image (Windows registry hives)"),
-    "jlecmd_dest": Derivation("JLECmd", _EZ, "https://github.com/EricZimmerman/JLECmd",
-                              "Jump Lists (AutomaticDestinations)",
-                              "disk image (Jump List OLE files)"),
-    # The Linux-native Go parsers (Get-Sybers/GoDFIR-toolz): ese_dump parses
-    # SRUM ESE databases, prefetch_dump parses Windows Prefetch. Same artefacts
-    # as their Plaso maps, their own data source.
-    "esedump_srum": Derivation("ese_dump", "Get-Sybers",
-                               "https://github.com/Get-Sybers/GoDFIR-toolz",
-                               "SRUM (SRUDB.dat ESE database)",
-                               "disk image (SRUDB.dat ESE database)"),
-    "prefetch_dump": Derivation("prefetch_dump", "Get-Sybers",
-                                "https://github.com/Get-Sybers/GoDFIR-toolz",
-                                "Windows Prefetch (.pf)",
-                                "disk image (Windows Prefetch)"),
-    # The gowindowlicker sub-tools (Get-Sybers/gowindowlicker): one Windows
-    # artefact each, in the tool's own record shape.
-    "gorb": _gowl("gorb", "Recycle Bin $I records", "disk image ($Recycle.Bin)"),
-    "goappcompat": _gowl("goappcompat", "ShimCache (AppCompatCache value)",
-                         "disk image (SYSTEM registry hive)"),
-    "goamcache": _gowl("goamcache", "Amcache.hve (InventoryApplicationFile)",
-                       "disk image (Amcache.hve)"),
-    "gole_create": _gowl("gole", "Shell Link (.lnk) target creation time",
-                         "disk image (LNK shortcut files)"),
-    "gole_modify": _gowl("gole", "Shell Link (.lnk) target modification time",
-                         "disk image (LNK shortcut files)"),
-    "gole_read": _gowl("gole", "Shell Link (.lnk) target access time",
-                       "disk image (LNK shortcut files)"),
-    # ---- Zeek ----------------------------------------------------------------
-    "zeek_conn": Derivation("Zeek", "The Zeek Project", "https://zeek.org",
-                            "conn.log", "network capture (pcap / live traffic)"),
-    "zeek_dns": Derivation("Zeek", "The Zeek Project", "https://zeek.org",
-                           "dns.log", "network capture (pcap / live traffic)"),
-    "zeek_x509": Derivation("Zeek", "The Zeek Project", "https://zeek.org",
-                            "x509.log", "network capture (pcap / live traffic)"),
-    "zeek_ssl": Derivation("Zeek", "The Zeek Project", "https://zeek.org",
-                           "ssl.log", "network capture (pcap / live traffic)"),
-    "zeek_http": Derivation("Zeek", "The Zeek Project", "https://zeek.org",
-                            "http.log", "network capture (pcap / live traffic)"),
-    "zeek_files": Derivation("Zeek", "The Zeek Project", "https://zeek.org",
-                             "files.log", "network capture (pcap / live traffic)"),
-    "zeek_smtp": Derivation("Zeek", "The Zeek Project", "https://zeek.org",
-                            "smtp.log", "network capture (pcap / live traffic)"),
-}
+    name: Derivation(tool, t["developer"], t["url"], m["parser"], m["evidence"], _stand_ins(tool))
+    for tool, t in tree.parsers().items() for name, m in t.get("maps", {}).items()}
 
 # Sources with no artefact map because the tool already emits finished CAR — the
-# pipeline passes them through verbatim (readers.load_anamnesis_car). Coverage is
-# therefore not introspectable from MAPPINGS; recorded here for completeness.
-_PASSTHROUGH = {
-    "memory": {
-        "derivation": Derivation(
-            "anamnesis (MemProcFS)", "Get-Sybers",
-            "https://github.com/Get-Sybers/Anamnesis", "memory image (car.db)",
-            "memory image"),
-        "input_pattern": ["car.db"],
-        # the guid anamnesis mints: the _EPROCESS offset as proc-<hex> (spindle.yml)
-        "identity": {"external": ["memory_proc_offset"]},
-        "description": (
-            "anamnesis normalises a memory image directly into finished MITRE "
-            "CAR (its own car.db); the pipeline passes those events through 1:1 "
-            "(no re-mapping here). Object/action/field coverage is defined by "
-            "anamnesis, not by this repo's maps, so it is not enumerated here."),
-    },
-}
+# engine takes them as they are. Coverage is therefore not introspectable from
+# MAPPINGS. By the source's name, the tool.
+_PASSTHROUGH = {t["finished"]["source"]: tool for tool, t in tree.parsers().items() if "finished" in t}
 
 
 # --- coverage introspection -------------------------------------------------
@@ -271,8 +129,10 @@ _DERIVE = {"basename", "ext", "lower", "domain_of", "epoch_ts", "concat",
 _INFER = {"regex1", "map_value"}
 
 
-def _base_field(marker):
-    """The underlying source record field(s) a marker reads from (or None)."""
+def _base_field(marker, inner: bool = True):
+    """The underlying source record field(s) a marker reads from (or None). A
+    value inside a field, such as one of an event's payload, goes by its own
+    name, or by the field's (`inner=False`)."""
     if isinstance(marker, str):
         return marker                          # a bare field name / ts column
     if isinstance(marker, tuple):
@@ -280,13 +140,13 @@ def _base_field(marker):
         if kind == "const":
             return None
         if kind in ("payload", "userdata"):
-            return arg[1]                      # (field, key) -> key
+            return arg[1 if inner else 0]      # (field, key)
         if kind in ("regex1", "map_value", "replace", "at"):
-            return _base_field(arg[0])
+            return _base_field(arg[0], inner)
         if kind in ("first", "concat", "ts_before"):
-            parts = [_base_field(s) for s in arg]
+            parts = [_base_field(s, inner) for s in arg]
             return " | ".join(p for p in parts if p) or None
-        return _base_field(arg)                # single-source transforms
+        return _base_field(arg, inner)         # single-source transforms
     return None
 
 
@@ -453,13 +313,9 @@ def build_source_doc(artefact_key: str) -> dict:
     desc = f"CAR events derived by {d.tool} ({d.parser})."
     if d.alt:
         desc += " Alternate derivation(s): " + "; ".join(d.alt) + "."
-    # This sentence is written into every tree's sources.yaml, so it is kept
-    # word for word: `byakugan.mappings` is what SSOT.utils.generator.mappings
-    # was called when the record of what a build writes was made
-    # (tests/golden/). Reword it on purpose, with `make golden`.
-    desc += (" Coverage is generated by introspecting this repo's map "
-             f"`{artefact_key}` (byakugan.mappings); regenerate after any "
-             "map change.")
+    # written into every tree's sources.yaml: a change to it moves the record of
+    # what a build writes (`make golden`)
+    desc += f" What it covers is read off Byakugan's map `{artefact_key}`."
 
     # native / join keys are NOT CAR data-model fields (they live in the event's
     # `_native`), so they never go in `fields`; recorded in other_coverage so the
@@ -492,8 +348,10 @@ def build_source_doc(artefact_key: str) -> dict:
 
 def build_passthrough_doc(name: str) -> dict:
     """A CAR sensor doc for a passthrough source (no introspectable map)."""
-    spec = _PASSTHROUGH[name]
-    d = spec["derivation"]
+    tool = _PASSTHROUGH[name]
+    t = tree.parsers()[tool]
+    spec = t["finished"]
+    d = Derivation(tool, t["developer"], t["url"], spec["parser"], spec["evidence"], [])
     return {
         "sensor_name": name,
         "sensor_version": _version(),
@@ -502,8 +360,8 @@ def build_passthrough_doc(name: str) -> dict:
         "sensor_description": spec["description"],
         "derived_from": d.evidence,
         "extractor": _extractor_block(d),
-        "input_pattern": list(spec.get("input_pattern", [])),
-        "identity": dict(spec.get("identity") or {}),
+        "input_pattern": list(spec["files"]),
+        "identity": {"external": list(spec["identity"])},
         "data_model_coverage": "(defined by the producing tool; passthrough)",
         "mappings": [],
         "other_coverage": [f"Derived by {d.tool} — {d.parser} (finished-CAR passthrough)."],
@@ -547,24 +405,6 @@ def load_source(source_id: str, sources_dir: str | None = None) -> dict:
     if source_id in _PASSTHROUGH:
         return build_passthrough_doc(source_id)
     return build_source_doc(source_id)
-
-
-def verify_registry() -> list[str]:
-    """Consistency of the source registry against the live maps + routing:
-    every map has a derivation, every derivation names a real map, and every
-    map-derived source is reachable through the routing table. Returns [] clean.
-    """
-    problems: list[str] = []
-    map_keys = set(mappings.MAPPINGS)
-    for key in map_keys - set(DERIVATIONS):
-        problems.append(f"map {key!r} has no DERIVATIONS entry (add its provenance)")
-    for key in set(DERIVATIONS) - map_keys:
-        problems.append(f"DERIVATIONS {key!r} names no live map")
-    routed = _route_patterns()
-    for key in DERIVATIONS:
-        if not routed.get(key):
-            problems.append(f"source {key!r} is not reachable from the routing table")
-    return problems
 
 
 def validate_against_car_model() -> list[str]:

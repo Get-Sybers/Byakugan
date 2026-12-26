@@ -331,6 +331,17 @@ All notable changes are documented here, following
   a node's id), and that an edge is `definitive`, `heuristic` or `inferred`. Removed:
   `SSOT/model/schema/wire/row.schema.json`, and the variable `BYAKUGAN_SCHEMA_DIR`,
   which nothing set.
+- A parser is one entry in `SSOT/model/schema/profiles.yml`: its home, developer and
+  versions, the files it writes and which maps read each, and the fields of its
+  record. The home was a table in Python, and the files were 400 lines of Go. The
+  engine's routing table and every case's `sources.yaml` are made from the list. All
+  twelve sub-tools of gowindowlicker are in it, as of v0.3.1, and a map that reads a
+  field which one of our own parsers does not write is an error.
+- `sources.yaml` says more, and corrects two things. `prefetch_dump` and
+  `esedump_srum` are from `goprefetch` and `goese`, whose home is
+  `Get-Sybers/gowindowlicker`, not GoDFIR-toolz. The event-log, registry and jump-list
+  maps also name `goevtx`, `gore` and `gojle`, which write the same records. The
+  sentence that named a deleted Python package is reworded. No row changes.
 - What evidence is and what a parser writes are two lists now,
   `SSOT/model/schema/classes.yml` and `profiles.yml`, held to the schema
   (`layers.yaml` beside them). A map that no class has, an action an object does not
@@ -442,6 +453,10 @@ All notable changes are documented here, following
 
 ### Fixed
 
+- macOS logins that Plaso reads from `utmpx` are written as `l2t_utmpx`, not as the
+  `l2t_utmp` of Linux. Their guids do not change. A file goes to a map by a name that
+  is in its own, and the shorter of two such names had come first: the longest decides
+  now.
 - The least-privilege account `byakugan_loader` can load a new case. Its role
   needs `auto_configure`, because the first document of a case sets the constants
   of its stream. The stack creates the role, so DX_DFIR's deploy has the same

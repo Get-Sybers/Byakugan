@@ -148,12 +148,12 @@ def load_ir() -> dict:
 
 
 def load_routes() -> list[tuple[str, list[str]]]:
-    """The filename-pattern -> map-keys table, first match wins, exactly as
-    the Go authoring layer declares it (go/internal/authoring/ir_sections.go
-    `irRoutes`): one home for a routing fact, read by go/internal/pipeline."""
+    """The filename-pattern -> map-keys table, first match wins, as the engine
+    has it (go/internal/pipeline). It is made from the list of parsers
+    (SSOT/model/schema/profiles.yml)."""
     return [(pattern, list(keys)) for pattern, keys in load_ir()["routes"]]
 
 
 def load_evtx_maps() -> list[str]:
-    """The content-routed EVTX map family (`irEvtxMaps`), in its declared order."""
+    """The content-routed EVTX map family, in its declared order."""
     return list(load_ir()["evtx_maps"])

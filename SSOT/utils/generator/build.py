@@ -29,6 +29,7 @@ uses of the two:
                                             go/internal/rules/accounts.json, and
                                             go/internal/ids/namespaces.go, what the ids are
                                             made under (identity_files.py)
+    go/internal/authoring/parsers.json      which maps read a file, by its name (layer_files.py)
 
     python -m SSOT.utils.generator.build            write them
     python -m SSOT.utils.generator.build --check    fail if one differs from the schema, if
@@ -676,7 +677,7 @@ def outputs(model: Model) -> dict[str, str]:
             row_types.PYTHON_MODELS: row_types.python_models(model.path),
             row_types.ROW_SCHEMA: row_types.row_schema(model.path, model.objects, model.rows),
             PROJECTION: json.dumps(doc, indent=1, ensure_ascii=False) + "\n",
-            **rule_files.files(model.rules), **identity_files.files(model.identity),
+            **rule_files.files(model.rules), **identity_files.files(model.identity), **layer_files.files(model.lists),
             **{os.path.join("elastic", *rel.split("/")): text
                for rel, text in {**templates.files(), **kibana_space.files()}.items()}}
 

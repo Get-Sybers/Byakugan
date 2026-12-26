@@ -3,6 +3,7 @@
 log2timeline/jsonl/<source>/timeline.jsonl, godfir-toolz/<tool>/<item>/<tool>.jsonl)
 beside the older per-host / per-image layouts, and that every discovered source
 is ingested into its own store through the Go engine (the isolation rule)."""
+import json
 import os
 
 import pytest
@@ -36,6 +37,29 @@ def test_framework_files_are_routed():
     # every known Go tool's <tool>.jsonl has an explicit route (mapped, or to nothing)
     for tool in GODFIR_TOOLS:
         assert any(pattern in f"{tool}.jsonl" for pattern, _keys in pipeline.ROUTES), tool
+
+
+def test_the_longest_name_in_a_files_name_decides(tmp_path):
+    """One of the names can be a part of another: Plaso's table of macOS logins, .L2tUtmpx, has the one of
+    Linux logins in its name, and was read as that."""
+    assert pipeline.route("HOST01.L2tUtmp.jsonl") == ["l2t_utmp"]
+    assert pipeline.route("HOST01.L2tUtmpx.jsonl") == ["l2t_utmpx"]
+    names = [pattern for pattern, _maps in pipeline.ROUTES]
+    assert len(set(names)) == len(names)
+    for name in names:
+        assert pipeline.route(name) == dict(pipeline.ROUTES)[name], name
+    tables = tmp_path / "in"
+    tables.mkdir()
+    for table, user, pid in (("Utmp", "lin", 3401), ("Utmpx", "mac", 501)):
+        login = {"image_hostname": "host01", "ip_address": "0.0.0.0", "login_type": 7, "pid": pid, "terminal": "ttys000",
+                 "timestamp_desc": "Start Time", "username": user, "parser": table.lower()}
+        jsonl(str(tables / f"case.L2t{table}.jsonl"), {"SourceImage": "case.E01", "Parser": table.lower(), "Record": login,
+                                                      "Timestamp": "2020-09-16T13:14:30.462820Z"})
+    built = pipeline.process_file(str(tables), str(tmp_path / "out"))
+    assert built["sources"] == ["l2t_utmp", "l2t_utmpx"]
+    with open(tmp_path / "out" / "car_user_session.jsonl", encoding="utf-8") as fh:
+        rows = map(json.loads, fh)
+        assert {row["user"]: row["source_artefact"] for row in rows} == {"lin": "l2t_utmp", "mac": "l2t_utmpx"}
 
 
 def test_framework_layouts_are_discovered(tmp_path):

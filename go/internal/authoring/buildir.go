@@ -66,12 +66,11 @@ func predicateNames() []pyjson.Value {
 
 // BuildIR assembles the full IR document — the Go-native equivalent of
 // byakugan/export_ir.py's build_ir(). `mappings` comes from the Go authoring
-// registry, `predicate_names` from the live Go predicate registry, `spindle`,
-// `golden` and `canon_user` from the model (identity.go); the other sections are
-// the Go-authored static IR data (ir_sections.go). Insertion order
-// here need not match export_ir (the engine reads by key; equality is checked
-// via Canonical, which sorts). It refuses a map that names an object, an action
-// or a field the model does not have.
+// registry, `predicate_names` from the live Go predicate registry, `marker_kinds`
+// and `adapters` from ir_sections.go, and the rest from the model
+// (model_files.go). Insertion order here need not match export_ir (the engine
+// reads by key; equality is checked via Canonical, which sorts). It refuses a map
+// that names an object, an action or a field the model does not have.
 func BuildIR() (*pyjson.Object, error) {
 	m, err := carmodel.Load()
 	if err != nil {
@@ -80,7 +79,15 @@ func BuildIR() (*pyjson.Object, error) {
 	if found := problems(m); len(found) > 0 {
 		return nil, fmt.Errorf("the maps and the model (SSOT/model/car/objects/) differ:\n  %s", strings.Join(found, "\n  "))
 	}
-	identity, err := identitySections()
+	identity, err := readModelFile("identity.json", rawIdentity)
+	if err != nil {
+		return nil, err
+	}
+	parsers, err := readModelFile("parsers.json", rawParsers)
+	if err != nil {
+		return nil, err
+	}
+	evtxMaps, err := parsers.section("evtx_maps")
 	if err != nil {
 		return nil, err
 	}
@@ -88,17 +95,12 @@ func BuildIR() (*pyjson.Object, error) {
 	o.Set("ir_version", pyjson.Int(IRVersion))
 	o.Set("marker_kinds", irMarkerKinds())
 	o.Set("mappings", mappingsSection())
-	o.Set("routes", irRoutes())
-	o.Set("evtx_maps", irEvtxMaps())
-	o.Set("adapters", irAdapters())
-	if err := setIdentity(o, identity, "spindle"); err != nil {
-		return nil, err
-	}
-	if err := setIdentity(o, identity, "canon_user"); err != nil {
-		return nil, err
-	}
+	o.Set("adapters", irAdapters(evtxMaps))
 	o.Set("predicate_names", predicateNames())
-	if err := setIdentity(o, identity, "golden"); err != nil {
+	if err := parsers.addTo(o, "routes", "evtx_maps"); err != nil {
+		return nil, err
+	}
+	if err := identity.addTo(o, "spindle", "canon_user", "golden"); err != nil {
 		return nil, err
 	}
 	return o, nil

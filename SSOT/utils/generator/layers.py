@@ -4,7 +4,8 @@ make of that.
 The first two are lists, written by hand (SSOT/model/schema/), and the build holds them to the schema
 (layer_files.py). The maps are the third. They are logic, written in Go, and read back here from
 go/internal/ir/ir.json. `misfits()` says where the lists and the maps do not fit together: every map has a
-class, and every map that a class names is one there is; a class that is read has a parser with a profile.
+class and a parser, every map that one of them names is one there is, and a map reads nothing that one of
+our own parsers does not write.
 
 `pages()` is what is made from both: a page for each layer, in docs/ingest-sources/. Only people read
 those. A program reads the lists, or the maps.
@@ -37,16 +38,13 @@ class Leaf(NamedTuple):
     """What a map makes of one kind of record."""
 
     lane: str
+    tool: str | None              # the parser it reads
     when: str | None              # the predicate that picks the record; None is any other one
     family: str | None            # the class it reads
     object: str
     actions: tuple[str, ...]
     identity: str | None          # the entry of the identity registry its guid is made by
     does: dict                    # the leaf itself (mappings.MAPPINGS)
-
-    @property
-    def tool(self) -> str:
-        return sources_model.DERIVATIONS[self.lane].tool
 
 
 def leaves(lists: Lists) -> list[Leaf]:
@@ -57,8 +55,8 @@ def leaves(lists: Lists) -> list[Leaf]:
         for when, does in [*entry["variants"], (None, entry["default"])]:
             if does is not None:
                 identity = (does["guid"] or {}).get("spindle")
-                out.append(Leaf(lane, when, lists.lanes.get(lane) or lists.lanes.get(identity or ""), does["object"],
-                                tuple(sorted(sources_model.resolve_actions(does["action"]))), identity, does))
+                out.append(Leaf(lane, lists.parser_of.get(lane), when, lists.lanes.get(lane) or lists.lanes.get(identity or ""),
+                                does["object"], tuple(sorted(sources_model.resolve_actions(does["action"]))), identity, does))
     return out
 
 
@@ -71,9 +69,18 @@ def misfits(lists: Lists) -> list[str]:
     found += [f"{CLASSES}: {family}: there is no map {lane}" for lane, family in lists.lanes.items() if lane not in there]
     found += [f"{CLASSES}: {leaf.family} is held, and {leaf.lane} reads it" for leaf in rows
               if leaf.family and lists.classes[leaf.family].get("held")]
-    read = {leaf.family for leaf in rows if leaf.tool in lists.tools}
-    found += [f"{PROFILES}: no parser that {family} is read with has a profile"
-              for family in sorted({leaf.family for leaf in rows if leaf.family} - read)]
+    lanes, adapters = {leaf.lane for leaf in rows}, set(_from_ir.load_ir()["adapters"])
+    found += [f"{lane}: no parser in {PROFILES} has it" for lane in sorted(lanes - set(lists.parser_of))]
+    found += [f"{PROFILES}: {tool}: there is no map {lane}" for lane, tool in lists.parser_of.items() if lane not in lanes]
+    for tool, t in lists.tools.items():
+        adapter = t.get("stands_in_for", {}).get("adapter")
+        if adapter is not None and adapter not in adapters:
+            found.append(f"{PROFILES}: {tool}: there is no adapter {adapter}")
+        if "fields" in t and "dynamic" not in t:
+            written = {f.get("known_as", f["name"]) for f in t["fields"]}
+            found += [f"{PROFILES}: {tool}: {lane} reads {name}, which its record does not have"
+                      for lane, name in sorted({(leaf.lane, name) for leaf in rows if leaf.tool == tool
+                                                for name in _uses(leaf, inner=False) if name not in written})]
     return found
 
 
@@ -88,57 +95,71 @@ def shown(lists: Lists, rows: list[Leaf], family: str) -> list[dict]:
     return sorted(own, key=lambda r: (r["object"], r["action"], r.get("when", "")))
 
 
-def _reads(source) -> set[str]:
-    """The fields of the parser's record that one source of a map reads."""
-    return {name for name in (sources_model._base_field(source) or "").split(" | ") if name}
+def _reads(source, inner: bool) -> set[str]:
+    """The fields of the parser's record that one source of a map reads. A value inside a field, such as one
+    of an event's payload, goes by its own name when `inner`, or by the field's."""
+    return {name for name in (sources_model._base_field(source, inner) or "").split(" | ") if name}
 
 
-def _identified_by(leaf: Leaf) -> set[str]:
+def _identified_by(leaf: Leaf, inner: bool) -> set[str]:
     """The fields of the parser's record that a leaf's guid is made of."""
     guid = leaf.does["guid"] or {}
     if leaf.identity is None:
-        return {*guid.get("fields", ()), *_reads(guid.get("field")), *_reads(guid.get("marker"))}
+        return {*guid.get("fields", ()), *_reads(guid.get("field"), inner), *_reads(guid.get("marker"), inner)}
     out: set[str] = set()
     for source in spindle.entry(leaf.identity)["identity"].values():
         if source.startswith(spindle.NATIVE):
             key = source.removeprefix(spindle.NATIVE)
-            out |= _reads(leaf.does["native_extract"].get(key, key))
+            out |= _reads(leaf.does["native_extract"].get(key, key), inner)
         elif source == "timestamp":
-            out |= _reads(leaf.does["ts"])
+            out |= _reads(leaf.does["ts"], inner)
         else:
-            out |= _reads(leaf.does["props"].get(source, leaf.does.get(source)))
+            out |= _reads(leaf.does["props"].get(source, leaf.does.get(source)), inner)
     return out
 
 
-# where a field goes, the strongest first
-IDENTITY, COLUMN, KEPT, UNREAD = "identity", "column", "kept", "unread"
+# where a field goes, the strongest first; and one of finished CAR, which no map reads
+IDENTITY, COLUMN, KEPT, UNREAD, FINISHED = "identity", "column", "kept", "unread", "as it is"
+
+
+def _uses(leaf: Leaf, inner: bool) -> dict[str, str]:
+    """Where a leaf puts each field that it reads."""
+    columns = {name for source in [*leaf.does["props"].values(), *(leaf.does.get(slot) for slot in SLOTS)]
+               for name in _reads(source, inner)}
+    kept = {*leaf.does["keep"], *(name for source in leaf.does["native_extract"].values() for name in _reads(source, inner))}
+    return {**dict.fromkeys(kept, KEPT), **dict.fromkeys(columns, COLUMN), **dict.fromkeys(_identified_by(leaf, inner), IDENTITY)}
+
+
+def _read_by(lists: Lists, rows: list[Leaf], tool: str) -> list[Leaf]:
+    """What reads a parser's own record: its maps, and those of a tool it stands in for with the same one."""
+    stand = lists.tools[tool].get("stands_in_for", {})
+    return [leaf for leaf in rows if leaf.tool == tool or (leaf.tool == stand.get("tool") and "adapter" not in stand)]
 
 
 def fields(lists: Lists, rows: list[Leaf], tool: str, family: str | None) -> list[dict]:
     """What a parser writes for a class: each field's name, kind and use, and for one of ours the line that
     writes it (`at`). Of any other parser, the fields are those the maps read."""
-    uses: dict[str, str] = {}
-    for leaf in rows:
-        if (leaf.tool, leaf.family) != (tool, family):
-            continue
-        columns = [*leaf.does["props"].values(), *(leaf.does.get(slot) for slot in SLOTS)]
-        kept = {*leaf.does["keep"], *(name for s in leaf.does["native_extract"].values() for name in _reads(s))}
-        for use, names in ((IDENTITY, _identified_by(leaf)), (COLUMN, {n for s in columns for n in _reads(s)}), (KEPT, kept)):
-            for name in names:
-                uses[name] = min(use, uses.get(name, use), key=(IDENTITY, COLUMN, KEPT).index)
     t = lists.tools[tool]
+    uses: dict[str, str] = {}
+    for leaf in _read_by(lists, rows, tool):
+        if leaf.family == family:
+            for name, use in _uses(leaf, inner="fields" not in t).items():
+                uses[name] = min(use, uses.get(name, use), key=(IDENTITY, COLUMN, KEPT).index)
     if "fields" in t:
-        return [{**f, "use": uses.get(f["name"], UNREAD)} for f in t["fields"]]
+        rest = FINISHED if "finished" in t else UNREAD
+        return [{**f, "use": uses.get(f.get("known_as", f["name"]), rest)} for f in t["fields"]]
     kinds = t["types"] if t["transport"] in ("jsonl", "json") else {}
     return [{"name": name, "type": kinds.get(name, "string"), "use": uses[name]} for name in sorted(uses)]
 
 
 def profiles(lists: Lists, rows: list[Leaf]) -> list[tuple[str, str, str | None]]:
     """Each profile's name, parser and class. A parser has one for each class that a map reads of what it
-    writes, and otherwise one for the class it says it reads, if any."""
+    writes. One of ours that no map reads has one for the class it says it reads, if any."""
     out = []
     for tool, t in lists.tools.items():
-        families = sorted({leaf.family for leaf in rows if leaf.tool == tool and leaf.family}) or [t.get("artefact_class")]
+        families = sorted({leaf.family for leaf in _read_by(lists, rows, tool) if leaf.family})
+        if not families and "fields" in t:
+            families = [t.get("artefact_class")]
         out += [(f"{t['slug']}--{family or 'unrouted'}", tool, family) for family in families]
     return out
 
@@ -203,18 +224,31 @@ def classes_page(lists: Lists, rows: list[Leaf]) -> str:
     return _page("Artefact classes", *parts)
 
 
+def _files_of(lists: Lists, tool: str) -> list[str]:
+    """What reads each of a parser's files."""
+    t = lists.tools[tool]
+    stand, why = t.get("stands_in_for", {}), t.get("unread", {})
+    own = sorted((file, names) for file, of, names in lists.routes if of == tool)
+    said = [f"Its record is that of {stand['tool']}, whose maps read it."] if stand and "adapter" not in stand else []
+    said += [f"The adapter `{stand['adapter']}` turns some of its files into the record of {stand['tool']}."] if "adapter" in stand else []
+    said += [f"Its {_code(*t['finished']['files'])} is finished CAR, which goes in without a map."] if "finished" in t else []
+    return [*said, _table("In the name of a file | Read by", [(_code(file), _code(*names) or f"no map: {why[file]}") for file, names in own])] if own else said
+
+
 def profiles_page(lists: Lists, rows: list[Leaf]) -> str:
-    parts = ["What each parser writes, for each class of evidence it reads. This is the model's second layer: the "
-             "parsers are written in `SSOT/model/schema/profiles.yml`. For one of ours, every field of its record is "
-             "listed. For any other, the fields are those that the maps read.",
+    parts = ["What each parser writes, for each class of evidence it reads, and which maps read its files. This is the "
+             "model's second layer: the parsers are written in `SSOT/model/schema/profiles.yml`. For one of ours, every "
+             "field of its record is listed. For any other, the fields are those that the maps read.",
              "- `identity`: it goes into the guid of a row.\n- `column`: it goes into a column of a row.\n- `kept`: it "
-             "is only kept, in the row's native record.\n- `unread`: no map reads it."]
+             "is only kept, in the row's native record.\n- `unread`: no map reads it.\n- `as it is`: it is finished CAR, "
+             "and goes in without a map."]
     named = profiles(lists, rows)
     for tool, t in lists.tools.items():
-        parts += [f"## {tool}", f"Versions `{t['version_range']}`, {_FORMS[t['transport']]}. Its home is <{t['url']}>."]
+        version = f", versions `{t['version_range']}`" if "version_range" in t else ""
+        parts += [f"## {tool}", f"{t['developer']}, <{t['url']}>{version}. It writes {_FORMS[t['transport']]}."]
         parts += [f"It writes more than its fields: {t['dynamic']}."] if "dynamic" in t else []
-        parts += [f"It can take the place of {t['alternate_for']}; no map reads it yet."] if "alternate_for" in t else []
-        parts += [f"It has no class yet: {t['no_class']}."] if "no_class" in t else []
+        parts += [f"It has no class: {t['no_class']}."] if "no_class" in t else []
+        parts += _files_of(lists, tool)
         for name, of, family in named:
             if of != tool:
                 continue
@@ -230,11 +264,13 @@ def maps_page(lists: Lists, rows: list[Leaf]) -> str:
     parts = ["What the maps make of each record a parser writes. This is the model's third layer. The maps are written "
              "in Go (`go/internal/authoring/`), and the engine embeds them as `go/internal/ir/ir.json`.",
              "## Which maps read a file",
-             "The first pattern that a file's name has in it decides. A `.jsonl` file whose name has none goes by its "
-             "folder's. A file with no map is known, and skipped.",
-             _table("File | Maps", [(_code(pattern), _code(*lanes) or "none") for pattern, lanes in _from_ir.load_routes()]),
-             "Some files are taken apart first, and what comes out goes to the maps:",
-             _table("In the table above | Maps", [(_code(name), _code(*spec["maps"])) for name, spec in adapters]),
+             "What is in a file's name decides, and the longest one of these when several are. A `.jsonl` file whose "
+             "name has none goes by its folder's. A file with no map is known, and skipped: "
+             "[Parser-Profiles.md](Parser-Profiles.md) says why.",
+             _table("In the name of a file | Written by | Maps",
+                    sorted(((_code(file), tool, _code(*names) or "none") for file, tool, names in lists.routes), key=lambda r: r[0].lower())),
+             "An adapter takes some files apart first, and what comes out goes to the maps:",
+             _table("Adapter | Maps", [(_code(name), _code(*spec["maps"])) for name, spec in adapters]),
              "## The maps",
              "A record gets the first row whose condition it meets, and no row when it meets none. The conditions are "
              "functions of the engine (`go/internal/predicates/`). **Identity** is the entry of the identity registry "
@@ -242,7 +278,8 @@ def maps_page(lists: Lists, rows: list[Leaf]) -> str:
     for lane in sorted({leaf.lane for leaf in rows}):
         own = [leaf for leaf in rows if leaf.lane == lane]
         read = _code(*sorted({leaf.family for leaf in own if leaf.family}))
-        parts += [f"### {lane}", f"It reads {read}, as {own[0].tool} writes it.",
+        source = lists.tools[own[0].tool]["maps"][lane]
+        parts += [f"### {lane}", f"It reads {read}, as {own[0].tool} writes it: {source['parser']}, from {source['evidence']}.",
                   _table("When | Object | Action | Identity | Columns",
                          [(_code(leaf.when) if leaf.when else "any other", leaf.object, ", ".join(leaf.actions),
                            _code(leaf.identity) if leaf.identity else "", ", ".join(leaf.does["props"])) for leaf in own])]

@@ -80,6 +80,13 @@ def namespaces() -> dict[str, dict]:
         return yaml.safe_load(fh)["namespaces"]
 
 
+@functools.lru_cache(maxsize=None)
+def parsers() -> dict[str, dict]:
+    """The parsers, by the name of the tool, as the model writes them (SSOT/model/schema/profiles.yml)."""
+    with open(os.path.join(MODEL, "schema", "profiles.yml"), encoding="utf-8") as fh:
+        return yaml.safe_load(fh)["tools"]
+
+
 def namespace(name: str) -> uuid.UUID:
     """A namespace that ids are made under, by the name the model gives it
     (SSOT/model/spindle/namespaces.yml)."""

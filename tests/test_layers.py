@@ -4,6 +4,7 @@ The first two are lists, written by hand (SSOT/model/schema/). Held here:
 
 - what the build finds wrong in a list (SSOT/utils/generator/layer_files.py);
 - where the lists and the maps do not fit together (SSOT/utils/generator/layers.py);
+- that the engine routes files by the list of the parsers;
 - what is made from both, the pages in docs/ingest-sources/.
 """
 
@@ -79,10 +80,18 @@ def _row(lists, family: str, n: int = 0) -> dict:
     (lambda x: x.rules[0]["scope"].update(object=["aeroplane"]), f"{RULES}: evtx-auth-backbone: aeroplane is not an object"),
     (lambda x: x.rules[0].update(grounds=["evtx:Security 9999 (never)"]), f"{RULES}: evtx-auth-backbone: evtx has no row Security 9999"),
     (lambda x: x.tools["Zeek"].update(slug="plaso"), f"{PROFILES}: two parsers are plaso"),
-    (lambda x: x.tools["Zeek"].update(alternate_for="Bro"), f"{PROFILES}: Zeek: Bro is not a parser here"),
-    (lambda x: x.tools["gowindowlicker_mft"].update(artefact_class="mtf"), f"{PROFILES}: gowindowlicker_mft: mtf is not a class"),
-    (lambda x: x.tools["prefetch_dump"].pop("fields"), f"{PROFILES}: prefetch_dump: one of ours lists its `fields`"),
-    (lambda x: x.tools["prefetch_dump"]["fields"].append(x.tools["prefetch_dump"]["fields"][0]), f"{PROFILES}: prefetch_dump: SourceFilename is in its record twice"),
+    (lambda x: x.tools["Zeek"].pop("developer"), f"{PROFILES}: 'developer' is a required property"),
+    (lambda x: x.tools["Zeek"]["maps"]["zeek_dns"].update(files=[]), f"{PROFILES}: [] should be non-empty"),
+    (lambda x: x.tools["goevtx"]["stands_in_for"].update(tool="LECmd"), f"{PROFILES}: goevtx: LECmd is not a parser with maps"),
+    (lambda x: x.tools["goevtx"]["stands_in_for"].update(tool="Evtx"), f"{PROFILES}: goevtx: Evtx is not a parser with maps"),
+    (lambda x: x.tools["goevtx"].pop("stands_in_for"), f"{PROFILES}: goevtx: a parser that no map reads says its `artefact_class`"),
+    (lambda x: x.tools["gorb"].update(artefact_class="recyclebin"), f"{PROFILES}: gorb: a parser that no map reads says its `artefact_class`"),
+    (lambda x: x.tools["gomft"].update(artefact_class="mtf"), f"{PROFILES}: gomft: mtf is not a class"),
+    (lambda x: x.tools["goprefetch"].pop("fields"), f"{PROFILES}: goprefetch: one of ours lists its `fields`"),
+    (lambda x: x.tools["goprefetch"]["fields"].append(x.tools["goprefetch"]["fields"][0]), f"{PROFILES}: goprefetch: SourceFilename is in its record twice"),
+    (lambda x: x.tools["gorb"]["maps"].update(gole_read=x.tools["gole"]["maps"]["gole_read"]), f"{PROFILES}: gole_read is a map of two parsers"),
+    (lambda x: x.tools["gomft"]["unread"].update({"conn.json": "why"}), f"{PROFILES}: conn.json is a file of two parsers"),
+    (lambda x: x.tools["EvtxECmd"].update(maps={}), f"{PROFILES}: EvtxECmd has the maps for event logs"),
 ])
 def test_a_list_that_is_wrong_is_found(change, found):
     problems = layer_files.problems(_lists(change), _model())
@@ -117,7 +126,11 @@ def test_the_objects_taken_in_from_attack_are_attacks():
      "plaso_exec_winreg, plaso_is_appcompatcache: no class in classes.yml has it"),
     (lambda x: x.classes["mft"]["lanes"].append("l2t_mtf"), "classes.yml: mft: there is no map l2t_mtf"),
     (lambda x: x.classes["mft"].update(held=True), "classes.yml: mft is held, and l2t_mft reads it"),
-    (lambda x: x.docs[PROFILES]["tools"].pop("Zeek"), "profiles.yml: no parser that zeek-logs is read with has a profile"),
+    (lambda x: x.tools["Zeek"]["maps"].pop("zeek_dns"), "zeek_dns: no parser in profiles.yml has it"),
+    (lambda x: x.tools["Zeek"]["maps"].update(zeek_ftp={}), "profiles.yml: Zeek: there is no map zeek_ftp"),
+    (lambda x: x.tools["log2timeline / Plaso"]["stands_in_for"].update(adapter="winevtx"), "profiles.yml: log2timeline / Plaso: there is no adapter winevtx"),
+    # one of our own parsers: its maps read nothing that its record does not have
+    (lambda x: x.tools["gorb"]["fields"].pop(2), "profiles.yml: gorb: gorb reads FileName, which its record does not have"),
 ])
 def test_a_list_that_does_not_fit_the_maps_is_found(change, found):
     assert found in layers.misfits(_lists(change))
@@ -168,10 +181,13 @@ def test_every_class_that_is_read_has_a_profile():
 
 
 def test_a_parser_of_ours_lists_its_whole_record():
-    record = _fields("prefetch-dump--prefetch")
+    record = _fields("goprefetch--prefetch")
     assert record["RunCount"]["type"] == "int" and record["LastRun"]["type"] == "timestamp"
     assert all(f["at"].startswith("gowindowlicker ") for f in record.values())
     assert record["Path"]["use"] == "column" and record["Executable"]["use"] == "identity"
+    # every record of the family says which evidence it is of
+    ours = [t for t in _lists().tools.values() if t["url"].endswith("/gowindowlicker")]
+    assert len(ours) == 12 and all({"Origin", "Host"} <= {f["name"] for f in t["fields"]} for t in ours)
     # the key as it is written, with what JSON makes of it
     assert "SI<FN" in _fields("gomft--mft")
 
@@ -203,6 +219,20 @@ def test_a_map_of_several_classes_gives_each_its_own_fields():
     assert userassist["value_name"] == "identity" and "value_name" not in amcache
 
 
+def test_a_parser_can_stand_in_for_another():
+    """goevtx writes the record of EvtxECmd, whose maps read it. What they take out of the payload, such as
+    the guid Sysmon gives a process, is in the field `Payload` of its own record."""
+    uses = _uses("goevtx--evtx")
+    assert uses["Payload"] == "identity" and uses["TimeCreated"] == "column" and uses["Level"] == "unread"
+    assert _uses("evtxecmd--evtx")["ProcessGuid"] == "identity"
+    # gojle's record is a list in a record: the engine takes it apart, and the maps know a field by another name
+    assert _fields("gojle--lnk-jumplists")["AppId.Description"]["known_as"] == "AppDescription"
+    assert _uses("gojle--lnk-jumplists")["AppId.Description"] == "kept"
+    assert _uses("gore--registry-hives")["KeyPath"] == "identity"
+    # an adapter gives Plaso's event-log tables that record, so they have no profile of their own
+    assert "plaso--evtx" not in [name for name, _, _ in layers.profiles(_lists(), _rows())]
+
+
 def test_a_parser_that_nothing_reads_yet_says_why():
     lists = _lists()
     named = {name: (tool, family) for name, tool, family in layers.profiles(lists, _rows())}
@@ -210,10 +240,29 @@ def test_a_parser_that_nothing_reads_yet_says_why():
         tool, family = named[profile]
         assert family is None and lists.tools[tool]["no_class"]
     assert "held" in lists.tools["godaemonhunter"]["no_class"] and lists.classes["journal"]["held"]
-    assert named["goevtx--evtx"][1] == "evtx" and lists.tools["gowindowlicker_evtx"]["alternate_for"] == "EvtxECmd"
-    assert set(_uses("goevtx--evtx").values()) == {"unread"}
+    assert named["gomft--mft"][1] == "mft" and lists.tools["gomft"]["unread"]["gomft.jsonl"]
+    assert set(_uses("gomft--mft").values()) == {"unread"}
+    # a car.db is finished CAR: it goes in without a map
+    assert set(_uses("anamnesis--unrouted").values()) == {"as it is"}
     # what a parser writes besides its fields is said, not left out
-    assert "ESE" in lists.tools["ese_dump"]["dynamic"]
+    assert "ESE" in lists.tools["goese"]["dynamic"]
+
+
+# --------------------------------------------------------------------------- #
+# the files
+# --------------------------------------------------------------------------- #
+def test_the_engine_routes_files_by_the_list():
+    """profiles.yml says which maps read a file: the engine has the same table, and no other one."""
+    lists = _lists()
+    assert _from_ir.load_routes() == [(file, names) for file, _, names in lists.routes]
+    assert _from_ir.load_evtx_maps() == list(lists.tools[layer_files.EVENT_LOGS]["maps"])
+    by_file = {file: (tool, names) for file, tool, names in lists.routes}
+    assert by_file["goevtx.jsonl"] == ("goevtx", _from_ir.load_evtx_maps())
+    assert by_file[".L2tWinevt"] == ("log2timeline / Plaso", ["l2t_winevt"])
+    assert by_file[".L2tWinreg"][1] == ["plaso_exec_winreg", "plaso_registry", "plaso_shellitem", "plaso_services", "plaso_service_drivers"]
+    assert by_file["dhcp.json"] == ("Zeek", [])
+    # the longest first: the first one in a file's name is the right one
+    assert [len(file) for file in by_file] == sorted((len(file) for file in by_file), reverse=True)
 
 
 # --------------------------------------------------------------------------- #
@@ -236,8 +285,11 @@ def test_a_page_has_a_section_for_each_class_parser_and_map():
     assert all(f"\n### {name}\n" in profiles for name, _, _ in layers.profiles(_lists(), _rows()))
     assert all(f"\n### {lane}\n" in maps for lane in mappings.MAPPINGS)
     # a file that is known and has no map, and one that is taken apart first
-    assert "\n| `dhcp.json` | none |\n" in maps and "\n| `.L2tWinevt` | `l2t_winevt` |\n" in maps
+    assert "\n| `dhcp.json` | Zeek | none |\n" in maps
+    assert "\n| `.L2tWinevt` | log2timeline / Plaso | `l2t_winevt` |\n" in maps
     assert "\n| `jlecmd_dest` | `jlecmd_dest` |\n" in maps
+    # why no map reads a file
+    assert "\n| `_LECmd_Output` | no map: Plaso's map reads the same shortcuts |\n" in profiles
 
 
 def test_a_cell_keeps_its_table_whole():
