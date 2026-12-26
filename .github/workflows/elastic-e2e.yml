@@ -32,8 +32,8 @@ on:
       - scripts/e2e_elastic.py
       - .github/workflows/elastic-e2e.yml
   push:
-    # SSOT: the restructure's integration branch, until it replaces main
-    branches: [main, SSOT]
+    branches:
+      - main
     paths:
       - elastic/**
       - SSOT/model/byakugan.yaml
