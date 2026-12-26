@@ -465,6 +465,14 @@ All notable changes are documented here, following
 
 ### Fixed
 
+- The addresses in a STIX bundle work again, and keep working. Both extension
+  definitions named their schema and their documentation on the branch `main`,
+  where three of the four files have since moved, so those addresses gave a 404.
+  They name a release now (`v0.3.0`), whose files never move (contract v8,
+  `SSOT/model/stix/changelog/v8.md`). No id changes; both definitions have a newer
+  `modified`, so importing a case again updates them. A test holds every address to
+  its file. A bundle written before keeps the addresses it has: export the case
+  again.
 - macOS logins that Plaso reads from `utmpx` are written as `l2t_utmpx`, not as the
   `l2t_utmp` of Linux. Their guids do not change. A file goes to a map by a name that
   is in its own, and the shorter of two such names had come first: the longest decides

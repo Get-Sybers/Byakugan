@@ -70,9 +70,9 @@ asks the engine's binary for the content entities, the analytics and the
 behaviour hits. It owns the STIX id recipe (`STIX_NS`, `CAR_NS`,
 `canonical_json`), which the engine's row identities hang one level under.
 
-`exchange/extension/dxdfir-extension.schema.json` carries a published
-address in its `$id`, which still names `main/byakugan/exchange/extension/`,
-as does `EXTENSION_SCHEMA_URL` in `exchange/objects.py`. Neither was changed.
+`exchange/extension/dxdfir-extension.schema.json` is published: every STIX bundle
+carries its address, which is also its `$id`. It names a release, so the file can
+move here without breaking a bundle (`exchange/objects.py`).
 
 ## `tree.py`
 
@@ -149,17 +149,13 @@ The tools import each other the same way: relatively inside one folder
 (`from ..stix_export.stix import CATALOGUE_NS`), and by full name from the
 loader (`from SSOT.utils import tree`).
 
-Two things do not follow the files:
+One thing does not follow the files:
 
 - **`SSOT/utils/import/`** cannot be named in an `import` statement, because
   `import` is a Python keyword. The OpenCTI import's two modules are therefore
   linked into the exchange package (`stix_export/exchange/cti/indicators.py`,
   `stix_export/exchange/opencti.py`), which is where they are imported from.
   The Sigma rule reader is run by its path.
-- **The published address of the extension schema** names the path the schema
-  had: `.../main/byakugan/exchange/extension/dxdfir-extension.schema.json`. It
-  is written into every STIX bundle, so it stays as published until what
-  replaces it is decided (`docs/restructure-handover.md`, open decisions).
 
 The `byakugan` command itself is the Go binary (`go/bin/byakugan`). It starts
 the loader and the STIX tools as `$BYAKUGAN_PYTHON -m <module>`.

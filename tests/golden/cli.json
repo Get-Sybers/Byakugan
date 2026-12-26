@@ -440,31 +440,31 @@
   "car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/car_flow.jsonl": "1 lines, sha256 3b05a6ca71b09e49ff65fedf345c7ab84e771a2f00a06c0442240644c354c01a",
   "car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/sources.yaml": "47 lines, sha256 5ccb8b0eb838e4dcf0f8406787006511bd5ae2dff3c0baeb63687603f3435ac5",
-  "car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/stix_bundle.json": "1 lines, sha256 528294c673883d6817d624917ff887af84dc8f7c4b691596eaac9f112dcabe83",
+  "car/godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat/stix_bundle.json": "1 lines, sha256 f49a347e92170660e33cfa6b89dce58427a87b295368dd25e2862b0093645b65",
   "car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/car_file.jsonl": "1 lines, sha256 501d40a8b0b0ea806075c757a0459199d41fa60ccdb8ea46a60472a642bc5c48",
   "car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/sources.yaml": "35 lines, sha256 d9b7f0ada3b36a85d0fd6773963b46e11aaf3371bb92ade1930c5ab2c344156c",
-  "car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/stix_bundle.json": "1 lines, sha256 62f7adeb47c90ea1d9deaf44acc649bd033ac1e3e3b119c433966b92c3f80452",
+  "car/godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms/stix_bundle.json": "1 lines, sha256 9e2cfb1e12d435678bd7167f725223a62834926334fe4db121a8a04ccba84089",
   "car/godfir_toolz_gomft_img_MFT/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "car/godfir_toolz_gomft_img_MFT/sources.yaml": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  "car/godfir_toolz_gomft_img_MFT/stix_bundle.json": "1 lines, sha256 8b9ef59bef360196a0e419dd1b5365e2ea17ca56176fd66deef517f0b9d80fe1",
+  "car/godfir_toolz_gomft_img_MFT/stix_bundle.json": "1 lines, sha256 cc09e8cc039a90c276c20f5bd2bdb793c0c048232ffcf3bcbeb1d072fff29bab",
   "car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_process.jsonl": "1 lines, sha256 54c8246b29acb85b64d8150e4223212f976caab34e23dafdd009779588a491cf",
   "car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/sources.yaml": "29 lines, sha256 571428e82a66e3bc6bb7652e47c17800b2f3ff6ae41d642e4d29ec28c2e9a20d",
-  "car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/stix_bundle.json": "1 lines, sha256 494f2fdc5277ee33dc26ce5a1ee2b99f7e52cc0c10ce67b2de82c021ea0c0d03",
+  "car/godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/stix_bundle.json": "1 lines, sha256 f3e3a0a23638ce258bb3082b695a05a48b6e121f31fc2de80aa28ed5a41dea18",
   "car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_registry.jsonl": "1 lines, sha256 02d1f5c5df5f3c0b29ccb88a9369afce7f6ca61be73952be3c8f1343a6e4e331",
   "car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/sources.yaml": "42 lines, sha256 ef38660efe40fe609e6161800116dab4b3c76b808541f1e9e1341345c39635f6",
-  "car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/stix_bundle.json": "1 lines, sha256 936688f5af070a5505378b4ecd01c9c0de0e7b3b792427b42f9f0a320af7416b",
+  "car/godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/stix_bundle.json": "1 lines, sha256 cd61e2aae26e5ec75c36f66f4e8648dcf3c6fb2a1913d558749f3bb0b4e2797e",
   "car/l2t_M57-JO.E01/car_process.jsonl": "1 lines, sha256 d8d9b09c6070f080ad1da52ffa35580b77c2f9eb203d021f926cff7408d5967d",
   "car/l2t_M57-JO.E01/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "car/l2t_M57-JO.E01/sources.yaml": "38 lines, sha256 ed9282148128d7612287c7b371aedad8fd5a41cb6b4569ef635c4d823f6bd640",
-  "car/l2t_M57-JO.E01/stix_bundle.json": "1 lines, sha256 c163a834987de4bd42656b512c7f59f584c9cf65b5cccea2a2d7185ae138cee8",
+  "car/l2t_M57-JO.E01/stix_bundle.json": "1 lines, sha256 bc88840f90b06b2ae8412b477a2a885ea61f4fbdc6d96bcb25033d3d908e71b1",
   "car/windows_logs_HOST01_Security.evtx/car_authentication.jsonl": "1 lines, sha256 b8f5bc7a00497ca2a76f420cfec40768e23f82fe57696d3325632c0726bb98f7",
   "car/windows_logs_HOST01_Security.evtx/car_relationships.jsonl": "1 lines, sha256 3d92dd32012cdc265107951cc0350cd26f362cc888f7def75c456f5f51224ca5",
   "car/windows_logs_HOST01_Security.evtx/car_user_session.jsonl": "1 lines, sha256 14e02fae464a1ac51a9fafd90e23072693e33a89a705af397ed13d017fea29fc",
   "car/windows_logs_HOST01_Security.evtx/sources.yaml": "1018 lines, sha256 195fce3817493fa646b866ef89ea555682e2ea773b3bb498ece8aa03f10b7708",
-  "car/windows_logs_HOST01_Security.evtx/stix_bundle.json": "1 lines, sha256 a53689b2ae1b6b55f0a5974766c73cbd47948f5eac192988d69eda6e66c9597b"
+  "car/windows_logs_HOST01_Security.evtx/stix_bundle.json": "1 lines, sha256 38a50c29bfbc152a629fd0dcdb3ae6673ed7db8d1b5ae94779fd7f34761f8ef3"
  },
  "test_a_python_subtool_with_arguments_is_the_tools_own_command #1: load TMP/car --out {root}/out --namespace default": {
   "code": 0,
@@ -2425,7 +2425,7 @@
   "stderr": "byakugan stix-export: stix-export: ok (4 objects)\n"
  },
  "test_the_exchange_from_its_variables #2: files under stix": {
-  "stix/bundle.json": "103 lines, sha256 7b8a4580bbd60ec5101bea584638a59d0a5846bc9c7d6a093a5eb9ec7f35cbb3"
+  "stix/bundle.json": "103 lines, sha256 bf5de510fd4d4e6904f1ea410ab7cf642efd52fcf498e1a0a5e494193c255744"
  },
  "test_the_exchange_from_its_variables #3: stix-behaviour": {
   "code": 0,
@@ -2485,7 +2485,7 @@
   "stderr": "byakugan stix-behaviour: engine argv: stix-behaviour --car TMP/quiet --detections TMP/det --case CASE-7 --out ROOT/behaviour/behaviour-sightings.json --compact\nbyakugan stix-behaviour: stix-behaviour: ok (2 objects)\n"
  },
  "test_the_exchange_from_its_variables #4: files under behaviour": {
-  "behaviour/behaviour-sightings.json": "39 lines, sha256 e84d31dbcf1410a4b96f1b28aa45de0dd65197f9afe483bce10371e091a3f240"
+  "behaviour/behaviour-sightings.json": "39 lines, sha256 3d83cf783042409299e148192fc1aa60a15da44500dc1e23aa225a65cffeee93"
  },
  "test_the_exchange_from_its_variables #5: stix-behaviour": {
   "code": 2,

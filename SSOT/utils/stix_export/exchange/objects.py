@@ -69,47 +69,45 @@ DX_NAMESPACE, SCO_NAMESPACE = tree.namespace("DX_NAMESPACE"), tree.namespace("ST
 IDENTITY_CREATED = "2026-09-02T00:00:00.000Z"
 IDENTITY_MODIFIED = "2026-10-08T00:00:00.000Z"   # v7: the contact URL took its GitHub path (v6: moved to github.com/Get-Sybers)
 
+# A published address. It is written into every bundle, and a bundle keeps it for good, so it names a
+# release and never a branch: a file on a branch moves, and a file of a release does not (contract v8,
+# SSOT/model/stix/changelog/v8.md). The release is one that has the file as it is here. When a file changes,
+# its address names the next release. tests/test_published_addresses.py holds each address to its file.
+RELEASE_FILE = "https://raw.githubusercontent.com/Get-Sybers/Byakugan/{release}/{path}"
+RELEASE_PAGE = "https://github.com/Get-Sybers/Byakugan/blob/{release}/{path}"
+
 # The DX_DFIR property extension (STIX 2.1 §7.3). One definition, versioned:
 # bump EXTENSION_VERSION and EXTENSION_MODIFIED together when the schema
-# changes (1.1.0: the behaviour sighting's fields joined the schema, and the
-# schema/doc locations moved to the byakugan repo). EXTENSION_MODIFIED alone
-# moved for contract v7: the documentation URL took its GitHub path, the
-# schema is unchanged.
+# changes (1.1.0: the behaviour sighting's fields joined the schema).
+# EXTENSION_MODIFIED alone moves with an address (contracts v7 and v8).
 EXTENSION_ID = f"extension-definition--{uuid.uuid5(DX_NAMESPACE, 'extension-definition|dxdfir')}"
 EXTENSION_TYPE = "property-extension"
 EXTENSION_VERSION = "1.1.0"
 EXTENSION_CREATED = "2026-09-03T00:00:00.000Z"
-EXTENSION_MODIFIED = "2026-10-08T00:00:00.000Z"
+EXTENSION_MODIFIED = "2026-12-26T00:00:00.000Z"
 EXTENSION_NAME = "DX_DFIR detection exchange"
-# Released STIX references the stable released branch (main), not dev (WIP), so
-# consumers of the extension schema/docs don't chase a moving target.
-#
-# A PUBLISHED ADDRESS: it is written into every bundle, so it does not follow
-# the file when the file moves (the schema is in extension/ beside this module
-# now). What replaces it when this tree becomes main is an open decision.
-EXTENSION_SCHEMA_URL = ("https://raw.githubusercontent.com/Get-Sybers/byakugan/main/"
-                        "byakugan/exchange/extension/dxdfir-extension.schema.json")
-EXTENSION_DOC_URL = "https://github.com/Get-Sybers/Byakugan/blob/main/docs/STIX-Exchange.md"
+EXTENSION_SCHEMA_URL = RELEASE_FILE.format(
+    release="v0.3.0", path="SSOT/utils/stix_export/exchange/extension/dxdfir-extension.schema.json")
+EXTENSION_DOC_URL = RELEASE_PAGE.format(release="v0.3.0", path="docs/STIX-Exchange.md")
 
 RELATIONSHIP_CLASS_DECLARED = "declared"
 RELATIONSHIP_CLASS_DERIVED = "derived"
 RELATIONSHIP_CLASSES = (RELATIONSHIP_CLASS_DECLARED, RELATIONSHIP_CLASS_DERIVED)
 
-# The CAR evidence extension (introduced by contract v6, SSOT/model/stix/changelog/v6.md
-# §D2-B; its URLs took their GitHub paths in v7, changelog/v7.md):
+# The CAR evidence extension (introduced by contract v6, SSOT/model/stix/changelog/v6.md §D2-B):
 # one hybrid definition legalizing the car projection's x_car_* top-level
 # properties (toplevel-property-extension) and its extension-defined objects
 # (x-car-thread / x-car-record: new-sco; x-car-inferred-node: new-sdo).
 # EVIDENCE_EXTENSION_VERSION renders from the schema set's one version
 # (semver); bump it with EVIDENCE_EXTENSION_MODIFIED together.
 EVIDENCE_EXTENSION_ID = f"extension-definition--{uuid.uuid5(DX_NAMESPACE, 'extension-definition|dxdfir-evidence')}"
-EVIDENCE_EXTENSION_VERSION = "7.0.0"
+EVIDENCE_EXTENSION_VERSION = "8.0.0"
 EVIDENCE_EXTENSION_CREATED = "2026-09-30T00:00:00.000Z"
-EVIDENCE_EXTENSION_MODIFIED = "2026-10-08T00:00:00.000Z"
+EVIDENCE_EXTENSION_MODIFIED = "2026-12-26T00:00:00.000Z"
 EVIDENCE_EXTENSION_NAME = "Byakugan CAR evidence"
-EVIDENCE_EXTENSION_SCHEMA_URL = ("https://raw.githubusercontent.com/Get-Sybers/Byakugan/main/"
-                                 "model/schema/extensions/dxdfir-evidence.schema.json")
-EVIDENCE_EXTENSION_DOC_URL = "https://github.com/Get-Sybers/Byakugan/blob/main/model/stix/changelog/v7.md"
+EVIDENCE_EXTENSION_SCHEMA_URL = RELEASE_FILE.format(
+    release="v0.3.0", path="SSOT/model/schema/extensions/dxdfir-evidence.schema.json")
+EVIDENCE_EXTENSION_DOC_URL = RELEASE_PAGE.format(release="v0.3.0", path="SSOT/model/stix/changelog/v8.md")
 # The closed top-level property list — harvested from the EMITTED surface
 # (SSOT/utils/stix_export/stix.py + SSOT/model/stix/{conventions,objects}.yml); the count-and-carry
 # gate tallies any emitted x_car_* name outside this tuple. The content
@@ -337,7 +335,7 @@ def evidence_extension_definition(created_by: str) -> dict:
                 extension_properties=list(EVIDENCE_PROPERTIES),
                 external_references=[{"source_name": "dxdfir",
                                       "url": EVIDENCE_EXTENSION_DOC_URL,
-                                      "description": "the car-stix-projection contract v7 change log"}])
+                                      "description": "the car-stix-projection contract v8 change log"}])
 
 
 def producer_identity(name: str = DEFAULT_PRODUCER, contact: str | None = DEFAULT_CONTACT) -> dict:

@@ -1,6 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "https://raw.githubusercontent.com/Get-Sybers/Byakugan/main/model/schema/wire/bundle.schema.json",
+ "$id": "https://raw.githubusercontent.com/Get-Sybers/Byakugan/v0.3.0/SSOT/model/schema/wire/bundle.schema.json",
  "title": "Wire bundle — GENERATED envelope",
  "description": "Never hand-edited: python -m SSOT.utils.generator.schema_gen regenerates it (conform class-regen gates drift).",
  "type": "object",

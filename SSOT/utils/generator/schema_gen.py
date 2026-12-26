@@ -36,7 +36,6 @@ SCHEMA_DIR = os.path.join(_ROOT, "SSOT", "model", "schema")
 # --------------------------------------------------------------------------- #
 STIX_OBJECTS_PATH = os.path.join(_ROOT, "SSOT", "model", "stix", "objects.yml")
 VENDOR_DIR = os.path.join(SCHEMA_DIR, "vendor", "oasis")
-_GITHUB_RAW = "https://raw.githubusercontent.com/Get-Sybers/Byakugan/main/model/schema/"
 # x_car_* names ride the wire from exactly these files (F1: conventions.yml
 # alone is not a complete registry — the emitted surface is the authority)
 HARVEST_SOURCES = ("SSOT/utils/stix_export/stix.py", "SSOT/model/stix/conventions.yml",
@@ -47,6 +46,14 @@ TYPE_SOURCES = ("SSOT/utils/stix_export/stix.py", "SSOT/utils/stix_export/exchan
 # airway (referenced only) and marking-definitions are spec singletons
 _NEVER_MEMBERS = {"attack-pattern", "marking-definition"}
 _X_CAR_SDOS = {"x-car-inferred-node"}          # new-sdo; the rest are new-sco
+
+
+def _address(name: str) -> str:
+    """The `$id` of a wire schema: its address in the release this tree becomes (pyproject.toml, `version`)."""
+    from ..stix_export.exchange.objects import RELEASE_FILE
+    with open(os.path.join(_ROOT, "pyproject.toml"), encoding="utf-8") as fh:
+        version = re.search(r'(?m)^version = "(.+)"$', fh.read()).group(1)
+    return RELEASE_FILE.format(release=f"v{version}", path=f"SSOT/model/schema/wire/{name}")
 
 
 def harvest_x_car() -> list[str]:
@@ -174,7 +181,7 @@ def render_wire_relationship() -> str:
     })
     schema = {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": _GITHUB_RAW + "wire/relationship.schema.json",
+        "$id": _address("relationship.schema.json"),
         "title": "Wire relationship — GENERATED from ATT&CK's relationships and the model's own",
         "description": ("Never hand-edited: python -m SSOT.utils.generator.schema_gen regenerates it "
                         "(conform class-regen gates drift). Composed over the verbatim "
@@ -229,7 +236,7 @@ def render_wire_objects() -> str:
                    "unevaluatedProperties": False}
     schema = {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": _GITHUB_RAW + "wire/objects.schema.json",
+        "$id": _address("objects.schema.json"),
         "title": "Wire bundle members — GENERATED type-dispatched composition",
         "description": ("Never hand-edited: python -m SSOT.utils.generator.schema_gen regenerates it "
                         "(conform class-regen gates drift). The closed type inventory is "
@@ -255,7 +262,7 @@ def render_wire_bundle() -> str:
     still the vendored file's."""
     schema = {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": _GITHUB_RAW + "wire/bundle.schema.json",
+        "$id": _address("bundle.schema.json"),
         "title": "Wire bundle — GENERATED envelope",
         "description": ("Never hand-edited: python -m SSOT.utils.generator.schema_gen regenerates it "
                         "(conform class-regen gates drift)."),
