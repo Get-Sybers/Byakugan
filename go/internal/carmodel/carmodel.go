@@ -1,10 +1,11 @@
 // Package carmodel is the model the engine stores rows by: the row header,
-// the CAR objects in model order, each with its fields and its actions, the
-// columns of the rows that are not an object's (a relationship, an inferred
-// node, a content node), and the shape of a car.db (finished CAR from another
-// producer). A program outside the engine takes the same model from the
-// package go/carmodel, which also gives it what the engine has elsewhere: what a
-// row inherits, and the names of the service accounts.
+// the CAR objects in model order, each with its fields and its actions, how
+// the values of a column are written, the columns of the rows that are not an
+// object's (a relationship, an inferred node, a content node), and the shape
+// of a car.db (finished CAR from another producer). A program outside the
+// engine takes the same model from the package go/carmodel, which also gives it
+// what the engine has elsewhere: what a row inherits, and the names of the
+// service accounts.
 //
 // car_model.json is generated from the schema in SSOT/model/
 // (`python -m SSOT.utils.generator.build`), and `make drift` fails if it
@@ -56,6 +57,8 @@ type Model struct {
 	carDB    CarDB
 	inherits []string
 	accounts map[string]string
+	forms    map[string]*Form // by name
+	written  map[string]*Form // by the column whose values are of it
 }
 
 // CarDB is the shape of a car.db: a table for each object, each row starting
@@ -116,10 +119,14 @@ func parse(data []byte) (*Model, error) {
 	if err != nil {
 		return nil, fmt.Errorf("carmodel: %w", err)
 	}
+	forms, written, err := allForms(doc)
+	if err != nil {
+		return nil, fmt.Errorf("carmodel: %w", err)
+	}
 	said, _ := doc.Get("version")
 	version, _ := said.(string)
 	m := &Model{version: version, header: header, index: make(map[string]int, len(list)), rows: rows, carDB: carDB,
-		inherits: inherits, accounts: accounts}
+		inherits: inherits, accounts: accounts, forms: forms, written: written}
 	for i, ov := range list {
 		o, ok := ov.(*pyjson.Object)
 		if !ok {

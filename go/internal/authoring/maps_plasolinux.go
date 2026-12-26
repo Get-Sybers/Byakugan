@@ -111,9 +111,9 @@ func fileMap(action, spindleName string, pathMarker Src, hashes, posix bool, nat
 	}
 	if hashes {
 		props = append(props,
-			Prop{"md5_hash", Lower(plr("md5_hash"))},
-			Prop{"sha1_hash", Lower(plr("sha1_hash"))},
-			Prop{"sha256_hash", Lower(plr("sha256_hash"))})
+			Prop{"md5_hash", plr("md5_hash")},
+			Prop{"sha1_hash", plr("sha1_hash")},
+			Prop{"sha256_hash", plr("sha256_hash")})
 	}
 	if posix {
 		props = append(props,

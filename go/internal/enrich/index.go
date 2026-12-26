@@ -17,9 +17,9 @@ type indexes struct {
 	byGUID      map[string]*pyjson.Object   // (host, guid) -> process create
 	byPID       map[string][]*pyjson.Object // (host, pid) -> process creates, oldest first
 	exits       map[string]pyjson.Value     // (host, guid) -> earliest terminate time
-	sessions    map[string]*pyjson.Object   // (host, lower LUID) -> user_session
+	sessions    map[string]*pyjson.Object   // (host, LUID) -> user_session
 	flows       map[string]*pyjson.Object   // (host, zeek uid) -> flow
-	loginLUID   map[string]*pyjson.Object   // (host, lower LUID) -> session login
+	loginLUID   map[string]*pyjson.Object   // (host, LUID) -> session login
 	loginSID    map[string]*pyjson.Object   // (host, SessionID) -> session login
 	procByImage map[string][]*pyjson.Object // (host, lower image path) -> process creates
 	dns         map[string]pyjson.Value     // (host, ip) -> the domain DNS resolved to it
@@ -198,17 +198,21 @@ func (ix *indexes) addSession(ev *pyjson.Object) error {
 	if !is(ev, "car_object", "user_session") {
 		return nil
 	}
-	luid := get(ev, "login_id")
-	if record.Truthy(luid) {
-		if err := put(ix.sessions, ev, lower(luid), ev, false); err != nil {
+	luid := ""
+	if v := get(ev, "login_id"); record.Truthy(v) {
+		var err error
+		if luid, err = logonID(v); err != nil {
+			return err
+		}
+		if err := put(ix.sessions, ev, luid, ev, false); err != nil {
 			return err
 		}
 	}
 	if !is(ev, "car_action", "login") && !is(ev, "car_action", "reconnect") && !is(ev, "car_action", "unlock") {
 		return nil
 	}
-	if record.Truthy(luid) {
-		if err := put(ix.loginLUID, ev, lower(luid), ev, true); err != nil {
+	if luid != "" {
+		if err := put(ix.loginLUID, ev, luid, ev, true); err != nil {
 			return err
 		}
 	}
@@ -251,10 +255,14 @@ func (ix *indexes) addDNS(ev *pyjson.Object) error {
 		return err
 	}
 	for _, a := range answers {
-		if !isIP(a) {
-			continue
+		ip, ok, err := asColumn("dest_ip", a)
+		if err != nil {
+			return err
 		}
-		if err := put(ix.dns, ev, record.PyStr(a), domain, true); err != nil {
+		if !ok {
+			continue // a name, or a text
+		}
+		if err := put(ix.dns, ev, ip, domain, true); err != nil {
 			return err
 		}
 	}

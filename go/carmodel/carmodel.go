@@ -45,6 +45,17 @@ func Actions(object string) []string {
 	return slices.Clone(o.Actions)
 }
 
+// Written returns a value as a row has it in a column: a hash in small letters, HKLM for
+// HKEY_LOCAL_MACHINE. ok is false for a value that the column cannot hold however it is
+// read. A column whose values have no form of their own holds any text as it is.
+func Written(column, value string) (written string, ok bool) {
+	form := model().FormOf(column)
+	if form == nil {
+		return value, true
+	}
+	return form.Written(value)
+}
+
 // Rows returns the columns, in stored order, of the rows that are not an object's, by the
 // name in their file's name: "relationships", "inferred" or "content". Nil for another.
 func Rows(name string) []string { return slices.Clone(model().Rows(name)) }

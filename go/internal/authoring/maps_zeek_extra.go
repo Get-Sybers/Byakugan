@@ -56,9 +56,9 @@ func init() {
 					{"extension", Ext("filename")},
 					{"mime_type", "mime_type"},
 					// canonicalised to LOWERCASE (one hash format across sources)
-					{"md5_hash", Lower("md5")},
-					{"sha1_hash", Lower("sha1")},
-					{"sha256_hash", Lower("sha256")},
+					{"md5_hash", "md5"},
+					{"sha1_hash", "sha1"},
+					{"sha256_hash", "sha256"},
 				},
 				Keep: []string{
 					"fuid", "uid", "source", "seen_bytes", "total_bytes",

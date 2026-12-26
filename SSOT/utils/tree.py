@@ -20,6 +20,7 @@ helper with no rule in it (a timestamp, a number).
 from __future__ import annotations
 
 import functools
+import ipaddress
 import json
 import os
 import re
@@ -193,32 +194,25 @@ def cascade_rules() -> dict:
     return _yaml("relationships", "cascade_relationships.yml")
 
 
-def identity(name: str) -> dict:
-    """One strong identity of the model (relationships.yml, `derived.identities`):
-    what it accepts and how it is written."""
-    return relationship_rules()["derived"]["identities"][name]
+@functools.lru_cache(maxsize=None)
+def _identity(name: str) -> tuple[list[dict], list[str]]:
+    """The forms a value of a strong identity is of, and the patterns it accepts one by."""
+    rule = relationship_rules()["derived"]["identities"][name]
+    columns = [form_of(column) for column in rule.get("fields", ())]
+    return columns or [forms()[rule["value"]] if "value" in rule else {}], rule.get("accept") or [""]
+
+
+def identified(name: str, value) -> str | None:
+    """A value as the strong identity `name` has it (relationships.yml, `derived.identities`): in its form, None
+    when it is not one that the identity takes."""
+    of, accept = _identity(name)
+    text = next((t for t in (as_written(form, value) for form in of) if t is not None), None)
+    return text if text is not None and any(_pattern(p).match(text) for p in accept) else None
 
 
 @functools.lru_cache(maxsize=None)
 def _pattern(source: str):
     return re.compile(source)
-
-
-def accepts(ident: dict, value) -> bool:
-    """Whether a value is one the identity takes: any, where it names no
-    pattern."""
-    patterns = ident.get("accept")
-    if not patterns:
-        return True
-    text = str(value).strip()
-    return any(_pattern(p).match(text) for p in patterns)
-
-
-def normalize(ident: dict, value) -> str:
-    """A value as the identity writes it: in the case it names."""
-    text = str(value).strip()
-    mode = ident.get("normalize")
-    return text.lower() if mode == "lower" else text.upper() if mode == "upper" else text
 
 
 # --------------------------------------------------------------------------- #
@@ -299,6 +293,44 @@ def parse_ts(value):
         off = timedelta(hours=int(oh), minutes=int(om))
         tz = timezone(off if sign == "+" else -off)
     return dt.replace(tzinfo=tz).astimezone(timezone.utc)
+
+
+def forms() -> dict[str, dict]:
+    """How the values of a field are written, by the name of the form, as generated from the types and the
+    closed sets of the schema (SSOT/model/car/types.yaml)."""
+    return _generated(GO_MODEL)["forms"]
+
+
+@functools.cache
+def form_of(column: str) -> dict | None:
+    """The form of a column's values, None for a column that has none."""
+    name = _generated(GO_MODEL)["written"].get(column)
+    return forms()[name] if name else None
+
+
+def as_written(form: dict, value) -> str | None:
+    """A value in its form, None when it is not of it however it is read. The engine writes every row this way
+    (go/internal/carmodel, Form). A tool needs it for a value from elsewhere, and for a tree that an older
+    engine wrote."""
+    text = str(value).strip()
+    if "words" in form:
+        return form["words"].get(text.lower())
+    text = text.strip(form.get("around", ""))
+    if "letters" in form:
+        text = text.lower() if form["letters"] == "lower" else text.upper()
+    text = text.replace("-", form.get("dash", "-"))
+    if "read_as" in form:
+        try:
+            address = ipaddress.ip_address(text.partition("%")[0])         # what follows is the number of an interface
+        except ValueError:
+            return None
+        text = str(getattr(address, "ipv4_mapped", None) or address)
+    for start, word in form.get("starts", {}).items():
+        head, rest = text[:len(start)], text[len(start):]
+        if head.isascii() and head.lower() == start and rest[:1] in ("", "\\"):
+            text = word + rest
+            break
+    return text if text and _pattern(form.get("pattern", "")).search(text) else None
 
 
 def to_int(v):

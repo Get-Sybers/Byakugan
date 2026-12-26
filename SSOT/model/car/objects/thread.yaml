@@ -174,6 +174,7 @@ classes:
         description: The ID of SID of the user who directly or indirectly acted on the thread
         examples:
         - value: S-1-5-18
+        range: user_id
         annotations:
           ecs_field: user.id
           stix_path: x-car-thread:creator_user_ref.user_id

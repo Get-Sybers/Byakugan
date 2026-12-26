@@ -7,10 +7,12 @@ hand-written file each, `SSOT/model/projection/elasticsearch.yml` and
 `SSOT/model/stix/conventions.yml`. This writes what each consumer uses of them:
 
     go/internal/carmodel/car_model.json     the Go engine's model: the header, each object's
-                                            fields and actions, the columns of the
+                                            fields and actions, how the values of a column are
+                                            written (forms.py), the columns of the
                                             relationship, inferred-node and content-node
                                             rows, and the tables of a car.db. Programs outside
-                                            the engine have it from the package go/carmodel
+                                            the engine have it from the package go/carmodel.
+                                            testdata/forms.json there is for its test
     go/carmodel/types.go                    a Go struct for each class, in that package, and
                                             testdata/fixtures.json, the fixtures for its test
     elastic/loader/car_models.py            a Pydantic model for each class (row_types.py)
@@ -53,6 +55,7 @@ image imports this module or LinkML: the image uses the generated files.
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import os
 import re
@@ -61,13 +64,14 @@ import sys
 import yaml
 from linkml_runtime.utils.schemaview import SchemaView
 
-from SSOT.utils.generator import (elastic_templates, identity_files, kibana_space, layer_files, row_types, rule_files, stix_files,
+from SSOT.utils.generator import (elastic_templates, forms, identity_files, kibana_space, layer_files, row_types, rule_files, stix_files,
                                   stix_schemas)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 SCHEMA = os.path.join(ROOT, "SSOT", "model", "byakugan.yaml")
 FIXTURES = os.path.join(ROOT, "SSOT", "fixtures")
 GO_MODEL = os.path.join("go", "internal", "carmodel", "car_model.json")
+FORM_FIXTURES = os.path.join("go", "internal", "carmodel", "testdata", "forms.json")
 PROJECTION = os.path.join("elastic", "loader", "car_projection.json")
 # the folders that hold nothing but generated files
 GENERATED_FOLDERS = (os.path.join("elastic", "elasticsearch"), os.path.join("elastic", "kibana"), os.path.join("stix", "schemas"))
@@ -109,8 +113,8 @@ VOCABULARY = {
                    "for a truth value. A native field and a column always state it",
         "es_rationale": "why a native field has no ECS home",
         "es_join_key": "true: on a column of a lookup index's row, a LOOKUP JOIN matches on where it goes",
-        "ecs_derived_field": "an ECS field that is built from this one",
-        "ecs_derived_note": "how the derived field is built",
+        "ecs_separator": "for a text that is a list in ECS: what stands between its parts",
+        "ecs_derived_field": "an ECS field that is made of this one's word: of each word's `ecs_value`",
         "stix_path": "where the value goes in STIX, as the object paths of its patterns are written: "
                      "`process:image_ref.name`. A column in brackets names another object of the observation than the "
                      "row's own: `process[owning_guid]:pid`",
@@ -123,10 +127,20 @@ VOCABULARY = {
     "value": {
         "ecs_event_type": "the `event.type` of a row with this action: one value, or several separated by commas",
         "ecs_event_outcome": "the `event.outcome` of a row with this action",
+        "ecs_value": "what the word is in the `ecs_derived_field` of its column",
         "es_value": "the number the value is stored as in Elasticsearch, beside the word itself",
-        "stix_value": "what the word is in STIX where the property is a number or a truth value",
+        "stix_value": "what the word is in STIX, where it is another word there, a number or a truth value",
         "stix_time": "the property of the row's own object that takes the time of a row with this action",
         "attack_elements": "for a kind of content node: as for an object",
+        "stix_native": "true: STIX has no such word, so a value that is it is kept on the observation",
+    },
+    "type": {
+        "around": "characters that a source may have around a value, which are taken off",
+        "letters": "`lower` or `upper`: the case that the letters of a value are in",
+        "dash": "what stands in a value where a source has a dash",
+        "read_as": "`address`: a value is an IP address, and is written in the short form of one",
+        "starts_with": "the closed set that the first part of a value is a word of, where it is one of them",
+        "es_type": "the Elasticsearch type of a field with this range, where it is not a keyword",
     },
 }
 # What an object may add, for its own rows, to the home of a header column.
@@ -136,8 +150,9 @@ ES_TYPES = ("keyword", "text", "long", "double", "float", "boolean", "date", "ip
 ES_NUMBERS = ("long", "double", "float")
 KEYWORD = "keyword"
 # The kinds of value an object's field may have, by its range, and the Elasticsearch type of each.
-# The engine gives every value its column's kind (go/internal/kinds), so it knows each of these.
-RANGE_TYPES = {"string": KEYWORD, "integer": "long", "boolean": "boolean", "ip_address": "ip"}
+# The engine gives every value its column's kind (go/internal/kinds), so it knows each of these. A text with a
+# form of its own has a type or a closed set of the schema as its range (forms.py).
+RANGE_TYPES = {"string": KEYWORD, "integer": "long", "boolean": "boolean"}
 # What a path in Elasticsearch may start with: ECS 8.x's field sets and base fields, against a slip
 # such as `proccess.name` (the ECS schema itself is not vendored), and the one namespace of our own.
 ECS_FIELD_SETS = frozenset("""
@@ -203,12 +218,23 @@ class Model:
     def cls(self, obj: str):
         return self.view.get_class(self.objects[obj])
 
+    @functools.cached_property
+    def forms(self) -> dict[str, dict]:
+        """How the values of a field are written, by the type or the closed set that is its range."""
+        return forms.forms(self)
+
     def kinds(self, slots: dict) -> dict[str, str]:
         """The kind of each of the fields that is not text: `integer`, `boolean`, or `list`, of texts.
         A closed set of words is text too. A car.db's `owning_offset`, which may be a number or a
         text, has no kind and is not listed."""
         return {name: "list" if slot.multivalued else _range(slot) for name, slot in slots.items()
                 if slot.multivalued or _range(slot) in ("integer", "boolean")}
+
+    def es_type(self, range_: str) -> str | None:
+        """The Elasticsearch type of a value by the range of its field, None for a range that a field cannot have."""
+        t = self.view.all_types().get(range_)
+        return RANGE_TYPES.get(range_) or (str(_annotations(t).get("es_type", KEYWORD)) if t is not None and t.typeof
+                                           else KEYWORD if range_ in self.view.all_enums() else None)
 
     def fields(self, obj: str) -> list[str]:
         """The fields the object declares, in the order it declares them."""
@@ -288,6 +314,8 @@ def problems(model: Model) -> list[str]:
     for enum in model.view.all_enums().values():
         for word, value in enum.permissible_values.items():
             check(f"{enum.name}.{word}", value, "value")
+    for name, t in model.view.all_types().items():
+        check(f"type {name}", t, "type")
     document_id(HEADER_CLASS, check(HEADER_CLASS, model.view.get_class(HEADER_CLASS), "class"),
                 {"<object>", *model.header, *(f for obj in model.objects for f in model.fields(obj))})
     for name in model.header:
@@ -330,10 +358,12 @@ def problems(model: Model) -> list[str]:
             if a.get("ecs_event_outcome", OUTCOMES[0]) not in OUTCOMES:
                 found.append(f"{enum.name}.{action}: `ecs_event_outcome` is one of {', '.join(OUTCOMES)}")
         usage = check(f"{cname}.car_action", cls.slot_usage["car_action"], "slot")
-        if bool(usage.get("ecs_derived_field")) != bool(usage.get("ecs_derived_note")):
-            found.append(f"{cname}.car_action: `ecs_derived_field` and `ecs_derived_note` come together")
         if usage.get("ecs_derived_field"):
             path(f"{cname}.car_action", usage["ecs_derived_field"], own=False)
+        for action, value in enum.permissible_values.items():
+            if ("ecs_value" in _annotations(value)) != bool(usage.get("ecs_derived_field")):
+                found.append(f"{enum.name}.{action}: every action has an `ecs_value` where the class has an "
+                             "`ecs_derived_field`, and none has where it has none")
         outcome_field = ann.get("ecs_outcome_from_field")
         if outcome_field and outcome_field not in cls.attributes:
             found.append(f"{cname}: `ecs_outcome_from_field` names {outcome_field}, which is not one of its fields")
@@ -361,17 +391,22 @@ def problems(model: Model) -> list[str]:
             if not native and a.get("es_rationale"):
                 found.append(f"{where}: `es_rationale` is for native fields")
             # one kind of value, whatever the source wrote: the engine gives it that kind
-            if slot.any_of or _range(slot) not in RANGE_TYPES:
-                found.append(f"{where}: a field has one kind of value, its `range`: {', '.join(RANGE_TYPES)}")
+            if slot.any_of or model.es_type(_range(slot)) is None:
+                found.append(f"{where}: a field has one kind of value, its `range`: {', '.join(RANGE_TYPES)}, or a type or a "
+                             "closed set of car/types.yaml")
                 continue
             if slot.multivalued and _range(slot) != "string":
                 found.append(f"{where}: a list is of texts")
-            if not native and a.get("es_type") == RANGE_TYPES[_range(slot)]:
+            if not native and a.get("es_type") == model.es_type(_range(slot)):
                 found.append(f"{where}: {a['es_type']} is what its range gives: leave the `es_type` out")
             if a.get("es_type") in ES_NUMBERS and _range(slot) != "integer":
                 found.append(f"{where}: its `es_type` is a number, so its `range` is integer")
             if a.get("es_type") == "boolean" and _range(slot) != "boolean":
                 found.append(f"{where}: its `es_type` is boolean, so its `range` is too")
+            if a.get("es_type") == "ip" and model.es_type(_range(slot)) != "ip":
+                found.append(f"{where}: its `es_type` is ip, so its `range` is an address")
+            if "ecs_separator" in a and (native or _range(slot) != "string" or slot.multivalued):
+                found.append(f"{where}: `ecs_separator` is for a text that has an `ecs_field`")
             if native and (a.get("ecs_also") or a.get("ecs_fallback")):
                 found.append(f"{where}: `ecs_also` and `ecs_fallback` are for fields with an `ecs_field`")
         for home, fields in owners.items():
@@ -448,6 +483,8 @@ def problems(model: Model) -> list[str]:
         if len(types) > 1:
             said = "; ".join(f"{t} ({', '.join(sorted(where))})" for t, where in sorted(types.items()))
             found.append(f"{path}: one field in Elasticsearch has one type, and this one is given several: {said}")
+    if misread := forms.problems(model):
+        return [*found, *misread]           # the rest writes values by the forms
     return [*found, *rule_files.problems(model.rules, model), *identity_files.problems(model.identity, model, ROOT),
             *layer_files.problems(model.lists, model), *stix_files.problems(model)]
 
@@ -456,9 +493,9 @@ def _range(slot) -> str:
     return str(slot.range or "string")
 
 
-def _type_of(slot) -> str:
+def _type_of(model: Model, slot) -> str:
     """The Elasticsearch type of an object's field: the one it states, or what its range gives."""
-    return str(_annotations(slot).get("es_type") or RANGE_TYPES.get(_range(slot), KEYWORD))
+    return str(_annotations(slot).get("es_type") or model.es_type(_range(slot)) or KEYWORD)
 
 
 def _homes(annotations: dict) -> list[str]:
@@ -518,7 +555,7 @@ def _path_types(model: Model) -> dict[str, dict[str, set[str]]]:
             if fname in model.header or not a.get("ecs_field"):
                 continue
             for path in [a["ecs_field"]] + _list(a.get("ecs_also", "")):
-                add(path, _type_of(slot), f"{cname}.{fname}")
+                add(path, _type_of(model, slot), f"{cname}.{fname}")
     for cname in [*model.rows.values(), LOOKUP_CLASS]:
         for fname, slot in model.view.get_class(cname).attributes.items():
             a = _annotations(slot)
@@ -538,10 +575,10 @@ def projection_types(model: Model) -> dict[str, dict]:
     for obj in model.objects:
         for fname, slot in model.cls(obj).attributes.items():
             a = _annotations(slot)
-            if fname in model.header or not a.get("ecs_field") or _type_of(slot) == KEYWORD:
+            if fname in model.header or not a.get("ecs_field") or _type_of(model, slot) == KEYWORD:
                 continue
             for path in [str(a["ecs_field"])] + _list(a.get("ecs_also", "")):
-                out[path] = {"type": _type_of(slot)}
+                out[path] = {"type": _type_of(model, slot)}
     return dict(sorted(out.items()))
 
 
@@ -557,6 +594,8 @@ def go_model(model: Model) -> str:
     doc = {"generated_by": GENERATED_BY,
            "version": str(model.view.schema.version),
            "header": model.header,
+           "forms": model.forms,
+           "written": forms.by_column(model),
            "objects": [{"name": obj, "fields": model.fields(obj), "kinds": model.kinds(model.cls(obj).attributes),
                         "actions": model.actions(obj)} for obj in model.objects],
            "rows": {rows: model.columns(rows) for rows in model.rows},
@@ -600,6 +639,10 @@ def projection_object(model: Model, obj: str) -> dict:
                 entry["fallback"] = True
             if a.get("ecs_also"):
                 entry["also"] = _list(a["ecs_also"])
+            if "ecs_separator" in a:
+                entry["separator"] = str(a["ecs_separator"])
+        if _range(slot) in model.forms:
+            entry["form"] = _range(slot)
         if a.get("ecs_note"):
             entry["note"] = str(a["ecs_note"])
         fields.append(entry)
@@ -608,7 +651,7 @@ def projection_object(model: Model, obj: str) -> dict:
     usage = _annotations(cls.slot_usage["car_action"])
     if usage.get("ecs_derived_field"):
         doc["derived"] = [{"ecs": str(usage["ecs_derived_field"]), "from": "car_action",
-                           "note": str(usage["ecs_derived_note"])}]
+                           "values": {action: str(a["ecs_value"]) for action, a in values.items()}}]
     return doc
 
 
@@ -621,6 +664,8 @@ def projection_header(model: Model) -> dict:
         entry: dict = {"ecs": str(a["ecs_field"]), "type": str(a["es_type"])}
         if a.get("ecs_also"):
             entry["also"] = _list(a["ecs_also"])
+        if _range(slot) in model.forms:
+            entry["form"] = _range(slot)
         enum = model.enum_of(slot)
         if enum is not None:
             values = {v: float(_annotations(pv)["es_value"])
@@ -705,6 +750,7 @@ def outputs(model: Model) -> dict[str, str]:
     return {GO_MODEL: go_model(model),
             row_types.GO_TYPES: row_types.go_types(model.path),
             row_types.GO_FIXTURES: row_types.fixtures(FIXTURES, model.fixture_class),
+            FORM_FIXTURES: json.dumps({"generated_by": GENERATED_BY, "values": forms.fixtures(FIXTURES)}, indent=1) + "\n",
             row_types.PYTHON_MODELS: row_types.python_models(model.path),
             row_types.ROW_SCHEMA: row_types.row_schema(model.path, model.objects, model.rows),
             PROJECTION: json.dumps(doc, indent=1, ensure_ascii=False) + "\n",

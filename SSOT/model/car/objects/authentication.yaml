@@ -91,17 +91,17 @@ classes:
       response_time:
         description: Duration of time it took for an authentication response to be received.
         examples:
-        - value: 12ms
+        - value: '12000000'
         range: integer
         annotations:
           ecs_field: event.duration
-          ecs_note: nanoseconds. MITRE's example is a loose duration ("12ms"), which is not a number;
-            the engine keeps such a value in car.native.unconverted.
+          ecs_note: nanoseconds, as ECS has it.
           stix_native: true
       fqdn:
         description: The fully qualified domain name for the host from which authentication was requested.
         examples:
         - value: HOST1.mitre.org
+        range: domain_name
         annotations:
           ecs_field: source.domain
           ecs_fallback: true
@@ -133,6 +133,7 @@ classes:
         description: User ID for the process that initiated the authentication request.
         examples:
         - value: S-1-5-18
+        range: user_id
         annotations:
           ecs_field: user.id
           ecs_fallback: true
@@ -181,6 +182,7 @@ classes:
         description: User ID for the user being authenticated.
         examples:
         - value: S-1-5-19
+        range: user_id
         annotations:
           ecs_field: user.id
           ecs_note: SID/uid of the account being authenticated (4624 TargetUserSid).

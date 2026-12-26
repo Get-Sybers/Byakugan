@@ -97,7 +97,10 @@ def test_validate_pattern_mapping_and_template_reject_drift():
         ind.validate_pattern_mapping({"indicator_path": "threat.indicator", "comparisons": m.comparisons + [m.comparisons[0]]})
     with pytest.raises(ValueError, match="under threat.indicator"):
         ind.validate_pattern_mapping({"indicator_path": "threat.indicator", "comparisons": [
-            {"stix": "a:b", "ecs": "source.ip", "type": "a", "value_type": "ip"}]})
+            {"stix": "a:b", "ecs": "source.ip", "type": "a", "value_type": "ip_address"}]})
+    with pytest.raises(ValueError, match="a type of car/types.yaml"):
+        ind.validate_pattern_mapping({"indicator_path": "threat.indicator", "comparisons": [
+            {"stix": "a:b", "ecs": "threat.indicator.ip", "type": "a", "value_type": "address"}]})
     props = lambda tpl: tpl["template"]["mappings"]["properties"]["threat"]["properties"]["indicator"]["properties"]  # noqa: E731
     bad = copy.deepcopy(t)
     bad["template"]["mappings"]["dynamic"] = True
@@ -193,7 +196,7 @@ def test_cti_doc_skip_reasons_values_and_markings():
     assert one(object_marking_refs=[TLP_AMBER, objects.TLP_MARKING_IDS["red"]]).doc["threat"]["indicator"]["marking"] == {"tlp": "RED"}
     # a mapping target the template does not map is a defect, surfaced — not a rejected bulk later
     off = ind.PatternMapping({"indicator_path": "threat.indicator", "comparisons": [
-        {"stix": "ipv4-addr:value", "ecs": "threat.indicator.nope", "type": "ipv4-addr", "value_type": "ip"}]})
+        {"stix": "ipv4-addr:value", "ecs": "threat.indicator.nope", "type": "ipv4-addr", "value_type": "ip_address"}]})
     with pytest.raises(ValueError, match="does not map"):
         ind.to_cti_docs(BUNDLE_OBJECTS[:1], mapping=off, now=NOW, template=ind.load_template())
 
@@ -401,6 +404,22 @@ def test_sightings_collapse_and_scope():
     assert not {k for k, v in elsewhere.items() if v["type"] == "sighting"} & ids
     uncased, _ = sg.alert_sightings([a1])
     assert objects.extension_of(next(v for v in uncased.values() if v["type"] == "sighting"))["case_id"] == "exec-1"
+
+
+@pytest.mark.parametrize(("comparison", "field", "value"), [
+    (r"windows-registry-key:key = 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Evil'", "registry.key", r"HKLM\SOFTWARE\Evil"),
+    (f"file:hashes.'SHA-256' = '{'AB' * 32}'", "file.hash.sha256", "ab" * 32),
+    ("mac-addr:value = '00-1C-C4-2D-F4-0B'", "mac", "00:1c:c4:2d:f4:0b"),
+    ("domain-name:value = 'Evil.Example.'", "url.domain", "evil.example"),
+    ("ipv6-addr:value = '2001:DB8::A'", "ip", "2001:db8::a"),
+])
+def test_an_indicators_value_is_written_as_the_rows_have_it(comparison, field, value):
+    """The rule compares the two letter by letter, and a feed writes a value in its own way."""
+    doc = ind.to_cti_doc(_indicator(IND_URL, f"[{comparison}]"), mapping=ind.load_pattern_mapping(), now=NOW).doc
+    node = doc["threat"]["indicator"]
+    for part in field.split("."):
+        node = node[part]
+    assert node == value
 
 
 def test_matched_observables():

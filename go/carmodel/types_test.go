@@ -22,6 +22,7 @@ var types = map[string]func() any{
 	"InferredNode":   func() any { return new(InferredNode) },
 	"Module":         func() any { return new(Module) },
 	"Process":        func() any { return new(Process) },
+	"Registry":       func() any { return new(Registry) },
 	"Relationship":   func() any { return new(Relationship) },
 	"Socket":         func() any { return new(Socket) },
 	"UserSession":    func() any { return new(UserSession) },

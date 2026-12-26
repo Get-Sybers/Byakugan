@@ -14,6 +14,7 @@ import uuid
 from datetime import datetime, timezone
 
 import pytest
+import yaml
 
 from SSOT.utils import tree
 
@@ -44,14 +45,24 @@ def test_the_model_read_is_the_model_the_engine_embeds():
         assert tree.model()[obj["name"]]["header"] == header            # one header, in every object's file
 
 
+def test_a_value_is_written_as_the_schema_says():
+    """SSOT/fixtures/forms.yaml: the engine is held to the same values (go/internal/carmodel, TestForms)."""
+    with open(os.path.join(tree.REPO, "SSOT", "fixtures", "forms.yaml"), encoding="utf-8") as fh:
+        fixtures = yaml.safe_load(fh)
+    assert set(fixtures) == set(tree.forms())
+    for name, pairs in fixtures.items():
+        assert {value: tree.as_written(tree.forms()[name], value) for value, _ in pairs} == dict(pairs), name
+    assert tree.form_of("sha256_hash") == tree.forms()["sha256"] and tree.form_of("command_line") is None
+
+
 def test_identities_are_read_from_the_model():
-    hashes, sid = tree.identity("hash"), tree.identity("sid")
     md5 = "D41D8CD98F00B204E9800998ECF8427E"
-    assert tree.accepts(hashes, f"  {md5} ") and tree.normalize(hashes, f" {md5} ") == md5.lower()
-    assert not tree.accepts(hashes, "nothex") and not tree.accepts(hashes, md5[:-1])
-    assert tree.accepts(sid, "S-1-5-21-1-2-3-1001") and tree.normalize(sid, "s-1-5-21-1-2-3-1001") == "S-1-5-21-1-2-3-1001"
-    assert not tree.accepts(sid, "S-1-5-18")                             # a well-known SID names no account
-    assert tree.accepts({}, object()) and tree.normalize({}, " As Is ") == "As Is"
+    assert tree.identified("hash", f"  {md5} ") == md5.lower()
+    assert tree.identified("hash", "nothex") is None and tree.identified("hash", md5[:-1]) is None
+    assert tree.identified("sid", "s-1-5-21-1-2-3-1001") == "S-1-5-21-1-2-3-1001"
+    assert tree.identified("sid", "S-1-5-18") is None                    # a well-known SID names no account
+    assert tree.identified("luid", "0x3E8") == "0x3e8" and tree.identified("luid", "0x3e7") is None
+    assert tree.identified("guid", " As Is ") == "As Is"                 # an identity whose values have no form
 
 
 def test_a_tree_is_read_as_the_engine_wrote_it(tmp_path):

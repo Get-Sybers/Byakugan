@@ -12,7 +12,7 @@ contract:
   #   3  the behaviour layer: an indicator for each analytic, and a sighting for each match
   #   4  CAR_NS took the address of this project, and the producer its name: every id was made again
   #   5  a relationship carries the facts of its edge (x_car_properties)
-  version: 8
+  version: 9
 
 # What a reference leads to. `role: true` where the observation says which column named that object.
 # An observation lists what an object refers to in this order, and then the object itself.

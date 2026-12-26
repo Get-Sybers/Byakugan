@@ -256,12 +256,13 @@ func (l *linker) linkAuthSessions(ev *pyjson.Object) error {
 		return err
 	}
 	link := func(source, side string) error {
-		luid := ""
-		if v := get(nat, source); record.Truthy(v) {
-			luid = lower(v)
-		}
-		if luid == "" || l.rules.nullLUIDs[luid] {
+		v := get(nat, source)
+		if !record.Truthy(v) {
 			return nil
+		}
+		luid, err := logonID(v)
+		if err != nil || luid == "" || l.rules.nullLUIDs[luid] {
+			return err
 		}
 		sess, found, err := find(l.ix.sessions, get(ev, "source_host"), luid)
 		if err != nil || !found {
@@ -349,7 +350,14 @@ func (l *linker) stampResolvedFQDN(ev *pyjson.Object) error {
 		if record.Truthy(get(ev, end[0])) || !record.Truthy(ip) {
 			continue
 		}
-		domain, _, err := find(l.ix.dns, get(ev, "source_host"), record.PyStr(ip))
+		address, ok, err := asColumn(end[1], ip)
+		if err != nil {
+			return err
+		}
+		if !ok {
+			continue
+		}
+		domain, _, err := find(l.ix.dns, get(ev, "source_host"), address)
 		if err != nil {
 			return err
 		}
@@ -441,8 +449,12 @@ func (l *linker) pairSessionLifecycle(ev *pyjson.Object) error {
 		return err
 	}
 	var login *pyjson.Object
-	if luid := get(ev, "login_id"); record.Truthy(luid) {
-		if login, _, err = find(l.ix.loginLUID, host, lower(luid)); err != nil {
+	if v := get(ev, "login_id"); record.Truthy(v) {
+		luid, err := logonID(v)
+		if err != nil {
+			return err
+		}
+		if login, _, err = find(l.ix.loginLUID, host, luid); err != nil {
 			return err
 		}
 	}

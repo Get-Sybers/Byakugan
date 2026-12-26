@@ -1,0 +1,10 @@
+# The name of a host is no address: the column stays empty for one, and the native record keeps it.
+timestamp: '2024-06-01T00:00:00Z'
+car_action: start
+guid: flow-1
+source_artefact: zeek_conn
+source_host: HOST1
+native: {}
+dest_ip: cdn.example.net
+dest_port: 443
+car_object: flow

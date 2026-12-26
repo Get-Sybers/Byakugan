@@ -20,6 +20,7 @@ default_prefix: car
 default_range: string
 imports:
 - linkml:types
+- car/types
 - car/header
 - car/car_db
 - car/objects/authentication

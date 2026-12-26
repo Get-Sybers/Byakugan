@@ -14,8 +14,10 @@ column and field goes in Elasticsearch and in STIX. It also holds the row of the
 relationship lookup index ([`relationships/lookup.yaml`](relationships/lookup.yaml)),
 which the Elastic loader makes from the relationships, and the shape of a
 `car.db` ([`car/car_db.yaml`](car/car_db.yaml)), the finished CAR Anamnesis
-hands over. A field, a closed set of values, or where a field goes in
-Elasticsearch or in STIX, is written there and nowhere else.
+hands over; and how a value is written, whatever the source
+([`car/types.yaml`](car/types.yaml)). A field, a closed set of values, the form of
+a value, or where a field goes in Elasticsearch or in STIX, is written there and
+nowhere else.
 
 ```sh
 python -m SSOT.utils.generator.build            # write every file generated from the schema
@@ -30,7 +32,7 @@ python -m SSOT.utils.generator.build --check    # fail if one differs, or the sc
 | `elastic/loader/car_rows.schema.json` | the Elastic loader checks every row against it: the columns of its class, each of its kind, and no other. A row that does not conform is loaded all the same, and counted in the load's report |
 | `elastic/loader/car_projection.json` | the Elastic loader projects rows by it: the header, each object, the relationship, inferred-node and content-node rows, and the row of the lookup index |
 | `stix/car_projection.json` | the STIX export makes a bundle by it: for the rows of each object, what they become, and the property that each column fills |
-| `stix/schemas/` | whoever checks a STIX bundle: `wirecheck` does. OASIS's own schemas, with what Byakugan adds |
+| `stix/schemas/` | whoever checks a STIX bundle: `wirecheck` does. What the model says of each object, and OASIS's own schemas for the rest |
 | `elastic/elasticsearch/`, `elastic/kibana/` | the 34 templates of the streams and of the lookup index, and the Byakugan Kibana space, which `byakugan load --setup` applies |
 | `go/internal/rules/*.json` | the Go engine embeds the two files of [relationship rules](#the-relationship-rules), as JSON |
 | `go/internal/authoring/parsers.json` | the Go engine embeds which maps read a file, by its name, from the list of [parsers](#the-artefact-classes-and-the-parser-profiles) |
@@ -84,15 +86,29 @@ One module per file. The root, `byakugan.yaml`, only imports them.
   engine converts every value where it makes a row, by the range it finds here
   (`go/internal/kinds`). A value that is not of the kind however it is read
   leaves its column empty, and `native.unconverted` keeps it as it was.
+- **A text may have one form**, whatever the source wrote. Its field names it as
+  its `range`: a type or a closed set of [`car/types.yaml`](car/types.yaml), such
+  as `md5`, `ip_address`, `registry_key` or `RegistryValueType`. A type says what
+  a value is once it is written (its `pattern`, the case of its letters), and what
+  a source may do to it besides. A closed set lists the words of other tools as
+  `aliases` of its own. This is the only place that says it: the engine writes
+  every value of the field that way, in the same step as its kind; the identity
+  rules, the Elastic loader, the STIX export and the import of indicators read a
+  value by it; and a bundle's schemas have its pattern. The build holds each
+  example in the schema to its form, and asks OASIS's schemas about the example as
+  the export writes it. [`fixtures/forms.yaml`](../fixtures/forms.yaml) has values
+  as sources write them and what each becomes, and holds the engine and the Python
+  tools to each other. A column has one form, whatever the object. Times, paths and
+  the names of accounts have none: a time is in the ids of documents, and the names
+  of the accounts every Windows has are in [`spindle/accounts.yml`](spindle/accounts.yml).
 - **A field states the Elasticsearch type of its home** (`es_type`) when that is
   not what its range gives: a `keyword` for text, a `long` for an integer, a
   `boolean` for a truth value. So a `date` and an `ip` are stated. A copy of the
   value (`ecs_also`) has the same type. The build holds one path to one type,
   whichever fields go there, and a number or a boolean there to a field that
   holds one.
-- **An address has a range of its own**, `ip_address`: a text that is an IPv4 or
-  an IPv6 address. Elasticsearch's `ip` follows from it, and which of the two
-  address types it is in STIX.
+- **The type `ip_address`** is an IPv4 or an IPv6 address. Elasticsearch's `ip`
+  follows from it, and which of the two address types it is in STIX.
 - **Every column says where it goes in STIX** (`stix_path`), in the notation of
   STIX's own patterns: the type of an object, and its property, through whatever
   it refers to (`process:image_ref.hashes.MD5`). A column in brackets names
@@ -124,7 +140,9 @@ One module per file. The root, `byakugan.yaml`, only imports them.
 | `es_type` | field or column | the Elasticsearch type of the value where it goes. A field with an `ecs_field` states it when it is not what its range gives; a native field and a column always state it |
 | `es_rationale` | field | why a native field has no ECS home |
 | `es_join_key` | column | on a column of a lookup index's row, `true`: a `LOOKUP JOIN` matches on where it goes |
-| `ecs_derived_field`, `ecs_derived_note` | field | an ECS field that is built from this one, and how |
+| `ecs_separator` | field | for a text that is a list in ECS: what stands between its parts |
+| `ecs_derived_field` | field | an ECS field that is made of this one's word: of each word's `ecs_value` |
+| `ecs_value` | action | what the word is in the `ecs_derived_field` of its column |
 | `ecs_event_type` | action | the `event.type` of a row with this action |
 | `ecs_event_outcome` | action | the `event.outcome` of a row with this action |
 | `es_value` | value of an enum | the number the value is stored as in Elasticsearch, beside the word itself |
@@ -137,7 +155,14 @@ One module per file. The root, `byakugan.yaml`, only imports them.
 | `stix_native` | field or column | `true`: STIX has no property for it, so it is kept on the observation, under `x_car_fields` |
 | `stix_skip` | column | on a column of a row that is not an object's, `true`: it is not in a bundle as such |
 | `stix_time` | action | the property of the row's own object that takes the time of a row with this action |
-| `stix_value` | value of an enum | what the word is in STIX where the property is a number or a truth value |
+| `stix_value` | value of an enum | what the word is in STIX, where it is another word there, a number or a truth value |
+| `stix_native` | value of an enum | `true`: STIX has no such word, so a value that is it is kept on the observation |
+| `letters` | type | `lower` or `upper`: the case that the letters of a value are in |
+| `around` | type | characters that a source may have around a value, which are taken off |
+| `dash` | type | what stands in a value where a source has a dash |
+| `read_as` | type | `address`: a value is an IP address, and is written in the short form of one |
+| `starts_with` | type | the closed set that the first part of a value is a word of, where it is one of them |
+| `es_type` | type | the Elasticsearch type of a field with this range, where it is not a keyword |
 | `attack_elements` | class, or a kind of content node | the data elements of ATT&CK that are the same thing, by their names there, separated by commas. An object without one is not in ATT&CK |
 
 The build's own rules, beyond LinkML's lint: a field has an `ecs_field` or is
@@ -145,10 +170,11 @@ The build's own rules, beyond LinkML's lint: a field has an `ecs_field` or is
 fields of an object share is owned by one of them; a native field states its
 type and its reason; a header column states its home and its type; an object
 names its data stream and its category, and each of its actions its
-`event.type`; a field holds one kind of value; one path in Elasticsearch has
-one type; a document id is made from columns the row has; a column has a
-`stix_path` to a property the standard has, of the kind the column holds, or says
-that it has none.
+`event.type`; a field holds one kind of value; a column has one form, and every
+example is of it; one path in Elasticsearch has one type; a document id is made
+from columns the row has; a column has a `stix_path` to a property the standard
+has, of the kind the column holds, or says that it has none; and the standard takes
+each example there.
 
 [`SSOT/fixtures/`](../fixtures/README.md) holds rows the schema must accept
 and rows it must reject, and `tests/test_schema.py` also holds every row the

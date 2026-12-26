@@ -179,7 +179,7 @@
    "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_process.jsonl": "1 lines, sha256 54c8246b29acb85b64d8150e4223212f976caab34e23dafdd009779588a491cf",
    "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/sources.yaml": "29 lines, sha256 571428e82a66e3bc6bb7652e47c17800b2f3ff6ae41d642e4d29ec28c2e9a20d",
-   "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_registry.jsonl": "1 lines, sha256 02d1f5c5df5f3c0b29ccb88a9369afce7f6ca61be73952be3c8f1343a6e4e331",
+   "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_registry.jsonl": "1 lines, sha256 fa2cbca72f64bddf6d4e5b2616348ea4521d7e32e5a397637e36a05932a4e48b",
    "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/sources.yaml": "42 lines, sha256 ef38660efe40fe609e6161800116dab4b3c76b808541f1e9e1341345c39635f6",
    "l2t_M57-JO.E01/car_process.jsonl": "1 lines, sha256 d8d9b09c6070f080ad1da52ffa35580b77c2f9eb203d021f926cff7408d5967d",
@@ -188,7 +188,7 @@
    "windows_logs_HOST01_Security.evtx/car_authentication.jsonl": "1 lines, sha256 b8f5bc7a00497ca2a76f420cfec40768e23f82fe57696d3325632c0726bb98f7",
    "windows_logs_HOST01_Security.evtx/car_relationships.jsonl": "1 lines, sha256 3d92dd32012cdc265107951cc0350cd26f362cc888f7def75c456f5f51224ca5",
    "windows_logs_HOST01_Security.evtx/car_user_session.jsonl": "1 lines, sha256 14e02fae464a1ac51a9fafd90e23072693e33a89a705af397ed13d017fea29fc",
-   "windows_logs_HOST01_Security.evtx/sources.yaml": "1018 lines, sha256 195fce3817493fa646b866ef89ea555682e2ea773b3bb498ece8aa03f10b7708"
+   "windows_logs_HOST01_Security.evtx/sources.yaml": "1018 lines, sha256 336a5e8f4ae7515fdffbb807f39b00b05691c4a0eb81ef6d86a6518a537b086a"
   }
  },
  "batch/declared/scoped": {
@@ -365,8 +365,8 @@
    "windowlicker_case-7_goevtx_HOST01_Security.evtx/car_authentication.jsonl": "1 lines, sha256 b8f5bc7a00497ca2a76f420cfec40768e23f82fe57696d3325632c0726bb98f7",
    "windowlicker_case-7_goevtx_HOST01_Security.evtx/car_relationships.jsonl": "1 lines, sha256 3d92dd32012cdc265107951cc0350cd26f362cc888f7def75c456f5f51224ca5",
    "windowlicker_case-7_goevtx_HOST01_Security.evtx/car_user_session.jsonl": "1 lines, sha256 14e02fae464a1ac51a9fafd90e23072693e33a89a705af397ed13d017fea29fc",
-   "windowlicker_case-7_goevtx_HOST01_Security.evtx/sources.yaml": "1018 lines, sha256 195fce3817493fa646b866ef89ea555682e2ea773b3bb498ece8aa03f10b7708",
-   "windowlicker_case-7_gore_img.E01_Windows_System32_config_SOFTWARE/car_registry.jsonl": "1 lines, sha256 02d1f5c5df5f3c0b29ccb88a9369afce7f6ca61be73952be3c8f1343a6e4e331",
+   "windowlicker_case-7_goevtx_HOST01_Security.evtx/sources.yaml": "1018 lines, sha256 336a5e8f4ae7515fdffbb807f39b00b05691c4a0eb81ef6d86a6518a537b086a",
+   "windowlicker_case-7_gore_img.E01_Windows_System32_config_SOFTWARE/car_registry.jsonl": "1 lines, sha256 fa2cbca72f64bddf6d4e5b2616348ea4521d7e32e5a397637e36a05932a4e48b",
    "windowlicker_case-7_gore_img.E01_Windows_System32_config_SOFTWARE/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "windowlicker_case-7_gore_img.E01_Windows_System32_config_SOFTWARE/sources.yaml": "42 lines, sha256 ef38660efe40fe609e6161800116dab4b3c76b808541f1e9e1341345c39635f6",
    "zeek_case-7_cap.pcap/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -605,7 +605,7 @@
    "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/sources.yaml": "29 lines, sha256 571428e82a66e3bc6bb7652e47c17800b2f3ff6ae41d642e4d29ec28c2e9a20d",
    "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_registry.jsonl": "1 lines, sha256 02d1f5c5df5f3c0b29ccb88a9369afce7f6ca61be73952be3c8f1343a6e4e331",
+   "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_registry.jsonl": "1 lines, sha256 fa2cbca72f64bddf6d4e5b2616348ea4521d7e32e5a397637e36a05932a4e48b",
    "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/sources.yaml": "42 lines, sha256 ef38660efe40fe609e6161800116dab4b3c76b808541f1e9e1341345c39635f6",
    "l2t_M57-JO.E01/car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -618,7 +618,7 @@
    "windows_logs_HOST01_Security.evtx/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "windows_logs_HOST01_Security.evtx/car_relationships.jsonl": "2 lines, sha256 e5bb07bdd38f219e9364a5cc15407d59f11eb0fdfd9bb283aebf4cdb9898e7f7",
    "windows_logs_HOST01_Security.evtx/car_user_session.jsonl": "1 lines, sha256 14e02fae464a1ac51a9fafd90e23072693e33a89a705af397ed13d017fea29fc",
-   "windows_logs_HOST01_Security.evtx/sources.yaml": "1018 lines, sha256 195fce3817493fa646b866ef89ea555682e2ea773b3bb498ece8aa03f10b7708"
+   "windows_logs_HOST01_Security.evtx/sources.yaml": "1018 lines, sha256 336a5e8f4ae7515fdffbb807f39b00b05691c4a0eb81ef6d86a6518a537b086a"
   }
  },
  "batch/derived/scoped": {
@@ -847,10 +847,10 @@
    "windowlicker_case-7_goevtx_HOST01_Security.evtx/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "windowlicker_case-7_goevtx_HOST01_Security.evtx/car_relationships.jsonl": "2 lines, sha256 e5bb07bdd38f219e9364a5cc15407d59f11eb0fdfd9bb283aebf4cdb9898e7f7",
    "windowlicker_case-7_goevtx_HOST01_Security.evtx/car_user_session.jsonl": "1 lines, sha256 14e02fae464a1ac51a9fafd90e23072693e33a89a705af397ed13d017fea29fc",
-   "windowlicker_case-7_goevtx_HOST01_Security.evtx/sources.yaml": "1018 lines, sha256 195fce3817493fa646b866ef89ea555682e2ea773b3bb498ece8aa03f10b7708",
+   "windowlicker_case-7_goevtx_HOST01_Security.evtx/sources.yaml": "1018 lines, sha256 336a5e8f4ae7515fdffbb807f39b00b05691c4a0eb81ef6d86a6518a537b086a",
    "windowlicker_case-7_gore_img.E01_Windows_System32_config_SOFTWARE/car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "windowlicker_case-7_gore_img.E01_Windows_System32_config_SOFTWARE/car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "windowlicker_case-7_gore_img.E01_Windows_System32_config_SOFTWARE/car_registry.jsonl": "1 lines, sha256 02d1f5c5df5f3c0b29ccb88a9369afce7f6ca61be73952be3c8f1343a6e4e331",
+   "windowlicker_case-7_gore_img.E01_Windows_System32_config_SOFTWARE/car_registry.jsonl": "1 lines, sha256 fa2cbca72f64bddf6d4e5b2616348ea4521d7e32e5a397637e36a05932a4e48b",
    "windowlicker_case-7_gore_img.E01_Windows_System32_config_SOFTWARE/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "windowlicker_case-7_gore_img.E01_Windows_System32_config_SOFTWARE/sources.yaml": "42 lines, sha256 ef38660efe40fe609e6161800116dab4b3c76b808541f1e9e1341345c39635f6",
    "zeek_case-7_cap.pcap/car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -1043,7 +1043,7 @@
    "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_process.jsonl": "1 lines, sha256 54c8246b29acb85b64d8150e4223212f976caab34e23dafdd009779588a491cf",
    "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/sources.yaml": "29 lines, sha256 571428e82a66e3bc6bb7652e47c17800b2f3ff6ae41d642e4d29ec28c2e9a20d",
-   "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_registry.jsonl": "1 lines, sha256 02d1f5c5df5f3c0b29ccb88a9369afce7f6ca61be73952be3c8f1343a6e4e331",
+   "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_registry.jsonl": "1 lines, sha256 fa2cbca72f64bddf6d4e5b2616348ea4521d7e32e5a397637e36a05932a4e48b",
    "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/sources.yaml": "42 lines, sha256 ef38660efe40fe609e6161800116dab4b3c76b808541f1e9e1341345c39635f6",
    "l2t_M57-JO.E01/car_process.jsonl": "1 lines, sha256 d8d9b09c6070f080ad1da52ffa35580b77c2f9eb203d021f926cff7408d5967d",
@@ -1052,7 +1052,7 @@
    "windows_logs_HOST01_Security.evtx/car_authentication.jsonl": "1 lines, sha256 b8f5bc7a00497ca2a76f420cfec40768e23f82fe57696d3325632c0726bb98f7",
    "windows_logs_HOST01_Security.evtx/car_relationships.jsonl": "1 lines, sha256 3d92dd32012cdc265107951cc0350cd26f362cc888f7def75c456f5f51224ca5",
    "windows_logs_HOST01_Security.evtx/car_user_session.jsonl": "1 lines, sha256 14e02fae464a1ac51a9fafd90e23072693e33a89a705af397ed13d017fea29fc",
-   "windows_logs_HOST01_Security.evtx/sources.yaml": "1018 lines, sha256 195fce3817493fa646b866ef89ea555682e2ea773b3bb498ece8aa03f10b7708"
+   "windows_logs_HOST01_Security.evtx/sources.yaml": "1018 lines, sha256 336a5e8f4ae7515fdffbb807f39b00b05691c4a0eb81ef6d86a6518a537b086a"
   }
  },
  "batch/under-the-tree": {
@@ -1235,7 +1235,7 @@
    "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_process.jsonl": "1 lines, sha256 54c8246b29acb85b64d8150e4223212f976caab34e23dafdd009779588a491cf",
    "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf/sources.yaml": "29 lines, sha256 571428e82a66e3bc6bb7652e47c17800b2f3ff6ae41d642e4d29ec28c2e9a20d",
-   "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_registry.jsonl": "1 lines, sha256 02d1f5c5df5f3c0b29ccb88a9369afce7f6ca61be73952be3c8f1343a6e4e331",
+   "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_registry.jsonl": "1 lines, sha256 fa2cbca72f64bddf6d4e5b2616348ea4521d7e32e5a397637e36a05932a4e48b",
    "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE/sources.yaml": "42 lines, sha256 ef38660efe40fe609e6161800116dab4b3c76b808541f1e9e1341345c39635f6",
    "l2t_M57-JO.E01/car_process.jsonl": "1 lines, sha256 d8d9b09c6070f080ad1da52ffa35580b77c2f9eb203d021f926cff7408d5967d",
@@ -1244,7 +1244,7 @@
    "windows_logs_HOST01_Security.evtx/car_authentication.jsonl": "1 lines, sha256 b8f5bc7a00497ca2a76f420cfec40768e23f82fe57696d3325632c0726bb98f7",
    "windows_logs_HOST01_Security.evtx/car_relationships.jsonl": "1 lines, sha256 3d92dd32012cdc265107951cc0350cd26f362cc888f7def75c456f5f51224ca5",
    "windows_logs_HOST01_Security.evtx/car_user_session.jsonl": "1 lines, sha256 14e02fae464a1ac51a9fafd90e23072693e33a89a705af397ed13d017fea29fc",
-   "windows_logs_HOST01_Security.evtx/sources.yaml": "1018 lines, sha256 195fce3817493fa646b866ef89ea555682e2ea773b3bb498ece8aa03f10b7708"
+   "windows_logs_HOST01_Security.evtx/sources.yaml": "1018 lines, sha256 336a5e8f4ae7515fdffbb807f39b00b05691c4a0eb81ef6d86a6518a537b086a"
   }
  },
  "bulk/1": {
@@ -1262,7 +1262,7 @@
    "car_relationships.jsonl": "3780 lines, sha256 c666b8ada2798034345269c50c34747f7f98a2c53ae7e5db7623af169375397f",
    "car_thread.jsonl": "146 lines, sha256 b620f83f341a8ea1b5d2ec415602d07fef236d7f13d85532b37fd5d405eef4e7",
    "car_user_session.jsonl": "376 lines, sha256 597e77d84bec80948c55fdf499f46cd606a6def14bf32f9bfe2894403609e600",
-   "sources.yaml": "1018 lines, sha256 195fce3817493fa646b866ef89ea555682e2ea773b3bb498ece8aa03f10b7708"
+   "sources.yaml": "1018 lines, sha256 336a5e8f4ae7515fdffbb807f39b00b05691c4a0eb81ef6d86a6518a537b086a"
   }
  },
  "bulk/2": {
@@ -1280,7 +1280,7 @@
    "car_relationships.jsonl": "3797 lines, sha256 794e5473cfa3b57f74b0b3b89af5c19db9ec72def291f7f3aa706a3e4c32f9b0",
    "car_thread.jsonl": "175 lines, sha256 397bd808d0f78de16869432987962dea937049e89c6b6683fa78e27db7a386a1",
    "car_user_session.jsonl": "373 lines, sha256 e93909def4c5de44d2df085ccc4c7b647f0925aaeb4bcf92be60365494fa43fc",
-   "sources.yaml": "1018 lines, sha256 195fce3817493fa646b866ef89ea555682e2ea773b3bb498ece8aa03f10b7708"
+   "sources.yaml": "1018 lines, sha256 336a5e8f4ae7515fdffbb807f39b00b05691c4a0eb81ef6d86a6518a537b086a"
   }
  },
  "bulk/3": {
@@ -1298,7 +1298,7 @@
    "car_relationships.jsonl": "3767 lines, sha256 284a77855c06367888cfc9d82771851bdefdf0f9e1e45f33a766255da1b2b9d8",
    "car_thread.jsonl": "157 lines, sha256 3521e342d2d2ff81c0f5db48671fd2d26973f3392b5144658fc167117d0adbdf",
    "car_user_session.jsonl": "372 lines, sha256 91f3400925d07a6751e0b6762cbd061fa586a60789269486bafa5baea3ee9b7f",
-   "sources.yaml": "1018 lines, sha256 195fce3817493fa646b866ef89ea555682e2ea773b3bb498ece8aa03f10b7708"
+   "sources.yaml": "1018 lines, sha256 336a5e8f4ae7515fdffbb807f39b00b05691c4a0eb81ef6d86a6518a537b086a"
   }
  },
  "declared/anamnesis": {
@@ -1351,7 +1351,7 @@
   "code": 0,
   "printed": "{\"input\": \"ROOT/processed/godfir-toolz/gore/img_Windows_System32_config_SOFTWARE\", \"artefacts\": [\"recmd_batch\"], \"events\": 1, \"objects\": {\"registry\": 1}, \"exported\": {\"registry\": 1}, \"car_dir\": \"OUT\", \"sources\": [\"recmd_batch\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 0, \"relationships_exported\": 0}\n",
   "tree": {
-   "car_registry.jsonl": "1 lines, sha256 02d1f5c5df5f3c0b29ccb88a9369afce7f6ca61be73952be3c8f1343a6e4e331",
+   "car_registry.jsonl": "1 lines, sha256 fa2cbca72f64bddf6d4e5b2616348ea4521d7e32e5a397637e36a05932a4e48b",
    "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "sources.yaml": "42 lines, sha256 ef38660efe40fe609e6161800116dab4b3c76b808541f1e9e1341345c39635f6"
   }
@@ -1379,7 +1379,7 @@
    "car_relationships.jsonl": "21 lines, sha256 68b1f126ce748cc5e9ff0dcb8a65d887bebb1c2da6050e6f799bec5f78cf681c",
    "car_thread.jsonl": "2 lines, sha256 1e3a33daefa59edb90369627931474ab9a236fb0be6761477e7a5004de95bc17",
    "car_user_session.jsonl": "6 lines, sha256 db7b356e4c1f816edf230729602961e63971213d193a9f6b3e76fe93ec637b70",
-   "sources.yaml": "1018 lines, sha256 195fce3817493fa646b866ef89ea555682e2ea773b3bb498ece8aa03f10b7708"
+   "sources.yaml": "1018 lines, sha256 336a5e8f4ae7515fdffbb807f39b00b05691c4a0eb81ef6d86a6518a537b086a"
   }
  },
  "declared/links-memory": {
@@ -1401,7 +1401,7 @@
    "car_flow.jsonl": "6 lines, sha256 0d07e72bb6c1c22ee41dbb904f46fae610d428b601ce105a3a9b15f8a1eaf1ca",
    "car_http.jsonl": "1 lines, sha256 6241ec9f172e98e2d1ef4043a542eb965b2e4dc67b5101d0c191daedf8282890",
    "car_relationships.jsonl": "2 lines, sha256 05f79fc5c2c588d08b56d1359e90a1c13c7a960bddf85fa831a346350c25502d",
-   "sources.yaml": "376 lines, sha256 e6f041ffc25608b31b670e1c60dc3bff5493c726871d5c4b7241d7545753db13"
+   "sources.yaml": "376 lines, sha256 4a4de7b1ebdd3709a4e462437ce4ac06a1a68a7eb08751990cec7e1db4ca17b0"
   }
  },
  "declared/sysmon": {
@@ -1414,7 +1414,7 @@
    "car_process.jsonl": "1 lines, sha256 4220d15738599f0e80124c5ce72a30bea58aa9d1b562e967274e7b6b3e1c3590",
    "car_registry.jsonl": "1 lines, sha256 647cebb19c1f8047d070f50ac8ba2579031d5a6d1d0909ab4fe54e8f60d3550e",
    "car_relationships.jsonl": "4 lines, sha256 a448b1da04e9da0b725782ecb0ad8b27e85e54a562e32f7e40357b9120cb4e5e",
-   "sources.yaml": "1018 lines, sha256 195fce3817493fa646b866ef89ea555682e2ea773b3bb498ece8aa03f10b7708"
+   "sources.yaml": "1018 lines, sha256 336a5e8f4ae7515fdffbb807f39b00b05691c4a0eb81ef6d86a6518a537b086a"
   }
  },
  "declared/windows_logs_HOST01_Security.evtx": {
@@ -1424,7 +1424,7 @@
    "car_authentication.jsonl": "1 lines, sha256 b8f5bc7a00497ca2a76f420cfec40768e23f82fe57696d3325632c0726bb98f7",
    "car_relationships.jsonl": "1 lines, sha256 3d92dd32012cdc265107951cc0350cd26f362cc888f7def75c456f5f51224ca5",
    "car_user_session.jsonl": "1 lines, sha256 14e02fae464a1ac51a9fafd90e23072693e33a89a705af397ed13d017fea29fc",
-   "sources.yaml": "1018 lines, sha256 195fce3817493fa646b866ef89ea555682e2ea773b3bb498ece8aa03f10b7708"
+   "sources.yaml": "1018 lines, sha256 336a5e8f4ae7515fdffbb807f39b00b05691c4a0eb81ef6d86a6518a537b086a"
   }
  },
  "derived/anamnesis": {
@@ -1489,7 +1489,7 @@
   "tree": {
    "car_content.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "car_registry.jsonl": "1 lines, sha256 02d1f5c5df5f3c0b29ccb88a9369afce7f6ca61be73952be3c8f1343a6e4e331",
+   "car_registry.jsonl": "1 lines, sha256 fa2cbca72f64bddf6d4e5b2616348ea4521d7e32e5a397637e36a05932a4e48b",
    "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "sources.yaml": "42 lines, sha256 ef38660efe40fe609e6161800116dab4b3c76b808541f1e9e1341345c39635f6"
   }
@@ -1521,7 +1521,7 @@
    "car_relationships.jsonl": "29 lines, sha256 d21357ba7755da5905edfceb012da667e0c98b020e8f5f4b1bb1dfbb6a433a11",
    "car_thread.jsonl": "2 lines, sha256 1e3a33daefa59edb90369627931474ab9a236fb0be6761477e7a5004de95bc17",
    "car_user_session.jsonl": "6 lines, sha256 db7b356e4c1f816edf230729602961e63971213d193a9f6b3e76fe93ec637b70",
-   "sources.yaml": "1018 lines, sha256 195fce3817493fa646b866ef89ea555682e2ea773b3bb498ece8aa03f10b7708"
+   "sources.yaml": "1018 lines, sha256 336a5e8f4ae7515fdffbb807f39b00b05691c4a0eb81ef6d86a6518a537b086a"
   }
  },
  "derived/links-memory": {
@@ -1547,7 +1547,7 @@
    "car_http.jsonl": "1 lines, sha256 6241ec9f172e98e2d1ef4043a542eb965b2e4dc67b5101d0c191daedf8282890",
    "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "car_relationships.jsonl": "2 lines, sha256 05f79fc5c2c588d08b56d1359e90a1c13c7a960bddf85fa831a346350c25502d",
-   "sources.yaml": "376 lines, sha256 e6f041ffc25608b31b670e1c60dc3bff5493c726871d5c4b7241d7545753db13"
+   "sources.yaml": "376 lines, sha256 4a4de7b1ebdd3709a4e462437ce4ac06a1a68a7eb08751990cec7e1db4ca17b0"
   }
  },
  "derived/sysmon": {
@@ -1562,7 +1562,7 @@
    "car_process.jsonl": "1 lines, sha256 4220d15738599f0e80124c5ce72a30bea58aa9d1b562e967274e7b6b3e1c3590",
    "car_registry.jsonl": "1 lines, sha256 647cebb19c1f8047d070f50ac8ba2579031d5a6d1d0909ab4fe54e8f60d3550e",
    "car_relationships.jsonl": "5 lines, sha256 91e1764312fdc7442d03ad47d0f715a1de5a5a7d8ba71ce5cdad0d15515214c2",
-   "sources.yaml": "1018 lines, sha256 195fce3817493fa646b866ef89ea555682e2ea773b3bb498ece8aa03f10b7708"
+   "sources.yaml": "1018 lines, sha256 336a5e8f4ae7515fdffbb807f39b00b05691c4a0eb81ef6d86a6518a537b086a"
   }
  },
  "derived/windows_logs_HOST01_Security.evtx": {
@@ -1574,7 +1574,7 @@
    "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "car_relationships.jsonl": "2 lines, sha256 e5bb07bdd38f219e9364a5cc15407d59f11eb0fdfd9bb283aebf4cdb9898e7f7",
    "car_user_session.jsonl": "1 lines, sha256 14e02fae464a1ac51a9fafd90e23072693e33a89a705af397ed13d017fea29fc",
-   "sources.yaml": "1018 lines, sha256 195fce3817493fa646b866ef89ea555682e2ea773b3bb498ece8aa03f10b7708"
+   "sources.yaml": "1018 lines, sha256 336a5e8f4ae7515fdffbb807f39b00b05691c4a0eb81ef6d86a6518a537b086a"
   }
  },
  "empty": {
@@ -1594,7 +1594,7 @@
    "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "car_process.jsonl": "1 lines, sha256 9e475e18e003e62a1427532bddb7a472f660e9627caa99217a4dde23532eca2f",
    "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "sources.yaml": "353 lines, sha256 654bb754059e33d71389cb59c911e3dcec679646f590aa1fc59d77610500683c"
+   "sources.yaml": "353 lines, sha256 a02fe4d08bf117dcc2a3bb8283412ebb765d7286fb13882d45880106aa0eb341"
   }
  },
  "named/empty-host-routed": {
@@ -1608,7 +1608,7 @@
    "car_process.jsonl": "1 lines, sha256 9e475e18e003e62a1427532bddb7a472f660e9627caa99217a4dde23532eca2f",
    "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "car_user_session.jsonl": "1 lines, sha256 83275a356d7ef058edd912cf9129ac10ac21ec0687627bf908b0fb092a82acf3",
-   "sources.yaml": "1018 lines, sha256 195fce3817493fa646b866ef89ea555682e2ea773b3bb498ece8aa03f10b7708"
+   "sources.yaml": "1018 lines, sha256 336a5e8f4ae7515fdffbb807f39b00b05691c4a0eb81ef6d86a6518a537b086a"
   }
  },
  "named/empty-host-two-maps": {
@@ -1621,7 +1621,7 @@
    "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "car_process.jsonl": "1 lines, sha256 9e475e18e003e62a1427532bddb7a472f660e9627caa99217a4dde23532eca2f",
    "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "sources.yaml": "443 lines, sha256 5fc49f00f2583e42ca25c8366ddb046b053887578a66500fdb1094453fe32e02"
+   "sources.yaml": "443 lines, sha256 c9171a1654cebe1d5b6c2ee69456f505914248fe14b15934a48558dfd5a8cb21"
   }
  },
  "named/empty-host-unknown-map": {
@@ -1643,7 +1643,7 @@
    "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "car_process.jsonl": "1 lines, sha256 fe4801bea129de70e226e54a9d938e0a12e47e425df061c7367eae3fbc56c7d3",
    "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "sources.yaml": "353 lines, sha256 654bb754059e33d71389cb59c911e3dcec679646f590aa1fc59d77610500683c"
+   "sources.yaml": "353 lines, sha256 a02fe4d08bf117dcc2a3bb8283412ebb765d7286fb13882d45880106aa0eb341"
   }
  },
  "named/host-routed": {
@@ -1657,7 +1657,7 @@
    "car_process.jsonl": "1 lines, sha256 fe4801bea129de70e226e54a9d938e0a12e47e425df061c7367eae3fbc56c7d3",
    "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "car_user_session.jsonl": "1 lines, sha256 5e62d52979193b4099a704c98f795aa3a905018cdd808099e7e6c2803e4ef9c8",
-   "sources.yaml": "1018 lines, sha256 195fce3817493fa646b866ef89ea555682e2ea773b3bb498ece8aa03f10b7708"
+   "sources.yaml": "1018 lines, sha256 336a5e8f4ae7515fdffbb807f39b00b05691c4a0eb81ef6d86a6518a537b086a"
   }
  },
  "named/host-two-maps": {
@@ -1670,7 +1670,7 @@
    "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "car_process.jsonl": "1 lines, sha256 fe4801bea129de70e226e54a9d938e0a12e47e425df061c7367eae3fbc56c7d3",
    "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "sources.yaml": "443 lines, sha256 5fc49f00f2583e42ca25c8366ddb046b053887578a66500fdb1094453fe32e02"
+   "sources.yaml": "443 lines, sha256 c9171a1654cebe1d5b6c2ee69456f505914248fe14b15934a48558dfd5a8cb21"
   }
  },
  "named/host-unknown-map": {
@@ -1692,7 +1692,7 @@
    "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "car_process.jsonl": "1 lines, sha256 1530e906c73fccc2f8842ae398a7a460b17b35afa7a41d6d85b7cd4de81417e8",
    "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "sources.yaml": "353 lines, sha256 654bb754059e33d71389cb59c911e3dcec679646f590aa1fc59d77610500683c"
+   "sources.yaml": "353 lines, sha256 a02fe4d08bf117dcc2a3bb8283412ebb765d7286fb13882d45880106aa0eb341"
   }
  },
  "named/no-host-routed": {
@@ -1706,7 +1706,7 @@
    "car_process.jsonl": "1 lines, sha256 1530e906c73fccc2f8842ae398a7a460b17b35afa7a41d6d85b7cd4de81417e8",
    "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "car_user_session.jsonl": "1 lines, sha256 64574ac995f64c7d0eb02c6c099c847491f5d89ca44824549916a260ef865682",
-   "sources.yaml": "1018 lines, sha256 195fce3817493fa646b866ef89ea555682e2ea773b3bb498ece8aa03f10b7708"
+   "sources.yaml": "1018 lines, sha256 336a5e8f4ae7515fdffbb807f39b00b05691c4a0eb81ef6d86a6518a537b086a"
   }
  },
  "named/no-host-two-maps": {
@@ -1719,7 +1719,7 @@
    "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "car_process.jsonl": "1 lines, sha256 1530e906c73fccc2f8842ae398a7a460b17b35afa7a41d6d85b7cd4de81417e8",
    "car_relationships.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "sources.yaml": "443 lines, sha256 5fc49f00f2583e42ca25c8366ddb046b053887578a66500fdb1094453fe32e02"
+   "sources.yaml": "443 lines, sha256 c9171a1654cebe1d5b6c2ee69456f505914248fe14b15934a48558dfd5a8cb21"
   }
  },
  "named/no-host-unknown-map": {

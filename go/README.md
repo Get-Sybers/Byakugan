@@ -33,7 +33,7 @@ Python drift gates and the test suite.
 | `internal/predicates` | `Register(name, fn)` registry, one `predicates_<family>.go` per map family — all 98 IR predicates; `Check` is a HARD completeness gate (`ir-check` exits 1, `TestRegistryAgainstIR` fails). Vectors globbed from `testdata/predicate_vectors/*.json`, one file per family |
 | `internal/spindle` | identity resolution over the normalized event + positional fallback + spindle natives, and the rule for when rows of two sources are the same record (`EquatableAcrossSources`); vectors under `testdata/` |
 | `internal/normalize` | the orchestrator: variant select → action gate → exact event key order → natives → props → guid → each column's kind |
-| `internal/kinds` | gives each value the one kind its column has in the schema: a number, a truth value, a text or a list of texts. Used where an event is made, by `internal/normalize` and by the `car.db` reader |
+| `internal/kinds` | gives each value the one kind its column has in the schema (a number, a truth value, a text or a list of texts), and a text the one form it has there (`carmodel.Form`, from `SSOT/model/car/types.yaml`). Used where an event is made, by `internal/normalize` and by the `car.db` reader |
 | `internal/adapt` | the winevt RULES table (wrapped Plaso winevt/winevtx row → EvtxECmd shape) and the jlecmd DestList flatten, ported from `byakugan/adapters/` |
 | `internal/split` | the raw-l2t container splitter (`byakugan/adapters/l2t_split.py`): physical-line `RecordId`, `L2t<Camel>` table names, plaso-µs `Timestamp` |
 | `internal/carmodel` | the CAR object model the store lays rows out by (objects in model order, their fields and actions), embedded from the generated `car_model.json` |
@@ -781,7 +781,8 @@ The package `carmodel` is for programs outside this repository
 other rows and the shape of a `car.db`, as this module itself has them from the
 one generated `car_model.json` (`internal/carmodel`). A program that writes or
 reads CAR rows imports it at a pinned version of this module (a tag
-`go/vX.Y.Z`) instead of keeping a copy of the model. Anamnesis does. This module
+`go/vX.Y.Z`) instead of keeping a copy of the model. Anamnesis does. `Written`
+gives it a value as a row has it. This module
 has no dependencies, so it brings in nothing else.
 
 This module also stays clear of `encoding/json`: it decodes with its own
@@ -827,10 +828,10 @@ the ones that bite most often:
 - `pyjson` reads lists and objects nested 9,998 deep and refuses deeper
   ones with `ErrTooDeep`. That is where CPython 3.13's `json.loads` raises
   `RecursionError`; other Python versions draw the line elsewhere.
-- `nativeids` inherits the `pyre` point and one more: it lower-cases and
-  upper-cases with Go's rules, where Python's map a few letters to more than
-  one (`ß` to `SS`). A native record reaches it as JSON text, which is ASCII,
-  so this can only differ for a raw string that holds such letters.
+- `nativeids` inherits the `pyre` point. The case of what it finds is the
+  form's (`carmodel.Form`), which gives capital letters by Go's rules, where
+  Python's map a few letters to more than one (`ß` to `SS`). No form with
+  capital letters takes such a letter.
 - `enrich` lower-cases the same way and refuses a time it cannot order: see
   [Enrichment, step by step](#enrichment-step-by-step).
 - `superset` and `derive` refuse the same times, and `derive` inherits the

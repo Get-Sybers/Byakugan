@@ -79,7 +79,7 @@ where ECS *lacks* a field is the point: a bad mapping is worse than an honest
 | http | `url.*`, `http.*`, `user_agent.*`, `source.ip` | — |
 | module | `dll.*` (+ `file.*` copies, as Elastic's Sysmon 7 does), `process.*` | `base_address` |
 | process | `process.*`, `process.parent.*`, `process.hash.*`, `process.code_signature.*`, `user.*` | `integrity_level`, `access_level`, `call_trace`, `target_guid/pid/address/name` (ECS has no target-process block) |
-| registry | `registry.*` (key verbatim; hive abbreviated per ECS), `process.*` | `new_content` |
+| registry | `registry.*` (the short names of the hives, as a row has them), `process.*` | `new_content` |
 | service | `service.name`, `process.*`, `user.*`; Windows-service specifics arrive via `car.native` | — |
 | socket | `source.*` = local end, `destination.*` = remote end, `network.transport/type`, `event.outcome` | — |
 | thread | `process.*` = the **acting** process/thread, `dll.*` for the start module | `tgt_pid`, `tgt_tid`, every stack/start address, `start_function` |
@@ -133,17 +133,21 @@ The loader follows these. The code and the notes in the schema cite them by name
   name is a field of its own in the template. The name of every other mapped field
   is an alias of its home, and no document may write to it: Elasticsearch refuses
   the whole document.
-- **`rules.coercion`** Where the home is typed (`date`, `long`, `float`, `boolean`,
-  `ip`) and the value does not parse, the value is kept verbatim at
-  `car.unconverted.<field>` and the home is left unset: a UDP socket's remote
-  address in a memory image is `*`, which is no address. Ports and byte counts are
+- **`rules.form`** A field whose values have one way to be written has it in a row
+  already: the field's `range` names it, and the engine writes it
+  ([`../car/types.yaml`](../car/types.yaml)). The loader reads each value by the
+  same form, for a tree of an older engine, and a value that is not of it is kept
+  as `rules.coercion` says.
+- **`rules.coercion`** Where the home is typed (`date`, `long`, `float`, `boolean`)
+  and the value does not parse, the value is kept verbatim at
+  `car.unconverted.<field>` and the home is left unset. Ports and byte counts are
   integers, durations are nanoseconds, timestamps are UTC. In a row the engine
-  writes, a number is a number and a truth value is one, so what may not parse
-  is a time or an address; the rest of the rule is for a tree of an older engine.
-- **`rules.verbatim`** Values are projected as they are. The only changes are the
-  ones ECS's own definition of a field asks for (lower-case `network.transport`
-  and `network.protocol`, the words of `network.direction`, the abbreviations of
-  `registry.hive`, upper-case `http.request.method`), and each is noted on its field.
+  writes, a number is a number, a truth value is one and an address is one, so
+  what may not parse is a time; the rest of the rule is for a tree of an older engine.
+- **`rules.verbatim`** Values are projected as a row has them. Two things differ in
+  ECS, and the schema says both: a text that is a list there (`ecs_separator`, on
+  `env_vars`), and the word of an action that is a field of its own there
+  (`ecs_value`, for `http.request.method`).
 - **`rules.nulls`** An empty value gives no field, never an empty string.
 - **`rules.event_action`** `event.action` carries the CAR verb verbatim.
   `event.category`, `event.type` and `event.outcome` are worked out from what the

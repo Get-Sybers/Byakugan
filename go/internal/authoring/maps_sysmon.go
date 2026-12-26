@@ -18,7 +18,7 @@ func sysHost() Src         { return HostLabel("Computer") }
 func sysFqdn() Src         { return Regex1("Computer", `^([^.]+\..+)$`) }
 func sysUser(f string) Src { return UserCanon(sysPl(f)) }
 func sysHash(algo string) Src {
-	return Lower(Regex1(sysPl("Hashes"), `(?i)\b`+algo+`=([0-9A-Fa-f]+)`))
+	return Regex1(sysPl("Hashes"), `(?i)\b`+algo+`=([0-9A-Fa-f]+)`)
 }
 
 // signature_valid: map_value with a boolean-valued table {"Valid": true}.
@@ -75,7 +75,7 @@ func init() {
 					{"Description", sysPl("Description")},
 					{"FileVersion", sysPl("FileVersion")},
 					{"ParentUser", sysPl("ParentUser")},
-					{"Imphash", sysHash("IMPHASH")},
+					{"Imphash", Lower(sysHash("IMPHASH"))},
 				},
 			}},
 			// 2: process terminate (EID 5) — ProcessGuid record identity.
@@ -290,7 +290,7 @@ func init() {
 				NativeExtract: []Prop{
 					{"UtcTime", sysPl("UtcTime")},
 					{"Signed", sysPl("Signed")},
-					{"Imphash", sysHash("IMPHASH")},
+					{"Imphash", Lower(sysHash("IMPHASH"))},
 					{"OriginalFileName", sysPl("OriginalFileName")},
 					{"Company", sysPl("Company")},
 					{"Product", sysPl("Product")},
@@ -345,7 +345,7 @@ func init() {
 				NativeExtract: []Prop{
 					{"UtcTime", sysPl("UtcTime")},
 					{"Signed", sysPl("Signed")},
-					{"Imphash", sysHash("IMPHASH")},
+					{"Imphash", Lower(sysHash("IMPHASH"))},
 				},
 			}},
 			// 13: create remote thread (EID 8).

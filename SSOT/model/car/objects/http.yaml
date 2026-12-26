@@ -34,8 +34,6 @@ classes:
         range: HttpAction
         annotations:
           ecs_derived_field: http.request.method
-          ecs_derived_note: the CAR action IS the method — upper-cased per ECS (get -> GET); tunnel ->
-            CONNECT.
           stix_also: network-traffic:extensions.http-request-ext.request_method
     attributes:
       hostname:
@@ -117,6 +115,7 @@ classes:
         description: Domain portion of the URL.
         examples:
         - value: www.mitre.org
+        range: domain_name
         annotations:
           ecs_field: url.domain
           ecs_also: related.hosts
@@ -136,6 +135,7 @@ classes:
         description: type of user that initiated the request.
         examples:
         - value: https
+        range: protocol
         annotations:
           ecs_field: url.scheme
           stix_path: network-traffic:protocols[1]
@@ -176,12 +176,17 @@ enums:
       get:
         annotations:
           ecs_event_type: access
+          ecs_value: GET
       post:
         annotations:
           ecs_event_type: access
+          ecs_value: POST
       put:
         annotations:
           ecs_event_type: access
+          ecs_value: PUT
       tunnel:
         annotations:
           ecs_event_type: connection
+          ecs_value: CONNECT
+          stix_value: connect

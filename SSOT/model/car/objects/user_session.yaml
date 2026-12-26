@@ -71,6 +71,7 @@ classes:
           occurs.
         examples:
         - value: '1008115'
+        range: logon_id
         annotations:
           es_native: true
           es_type: keyword
@@ -118,6 +119,7 @@ classes:
         description: ID or SID of the user for which a session event occurred
         examples:
         - value: S-1-5-18
+        range: user_id
         annotations:
           ecs_field: user.id
           stix_path: user-account[uid]:user_id

@@ -68,7 +68,8 @@ classes:
       family:
         description: The type of socket in question
         examples:
-        - value: AF_UNIX, AF_INET, AF_INET6
+        - value: AF_INET
+        range: address_family
         annotations:
           ecs_field: network.type
           ecs_note: ECS network.type is the network-layer family (ipv4, ipv6) — AF_INET -> ipv4, AF_INET6
@@ -78,9 +79,9 @@ classes:
         description: The type of connection that was attempted on the socket
         examples:
         - value: TCP
+        range: protocol
         annotations:
           ecs_field: network.transport
-          ecs_note: lower-case per ECS (TCP -> tcp).
           stix_path: network-traffic:protocols[0]
       local_address:
         description: IP address on which the socket will accept connections; does not include the port

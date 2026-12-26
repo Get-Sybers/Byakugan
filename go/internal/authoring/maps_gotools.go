@@ -85,7 +85,7 @@ func init() {
 				Props: []Prop{
 					{"exe", WinProgramName("FullPath")},
 					{"image_path", WinProgramPath("FullPath")},
-					{"sha1_hash", Lower("SHA1")},
+					{"sha1_hash", "SHA1"},
 				},
 				Keep: []string{
 					"FileKeyLastWriteTimestamp", "ProgramId", "FullPath", "Name",

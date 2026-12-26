@@ -133,10 +133,10 @@ What two rows have to share, or what a row says of the other end. One of an `ins
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `file_offset` | instance | | | | `file-{hex}` | | |
 | `guid` | instance | | | | | | |
-| `hash` | content | `sha256_hash`, `sha1_hash`, `md5_hash` | `^[0-9A-Fa-f]{64}$`, `^[0-9A-Fa-f]{40}$`, `^[0-9A-Fa-f]{32}$` | lower case | | `file_content` | `file_path`, `image_path`, `module_path`, `file_name`, `signer` |
-| `luid` | instance | | `(?i)^0x(?!0$\|3e4$\|3e5$\|3e7$)[0-9a-f]+$` | lower case | `user_session-{value}` | | |
+| `hash` | content | `sha256_hash`, `sha1_hash`, `md5_hash` | | | | `file_content` | `file_path`, `image_path`, `module_path`, `file_name`, `signer` |
+| `luid` | instance | | `^0x(?!0$\|3e4$\|3e5$\|3e7$)` | | `user_session-{value}` | | |
 | `offset` | instance | | | | `proc-{hex}` | | |
-| `sid` | content | `sid`, `uid`, `owner_uid`, `target_uid` | `^S-1-5-21-\d+-\d+-\d+-\d+$`, `^S-1-12-1-\d+-\d+-\d+-\d+$` | upper case | | `user_account` | `user`, `hostname` |
+| `sid` | content | `sid`, `uid`, `owner_uid`, `target_uid` | `^S-1-5-21-\d+-\d+-\d+-\d+$`, `^S-1-12-1-\d+-\d+-\d+-\d+$` | | | `user_account` | `user`, `hostname` |
 
 Who says so matters. A source is one of these:
 

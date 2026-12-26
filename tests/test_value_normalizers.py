@@ -78,16 +78,20 @@ def _sysmon_rec(data):
 
 
 def test_sysmon_hash_columns_lowercased_end_to_end():
-    # a real Sysmon Hashes string is UPPERCASE; the map stores every hash column
-    # (and the native Imphash a Sigma rule tests) LOWERCASE
-    ev = go_normalize("evtx_sysmon", _sysmon_rec({
-        "UtcTime": "2020-01-01 00:00:00.000", "ProcessGuid": "{g}",
-        "ProcessId": "4", "Image": r"C:\x.exe",
-        "Hashes": "MD5=AB12CD,SHA1=00FF,SHA256=DEADBEEF,IMPHASH=FF00AA"}))
-    assert ev["md5_hash"] == "ab12cd"
-    assert ev["sha1_hash"] == "00ff"
-    assert ev["sha256_hash"] == "deadbeef"
+    # a real Sysmon Hashes string is UPPERCASE; a row has every hash column (and
+    # the native Imphash a Sigma rule tests) in small letters
+    def of(hashes):
+        return go_normalize("evtx_sysmon", _sysmon_rec({
+            "UtcTime": "2020-01-01 00:00:00.000", "ProcessGuid": "{g}",
+            "ProcessId": "4", "Image": r"C:\x.exe", "Hashes": hashes}))
+
+    ev = of(f"MD5={'AB' * 16},SHA1={'0F' * 20},SHA256={'DE' * 32},IMPHASH=FF00AA")
+    assert (ev["md5_hash"], ev["sha1_hash"], ev["sha256_hash"]) == ("ab" * 16, "0f" * 20, "de" * 32)
     assert ev["_native"]["Imphash"] == "ff00aa"
+    # what is no hash of its kind is none: the column stays empty, and the record keeps what it said
+    ev = of(f"MD5=AB12CD,SHA1={'0F' * 20}")
+    assert (ev["md5_hash"], ev["sha1_hash"]) == (None, "0f" * 20)
+    assert ev["_native"]["unconverted"] == {"md5_hash": "AB12CD"}
 
 
 # --- fix #3: user canonicalization (well-known SIDs + friendly forms) ---------

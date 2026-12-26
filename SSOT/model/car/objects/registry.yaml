@@ -39,6 +39,7 @@ classes:
         description: The fully qualified domain name for the host on which the registry access took place.
         examples:
         - value: HOST1.EXAMPLE_DOMAIN.COM
+        range: domain_name
         annotations:
           ecs_field: host.hostname
           ecs_fallback: true
@@ -56,6 +57,7 @@ classes:
         description: The registry key of the event. Similar to a folder in a traditional file system.
         examples:
         - value: HKLM\SYSTEM\CurrentControlSet\services\RpcSs
+        range: registry_key
         annotations:
           ecs_field: registry.key
           ecs_note: CAR key carries the hive prefix (HKLM\...) and, for Sysmon value events, the value
@@ -83,18 +85,17 @@ classes:
           strings, etc.
         examples:
         - value: REG_BINARY
+        range: RegistryValueType
         annotations:
           ecs_field: registry.data.type
-          ecs_note: REG_SZ / REG_BINARY / REG_DWORD ... verbatim.
           stix_path: windows-registry-key:values[0].data_type
       hive:
         description: The logical group of keys, subkeys, and values in the registry.
         examples:
         - value: HKEY_CURRENT_USER
+        range: registry_hive
         annotations:
           ecs_field: registry.hive
-          ecs_note: ECS uses the abbreviated hive (HKLM, HKCU, HKU, HKCR, HKCC); CAR gives HKEY_LOCAL_MACHINE
-            — abbreviate (an ECS-demanded normalisation).
           stix_native: true
       image_path:
         description: Inherited from the [process](https://car.mitre.org/data_model/process) that made

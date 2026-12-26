@@ -164,10 +164,13 @@ func TestGateDigitsAreASCII(t *testing.T) {
 	if sid == nil {
 		t.Fatal("the rules have no sid identity")
 	}
-	if !sid.accepts("S-1-5-21-1-2-3-1001") {
-		t.Error("a real SID does not pass the gate")
+	if got, ok := sid.value("s-1-5-21-1-2-3-1001"); !ok || got != "S-1-5-21-1-2-3-1001" {
+		t.Errorf("a real SID passes the gate as %q", got)
 	}
-	if sid.accepts("S-1-5-21-\u0661-2-3-4") {
+	if _, ok := sid.value("S-1-5-18"); ok {
+		t.Error("a SID that names no account passes the gate")
+	}
+	if _, ok := sid.value("S-1-5-21-\u0661-2-3-4"); ok {
 		t.Error("a SID with a digit beyond ASCII passes the gate: the regex adapter's \\d has changed")
 	}
 }

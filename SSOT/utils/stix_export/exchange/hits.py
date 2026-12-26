@@ -26,13 +26,12 @@ recognisable address gets no address SCO.
 """
 from __future__ import annotations
 
-import ipaddress
 import json
 import re
 from dataclasses import dataclass, field
 from typing import Iterator
 
-from .objects import canonical, stix_timestamp, technique_ids
+from .objects import canonical, stix_timestamp, technique_ids, written
 
 _ARROW_RE = re.compile(r"^\s*(\S+?)\s*->\s*(\S+?)\s*$")     # "src -> dst[:port]"
 _HASH_KEYS = (("file.hash.md5", "MD5"), ("file.hash.sha1", "SHA-1"),
@@ -76,12 +75,7 @@ class Hit:
 
 # ------------------------------------------------------------------- small helpers
 def _ip(value) -> str | None:
-    if value is None:
-        return None
-    try:
-        return str(ipaddress.ip_address(str(value).strip()))
-    except ValueError:
-        return None
+    return written("ip_address", value)
 
 
 def arrow_endpoints(entity: str) -> tuple[str | None, str | None, int | None]:
@@ -149,8 +143,7 @@ def _port(v) -> int | None:
 
 
 def _proto(v) -> str | None:
-    s = _str(_scalar(v)).strip().lower()
-    return s or None
+    return written("protocol", _str(_scalar(v)))
 
 
 def _kibana_threat(threat) -> list[tuple[str, str | None]]:

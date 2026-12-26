@@ -8,7 +8,11 @@ import os
 import re
 
 import jsonschema
+import pytest
+import yaml
 
+import port_sources
+from SSOT.utils import tree
 from SSOT.utils.stix_export import stix
 
 from SSOT.utils.stix_validator import wirecheck
@@ -66,7 +70,7 @@ def test_relationship_pair_constraints_are_pair_wise_and_grounded():
     # byakugan's own extension-typed edge grounds even though the catalogue
     # pair (command, script) does not: process --executed--> file
     executed = by_verb["executed"]
-    assert any("^(file|x-car-inferred-node)--" == b["properties"]["target_ref"]["pattern"]
+    assert any("^(file|x-car-inferred-node|x-car-record)--" == b["properties"]["target_ref"]["pattern"]
                and "process" in b["properties"]["source_ref"]["pattern"]
                for b in executed["anyOf"])
     # indicates is the airway edge: indicator -> attack-pattern (referenced)
@@ -93,6 +97,86 @@ def test_wire_type_inventory_is_the_emitted_surface():
 # --------------------------------------------------------------------------- #
 def test_produced_bundle_carries_zero_findings():
     assert wirecheck.run(_small_bundle()) == []
+
+
+def test_the_trees_of_the_test_sources_are_valid_stix(tmp_path):
+    """Whole: the rows of real sources, their relationships, and what no record shows."""
+    objects = 0
+    for b in port_sources.builds(tmp_path, derive_pass=True):
+        events, edges, nodes = stix.load(b.car_dir)
+        bundle, _stats = stix.project(events, edges, nodes, case="c", content=tree.content_entities(car_dir=b.car_dir))
+        assert wirecheck.run(bundle) == [], b.name
+        objects += len(bundle["objects"])
+    assert objects >= 200
+
+
+def _examples() -> dict[str, dict]:
+    """{an object: {each of its fields: values it may have}}: those of its form, or the example of the schema."""
+    model, out = build.Model(), {}
+    with open(os.path.join(_ROOT, "SSOT", "fixtures", "forms.yaml"), encoding="utf-8") as fh:
+        written = {form: [w for _, w in pairs if w] for form, pairs in yaml.safe_load(fh).items()}
+    for obj in model.objects:
+        for name, slot in model.cls(obj).attributes.items():
+            if name in model.header:
+                continue
+            range_ = str(slot.range or "string")
+            values = written.get(range_) or [{"integer": 7, "boolean": True}.get(range_, slot.examples[0].value if slot.examples else name)]
+            out.setdefault(obj, {})[name] = [[v] if slot.multivalued else v for v in values]
+    return out
+
+
+def test_a_row_that_says_one_thing_is_valid_stix():
+    """Every object of the standard needs something, and a row may not have it: a connection without an address, a
+    registry key without its name. Such a row is a record, and what it says is kept. Each column is tried alone."""
+    def made(row: dict) -> list[dict]:
+        bundle, _stats = stix.project([row], case="c", content=([], []))
+        assert wirecheck.run(bundle) == [], row
+        return bundle["objects"]
+
+    tried, records = 0, set()
+    for obj, columns in _examples().items():
+        empty = _ev(obj, tree.actions(obj)[0], f"{obj}-1")
+        nothing = made(empty)
+        for name, values in columns.items():
+            for value in values:
+                objects = made({**empty, name: value})
+                assert objects != nothing, f"{obj}.{name}: {value} is not in the bundle"
+                tried += 1
+                records |= {(obj, name) for o in objects if o["type"] == "x-car-record"}
+    assert tried >= 250 and {("flow", "in_bytes"), ("registry", "hive"), ("file", "mime_type")} <= records
+    assert not {("flow", "dest_ip"), ("flow", "dest_fqdn"), ("registry", "key"), ("registry", "type"), ("file", "md5_hash")} & records
+
+
+@pytest.mark.parametrize(("extensions", "valid"), [
+    ({"windows-process-ext": {"integrity_level": "high"}}, True),          # all that a row has for it
+    ({"windows-service-ext": {"service_name": "Spooler"}}, True),
+    ({"windows-process-ext": {"integrity_level": "untrusted"}}, False),    # no word of the standard's
+    ({"windows-process-ext": {}}, False),
+    ({"windows-process-ext": {"integrity_level": "high", "priority": "NORMAL"}}, False),       # nothing of ours puts that there
+    ({"windows-pebinary-ext": {"pe_type": "exe"}}, False),                 # nor that extension on a process
+])
+def test_the_extensions_of_an_object_are_what_the_model_writes(extensions, valid):
+    bundle = copy.deepcopy(_small_bundle())
+    process = next(o for o in bundle["objects"] if o["type"] == "process")
+    process["extensions"].update(extensions)
+    assert [f.rule for f in wirecheck.run(bundle)] == ([] if valid else ["wire-schema"])
+
+
+@pytest.mark.parametrize(("obj", "columns", "type_", "change", "valid"), [
+    ("registry", {"key": r"HKLM\Software\X", "type": "RegSz"}, "windows-registry-key", {}, True),
+    ("registry", {"key": r"HKLM\Software\X"}, "windows-registry-key", {"key": r"HKLM\Software\X"}, False),       # the hive is in full
+    ("registry", {"key": r"HKLM\Software\X"}, "windows-registry-key", {"key": r"HKEY_USERS\S-1-5-18\HKUx"}, True),   # and that is no hive
+    ("file", {"file_name": "a", "md5_hash": "B" * 32}, "file", {}, True),
+    ("file", {"file_name": "a", "md5_hash": "b" * 32}, "file", {"hashes": {"MD5": "B" * 32}}, False),
+    ("file", {"file_name": "a", "md5_hash": "b" * 32}, "file", {"hashes": {}}, False),
+    ("flow", {"dest_ip": "192.0.2.5", "transport_protocol": "TCP"}, "network-traffic", {}, True),
+    ("flow", {"dest_ip": "192.0.2.5"}, "network-traffic", {"protocols": ["TCP"]}, False),
+])
+def test_a_value_in_a_bundle_has_the_form_the_model_gives_it(obj, columns, type_, change, valid):
+    """The schemas are made from the forms of the model (SSOT/model/car/types.yaml), and the export writes by them."""
+    bundle, _stats = stix.project([_ev(obj, tree.actions(obj)[0], "G1", **columns)], case="c", content=([], []))
+    next(o for o in bundle["objects"] if o["type"] == type_).update(change)
+    assert [f.rule for f in wirecheck.run(bundle)] == ([] if valid else ["wire-schema"])
 
 
 def test_wirecheck_rules_fire_on_doctored_content():

@@ -6,6 +6,9 @@
 //
 // Precision comes before recall throughout: a false key would join rows that
 // have nothing to do with each other, which is worse than no key.
+//
+// How an id is written once it is found is not said here: it has the form of
+// its column (SSOT/model/car/types.yaml), as every value of the column does.
 package nativeids
 
 import (
@@ -17,8 +20,16 @@ import (
 	"sync"
 	"time"
 
+	"github.com/Get-Sybers/Byakugan/go/internal/carmodel"
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
 	"github.com/Get-Sybers/Byakugan/go/internal/record"
+)
+
+// The columns the three ids have.
+const (
+	volumeColumn = "volume_guid"
+	macColumn    = "mac_address"
+	serialColumn = "device_serial"
 )
 
 const guidPattern = `[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}`
@@ -26,19 +37,16 @@ const guidPattern = `[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}
 var (
 	// Only a GUID inside a Volume{...} token is a volume GUID: a bare GUID is
 	// far more often a COM class id, which links nothing.
-	volumeRE    = regexp.MustCompile(`(?i)Volume\{(` + guidPattern + `)\}`)
-	canonicalRE = regexp.MustCompile(`^\{?(` + guidPattern + `)\}?$`)
+	volumeRE = regexp.MustCompile(`(?i)Volume\{(` + guidPattern + `)\}`)
 	// Six hex pairs separated by ':' or '-'.
 	macLiteralRE = regexp.MustCompile(`\b([0-9a-fA-F]{2}(?:[:-][0-9a-fA-F]{2}){5})\b`)
-	macOnlyRE    = regexp.MustCompile(`^[0-9a-fA-F]{2}(?::[0-9a-fA-F]{2}){5}$`)
 	// A version-1 GUID of the RFC 4122 variant. Groups: time_low, time_mid,
 	// time_hi, node.
 	v1GUIDRE = regexp.MustCompile(
 		`\b([0-9a-fA-F]{8})-([0-9a-fA-F]{4})-1([0-9a-fA-F]{3})-[89abAB][0-9a-fA-F]{3}-([0-9a-fA-F]{12})\b`)
 	// USBSTOR<sep>...Ven_...<sep><serial>&0. The Python pattern ends in a
 	// lookahead, which this engine's regexp has not: nextSerial checks it.
-	usbstorRE    = regexp.MustCompile(`(?i)USBSTOR[\\#/]+[^\\#/]*Ven_[^\\#/]*[\\#/]+([0-9A-Za-z]{4,})&0`)
-	serialOnlyRE = regexp.MustCompile(`^[0-9A-Za-z]{4,}$`)
+	usbstorRE = regexp.MustCompile(`(?i)USBSTOR[\\#/]+[^\\#/]*Ven_[^\\#/]*[\\#/]+([0-9A-Za-z]{4,})&0`)
 )
 
 // nonMACNodes are never a hardware MAC whatever GUID carries them: the null
@@ -195,6 +203,25 @@ func stripped(value pyjson.Value) string {
 	return record.Strip(record.PyStr(value))
 }
 
+// written is an id in the form of its column, and false for a text that is not
+// such an id. The model is embedded and generated: one that does not load is a
+// broken build.
+func written(column, id string) (string, bool) {
+	model, err := carmodel.Load()
+	if err != nil {
+		panic(err.Error())
+	}
+	return model.FormOf(column).Written(id)
+}
+
+// add appends an id that was found to out, in the form of its column.
+func add(out []string, seen map[string]bool, column, id string) []string {
+	if id, ok := written(column, id); ok {
+		return distinct(out, seen, id)
+	}
+	return out
+}
+
 // distinct appends v to out unless seen already holds it.
 func distinct(out []string, seen map[string]bool, v string) []string {
 	if seen[v] {
@@ -204,22 +231,17 @@ func distinct(out []string, seen map[string]bool, v string) []string {
 	return append(out, v)
 }
 
-// Canonical returns value as a lower-case 8-4-4-4-12 GUID, with or without
-// braces around it, and false when it is not one. Use it to check a stored
-// volume_guid before trusting it as a join key.
+// Canonical returns value as a volume GUID is written, and false when it is not
+// one. Use it to check a stored volume_guid before trusting it as a join key.
 func Canonical(value pyjson.Value) (string, bool) {
 	if value == nil {
 		return "", false
 	}
-	m := canonicalRE.FindStringSubmatch(stripped(value))
-	if m == nil {
-		return "", false
-	}
-	return strings.ToLower(m[1]), true
+	return written(volumeColumn, stripped(value))
 }
 
-// VolumeGUIDs returns every distinct volume GUID native carries, lower-case,
-// in first-seen order.
+// VolumeGUIDs returns every distinct volume GUID native carries, in first-seen
+// order.
 func VolumeGUIDs(native pyjson.Value) ([]string, error) {
 	text, err := Text(native)
 	if err != nil {
@@ -236,7 +258,7 @@ func VolumeGUIDsIn(text string) []string {
 	var out []string
 	seen := map[string]bool{}
 	for _, m := range volumeRE.FindAllStringSubmatch(text, -1) {
-		out = distinct(out, seen, strings.ToLower(m[1]))
+		out = add(out, seen, volumeColumn, m[1])
 	}
 	return out
 }
@@ -267,9 +289,9 @@ func V1GUIDTime(guid pyjson.Value) (float64, bool) {
 	return v1Time(m), true
 }
 
-// nodeToMAC returns a 12-hex node as a hardware MAC, xx:xx:xx:xx:xx:xx in
-// lower case, and false when it is not one: a synthetic node, a node a
-// well-known GUID bears, or one whose first octet has the multicast bit set.
+// nodeToMAC returns a 12-hex node as a hardware MAC is written, and false when
+// it is not one: a synthetic node, a node a well-known GUID bears, or one whose
+// first octet has the multicast bit set.
 func nodeToMAC(node string) (string, bool, error) {
 	node = strings.ToLower(node)
 	known, err := wellKnownNodes()
@@ -287,7 +309,8 @@ func nodeToMAC(node string) (string, bool, error) {
 	for i := 0; i < 12; i += 2 {
 		pairs = append(pairs, node[i:i+2])
 	}
-	return strings.Join(pairs, ":"), true, nil
+	mac, ok := written(macColumn, strings.Join(pairs, "-"))
+	return mac, ok, nil
 }
 
 // MACFromV1GUID returns the NIC MAC embedded in a host-minted version-1 GUID,
@@ -303,9 +326,9 @@ func MACFromV1GUID(guid pyjson.Value) (string, bool, error) {
 	return nodeToMAC(m[4])
 }
 
-// MACAddresses returns every distinct hardware MAC native carries, lower-case
-// with ':' between the pairs: the literal ones first, then those embedded in a
-// host-minted version-1 GUID, each group in first-seen order.
+// MACAddresses returns every distinct hardware MAC native carries: the literal
+// ones first, then those embedded in a host-minted version-1 GUID, each group
+// in first-seen order.
 func MACAddresses(native pyjson.Value) ([]string, error) {
 	text, err := Text(native)
 	if err != nil {
@@ -322,7 +345,7 @@ func MACAddressesIn(text string) ([]string, error) {
 	}
 	var out []string
 	seen := map[string]bool{}
-	add := func(node string) error {
+	keep := func(node string) error {
 		mac, ok, err := nodeToMAC(node)
 		if err == nil && ok {
 			out = distinct(out, seen, mac)
@@ -330,7 +353,7 @@ func MACAddressesIn(text string) ([]string, error) {
 		return err
 	}
 	for _, m := range matches(macLiteralRE, text, literal) {
-		if err := add(strings.NewReplacer(":", "", "-", "").Replace(m[1])); err != nil {
+		if err := keep(hexOnly.Replace(m[1])); err != nil {
 			return nil, err
 		}
 	}
@@ -338,25 +361,27 @@ func MACAddressesIn(text string) ([]string, error) {
 		if !hostMinted(m) {
 			continue
 		}
-		if err := add(m[4]); err != nil {
+		if err := keep(m[4]); err != nil {
 			return nil, err
 		}
 	}
 	return out, nil
 }
 
-// AsMAC returns value as a hardware MAC in the canonical form, and false when
-// it is not one. Use it to check a stored mac_address before trusting it as a
-// join key.
+// hexOnly takes out what is between the pairs of a MAC.
+var hexOnly = strings.NewReplacer(":", "", "-", "")
+
+// AsMAC returns value as a hardware MAC is written, and false when it is not
+// one. Use it to check a stored mac_address before trusting it as a join key.
 func AsMAC(value pyjson.Value) (string, bool, error) {
 	if value == nil {
 		return "", false, nil
 	}
-	v := strings.ToLower(strings.ReplaceAll(stripped(value), "-", ":"))
-	if !macOnlyRE.MatchString(v) {
+	mac, ok := written(macColumn, stripped(value))
+	if !ok {
 		return "", false, nil
 	}
-	return nodeToMAC(strings.ReplaceAll(v, ":", ""))
+	return nodeToMAC(hexOnly.Replace(mac))
 }
 
 // isSerialChar reports whether c can follow the &0 suffix of a minted
@@ -366,7 +391,7 @@ func isSerialChar(c byte) bool {
 }
 
 // DeviceSerials returns every distinct USB device serial native carries: the
-// instance id of a USBSTOR device path, upper-case, in first-seen order.
+// instance id of a USBSTOR device path, in first-seen order.
 func DeviceSerials(native pyjson.Value) ([]string, error) {
 	text, err := Text(native)
 	if err != nil {
@@ -392,7 +417,7 @@ func DeviceSerialsIn(text string) []string {
 			pos = start + 1 // the lookahead fails here: try the next start
 			continue
 		}
-		out = distinct(out, seen, strings.ToUpper(text[pos+m[2]:pos+m[3]]))
+		out = add(out, seen, serialColumn, text[pos+m[2]:pos+m[3]])
 		pos = end
 	}
 	return out
@@ -407,16 +432,12 @@ func matches(re *regexp.Regexp, text string, possible bool) [][]string {
 	return re.FindAllStringSubmatch(text, -1)
 }
 
-// AsSerial returns value as a bare upper-case device serial, and false when
-// it carries anything else, such as a separator. Use it to check a stored
+// AsSerial returns value as a bare device serial is written, and false when it
+// carries anything else, such as a separator. Use it to check a stored
 // device_serial before trusting it as a join key.
 func AsSerial(value pyjson.Value) (string, bool) {
 	if value == nil {
 		return "", false
 	}
-	v := strings.ToUpper(stripped(value))
-	if !serialOnlyRE.MatchString(v) {
-		return "", false
-	}
-	return v, true
+	return written(serialColumn, stripped(value))
 }

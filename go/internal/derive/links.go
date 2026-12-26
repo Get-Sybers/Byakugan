@@ -107,11 +107,12 @@ func (rule *linkRule) join(sources, targets []*pyjson.Object, sf, tf string, lin
 			return nil, err
 		}
 		for _, x := range held {
-			if !id.accepts(x) {
+			value, ok := id.value(x)
+			if !ok {
 				continue
 			}
 			indexed++
-			key, err := event.Key(get(t, "source_host"), id.normalized(x))
+			key, err := event.Key(get(t, "source_host"), value)
 			if errors.Is(err, event.ErrNoKey) {
 				continue
 			}
@@ -131,10 +132,11 @@ func (rule *linkRule) join(sources, targets []*pyjson.Object, sf, tf string, lin
 			return nil, err
 		}
 		for _, x := range held {
-			if !id.accepts(x) {
+			value, ok := id.value(x)
+			if !ok {
 				continue
 			}
-			key, err := event.Key(get(s, "source_host"), id.normalized(x))
+			key, err := event.Key(get(s, "source_host"), value)
 			if errors.Is(err, event.ErrNoKey) {
 				continue
 			}
@@ -241,15 +243,17 @@ func inScope(on pyjson.Value, ev *pyjson.Object) (bool, error) {
 	return action == "" || get(ev, "car_action") == action, nil
 }
 
-// firstAccepted is the first of fields whose value passes the identity's
-// gate, and that value normalized.
+// firstAccepted is the first of fields whose value the identity takes, and that
+// value as the identity has it.
 func firstAccepted(ev *pyjson.Object, fields []string, id *identity) (field, value string, ok bool) {
 	for _, f := range fields {
 		v := get(ev, f)
-		if event.Missing(v) || !id.accepts(v) {
+		if event.Missing(v) {
 			continue
 		}
-		return f, id.normalized(v), true
+		if value, ok := id.value(v); ok {
+			return f, value, true
+		}
 	}
 	return "", "", false
 }

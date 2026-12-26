@@ -2,7 +2,7 @@
  "generated_by": "python -m SSOT.utils.generator.build (from SSOT/model/byakugan.yaml). DO NOT EDIT.",
  "contract": {
   "name": "car-stix-projection",
-  "version": 8
+  "version": 9
  },
  "observation": [
   {
@@ -103,6 +103,7 @@
        "to": [
         "user_id"
        ],
+       "form": "user_id",
        "as": "text"
       },
       {
@@ -122,6 +123,7 @@
        "to": [
         "user_id"
        ],
+       "form": "user_id",
        "as": "text"
       },
       {
@@ -173,7 +175,8 @@
        "hashes",
        "MD5"
       ],
-      "as": "hash"
+      "form": "md5",
+      "as": "text"
      },
      {
       "from": "sha1_hash",
@@ -181,7 +184,8 @@
        "hashes",
        "SHA-1"
       ],
-      "as": "hash"
+      "form": "sha1",
+      "as": "text"
      },
      {
       "from": "sha256_hash",
@@ -189,7 +193,8 @@
        "hashes",
        "SHA-256"
       ],
-      "as": "hash"
+      "form": "sha256",
+      "as": "text"
      },
      {
       "from": "module_name",
@@ -212,6 +217,10 @@
       ],
       "as": "verbatim"
      }
+    ],
+    "one_of": [
+     "hashes",
+     "name"
     ]
    },
    "others": {
@@ -330,6 +339,10 @@
         ],
         "as": "text"
        }
+      ],
+      "one_of": [
+       "hashes",
+       "name"
       ]
      },
      "x_car_link_refs": {
@@ -360,7 +373,8 @@
        "to": [
         "value"
        ],
-       "as": "address"
+       "form": "ip_address",
+       "as": "text"
       }
      ]
     },
@@ -375,7 +389,8 @@
        "to": [
         "value"
        ],
-       "as": "address"
+       "form": "ip_address",
+       "as": "text"
       }
      ]
     },
@@ -419,7 +434,8 @@
        "hashes",
        "MD5"
       ],
-      "as": "hash"
+      "form": "md5",
+      "as": "text"
      },
      {
       "from": "sha1_hash",
@@ -427,7 +443,8 @@
        "hashes",
        "SHA-1"
       ],
-      "as": "hash"
+      "form": "sha1",
+      "as": "text"
      },
      {
       "from": "sha256_hash",
@@ -435,7 +452,8 @@
        "hashes",
        "SHA-256"
       ],
-      "as": "hash"
+      "form": "sha256",
+      "as": "text"
      },
      {
       "from": "signer",
@@ -465,6 +483,10 @@
       ],
       "as": "verbatim"
      }
+    ],
+    "one_of": [
+     "hashes",
+     "name"
     ]
    },
    "others": {
@@ -476,6 +498,7 @@
        "to": [
         "user_id"
        ],
+       "form": "user_id",
        "as": "text"
       },
       {
@@ -502,6 +525,7 @@
        "to": [
         "user_id"
        ],
+       "form": "user_id",
        "as": "text"
       }
      ]
@@ -542,6 +566,10 @@
          ],
          "as": "verbatim"
         }
+       ],
+       "one_of": [
+        "hashes",
+        "name"
        ]
       }
      }
@@ -588,6 +616,7 @@
        "protocols",
        1
       ],
+      "form": "protocol",
       "as": "text"
      },
      {
@@ -610,6 +639,7 @@
        "protocols",
        0
       ],
+      "form": "protocol",
       "as": "text"
      }
     ],
@@ -617,7 +647,8 @@
      "src_ref": {
       "type": [
        "ipv4-addr",
-       "ipv6-addr"
+       "ipv6-addr",
+       "domain-name"
       ],
       "fields": [
        {
@@ -625,15 +656,26 @@
         "to": [
          "value"
         ],
-        "as": "address",
+        "form": "ip_address",
+        "as": "text",
         "role": "src_ip"
+       },
+       {
+        "from": "src_fqdn",
+        "to": [
+         "value"
+        ],
+        "form": "domain_name",
+        "as": "text",
+        "role": "src_fqdn"
        }
       ]
      },
      "dst_ref": {
       "type": [
        "ipv4-addr",
-       "ipv6-addr"
+       "ipv6-addr",
+       "domain-name"
       ],
       "fields": [
        {
@@ -641,12 +683,26 @@
         "to": [
          "value"
         ],
-        "as": "address",
+        "form": "ip_address",
+        "as": "text",
         "role": "dest_ip"
+       },
+       {
+        "from": "dest_fqdn",
+        "to": [
+         "value"
+        ],
+        "form": "domain_name",
+        "as": "text",
+        "role": "dest_fqdn"
        }
       ]
      }
-    }
+    },
+    "one_of": [
+     "src_ref",
+     "dst_ref"
+    ]
    },
    "others": {
     "owning_guid": {
@@ -692,6 +748,10 @@
          ],
          "as": "verbatim"
         }
+       ],
+       "one_of": [
+        "hashes",
+        "name"
        ]
       }
      }
@@ -730,7 +790,7 @@
        "request_header",
        "Referer"
       ],
-      "as": "text"
+      "as": "texts"
      },
      {
       "from": "response_body_bytes",
@@ -761,6 +821,7 @@
        "protocols",
        1
       ],
+      "form": "protocol",
       "as": "text"
      },
      {
@@ -771,7 +832,7 @@
        "request_header",
        "User-Agent"
       ],
-      "as": "text"
+      "as": "texts"
      },
      {
       "from": "car_action",
@@ -780,7 +841,13 @@
        "http-request-ext",
        "request_method"
       ],
-      "as": "text"
+      "as": "value",
+      "values": {
+       "get": "get",
+       "post": "post",
+       "put": "put",
+       "tunnel": "connect"
+      }
      },
      {
       "from": "url_full",
@@ -799,7 +866,8 @@
        "request_header",
        "Host"
       ],
-      "as": "text"
+      "form": "domain_name",
+      "as": "texts"
      }
     ],
     "refs": {
@@ -814,19 +882,25 @@
         "to": [
          "value"
         ],
-        "as": "address",
+        "form": "ip_address",
+        "as": "text",
         "role": "requester_ip_address"
        }
       ]
      },
      "dst_ref": {
-      "type": "domain-name",
+      "type": [
+       "ipv4-addr",
+       "ipv6-addr",
+       "domain-name"
+      ],
       "fields": [
        {
         "from": "url_domain",
         "to": [
          "value"
         ],
+        "form": "domain_name",
         "as": "text",
         "role": "url_domain"
        }
@@ -851,7 +925,11 @@
       "request_method",
       "request_value"
      ]
-    }
+    },
+    "one_of": [
+     "src_ref",
+     "dst_ref"
+    ]
    },
    "others": {
     "owning_guid": {
@@ -887,7 +965,8 @@
        "hashes",
        "MD5"
       ],
-      "as": "hash"
+      "form": "md5",
+      "as": "text"
      },
      {
       "from": "sha1_hash",
@@ -895,7 +974,8 @@
        "hashes",
        "SHA-1"
       ],
-      "as": "hash"
+      "form": "sha1",
+      "as": "text"
      },
      {
       "from": "sha256_hash",
@@ -903,7 +983,8 @@
        "hashes",
        "SHA-256"
       ],
-      "as": "hash"
+      "form": "sha256",
+      "as": "text"
      },
      {
       "from": "module_path",
@@ -933,6 +1014,10 @@
       ],
       "as": "verbatim"
      }
+    ],
+    "one_of": [
+     "hashes",
+     "name"
     ]
    },
    "others": {
@@ -965,6 +1050,10 @@
          ],
          "as": "verbatim"
         }
+       ],
+       "one_of": [
+        "hashes",
+        "name"
        ]
       }
      }
@@ -1010,13 +1099,14 @@
        "windows-process-ext",
        "integrity_level"
       ],
-      "as": "word",
-      "words": [
-       "low",
-       "medium",
-       "high",
-       "system"
-      ]
+      "form": "IntegrityLevel",
+      "as": "value",
+      "values": {
+       "low": "low",
+       "medium": "medium",
+       "high": "high",
+       "system": "system"
+      }
      },
      {
       "from": "current_working_directory",
@@ -1100,6 +1190,10 @@
            "image_path"
           ]
          }
+        ],
+        "one_of": [
+         "hashes",
+         "name"
         ]
        }
       }
@@ -1112,6 +1206,7 @@
         "to": [
          "user_id"
         ],
+        "form": "sid",
         "as": "text",
         "role": "sid"
        },
@@ -1120,6 +1215,7 @@
         "to": [
          "user_id"
         ],
+        "form": "user_id",
         "as": "text",
         "role": "sid"
        },
@@ -1156,7 +1252,8 @@
          "hashes",
          "MD5"
         ],
-        "as": "hash"
+        "form": "md5",
+        "as": "text"
        },
        {
         "from": "sha1_hash",
@@ -1164,7 +1261,8 @@
          "hashes",
          "SHA-1"
         ],
-        "as": "hash"
+        "form": "sha1",
+        "as": "text"
        },
        {
         "from": "sha256_hash",
@@ -1172,7 +1270,8 @@
          "hashes",
          "SHA-256"
         ],
-        "as": "hash"
+        "form": "sha256",
+        "as": "text"
        },
        {
         "from": "signer",
@@ -1188,6 +1287,10 @@
         ],
         "as": "verbatim"
        }
+      ],
+      "one_of": [
+       "hashes",
+       "name"
       ]
      }
     }
@@ -1222,6 +1325,10 @@
          ],
          "as": "verbatim"
         }
+       ],
+       "one_of": [
+        "hashes",
+        "name"
        ]
       }
      }
@@ -1239,7 +1346,15 @@
       "to": [
        "key"
       ],
-      "as": "text"
+      "form": "registry_key",
+      "as": "text",
+      "starts": {
+       "HKLM": "HKEY_LOCAL_MACHINE",
+       "HKU": "HKEY_USERS",
+       "HKCU": "HKEY_CURRENT_USER",
+       "HKCR": "HKEY_CLASSES_ROOT",
+       "HKCC": "HKEY_CURRENT_CONFIG"
+      }
      },
      {
       "from": "value",
@@ -1266,23 +1381,22 @@
        0,
        "data_type"
       ],
-      "as": "word",
-      "words": [
-       "REG_NONE",
-       "REG_SZ",
-       "REG_EXPAND_SZ",
-       "REG_BINARY",
-       "REG_DWORD",
-       "REG_DWORD_BIG_ENDIAN",
-       "REG_DWORD_LITTLE_ENDIAN",
-       "REG_LINK",
-       "REG_MULTI_SZ",
-       "REG_RESOURCE_LIST",
-       "REG_FULL_RESOURCE_DESCRIPTION",
-       "REG_RESOURCE_REQUIREMENTS_LIST",
-       "REG_QWORD",
-       "REG_INVALID_TYPE"
-      ]
+      "form": "RegistryValueType",
+      "as": "value",
+      "values": {
+       "REG_NONE": "REG_NONE",
+       "REG_SZ": "REG_SZ",
+       "REG_EXPAND_SZ": "REG_EXPAND_SZ",
+       "REG_BINARY": "REG_BINARY",
+       "REG_DWORD": "REG_DWORD",
+       "REG_DWORD_BIG_ENDIAN": "REG_DWORD_BIG_ENDIAN",
+       "REG_LINK": "REG_LINK",
+       "REG_MULTI_SZ": "REG_MULTI_SZ",
+       "REG_RESOURCE_LIST": "REG_RESOURCE_LIST",
+       "REG_FULL_RESOURCE_DESCRIPTOR": "REG_FULL_RESOURCE_DESCRIPTION",
+       "REG_RESOURCE_REQUIREMENTS_LIST": "REG_RESOURCE_REQUIREMENTS_LIST",
+       "REG_QWORD": "REG_QWORD"
+      }
      }
     ],
     "refs": {
@@ -1299,7 +1413,14 @@
        }
       ]
      }
-    }
+    },
+    "one_of": [
+     "key",
+     "values",
+     "modified",
+     "creator_user_ref",
+     "number_of_subkeys"
+    ]
    },
    "others": {
     "owning_guid": {
@@ -1331,6 +1452,10 @@
          ],
          "as": "verbatim"
         }
+       ],
+       "one_of": [
+        "hashes",
+        "name"
        ]
       }
      }
@@ -1376,6 +1501,7 @@
         "to": [
          "user_id"
         ],
+        "form": "user_id",
         "as": "text",
         "role": "uid"
        },
@@ -1406,6 +1532,10 @@
         ],
         "as": "verbatim"
        }
+      ],
+      "one_of": [
+       "hashes",
+       "name"
       ]
      }
     }
@@ -1438,6 +1568,7 @@
        "socket-ext",
        "address_family"
       ],
+      "form": "address_family",
       "as": "word",
       "words": [
        "AF_UNSPEC",
@@ -1456,6 +1587,7 @@
        "protocols",
        0
       ],
+      "form": "protocol",
       "as": "text"
      },
      {
@@ -1499,7 +1631,8 @@
         "to": [
          "value"
         ],
-        "as": "address",
+        "form": "ip_address",
+        "as": "text",
         "role": "local_address"
        }
       ]
@@ -1515,7 +1648,8 @@
         "to": [
          "value"
         ],
-        "as": "address",
+        "form": "ip_address",
+        "as": "text",
         "role": "remote_address"
        }
       ]
@@ -1525,7 +1659,11 @@
      "socket-ext": [
       "address_family"
      ]
-    }
+    },
+    "one_of": [
+     "src_ref",
+     "dst_ref"
+    ]
    },
    "others": {
     "owning_guid": {
@@ -1557,6 +1695,10 @@
          ],
          "as": "verbatim"
         }
+       ],
+       "one_of": [
+        "hashes",
+        "name"
        ]
       }
      }
@@ -1658,6 +1800,10 @@
         ],
         "as": "verbatim"
        }
+      ],
+      "one_of": [
+       "hashes",
+       "name"
       ]
      },
      "creator_user_ref": {
@@ -1668,6 +1814,7 @@
         "to": [
          "user_id"
         ],
+        "form": "user_id",
         "as": "text",
         "role": "uid"
        },
@@ -1724,6 +1871,7 @@
        "to": [
         "user_id"
        ],
+       "form": "user_id",
        "as": "text"
       }
      ]
@@ -1739,7 +1887,8 @@
        "to": [
         "value"
        ],
-       "as": "address"
+       "form": "ip_address",
+       "as": "text"
       }
      ]
     },
@@ -1754,7 +1903,8 @@
        "to": [
         "value"
        ],
-       "as": "address"
+       "form": "ip_address",
+       "as": "text"
       }
      ]
     },

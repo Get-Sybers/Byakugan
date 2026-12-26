@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 # The STIX identity seeds are frozen in ids.py/stix.py: they move only with a
 # contract version bump (last: v4), never with packaging.
 name = "byakugan"
-version = "0.3.0"
+version = "0.4.0"
 description = "Byakugan — normalise raw DFIR processor output (EvtxECmd, log2timeline, Zeek, Anamnesis) into finished MITRE CAR: a materialised per-source JSONL tree, the relationship cascade, and the CAR→ECS / CAR→STIX projections."
 readme = "README.md"
 requires-python = ">=3.10"

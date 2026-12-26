@@ -20,7 +20,6 @@ guessed. Pure apart from the file loaders; nothing here touches a store.
 """
 from __future__ import annotations
 
-import ipaddress
 import json
 import os
 import re
@@ -29,6 +28,7 @@ from dataclasses import dataclass
 
 import yaml
 
+from .... import tree
 from .. import objects as o
 from ..config import StixConfig
 from ..export import load_bundle, validate_bundle, write_bundle
@@ -39,7 +39,6 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 PATTERN_MAPPING = os.path.join(_HERE, "pattern-mapping.yml")
 INDEX_TEMPLATE = os.path.join(_HERE, "cti.index-template.json")
 DEFAULT_FEED = "opencti"
-VALUE_TYPES = ("ip", "integer", "string")
 # ECS threat.indicator.confidence, spelled as ECS expects (STIX 2.1 §3.2's
 # None / Low / Med / High scale: 0, 1-29, 30-69, 70-100).
 CONFIDENCE_LABELS = ("Not Specified", "None", "Low", "Medium", "High")
@@ -50,7 +49,13 @@ _INDICATOR_ID_RE = re.compile(r"^indicator--[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-
 _FIELD_RE = re.compile(r"^[@a-z][a-z0-9_]*(?:\.[A-Za-z0-9_]+)*$")
 _SCO_TYPE_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 _INDEX_RE = re.compile(r"^cti-[a-z0-9_.*-]+$")       # a cti-* pattern or a concrete cti- name (>=1 char after "cti-")
-_ES_TYPES = {"ip": ("ip",), "integer": ("long", "integer", "short"), "string": ("keyword", "wildcard", "text")}
+_ES_TYPES = {"integer": ("long", "integer", "short"), "string": ("keyword", "wildcard", "text")}
+
+
+def es_types(value_type: str) -> tuple[str, ...]:
+    """The Elasticsearch types that hold a value: an address has its own, and any other type of the model is text."""
+    form = tree.forms().get(value_type, {})
+    return ("ip",) if "read_as" in form else _ES_TYPES["string" if form else value_type]
 
 # One STIX comparison expression: an object path (type:property, property
 # segments plain or quoted, list indexes allowed), an optional NOT, a
@@ -115,8 +120,8 @@ def validate_pattern_mapping(doc) -> None:
             raise ValueError(f"pattern-mapping: {stix!r}: ecs must be a field under {ip}.")
         if not isinstance(c.get("type"), str) or not _SCO_TYPE_RE.match(c["type"]):
             raise ValueError(f"pattern-mapping: {stix!r}: type must be the STIX SCO type name")
-        if c.get("value_type") not in VALUE_TYPES:
-            raise ValueError(f"pattern-mapping: {stix!r}: value_type must be one of {VALUE_TYPES}")
+        if c.get("value_type") not in {*_ES_TYPES, *tree.forms()}:
+            raise ValueError(f"pattern-mapping: {stix!r}: value_type must be {', '.join(_ES_TYPES)} or a type of car/types.yaml")
 
 
 class PatternMapping:
@@ -212,7 +217,7 @@ def validate_template(template, mapping: PatternMapping | None = None) -> None:
     for c in (mapping.comparisons if mapping else []):
         if c["ecs"] not in fields:
             raise ValueError(f"cti template: pattern-mapping target {c['ecs']} ({c['stix']}) is not mapped")
-        if fields[c["ecs"]] not in _ES_TYPES[c["value_type"]]:
+        if fields[c["ecs"]] not in es_types(c["value_type"]):
             raise ValueError(f"cti template: {c['ecs']} is {fields[c['ecs']]}, which does not hold a {c['value_type']}")
 
 
@@ -258,16 +263,13 @@ def tlp_of(refs, names: dict[str, str]) -> str | None:
 
 
 def coerce_value(value, value_type: str):
-    """``value`` as the Elasticsearch field accepts it, or ``None`` when it
-    cannot index (a CIDR in an ``ip`` field, text in an integer)."""
+    """``value`` as the rows have it, which it is compared with, or ``None``
+    when it is not of its type (a CIDR for an address, text for a number)."""
     s = str(value).strip() if value is not None else ""
     if not s:
         return None
-    if value_type == "ip":
-        try:
-            return str(ipaddress.ip_address(s))
-        except ValueError:
-            return None
+    if value_type in tree.forms():
+        return tree.as_written(tree.forms()[value_type], s)
     if value_type == "integer":
         try:
             return int(s)

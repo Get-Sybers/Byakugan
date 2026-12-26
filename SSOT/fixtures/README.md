@@ -11,6 +11,7 @@ part of the file's name says which of the three it is.
 ```text
 valid/      rows every target must accept
 invalid/    rows every target must reject, each with the reason as its first line
+forms.yaml  values as sources write them, and what each is in a row
 ```
 
 `tests/test_schema.py` runs them:
@@ -19,14 +20,16 @@ invalid/    rows every target must reject, each with the reason as its first lin
 | --- | --- | --- |
 | the schema (as a JSON Schema, LinkML's own generator) | accepted | rejected, every one |
 | the engine's run-through (`byakugan verify`), over the rows of the objects as one tree | passes | fails on the action the model does not have |
-| the Python models (`elastic/loader/car_models.py`) | go in and come back the same | refused, every one |
+| the Python models (`elastic/loader/car_models.py`) | go in and come back the same | refused, but for a text that is not in its form: the schema's alone to reject |
 | the Go types (`go/carmodel/types.go`, tested in that package) | go in and come back the same | refused when a column is unknown or a value is of the wrong kind |
 | a real Elasticsearch, through the loader (`scripts/e2e_elastic.py`, the `elastic-e2e` workflow) | every row is taken, and each stream's mapping there is the schema's | not sent |
 
 Every column of a row holds one kind of value, the range its field has in the
-schema, whatever the source wrote (`go/internal/kinds`). So a fixture's process
-id is a number and its addresses are texts, and a row with the other kind is an
-invalid one.
+schema, written in the one form that range has, whatever the source wrote
+(`go/internal/kinds`). So a fixture's process id is a number and its hashes are in
+small letters, and a row with another kind or another form is an invalid one. What
+each form makes of a value is in `forms.yaml`: the engine and the Python tools,
+which each have their own code for it, are both held to that file.
 
 The run-through checks a tree, not a row, and it does not look for a column
 that should not be there or that has to have a value, a value of the wrong kind,

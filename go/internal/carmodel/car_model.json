@@ -14,6 +14,192 @@
   "source_host",
   "native"
  ],
+ "forms": {
+  "ip_address": {
+   "read_as": "address",
+   "pattern": "^[0-9a-f.:]+$"
+  },
+  "md5": {
+   "letters": "lower",
+   "pattern": "^[0-9a-f]{32}$"
+  },
+  "sha1": {
+   "letters": "lower",
+   "pattern": "^[0-9a-f]{40}$"
+  },
+  "sha256": {
+   "letters": "lower",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "sid": {
+   "letters": "upper",
+   "pattern": "^S-1-[0-9]+(-[0-9]+)*$"
+  },
+  "user_id": {
+   "letters": "upper",
+   "pattern": "^(S-1-[0-9]+(-[0-9]+)*|[0-9]+)$"
+  },
+  "logon_id": {
+   "letters": "lower",
+   "pattern": "^(0x[0-9a-f]+|[0-9]+)$"
+  },
+  "mac_address": {
+   "letters": "lower",
+   "dash": ":",
+   "pattern": "^([0-9a-f]{2}:){5}[0-9a-f]{2}$"
+  },
+  "volume_id": {
+   "around": "{}",
+   "letters": "lower",
+   "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+  },
+  "serial_number": {
+   "letters": "upper",
+   "pattern": "^[0-9A-Z]{4,}$"
+  },
+  "protocol": {
+   "letters": "lower",
+   "pattern": "^[a-z0-9][a-z0-9._+/,-]*$"
+  },
+  "address_family": {
+   "letters": "upper",
+   "pattern": "^AF_[A-Z0-9_]+$"
+  },
+  "domain_name": {
+   "around": ".",
+   "letters": "lower"
+  },
+  "file_extension": {
+   "around": ".",
+   "letters": "lower",
+   "pattern": "^[^.\\\\/]+$"
+  },
+  "registry_key": {
+   "starts": {
+    "hklm": "HKLM",
+    "hkey_local_machine": "HKLM",
+    "\\registry\\machine": "HKLM",
+    "hku": "HKU",
+    "hkey_users": "HKU",
+    "\\registry\\user": "HKU",
+    "hkcu": "HKCU",
+    "hkey_current_user": "HKCU",
+    "hkcr": "HKCR",
+    "hkey_classes_root": "HKCR",
+    "hkcc": "HKCC",
+    "hkey_current_config": "HKCC"
+   }
+  },
+  "registry_hive": {
+   "starts": {
+    "hklm": "HKLM",
+    "hkey_local_machine": "HKLM",
+    "\\registry\\machine": "HKLM",
+    "hku": "HKU",
+    "hkey_users": "HKU",
+    "\\registry\\user": "HKU",
+    "hkcu": "HKCU",
+    "hkey_current_user": "HKCU",
+    "hkcr": "HKCR",
+    "hkey_classes_root": "HKCR",
+    "hkcc": "HKCC",
+    "hkey_current_config": "HKCC"
+   }
+  },
+  "NetworkDirection": {
+   "words": {
+    "ingress": "ingress",
+    "egress": "egress",
+    "inbound": "inbound",
+    "in": "inbound",
+    "outbound": "outbound",
+    "out": "outbound",
+    "internal": "internal",
+    "external": "external",
+    "unknown": "unknown"
+   }
+  },
+  "IntegrityLevel": {
+   "words": {
+    "untrusted": "untrusted",
+    "s-1-16-0": "untrusted",
+    "low": "low",
+    "s-1-16-4096": "low",
+    "medium": "medium",
+    "s-1-16-8192": "medium",
+    "s-1-16-8448": "medium",
+    "high": "high",
+    "s-1-16-12288": "high",
+    "system": "system",
+    "s-1-16-16384": "system"
+   }
+  },
+  "RegistryValueType": {
+   "words": {
+    "reg_none": "REG_NONE",
+    "regnone": "REG_NONE",
+    "reg_sz": "REG_SZ",
+    "regsz": "REG_SZ",
+    "reg_expand_sz": "REG_EXPAND_SZ",
+    "regexpandsz": "REG_EXPAND_SZ",
+    "reg_binary": "REG_BINARY",
+    "regbinary": "REG_BINARY",
+    "reg_dword": "REG_DWORD",
+    "regdword": "REG_DWORD",
+    "reg_dword_little_endian": "REG_DWORD",
+    "reg_dword_big_endian": "REG_DWORD_BIG_ENDIAN",
+    "regdwordbigendian": "REG_DWORD_BIG_ENDIAN",
+    "reg_link": "REG_LINK",
+    "reglink": "REG_LINK",
+    "reg_multi_sz": "REG_MULTI_SZ",
+    "regmultisz": "REG_MULTI_SZ",
+    "reg_resource_list": "REG_RESOURCE_LIST",
+    "regresourcelist": "REG_RESOURCE_LIST",
+    "reg_full_resource_descriptor": "REG_FULL_RESOURCE_DESCRIPTOR",
+    "regfullresourcedescription": "REG_FULL_RESOURCE_DESCRIPTOR",
+    "reg_full_resource_description": "REG_FULL_RESOURCE_DESCRIPTOR",
+    "reg_resource_requirements_list": "REG_RESOURCE_REQUIREMENTS_LIST",
+    "regresourcerequirementslist": "REG_RESOURCE_REQUIREMENTS_LIST",
+    "reg_qword": "REG_QWORD",
+    "regqword": "REG_QWORD",
+    "reg_qword_little_endian": "REG_QWORD"
+   }
+  }
+ },
+ "written": {
+  "volume_guid": "volume_id",
+  "mac_address": "mac_address",
+  "device_serial": "serial_number",
+  "fqdn": "domain_name",
+  "uid": "user_id",
+  "target_uid": "user_id",
+  "md5_hash": "md5",
+  "sha1_hash": "sha1",
+  "sha256_hash": "sha256",
+  "dest_ip": "ip_address",
+  "src_domain": "domain_name",
+  "src_ip": "ip_address",
+  "owner_uid": "user_id",
+  "extension": "file_extension",
+  "src_fqdn": "domain_name",
+  "dest_fqdn": "domain_name",
+  "application_protocol": "protocol",
+  "network_direction": "NetworkDirection",
+  "transport_protocol": "protocol",
+  "requester_ip_address": "ip_address",
+  "url_domain": "domain_name",
+  "url_scheme": "protocol",
+  "sid": "sid",
+  "integrity_level": "IntegrityLevel",
+  "key": "registry_key",
+  "type": "RegistryValueType",
+  "hive": "registry_hive",
+  "family": "address_family",
+  "protocol": "protocol",
+  "local_address": "ip_address",
+  "remote_address": "ip_address",
+  "login_id": "logon_id"
+ },
  "objects": [
   {
    "name": "authentication",

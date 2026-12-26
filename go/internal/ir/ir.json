@@ -2821,23 +2821,9 @@
         "integrity_level",
         {
          "!": [
-          "map_value",
-          {
-           "!": [
-            "payload",
-            "Payload",
-            "MandatoryLabel"
-           ]
-          },
-          {
-           "S-1-16-0": "untrusted",
-           "S-1-16-12288": "high",
-           "S-1-16-16384": "system",
-           "S-1-16-4096": "low",
-           "S-1-16-8192": "medium",
-           "S-1-16-8448": "medium"
-          },
-          false
+          "payload",
+          "Payload",
+          "MandatoryLabel"
          ]
         }
        ],
@@ -5352,20 +5338,15 @@
         "md5_hash",
         {
          "!": [
-          "lower",
+          "regex1",
           {
            "!": [
-            "regex1",
-            {
-             "!": [
-              "payload",
-              "Payload",
-              "Hashes"
-             ]
-            },
-            "(?i)\\bMD5=([0-9A-Fa-f]+)"
+            "payload",
+            "Payload",
+            "Hashes"
            ]
-          }
+          },
+          "(?i)\\bMD5=([0-9A-Fa-f]+)"
          ]
         }
        ],
@@ -5373,20 +5354,15 @@
         "sha1_hash",
         {
          "!": [
-          "lower",
+          "regex1",
           {
            "!": [
-            "regex1",
-            {
-             "!": [
-              "payload",
-              "Payload",
-              "Hashes"
-             ]
-            },
-            "(?i)\\bSHA1=([0-9A-Fa-f]+)"
+            "payload",
+            "Payload",
+            "Hashes"
            ]
-          }
+          },
+          "(?i)\\bSHA1=([0-9A-Fa-f]+)"
          ]
         }
        ],
@@ -5394,20 +5370,15 @@
         "sha256_hash",
         {
          "!": [
-          "lower",
+          "regex1",
           {
            "!": [
-            "regex1",
-            {
-             "!": [
-              "payload",
-              "Payload",
-              "Hashes"
-             ]
-            },
-            "(?i)\\bSHA256=([0-9A-Fa-f]+)"
+            "payload",
+            "Payload",
+            "Hashes"
            ]
-          }
+          },
+          "(?i)\\bSHA256=([0-9A-Fa-f]+)"
          ]
         }
        ],
@@ -6267,20 +6238,15 @@
         "md5_hash",
         {
          "!": [
-          "lower",
+          "regex1",
           {
            "!": [
-            "regex1",
-            {
-             "!": [
-              "payload",
-              "Payload",
-              "Hashes"
-             ]
-            },
-            "(?i)\\bMD5=([0-9A-Fa-f]+)"
+            "payload",
+            "Payload",
+            "Hashes"
            ]
-          }
+          },
+          "(?i)\\bMD5=([0-9A-Fa-f]+)"
          ]
         }
        ],
@@ -6288,20 +6254,15 @@
         "sha1_hash",
         {
          "!": [
-          "lower",
+          "regex1",
           {
            "!": [
-            "regex1",
-            {
-             "!": [
-              "payload",
-              "Payload",
-              "Hashes"
-             ]
-            },
-            "(?i)\\bSHA1=([0-9A-Fa-f]+)"
+            "payload",
+            "Payload",
+            "Hashes"
            ]
-          }
+          },
+          "(?i)\\bSHA1=([0-9A-Fa-f]+)"
          ]
         }
        ],
@@ -6309,20 +6270,15 @@
         "sha256_hash",
         {
          "!": [
-          "lower",
+          "regex1",
           {
            "!": [
-            "regex1",
-            {
-             "!": [
-              "payload",
-              "Payload",
-              "Hashes"
-             ]
-            },
-            "(?i)\\bSHA256=([0-9A-Fa-f]+)"
+            "payload",
+            "Payload",
+            "Hashes"
            ]
-          }
+          },
+          "(?i)\\bSHA256=([0-9A-Fa-f]+)"
          ]
         }
        ]
@@ -7036,20 +6992,15 @@
         "md5_hash",
         {
          "!": [
-          "lower",
+          "regex1",
           {
            "!": [
-            "regex1",
-            {
-             "!": [
-              "payload",
-              "Payload",
-              "Hashes"
-             ]
-            },
-            "(?i)\\bMD5=([0-9A-Fa-f]+)"
+            "payload",
+            "Payload",
+            "Hashes"
            ]
-          }
+          },
+          "(?i)\\bMD5=([0-9A-Fa-f]+)"
          ]
         }
        ],
@@ -7057,20 +7008,15 @@
         "sha1_hash",
         {
          "!": [
-          "lower",
+          "regex1",
           {
            "!": [
-            "regex1",
-            {
-             "!": [
-              "payload",
-              "Payload",
-              "Hashes"
-             ]
-            },
-            "(?i)\\bSHA1=([0-9A-Fa-f]+)"
+            "payload",
+            "Payload",
+            "Hashes"
            ]
-          }
+          },
+          "(?i)\\bSHA1=([0-9A-Fa-f]+)"
          ]
         }
        ],
@@ -7078,20 +7024,15 @@
         "sha256_hash",
         {
          "!": [
-          "lower",
+          "regex1",
           {
            "!": [
-            "regex1",
-            {
-             "!": [
-              "payload",
-              "Payload",
-              "Hashes"
-             ]
-            },
-            "(?i)\\bSHA256=([0-9A-Fa-f]+)"
+            "payload",
+            "Payload",
+            "Hashes"
            ]
-          }
+          },
+          "(?i)\\bSHA256=([0-9A-Fa-f]+)"
          ]
         }
        ],
@@ -7513,20 +7454,15 @@
         "md5_hash",
         {
          "!": [
-          "lower",
+          "regex1",
           {
            "!": [
-            "regex1",
-            {
-             "!": [
-              "payload",
-              "Payload",
-              "Hashes"
-             ]
-            },
-            "(?i)\\bMD5=([0-9A-Fa-f]+)"
+            "payload",
+            "Payload",
+            "Hashes"
            ]
-          }
+          },
+          "(?i)\\bMD5=([0-9A-Fa-f]+)"
          ]
         }
        ],
@@ -7534,20 +7470,15 @@
         "sha1_hash",
         {
          "!": [
-          "lower",
+          "regex1",
           {
            "!": [
-            "regex1",
-            {
-             "!": [
-              "payload",
-              "Payload",
-              "Hashes"
-             ]
-            },
-            "(?i)\\bSHA1=([0-9A-Fa-f]+)"
+            "payload",
+            "Payload",
+            "Hashes"
            ]
-          }
+          },
+          "(?i)\\bSHA1=([0-9A-Fa-f]+)"
          ]
         }
        ],
@@ -7555,20 +7486,15 @@
         "sha256_hash",
         {
          "!": [
-          "lower",
+          "regex1",
           {
            "!": [
-            "regex1",
-            {
-             "!": [
-              "payload",
-              "Payload",
-              "Hashes"
-             ]
-            },
-            "(?i)\\bSHA256=([0-9A-Fa-f]+)"
+            "payload",
+            "Payload",
+            "Hashes"
            ]
-          }
+          },
+          "(?i)\\bSHA256=([0-9A-Fa-f]+)"
          ]
         }
        ],
@@ -7880,12 +7806,7 @@
        ],
        [
         "sha1_hash",
-        {
-         "!": [
-          "lower",
-          "SHA1"
-         ]
-        }
+        "SHA1"
        ]
       ],
       "keep": [
@@ -8664,14 +8585,9 @@
         "md5_hash",
         {
          "!": [
-          "lower",
-          {
-           "!": [
-            "payload",
-            "Record",
-            "md5_hash"
-           ]
-          }
+          "payload",
+          "Record",
+          "md5_hash"
          ]
         }
        ],
@@ -8679,14 +8595,9 @@
         "sha1_hash",
         {
          "!": [
-          "lower",
-          {
-           "!": [
-            "payload",
-            "Record",
-            "sha1_hash"
-           ]
-          }
+          "payload",
+          "Record",
+          "sha1_hash"
          ]
         }
        ],
@@ -8694,14 +8605,9 @@
         "sha256_hash",
         {
          "!": [
-          "lower",
-          {
-           "!": [
-            "payload",
-            "Record",
-            "sha256_hash"
-           ]
-          }
+          "payload",
+          "Record",
+          "sha256_hash"
          ]
         }
        ],
@@ -9032,14 +8938,9 @@
         "md5_hash",
         {
          "!": [
-          "lower",
-          {
-           "!": [
-            "payload",
-            "Record",
-            "md5_hash"
-           ]
-          }
+          "payload",
+          "Record",
+          "md5_hash"
          ]
         }
        ],
@@ -9047,14 +8948,9 @@
         "sha1_hash",
         {
          "!": [
-          "lower",
-          {
-           "!": [
-            "payload",
-            "Record",
-            "sha1_hash"
-           ]
-          }
+          "payload",
+          "Record",
+          "sha1_hash"
          ]
         }
        ],
@@ -9062,14 +8958,9 @@
         "sha256_hash",
         {
          "!": [
-          "lower",
-          {
-           "!": [
-            "payload",
-            "Record",
-            "sha256_hash"
-           ]
-          }
+          "payload",
+          "Record",
+          "sha256_hash"
          ]
         }
        ],
@@ -9396,14 +9287,9 @@
         "md5_hash",
         {
          "!": [
-          "lower",
-          {
-           "!": [
-            "payload",
-            "Record",
-            "md5_hash"
-           ]
-          }
+          "payload",
+          "Record",
+          "md5_hash"
          ]
         }
        ],
@@ -9411,14 +9297,9 @@
         "sha1_hash",
         {
          "!": [
-          "lower",
-          {
-           "!": [
-            "payload",
-            "Record",
-            "sha1_hash"
-           ]
-          }
+          "payload",
+          "Record",
+          "sha1_hash"
          ]
         }
        ],
@@ -9426,14 +9307,9 @@
         "sha256_hash",
         {
          "!": [
-          "lower",
-          {
-           "!": [
-            "payload",
-            "Record",
-            "sha256_hash"
-           ]
-          }
+          "payload",
+          "Record",
+          "sha256_hash"
          ]
         }
        ],
@@ -9760,14 +9636,9 @@
         "md5_hash",
         {
          "!": [
-          "lower",
-          {
-           "!": [
-            "payload",
-            "Record",
-            "md5_hash"
-           ]
-          }
+          "payload",
+          "Record",
+          "md5_hash"
          ]
         }
        ],
@@ -9775,14 +9646,9 @@
         "sha1_hash",
         {
          "!": [
-          "lower",
-          {
-           "!": [
-            "payload",
-            "Record",
-            "sha1_hash"
-           ]
-          }
+          "payload",
+          "Record",
+          "sha1_hash"
          ]
         }
        ],
@@ -9790,14 +9656,9 @@
         "sha256_hash",
         {
          "!": [
-          "lower",
-          {
-           "!": [
-            "payload",
-            "Record",
-            "sha256_hash"
-           ]
-          }
+          "payload",
+          "Record",
+          "sha256_hash"
          ]
         }
        ],
@@ -16850,14 +16711,9 @@
         "sha256_hash",
         {
          "!": [
-          "lower",
-          {
-           "!": [
-            "payload",
-            "Record",
-            "sha256_hash"
-           ]
-          }
+          "payload",
+          "Record",
+          "sha256_hash"
          ]
         }
        ],
@@ -17200,14 +17056,9 @@
         "sha256_hash",
         {
          "!": [
-          "lower",
-          {
-           "!": [
-            "payload",
-            "Record",
-            "sha256_hash"
-           ]
-          }
+          "payload",
+          "Record",
+          "sha256_hash"
          ]
         }
        ],
@@ -20496,30 +20347,15 @@
        ],
        [
         "md5_hash",
-        {
-         "!": [
-          "lower",
-          "md5"
-         ]
-        }
+        "md5"
        ],
        [
         "sha1_hash",
-        {
-         "!": [
-          "lower",
-          "sha1"
-         ]
-        }
+        "sha1"
        ],
        [
         "sha256_hash",
-        {
-         "!": [
-          "lower",
-          "sha256"
-         ]
-        }
+        "sha256"
        ]
       ],
       "keep": [
@@ -20998,12 +20834,7 @@
       "props": [
        [
         "sha256_hash",
-        {
-         "!": [
-          "lower",
-          "fingerprint"
-         ]
-        }
+        "fingerprint"
        ]
       ],
       "keep": [

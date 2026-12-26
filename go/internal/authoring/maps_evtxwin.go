@@ -18,12 +18,6 @@ var loginTypeTable = map[string]string{
 	"2": "interactive", "3": "remote", "10": "rdp",
 }
 
-// integrityTable: S-1-16-<RID> mandatory-label SID → CAR integrity_level.
-var integrityTable = map[string]string{
-	"S-1-16-0": "untrusted", "S-1-16-4096": "low", "S-1-16-8192": "medium",
-	"S-1-16-8448": "medium", "S-1-16-12288": "high", "S-1-16-16384": "system",
-}
-
 // ltAction: 4624 action — LogonType 7 = unlock, else login.
 func ltAction() Src {
 	return First(MapValue(evP("LogonType"), map[string]string{"7": "unlock"}, false),
@@ -171,7 +165,7 @@ func init() {
 					{"user", UserCanon(First(evP("TargetUserName"), evP("SubjectUserName")))},
 					{"sid", First(Regex1(evP("TargetUserSid"), `^(?!S-1-0-0$)(S-.+)$`),
 						evP("SubjectUserSid"))},
-					{"integrity_level", MapValue(evP("MandatoryLabel"), integrityTable, false)},
+					{"integrity_level", evP("MandatoryLabel")},
 					{"hostname", HostLabel("Computer")},
 				},
 				Keep: []string{"EventId", "EventRecordId", "Channel", "Computer",

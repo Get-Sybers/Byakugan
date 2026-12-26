@@ -41,6 +41,7 @@ classes:
           hostname appended with the domain.
         examples:
         - value: HOST1.EXAMPLE_DOMAIN.COM
+        range: domain_name
         annotations:
           ecs_field: host.hostname
           ecs_fallback: true
@@ -79,6 +80,7 @@ classes:
           hex notation, without the 0x prefix.
         examples:
         - value: 5eb63bbbe01eeed093cb22bb8f5acdc3
+        range: md5
         annotations:
           ecs_field: file.hash.md5
           ecs_also: related.hash
@@ -87,6 +89,7 @@ classes:
         description: The SHA1 hash of the contents of the file located at `image_path`.
         examples:
         - value: 2aae6c35c94fcfb415dbe95f408b9ce91ee846ed
+        range: sha1
         annotations:
           ecs_field: file.hash.sha1
           ecs_also: related.hash
@@ -95,6 +98,7 @@ classes:
         description: The SHA256 hash of the contents of the file located at `image_path`.
         examples:
         - value: 68e656b251e67e8358bef8483ab0d51c6619f3e7a1a9f0e75838d41ff368f728
+        range: sha256
         annotations:
           ecs_field: file.hash.sha256
           ecs_also: related.hash

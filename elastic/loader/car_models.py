@@ -69,6 +69,95 @@ class LinkMLMeta(RootModel):
 
 linkml_meta = None
 
+class RegistryHive(str, Enum):
+    """
+    The hives of a registry, by the short names that most tools write.
+    """
+    HKLM = "HKLM"
+    """
+    The machine's.
+    """
+    HKU = "HKU"
+    """
+    Every user's, by SID.
+    """
+    HKCU = "HKCU"
+    """
+    The user's who reads it.
+    """
+    HKCR = "HKCR"
+    """
+    File types and COM classes.
+    """
+    HKCC = "HKCC"
+    """
+    The current hardware profile.
+    """
+
+
+class RegistryValueType(str, Enum):
+    """
+    The type of a registry value, by the name of its constant. The aliases are RECmd's.
+    """
+    REG_NONE = "REG_NONE"
+    REG_SZ = "REG_SZ"
+    REG_EXPAND_SZ = "REG_EXPAND_SZ"
+    REG_BINARY = "REG_BINARY"
+    REG_DWORD = "REG_DWORD"
+    REG_DWORD_BIG_ENDIAN = "REG_DWORD_BIG_ENDIAN"
+    REG_LINK = "REG_LINK"
+    REG_MULTI_SZ = "REG_MULTI_SZ"
+    REG_RESOURCE_LIST = "REG_RESOURCE_LIST"
+    REG_FULL_RESOURCE_DESCRIPTOR = "REG_FULL_RESOURCE_DESCRIPTOR"
+    REG_RESOURCE_REQUIREMENTS_LIST = "REG_RESOURCE_REQUIREMENTS_LIST"
+    REG_QWORD = "REG_QWORD"
+
+
+class IntegrityLevel(str, Enum):
+    """
+    How far Windows trusts a process. The aliases are the SIDs of its mandatory label.
+    """
+    untrusted = "untrusted"
+    low = "low"
+    medium = "medium"
+    high = "high"
+    system = "system"
+
+
+class NetworkDirection(str, Enum):
+    """
+    Which way a flow goes, as ECS has it, seen from a host or from the edge of a network.
+    """
+    ingress = "ingress"
+    """
+    Into the host.
+    """
+    egress = "egress"
+    """
+    Out of the host.
+    """
+    inbound = "inbound"
+    """
+    Into the network.
+    """
+    outbound = "outbound"
+    """
+    Out of the network.
+    """
+    internal = "internal"
+    """
+    Between two hosts inside the network.
+    """
+    external = "external"
+    """
+    Between two hosts outside the network.
+    """
+    unknown = "unknown"
+    """
+    The source could not tell.
+    """
+
+
 class LinkConfidence(str, Enum):
     """
     How a row was tied to its owning process.
@@ -612,7 +701,7 @@ class Flow(CarRow):
     application_protocol: Optional[str] = Field(default=None, description="""Name of the layer 7 protocol contained within the flow.""")
     in_bytes: Optional[int] = Field(default=None, description="""Integer value of total number of bytes received.""")
     out_bytes: Optional[int] = Field(default=None, description="""Integer value of total number of bytes sent.""")
-    network_direction: Optional[str] = Field(default=None, description="""Direction of the original of the flow initiator, relative to network perimiter.""")
+    network_direction: Optional[NetworkDirection] = Field(default=None, description="""Direction of the original of the flow initiator, relative to network perimiter.""")
     tcp_flags: Optional[str] = Field(default=None, description="""flags turned on in the TCP header.""")
     transport_protocol: Optional[str] = Field(default=None, description="""Layer 4 protocol contained within the flow.""")
     uid: Optional[str] = Field(default=None, description="""User ID or SID of the flow-handling entity.""")
@@ -712,7 +801,7 @@ class Process(CarRow):
     sid: Optional[str] = Field(default=None, description="""The Windows security identifier of the `user` token that the process is running under.""")
     signer: Optional[str] = Field(default=None, description="""The name of the company that signed the file.""")
     user: Optional[str] = Field(default=None, description="""The user token that process was created with. May be a local, domain or SYSTEM user. Formatted with \"<DOMAIN>\\<USER>\". Individual threads in the process may gain more privilege or change tokens, so the active token in any thread is not necessarily the one the process was created under.""")
-    integrity_level: Optional[str] = Field(default=None, description="""The Windows integrity level associated with the process. MUST be one of low, medium, high, or system.""")
+    integrity_level: Optional[IntegrityLevel] = Field(default=None, description="""The Windows integrity level associated with the process.""")
     parent_command_line: Optional[str] = Field(default=None, description="""All of the arguments passed to the parent process upon execution.""")
     current_working_directory: Optional[str] = Field(default=None, description="""The absolute path to the current working directory of the process.""")
     env_vars: Optional[str] = Field(default=None, description="""The environment variables within a process's memory space, as a string.""")
@@ -747,7 +836,7 @@ class Registry(CarRow):
     key: Optional[str] = Field(default=None, description="""The registry key of the event. Similar to a folder in a traditional file system.""")
     value: Optional[str] = Field(default=None, description="""The descriptive name for the data being stored.""")
     data: Optional[str] = Field(default=None, description="""The content of `value`, typically a text string.""")
-    type: Optional[str] = Field(default=None, description="""The type of data being stored in `value`. Types include binary data, 32 bit numbers, strings, etc.""")
+    type: Optional[RegistryValueType] = Field(default=None, description="""The type of data being stored in `value`. Types include binary data, 32 bit numbers, strings, etc.""")
     hive: Optional[str] = Field(default=None, description="""The logical group of keys, subkeys, and values in the registry.""")
     image_path: Optional[str] = Field(default=None, description="""Inherited from the [process](https://car.mitre.org/data_model/process) that made the registry access.""")
     pid: Optional[int] = Field(default=None, description="""Inherited from the [process](https://car.mitre.org/data_model/process) that made the registry access.""")

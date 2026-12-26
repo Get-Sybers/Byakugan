@@ -15,7 +15,9 @@
 // types.go has the same classes as Go types, for a program that handles rows: a
 // struct for each, and constants for each closed set of values. A column holds
 // one kind of value, whatever the source of a row wrote: a process id is a
-// number, and an address, which can be too large for one, is a text.
+// number, and an address, which can be too large for one, is a text. Where the
+// texts of a column have one form, such as a hash in small letters, Written gives
+// it to a value.
 //
 // It is a package of the engine's module, github.com/Get-Sybers/Byakugan/go,
 // which has no dependencies: importing it brings in nothing else.

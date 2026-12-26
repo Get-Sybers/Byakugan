@@ -1,0 +1,12 @@
+# RECmd's name for REG_SZ. A row has the name of the constant, whichever tool read the hive.
+timestamp: '2024-06-01T00:00:00Z'
+car_action: add
+guid: registry-1
+source_artefact: recmd_batch
+source_host: HOST1
+native: {}
+key: HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run
+value: Updater
+data: C:\updater.exe
+type: RegSz
+car_object: registry

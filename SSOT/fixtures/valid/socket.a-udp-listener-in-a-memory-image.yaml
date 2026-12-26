@@ -1,5 +1,5 @@
-# A UDP socket from a memory image. It has no peer, which Windows writes as `*`: the column is
-# text, and Elasticsearch's address field, where it goes, cannot hold it (rules.coercion).
+# A UDP socket from a memory image. It has no peer, which Windows writes as `*`. That is no address,
+# so the column is empty, and what the image said is kept in the native record.
 timestamp: '2024-06-01T00:00:07Z'
 car_action: listen
 guid: socket-udp-53
@@ -7,13 +7,14 @@ owning_guid: proc-fffff8a000002080
 link_confidence: definitive
 source_artefact: memory/windows.anamnesis.network
 source_host: IMG-7
-native: {}
+native:
+  unconverted:
+    remote_address: '*'
 pid: 200
 success: true
 family: AF_INET
-protocol: UDP
+protocol: udp
 local_address: 0.0.0.0
 local_port: 53
 remote_port: 0
-remote_address: '*'
 car_object: socket

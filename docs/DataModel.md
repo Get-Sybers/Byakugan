@@ -81,6 +81,16 @@ process id, leaves its column empty and is kept as it was in
 `native.unconverted`, by column. A row's identity is made before the conversion,
 from what the source wrote, so no `guid` depends on it.
 
+Sources differ in how they write a text too. Sysmon has a hash in capital letters and
+Plaso in small ones, Plaso writes `HKEY_LOCAL_MACHINE` and Sysmon `HKLM`, RECmd
+`RegSz` where others write `REG_SZ`. A field whose values have one form names it as its
+`range`, and the engine writes them so in the same step. The forms are in one place,
+[`SSOT/model/car/types.yaml`](../SSOT/model/car/types.yaml): hashes, addresses, SIDs,
+logon ids, MAC addresses, volume ids and device serials, registry keys, hives and value
+types, names in the DNS, protocols, address families, file extensions, integrity levels
+and the direction of a flow. The Elastic loader, the STIX export and the import of
+indicators go by the same file.
+
 ## The stored header
 
 The stored header (`SSOT/model/car/header.yaml`, from which the engine's is

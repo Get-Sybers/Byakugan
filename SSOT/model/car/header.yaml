@@ -30,11 +30,7 @@ default_prefix: car
 default_range: string
 imports:
 - linkml:types
-types:
-  ip_address:
-    description: An IPv4 or IPv6 address, as text.
-    typeof: string
-    base: str
+- types
 classes:
   Any:
     class_uri: linkml:Any
@@ -99,6 +95,7 @@ classes:
       volume_guid:
         description: 'The volume''s own identity (`\\?\Volume{GUID}`), lifted from the record: a join
           key across sources of one disk.'
+        range: volume_id
         annotations:
           ecs_field: car.volume_guid
           es_type: keyword
@@ -110,11 +107,12 @@ classes:
       mac_address:
         description: 'A hardware MAC address, written in the record or recovered from a version-1 GUID:
           a join key across devices.'
+        range: mac_address
         annotations:
           ecs_field: car.mac_address
           es_type: keyword
           ecs_note: a hardware MAC (literal xx:xx:xx:xx:xx:xx, or the NIC MAC recovered from a version-1
-            GUID node — a DLT birth-droid) — the third non-MITRE header field (B3), ':'-lower. ECS's mac
+            GUID node — a DLT birth-droid) — the third non-MITRE header field (B3). ECS's mac
             fields are role-specific (source.mac / destination.mac / host.mac); this is a cross-object
             device-linkage key not tied to one role, so it homes at the custom car.mac_address. A per-object
             projection to the role-appropriate ECS mac field is a later refinement.
@@ -122,11 +120,12 @@ classes:
       device_serial:
         description: 'A USB device''s serial number, from its device-instance path: the key that ties
           the records of one physical device together.'
+        range: serial_number
         annotations:
           ecs_field: car.device_serial
           es_type: keyword
           ecs_note: a USB device serial (the USBSTOR iSerialNumber from a device-instance path) — the
-            fourth non-MITRE header field (B3), UPPER-folded. ECS has no device-serial field, so it homes
+            fourth non-MITRE header field (B3). ECS has no device-serial field, so it homes
             at the custom car.device_serial; it is the physical-device join key tying USBSTOR ↔ setupapi
             ↔ DeviceClasses ↔ MountedDevices ↔ EMDMgmt rows that name the same stick.
           stix_native: true

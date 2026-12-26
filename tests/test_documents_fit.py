@@ -15,12 +15,17 @@ import ipaddress
 import json
 import os
 
+import yaml
+
 import port_sources
 from SSOT.utils import tree
 from elastic.loader import projection
 
 COMPONENTS = os.path.join(tree.REPO, "elastic", "elasticsearch", "templates", "component")
-GOOD = {"date": "2024-01-01T00:00:00Z", "ip": "10.0.0.1", "long": 7, "boolean": True}
+GOOD = {"date": "2024-01-01T00:00:00Z", "long": 7, "boolean": True}
+with open(os.path.join(tree.REPO, "SSOT", "fixtures", "forms.yaml"), encoding="utf-8") as _fh:
+    # a value of each form, as it is written
+    WRITTEN = {form: next(written for _, written in pairs if written) for form, pairs in yaml.safe_load(_fh).items()}
 
 
 def _flat(properties: dict, at: str = "") -> dict[str, dict]:
@@ -95,23 +100,27 @@ def _row(obj: str, **fields) -> dict:
             "source_host": "H", "source_artefact": "a", "native": {"k": 1}, **fields, "car_object": obj}
 
 
-def _fields(obj: str) -> list[tuple[str, str, bool]]:
-    """(field, the type of where its value goes, whether it is a fallback) of an object."""
+def _fields(obj: str, fallbacks: bool = False) -> dict[str, object]:
+    """{field: a value it takes} of an object, or of its fallbacks alone."""
     types = tree.projection_types()
-    return [(f["car"], f["type"] if f.get("native") else types.get(f["ecs"], {}).get("type", "keyword"), bool(f.get("fallback")))
-            for f in tree.projection_objects()[obj]["fields"]]
+    return {f["car"]: WRITTEN[f["form"]] if "form" in f else
+            GOOD.get(f["type"] if f.get("native") else types.get(f["ecs"], {}).get("type"), f"{f['car']}-value")
+            for f in tree.projection_objects()[obj]["fields"] if f.get("fallback") or not fallbacks}
+
+
+def _refuses_a_star(field: str, value) -> bool:
+    return value in GOOD.values() if tree.form_of(field) is None else tree.as_written(tree.form_of(field), "*") is None
 
 
 def test_a_row_with_every_field_filled_is_taken():
     for obj in tree.objects():
-        every = {field: GOOD.get(es_type, f"{field}-value") for field, es_type, _ in _fields(obj)}
-        assert refusals(obj, _document(_row(obj, **every))) == [], obj
+        assert refusals(obj, _document(_row(obj, **_fields(obj)))) == [], obj
 
 
 def test_a_field_that_shares_its_home_is_taken_with_the_owner_and_without():
     shared = 0
     for obj in tree.objects():
-        only = {field: GOOD.get(es_type, f"{field}-value") for field, es_type, fallback in _fields(obj) if fallback}
+        only = _fields(obj, fallbacks=True)
         shared += len(only)
         doc = _document(_row(obj, **only))
         assert refusals(obj, doc) == [], obj
@@ -120,16 +129,16 @@ def test_a_field_that_shares_its_home_is_taken_with_the_owner_and_without():
     assert shared >= 15
 
 
-def test_a_value_its_type_cannot_hold_does_not_cost_the_row():
+def test_a_value_its_field_cannot_hold_does_not_cost_the_row():
     typed = 0
     for obj in tree.objects():
-        odd = {field: "*" for field, es_type, _ in _fields(obj) if es_type in GOOD}
+        odd = {field: "*" for field, value in _fields(obj).items() if _refuses_a_star(field, value)}
         typed += len(odd)
         doc = _document(_row(obj, **odd))
         assert refusals(obj, doc) == [], obj
         kept = {**doc["car"].get("unconverted", {}), **doc["car"].get(obj, {})}
         assert {field: kept[field] for field in odd} == odd, obj
-    assert typed >= 40
+    assert typed >= 60
 
 
 def test_every_row_the_engine_builds_is_taken(tmp_path):

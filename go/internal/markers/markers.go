@@ -100,8 +100,7 @@ func Resolve(spec pyjson.Value, rec *record.Record) (pyjson.Value, error) {
 			base = b.(string)
 		}
 		_, e := ntSplitExt(base)
-		e = strings.ToLower(strings.TrimLeft(e, "."))
-		if e == "" {
+		if e == "" || strings.Trim(e, ".") == "" {
 			return nil, nil
 		}
 		return e, nil
@@ -149,7 +148,6 @@ func Resolve(spec pyjson.Value, rec *record.Record) (pyjson.Value, error) {
 		if i := strings.Index(s, "/"); i >= 0 { // strip any URL path
 			s = s[:i]
 		}
-		s = strings.ToLower(s)
 		if s == "" {
 			return nil, nil
 		}

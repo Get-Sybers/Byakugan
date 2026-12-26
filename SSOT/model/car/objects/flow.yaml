@@ -40,6 +40,7 @@ classes:
           the domain.
         examples:
         - value: HOST1.EXAMPLE_DOMAIN.COM
+        range: domain_name
         annotations:
           ecs_field: host.hostname
           ecs_fallback: true
@@ -76,7 +77,7 @@ classes:
       dest_port:
         description: The destination port of the flow.
         examples:
-        - value: 192.168.1.5
+        - value: '443'
         range: integer
         annotations:
           ecs_field: destination.port
@@ -101,7 +102,7 @@ classes:
       start_time:
         description: The starting time date stamp, in UTC, of the flow data.
         examples:
-        - value: 05/14/2015 11:59:59 PM
+        - value: '2015-05-14T23:59:59Z'
         annotations:
           ecs_field: event.start
           es_type: date
@@ -109,7 +110,7 @@ classes:
       end_time:
         description: The datetime stamp, in UTC, when the flow ended.
         examples:
-        - value: 05/15/2015 03:59:53.176 AM
+        - value: '2015-05-15T03:59:53.176Z'
         annotations:
           ecs_field: event.end
           es_type: date
@@ -179,10 +180,12 @@ classes:
         description: The fully qualified domain name that corresponds to `src_ip`.
         examples:
         - value: src_domain.example.com
+        range: domain_name
         annotations:
           ecs_field: source.domain
           ecs_also: related.hosts
-          stix_native: true
+          stix_path: network-traffic:src_ref.value
+          stix_fallback: true
       src_hostname:
         description: The hostname that corresponds to `src_ip`.
         examples:
@@ -198,10 +201,12 @@ classes:
         description: The fully qualified domain name that corresponds to `dest_ip`.
         examples:
         - value: dest_example.example.com
+        range: domain_name
         annotations:
           ecs_field: destination.domain
           ecs_also: related.hosts
-          stix_native: true
+          stix_path: network-traffic:dst_ref.value
+          stix_fallback: true
       dest_hostname:
         description: The hostname that corresponds to `dest_ip`.
         examples:
@@ -215,9 +220,9 @@ classes:
         description: Name of the layer 7 protocol contained within the flow.
         examples:
         - value: HTTP
+        range: protocol
         annotations:
           ecs_field: network.protocol
-          ecs_note: lower-case per ECS (HTTP -> http).
           stix_path: network-traffic:protocols[1]
       in_bytes:
         description: Integer value of total number of bytes received.
@@ -241,11 +246,10 @@ classes:
       network_direction:
         description: Direction of the original of the flow initiator, relative to network perimiter.
         examples:
-        - value: in (flow originated outside the network and was directed into it)
+        - value: in
+        range: NetworkDirection
         annotations:
           ecs_field: network.direction
-          ecs_note: ECS vocabulary — CAR "in" -> inbound, "out" -> outbound; other values verbatim (internal,
-            external, unknown).
           stix_native: true
       tcp_flags:
         description: flags turned on in the TCP header.
@@ -260,14 +264,15 @@ classes:
         description: Layer 4 protocol contained within the flow.
         examples:
         - value: TCP
+        range: protocol
         annotations:
           ecs_field: network.transport
-          ecs_note: lower-case per ECS (TCP -> tcp).
           stix_path: network-traffic:protocols[0]
       uid:
         description: User ID or SID of the flow-handling entity.
         examples:
         - value: S-1-5-18
+        range: user_id
         annotations:
           ecs_field: user.id
           stix_native: true

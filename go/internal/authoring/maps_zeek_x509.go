@@ -16,7 +16,7 @@ func init() {
 				Guid:   GuidField("fingerprint"),
 				Props: []Prop{
 					// LOWERCASE: one hash format across sources
-					{"sha256_hash", Lower("fingerprint")},
+					{"sha256_hash", "fingerprint"},
 				},
 				Keep: []string{
 					"fingerprint", "certificate.subject", "certificate.issuer",

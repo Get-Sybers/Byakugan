@@ -85,17 +85,16 @@ def _path(text: str) -> str:
     (PROCESS, "          stix_time: created_time\n", "          stix_time: created\n",
      ["Process: the action create has a `stix_time` that is not a time of a process: created"]),
     ("relationships/rows.yaml", "          stix_value: 100\n", "",
-     ["Relationship.confidence: relationship:confidence holds a whole number, and the column does not",
-      "RelationshipConfidence: every value has a `stix_value`, or none has"]),
+     ["Relationship.confidence: relationship:confidence holds a whole number, and the column does not"]),
     ("car/objects/socket.yaml", "          ecs_event_type: start\n          stix_value: true\n", "          ecs_event_type: start\n          stix_value: 1\n",
      ["Socket.car_action: network-traffic:extensions.socket-ext.is_listening holds a truth value, and the column does not"]),
     # what the schema cannot say has its own file, and it holds nothing that is not used
     (CONVENTIONS, "  parent_ref: {to: process}\n", "  parent_ref: {to: process}\n  child_refs: {to: process}\n",
      [f"{CONVENTIONS}: `references` has child_refs, which no path follows"]),
     (CONVENTIONS, "roles: [target_guid, ", "roles: [target_guid, gid, ", [f"{CONVENTIONS}: `roles` has gid, which no path starts at"]),
-    (CONVENTIONS, "  version: 8", "  version: 9",
-     [f"{CONVENTIONS}: the contract is version 9, and the extension's schema is version 8.0.0",
-      f"{CONVENTIONS}: version 9 of the contract has no change log, stix/changelog/v9.md"]),
+    (CONVENTIONS, "  version: 9", "  version: 10",
+     [f"{CONVENTIONS}: the contract is version 10, and the extension's schema is version 9.0.0",
+      f"{CONVENTIONS}: version 10 of the contract has no change log, stix/changelog/v10.md"]),
 ])
 def test_a_mistake_is_found_and_named(tmp_path, module, old, new, found):
     assert _broken_copy(tmp_path, module, old, new) == found
@@ -122,7 +121,7 @@ def test_the_standard_says_what_a_property_holds():
     assert std.property("file", ("ctime",)) == {"kind": "timestamp"} == std.property("x-car-inferred-node", ("created",))
     assert std.property("process", ("extensions", "windows-process-ext", "integrity_level")) == {
         "kind": "word", "words": ["low", "medium", "high", "system"]}
-    assert std.property("network-traffic", ("extensions", "http-request-ext", "request_header", "Any-Header")) == {"kind": "text"}
+    assert std.property("network-traffic", ("extensions", "http-request-ext", "request_header", "Any-Header")) == {"kind": "texts"}
     assert std.property("email-message", ("body",)) == {"kind": "text"}       # in one of the two shapes a message has
     assert std.property("file", ("x_car_path",)) == {"kind": "ours"} == std.property("x-car-thread", ("src_tid",))
     assert std.property("process", ("src_tid",)) is None
@@ -132,7 +131,7 @@ def test_the_standard_says_what_a_property_holds():
 def test_the_exporter_is_given_every_column_of_the_schema():
     """Each column of the header and each field is in the projection where the schema says, or says it has no home."""
     model, doc = _model(), tree.stix_projection()
-    assert doc["contract"] == {"name": "car-stix-projection", "version": 8} and list(doc["objects"]) == list(model.objects)
+    assert doc["contract"] == {"name": "car-stix-projection", "version": 9} and list(doc["objects"]) == list(model.objects)
 
     def columns(spec: dict):
         for field in spec["fields"]:
@@ -151,7 +150,7 @@ def test_the_exporter_is_given_every_column_of_the_schema():
         # `car_action` has a home of its own on two objects, and the header's on every one
         assert given == set(ann) - native, obj
         homed += len(set(model.fields(obj)) - native - set(model.header))
-    assert homed == 138 and sum(len(model.fields(o)) for o in model.objects) == 219
+    assert homed == 140 and sum(len(model.fields(o)) for o in model.objects) == 219
 
 
 def test_the_schemas_types_are_what_the_rows_become():

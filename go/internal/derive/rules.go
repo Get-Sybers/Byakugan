@@ -2,9 +2,10 @@ package derive
 
 import (
 	"fmt"
-	"strings"
+	"slices"
 	"sync"
 
+	"github.com/Get-Sybers/Byakugan/go/internal/carmodel"
 	"github.com/Get-Sybers/Byakugan/go/internal/event"
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
 	"github.com/Get-Sybers/Byakugan/go/internal/pyre"
@@ -17,39 +18,43 @@ import (
 // account SID.
 type identity struct {
 	name       string
-	content    bool           // a content identity mints content nodes
-	node       pyjson.Value   // the kind of node it mints
-	fields     []string       // the fields that carry it, strongest first
-	accept     []*pyre.Regexp // a value must match one of these; none means any
-	normalize  string         // "lower", "upper" or neither
-	properties []string       // context a content node collects
-	guidForm   string         // the guid a missing node would carry
+	content    bool             // a content identity mints content nodes
+	node       pyjson.Value     // the kind of node it mints
+	fields     []string         // the fields that carry it, strongest first
+	forms      []*carmodel.Form // how it is written: a value is of one of these; none means as it is
+	accept     []*pyre.Regexp   // a value in its form must match one of these; none means any
+	properties []string         // context a content node collects
+	guidForm   string           // the guid a missing node would carry
 }
 
-// accepts is the identity's gate: a null or well-known value never joins.
-func (id *identity) accepts(v pyjson.Value) bool {
-	if len(id.accept) == 0 {
-		return true
-	}
-	s := record.Strip(record.PyStr(v))
-	for _, rx := range id.accept {
-		if rx.MatchesAtStart(s) {
-			return true
+// value is v as the identity has it, in the form two of its values are compared
+// in. ok is false for one it does not take: a null or well-known value never
+// joins.
+func (id *identity) value(v pyjson.Value) (s string, ok bool) {
+	s = record.Strip(record.PyStr(v))
+	if len(id.forms) > 0 {
+		if s, ok = id.written(s); !ok {
+			return "", false
 		}
 	}
-	return false
+	if len(id.accept) == 0 {
+		return s, true
+	}
+	for _, rx := range id.accept {
+		if rx.MatchesAtStart(s) {
+			return s, true
+		}
+	}
+	return "", false
 }
 
-// normalized is the form two values of the identity are compared in.
-func (id *identity) normalized(v pyjson.Value) string {
-	s := record.Strip(record.PyStr(v))
-	switch id.normalize {
-	case "lower":
-		return strings.ToLower(s)
-	case "upper":
-		return strings.ToUpper(s)
+func (id *identity) written(s string) (string, bool) {
+	for _, form := range id.forms {
+		if in, ok := form.Written(s); ok {
+			return in, true
+		}
 	}
-	return s
+	return "", false
 }
 
 // linkRule joins two observed records on an identity (derived.links).
@@ -154,6 +159,10 @@ func parse() (*ruleSet, error) {
 	if derived == nil {
 		return nil, fmt.Errorf("derive: the rules have no derived block")
 	}
+	model, err := carmodel.Load()
+	if err != nil {
+		return nil, err
+	}
 	rs := &ruleSet{}
 	byName := map[string]*identity{}
 	idents, _ := get(derived, "identities").(*pyjson.Object)
@@ -166,8 +175,16 @@ func parse() (*ruleSet, error) {
 			return nil, fmt.Errorf("derive: identity %s is not an object", name)
 		}
 		id := &identity{name: name, content: str(spec, "kind") == "content", node: get(spec, "node"),
-			fields: strs(get(spec, "fields")), normalize: str(spec, "normalize"),
-			properties: strs(get(spec, "properties")), guidForm: str(spec, "guid_form")}
+			fields: strs(get(spec, "fields")), properties: strs(get(spec, "properties")), guidForm: str(spec, "guid_form")}
+		if name := str(spec, "value"); name != "" {
+			id.forms = append(id.forms, model.Form(name))
+		}
+		for _, field := range id.fields {
+			id.forms = append(id.forms, model.FormOf(field))
+		}
+		if slices.Contains(id.forms, nil) {
+			return nil, fmt.Errorf("derive: identity %s: the model does not say how it is written", name)
+		}
 		for _, p := range strs(get(spec, "accept")) {
 			rx, err := pyre.Compile(p)
 			if err != nil {
