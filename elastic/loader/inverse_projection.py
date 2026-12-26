@@ -1,108 +1,16 @@
-"""The ECS->CAR inverse projector: `elastic.loader.projection`'s companion,
-used only by `byakugan timeline --elastic` (epic #99 phase 5).
+"""The way back: a document of `logs-car.*` as the timeline entry that its row makes (`byakugan timeline --elastic`).
 
-`elastic.loader.projection` turns a CAR row into an Elasticsearch document.
-This module undoes exactly that move — a `logs-car.<object>-*` / `logs-car.rel-*`
-document (an ES hit's `_source`) back into the SAME shape
-`go/internal/timeline`'s own `_object_entries` / `_edge_entries` already
-build from the local materialised JSONL tree directly — so a timeline built from
-Elastic and a timeline built locally are the same rows, ordered and filtered
-by the SAME code (`build_timeline`'s --host/--after/--before, `_sort_key`,
-`write_jsonl`), regardless of which tier answered the query.
-
-    invert_object(doc)         a logs-car.<object>-* _source -> the OBJECT
-                                timeline entry: {timestamp, kind: "object",
-                                object, <car field>: value, ..., native: {...}}
-    invert_relationship(doc)   a logs-car.rel-* _source -> the RELATIONSHIP
-                                timeline entry: {timestamp, kind: "relationship",
-                                source_host, relationship, source_object,
-                                source_guid, target_object, target_guid,
-                                confidence, method}
-
-Mechanically derived, every time, from `elastic.loader.projection.load_contract()`
-— the SAME compiled contract `project_event`/`project_relationship` read —
-never a second, hand-written field table:
-
-  - every `ecs:` / `also:` / `native: true` home in objects/<object>.yml is
-    walked BACKWARDS to its CAR field name (`plan["groups"]`/`plan["natives"]`,
-    the exact structures `_apply_object_fields` itself walks forwards);
-  - the header's projection (generated from the schema's header) is inverted
-    the same way for the 6 columns it maps generically (car_action, source_artefact, source_host,
-    volume_guid, mac_address, device_serial); guid/owning_guid/link_confidence
-    keep the per-field handling `_apply_header` itself gives them (see
-    `_header_value` below — a direct mirror, one branch per irregular field);
-  - the emitted key ORDER matches the timeline's own object entries
-    (timestamp, kind, object, then the stored header's field order, then the
-    object's own MITRE fields in model order, native last) — read off the
-    published model (`tree.header()`, `tree.object_fields(object)`), not
-    retyped, so a round-trip is BYTE-identical (the timeline does not sort
-    keys: JSON key order is insertion order, and it must match exactly what
-    the engine's own car_<object>.jsonl row order is).
-
-Loader-stamped constants (event.kind/module/dataset, data_stream.*,
-ecs.version, car.object, event.category/type and every other
-event_defaults-derived field, car.link_confidence's float) are never CAR
-data — timeline.py's OBJECT entries do not carry them either (the materialised
-tree has no field for them), so there is nothing to invert. car.link_confidence (the
-float) is specifically NOT the source for `link_confidence`:
-labels.link_confidence carries the verbatim pipeline word back, exactly as
-the module docstring of `elastic.loader.projection` documents.
-
---------------------------------------------------------------------------- #
-Round-trip fidelity, and what stays genuinely irrecoverable
---------------------------------------------------------------------------- #
-
-Two forward-pass gaps (elastic/loader/projection.py `_apply_object_fields` /
-`_apply_event_defaults`) were CLOSED for this phase precisely so this module
-would not have to ship a lossy inverse — see that module's own docstring for
-what changed and why. With both fixes in place, every CAR field is
-reconstructed EXACTLY, with one residual case that is irrecoverable BY
-DESIGN, and one pre-existing (not phase-5-introduced) ECS-typing property
-this module does not attempt to undo:
-
-  1. A shared-target primary/fallback PAIR (e.g. objects/process.yml
-     hostname (primary) / fqdn (fallback), both -> host.hostname) populated
-     with the EXACT SAME STRING on both CAR fields is indistinguishable from
-     the fallback alone having that value (primary absent): the document
-     carries one ECS value and one car.<object>.<fallback> capture either
-     way. This module resolves the ambiguity by assuming the NARROWER case
-     (fallback alone) — i.e. it never reconstructs the primary when doing so
-     would only be an echo of the fallback's own captured value. Excluded
-     from the round-trip test (tests/test_timeline_elastic.py) BY
-     CONSTRUCTION: the fixture never gives a primary/fallback pair of one
-     object the identical value.
-  2. A CAR value for a TYPED ECS target (date/long/float/boolean/ip —
-     the five coercion buckets the schema's fields state) whose JSON TYPE differs from its
-     coerced form (e.g. a pid that a tree of an older engine has as the STRING
-     "4536" rather than the int 4536 every row holds now, or a timestamp not
-     already in `@timestamp`'s own canonical
-     'Z'-suffixed rendering) loses that original representation the moment
-     coercion succeeds (rules.coercion) — the coerced value
-     is all the document ever carries; there is no overflow capture for a
-     SUCCESSFUL coercion (only a failed one lands verbatim, and that case
-     round-trips exactly, unaffected). This is a pre-existing, deliberate
-     property of the projection contract itself (the whole point of typing
-     an ECS field), not something phase 5 introduced or could fix without
-     abandoning ECS typing — reversing it is out of scope here. Excluded
-     from the round-trip test by construction: every typed field the fixture
-     populates is already given in its native coerced Python type/canonical
-     string form, so coercion is a byte-exact no-op throughout.
-  3. A value that a tree of an older engine has in another form than its
-     field's (rules.form: `TCP` for `tcp`, `HKEY_LOCAL_MACHINE` for `HKLM`)
-     comes back in that form: the document does not say which of the ways to
-     write it the row had. Every row the engine writes now has the form, so
-     there is nothing to lose. A text that ECS has as a list
-     (`ecs_separator`, process.env_vars) comes back as the text it was.
+It is `projection` read backwards, by the same contract, so that the timeline from Elasticsearch and the one from the
+local tree (go/internal/timeline) are the same file, byte for byte. The order of an entry's keys is part of that, and
+comes from the model. The few things that a document no longer says are in SSOT/model/projection/README.md ("The way
+back"). What the loader stamps on a document (`event.kind`, `data_stream.*`) is not CAR data, and is left out.
 """
 from __future__ import annotations
 
 from SSOT.utils import tree
 from . import projection
 
-# the stored header minus the two fields handled outside this generic pass
-# (timestamp decides the row's placement before either entry function is
-# called; native is appended last) -- read off the published model, never
-# retyped, so this can never drift from the header's own field set or order.
+# the header without the two columns that have a place of their own: timestamp is first, native last
 _HEADER_ORDER = tuple(f for f in tree.header() if f not in ("timestamp", "native"))
 
 
@@ -112,9 +20,7 @@ def _as_in_a_row(entry: dict, value):
 
 
 def _doc_get(doc: dict, path: str | None):
-    """The value at dotted ECS/car.* `path` in a nested ES `_source`, or None
-    when any component is missing — the document-instance analogue of
-    projection.py's own `_nest_set`, run backwards."""
+    """The value at a dotted path of a document, None when it has none."""
     if not path:
         return None
     node = doc
@@ -125,9 +31,7 @@ def _doc_get(doc: dict, path: str | None):
     return node
 
 
-# --------------------------------------------------------------------------- #
-# The common header, inverted (mirrors elastic/loader/projection.py _apply_header).
-# --------------------------------------------------------------------------- #
+# --- the header: projection._apply_header, backwards
 def _header_value(doc: dict, name: str, field: str, header: dict, guid):
     if field == "guid":
         return guid
@@ -136,33 +40,19 @@ def _header_value(doc: dict, name: str, field: str, header: dict, guid):
         if owning is None:
             return None
         if name == "process" and owning == guid:
-            # on a process object event.id IS the guid and process.entity_id
-            # merely DUPLICATES it (the process object's addition to guid's
-            # home: guid also wins process.entity_id, but only when
-            # owning_guid is absent) -- not an independent owning_guid.
-            # On every other object process.entity_id IS owning_guid, always.
-            return None
+            return None                             # a process without an owner has its own guid there
         return owning
     if field == "link_confidence":
-        # the verbatim pipeline WORD, not car.link_confidence (the float
-        # the LinkConfidence enum's numbers derive from it) -- see module docstring.
-        return _doc_get(doc, "labels.link_confidence")
+        return _doc_get(doc, "labels.link_confidence")      # the word; car.link_confidence is its number
     ecs_path = (header.get(field) or {}).get("ecs")
     return _doc_get(doc, ecs_path)
 
 
-# --------------------------------------------------------------------------- #
-# One object's own fields, inverted (mirrors _apply_object_fields).
-# --------------------------------------------------------------------------- #
+# --- an object's own fields: projection._apply_object_fields, backwards
 def _invert_group(doc: dict, name: str, target: str, group: dict) -> dict:
-    """{car field name: value} for every member of one shared-target group
-    (one entry for a solo, unshared target). A value whose coercion failed is
-    its car.unconverted.<field> capture: nothing else writes that path. A
-    fallback's own value is otherwise ALWAYS its car.<object>.<field> capture
-    (elastic/loader/projection.py's fix: that path is written whenever the
-    fallback has a value, win or lose). The primary's value is otherwise the
-    ECS target UNLESS a fallback's own capture already accounts for it (the
-    residual, documented ambiguity — see module docstring)."""
+    """The values of the fields that share one home. One that the home's type cannot hold is at car.unconverted.<field>.
+    A fallback's own is always at car.<object>.<field>, too. What is in the home is the owner's, unless a fallback has
+    the same value."""
     out: dict = {}
     fallback_raw: dict[str, object] = {}
     for fb in group["fallbacks"]:
@@ -172,7 +62,7 @@ def _invert_group(doc: dict, name: str, target: str, group: dict) -> dict:
             continue
         v = _doc_get(doc, f"car.{name}.{fb['car']}")
         if v is not None:
-            fallback_raw[fb["car"]] = v             # as the document has it, for the equality check below
+            fallback_raw[fb["car"]] = v
             out[fb["car"]] = _as_in_a_row(fb, v)
 
     primary = group["primary"]
@@ -190,10 +80,7 @@ def _invert_group(doc: dict, name: str, target: str, group: dict) -> dict:
 
 
 def _invert_object_fields(doc: dict, name: str, plan: dict) -> dict:
-    """{car field name: value} for every objects/<object>.yml `fields:` entry
-    that is not header-owned: every shared/solo ECS target group, every
-    native: true field, and (elastic/loader/projection.py's second fix) the
-    event_defaults.outcome_from_field driver, when this object has one."""
+    """The values of an object's own fields: those with a home, the native ones, and the one an outcome is made of."""
     out: dict = {}
     for target, group in plan["groups"].items():
         out.update(_invert_group(doc, name, target, group))
@@ -212,12 +99,8 @@ def _invert_object_fields(doc: dict, name: str, plan: dict) -> dict:
 
 
 def invert_object(doc: dict) -> dict:
-    """A logs-car.<object>-* ES `_source` -> the OBJECT timeline entry
-    the timeline (`go/internal/timeline`) makes of an object row of the
-    local materialised tree.
-    Raises ValueError when `doc` does not carry a recognised `car.object`
-    (the loader-stamped constant every object stream document has — a
-    malformed/foreign document, never a normal projection outcome)."""
+    """The entry of an object's row (go/internal/timeline, ObjectEntries), from its document in logs-car.<object>-*. A
+    document that names no CAR object is not one of the loader's, and raises ValueError."""
     name = _doc_get(doc, "car.object")
     contract = projection.load_contract()
     if not name or name not in contract["objects"]:
@@ -234,7 +117,7 @@ def invert_object(doc: dict) -> dict:
             entry[field] = val
 
     by_car_field = _invert_object_fields(doc, name, plan)
-    for field in tree.object_fields(name):          # the object's own: not the header's
+    for field in tree.object_fields(name):
         val = by_car_field.get(field)
         if val is not None:
             entry[field] = val
@@ -246,18 +129,10 @@ def invert_object(doc: dict) -> dict:
     return entry
 
 
-# --------------------------------------------------------------------------- #
-# the relationship projection, inverted (mirrors _project_edge).
-# --------------------------------------------------------------------------- #
+# --- a relationship: projection._project_edge, backwards
 def _invert_edge_fields(doc: dict, plan: dict) -> dict:
-    """{car field name: value} for every `fields:` entry of the relationship projection.
-    The byte-exact ORIGINAL comes from `also:` when it is typed differently
-    to the primary (the relationship projection's own verbatim-string companion,
-    car.rel.timestamp, alongside the coerced/reformatted @timestamp — the
-    same id-reproducibility concern the schema states for the object
-    streams' own car.timestamp); the primary `ecs:` target otherwise
-    (car.rel.* is keyword-typed verbatim throughout, so it already IS the
-    byte-exact value whenever there is no also: to prefer)."""
+    """The columns of a relationship. Where a column's copy has another type than its home (car.rel.timestamp, beside
+    @timestamp), the copy is the value as the row has it."""
     row: dict = {}
     for f in plan["fields"]:
         val = None
@@ -269,27 +144,14 @@ def _invert_edge_fields(doc: dict, plan: dict) -> dict:
     return row
 
 
-# go/internal/timeline's _edge_entries picks this narrow 9-field subset of
-# the relationship table (not class/identity_key/inferred_end/corroborated_by)
-# -- kept in step with that dict literal by hand: go/internal/timeline imports
-# THIS module (for its --elastic source), so the reverse import that would
-# let this module read _edge_entries back is not available without a cycle.
-# tests/test_timeline_elastic.py proves the two agree, byte-for-byte, on
-# every run -- the enforcement this can't get from a shared import.
+# the columns of a relationship that the timeline has (go/internal/timeline, EdgeEntries). The two are held to each
+# other by tests/test_timeline_elastic.py
 RELATIONSHIP_ENTRY_FIELDS = ("source_host", "relationship", "source_object", "source_guid",
                              "target_object", "target_guid", "confidence", "method")
 
 
 def invert_relationship(doc: dict) -> dict:
-    """A logs-car.rel-* ES `_source` -> the RELATIONSHIP timeline entry
-    the timeline (`go/internal/timeline`) makes of a row of
-    `car_relationships.jsonl` -- the same 9 fields (not every
-    column of a relationship row: class/identity_key/inferred_end/
-    corroborated_by ride along in the document but are not part of the
-    timeline's own relationship-entry shape, so they are simply not among
-    RELATIONSHIP_ENTRY_FIELDS). Every field is present even when null (the
-    dict literal _edge_entries itself builds is unconditional past the
-    `timestamp IS NOT NULL` row filter), so this mirrors that exactly."""
+    """The entry of a relationship, from its document in logs-car.rel-*. Every key is there, also without a value."""
     row = _invert_edge_fields(doc, projection.load_contract()["relationships"])
     entry = {"timestamp": row.get("timestamp"), "kind": "relationship"}
     for field in RELATIONSHIP_ENTRY_FIELDS:

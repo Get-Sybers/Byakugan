@@ -34,8 +34,7 @@ NAMESPACE = "default"
 # A real materialised tree: CarStore + SupersetStore over 2 synthetic sources
 # (mirrors tests/test_load.py's own _build_tree). Every value is as a row of the
 # engine has it: of its field's kind and in its form, so that it comes back the
-# same. elastic/loader/inverse_projection.py says in its own docstring which cases
-# that leaves out, and why they are not phase-5's to fix.
+# same. SSOT/model/projection/README.md says which cases that leaves out ("The way back").
 # --------------------------------------------------------------------------- #
 def _events(host: str, prefix: str) -> list[dict]:
     return [

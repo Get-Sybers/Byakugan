@@ -1,80 +1,19 @@
-"""The CAR->ECS forward projector: a `car_<object>.jsonl` / `car_relationships.jsonl`
-/ `car_inferred.jsonl` row -> its Elasticsearch document, per the contract: where
-each column and field goes is written on it in the schema (`SSOT/model/`), and the
-rules this module follows are in `SSOT/model/projection/README.md` ("The rules").
-Read those first; this module is deliberately silent on WHY a field lands where
-it does, since the contract already says so at length.
+"""The projection: a CAR row as its document in Elasticsearch.
 
-Pure and import-light (the standard library only), so `elastic.loader.load` and
-any other consumer can import it without pulling in sqlite3, argparse or the
-rest of the engine. At run time the contract is one generated file,
-`car_projection.json` beside this module: the build
-(`python -m SSOT.utils.generator.build`) writes it from the schema and from the
-little that Elasticsearch needs besides. The same build writes the templates and
-the Kibana space (`elastic/elasticsearch/`, `elastic/kibana/`) that
-`elastic.loader.load --setup` applies; this module never reads them.
+Where each column and field goes is written on it in the schema. The rules that this module follows are in
+SSOT/model/projection/README.md ("The rules"), with the reasons for them: a comment here names a rule and says no more.
+The contract that it reads is one generated file, `car_projection.json` beside it. `inverse_projection` is the way back,
+and reads the contract through this module, so the two never have different ones.
 
-Design note: this is the FORWARD projection (CAR -> ECS, what `byakugan load`
-bulk-loads into Elasticsearch). The INVERSE (ECS -> CAR, reconstructing a CAR
-row from an Elastic document — `byakugan timeline --elastic`, epic #99 phase
-5) lives in the companion module `elastic.loader.inverse_projection`, which
-reuses this module's `load_contract()` rather than reading the file its own
-way, so the two directions can never see a different contract.
+    project_event(ev, namespace)                  an object's row    -> logs-car.<object>-<namespace>
+    project_relationship(row, namespace)          a relationship     -> logs-car.rel-<namespace>
+    project_relationship_lookup(row, namespace)   its two ends       -> car-relationships-<namespace>
+    project_inferred(row, namespace)              an inferred node   -> logs-car.inferred-<namespace>
+    project_content(row, namespace)               a content node     -> logs-car.content-<namespace>
 
-Two forward-pass adjustments exist ONLY to keep that inverse lossless (both
-are ordinary, deterministic projection rules — not inverse-specific code —
-and both are covered by tests/test_projection.py alongside every other rule
-here):
-
-  - rules.fallback (a shared ECS target with a primary + a `fallback: true`
-    entry, e.g. objects/process.yml hostname/fqdn -> host.hostname): a
-    fallback that WINS the target outright (the primary was absent) now also
-    lands verbatim at car.<object>.<field> — the same capture a LOSING
-    fallback already got (so that name is a field in the object's template,
-    never an alias). Without it, "the fallback alone had a value" and
-    "the primary independently held that same value" are indistinguishable
-    on the document. The one case this still cannot resolve — primary and
-    fallback populated with the EXACT SAME string — is genuinely
-    irrecoverable by design (documented, and excluded from the round-trip
-    test, in elastic.loader.inverse_projection's own docstring).
-  - event_defaults.outcome_from_field (socket.yml `success`, user_session.yml
-    `login_successful`): these CAR fields' own `fields:` entry maps
-    `ecs: event.outcome`, but _compile_object excludes every such entry from
-    `groups` (event.outcome is DERIVED, never a plain field copy —
-    rules.event_action), so the raw value had no home anywhere once
-    _apply_event_defaults collapsed it to success/failure. It is now also
-    captured verbatim at car.<object>.<field>, exactly like a native: true
-    field (the object's template has that path as a field, never an alias, for
-    the same reason).
-
-Three entry points, one per stream family:
-
-    project_event(ev, namespace)          car_<object>.jsonl row -> logs-car.<object>-<namespace>
-    project_relationship(row, namespace)  car_relationships.jsonl row -> logs-car.rel-<namespace>
-    project_inferred(row, namespace)      car_inferred.jsonl row -> logs-car.inferred-<namespace>
-
-Each returns `(stream, doc_id, doc)`, or `None` when the row's own time axis
-(`timestamp` / `timestamp` / `first_seen`) does not parse (`normalize.parse_ts`
-— the one tolerant ISO-8601 parser, never re-implemented here): a data stream
-requires `@timestamp`, so a row that cannot supply one is not a documented
-failure, it is a normal, expected skip — the SAME reason every time
-(`SKIP_NO_TIMESTAMP`), which is what a caller counts. Anything else wrong with
-a row (an unrecognised `car_object`, a row with no `node_id`) is a genuine
-contract/data mismatch: it raises, for the caller to count as a failure.
-
-Nulls: a missing/blank source value (`None` or `""` — the two spellings a
-`car_<object>.jsonl` row uses for "the pipeline never set this") contributes
-to nothing: no ECS field, no `also:` copy, no `car.<object>.<field>` fallback
-capture (rules.nulls: "a null CAR value projects to an absent
-field, never to an empty string"). A field whose values have a form is read by it
-(rules.form), addresses among them. Coercion (rules.coercion) is attempted only
-for the 4 typed buckets besides those that the schema's fields actually state —
-date, long, float, boolean; every other target (keyword, text, flattened) is
-accepted verbatim, unattempted. A value that fails either is kept at
-car.unconverted.<field>, which has no type to fail. It is never written to
-car.<object>.<field>: for a mapped field that is an alias, and Elasticsearch
-refuses a document that writes to one. What a field needs of these is in the
-contract, from the schema: there is no field that is named here for its value.
+Each gives `(stream, doc_id, doc)`; the lookup a list of them. A row whose time does not parse gives None: a data stream
+needs `@timestamp`, so the row is skipped, and the caller counts it (SKIP_NO_TIMESTAMP). Anything else that is wrong
+with a row (an object that the model does not have, a node without its id) raises, and the caller counts a failure.
 """
 from __future__ import annotations
 
@@ -84,30 +23,19 @@ import re
 
 from SSOT.utils.tree import as_written, forms, parse_ts, projection
 
-# the generated config tree (python -m SSOT.utils.generator.build -> elastic/):
-# what `byakugan load --setup` PUTs / imports
+# the folder of the generated files that `byakugan load --setup` applies: elasticsearch/ and kibana/
 ELASTIC_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# The one, always-the-same reason project_event/project_relationship/
-# project_inferred return None for: see the module docstring.
 SKIP_NO_TIMESTAMP = "no parseable timestamp"
 
 
-# --------------------------------------------------------------------------- #
-# Small, generic, pure helpers.
-# --------------------------------------------------------------------------- #
 def _blank(v) -> bool:
-    """A `car_<object>.jsonl` value that means "the pipeline never set this" —
-    JSON `null` (a never-populated SQLite column) or `""` (several map/enrich
-    paths' own blank spelling, e.g. test fixtures' `owning_guid: ""`). Never
-    treated as a real value, per rules.nulls."""
+    """Whether a row has nothing here: null, or an empty text (rules.nulls)."""
     return v is None or v == ""
 
 
 def _nest_set(doc: dict, path: str, value) -> None:
-    """doc["a"]["b"]["c"] = value for the dotted ECS/car.* path "a.b.c" — the
-    document-instance analogue of elastic_templates.py's `_nest` (which builds a
-    mapping tree instead of a document)."""
+    """Puts a value at a dotted path of a document."""
     parts = path.split(".")
     node = doc
     for p in parts[:-1]:
@@ -116,12 +44,9 @@ def _nest_set(doc: dict, path: str, value) -> None:
 
 
 def _append_related(doc: dict, path: str, value) -> None:
-    """An ECS `related.*` pivot is an array multiple CAR fields of one event
-    may each contribute to unconditionally (e.g. a file row's `fqdn` AND
-    `hostname` both feed `related.hosts`) — appended, de-duplicated, in a
-    fixed order (a shared target's primary entry, then its fallbacks in file
-    order — see _apply_object_fields) that depends only on the contract, so a
-    re-render of the same row is byte-identical; not an evidentiary ranking."""
+    """Adds a value to an ECS `related.*` pivot: a list that several fields of a row can add to, as `fqdn` and
+    `hostname` both do to `related.hosts`. Each value is there once, in the order of the contract, so that a row always
+    makes the same document."""
     parts = path.split(".")
     node = doc
     for p in parts[:-1]:
@@ -137,20 +62,14 @@ def _apply_also(doc: dict, path: str, value) -> None:
 
 
 def _format_iso_z(dt) -> str:
-    """`parse_ts`'s aware-UTC `datetime` rendered back as the normalised
-    `@timestamp` / typed-date value: UTC ISO-8601, 'Z'-suffixed (cli.py's own
-    `time.strftime(...'Z'...)` convention) — fractional seconds kept only when
-    the source actually carried them, at parse_ts's own (padded) precision."""
+    """A time as a document has it: in UTC with a Z, and with a fraction only when there is one."""
     s = dt.strftime("%Y-%m-%dT%H:%M:%S")
     if dt.microsecond:
         s += f".{dt.microsecond:06d}"
     return s + "Z"
 
 
-# --------------------------------------------------------------------------- #
-# Coercion (rules.coercion): four typed ECS buckets attempt a parse and
-# report failure; everything else (keyword/text/flattened) is verbatim.
-# --------------------------------------------------------------------------- #
+# --- a value as the type of its home (rules.coercion): each gives (whether it is one, the value to store)
 _BOOL_TRUE = {"1", "true", "yes", "on"}
 _BOOL_FALSE = {"0", "false", "no", "off", ""}
 
@@ -161,10 +80,7 @@ def _coerce_date(value):
 
 
 def _coerce_long(value):
-    """Ports and byte counts are integers (rules.coercion): a real int/bool-
-    free float/numeric string parses; a loose duration ("12ms") or formatted
-    byte count ("567 Kb") does not — kept verbatim (see event.duration /
-    email.attachments.file.size, a long in the schema)."""
+    """A whole number, or a text that is one. "12ms" and "567 Kb" are none."""
     if isinstance(value, bool):
         return False, None
     if isinstance(value, int):
@@ -187,8 +103,7 @@ def _coerce_float(value):
 
 
 def _coerce_boolean(value):
-    """A real bool, which is what a row holds; or, from a tree of an older
-    engine, 0/1 (how SQLite has one) or a boolean-ish word."""
+    """A truth value; or 0, 1 or a word for one, from a tree of an older engine."""
     if isinstance(value, bool):
         return True, value
     if isinstance(value, int) and value in (0, 1):
@@ -208,20 +123,14 @@ _COERCERS = {"date": _coerce_date, "long": _coerce_long, "float": _coerce_float,
 
 
 def _coerce(value, ecs_type: str):
-    """(ok, value-to-store). `ecs_type` absent from `_COERCERS` (keyword,
-    text, flattened — ECS's own overwhelming default, per the schema's own
-    docstring) is always ok, value unchanged: rules.verbatim, no parse
-    attempted. An address is one of the fields that have a form (`_stored`)."""
+    """A type that is not in the table (keyword, text, flattened) takes any value as it is (rules.verbatim)."""
     fn = _COERCERS.get(ecs_type)
     return fn(value) if fn else (True, value)
 
 
 def _stored(value, entry: dict, ecs_type: str):
-    """(ok, the value as its row has it, value-to-store) of a field's value: in the
-    form that the schema gives the field (rules.form), then as its home's type
-    (rules.coercion), and, where ECS has a list of a text's parts, that list. A
-    row of this engine has its form already: one that an older engine wrote gets
-    it here."""
+    """(whether its home can hold it, the value as a row has it, the value to store): in the form of its field
+    (rules.form), then as its home's type, and, where ECS has a list of a text's parts, as that list."""
     if "form" in entry:
         value = as_written(entry["form"], value)
         if value is None:
@@ -233,25 +142,16 @@ def _stored(value, entry: dict, ecs_type: str):
 
 
 def _target_type(path: str, ecs_types: dict) -> str:
-    """A mapped (`ecs:`) target's coercion type: the `es_type` its field states in the schema,
-    else keyword — the exact lookup elastic_templates.py's `_type_of` uses for
-    the same paths, kept in step deliberately."""
+    """The type of a home, which is the one its template gives it."""
     return (ecs_types.get(path) or {}).get("type", "keyword")
 
 
-# --------------------------------------------------------------------------- #
-# document_id: one shared sha1 helper (an object row's document_id
-# / the relationship projection document_id — the inferred-node projection's is the bare node_id, no
-# hash: see project_inferred).
-# --------------------------------------------------------------------------- #
+# --- the id of a document, by the recipe that is written on its row's class in the schema
 _RECIPE_SHA1 = re.compile(r"^sha1\((.*)\)$")
 
 
 def sha1_id(*parts) -> str:
-    """sha1 of `parts` joined with '|', a `None` component rendering as an
-    empty string — never dropped, so the joiner positions never shift (every
-    document_id.recipe note in the contract says this explicitly). Hex
-    digest, matching the recipes' own `sha1(...)` naming."""
+    """The sha1 of the parts, joined by '|'. One that is None is empty and keeps its place."""
     joined = "|".join("" if p is None else str(p) for p in parts)
     return hashlib.sha1(joined.encode("utf-8")).hexdigest()
 
@@ -264,13 +164,8 @@ def _recipe_components(recipe: str) -> list[str]:
 
 
 def _object_document_id(recipe: str, row: dict, name: str) -> str:
-    """The one recipe for every object's rows, written on the header's class
-    (SSOT/model/car/header.yaml), using `<object>` where the object name itself is a component; every other
-    component is a plain row field, `timestamp` included — the RAW verbatim
-    string (row["timestamp"], the same value car.timestamp keeps), not the
-    normalised @timestamp: an id must reproduce from the exact bytes it was
-    minted from (the same principle the relationship projection's own note states for
-    its own timestamp component)."""
+    """Every part is as the row has it, the time as well: the id can be made again from the row, or from the document's
+    car.timestamp, and not from @timestamp. `<object>` is the object's name."""
     parts = [name if c == "<object>" else row.get(c) for c in _recipe_components(recipe)]
     return sha1_id(*parts)
 
@@ -279,24 +174,11 @@ def _edge_document_id(recipe: str, row: dict) -> str:
     return sha1_id(*(row.get(c) for c in _recipe_components(recipe)))
 
 
-# --------------------------------------------------------------------------- #
-# Contract loading: the generated car_projection.json (the header, the 13
-# objects, the relationship, inferred-node and content-node rows, the lookup
-# index's row, the type of each path, the constants), compiled once into the
-# small per-stream plans _apply_object_fields / _project_edge actually walk.
-# Cached — the contract is read-only process-wide.
-# --------------------------------------------------------------------------- #
+# --- the contract, made once into the small plans that the functions below go through
 def _compile_object(doc: dict, ecs_types: dict) -> dict:
-    """One object's projection -> {"stream", "groups": {target: {"primary", "fallbacks"}},
-    "natives": [...], "derived": [...], "event_defaults": {...}}. `groups`
-    keys every mapped (`ecs:`) entry by its primary target, `fallback: true`
-    entries filed as fallbacks (rules.fallback: the build already proves
-    exactly one primary per shared target, so this never needs to guess).
-    `event.outcome` is excluded from `groups` even when an entry maps to it
-    (socket.success, user_session.login_successful): rules.event_action says
-    event.outcome is DERIVED from event_defaults, not a plain field copy —
-    _apply_event_defaults owns it exclusively, so the raw boolean is never
-    also copied there verbatim."""
+    """The plan of an object. `groups` has its fields by their home: the one that owns it, and its fallbacks
+    (rules.fallback; the build has made sure that there is one owner). A field whose home is event.outcome is in none:
+    that is worked out, not copied (rules.event_action, _apply_event_defaults)."""
     groups: dict[str, dict] = {}
     natives: list[dict] = []
     for e in map(_with_its_form, doc.get("fields") or []):
@@ -322,20 +204,15 @@ def _with_its_form(entry: dict) -> dict:
 
 
 def stream_constants(constants: dict, dataset: str) -> dict:
-    """The constants, for a stream that is not an object's: the same values with
-    the stream's own dataset, and no car.object (a relationship or a node is not
-    a CAR object). They are written once, in SSOT/model/projection/elasticsearch.yml."""
+    """The constants (SSOT/model/projection/elasticsearch.yml) for a stream that is not an object's: with its own
+    dataset, and without car.object."""
     return {path: (val.replace("car.<object>", dataset) if isinstance(val, str) else val)
             for path, val in constants.items() if path != "car.object"}
 
 
 def _compile_edge(doc: dict, constants: dict) -> dict:
-    """The projection of a relationship, an inferred node or a content node
-    (generated from SSOT/model/relationships/rows.yaml) -> {"stream",
-    "constants", "fields", "document_id"}. Unlike an object's, every entry carries an
-    explicit `ecs:` + `type:` (+ optional `also:`/`also_type:`) — no fallback
-    groups, no `native: true`, no per-object variation — so there is nothing
-    to resolve beyond defaulting a missing `type:` to keyword."""
+    """The plan of a relationship, an inferred node or a content node (SSOT/model/relationships/rows.yaml). Every column
+    has a home of its own there, and one copy at most."""
     fields = []
     for e in doc.get("fields") or []:
         fields.append({"car": e["car"], "ecs": e["ecs"], "type": e.get("type") or "keyword",
@@ -353,9 +230,7 @@ _cache: dict | None = None
 
 
 def load_contract() -> dict:
-    """The compiled contract, cached process-wide: {"contract", "constants",
-    "document_id", "ecs_types", "header": {column: entry}, "objects": {name:
-    compiled}, "relationships" | "inferred" | "content": compiled, "lookup"}."""
+    """The contract, with a plan for each object and each other kind of row. It is read once."""
     global _cache
     if _cache is not None:
         return _cache
@@ -375,19 +250,11 @@ def load_contract() -> dict:
 
 
 def known_objects() -> frozenset:
-    """The CAR object names the contract projects (13) — the set of
-    `car_<object>.jsonl` basenames `elastic.loader.load`'s discovery should expect,
-    as distinct from `car_relationships.jsonl` / `car_inferred.jsonl`."""
+    """The objects that have a projection, and so a `car_<object>.jsonl` to load."""
     return frozenset(load_contract()["objects"])
 
 
-# --------------------------------------------------------------------------- #
-# Constants (a stream that is not an object's takes them through
-# stream_constants): `<object>` substituted in object streams'
-# values only — the loader-chosen `data_stream.namespace` is not one of these
-# (it comes from the caller), applied separately by each of the three
-# project_* functions.
-# --------------------------------------------------------------------------- #
+# --- the parts of a document
 def _apply_constants(doc: dict, constants: dict, object_name: str | None) -> None:
     for path, val in constants.items():
         if isinstance(val, str) and "<object>" in val:
@@ -395,17 +262,8 @@ def _apply_constants(doc: dict, constants: dict, object_name: str | None) -> Non
         _nest_set(doc, path, val)
 
 
-# --------------------------------------------------------------------------- #
-# The common header — 11 columns, projected as the schema says on each
-# (SSOT/model/car/header.yaml, generated into car_projection.json's `header`).
-# 6 are a plain typed copy (read generically off the generated header, so a
-# change of one of their homes in the schema needs no code change); the other
-# 5 (timestamp, guid, owning_guid, link_confidence, native) are irregular
-# enough (per-object overrides, a vocabulary lookup, a verbatim companion)
-# that they are hard-coded here exactly as the columns' notes state them —
-# timestamp itself is handled by the two project_* callers (it decides the
-# whole row's fate), not here.
-# --------------------------------------------------------------------------- #
+# the columns of the header that are copied to their home. The others have more to them, which their notes in
+# SSOT/model/car/header.yaml say: guid, owning_guid, link_confidence and native here, timestamp in project_event
 _HEADER_SIMPLE = ("car_action", "source_artefact", "source_host",
                   "volume_guid", "mac_address", "device_serial")
 
@@ -419,12 +277,6 @@ def _apply_header(doc: dict, row: dict, name: str, header: dict) -> None:
         ok, _, val = _stored(raw, entry, entry.get("type", "keyword"))
         _nest_set(doc, entry["ecs"] if ok else f"{UNCONVERTED}.{field}", val if ok else raw)
 
-    # guid -> event.id, always (the row identity, in every case); on a
-    # process row it ALSO wins process.entity_id when owning_guid is absent
-    # (the process object's own addition to guid's home — a fallback:
-    # true pairing with owning_guid's process.entity_id, but guid's own
-    # primary target (event.id) already carries it either way, so there is
-    # no separate car.* capture needed when it loses that pairing).
     guid = row.get("guid")
     if not _blank(guid):
         _nest_set(doc, "event.id", guid)
@@ -432,12 +284,9 @@ def _apply_header(doc: dict, row: dict, name: str, header: dict) -> None:
     if not _blank(owning_guid):
         _nest_set(doc, "process.entity_id", owning_guid)
     elif name == "process" and not _blank(guid):
-        _nest_set(doc, "process.entity_id", guid)
+        _nest_set(doc, "process.entity_id", guid)       # without an owner, the process of the event is the row itself
 
-    # link_confidence -> car.link_confidence (the pipeline word looked up in
-    # the schema's own vocabulary, the LinkConfidence enum -> a float) +
-    # labels.link_confidence (the word itself, unconditionally: "the verbatim
-    # word is kept as a label").
+    # the word as a label, and the number that the schema gives it
     conf = row.get("link_confidence")
     if not _blank(conf):
         _nest_set(doc, "labels.link_confidence", conf)
@@ -450,10 +299,6 @@ def _apply_header(doc: dict, row: dict, name: str, header: dict) -> None:
         _nest_set(doc, "car.native", native)
 
 
-# --------------------------------------------------------------------------- #
-# One object's own fields (objects/<object>.yml `fields:`), per rules.
-# one_home / fallback / coercion / verbatim.
-# --------------------------------------------------------------------------- #
 def _apply_object_fields(doc: dict, plan: dict, row: dict, name: str, ecs_types: dict) -> None:
     for target, group in plan["groups"].items():
         ecs_type = _target_type(target, ecs_types)
@@ -469,33 +314,17 @@ def _apply_object_fields(doc: dict, plan: dict, row: dict, name: str, ecs_types:
                 _nest_set(doc, target, val)
                 filled = True
                 if entry is not group["primary"]:
-                    # a fallback that WON the shared target only because the
-                    # primary was absent: preserve verbatim which CAR field
-                    # actually supplied it too (the same capture the "loses"
-                    # branch below already performs) -- otherwise nothing on
-                    # the document distinguishes "the fallback alone had a
-                    # value" from "the primary independently held this same
-                    # value", which the inverse projection
-                    # (elastic/loader/inverse_projection.py) needs to tell apart. See that
-                    # module's docstring for the one residual case even this
-                    # cannot resolve (primary and fallback sharing the exact
-                    # same value).
+                    # so that the way back knows whose value is in the home (rules.fallback)
                     _nest_set(doc, f"car.{name}.{car_field}", raw)
                 for also in entry.get("also") or []:
                     _apply_also(doc, also, val)
             elif ok:
-                # a fallback that parsed fine but lost the target to an
-                # earlier entry: "lands verbatim at car.<object>.<field>
-                # instead, so nothing is lost" (rules.fallback) — its own
-                # also: copies still land (unconditional, rules.one_home).
+                # its home is taken; its copies are made all the same (rules.one_home)
                 _nest_set(doc, f"car.{name}.{car_field}", raw)
                 for also in entry.get("also") or []:
                     _apply_also(doc, also, val)
             else:
-                # failed its type's coercion (rules.coercion): the ECS
-                # target (primary or not) is left unset, also: copies too
-                # (same value, same type, same failure) — verbatim capture
-                # is the only thing that happens.
+                # what its home cannot hold, its copies cannot, either (rules.coercion)
                 _nest_set(doc, f"{UNCONVERTED}.{car_field}", said)
 
     for entry in plan["natives"]:
@@ -515,9 +344,8 @@ def _apply_derived(doc: dict, plan: dict, row: dict) -> None:
 
 
 def _apply_event_defaults(doc: dict, plan: dict, row: dict, name: str) -> None:
-    """event.category (constant per object) / event.type (per car_action) /
-    event.outcome (from car_action, or from one boolean object field) —
-    ECS categorisation, never a plain field copy (rules.event_action)."""
+    """ECS's categories, which are worked out (rules.event_action): event.category from the object, event.type from the
+    action, and event.outcome from the action or from one field of the object."""
     ed = plan["event_defaults"]
     category = ed.get("category")
     if category:
@@ -536,17 +364,7 @@ def _apply_event_defaults(doc: dict, plan: dict, row: dict, name: str) -> None:
         if field:
             raw = row.get(field)
             if not _blank(raw):
-                # the objects/*.yml `fields:` entry naming this CAR field
-                # (e.g. socket.yml `success`, user_session.yml
-                # `login_successful`) maps `ecs: event.outcome`, but
-                # _compile_object excludes every such entry from `groups`
-                # (event.outcome is DERIVED here, never a plain field copy —
-                # rules.event_action) — so without this capture the raw
-                # value has no home anywhere once it collapses to the
-                # success/failure word below: preserve it verbatim, exactly
-                # like a native: true field (the object's template has
-                # car.<object>.<field> as a field for it, never an alias,
-                # for the same reason).
+                # event.outcome has only what the value means: the value itself is kept here
                 _nest_set(doc, f"car.{name}.{field}", raw)
                 ok, val = _coerce_boolean(raw)
                 if ok:
@@ -555,17 +373,7 @@ def _apply_event_defaults(doc: dict, plan: dict, row: dict, name: str) -> None:
         _nest_set(doc, "event.outcome", outcome)
 
 
-# --------------------------------------------------------------------------- #
-# The relationship, inferred-node and content-node projections: one shared
-# engine (all three are shaped identically — see _compile_edge). Every field entry already names its own
-# `type:` and, where it has one, an `also_type:` that may legitimately DIFFER
-# from the primary's — the timestamp/first_seen fields' `also:` (car.rel.
-# timestamp keyword, car.inferred.first_seen date) is exactly this: when the
-# types differ the also: copy takes the RAW value (the verbatim
-# id-reproducibility companion the relationship projection documents); when they match
-# (the inferred-node projection's first_seen, both date) it takes the SAME coerced value as
-# the primary — one rule covers both, faithfully, with no special-casing.
-# --------------------------------------------------------------------------- #
+# --- a relationship, an inferred node, a content node: one way for all three
 def _project_edge(row: dict, namespace: str, plan: dict) -> dict | None:
     doc: dict = {}
     _apply_constants(doc, plan["constants"], None)
@@ -576,22 +384,17 @@ def _project_edge(row: dict, namespace: str, plan: dict) -> dict | None:
             continue
         ok, val = _coerce(raw, f["type"])
         if not ok:
-            continue                                    # no native fallback on an edge stream
+            continue
         _nest_set(doc, f["ecs"], val)
         also = f["also"]
-        if also:
+        if also:                # of another type, it is as the row has it: car.rel.timestamp, beside @timestamp
             _nest_set(doc, also, raw if f["also_type"] != f["type"] else val)
     return doc if "@timestamp" in doc else None
 
 
-# --------------------------------------------------------------------------- #
-# The three public entry points.
-# --------------------------------------------------------------------------- #
+# --- a row as its document
 def project_event(ev: dict, namespace: str):
-    """A `car_<object>.jsonl` line (go/internal/store export_jsonl: header
-    fields + the object's own fields flat, `native` a JSON object, `car_object`
-    naming the object, no `event_id`) -> `(stream, doc_id, doc)`, or `None`
-    when `ev["timestamp"]` does not parse (SKIP_NO_TIMESTAMP)."""
+    """A line of `car_<object>.jsonl`."""
     contract = load_contract()
     name = ev.get("car_object")
     if not name or name not in contract["objects"]:
@@ -606,7 +409,7 @@ def project_event(ev: dict, namespace: str):
     _apply_constants(doc, contract["constants"], name)
     _nest_set(doc, "data_stream.namespace", namespace)
     _nest_set(doc, "@timestamp", _format_iso_z(dt))
-    _nest_set(doc, "car.timestamp", ev.get("timestamp"))       # verbatim, id-reproducibility companion
+    _nest_set(doc, "car.timestamp", ev.get("timestamp"))    # as the row has it: the document's id is made of it
     _apply_header(doc, ev, name, contract["header"])
     _apply_object_fields(doc, plan, ev, name, contract["ecs_types"])
     _apply_derived(doc, plan, ev)
@@ -617,10 +420,7 @@ def project_event(ev: dict, namespace: str):
 
 
 def project_relationship(row: dict, namespace: str):
-    """A `car_relationships.jsonl` line (go/internal/superset _export_table
-    over the `relationship` table: every REL_COLUMNS column, `corroborated_by`
-    JSON-decoded) -> `(stream, doc_id, doc)`, or `None` when `row["timestamp"]`
-    does not parse (SKIP_NO_TIMESTAMP)."""
+    """A line of `car_relationships.jsonl`."""
     plan = load_contract()["relationships"]
     doc = _project_edge(row, namespace, plan)
     if doc is None:
@@ -629,10 +429,8 @@ def project_relationship(row: dict, namespace: str):
 
 
 def relationship_ends(row: dict) -> list[dict]:
-    """A `car_relationships.jsonl` row as each of its two ends sees it: up to two
-    rows of the schema's RelationshipEnd (SSOT/model/relationships/lookup.yaml),
-    the `out` one keyed on the source (what it is related to is the target) and
-    the `in` one on the target. An end that has no guid has no key, so no row."""
+    """A relationship as each of its two ends sees it (RelationshipEnd in SSOT/model/relationships/lookup.yaml): `out`
+    is the source's, related to the target, and `in` the target's. An end without a guid has no key, and no row."""
     ends = []
     for direction, local, related in (("out", "source", "target"), ("in", "target", "source")):
         guid = row.get(f"{local}_guid")
@@ -653,15 +451,9 @@ def relationship_ends(row: dict) -> list[dict]:
 
 
 def project_relationship_lookup(row: dict, namespace: str) -> list[tuple[str, str, dict]]:
-    """A `car_relationships.jsonl` row -> up to TWO documents of the lookup index
-    `car-relationships-<namespace>`, one for each end that has a guid:
-    `[(index, doc_id, doc), ...]`, or `[]` when `row["timestamp"]` does not parse
-    (SKIP_NO_TIMESTAMP — the SAME gate project_relationship uses, so the lookup
-    mirrors exactly the edges the logs-car.rel stream holds).
-
-    Making the two rows is code (relationship_ends); where each of their columns
-    goes is the schema's, as for every other row. A document carries NO
-    @timestamp: `LOOKUP JOIN` would overwrite the joined object's own with it."""
+    """A line of `car_relationships.jsonl` for the lookup index: a document for each end that has a guid. A row whose
+    time does not parse has none, as in the stream. No document has an @timestamp: `LOOKUP JOIN` would put it in the
+    place of the joined object's own."""
     if parse_ts(row.get("timestamp")) is None:
         return []
     plan = load_contract()["lookup"]
@@ -676,11 +468,7 @@ def project_relationship_lookup(row: dict, namespace: str) -> list[tuple[str, st
 
 
 def project_inferred(row: dict, namespace: str):
-    """A `car_inferred.jsonl` line (go/internal/superset _export_table over
-    the `inferred_node` table: `corroborated_by`/`properties` JSON-decoded)
-    -> `(stream, doc_id, doc)`, or `None` when `row["first_seen"]` does not
-    parse (SKIP_NO_TIMESTAMP). `document_id` is `node_id` verbatim — already
-    deterministic by construction (the inferred-node projection), never hashed."""
+    """A line of `car_inferred.jsonl`. Its id is the node's own, which is the same in every build."""
     plan = load_contract()["inferred"]
     doc = _project_edge(row, namespace, plan)
     if doc is None:
@@ -692,12 +480,8 @@ def project_inferred(row: dict, namespace: str):
 
 
 def project_content(row: dict, namespace: str):
-    """A `car_content.jsonl` line (go/internal/superset CONTENT_COLUMNS — the
-    content-keyed attribution nodes) -> `(stream, doc_id, doc)`, or `None`
-    when `row["first_seen"]` does not parse (SKIP_NO_TIMESTAMP — see
-    the content-node projection). `document_id` is `node_id` verbatim: deterministic by
-    content (the content-node projection), never hashed; GLOBAL, so a re-load or a second
-    source carrying the same content overwrites, last write wins."""
+    """A line of `car_content.jsonl`. Its id is the node's own, which is made of the content alone: when another source
+    has the same content, the document is the same one, and the last write is kept."""
     plan = load_contract()["content"]
     doc = _project_edge(row, namespace, plan)
     if doc is None:

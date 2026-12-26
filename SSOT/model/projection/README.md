@@ -142,7 +142,26 @@ The loader follows these. The code and the notes in the schema cite them by name
 - **`rules.event_action`** `event.action` carries the CAR verb verbatim.
   `event.category`, `event.type` and `event.outcome` are worked out from what the
   object's class and its actions say (`ecs_category`, `ecs_event_type`,
-  `ecs_event_outcome`): they are ECS's categories, not CAR data.
+  `ecs_event_outcome`): they are ECS's categories, not CAR data. Where the outcome
+  comes from a field (a socket's `success`), the field's value is kept at
+  `car.<object>.<field>`, too.
+
+## The way back
+
+`byakugan timeline --elastic` reads the documents, not the tree, and gives the same
+file as `byakugan timeline` of the tree, byte for byte
+([`inverse_projection.py`](../../../elastic/loader/inverse_projection.py) follows the
+rules backwards, by the same contract). Three things a document no longer says:
+
+- **Which of two fields that share a home had a value, when both had the same one.**
+  A process whose `hostname` and `fqdn` are the same text makes the document of one
+  that has only the `fqdn`. The fallback comes back, the owner does not.
+- **How a typed value was written.** A time in `creation_time` comes back in UTC with
+  a `Z`; a number that a tree of an older engine has as text comes back as a number.
+  The row's own `timestamp` is kept as it was (`car.timestamp`), and so is a value
+  that its home could not hold.
+- **How a value was written before it had its form** (`TCP`), in a tree of an older
+  engine: it comes back in the form.
 
 ## What holds it
 
