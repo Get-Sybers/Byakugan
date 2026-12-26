@@ -12,6 +12,9 @@ All notable changes are documented here, following
   been out for three days. Dependabot looks for one every day. A skipped gate passes
   only where the plan said that it is not needed. The Python tests have the tags, so
   the test of the published addresses holds each schema to its release.
+- **CI makes the release.** Merging a pull request that gives the changelog a new
+  version is all it takes: once `main` has passed, CI makes the tag `vX.Y.Z`, the
+  GitHub release and the tag `go/vX.Y.Z` of the Go module.
 
 ## [0.3.0] - 2026-12-26
 
@@ -38,7 +41,7 @@ engine, the Elastic loader and the documents say of the model is generated.
 - **Build a case again, and load it again.** Rows are corrected below, and
   Elasticsearch keeps the old mapping of a case that is loaded already. Delete the
   case's streams and its lookup index, then load its new tree with
-  `--setup --force` ([elastic/README.md](elastic/README.md)).
+  `--setup --force` ([elastic/README.md](https://github.com/Get-Sybers/Byakugan/blob/v0.3.0/elastic/README.md)).
 - **Give the account that loads `auto_configure`** on `logs-car.*` and
   `car-relationships-*`, if it is not `elastic`. DX_DFIR's stack does on its next
   deploy.

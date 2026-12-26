@@ -262,9 +262,10 @@ A release, step by step:
    its address names this release too (`SSOT/utils/stix_export/exchange/objects.py`):
    `tests/test_published_addresses.py` compares it with the release it names, in a
    checkout that has the tags.
-2. A maintainer merges it, and pushes two tags on the merged commit: `vX.Y.Z`, the
-   release, and `go/vX.Y.Z`, by which a Go program requires the engine's module for
-   the package `go/carmodel`.
+2. A maintainer merges it. Once CI has passed on `main`, it makes the tag `vX.Y.Z`
+   and the GitHub release, with that section as its notes. The same commit gets
+   `go/vX.Y.Z`, by which a Go program requires the engine's module for the package
+   `go/carmodel`.
 3. [GoDFIR-toolz](https://github.com/Get-Sybers/GoDFIR-toolz/tree/main/byakugan)
    builds the image from the release (`BYAKUGAN_REF`), and Anamnesis raises its
    requirement.

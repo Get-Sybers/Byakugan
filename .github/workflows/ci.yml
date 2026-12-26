@@ -169,3 +169,49 @@ jobs:
         env:
           VERDICT: ${{ needs.verdict.result }}
         run: test "$VERDICT" = success
+
+  # After a merge, and only once every check has passed on it. The newest version
+  # section of CHANGELOG.md becomes the tag vX.Y.Z and its GitHub release; the job
+  # does nothing while that version has its tag.
+  release:
+    needs:
+      - all_green
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-release-version.yml@v0.5.0
+    permissions:
+      contents: write
+    with:
+      names: pyproject.toml
+
+  # Go finds the engine's module, which lies in go/, by a tag with that folder's name.
+  release_go:
+    name: Tag the Go module of the release
+    needs:
+      - release
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Give go/vX.Y.Z to the commit of vX.Y.Z
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^version *= *"\(.*\)"/\1/p' pyproject.toml)"
+          commit="$(gh api "repos/$GITHUB_REPOSITORY/commits/tags/v$version" --jq .sha)"
+          # Only a clear "not found" means that the tag is still to be made.
+          if answer="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/go/v$version" 2>&1)"; then
+            echo "go/v$version is already there: nothing to tag."
+          elif [[ "$answer" == *"HTTP 404"* ]]; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+              -f "ref=refs/tags/go/v$version" -f "sha=$commit" --jq '"Tagged \(.ref) at \(.object.sha)"'
+          else
+            echo "::error::Cannot tell whether go/v$version is there."
+            printf '%s\n' "$answer"
+            exit 1
+          fi
