@@ -12,6 +12,7 @@
 //	byakugan-parse derive --car-dir DIR
 //	byakugan-parse discover --processed DIR
 //	byakugan-parse route --in FILE|DIR
+//	byakugan-parse anamnesis --in car.db [--image NAME]
 //	byakugan-parse build --in FILE|DIR --out DIR [--artefacts k1,k2] [--host H] [--derive]
 //	byakugan-parse build --batch DIR [--out ROOT] [--force] [--derive]
 //
@@ -28,6 +29,8 @@
 // with --derive the edges, inferred nodes and content nodes the data implies;
 // `derive` does both again over a written tree. `discover` lists the sources
 // a processed tree holds, and `route` says how one source's files are read.
+// `anamnesis` prints the events of a memory image's car.db, finished CAR that
+// is read by byakugan-anamnesis and not parsed.
 // `build` is all of it in one process: a source in, its tree out.
 package main
 
@@ -71,6 +74,7 @@ func usage() {
   byakugan-parse derive --stage links|actors|reconstruct --in EVENTS.jsonl|- [--observed JSON]
   byakugan-parse discover --processed DIR
   byakugan-parse route --in FILE|DIR
+  byakugan-parse anamnesis --in car.db [--image NAME]
   byakugan-parse build --in FILE|DIR --out DIR [--artefacts k1,k2] [--host H] [--derive] [--stix]
   byakugan-parse build --in FILE|DIR --out DIR [--artefacts k1,k2] [--host H] --parsed
   byakugan-parse build --batch DIR [--out ROOT] [--force] [--derive] [--stix]
@@ -118,6 +122,8 @@ func run(args []string) int {
 		return cmdDiscover(args[1:])
 	case "route":
 		return cmdRoute(args[1:])
+	case "anamnesis":
+		return cmdAnamnesis(args[1:])
 	case "build":
 		return cmdBuild(args[1:])
 	case "verify":

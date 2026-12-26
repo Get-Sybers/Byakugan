@@ -22,7 +22,7 @@ import golden
 import port_sources
 import vectors
 from go_engine import _binary
-from test_go_anamnesis import _go_lines as _go_reader_lines
+from test_go_anamnesis import _events as _memory_events
 from test_go_store import _go, _object_files
 
 _DOC = vectors.load("enrich")
@@ -90,7 +90,7 @@ def test_a_memory_image_becomes_its_rows_stage_by_stage(tmp_path):
     car_db = port_sources.anamnesis_source(tmp_path)
     build = port_sources.build("anamnesis", car_db, None, str(tmp_path / "built"))
 
-    read = "".join(line + "\n" for line in _go_reader_lines(car_db))
+    read = "".join(line + "\n" for line in _memory_events(car_db).stdout.splitlines())
     enriched = _go("enrich", "--in", "-", stdin=read).stdout
     chain_dir = str(tmp_path / "chain")
     summary = json.loads(_go("store-export", "--in", "-", "--out-dir", chain_dir, stdin=enriched).stdout)

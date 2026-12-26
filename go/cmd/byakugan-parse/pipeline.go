@@ -37,6 +37,24 @@ func cmdDiscover(args []string) int {
 	return 0
 }
 
+// cmdAnamnesis prints the events of a memory image's car.db.
+func cmdAnamnesis(args []string) int {
+	fs := flag.NewFlagSet("anamnesis", flag.ExitOnError)
+	in := fs.String("in", "", "the car.db of a memory image (required)")
+	image := fs.String("image", "", "source host of a row that names none (default: the directory holding car.db)")
+	_ = fs.Parse(args)
+	if *in == "" {
+		fmt.Fprintln(os.Stderr, "byakugan-parse anamnesis: --in is required")
+		return 2
+	}
+	events, err := pipeline.MemoryImage(*in, *image)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "byakugan-parse anamnesis: %v\n", err)
+		return 1
+	}
+	return writeEvents("anamnesis", events)
+}
+
 // cmdRoute prints how one source is read: the files that make it up and, for
 // each, the maps it is routed to and whether it is a raw log2timeline
 // container, which is split into its tables before anything is routed.

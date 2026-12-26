@@ -60,8 +60,8 @@ file, a refresh with its header pin) followed by `make regen`. Nothing under
 
 The root `Makefile` is the one entry point for building, regenerating and
 proving the repository; `make` on its own lists the targets. The Go targets
-live in `go/Makefile`, `go/l1physical/Makefile`, `go/anamnesis/Makefile` and
-`go/carmodel/Makefile`, which the root calls.
+live in `go/Makefile`, `go/l1physical/Makefile` and `go/anamnesis/Makefile`,
+which the root calls.
 
 | target | what it does | needs |
 | --- | --- | --- |
@@ -77,7 +77,7 @@ live in `go/Makefile`, `go/l1physical/Makefile`, `go/anamnesis/Makefile` and
 `make ci` covers what CI's `all_green` gates and can run on a workstation.
 Three CI checks have no target: the gitleaks scan of the whole history, the
 comment budget and the PR-title check. `make -C go vuln` (and the same in
-`go/l1physical`, `go/anamnesis` and `go/carmodel`) runs govulncheck.
+`go/l1physical` and `go/anamnesis`) runs govulncheck.
 
 ## Where things are authored
 
@@ -159,7 +159,7 @@ comment budget, and checks the PR title is a Conventional Commit; its docs tier
 lints Markdown, offline links and spelling (`.github/_typos.toml`). Then, unless only
 documentation changed, its Go gate runs gofmt, `go vet`, `go mod tidy -diff`,
 golangci-lint, build and test (on amd64 and arm64) and govulncheck for each of
-`go/`, `go/l1physical/`, `go/anamnesis/` and `go/carmodel/`, and the `python` job runs `spindle` (the
+`go/`, `go/l1physical/` and `go/anamnesis/`, and the `python` job runs `spindle` (the
 identity registry and the maps fit together), `l1physical --check`,
 `ir-check` (every IR predicate is ported) and `gen-ir --check` (ir.json is in
 step with the authoring tables), then `pytest` — with the submodules checked

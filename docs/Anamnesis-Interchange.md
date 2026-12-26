@@ -37,9 +37,9 @@ even that — never a CAR value, Anamnesis's own row identity.)
 **This shape is written once, in the schema**:
 [`SSOT/model/car/car_db.yaml`](../SSOT/model/car/car_db.yaml) has the key, the
 header with what each column means and may hold, and the side table below.
-Neither side writes the list out: the reader here takes it from the model the
-engine embeds, and Anamnesis's store takes it from the Go module generated
-beside it (`go/carmodel`, `CarDBKey`, `CarDBHeader` and `CarDBTable`), at the
+Neither side writes the list out: the engine takes it from the model it
+embeds, and Anamnesis's store takes it from the Go package that gives the same
+model out (`go/carmodel`, `CarDBKey`, `CarDBHeader` and `CarDBTable`), at the
 version its `go.mod` pins.
  A column that collides with an object's own CAR field name
 (`process.guid`, `process.parent_guid`) is not duplicated — `cols()` is the
@@ -53,14 +53,14 @@ modelled on: JSON text, kept fields with no CAR home.
 
 One side table, `image_context (source_image TEXT, source_plugin TEXT,
 record TEXT)`, holds the raw output of a plugin with **no CAR map** — nothing
-to translate. `readers.load_anamnesis_car` explicitly excludes it (`SELECT
-name FROM sqlite_master ... WHERE type='table'` filtered to exclude
-`"image_context"`); its rows never reach Byakugan.
+to translate. The engine tells the reader to leave it out (`--skip`), and
+makes nothing of its rows if it is given any.
 
-## The translation — `readers.load_anamnesis_car`
+## The translation — `go/internal/anamnesis`
 
-`go/anamnesis` (`byakugan-anamnesis --in car.db [--image NAME]`) reads
-every other table and translates each row 1:1 into this repo's own event
+`go/anamnesis` (`byakugan-anamnesis --in car.db`) reads every other table and
+prints its rows as they are stored. The engine translates each row
+(`byakugan-parse anamnesis --in car.db [--image NAME]`) 1:1 into this repo's own event
 shape (no re-mapping, no re-deriving — read the function; this is exactly
 what it does, not what seems sensible):
 
@@ -73,8 +73,7 @@ what it does, not what seems sensible):
 - **`source_host`** = the row's own `hostname` **property** if the object
   carries one and it is non-empty, **else** the image name — the `car.db`'s
   parent directory basename (`memory/<image>/car.db` → `<image>`), or the
-  caller-supplied `image_name` when `load_anamnesis_car` is called directly
-  with one. Most objects carry `hostname` (filled by Anamnesis's own
+  name given with `--image` to `byakugan-parse anamnesis`. Most objects carry `hostname` (filled by Anamnesis's own
   enrichment from `windows.info`), so the fallback is mainly for the rare
   object/row that doesn't.
 - **`native`** — the `native` column's JSON text is decoded into the
@@ -130,7 +129,7 @@ same string for whichever process it names as owner; nothing about the
 ## The second enrich pass
 
 The build (`go/internal/pipeline`) routes a `car.db`-named input
-straight to `load_anamnesis_car` (the passthrough), then runs the translated
+straight to the translation (the passthrough), then runs the translated
 events through **exactly the same** `enrich.enrich()` cascade every other
 source's events go through — fold, null-only inheritance, owner/parent
 resolution, relationship-edge materialisation — never a special case. This
@@ -227,8 +226,8 @@ What actually happens, precisely (verified by
 
 **There is no second copy to drift.** The CAR model and the shape of a `car.db`
 are Byakugan's, written once in the schema (`SSOT/model/`). Anamnesis imports
-both from `github.com/Get-Sybers/Byakugan/go/carmodel`, which is generated from
-that schema, at the version its `go.mod` pins, and keeps no copy. A change to
+both from `github.com/Get-Sybers/Byakugan/go/carmodel`, which gives out what is
+generated from that schema, at the version its `go.mod` pins, and keeps no copy. A change to
 either reaches Anamnesis when it raises the pin. (It used to embed its own
 copy of the model, and this repository a copy of that copy, with a test to
 compare the two.)
@@ -251,8 +250,8 @@ sides think it is:
 **The rule: Byakugan owns the CAR model; a change to it, or to how either
 side reads/writes it, is a change to this contract.**
 A change to the shape of a `car.db` is a change to `car_db.yaml`, followed by
-a raise of the pin in Anamnesis. A Byakugan change to the reader's translation
-(`go/anamnesis`) or to enrichment's owner/parent cascade, or an Anamnesis
+a raise of the pin in Anamnesis. A Byakugan change to the translation
+(`go/internal/anamnesis`) or to enrichment's owner/parent cascade, or an Anamnesis
 change to `ProcGUID` or to its own enrichment's confidence tiering, is a
 change here too, and the tests above are how it gets caught instead of
 silently drifting. Update this document in the same change.

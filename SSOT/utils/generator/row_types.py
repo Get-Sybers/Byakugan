@@ -3,7 +3,7 @@
 `SSOT/utils/generator/build.py` writes what these return:
 
     go/carmodel/types.go                 a struct for each class, and constants for each closed set
-    go/carmodel/testdata/fixtures.json   the fixtures, for that module's own test: it has no YAML reader
+    go/carmodel/testdata/fixtures.json   the fixtures, for that package's own test: Go has no YAML reader
     elastic/loader/car_models.py         a Pydantic model for each class
     elastic/loader/car_rows.schema.json  the JSON Schema of each kind of stored row: the loader's check
 
@@ -47,7 +47,8 @@ def go_types(schema: str) -> str:
     empty = "type Any struct {\n}\n"
     if text.count(empty) != 1:
         raise SystemExit("gen-golang no longer writes `Any` as an empty struct: see row_types.py")
-    return _gofmt(text.replace(empty, "type Any = any\n"))
+    # the generator's mark, right above the package, would be read as the package's documentation
+    return _gofmt(text.replace(empty, "type Any = any\n").replace("\npackage carmodel\n", "\n\npackage carmodel\n", 1))
 
 
 def python_models(schema: str) -> str:

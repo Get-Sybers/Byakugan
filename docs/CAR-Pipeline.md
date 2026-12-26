@@ -80,7 +80,7 @@ Python (`SSOT/utils/generator/`).
 | `go/internal/crosssource` | the optional end-stage over a whole case: converges rows of different sources that describe one entity, by tier (§9) |
 | `go/internal/store` | the in-memory per-object store, its JSONL export (the downstream ingest contract) and the read-back (`byakugan-parse store-export`, `store-read`) |
 | `go/internal/superset`, `go/internal/derive` | the relationship-instance timeline linking the object rows, exported as `car_relationships.jsonl`, and the derived pass that adds `car_inferred.jsonl` and `car_content.jsonl` |
-| `go/anamnesis` (`byakugan-anamnesis`) | the memory passthrough (the only source that is not parsed; the one place this repo reads a `car.db` — Anamnesis's own output format) |
+| `go/anamnesis` (`byakugan-anamnesis`), `go/internal/anamnesis` | the memory passthrough (the only source that is not parsed): the first reads the rows of a `car.db`, Anamnesis's own output format, and is the one place this repo does; the second makes events of them |
 | `go/internal/pipeline` | orchestration: route source → normalize → enrich (self-contained) → in-memory store → JSONL (`byakugan build`) |
 
 ## 4. The CAR data model (13 objects)

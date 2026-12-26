@@ -1,46 +1,28 @@
 package anamnesis
 
 import (
+	"bytes"
 	"database/sql"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
 )
 
-// vectors loads testdata/anamnesis_vectors.json: the events of each car.db. The
-// Python reader returned them before it was retired, but for the kinds of their
-// values: it handed a value on as SQLite holds it, and a column has one kind now.
-func vectors(t *testing.T) *pyjson.Object {
-	t.Helper()
-	raw, err := os.ReadFile("testdata/anamnesis_vectors.json")
-	if err != nil {
-		t.Fatalf("read vectors: %v", err)
-	}
-	doc, err := pyjson.Decode(raw)
-	if err != nil {
-		t.Fatalf("decode vectors: %v", err)
-	}
-	return doc.(*pyjson.Object)
+// The cases of testdata/rows.json: statements that make a car.db, and its rows
+// as Python's own sqlite3 reads them.
+type vectors struct {
+	Path  string `json:"path"`
+	Cases []struct {
+		Name string   `json:"name"`
+		SQL  []string `json:"sql"`
+		Rows []string `json:"rows"`
+	} `json:"cases"`
 }
 
-func list(o *pyjson.Object, key string) []pyjson.Value {
-	v, _ := o.Get(key)
-	l, _ := v.([]pyjson.Value)
-	return l
-}
-
-func text(o *pyjson.Object, key string) string {
-	v, _ := o.Get(key)
-	s, _ := v.(string)
-	return s
-}
-
-// buildDB creates the car.db a case describes, at the path the vectors were
-// recorded from: the directory name is the image name a row falls back to.
-func buildDB(t *testing.T, rel string, statements []pyjson.Value) string {
+// buildDB creates the car.db the statements describe, in a directory of its own.
+func buildDB(t *testing.T, rel string, statements ...string) string {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), filepath.FromSlash(rel))
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
@@ -51,11 +33,8 @@ func buildDB(t *testing.T, rel string, statements []pyjson.Value) string {
 		t.Fatal(err)
 	}
 	// An empty database is still a file, as sqlite3.connect leaves one.
-	if _, err := db.Exec("PRAGMA user_version = 0"); err != nil {
-		t.Fatal(err)
-	}
-	for _, s := range statements {
-		if _, err := db.Exec(s.(string)); err != nil {
+	for _, s := range append([]string{"PRAGMA user_version = 0"}, statements...) {
+		if _, err := db.Exec(s); err != nil {
 			t.Fatalf("%s: %v", s, err)
 		}
 	}
@@ -70,66 +49,89 @@ func buildDB(t *testing.T, rel string, statements []pyjson.Value) string {
 	return path
 }
 
-func TestLoadVectors(t *testing.T) {
-	doc := vectors(t)
-	rel := text(doc, "path")
-	cases := list(doc, "cases")
-	if len(cases) < 9 {
-		t.Fatalf("suspiciously few vectors: %d", len(cases))
+// read is the lines WriteRows gives for a car.db.
+func read(t *testing.T, carDB string, skip ...string) ([]string, error) {
+	t.Helper()
+	var out bytes.Buffer
+	err := WriteRows(&out, carDB, skip...)
+	if out.Len() == 0 {
+		return nil, err
 	}
-	for _, cv := range cases {
-		c := cv.(*pyjson.Object)
-		t.Run(text(c, "name"), func(t *testing.T) {
-			got, err := Load(buildDB(t, rel, list(c, "sql")), text(c, "image_name"))
+	return strings.Split(strings.TrimSuffix(out.String(), "\n"), "\n"), err
+}
+
+func TestTheRowsAreWhatIsStored(t *testing.T) {
+	raw, err := os.ReadFile("testdata/rows.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc vectors
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		t.Fatal(err)
+	}
+	if len(doc.Cases) < 11 {
+		t.Fatalf("suspiciously few vectors: %d", len(doc.Cases))
+	}
+	for _, c := range doc.Cases {
+		t.Run(c.Name, func(t *testing.T) {
+			got, err := read(t, buildDB(t, doc.Path, c.SQL...))
 			if err != nil {
-				t.Fatalf("Load: %v", err)
+				t.Fatalf("WriteRows: %v", err)
 			}
-			want := list(c, "events")
-			if len(got) != len(want) {
-				t.Fatalf("read %d events, want %d", len(got), len(want))
+			if len(got) != len(c.Rows) {
+				t.Fatalf("read %d rows, want %d", len(got), len(c.Rows))
 			}
-			for i, ev := range got {
-				line, err := pyjson.Dumps(ev)
-				if err != nil {
-					t.Fatalf("event %d: %v", i, err)
-				}
-				if line != want[i].(string) {
-					t.Errorf("event %d differs from the vector's:\n got %s\nwant %s", i, line, want[i])
+			for i := range got {
+				if got[i] != c.Rows[i] {
+					t.Errorf("row %d differs from the vector's:\n got %s\nwant %s", i, got[i], c.Rows[i])
 				}
 			}
 		})
 	}
 }
 
-func TestLoadRefusesWhatThePythonReaderRefuses(t *testing.T) {
-	doc := vectors(t)
-	cases := list(doc, "error_cases")
-	if len(cases) == 0 {
-		t.Fatal("no error vectors")
-	}
-	for _, cv := range cases {
-		c := cv.(*pyjson.Object)
-		t.Run(text(c, "name"), func(t *testing.T) {
-			if _, err := Load(buildDB(t, text(doc, "path"), list(c, "sql")), ""); err == nil {
-				t.Fatalf("Load accepted what the Python reader refuses (%s)", text(c, "raises"))
-			}
-		})
+// A name that has to be quoted, a real number without a fraction, and one JSON has no word for.
+func TestWhatAValueLooksLike(t *testing.T) {
+	path := buildDB(t, "IMG/car.db",
+		`CREATE TABLE "odd ""name""" ("a""b", c REAL, d REAL, e REAL)`,
+		`INSERT INTO "odd ""name""" VALUES ('x', 2.0, 9e999, -9e999)`)
+	got, err := read(t, path)
+	want := `{"table": "odd \"name\"", "row": {"a\"b": "x", "c": 2.0, "d": Infinity, "e": -Infinity}}`
+	if err != nil || len(got) != 1 || got[0] != want {
+		t.Errorf("got %v, %v\nwant %s", got, err, want)
 	}
 }
 
-// The Python reader would hand a BLOB on as bytes and would create a missing
-// file. This reader refuses both: neither belongs in a finished CAR.
-func TestLoadRefusesBlobsAndMissingFiles(t *testing.T) {
-	blob := []pyjson.Value{
-		`CREATE TABLE "file" (event_id INTEGER PRIMARY KEY, "native", "payload")`,
-		`INSERT INTO "file" ("payload") VALUES (x'00ff')`,
+func TestASkippedTableIsNotRead(t *testing.T) {
+	path := buildDB(t, "IMG/car.db",
+		`CREATE TABLE "driver" (event_id INTEGER PRIMARY KEY, "driver_name")`,
+		`INSERT INTO "driver" ("driver_name") VALUES ('d1')`,
+		`CREATE TABLE "image_context" ("key", "value")`,
+		`INSERT INTO "image_context" VALUES ('blob', x'00ff')`) // reading it would be an error
+	got, err := read(t, path, "image_context", "not there")
+	if err != nil || len(got) != 1 || !strings.Contains(got[0], `"table": "driver"`) {
+		t.Errorf("got %v, %v, want the driver alone", got, err)
 	}
-	_, err := Load(buildDB(t, "memory/IMG-7/car.db", blob), "")
-	if err == nil || !strings.Contains(err.Error(), "BLOB") {
-		t.Errorf("a BLOB column: got %v, want an error naming it", err)
+	if _, err := read(t, path); err == nil {
+		t.Error("the table was read without an error")
+	}
+}
+
+// Neither a BLOB, nor text that is not UTF-8, nor a missing file belongs in a
+// finished CAR. (The Python reader handed bytes on, and created the file.)
+func TestWhatIsRefused(t *testing.T) {
+	for want, insert := range map[string]string{
+		"table file: row 1: column payload: a BLOB has no place in a CAR event": `INSERT INTO "file" ("payload") VALUES (x'00ff')`,
+		"table file: row 1: column payload: text that is not valid UTF-8":       `INSERT INTO "file" ("payload") VALUES (CAST(x'ff' AS TEXT))`,
+		"table file: row 2: column payload: a BLOB has no place in a CAR event": `INSERT INTO "file" ("payload") VALUES ('fine'), (x'00')`,
+	} {
+		_, err := read(t, buildDB(t, "memory/IMG-7/car.db", `CREATE TABLE "file" (event_id INTEGER PRIMARY KEY, "native", "payload")`, insert))
+		if err == nil || !strings.HasSuffix(err.Error(), want) {
+			t.Errorf("got %v, want %s", err, want)
+		}
 	}
 	missing := filepath.Join(t.TempDir(), "car.db")
-	if _, err := Load(missing, ""); err == nil {
+	if _, err := read(t, missing); err == nil {
 		t.Error("a missing car.db was read without an error")
 	}
 	if _, err := os.Stat(missing); err == nil {
@@ -137,31 +139,30 @@ func TestLoadRefusesBlobsAndMissingFiles(t *testing.T) {
 	}
 }
 
-func TestLoadLeavesTheDatabaseUntouched(t *testing.T) {
-	path := buildDB(t, "memory/IMG-7/car.db", []pyjson.Value{
+func TestTheDatabaseIsLeftUntouched(t *testing.T) {
+	path := buildDB(t, "memory/IMG-7/car.db",
 		`CREATE TABLE "driver" (event_id INTEGER PRIMARY KEY, "native", "driver_name")`,
-		`INSERT INTO "driver" ("driver_name") VALUES ('d1')`,
-	})
+		`INSERT INTO "driver" ("driver_name") VALUES ('d1')`)
 	before, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Load(path, ""); err != nil {
+	if _, err := read(t, path); err != nil {
 		t.Fatal(err)
 	}
 	after, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(before) != string(after) {
-		t.Error("Load changed the car.db it read")
+	if !bytes.Equal(before, after) {
+		t.Error("the car.db changed when it was read")
 	}
 	entries, err := os.ReadDir(filepath.Dir(path))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(entries) != 1 {
-		t.Errorf("Load left files beside car.db: %v", entries)
+		t.Errorf("files were left beside car.db: %v", entries)
 	}
 }
 
@@ -169,31 +170,10 @@ func TestURIPathEscapesWhatSQLiteReads(t *testing.T) {
 	if got, want := uriPath("/a b/50%/q?x#y/car.db"), "/a b/50%25/q%3fx%23y/car.db"; got != want {
 		t.Errorf("uriPath = %q, want %q", got, want)
 	}
-	dir := filepath.Join(t.TempDir(), "odd %41?#", "IMG-9")
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	path := filepath.Join(dir, "car.db")
-	db, err := sql.Open("sqlite", "file:"+uriPath(path))
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, s := range []string{
+	path := buildDB(t, "odd %41?#/IMG-9/car.db",
 		`CREATE TABLE "driver" (event_id INTEGER PRIMARY KEY, "native", "driver_name")`,
-		`INSERT INTO "driver" ("driver_name") VALUES ('d1')`,
-	} {
-		if _, err := db.Exec(s); err != nil {
-			t.Fatal(err)
-		}
-	}
-	if err := db.Close(); err != nil {
-		t.Fatal(err)
-	}
-	events, err := Load(path, "")
-	if err != nil || len(events) != 1 {
-		t.Fatalf("a path with URI characters: %d events, %v", len(events), err)
-	}
-	if host, _ := events[0].Get("source_host"); host != "IMG-9" {
-		t.Errorf("source_host = %v, want the directory name IMG-9", host)
+		`INSERT INTO "driver" ("driver_name") VALUES ('d1')`)
+	if rows, err := read(t, path); err != nil || len(rows) != 1 {
+		t.Fatalf("a path with URI characters: %d rows, %v", len(rows), err)
 	}
 }

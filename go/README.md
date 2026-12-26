@@ -54,10 +54,12 @@ Python drift gates and the test suite.
 | `internal/sigma` | Sigma rules over CAR rows, ported from `byakugan/sigma.py`: selections, modifiers and the condition grammar, compiled to the analytics' shape; the field map (embedded `sigma_fields.json`); vectors under `testdata/` |
 | `internal/commands` | the engine's own commands, with their output injectable: the build (and its STIX step), the timeline (and its Elasticsearch source), the run-through. Both binaries run them. It is also the one place a Python tool is started from |
 | `internal/contract` | the container contract, ported from `byakugan/cli.py`: a sub-tool's variables, its one summary line and its exit code, for the Go sub-tools and for the ones that drive a Python tool |
+| `carmodel` | the data model for a program outside this repository: what `internal/carmodel` has, as a package that can be imported, and the generated Go types of the rows |
+| `internal/anamnesis` | makes the events of a memory image's `car.db`, from the rows `byakugan-anamnesis` reads; vectors under `testdata/` |
 | `internal/helper` | finds and runs the binaries of the sibling modules that read SQLite for the engine: `byakugan-anamnesis` and `byakugan-l1physical` |
 | `internal/store` | the row store, ported from `byakugan/store.py`: events in, the `car_<object>.jsonl` tree out, and the readers of a written tree; vectors under `testdata/` |
 | `cmd/byakugan` | the command the container runs: see [The command](#the-command-byakugan) |
-| `cmd/byakugan-parse` | CLI: `parse` (adapters `none`/`winevt`/`jlecmd`, adapter-route-key fan-out) emits PyDumps event lines in input order; `split-l2t` writes the per-parser table files + a JSON summary; `ir-check` validates the embedded IR, byte-compares `--in`, and FAILS on any unported IR predicate; `store-export` and `store-read` write and read the row tree; `enrich` runs the whole enrichment stage over one source's events; `fold` folds the rows of one event into one; `native-ids` prints the identifiers each row's native record carries; `relationships` writes a source's relationship timeline, and `derive` works it out again over a written tree; `discover` lists the sources of a processed tree and `route` says how one source's files are read; `build` is every stage in one process, a source in and its tree out; `verify` and `timeline` read a written tree, and `crosssource` every tree of a case; `analytics` and `sigma` flag behaviour in one |
+| `cmd/byakugan-parse` | CLI: `parse` (adapters `none`/`winevt`/`jlecmd`, adapter-route-key fan-out) emits PyDumps event lines in input order; `split-l2t` writes the per-parser table files + a JSON summary; `ir-check` validates the embedded IR, byte-compares `--in`, and FAILS on any unported IR predicate; `store-export` and `store-read` write and read the row tree; `enrich` runs the whole enrichment stage over one source's events; `fold` folds the rows of one event into one; `native-ids` prints the identifiers each row's native record carries; `relationships` writes a source's relationship timeline, and `derive` works it out again over a written tree; `discover` lists the sources of a processed tree and `route` says how one source's files are read; `anamnesis` prints the events of a memory image's `car.db`; `build` is every stage in one process, a source in and its tree out; `verify` and `timeline` read a written tree, and `crosssource` every tree of a case; `analytics` and `sigma` flag behaviour in one |
 
 ## The command: `byakugan`
 
@@ -624,21 +626,24 @@ pattern takes the dotted and the dotless i for an i, as Python's does.
 ## The `car.db` reader
 
 Reading an Anamnesis `car.db` needs SQLite, and this module has no
-dependencies. So the reader is a sibling module, `go/anamnesis`, with the
+dependencies. So a sibling module reads the file, `go/anamnesis`, with the
 same pure-Go driver `go/l1physical` uses (`modernc.org/sqlite`, no cgo). It
-is the Go port of `load_anamnesis_car` in `byakugan/readers.py` and imports
-this module's `internal/` packages, so its events are encoded by the same
-`pyjson`.
+prints the rows as they are stored, one line of JSON each, and knows nothing
+of the model, so it does not depend on this module and cannot fall behind it.
+What a row means is said here, in `internal/anamnesis`, the Go port of
+`load_anamnesis_car` in `byakugan/readers.py`.
 
 ```sh
-make -C go/anamnesis build      # writes go/bin/byakugan-anamnesis
-byakugan-anamnesis --in car.db [--image NAME]
+make -C go/anamnesis build                         # writes go/bin/byakugan-anamnesis
+byakugan-anamnesis --in car.db [--skip TABLE]      # the rows
+byakugan-parse anamnesis --in car.db [--image NAME]    # the events it makes of them
 ```
 
-It prints one event per line, which `byakugan-parse store-export --in -`
-takes as they are. `go/anamnesis/testdata/anamnesis_vectors.json` was
-recorded from the Python reader before it was retired, and
-`tests/test_go_anamnesis.py` holds the reader to it and to the record.
+`byakugan-parse store-export --in -` takes the events as they are. The
+events in `internal/anamnesis/testdata/anamnesis_vectors.json` were recorded
+from the Python reader before it was retired, and
+`tests/test_go_anamnesis.py` holds both programs to them, to the rows Python's
+own SQLite reads, and to the record.
 
 Three deliberate differences from the Python reader. Two are refusals: a BLOB
 column is an error (Python would hand the bytes on), and a missing file is
@@ -767,13 +772,17 @@ read (`byakugan-l1physical` for a case's registry, `byakugan-anamnesis` for
 a memory image's `car.db`), so an image that runs the engine ships three
 binaries from `go/bin/`. `make build` at the repository root builds them.
 
-A fourth module, `go/carmodel`, is for programs outside this repository: it
-is the data model as a Go package with no dependency
-(`github.com/Get-Sybers/Byakugan/go/carmodel`), with the same generated
-`car_model.json` this module embeds in `internal/carmodel`: the header, the
-objects, the other rows and the shape of a `car.db`. A program that
-writes or reads CAR rows imports it at a pinned version instead of keeping a
-copy of the model. Anamnesis does. It builds no binary.
+Neither depends on this module, nor this module on them: a module that is
+released on its own is built from what is published, so one that needed another
+at the same commit could not be. They hand each other JSON.
+
+The package `carmodel` is for programs outside this repository
+(`github.com/Get-Sybers/Byakugan/go/carmodel`): the header, the objects, the
+other rows and the shape of a `car.db`, as this module itself has them from the
+one generated `car_model.json` (`internal/carmodel`). A program that writes or
+reads CAR rows imports it at a pinned version of this module (a tag
+`go/vX.Y.Z`) instead of keeping a copy of the model. Anamnesis does. This module
+has no dependencies, so it brings in nothing else.
 
 This module also stays clear of `encoding/json`: it decodes with its own
 `pyjson`, and the vulnerability scan fails if a flawed standard-library

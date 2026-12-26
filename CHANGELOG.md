@@ -312,6 +312,15 @@ All notable changes are documented here, following
 
 ### Changed
 
+- **The shared Go model is a package of the engine's module.** A program that
+  imports `github.com/Get-Sybers/Byakugan/go/carmodel` keeps that line, and
+  requires `github.com/Get-Sybers/Byakugan/go` in its `go.mod` instead of the
+  module the package used to be. The engine's module has no dependencies, so
+  nothing else comes with it. There is one `car_model.json` and one parser of it.
+- `byakugan-anamnesis` prints the rows of a `car.db` as they are stored, and no
+  longer depends on the engine's module, so it cannot fall behind it. The engine
+  makes the events. A new stage, `byakugan-parse anamnesis --in car.db`, prints
+  them, as the reader did before. What a build writes does not change.
 - Every relationship the engine can write is on one page,
   `docs/datamodel/Relationships.md`: its two ends, its verb, whether ATT&CK has it,
   and the facts it carries. What CAR and ATT&CK have is on another,

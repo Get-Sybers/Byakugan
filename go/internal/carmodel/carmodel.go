@@ -2,7 +2,9 @@
 // the CAR objects in model order, each with its fields and its actions, the
 // columns of the rows that are not an object's (a relationship, an inferred
 // node, a content node), and the shape of a car.db (finished CAR from another
-// producer).
+// producer). A program outside the engine takes the same model from the
+// package go/carmodel, which also gives it what the engine has elsewhere: what a
+// row inherits, and the names of the service accounts.
 //
 // car_model.json is generated from the schema in SSOT/model/
 // (`python -m SSOT.utils.generator.build`), and `make drift` fails if it
@@ -46,11 +48,14 @@ type Object struct {
 
 // Model is the loaded CAR model.
 type Model struct {
-	header  []string
-	objects []Object
-	index   map[string]int
-	rows    map[string][]string
-	carDB   CarDB
+	version  string
+	header   []string
+	objects  []Object
+	index    map[string]int
+	rows     map[string][]string
+	carDB    CarDB
+	inherits []string
+	accounts map[string]string
 }
 
 // CarDB is the shape of a car.db: a table for each object, each row starting
@@ -107,7 +112,14 @@ func parse(data []byte) (*Model, error) {
 	if err != nil {
 		return nil, fmt.Errorf("carmodel: %w", err)
 	}
-	m := &Model{header: header, index: make(map[string]int, len(list)), rows: rows, carDB: carDB}
+	inherits, accounts, err := forProducers(doc)
+	if err != nil {
+		return nil, fmt.Errorf("carmodel: %w", err)
+	}
+	said, _ := doc.Get("version")
+	version, _ := said.(string)
+	m := &Model{version: version, header: header, index: make(map[string]int, len(list)), rows: rows, carDB: carDB,
+		inherits: inherits, accounts: accounts}
 	for i, ov := range list {
 		o, ok := ov.(*pyjson.Object)
 		if !ok {
@@ -213,6 +225,36 @@ func carDBShape(doc *pyjson.Object) (CarDB, error) {
 	return CarDB{Key: key, Header: header, Tables: tables, kinds: kinds}, nil
 }
 
+// forProducers reads what the model says for a program that makes rows itself:
+// what a row takes from the process it is linked to, and the name of each
+// service account, by its SID.
+func forProducers(doc *pyjson.Object) ([]string, map[string]string, error) {
+	listed, _ := doc.Get("inherits")
+	from, ok := listed.(*pyjson.Object)
+	if !ok {
+		return nil, nil, fmt.Errorf("the model does not say what a row inherits")
+	}
+	inherits, err := names(from, "from_owning_process")
+	if err != nil {
+		return nil, nil, fmt.Errorf("inherits: %w", err)
+	}
+	listed, _ = doc.Get("service_accounts")
+	named, ok := listed.(*pyjson.Object)
+	if !ok {
+		return nil, nil, fmt.Errorf("the model has no service accounts")
+	}
+	accounts := make(map[string]string, named.Len())
+	for _, sid := range named.Keys() {
+		v, _ := named.Get(sid)
+		name, ok := v.(string)
+		if !ok {
+			return nil, nil, fmt.Errorf("service_accounts: %s has no name", sid)
+		}
+		accounts[sid] = name
+	}
+	return inherits, accounts, nil
+}
+
 // columnsByName reads an object of column lists; what says of what, in an error.
 func columnsByName(what string, byName *pyjson.Object) (map[string][]string, error) {
 	out := make(map[string][]string, byName.Len())
@@ -249,6 +291,18 @@ func names(o *pyjson.Object, key string) ([]string, error) {
 	}
 	return out, nil
 }
+
+// Version returns the version of the schema the model was generated from.
+func (m *Model) Version() string { return m.version }
+
+// InheritedFromOwner returns the columns a row takes from the process it is
+// linked to (the caller must not mutate). The engine itself goes by the rules
+// (internal/rules), which this list is generated from.
+func (m *Model) InheritedFromOwner() []string { return m.inherits }
+
+// ServiceAccounts returns the name a row has for each account that Windows
+// runs its own services under, by SID (the caller must not mutate).
+func (m *Model) ServiceAccounts() map[string]string { return m.accounts }
 
 // Header returns the columns every row carries, in stored order (the caller
 // must not mutate).

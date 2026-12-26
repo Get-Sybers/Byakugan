@@ -1,12 +1,12 @@
 # Byakugan — the one entry point for building, regenerating and proving the
 # repository. `make check` needs only Python and Go and is what to run before
 # every push; `make ci` adds the linters CI runs. The Go targets live in
-# go/Makefile, go/l1physical/Makefile, go/anamnesis/Makefile and
-# go/carmodel/Makefile; this file calls them.
+# go/Makefile, go/l1physical/Makefile and go/anamnesis/Makefile; this file
+# calls them.
 PYTHON ?= python
 PREK_CONFIG := .github/.pre-commit-config.yaml
 LINKML_LINT := $(PYTHON) -m linkml.linter.cli --config .github/linkmllint.yaml
-GO_MODULES := go go/l1physical go/anamnesis go/carmodel
+GO_MODULES := go go/l1physical go/anamnesis
 
 .DEFAULT_GOAL := help
 .PHONY: help setup build regen drift golden test test-py test-go conform lint docs-lint check ci clean

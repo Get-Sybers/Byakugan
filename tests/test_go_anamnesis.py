@@ -1,18 +1,21 @@
-"""The Go car.db reader against the record of the Python one it replaced.
+"""A memory image's car.db: its rows as stored, and the events the engine makes of them.
 
-- the binary reproduces the vectors recorded from the Python reader before it
-  was retired, over real SQLite files, and refuses what that reader refused;
-- the interchange fixture (a real build_car_schema shape) is read as the record
-  holds, and its rows through the store are the object files of the build.
+Two programs do it. `byakugan-anamnesis` reads the SQLite file and prints its rows, and knows nothing of the
+model; `byakugan-parse anamnesis` starts it and makes the events. Held to the record of the Python reader they
+replaced:
 
-The Go unit tests replay the same vectors against the package; these drive the
-built binary.
+- the rows are what Python's own sqlite3 reads, with each value's type;
+- the events are the vectors recorded from the Python reader before it was retired, over real SQLite files,
+  and what that reader refused is refused;
+- the interchange fixture (a real build_car_schema shape) is read as the record holds, and its rows through
+  the store are the object files of the build.
+
+The Go unit tests replay the same vectors against each package; these drive the built binaries.
 """
 from __future__ import annotations
 
 import json
-import os
-import shutil
+import sqlite3
 import subprocess
 
 import pytest
@@ -20,72 +23,85 @@ import pytest
 import golden
 import port_sources
 import vectors
+from engine import sibling_binary
 from go_engine import _binary as _engine_binary
 
 _DOC = vectors.load("anamnesis")
-_REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-_binary_path: str | None = None
+_CAR_DBS = vectors.car_dbs()
 
 
-def _binary() -> str:
-    """A built byakugan-anamnesis, rebuilt once per session like the engine's
-    binary (tests/go_engine.py): Go's build cache makes that a no-op when
-    nothing changed."""
-    global _binary_path
-    if _binary_path is not None:
-        return _binary_path
-    binary = os.path.join(_REPO, "go", "bin", "byakugan-anamnesis")
-    if shutil.which("go") is not None:
-        proc = subprocess.run(["go", "build", "-o", os.path.join("..", "bin", "byakugan-anamnesis"),
-                               "./cmd/byakugan-anamnesis"],
-                              cwd=os.path.join(_REPO, "go", "anamnesis"),
-                              capture_output=True, text=True)
-        if proc.returncode != 0:
-            pytest.fail(f"go build byakugan-anamnesis failed:\n{proc.stdout}\n{proc.stderr}",
-                        pytrace=False)
-    elif not os.path.isfile(binary):
-        pytest.skip("Go toolchain not installed and no prebuilt byakugan-anamnesis")
-    assert os.path.isfile(binary), binary
-    _binary_path = binary
-    return binary
+def _run(argv: list[str]) -> subprocess.CompletedProcess:
+    return subprocess.run(argv, capture_output=True, text=True, encoding="utf-8")
 
 
-def _go_lines(car_db: str, image_name: str | None = None) -> list[str]:
-    argv = [_binary(), "--in", car_db]
-    if image_name:
-        argv += ["--image", image_name]
-    proc = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8")
-    assert proc.returncode == 0, proc.stderr
-    return proc.stdout.splitlines()
+def _reader(*args: str) -> subprocess.CompletedProcess:
+    return _run([sibling_binary("byakugan-anamnesis", "anamnesis"), *args])
+
+
+def _events(car_db: str, image_name: str | None = None) -> subprocess.CompletedProcess:
+    sibling_binary("byakugan-anamnesis", "anamnesis")         # the engine starts it
+    return _run([_engine_binary(), "anamnesis", "--in", car_db, *(["--image", image_name] if image_name else [])])
+
+
+def _stored(car_db: str) -> list[dict]:
+    """Every row of the file, by Python's own sqlite3."""
+    con = sqlite3.connect(car_db)
+    out = []
+    for (table,) in con.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall():
+        cur = con.execute(f'SELECT * FROM "{table}"')         # noqa: S608
+        columns = [described[0] for described in cur.description]
+        out += [{"table": table, "row": dict(zip(columns, row, strict=True))} for row in cur]
+    con.close()
+    return out
+
+
+@pytest.mark.parametrize("name", list(_CAR_DBS))
+def test_the_reader_prints_the_rows_as_they_are_stored(name, tmp_path):
+    car_db = vectors.anamnesis_db(str(tmp_path), _CAR_DBS[name])
+    proc = _reader("--in", car_db)
+    assert (proc.returncode, proc.stdout.splitlines()) == (0, _CAR_DBS[name]["rows"]), proc.stderr
+    # repr tells 1 from 1.0 and from "1"
+    assert repr([json.loads(line) for line in proc.stdout.splitlines()]) == repr(_stored(car_db))
 
 
 @pytest.mark.parametrize("case", _DOC["cases"], ids=lambda c: c["name"])
-def test_binary_reproduces_vectors(case, tmp_path):
-    car_db = vectors.anamnesis_db(str(tmp_path), case)
-    assert _go_lines(car_db, case["image_name"]) == case["events"]
+def test_the_events_are_the_vectors(case, tmp_path):
+    assert case["rows"] == _CAR_DBS[case["name"]]["rows"]      # both halves are tested on the same rows
+    proc = _events(vectors.anamnesis_db(str(tmp_path), _CAR_DBS[case["name"]]), case["image_name"])
+    assert (proc.returncode, proc.stdout.splitlines()) == (0, case["events"]), proc.stderr
 
 
-def test_binary_refuses_what_the_python_reader_refused(tmp_path):
+def test_what_the_python_reader_refused_is_refused(tmp_path):
     for n, case in enumerate(_DOC["error_cases"]):
         root = tmp_path / str(n)
         root.mkdir()
-        proc = subprocess.run([_binary(), "--in", vectors.anamnesis_db(str(root), case)],
-                              capture_output=True, text=True)
-        assert proc.returncode == 1, case["name"]
-        assert "anamnesis:" in proc.stderr, case["name"]
-    assert subprocess.run([_binary()], capture_output=True).returncode == 2
-    missing = subprocess.run([_binary(), "--in", str(tmp_path / "absent" / "car.db")],
-                             capture_output=True, text=True)
-    assert missing.returncode == 1 and not (tmp_path / "absent").exists()
+        proc = _events(vectors.anamnesis_db(str(root), _CAR_DBS[case["name"]]))
+        assert proc.returncode == 1 and "anamnesis:" in proc.stderr, case["name"]
+    assert _reader().returncode == 2 and _run([_engine_binary(), "anamnesis"]).returncode == 2
+    for read in (lambda path: _reader("--in", path), _events):
+        missing = read(str(tmp_path / "absent" / "car.db"))
+        assert missing.returncode == 1 and not (tmp_path / "absent").exists()
+
+
+def test_the_side_table_is_not_read(tmp_path):
+    """A table that is not an object's: the engine tells the reader to leave it out, so what it holds cannot
+    stop a build."""
+    car_db = vectors.anamnesis_db(str(tmp_path), {"sql": [
+        "CREATE TABLE \"driver\" (event_id INTEGER PRIMARY KEY, \"native\", \"driver_name\")",
+        "INSERT INTO \"driver\" (\"driver_name\") VALUES ('d1')",
+        "CREATE TABLE \"image_context\" (\"key\", \"value\")", "INSERT INTO \"image_context\" VALUES ('blob', x'00ff')"]})
+    assert "a BLOB has no place" in _reader("--in", car_db).stderr
+    proc = _events(car_db)
+    assert proc.returncode == 0 and [json.loads(line)["car_object"] for line in proc.stdout.splitlines()] == ["driver"]
 
 
 def test_the_interchange_database_reads_as_recorded_and_stores_as_the_build_does(tmp_path):
     car_db = port_sources.anamnesis_source(tmp_path)
-    go_lines = _go_lines(car_db)
+    go_lines = _events(car_db).stdout.splitlines()
     golden.check("anamnesis", "interchange", golden.digest("".join(line + "\n" for line in go_lines)))
     assert len(go_lines) >= 4
 
-    # the reader's events through the store: the files the store wrote for the record
+    # the events through the store: the files the store wrote for the record
     go_dir = str(tmp_path / "go")
     proc = subprocess.run([_engine_binary(), "store-export", "--in", "-", "--out-dir", go_dir],
                           input="".join(line + "\n" for line in go_lines),

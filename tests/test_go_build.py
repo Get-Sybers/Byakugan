@@ -21,7 +21,7 @@ import yaml
 
 import golden
 import port_sources
-import test_go_anamnesis
+from engine import sibling_binary
 from SSOT.utils.generator import gen_sources, sources_model
 from go_engine import _binary
 from processed_fixtures import write_framework_tree
@@ -31,7 +31,7 @@ from test_pipeline_discovery import _write_tool_tree
 @pytest.fixture(autouse=True)
 def _reader_beside_the_engine():
     """The build runs the car.db reader it finds beside its own binary."""
-    assert os.path.dirname(test_go_anamnesis._binary()) == os.path.dirname(_binary())
+    assert os.path.dirname(sibling_binary("byakugan-anamnesis", "anamnesis")) == os.path.dirname(_binary())
 
 
 def _go_build(*argv: str) -> subprocess.CompletedProcess:
@@ -234,7 +234,7 @@ def test_a_memory_image_needs_its_reader(tmp_path, monkeypatch):
     # named outright, away from the engine's own directory
     elsewhere = tmp_path / "bin" / "reader"
     elsewhere.parent.mkdir()
-    shutil.copy2(test_go_anamnesis._binary(), elsewhere)
+    shutil.copy2(sibling_binary("byakugan-anamnesis", "anamnesis"), elsewhere)
     monkeypatch.setenv("BYAKUGAN_ANAMNESIS_BIN", str(elsewhere))
     proc = _go_build("--in", car_db, "--out", str(tmp_path / "go"))
     assert proc.returncode == 0, proc.stderr

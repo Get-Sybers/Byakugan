@@ -9,10 +9,9 @@ uses of the two:
     go/internal/carmodel/car_model.json     the Go engine's model: the header, each object's
                                             fields and actions, the columns of the
                                             relationship, inferred-node and content-node
-                                            rows, and the tables of a car.db
-    go/carmodel/car_model.json              the same model, in the Go module that programs
-                                            outside the engine import at a pinned version
-    go/carmodel/types.go                    a Go struct for each class, in that module, and
+                                            rows, and the tables of a car.db. Programs outside
+                                            the engine have it from the package go/carmodel
+    go/carmodel/types.go                    a Go struct for each class, in that package, and
                                             testdata/fixtures.json, the fixtures for its test
     elastic/loader/car_models.py            a Pydantic model for each class (row_types.py)
     elastic/loader/car_rows.schema.json     the JSON Schema of each kind of stored row, which
@@ -65,7 +64,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.a
 SCHEMA = os.path.join(ROOT, "SSOT", "model", "byakugan.yaml")
 FIXTURES = os.path.join(ROOT, "SSOT", "fixtures")
 GO_MODEL = os.path.join("go", "internal", "carmodel", "car_model.json")
-GO_SHARED_MODEL = os.path.join("go", "carmodel", "car_model.json")
 PROJECTION = os.path.join("elastic", "loader", "car_projection.json")
 # the folders that hold nothing but generated files
 GENERATED_FOLDERS = (os.path.join("elastic", "elasticsearch"), os.path.join("elastic", "kibana"))
@@ -682,7 +680,7 @@ def outputs(model: Model) -> dict[str, str]:
     """Every generated file, by its path below the repository's root."""
     doc, schema = projection(model), model.view.schema
     templates = elastic_templates.Templates(doc, model.elasticsearch, f"{schema.name} {schema.version}")
-    return {GO_MODEL: go_model(model), GO_SHARED_MODEL: go_model(model),
+    return {GO_MODEL: go_model(model),
             row_types.GO_TYPES: row_types.go_types(model.path),
             row_types.GO_FIXTURES: row_types.fixtures(FIXTURES, model.fixture_class),
             row_types.PYTHON_MODELS: row_types.python_models(model.path),

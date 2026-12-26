@@ -2,7 +2,7 @@
 # image, and the engine reads it (docs/Anamnesis-Interchange.md).
 #
 # This file is the source. The reader's column list is generated from it, and Anamnesis's store
-# takes the same list from the Go module generated here (go/carmodel):
+# takes the same list from the Go package that gives the model out (go/carmodel):
 # python -m SSOT.utils.generator.build
 #
 # A car.db is a SQLite file with one table for each CAR object, named as the object. A table has

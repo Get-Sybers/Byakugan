@@ -228,8 +228,9 @@ class pipeline:                                                       # noqa: N8
 class readers:                                                        # noqa: N801
     @staticmethod
     def load_anamnesis_car(car_db: str, image_name: str | None = None) -> list[dict]:
-        """The events of an Anamnesis `car.db`, as the engine's reader gives them."""
-        args = [sibling_binary("byakugan-anamnesis", "anamnesis"), "--in", car_db]
+        """The events of an Anamnesis `car.db`."""
+        sibling_binary("byakugan-anamnesis", "anamnesis")     # its rows are read by it
+        args = [_binary(), "anamnesis", "--in", car_db]
         if image_name:
             args += ["--image", image_name]
         proc = subprocess.run(args, capture_output=True, text=True, encoding="utf-8")

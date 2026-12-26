@@ -4,8 +4,8 @@ store's events.
 
 The shape of a `car.db` is the schema's (`SSOT/model/car/car_db.yaml`, and the
 objects' own fields). Both repositories take it from there: the reader here
-from the model the engine embeds, and Anamnesis's store from the Go module
-generated beside it (`go/carmodel`), which it imports at a pinned version.
+from the model the engine embeds, and Anamnesis's store from the Go package
+that gives the same model out (`go/carmodel`), which it imports at a pinned version.
 Neither keeps a copy, so there is no copy to compare: these tests build a
 `car.db` as the schema describes it and hold the translation to it.
 
