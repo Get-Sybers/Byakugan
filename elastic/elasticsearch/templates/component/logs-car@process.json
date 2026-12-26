@@ -2,7 +2,7 @@
   "_meta": {
     "contract": "car-ecs-projection",
     "generated_by": "python -m SSOT.utils.generator.build",
-    "generated_from": "byakugan 1.0.0",
+    "generated_from": "byakugan 0.4.1",
     "source": [
       "SSOT/model/car/objects/process.yaml",
       "SSOT/model/projection/elasticsearch.yml"

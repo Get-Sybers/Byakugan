@@ -17,7 +17,7 @@ func model() *carmodel.Model {
 	return m
 }
 
-// Version is the version of the schema the model was generated from.
+// Version is the release of Byakugan that the model is of.
 func Version() string { return model().Version() }
 
 // Header returns the columns every CAR row carries, in stored order.

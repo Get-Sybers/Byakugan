@@ -258,13 +258,17 @@ with a `version` bump** — the version is hashed into every guid as `_v`:
 - Work on a **feature branch**; open a **pull request to `main`**; CI must be
   green. Maintainers merge — open the PR and leave it.
 - Follow **SemVer** for `version` in `pyproject.toml`, which is what
-  `byakugan --version` prints.
+  `byakugan --version` prints. For the data model the check does the counting:
+  `python -m SSOT.utils.generator.compat` lists what changed since the last release, and
+  `make drift` fails when the version is too low for it. A pull request that breaks
+  something raises the version itself ([the rules](SSOT/model/README.md#versions)).
 
 A release, step by step:
 
-1. In a pull request: raise `version`, give the `[Unreleased]` section of
-   `CHANGELOG.md` its number and date, and run `make regen` (the schemas a STIX
-   bundle is held to name the release, and so does each case's `sources.yaml`). If the schema of a STIX extension changed,
+1. In a pull request: raise `version` if that is not done yet, give the `[Unreleased]`
+   section of `CHANGELOG.md` its number and date, and run `make regen` (the Elasticsearch
+   templates name the release, and so do the schemas a STIX bundle is held to, the model in
+   the Go module and each case's `sources.yaml`). If the schema of a STIX extension changed,
    its address, which is its `$id`, names this release too:
    `tests/test_published_addresses.py` compares it with the release it names, in a
    checkout that has the tags.
@@ -275,3 +279,19 @@ A release, step by step:
 3. [GoDFIR-toolz](https://github.com/Get-Sybers/GoDFIR-toolz/tree/main/byakugan)
    builds the image from the release (`BYAKUGAN_REF`), and Anamnesis raises its
    requirement.
+4. When the section says that something breaks, a case that is loaded already is loaded
+   again ([how](elastic/README.md#how-it-is-deployed), "After an upgrade").
+
+### Upgrading LinkML
+
+LinkML writes the Go and Python types and the row schema, and another version of it may
+write them in another way. So it is pinned, and upgraded alone:
+
+1. Raise `linkml` in `requirements-dev.txt` and in the `dev` extra of `pyproject.toml`,
+   and install it (`pip install -r requirements-dev.txt`).
+2. Run `make regen`. A generator that no longer writes what `row_types.py` relies on says so.
+3. Read the diff of what is generated: `go/carmodel/types.go`,
+   `elastic/loader/car_models.py` and `elastic/loader/car_rows.schema.json`. In a pull request
+   that changes nothing else, all of it is LinkML's doing. A type that a program uses in
+   another way is a breaking change, although the schema is the same: raise the version.
+4. Run `make check`. The fixtures go through every type that is generated.

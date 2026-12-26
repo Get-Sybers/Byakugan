@@ -5,11 +5,11 @@
 #     python -m SSOT.utils.generator.build            write every generated file
 #     python -m SSOT.utils.generator.build --check    fail if one differs from the schema
 #
-# One file per module. This root only imports them.
+# One file per module. This root only imports them. Its version is that of the release, in
+# pyproject.toml: what may change in which one is in README.md ("Versions").
 
 id: https://github.com/Get-Sybers/Byakugan/model
 name: byakugan
-version: 1.0.0
 description: The CAR row header and the 13 CAR objects, and the rows of the relationship timeline
   and of its lookup index, with where each column and field goes in Elasticsearch; and the header of
   a car.db, the finished CAR another producer hands over.

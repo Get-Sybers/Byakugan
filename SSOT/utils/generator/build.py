@@ -66,6 +66,7 @@ import sys
 import yaml
 from linkml_runtime.utils.schemaview import SchemaView
 
+from SSOT.utils import tree
 from SSOT.utils.generator import (elastic_templates, evidence_files, forms, identity_files, kibana_space, layers, row_types, rule_files,
                                   stix_files, stix_schemas)
 
@@ -202,6 +203,7 @@ class Model:
     def __init__(self, path: str = SCHEMA):
         self.path = path
         self.view = SchemaView(path)
+        self.view.schema.version = tree.version()       # the release's: the schema has none of its own
         # what Elasticsearch needs that the schema does not say
         with open(os.path.join(os.path.dirname(path), "projection", "elasticsearch.yml"), encoding="utf-8") as fh:
             self.elasticsearch: dict = yaml.safe_load(fh)

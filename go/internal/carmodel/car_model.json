@@ -1,6 +1,6 @@
 {
  "generated_by": "python -m SSOT.utils.generator.build (from SSOT/model/byakugan.yaml). DO NOT EDIT.",
- "version": "1.0.0",
+ "version": "0.4.1",
  "header": [
   "timestamp",
   "car_action",

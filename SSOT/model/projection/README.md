@@ -182,8 +182,10 @@ rules backwards, by the same contract). Three things a document no longer says:
 
 - **A new field** is added to its object in the schema, with its home on it.
 - **A home, a type or a note** changes on the column or the field. Then `make
-  regen`. When a home changes, bump `contract.version` in `elasticsearch.yml`:
-  whoever wrote a query or a rule against the old one needs to know.
+  regen`. When a home changes, raise `contract.version` in `elasticsearch.yml` and
+  the version of the release: whoever wrote a query or a rule against the old one
+  needs to know. `make drift` fails until both are raised
+  ([the rules](../README.md#versions)).
 - **A field ECS has no home for** is `es_native`. It is never mapped to a `car.*`
   path: the build refuses that, and the rule above places it.
 

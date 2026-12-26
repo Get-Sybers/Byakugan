@@ -149,6 +149,32 @@ do not lead to.
 and rows it must reject, and `tests/test_schema.py` also holds every row the
 engine builds in the tests to the schema.
 
+### Versions
+
+The schema has the version of the release: the one in `pyproject.toml`, and what is
+generated names it. Nobody takes the schema, or anything made from it, from `main`:
+whoever reads the rows, writes a query, reads a bundle or fills a `car.db` has a
+release, and takes the next one when they choose. So its number says what to expect:
+
+| what changed since the last release | the next version, before 1.0.0 | from 1.0.0 on |
+| --- | --- | --- |
+| Something is gone, or has another name. A field is required now, takes fewer values, or holds them written in another way. A value goes to another place in Elasticsearch or in STIX. | the next minor one | the next major one |
+| A field, a class, a word of a closed set or a home is new. A field takes more values. | the next patch | the next minor one |
+| Words for a reader | any | any |
+
+`python -m SSOT.utils.generator.compat` compares the schema with the last release, lists
+what changed, and fails when the version is too low for it. It runs in `make drift` and
+in CI, so the pull request that breaks something raises the version, and says in
+`CHANGELOG.md` what a reader has to do. What goes out to Elasticsearch and to STIX has a
+version of its own besides (`contract` in
+[`projection/elasticsearch.yml`](projection/elasticsearch.yml) and in
+[`stix/conventions.yml`](stix/conventions.yml)): it goes up when a value goes to another
+place there, and the check holds it to that.
+
+A new word of a closed set is no breaking change, so a program that goes by the words
+needs a branch for one that it does not know. The name of a field that was removed is
+never used again for something else.
+
 ### The relationship rules
 
 What folds, what a row inherits, which rows are linked and what the link says

@@ -149,8 +149,8 @@ keeps the guess. A load that finds such a stream stops writing to it and ends as
 **After an upgrade, load a case again from its tree.** Elasticsearch applies a
 template when it makes a stream, so a case that is loaded already keeps its old
 mapping. When the contract's version (`_meta` in a template, `manifest.json` in a
-load) has gone up, delete the case's streams and its lookup index, and load its
-tree with `--setup --force`. The tree has everything that is in them. Rolling the
+load) has gone up, or the changelog says that something breaks, delete the case's
+streams and its lookup index, and load its tree with `--setup --force`. The tree has everything that is in them. Rolling the
 streams over instead would store every document a second time.
 
 ```sh
