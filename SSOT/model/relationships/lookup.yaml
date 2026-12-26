@@ -108,7 +108,7 @@ classes:
         annotations:
           ecs_field: car.related.confidence
           es_type: keyword
-          ecs_note: the edge's confidence word (definitive / heuristic / a derived rule's own word), verbatim.
+          ecs_note: the edge's confidence word (definitive / heuristic / inferred), verbatim.
       method:
         description: How the edge was found, as the edge has it.
         annotations:

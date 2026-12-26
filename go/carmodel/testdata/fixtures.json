@@ -329,6 +329,24 @@
    }
   },
   {
+   "name": "content.no-node-id",
+   "valid": false,
+   "class": "ContentNode",
+   "row": {
+    "kind": "file_content",
+    "identity_key": "md5_hash",
+    "identity_value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "ref_count": 1,
+    "properties": {
+     "file_name": [
+      "evil.exe"
+     ]
+    },
+    "first_seen": "2024-04-21T06:35:01.000000Z",
+    "last_seen": "2024-04-21T06:35:01.000000Z"
+   }
+  },
+  {
    "name": "content.ref-count-is-text",
    "valid": false,
    "class": "ContentNode",
@@ -542,6 +560,29 @@
    }
   },
   {
+   "name": "relationships.no-target",
+   "valid": false,
+   "class": "Relationship",
+   "row": {
+    "timestamp": "2024-06-01T00:00:06Z",
+    "source_host": "WORKSTATION1",
+    "relationship": "loaded",
+    "source_object": "process",
+    "source_guid": "proc-fffff8a000002080",
+    "target_object": "module",
+    "target_guid": null,
+    "confidence": "definitive",
+    "method": "native_guid",
+    "class": "declared",
+    "identity_key": null,
+    "inferred_end": null,
+    "corroborated_by": null,
+    "properties": {
+     "base_address": "0x7ffe0000"
+    }
+   }
+  },
+  {
    "name": "relationships.unknown-class",
    "valid": false,
    "class": "Relationship",
@@ -556,6 +597,29 @@
     "confidence": "definitive",
     "method": "native_guid",
     "class": "guessed",
+    "identity_key": null,
+    "inferred_end": null,
+    "corroborated_by": null,
+    "properties": {
+     "base_address": "0x7ffe0000"
+    }
+   }
+  },
+  {
+   "name": "relationships.unknown-confidence",
+   "valid": false,
+   "class": "Relationship",
+   "row": {
+    "timestamp": "2024-06-01T00:00:06Z",
+    "source_host": "WORKSTATION1",
+    "relationship": "loaded",
+    "source_object": "process",
+    "source_guid": "proc-fffff8a000002080",
+    "target_object": "module",
+    "target_guid": "mod-fffff8a000003000",
+    "confidence": "certain",
+    "method": "native_guid",
+    "class": "declared",
     "identity_key": null,
     "inferred_end": null,
     "corroborated_by": null,

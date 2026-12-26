@@ -29,10 +29,7 @@ from typing import Callable, Iterable, Iterator
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(os.path.dirname(os.path.dirname(_HERE)))          # SSOT/utils/generator -> the repository
-# the one resolution seam (env override -> repo checkout -> packaged copy):
-# conform reads wherever the engine reads, so the gate travels with it
-from .schemadata import schema_dir as _schema_dir_seam
-SCHEMA_DIR = _schema_dir_seam()
+SCHEMA_DIR = os.path.join(_ROOT, "SSOT", "model", "schema")
 
 
 @dataclass(frozen=True)
@@ -503,43 +500,6 @@ def _profile_coverage() -> Iterator[Finding]:
                           path=fam, message="family has lanes but no Parser Profile")
 
 
-@rule("row-gate")
-def _row_gate() -> Iterator[Finding]:
-    """The engine-input load gate is live: row.schema.json exists, compiles,
-    and its event gate carries the SAME closed (object, action) vocabulary
-    as vocab/car-actions.schema.json — one vocabulary, two carriers, held
-    equal here."""
-    import jsonschema
-    rel = "SSOT/model/schema/wire/row.schema.json"
-    try:
-        doc = json.load(open(os.path.join(SCHEMA_DIR, "wire", "row.schema.json"),
-                             encoding="utf-8"))
-    except FileNotFoundError:
-        yield Finding(object_id=rel, rule="row-gate", message="missing — regenerate")
-        return
-    for kind in ("event", "relationship", "inferred", "content"):
-        try:
-            jsonschema.Draft202012Validator.check_schema(doc["$defs"][kind])
-        except (KeyError, jsonschema.SchemaError) as exc:
-            yield Finding(object_id=rel, rule="row-gate", path=kind,
-                          message=f"invalid: {exc}"[:200])
-            return
-    vocab = json.load(open(os.path.join(SCHEMA_DIR, "vocab",
-                                        "car-actions.schema.json"), encoding="utf-8"))
-    row_pairs, vocab_pairs = {}, {}
-    for c in doc["$defs"]["event"]["allOf"]:
-        obj = c["if"]["properties"]["car_object"]["const"]
-        row_pairs[obj] = sorted(a for a in c["then"]["properties"]["car_action"]["enum"]
-                                if a is not None)
-    for name, spec in vocab["$defs"].items():
-        if name.endswith("-actions"):
-            vocab_pairs[name[:-len("-actions")]] = sorted(spec["enum"])
-    for obj, acts in sorted(row_pairs.items()):
-        if vocab_pairs.get(obj) != acts:
-            yield Finding(object_id=rel, rule="row-gate", path=obj,
-                          message="event action enum != vocab enum — regenerate")
-
-
 @rule("schema-build")
 def _schema_build() -> Iterator[Finding]:
     """The LinkML schema keeps its own rules, and every file generated from it matches it
@@ -577,8 +537,8 @@ EXTERNAL_GATES = [
      "proves": "every generated SSOT/model/schema file byte-matches regeneration"},
     {"name": "row-load-gate", "engine": "python",
      "command": "byakugan load (tallies `nonconforming` per source)",
-     "proves": "graph-engine input rows validate against wire/row.schema.json "
-               "at load, count-and-carry"},
+     "proves": "rows validate at load against their class in the schema "
+               "(elastic/loader/car_rows.schema.json), count-and-carry"},
     {"name": "wirecheck", "engine": "python",
      "command": "python -m SSOT.utils.stix_validator.wirecheck <bundle.json>",
      "proves": "produced bundles validate against the composed wire schemas, "

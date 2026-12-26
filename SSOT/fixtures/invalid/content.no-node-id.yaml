@@ -1,0 +1,10 @@
+# A node has an id: the edges name it by that.
+kind: file_content
+identity_key: md5_hash
+identity_value: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ref_count: 1
+properties:
+  file_name:
+  - evil.exe
+first_seen: '2024-04-21T06:35:01.000000Z'
+last_seen: '2024-04-21T06:35:01.000000Z'

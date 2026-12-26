@@ -39,7 +39,8 @@ func decode(row []byte, into any) error {
 // The fixtures are the contract (SSOT/fixtures/): every valid row goes into
 // its generated type and comes back the same. A struct holds the names of the
 // columns and the kind of each value, so it refuses the invalid rows that
-// break one of those. A word outside a closed set is the schema's to refuse.
+// break one of those. A word outside a closed set and a column that has to have
+// a value are the schema's to refuse.
 func TestTheTypesHoldTheFixtures(t *testing.T) {
 	var file struct {
 		Fixtures []struct {

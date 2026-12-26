@@ -248,6 +248,24 @@ class RelationshipClass(str, Enum):
     """
 
 
+class RelationshipConfidence(str, Enum):
+    """
+    How sure a relationship is.
+    """
+    definitive = "definitive"
+    """
+    By an identity that leaves no doubt.
+    """
+    heuristic = "heuristic"
+    """
+    By a rule of thumb, such as a process id within a window of time.
+    """
+    inferred = "inferred"
+    """
+    One end is a node that no record shows.
+    """
+
+
 class RelationshipVerb(str, Enum):
     """
     What the source of an edge did to its target.
@@ -868,13 +886,13 @@ class Relationship(ConfiguredBaseModel):
     timestamp: Optional[str] = Field(default=None, description="""When the edge happened, in UTC: the time of the record that shows it.""")
     source_host: Optional[str] = Field(default=None, description="""The host the evidence was taken from.""")
     relationship: Optional[RelationshipVerb] = Field(default=None, description="""What the source did to the target: a verb of the ATT&CK relationship vocabulary, such as created, loaded or accessed.""")
-    source_object: Optional[str] = Field(default=None, description="""The kind of thing at the source end: a CAR object's name, or user_account.""")
-    source_guid: Optional[str] = Field(default=None, description="""The guid of the row at the source end, or the node_id of the node there.""")
-    target_object: Optional[str] = Field(default=None, description="""The kind of thing at the target end: a CAR object's name, or user_account.""")
-    target_guid: Optional[str] = Field(default=None, description="""The guid of the row at the target end, or the node_id of the node there.""")
-    confidence: Optional[str] = Field(default=None, description="""How sure the edge is, as a word: definitive or heuristic from enrichment, inferred when one end is a node no record shows, or a derived rule's own word.""")
+    source_object: str = Field(default=..., description="""The kind of thing at the source end: a CAR object's name, or user_account.""")
+    source_guid: str = Field(default=..., description="""The guid of the row at the source end, or the node_id of the node there.""")
+    target_object: str = Field(default=..., description="""The kind of thing at the target end: a CAR object's name, or user_account.""")
+    target_guid: str = Field(default=..., description="""The guid of the row at the target end, or the node_id of the node there.""")
+    confidence: Optional[RelationshipConfidence] = Field(default=None, description="""How sure the edge is, as a word.""")
     method: Optional[str] = Field(default=None, description="""How the edge was found: the kind of identity that ties the two ends, such as native_guid, pid_window or luid, or a derived rule's name for it.""")
-    class_: Optional[RelationshipClass] = Field(default=None, alias="class", description="""Whether the edge was read off a link the records state, or worked out from an identity two rows share.""")
+    class_: RelationshipClass = Field(default=..., alias="class", description="""Whether the edge was read off a link the records state, or worked out from an identity two rows share.""")
     identity_key: Optional[str] = Field(default=None, description="""For a derived edge, the field whose shared value ties the two ends. Empty on a declared edge.""")
     inferred_end: Optional[InferredEnd] = Field(default=None, description="""Which end, if either, is a node that no record shows.""")
     corroborated_by: Optional[list[str]] = Field(default=None, description="""For a derived edge, the guids of the rows that support it.""")
@@ -885,7 +903,7 @@ class InferredNode(ConfiguredBaseModel):
     """
     A thing no record shows directly, but that other records refer to: a parent process whose creation was not logged, for example. It is never written as a row of an object.
     """
-    node_id: Optional[str] = Field(default=None, description="""The node's identity: the guid the records refer to, or the form of it the artefact's map would have given it.""")
+    node_id: str = Field(default=..., description="""The node's identity: the guid the records refer to, or the form of it the artefact's map would have given it.""")
     source_host: Optional[str] = Field(default=None, description="""The host the evidence was taken from.""")
     object: Optional[str] = Field(default=None, description="""The CAR object the node would have been a row of, had a source recorded it.""")
     identity_key: Optional[str] = Field(default=None, description="""The field through which the records refer to the node.""")
@@ -902,7 +920,7 @@ class ContentNode(ConfiguredBaseModel):
     """
     The same content wherever it is seen: bytes known by their hash, an account known by its SID. It is not tied to one host.
     """
-    node_id: Optional[str] = Field(default=None, description="""The node's identity: its kind and its value, such as sha256:<hex> or sid:<SID>. The same content has the same node_id in every source.""")
+    node_id: str = Field(default=..., description="""The node's identity: its kind and its value, such as sha256:<hex> or sid:<SID>. The same content has the same node_id in every source.""")
     kind: Optional[ContentKind] = Field(default=None, description="""What the node is: file_content for bytes known by their hash, user_account for an account known by its SID.""")
     identity_key: Optional[str] = Field(default=None, description="""The field the node was made from, such as sha256_hash or sid.""")
     identity_value: Optional[str] = Field(default=None, description="""The value that identifies the content, normalised: a hash in lower case, a SID in upper case.""")

@@ -935,75 +935,6 @@ def render_profiles() -> dict[str, str]:
     return files
 
 
-# --------------------------------------------------------------------------- #
-# the engine-input row schema (epic &1 phase 7 — #136): what the Python
-# graph engine loads (car_*.jsonl). GENERATED — the event gate is the same
-# closed (object, action) vocabulary the classes ride.
-# --------------------------------------------------------------------------- #
-def render_row() -> str:
-    from .. import tree
-    header_props = {name: (True if name == "native"
-                           else {"type": ["string", "number", "null"]})
-                    for name in tree.header()}
-    car_objects = sorted(
-        tree.objects())
-    legal = _legal_actions()
-    confidence = {"enum": ["definitive", "heuristic", "inferred", None]}
-    schema = {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": _GITHUB_RAW + "wire/row.schema.json",
-        "title": "Engine-input rows — GENERATED load gate",
-        "description": ("Never hand-edited: python -m SSOT.utils.generator.schema_gen regenerates it "
-                        "(conform class-regen gates drift). elastic.loader.load "
-                        "validates every consumed row against the matching $def — "
-                        "count-and-carry: a nonconforming row is TALLIED in the load "
-                        "summary, never a crash and never silently admitted. Rows stay "
-                        "open beyond the gated surface (per-object properties ride "
-                        "flat); the gate is the closed (object, action) vocabulary "
-                        "plus the header/edge grammar."),
-        "$defs": {
-            "event": {
-                "type": "object",
-                "required": ["car_object"],
-                "properties": {
-                    "car_object": {"enum": car_objects},
-                    "car_action": {"type": ["string", "null"]},
-                    **header_props,
-                },
-                "allOf": [
-                    {"if": {"properties": {"car_object": {"const": o}},
-                            "required": ["car_object"]},
-                     "then": {"properties": {"car_action": {
-                         "enum": sorted(legal[o]) + [None]}}}}
-                    for o in car_objects
-                ],
-            },
-            "relationship": {
-                "type": "object",
-                "required": ["class", "source_object", "source_guid",
-                             "target_object", "target_guid"],
-                "properties": {
-                    "class": {"enum": ["declared", "derived"]},
-                    "confidence": confidence,
-                    "relationship": {"type": ["string", "null"]},
-                    "timestamp": {"type": ["string", "null"]},
-                },
-            },
-            "inferred": {
-                "type": "object",
-                "required": ["node_id"],
-                "properties": {"node_id": {"type": ["string", "number"]}},
-            },
-            "content": {
-                "type": "object",
-                "required": ["node_id"],
-                "properties": {"node_id": {"type": ["string", "number"]}},
-            },
-        },
-    }
-    return json.dumps(schema, indent=1, ensure_ascii=False) + "\n"
-
-
 def render_all() -> dict[str, str]:
     files, _held, _notes = build_classes()
     files["vocab/car-actions.schema.json"] = render_vocab(_legal_actions())
@@ -1012,7 +943,6 @@ def render_all() -> dict[str, str]:
     files["wire/bundle.schema.json"] = render_wire_bundle()
     files.update(render_mappings())
     files.update(render_profiles())
-    files["wire/row.schema.json"] = render_row()
     return files
 
 
@@ -1055,7 +985,6 @@ def main(argv: list[str] | None = None) -> int:
     files["wire/bundle.schema.json"] = render_wire_bundle()
     files.update(render_mappings())
     files.update(render_profiles())
-    files["wire/row.schema.json"] = render_row()
     for rel, content in sorted(files.items()):
         p = os.path.join(SCHEMA_DIR, rel)
         os.makedirs(os.path.dirname(p), exist_ok=True)

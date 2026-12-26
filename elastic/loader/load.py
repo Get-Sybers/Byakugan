@@ -9,10 +9,10 @@ load gate below) — no elasticsearch client library; every network call is
 stdlib `urllib`.
 
 Schema authority at load (epic &1 phase 7): every consumed row is validated
-against the generated engine-input schema (SSOT/model/schema/wire/row.schema.json,
-resolved through SSOT.utils.generator.schemadata) — count-and-carry: a nonconforming row
-is TALLIED (per-source `nonconforming` + per-message reasons in the manifest)
-and still loads exactly as before; the gate reports, the contract decides.
+against its class in the schema (car_rows.schema.json beside this file, which
+the schema's build writes) — count-and-carry: a nonconforming row is TALLIED
+(per-source `nonconforming` + per-message reasons in the manifest) and still
+loads exactly as before; the gate reports, the contract decides.
 
     python -m elastic.loader.load <car-tree> [--out DIR] [--namespace NS] [--force]
         [--es-url URL] [--es-api-key KEY] [--es-user USER]
@@ -58,12 +58,15 @@ mirroring `byakugan build`'s own per-source skip.
 from __future__ import annotations
 
 import argparse
+import functools
 import glob
 import hashlib
 import json
 import os
 import ssl
 import sys
+
+import jsonschema
 
 from . import projection
 from ._http import auth_headers, http_json, ssl_context
@@ -95,26 +98,17 @@ def find_sources(path: str) -> list[str]:
 # --------------------------------------------------------------------------- #
 # Projection: every row of every source -> its stream's (doc_id, doc) list.
 # --------------------------------------------------------------------------- #
-_ROW_VALIDATORS: dict | None = None
+ROW_SCHEMA = os.path.join(projection.ELASTIC_DIR, "loader", "car_rows.schema.json")
 
 
-def _row_validators() -> dict:
-    """The engine-input load gate: one compiled validator per row kind, from
-    the generated SSOT/model/schema/wire/row.schema.json (SSOT.utils.generator.schemadata
-    resolves the live schema dir — env override / repo / packaged copy)."""
-    global _ROW_VALIDATORS
-    if _ROW_VALIDATORS is None:
-        import jsonschema
-        from SSOT.utils.generator.schemadata import schema_dir
-        doc = json.load(open(os.path.join(schema_dir(), "wire", "row.schema.json"),
-                             encoding="utf-8"))
-        _ROW_VALIDATORS = {kind: jsonschema.Draft202012Validator(doc["$defs"][kind])
-                           for kind in ("event", "relationship", "inferred", "content")}
-    return _ROW_VALIDATORS
-
-
-_ROW_KINDS = {"car_relationships.jsonl": "relationship",
-              "car_inferred.jsonl": "inferred", "car_content.jsonl": "content"}
+@functools.lru_cache(maxsize=None)
+def _row_validator(basename: str) -> jsonschema.Draft201909Validator:
+    """What a row of `car_<kind>.jsonl` is checked against: the columns of its
+    class in the schema, each of its kind, and no other
+    (car_rows.schema.json, generated)."""
+    with open(ROW_SCHEMA, encoding="utf-8") as fh:
+        rows = json.load(fh)["rows"]
+    return jsonschema.Draft201909Validator(rows[basename.removeprefix("car_").removesuffix(".jsonl")])
 
 
 def jsonschema_first_error(validator, row) -> str | None:
@@ -145,7 +139,7 @@ def _consume(path: str, source_key: str, project, namespace: str, streams: dict,
     if not os.path.isfile(path):
         return
     basename = os.path.basename(path)
-    validator = None if derived else _row_validators()[_ROW_KINDS.get(basename, "event")]
+    validator = None if derived else _row_validator(basename)
     with open(path, encoding="utf-8", errors="replace") as fh:
         for lineno, line in enumerate(fh, 1):
             line = line.strip()

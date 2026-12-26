@@ -15,6 +15,8 @@ uses of the two:
     go/carmodel/types.go                    a Go struct for each class, in that module, and
                                             testdata/fixtures.json, the fixtures for its test
     elastic/loader/car_models.py            a Pydantic model for each class (row_types.py)
+    elastic/loader/car_rows.schema.json     the JSON Schema of each kind of stored row, which
+                                            the loader checks a row against (row_types.py)
     elastic/loader/car_projection.json      the loader's projection to ECS of the header, of
                                             each object's fields, of those three rows and of
                                             the row of the relationship lookup index
@@ -669,6 +671,7 @@ def outputs(model: Model) -> dict[str, str]:
             row_types.GO_TYPES: row_types.go_types(model.path),
             row_types.GO_FIXTURES: row_types.fixtures(FIXTURES, model.fixture_class),
             row_types.PYTHON_MODELS: row_types.python_models(model.path),
+            row_types.ROW_SCHEMA: row_types.row_schema(model.path, model.objects, model.rows),
             PROJECTION: json.dumps(doc, indent=1, ensure_ascii=False) + "\n",
             **rule_files.files(model.rules), **identity_files.files(model.identity),
             **{os.path.join("elastic", *rel.split("/")): text

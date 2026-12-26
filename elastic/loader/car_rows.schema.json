@@ -1,0 +1,2570 @@
+{
+ "$schema": "https://json-schema.org/draft/2019-09/schema",
+ "generated_by": "python -m SSOT.utils.generator.build (from SSOT/model/byakugan.yaml). DO NOT EDIT.",
+ "rows": {
+  "authentication": {
+   "type": "object",
+   "properties": {
+    "car_object": {
+     "const": "authentication"
+    },
+    "ad_domain": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "app_name": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "auth_service": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "auth_target": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "car_action": {
+     "enum": [
+      "success",
+      "failure",
+      "error",
+      null
+     ]
+    },
+    "decision_reason": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "device_serial": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "fqdn": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "hostname": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "link_confidence": {
+     "enum": [
+      "definitive",
+      "heuristic",
+      null
+     ]
+    },
+    "mac_address": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "method": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "native": true,
+    "owning_guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "response_time": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "source_artefact": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "source_host": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "target_ad_domain": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "target_uid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "target_user": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "target_user_role": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "target_user_type": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "timestamp": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "uid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "user": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "user_agent": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "user_role": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "user_type": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "volume_guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "car_object"
+   ],
+   "additionalProperties": false
+  },
+  "driver": {
+   "type": "object",
+   "properties": {
+    "car_object": {
+     "const": "driver"
+    },
+    "base_address": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "car_action": {
+     "enum": [
+      "load",
+      "metadata",
+      "unload",
+      null
+     ]
+    },
+    "device_serial": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "fqdn": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "hostname": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "image_path": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "link_confidence": {
+     "enum": [
+      "definitive",
+      "heuristic",
+      null
+     ]
+    },
+    "mac_address": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "md5_hash": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "module_name": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "native": true,
+    "owning_guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "pid": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "sha1_hash": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "sha256_hash": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "signature_valid": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "signer": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "source_artefact": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "source_host": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "timestamp": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "volume_guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "car_object"
+   ],
+   "additionalProperties": false
+  },
+  "email": {
+   "type": "object",
+   "properties": {
+    "car_object": {
+     "const": "email"
+    },
+    "action_reason": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "attachment_mime_type": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "attachment_name": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "attachment_size": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "car_action": {
+     "enum": [
+      "deliver",
+      "block",
+      "redirect",
+      "quarantine",
+      "delete",
+      null
+     ]
+    },
+    "date": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "dest_address": {
+     "items": {
+      "type": "string"
+     },
+     "type": [
+      "array",
+      "null"
+     ]
+    },
+    "dest_ip": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "dest_port": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "device_serial": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "from": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "link_confidence": {
+     "enum": [
+      "definitive",
+      "heuristic",
+      null
+     ]
+    },
+    "mac_address": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "message_body": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "message_links": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "message_type": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "native": true,
+    "owning_guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "return_address": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "server_relay": {
+     "items": {
+      "type": "string"
+     },
+     "type": [
+      "array",
+      "null"
+     ]
+    },
+    "smtp_uid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "source_artefact": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "source_host": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "src_address": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "src_domain": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "src_ip": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "src_port": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "subject": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "timestamp": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "to": {
+     "items": {
+      "type": "string"
+     },
+     "type": [
+      "array",
+      "null"
+     ]
+    },
+    "volume_guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "car_object"
+   ],
+   "additionalProperties": false
+  },
+  "file": {
+   "type": "object",
+   "properties": {
+    "car_object": {
+     "const": "file"
+    },
+    "car_action": {
+     "enum": [
+      "access",
+      "acl_modify",
+      "content",
+      "create",
+      "delete",
+      "metadata",
+      "modify",
+      "read",
+      "timestomp",
+      "write",
+      null
+     ]
+    },
+    "company": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "content": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "creation_time": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "device_serial": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "extension": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "file_name": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "file_path": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "fqdn": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "gid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "group": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "hostname": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "image_path": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "link_confidence": {
+     "enum": [
+      "definitive",
+      "heuristic",
+      null
+     ]
+    },
+    "link_target": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "mac_address": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "md5_hash": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "mime_type": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "mode": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "native": true,
+    "owner": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "owner_uid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "owning_guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "pid": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "ppid": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "previous_creation_time": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "sha1_hash": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "sha256_hash": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "signature_valid": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "signer": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "source_artefact": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "source_host": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "timestamp": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "uid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "user": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "volume_guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "car_object"
+   ],
+   "additionalProperties": false
+  },
+  "flow": {
+   "type": "object",
+   "properties": {
+    "car_object": {
+     "const": "flow"
+    },
+    "application_protocol": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "car_action": {
+     "enum": [
+      "content",
+      "create",
+      "end",
+      "flow",
+      "message",
+      "start",
+      null
+     ]
+    },
+    "content": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "dest_fqdn": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "dest_hostname": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "dest_ip": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "dest_port": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "device_serial": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "end_time": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "exe": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "fqdn": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "hostname": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "image_path": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "in_bytes": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "link_confidence": {
+     "enum": [
+      "definitive",
+      "heuristic",
+      null
+     ]
+    },
+    "mac_address": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "native": true,
+    "network_direction": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "out_bytes": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "owning_guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "packet_count": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "pid": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "ppid": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "proto_info": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "source_artefact": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "source_host": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "src_fqdn": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "src_hostname": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "src_ip": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "src_port": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "start_time": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "tcp_flags": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "timestamp": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "transport_protocol": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "uid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "user": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "volume_guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "car_object"
+   ],
+   "additionalProperties": false
+  },
+  "http": {
+   "type": "object",
+   "properties": {
+    "car_object": {
+     "const": "http"
+    },
+    "car_action": {
+     "enum": [
+      "get",
+      "post",
+      "put",
+      "tunnel",
+      null
+     ]
+    },
+    "device_serial": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "hostname": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "http_version": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "link_confidence": {
+     "enum": [
+      "definitive",
+      "heuristic",
+      null
+     ]
+    },
+    "mac_address": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "native": true,
+    "owning_guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "request_body_bytes": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "request_body_content": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "request_referrer": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "requester_ip_address": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "response_body_bytes": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "response_body_content": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "response_status_code": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "source_artefact": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "source_host": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "timestamp": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "url_domain": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "url_full": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "url_remainder": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "url_scheme": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "user_agent_device": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "user_agent_full": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "user_agent_name": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "user_agent_version": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "volume_guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "car_object"
+   ],
+   "additionalProperties": false
+  },
+  "module": {
+   "type": "object",
+   "properties": {
+    "car_object": {
+     "const": "module"
+    },
+    "base_address": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "car_action": {
+     "enum": [
+      "content",
+      "load",
+      "metadata",
+      "unload",
+      null
+     ]
+    },
+    "device_serial": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "fqdn": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "hostname": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "image_path": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "link_confidence": {
+     "enum": [
+      "definitive",
+      "heuristic",
+      null
+     ]
+    },
+    "mac_address": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "md5_hash": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "module_name": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "module_path": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "native": true,
+    "owning_guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "pid": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "sha1_hash": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "sha256_hash": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "signature_valid": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "signer": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "source_artefact": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "source_host": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "tid": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "timestamp": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "volume_guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "car_object"
+   ],
+   "additionalProperties": false
+  },
+  "process": {
+   "type": "object",
+   "properties": {
+    "car_object": {
+     "const": "process"
+    },
+    "access_level": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "call_trace": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "car_action": {
+     "enum": [
+      "access",
+      "create",
+      "execute",
+      "metadata",
+      "modify",
+      "terminate",
+      null
+     ]
+    },
+    "command_line": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "current_working_directory": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "device_serial": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "env_vars": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "exe": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "fqdn": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "hostname": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "image_path": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "integrity_level": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "link_confidence": {
+     "enum": [
+      "definitive",
+      "heuristic",
+      null
+     ]
+    },
+    "mac_address": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "md5_hash": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "native": true,
+    "owning_guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "parent_command_line": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "parent_exe": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "parent_guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "parent_image_path": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "pid": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "ppid": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "sha1_hash": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "sha256_hash": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "sid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "signature_valid": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "signer": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "source_artefact": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "source_host": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "target_address": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "target_guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "target_name": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "target_pid": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "timestamp": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "uid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "user": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "volume_guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "car_object"
+   ],
+   "additionalProperties": false
+  },
+  "registry": {
+   "type": "object",
+   "properties": {
+    "car_object": {
+     "const": "registry"
+    },
+    "car_action": {
+     "enum": [
+      "access",
+      "add",
+      "create",
+      "delete",
+      "key_edit",
+      "modify",
+      "remove",
+      "value_edit",
+      null
+     ]
+    },
+    "data": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "device_serial": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "fqdn": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "hive": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "hostname": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "image_path": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "key": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "link_confidence": {
+     "enum": [
+      "definitive",
+      "heuristic",
+      null
+     ]
+    },
+    "mac_address": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "native": true,
+    "new_content": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "owning_guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "pid": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "source_artefact": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "source_host": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "timestamp": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "type": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "user": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "value": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "volume_guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "car_object"
+   ],
+   "additionalProperties": false
+  },
+  "service": {
+   "type": "object",
+   "properties": {
+    "car_object": {
+     "const": "service"
+    },
+    "car_action": {
+     "enum": [
+      "access",
+      "create",
+      "delete",
+      "enumerate",
+      "metadata",
+      "modify",
+      "pause",
+      "start",
+      "stop",
+      null
+     ]
+    },
+    "command_line": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "device_serial": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "exe": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "fqdn": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "hostname": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "image_path": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "link_confidence": {
+     "enum": [
+      "definitive",
+      "heuristic",
+      null
+     ]
+    },
+    "mac_address": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "name": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "native": true,
+    "owning_guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "pid": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "ppid": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "source_artefact": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "source_host": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "timestamp": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "uid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "user": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "volume_guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "car_object"
+   ],
+   "additionalProperties": false
+  },
+  "socket": {
+   "type": "object",
+   "properties": {
+    "car_object": {
+     "const": "socket"
+    },
+    "car_action": {
+     "enum": [
+      "bind",
+      "listen",
+      "close",
+      null
+     ]
+    },
+    "device_serial": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "family": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "image_path": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "link_confidence": {
+     "enum": [
+      "definitive",
+      "heuristic",
+      null
+     ]
+    },
+    "local_address": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "local_path": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "local_port": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "mac_address": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "native": true,
+    "owning_guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "pid": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "protocol": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "remote_address": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "remote_port": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "source_artefact": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "source_host": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "success": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "timestamp": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "volume_guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "car_object"
+   ],
+   "additionalProperties": false
+  },
+  "thread": {
+   "type": "object",
+   "properties": {
+    "car_object": {
+     "const": "thread"
+    },
+    "car_action": {
+     "enum": [
+      "create",
+      "suspend",
+      "terminate",
+      "remote_create",
+      null
+     ]
+    },
+    "device_serial": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "hostname": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "link_confidence": {
+     "enum": [
+      "definitive",
+      "heuristic",
+      null
+     ]
+    },
+    "mac_address": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "native": true,
+    "owning_guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "source_artefact": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "source_host": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "src_pid": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "src_tid": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "stack_base": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "stack_limit": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "start_address": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "start_function": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "start_module": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "start_module_name": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "tgt_pid": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "tgt_tid": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "timestamp": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "uid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "user": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "user_stack_base": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "user_stack_limit": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "volume_guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "car_object"
+   ],
+   "additionalProperties": false
+  },
+  "user_session": {
+   "type": "object",
+   "properties": {
+    "car_object": {
+     "const": "user_session"
+    },
+    "car_action": {
+     "enum": [
+      "create",
+      "lock",
+      "login",
+      "logout",
+      "metadata",
+      "reconnect",
+      "terminate",
+      "unlock",
+      null
+     ]
+    },
+    "dest_ip": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "dest_port": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "device_serial": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "hostname": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "link_confidence": {
+     "enum": [
+      "definitive",
+      "heuristic",
+      null
+     ]
+    },
+    "login_id": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "login_successful": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "login_type": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "mac_address": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "native": true,
+    "owning_guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "source_artefact": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "source_host": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "src_ip": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "src_port": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "timestamp": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "uid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "user": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "volume_guid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "car_object"
+   ],
+   "additionalProperties": false
+  },
+  "relationships": {
+   "type": "object",
+   "properties": {
+    "class": {
+     "enum": [
+      "declared",
+      "derived"
+     ]
+    },
+    "confidence": {
+     "enum": [
+      "definitive",
+      "heuristic",
+      "inferred",
+      null
+     ]
+    },
+    "corroborated_by": {
+     "items": {
+      "type": "string"
+     },
+     "type": [
+      "array",
+      "null"
+     ]
+    },
+    "identity_key": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "inferred_end": {
+     "enum": [
+      "source",
+      "target",
+      null
+     ]
+    },
+    "method": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "properties": true,
+    "relationship": {
+     "enum": [
+      "accessed",
+      "attempted to authenticate",
+      "bound to",
+      "connected to",
+      "contained",
+      "created",
+      "deleted",
+      "executed",
+      "listed",
+      "listened on",
+      "loaded",
+      "locked",
+      "modified",
+      "requested",
+      "retrieved information about",
+      "started",
+      "stopped",
+      "terminated",
+      "unloaded",
+      "unlocked",
+      null
+     ]
+    },
+    "source_guid": {
+     "type": "string"
+    },
+    "source_host": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "source_object": {
+     "type": "string"
+    },
+    "target_guid": {
+     "type": "string"
+    },
+    "target_object": {
+     "type": "string"
+    },
+    "timestamp": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "source_object",
+    "source_guid",
+    "target_object",
+    "target_guid",
+    "class"
+   ],
+   "additionalProperties": false
+  },
+  "inferred": {
+   "type": "object",
+   "properties": {
+    "corroborated_by": {
+     "items": {
+      "type": "string"
+     },
+     "type": [
+      "array",
+      "null"
+     ]
+    },
+    "first_seen": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "identity_key": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "identity_value": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "last_seen": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "method": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "node_id": {
+     "type": "string"
+    },
+    "object": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "properties": true,
+    "reason": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "source_host": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "node_id"
+   ],
+   "additionalProperties": false
+  },
+  "content": {
+   "type": "object",
+   "properties": {
+    "first_seen": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "identity_key": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "identity_value": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "kind": {
+     "enum": [
+      "file_content",
+      "user_account",
+      null
+     ]
+    },
+    "last_seen": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "node_id": {
+     "type": "string"
+    },
+    "properties": true,
+    "ref_count": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "node_id"
+   ],
+   "additionalProperties": false
+  }
+ }
+}
