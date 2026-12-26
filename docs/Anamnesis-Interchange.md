@@ -105,15 +105,12 @@ what it does, not what seems sensible):
   number until it is too large for one and then as text. A row holds `true`, and
   every address as text. What is not of its column's kind however it is read is
   kept in the row's `native`, under `unconverted`.
-- **`user`** gets one additional fold: Anamnesis renders well-known
-  principals as friendly names (`Local System`, `Local Service` /
-  `Network Service` — and, specifically in its registry plugin, the
-  no-space `LocalService`/`NetworkService` forms) — `readers.py`
-  passes any non-null `user` through `normalize._canon_user`, the SAME
-  canonicalisation every other source's `user`/`sid` gets, so `SYSTEM` /
-  `LOCAL SERVICE` / `NETWORK SERVICE` read as one token across evtx, disk and
-  memory CAR alike. A blank user stays blank; a real account name is
-  untouched.
+- **`user`** is written as the model names the accounts every Windows has
+  (`SSOT/model/spindle/accounts.yml`): `SYSTEM`, `LOCAL SERVICE`,
+  `NETWORK SERVICE`. Anamnesis writes these names itself since 0.5.0, which takes
+  them from the same list. A `car.db` that an older one made has `Local System`
+  and the like, and the reader writes them the same way as it does for every other
+  source. A blank user stays blank, and the name of a real account is untouched.
 
 ### The guid form
 

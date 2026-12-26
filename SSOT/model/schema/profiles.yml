@@ -314,12 +314,12 @@ tools:
       certificate.key_length: int
       certificate.not_valid_after: timestamp
       certificate.not_valid_before: timestamp
-  # Get-Sybers/gowindowlicker, one binary with a sub-tool for each artefact. Its lines are those of v0.3.1.
+  # Get-Sybers/gowindowlicker, one binary with a sub-tool for each artefact. Its lines are those of v0.3.3.
   goprefetch:
     slug: goprefetch
     developer: Get-Sybers
     url: https://github.com/Get-Sybers/gowindowlicker
-    version_range: "==0.3.1"
+    version_range: "==0.3.3"
     in_house: true
     transport: jsonl
     maps:
@@ -345,7 +345,7 @@ tools:
     slug: goese
     developer: Get-Sybers
     url: https://github.com/Get-Sybers/gowindowlicker
-    version_range: "==0.3.1"
+    version_range: "==0.3.3"
     in_house: true
     transport: jsonl
     maps:
@@ -368,7 +368,7 @@ tools:
     slug: gorb
     developer: Get-Sybers
     url: https://github.com/Get-Sybers/gowindowlicker
-    version_range: "==0.3.1"
+    version_range: "==0.3.3"
     in_house: true
     transport: jsonl
     maps:
@@ -388,7 +388,7 @@ tools:
     slug: goamcache
     developer: Get-Sybers
     url: https://github.com/Get-Sybers/gowindowlicker
-    version_range: "==0.3.1"
+    version_range: "==0.3.3"
     in_house: true
     transport: jsonl
     maps:
@@ -417,7 +417,7 @@ tools:
     slug: goappcompat
     developer: Get-Sybers
     url: https://github.com/Get-Sybers/gowindowlicker
-    version_range: "==0.3.1"
+    version_range: "==0.3.3"
     in_house: true
     transport: jsonl
     maps:
@@ -437,7 +437,7 @@ tools:
     slug: gole
     developer: Get-Sybers
     url: https://github.com/Get-Sybers/gowindowlicker
-    version_range: "==0.3.1"
+    version_range: "==0.3.3"
     in_house: true
     transport: jsonl
     maps:
@@ -477,7 +477,7 @@ tools:
     slug: goevtx
     developer: Get-Sybers
     url: https://github.com/Get-Sybers/gowindowlicker
-    version_range: "==0.3.1"
+    version_range: "==0.3.3"
     in_house: true
     transport: jsonl
     stands_in_for:
@@ -501,7 +501,7 @@ tools:
     slug: gore
     developer: Get-Sybers
     url: https://github.com/Get-Sybers/gowindowlicker
-    version_range: "==0.3.1"
+    version_range: "==0.3.3"
     in_house: true
     transport: jsonl
     stands_in_for:
@@ -526,7 +526,7 @@ tools:
     slug: gojle
     developer: Get-Sybers
     url: https://github.com/Get-Sybers/gowindowlicker
-    version_range: "==0.3.1"
+    version_range: "==0.3.3"
     in_house: true
     transport: jsonl
     stands_in_for:
@@ -552,7 +552,7 @@ tools:
     slug: gomft
     developer: Get-Sybers
     url: https://github.com/Get-Sybers/gowindowlicker
-    version_range: "==0.3.1"
+    version_range: "==0.3.3"
     in_house: true
     transport: jsonl
     artefact_class: mft
@@ -590,7 +590,7 @@ tools:
     slug: gosbe
     developer: Get-Sybers
     url: https://github.com/Get-Sybers/gowindowlicker
-    version_range: "==0.3.1"
+    version_range: "==0.3.3"
     in_house: true
     transport: jsonl
     artefact_class: shellbags
@@ -612,7 +612,7 @@ tools:
     slug: gowxt
     developer: Get-Sybers
     url: https://github.com/Get-Sybers/gowindowlicker
-    version_range: "==0.3.1"
+    version_range: "==0.3.3"
     in_house: true
     transport: jsonl
     artefact_class: activities-timeline
@@ -642,7 +642,7 @@ tools:
     slug: anamnesis
     developer: Get-Sybers
     url: https://github.com/Get-Sybers/Anamnesis
-    version_range: "==2.0.0"
+    version_range: "==0.5.0"
     in_house: true
     transport: json
     finished:
@@ -672,7 +672,7 @@ tools:
     - {name: link_confidence, type: string, at: "anamnesis internal/normalize/normalize.go:305"}
     - {name: source_plugin, type: string, at: "anamnesis internal/normalize/normalize.go:306"}
     - {name: source_image, type: string, at: "anamnesis internal/pipeline/pipeline.go:78"}
-    - {name: native, type: object, at: "anamnesis internal/store/store.go:134"}
+    - {name: native, type: object, at: "anamnesis internal/store/store.go:143"}
   godaemonhunter:
     slug: godaemonhunter
     developer: Get-Sybers
