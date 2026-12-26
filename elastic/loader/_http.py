@@ -1,19 +1,5 @@
-"""Shared stdlib-only HTTP plumbing for talking to Elasticsearch (and, for
-`elastic.loader.load`, Kibana): auth headers, a TLS context, and the one
-JSON request primitive every ES/Kibana call in this package goes through.
-
-Split out of `elastic.loader.load` (epic #99 phase 5, `byakugan timeline
---elastic`'s own fetch needs the exact same auth/TLS/request handling load.py
-already had, and the two must never drift into two different ways of
-building an Authorization header or a CA-verified context) —
-`elastic.loader.load` re-exports these three names unchanged
-(`from . import _http` then `load.auth_headers is _http.auth_headers`,
-etc.), so nothing that already imports them off `elastic.loader.load`
-needs to change.
-
-No elasticsearch client library: every network call in this package is
-stdlib `urllib`.
-"""
+"""The requests to Elasticsearch and Kibana: the login, TLS, and one request of JSON. Every one goes through here, so
+that there is one way to do each. The standard library is all they need."""
 from __future__ import annotations
 
 import base64
@@ -38,11 +24,8 @@ def ssl_context(ca_file: str | None) -> ssl.SSLContext:
 
 def http_json(url: str, method: str, body, headers: dict, context: ssl.SSLContext | None,
              timeout: float = 30.0):
-    """(status, parsed-JSON-or-None, raw-bytes). An HTTP error response
-    (4xx/5xx) is returned, not raised — the ES/Kibana APIs this package calls
-    put their own error detail in the body. A genuine connection failure
-    (DNS, refused, timeout, TLS) DOES raise `OSError`, for the caller to
-    count as a whole chunk/stream/request failure."""
+    """(status, the JSON of the answer or None, its bytes). An error that the server answers is returned: its body says
+    what is wrong. A connection that fails raises `OSError`, for the caller to count."""
     data = None
     if body is not None:
         data = body.encode("utf-8") if isinstance(body, str) else body

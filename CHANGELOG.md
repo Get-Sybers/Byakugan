@@ -28,6 +28,9 @@ Nothing that a program reads has changed.
 - The shape of the lists of the evidence and the parsers is `SSOT/model/schema/evidence.yaml`
   (it was `layers.yaml`), and their pages are written by
   `python -m SSOT.utils.generator.evidence_pages` (it was `layers`).
+- Five Python files were mostly comment, and repeated what the documents say. They say what
+  the code does now. What a timeline from Elasticsearch cannot give back as it was is in
+  `SSOT/model/projection/README.md` ("The way back").
 
 ### Removed
 
