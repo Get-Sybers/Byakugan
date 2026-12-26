@@ -1,0 +1,10 @@
+# A hash has one way to be written, in small letters, whatever the source wrote.
+timestamp: '2024-06-01T00:00:00Z'
+car_action: create
+guid: file-1
+source_artefact: evtx_sysmon
+source_host: HOST1
+native: {}
+file_path: C:\evil.exe
+md5_hash: 5EB63BBBE01EEED093CB22BB8F5ACDC3
+car_object: file

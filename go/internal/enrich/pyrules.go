@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"math"
 	"math/big"
-	"net/netip"
 	"strconv"
 	"strings"
 
+	"github.com/Get-Sybers/Byakugan/go/internal/carmodel"
 	"github.com/Get-Sybers/Byakugan/go/internal/event"
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
 	"github.com/Get-Sybers/Byakugan/go/internal/record"
@@ -38,6 +38,28 @@ func hostKey(host pyjson.Value, part string) (string, error) {
 // lower is Python's str(v).lower().
 func lower(v pyjson.Value) string {
 	return strings.ToLower(record.PyStr(v))
+}
+
+// asColumn is a value out of a native record as the rows have it in a column,
+// which it is matched with: the source of each wrote it in its own way. ok is
+// false for a value the column cannot hold.
+func asColumn(column string, v pyjson.Value) (s string, ok bool, err error) {
+	model, err := carmodel.Load()
+	if err != nil {
+		return "", false, err
+	}
+	s, ok = model.FormOf(column).Written(record.PyStr(v))
+	return s, ok, nil
+}
+
+// logonID is the id of a logon session, which a logon and its session are
+// matched by. What is no such id is matched as it is.
+func logonID(v pyjson.Value) (string, error) {
+	id, ok, err := asColumn("login_id", v)
+	if err == nil && !ok {
+		return record.PyStr(v), nil
+	}
+	return id, err
 }
 
 // toInt is enrich._to_int: int(v), and failing that int(str(v), 16), because
@@ -95,15 +117,4 @@ func each(v pyjson.Value) ([]pyjson.Value, error) {
 		return out, nil
 	}
 	return nil, fmt.Errorf("%s is not iterable", record.PyStr(v))
-}
-
-// isIP is enrich._is_ip: ipaddress.ip_address(str(v)) succeeds.
-func isIP(v pyjson.Value) bool {
-	s := record.PyStr(v)
-	addr, err := netip.ParseAddr(s)
-	if err != nil {
-		return false
-	}
-	// Python refuses a scope id that holds a '%'.
-	return !strings.Contains(addr.Zone(), "%")
 }

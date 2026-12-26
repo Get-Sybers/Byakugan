@@ -87,21 +87,12 @@ this module does not attempt to undo:
      from the round-trip test by construction: every typed field the fixture
      populates is already given in its native coerced Python type/canonical
      string form, so coercion is a byte-exact no-op throughout.
-  3. rules.verbatim's handful of ECS-demanded normalisations
-     (projection.py's `_VERBATIM_TRANSFORMS`: file.extension's leading dot,
-     registry.hive's abbreviation, flow/socket protocol lower-casing,
-     network.direction's in/out words) are, in general, MANY-CAR-VALUES-TO-
-     ONE-ECS-VALUE (".docx" and "docx" both normalise to "docx"; "tcp" and
-     "TCP" both to "tcp") — genuinely ambiguous whenever the ECS value could
-     have come from either spelling. `process.env_vars` is the one exception
-     (newline-split/joined, a lossless bijection) and IS inverted, below
-     (`_VERBATIM_INVERSE_TRANSFORMS`). The other four are reconstructed
-     verbatim from the ECS value with NO un-normalising guess (correct
-     whenever the original CAR value was already in its post-transform
-     canonical form — dot-less, abbreviated, lower-case — and only wrong in
-     the narrower case it was not). Excluded from the round-trip test by
-     construction: the fixture gives these fields their canonical form to
-     begin with, so the forward transform is a byte-exact no-op.
+  3. A value that a tree of an older engine has in another form than its
+     field's (rules.form: `TCP` for `tcp`, `HKEY_LOCAL_MACHINE` for `HKLM`)
+     comes back in that form: the document does not say which of the ways to
+     write it the row had. Every row the engine writes now has the form, so
+     there is nothing to lose. A text that ECS has as a list
+     (`ecs_separator`, process.env_vars) comes back as the text it was.
 """
 from __future__ import annotations
 
@@ -115,21 +106,9 @@ from . import projection
 _HEADER_ORDER = tuple(f for f in tree.header() if f not in ("timestamp", "native"))
 
 
-# the one rules.verbatim normalisation (projection.py _VERBATIM_TRANSFORMS)
-# that IS a lossless bijection -- see point 3 of the docstring above for why
-# the other four are deliberately left un-inverted.
-def _join_env_vars(v):
-    return "\n".join(v) if isinstance(v, list) else v
-
-
-_VERBATIM_INVERSE_TRANSFORMS = {
-    ("process", "env_vars"): _join_env_vars,
-}
-
-
-def _untransform(name: str, car_field: str, value):
-    fn = _VERBATIM_INVERSE_TRANSFORMS.get((name, car_field))
-    return fn(value) if fn is not None else value
+def _as_in_a_row(entry: dict, value):
+    """What a row has for a field's value in a document: one text, where ECS has a list of its parts."""
+    return entry["separator"].join(value) if "separator" in entry and isinstance(value, list) else value
 
 
 def _doc_get(doc: dict, path: str | None):
@@ -189,12 +168,12 @@ def _invert_group(doc: dict, name: str, target: str, group: dict) -> dict:
     for fb in group["fallbacks"]:
         failed = _doc_get(doc, f"{projection.UNCONVERTED}.{fb['car']}")
         if failed is not None:
-            out[fb["car"]] = _untransform(name, fb["car"], failed)
+            out[fb["car"]] = failed
             continue
         v = _doc_get(doc, f"car.{name}.{fb['car']}")
         if v is not None:
-            fallback_raw[fb["car"]] = v             # pre-untransform, for the equality check below
-            out[fb["car"]] = _untransform(name, fb["car"], v)
+            fallback_raw[fb["car"]] = v             # as the document has it, for the equality check below
+            out[fb["car"]] = _as_in_a_row(fb, v)
 
     primary = group["primary"]
     if primary is None:
@@ -202,11 +181,11 @@ def _invert_group(doc: dict, name: str, target: str, group: dict) -> dict:
     p_car = primary["car"]
     failed = _doc_get(doc, f"{projection.UNCONVERTED}.{p_car}")
     if failed is not None:
-        out[p_car] = _untransform(name, p_car, failed)
+        out[p_car] = failed
         return out
     t = _doc_get(doc, target)
     if t is not None and not any(v == t for v in fallback_raw.values()):
-        out[p_car] = _untransform(name, p_car, t)
+        out[p_car] = _as_in_a_row(primary, t)
     return out
 
 

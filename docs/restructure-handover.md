@@ -193,7 +193,7 @@ Built as the design doc describes, in the repository's own layout:
 
 | the design doc's | here |
 | --- | --- |
-| `schema/*.yaml`, one file per module | `SSOT/model/byakugan.yaml` (the root), `car/header.yaml`, `car/objects/<object>.yaml`, `relationships/rows.yaml`, `relationships/lookup.yaml`; and `relationships/rules.yaml`, `spindle/registry.yaml` and `schema/layers.yaml`, the shapes of the rule files, of the identity registry and of the lists of the first two layers |
+| `schema/*.yaml`, one file per module | `SSOT/model/byakugan.yaml` (the root), `car/header.yaml`, `car/types.yaml`, `car/objects/<object>.yaml`, `relationships/rows.yaml`, `relationships/lookup.yaml`; and `relationships/rules.yaml`, `spindle/registry.yaml` and `schema/layers.yaml`, the shapes of the rule files, of the identity registry and of the lists of the first two layers |
 | `manual/es/`, what the schema cannot say about a target | `SSOT/model/projection/elasticsearch.yml` and `SSOT/model/stix/conventions.yml` |
 | `emit_stix`, a class for each type | `stix_files.py`, a projection: one row becomes several objects of the standard, not one of ours |
 | `fixtures/valid`, `fixtures/invalid` | `SSOT/fixtures/` |
@@ -254,6 +254,16 @@ Things to know:
   identity is minted, so no guid moved. `tests/golden/` did, on purpose: the
   whole content behind all 460 records was compared before they were recorded
   again, and every difference is text that became the number it says.
+- **And one form**, where its values have one (`car/types.yaml`). How a value is
+  written was in six places: `Lower(...)` in the maps, patterns and cases in the
+  identity rules, the code that finds ids in native records, a table of
+  transformations in the Elastic loader, the STIX export, and the import of
+  indicators. All of them take it from the schema now. No guid moved: 42,000 rows,
+  edges and nodes of random sources are the same as before, and the test sources
+  differ in the values that got a form. What came to light: an indicator with
+  `HKEY_LOCAL_MACHINE` or a hash in capital letters never matched a row, a SID in
+  small letters was no account, and 375 of the export's objects over the test rows
+  were not valid STIX. None is now, and the bundles' schemas say what the model says.
 - **The header's Elasticsearch homes are on its columns**, in
   `car/header.yaml`, and the process object's two additions to them are in
   its own module. The `common_header` block of `conventions.yml` and the

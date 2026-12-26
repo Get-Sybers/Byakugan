@@ -56,10 +56,10 @@ def test_eid1_process_create_full_extraction():
     assert ev["parent_image_path"] == r"C:\Windows\explorer.exe"
     assert ev["parent_command_line"] == r"C:\Windows\Explorer.EXE"
     assert ev["current_working_directory"].startswith(r"C:\Users")
-    assert ev["integrity_level"] == "High"
+    assert ev["integrity_level"] == "high"
     assert ev["pid"] == 3836 and ev["ppid"] == 1372      # the record has them as text
-    # hashes are canonicalised to LOWERCASE at extraction (Sysmon stamps them
-    # UPPERCASE) — one hash format across every source, so cross-source equality
+    # a row has a hash in small letters (Sysmon stamps them UPPERCASE): the schema
+    # says how it is written, whatever the source, so cross-source equality
     # and a Sigma/hayabusa lowercase-hash rule both match.
     assert ev["md5_hash"] == "64fdbd98584331982a15b1f2df7f08da"
     assert ev["sha1_hash"].startswith("8cc66ed5") and ev["sha256_hash"].startswith("b5de10a0")

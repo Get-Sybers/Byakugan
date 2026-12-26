@@ -1,0 +1,277 @@
+# How a value is written. Two sources write the same thing in two ways: a hash in capital letters or
+# in small ones, `HKLM` or `HKEY_LOCAL_MACHINE`, an address with zeros or without. A row has one.
+#
+# This file is the source. A field whose value has a form of its own names it as its `range`, a type
+# or a closed set of words from here, and nothing else says it: the engine writes every value of the
+# field that way where it makes a row (go/internal/kinds), the identity rules compare values by it,
+# the Elastic loader, the STIX export and the import of indicators read a value by it, and the build
+# checks that STIX takes it where it goes. SSOT/fixtures/forms.yaml has values as sources write them,
+# and what each becomes.
+#
+# A type says what a value is once it is written: its `pattern`, and `letters` where they have one
+# case. What else a source may do to it is said too: `around`, characters that it may have around it,
+# and `dash`, what stands in it where a source has a dash. A closed set lists the words other tools
+# write as `aliases` of its own; capital or small letters make no difference. A value that is not of
+# its form however it is read leaves the column empty, and is kept in `native`, under `unconverted`.
+#
+# The guid of a row is made before, from the values as they came, so a form never moves one. And a time
+# has none: `timestamp` is as its map wrote it, because the ids of a document and of an observation are
+# made from its characters.
+
+id: https://github.com/Get-Sybers/Byakugan/model/car/types
+name: car_types
+prefixes:
+  linkml: https://w3id.org/linkml/
+  car: https://github.com/Get-Sybers/Byakugan/model/car/
+default_prefix: car
+default_range: string
+imports:
+- linkml:types
+types:
+  ip_address:
+    description: An IPv4 or IPv6 address. IPv6 is in the short form of RFC 5952, without the number of an
+      interface, and an IPv4 address that is written as an IPv6 one is written as IPv4.
+    typeof: string
+    base: str
+    pattern: ^[0-9a-f.:]+$
+    examples:
+    - value: 192.168.1.5
+    - value: 2001:db8::a
+    annotations:
+      read_as: address
+      es_type: ip
+  md5:
+    description: An MD5 hash, in hex.
+    typeof: string
+    base: str
+    pattern: ^[0-9a-f]{32}$
+    examples:
+    - value: 5eb63bbbe01eeed093cb22bb8f5acdc3
+    annotations:
+      letters: lower
+  sha1:
+    description: A SHA-1 hash, in hex.
+    typeof: string
+    base: str
+    pattern: ^[0-9a-f]{40}$
+    examples:
+    - value: 2aae6c35c94fcfb415dbe95f408b9ce91ee846ed
+    annotations:
+      letters: lower
+  sha256:
+    description: A SHA-256 hash, in hex.
+    typeof: string
+    base: str
+    pattern: ^[0-9a-f]{64}$
+    examples:
+    - value: 68e656b251e67e8358bef8483ab0d51c6619f3e7a1a9f0e75838d41ff368f728
+    annotations:
+      letters: lower
+  sid:
+    description: A Windows security identifier.
+    typeof: string
+    base: str
+    pattern: ^S-1-[0-9]+(-[0-9]+)*$
+    examples:
+    - value: S-1-5-18
+    annotations:
+      letters: upper
+  user_id:
+    description: 'What a system knows an account by: a Windows security identifier, or the number of a
+      POSIX account.'
+    typeof: string
+    base: str
+    pattern: ^(S-1-[0-9]+(-[0-9]+)*|[0-9]+)$
+    examples:
+    - value: S-1-5-18
+    - value: '509'
+    annotations:
+      letters: upper
+  logon_id:
+    description: What Windows knows a logon session by until the next start (an LUID), in hex, or the
+      number of another system's session.
+    typeof: string
+    base: str
+    pattern: ^(0x[0-9a-f]+|[0-9]+)$
+    examples:
+    - value: '0x3e7'
+    - value: '1008115'
+    annotations:
+      letters: lower
+  mac_address:
+    description: The address of a network card, six pairs of hex with colons between them.
+    typeof: string
+    base: str
+    pattern: ^([0-9a-f]{2}:){5}[0-9a-f]{2}$
+    examples:
+    - value: 00:11:22:33:44:55
+    annotations:
+      letters: lower
+      dash: ':'
+  volume_id:
+    description: The GUID that Windows gives a volume, without braces.
+    typeof: string
+    base: str
+    pattern: ^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$
+    examples:
+    - value: 09931f21-7faf-44a9-81d8-1e73c14b9eaf
+    annotations:
+      letters: lower
+      around: '{}'
+  serial_number:
+    description: The serial number of a USB device, as in the path of its instance.
+    typeof: string
+    base: str
+    pattern: ^[0-9A-Z]{4,}$
+    examples:
+    - value: AA010215170355310594
+    annotations:
+      letters: upper
+  protocol:
+    description: The name of a network protocol. Zeek may name several, with commas between them.
+    typeof: string
+    base: str
+    pattern: ^[a-z0-9][a-z0-9._+/,-]*$
+    examples:
+    - value: tcp
+    annotations:
+      letters: lower
+  address_family:
+    description: The family of a socket's addresses, by the name of its constant.
+    typeof: string
+    base: str
+    pattern: ^AF_[A-Z0-9_]+$
+    examples:
+    - value: AF_INET6
+    annotations:
+      letters: upper
+  domain_name:
+    description: A name in the DNS, or an address where a source has that in its place. Capital and small
+      letters are the same there, and the dot of the root is left out.
+    typeof: string
+    base: str
+    examples:
+    - value: ws01.corp.example
+    annotations:
+      letters: lower
+      around: .
+  file_extension:
+    description: The extension of a file's name, without its dot.
+    typeof: string
+    base: str
+    pattern: ^[^.\\/]+$
+    examples:
+    - value: docx
+    annotations:
+      letters: lower
+      around: .
+  registry_key:
+    description: The path of a registry key. It starts with the short name of its hive, where the source
+      names one.
+    typeof: string
+    base: str
+    examples:
+    - value: HKLM\SYSTEM\CurrentControlSet\services\RpcSs
+    annotations:
+      starts_with: RegistryHive
+  registry_hive:
+    description: The hive a registry key is in, by its short name, or, for a key that was read from a
+      file, what the source calls that file.
+    typeof: string
+    base: str
+    examples:
+    - value: HKCU
+    annotations:
+      starts_with: RegistryHive
+enums:
+  RegistryHive:
+    description: The hives of a registry, by the short names that most tools write.
+    permissible_values:
+      HKLM:
+        description: The machine's.
+        aliases: [HKEY_LOCAL_MACHINE, \REGISTRY\MACHINE]
+        annotations:
+          stix_value: HKEY_LOCAL_MACHINE
+      HKU:
+        description: Every user's, by SID.
+        aliases: [HKEY_USERS, \REGISTRY\USER]
+        annotations:
+          stix_value: HKEY_USERS
+      HKCU:
+        description: The user's who reads it.
+        aliases: [HKEY_CURRENT_USER]
+        annotations:
+          stix_value: HKEY_CURRENT_USER
+      HKCR:
+        description: File types and COM classes.
+        aliases: [HKEY_CLASSES_ROOT]
+        annotations:
+          stix_value: HKEY_CLASSES_ROOT
+      HKCC:
+        description: The current hardware profile.
+        aliases: [HKEY_CURRENT_CONFIG]
+        annotations:
+          stix_value: HKEY_CURRENT_CONFIG
+  RegistryValueType:
+    description: The type of a registry value, by the name of its constant. The aliases are RECmd's.
+    permissible_values:
+      REG_NONE:
+        aliases: [RegNone]
+      REG_SZ:
+        aliases: [RegSz]
+      REG_EXPAND_SZ:
+        aliases: [RegExpandSz]
+      REG_BINARY:
+        aliases: [RegBinary]
+      REG_DWORD:
+        aliases: [RegDword, REG_DWORD_LITTLE_ENDIAN]
+      REG_DWORD_BIG_ENDIAN:
+        aliases: [RegDwordBigEndian]
+      REG_LINK:
+        aliases: [RegLink]
+      REG_MULTI_SZ:
+        aliases: [RegMultiSz]
+      REG_RESOURCE_LIST:
+        aliases: [RegResourceList]
+      REG_FULL_RESOURCE_DESCRIPTOR:
+        aliases: [RegFullResourceDescription, REG_FULL_RESOURCE_DESCRIPTION]
+        annotations:
+          stix_value: REG_FULL_RESOURCE_DESCRIPTION
+      REG_RESOURCE_REQUIREMENTS_LIST:
+        aliases: [RegResourceRequirementsList]
+      REG_QWORD:
+        aliases: [RegQword, REG_QWORD_LITTLE_ENDIAN]
+  IntegrityLevel:
+    description: How far Windows trusts a process. The aliases are the SIDs of its mandatory label.
+    permissible_values:
+      untrusted:
+        aliases: [S-1-16-0]
+        annotations:
+          stix_native: true
+      low:
+        aliases: [S-1-16-4096]
+      medium:
+        aliases: [S-1-16-8192, S-1-16-8448]
+      high:
+        aliases: [S-1-16-12288]
+      system:
+        aliases: [S-1-16-16384]
+  NetworkDirection:
+    description: Which way a flow goes, as ECS has it, seen from a host or from the edge of a network.
+    permissible_values:
+      ingress:
+        description: Into the host.
+      egress:
+        description: Out of the host.
+      inbound:
+        description: Into the network.
+        aliases: [in]
+      outbound:
+        description: Out of the network.
+        aliases: [out]
+      internal:
+        description: Between two hosts inside the network.
+      external:
+        description: Between two hosts outside the network.
+      unknown:
+        description: The source could not tell.

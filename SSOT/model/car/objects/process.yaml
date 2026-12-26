@@ -46,6 +46,7 @@ classes:
           hostname appended with the domain.
         examples:
         - value: HOST1.EXAMPLE_DOMAIN.COM
+        range: domain_name
         annotations:
           ecs_field: host.hostname
           ecs_fallback: true
@@ -86,6 +87,7 @@ classes:
           hex notation, without the 0x prefix.
         examples:
         - value: 5eb63bbbe01eeed093cb22bb8f5acdc3
+        range: md5
         annotations:
           ecs_field: process.hash.md5
           ecs_also: related.hash
@@ -94,6 +96,7 @@ classes:
         description: The SHA1 hash of the contents of the file located at `image_path`.
         examples:
         - value: 2aae6c35c94fcfb415dbe95f408b9ce91ee846ed
+        range: sha1
         annotations:
           ecs_field: process.hash.sha1
           ecs_also: related.hash
@@ -102,6 +105,7 @@ classes:
         description: The SHA256 hash of the contents of the file located at `image_path`.
         examples:
         - value: 68e656b251e67e8358bef8483ab0d51c6619f3e7a1a9f0e75838d41ff368f728
+        range: sha256
         annotations:
           ecs_field: process.hash.sha256
           ecs_also: related.hash
@@ -144,6 +148,7 @@ classes:
         description: The Windows security identifier of the `user` token that the process is running under.
         examples:
         - value: S-1-5-18
+        range: sid
         annotations:
           ecs_field: user.id
           ecs_note: the Windows SID of the process token; POSIX rows carry uid instead (see uid).
@@ -169,10 +174,10 @@ classes:
             keep the verbatim string in related.user.
           stix_path: process:creator_user_ref.account_login
       integrity_level:
-        description: The Windows integrity level associated with the process. MUST be one of low, medium,
-          high, or system.
+        description: The Windows integrity level associated with the process.
         examples:
         - value: High
+        range: IntegrityLevel
         annotations:
           es_native: true
           es_type: keyword
@@ -200,8 +205,8 @@ classes:
         - value: SHELL=/bin/zsh
         annotations:
           ecs_field: process.env_vars
-          ecs_note: ECS is a keyword array of NAME=value bindings; CAR stores one string — split on newline,
-            else a single-element array.
+          ecs_separator: "\n"
+          ecs_note: ECS has a list of NAME=value, and a row has one text with a line for each.
           stix_native: true
       access_level:
         description: Permissions level at which the target process is accessed.
@@ -288,6 +293,7 @@ classes:
         description: User ID under which original process is running.
         examples:
         - value: '509'
+        range: user_id
         annotations:
           ecs_field: user.id
           ecs_fallback: true

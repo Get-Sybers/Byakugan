@@ -151,10 +151,14 @@ func ContentEntities(events []*pyjson.Object) (nodes, refs []*pyjson.Object, err
 		for i, ev := range events {
 			for _, field := range id.fields {
 				v := get(ev, field)
-				if event.Missing(v) || !id.accepts(v) {
+				if event.Missing(v) {
 					continue
 				}
-				ref, err := id.entity(&found, ev, field, v)
+				value, ok := id.value(v)
+				if !ok {
+					continue
+				}
+				ref, err := id.entity(&found, ev, field, value)
 				if err != nil {
 					return nil, nil, fmt.Errorf("derive: event %d: %w", i, err)
 				}
@@ -173,8 +177,7 @@ func ContentEntities(events []*pyjson.Object) (nodes, refs []*pyjson.Object, err
 // entity counts one record's carrying of a content value on that value's
 // node, and returns the record's reference to it (nil when the record has no
 // guid to be referred to by).
-func (id *identity) entity(found *table, ev *pyjson.Object, field string, v pyjson.Value) (*pyjson.Object, error) {
-	val := id.normalized(v)
+func (id *identity) entity(found *table, ev *pyjson.Object, field, val string) (*pyjson.Object, error) {
 	prefix, isHash := strings.CutSuffix(field, "_hash")
 	if !isHash {
 		prefix = id.name

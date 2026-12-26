@@ -2,23 +2,27 @@
 the SSOT/model/projection/ contract (epic #99 phase 2)."""
 import hashlib
 
+import pytest
+
 from elastic.loader import projection as pj
+
+VOLUME, MD5 = "09931f21-7faf-44a9-81d8-1e73c14b9eaf", "5eb63bbbe01eeed093cb22bb8f5acdc3"
 
 
 def _process_event(**over):
     ev = {
         "car_object": "process", "timestamp": "2024-01-01 00:00:00.123", "car_action": "create",
-        "guid": "P1", "owning_guid": None, "volume_guid": "Volume{abc}",
-        "mac_address": "AA:BB:CC:DD:EE:FF", "device_serial": "SN123",
+        "guid": "P1", "owning_guid": None, "volume_guid": VOLUME,
+        "mac_address": "28:e3:47:01:77:77", "device_serial": "SN123",
         "link_confidence": "definitive", "source_artefact": "evtx_sysmon", "source_host": "HOST1",
         "native": {"EventId": 1},
         "fqdn": "host1.corp.example", "hostname": "HOST1",
         "command_line": "cmd.exe /c whoami", "exe": "cmd.exe",
         "image_path": r"C:\Windows\System32\cmd.exe",
-        "md5_hash": "deadbeef", "sha1_hash": None, "sha256_hash": None,
+        "md5_hash": MD5, "sha1_hash": None, "sha256_hash": None,
         "parent_exe": "explorer.exe", "parent_image_path": r"C:\Windows\explorer.exe",
         "pid": "4536", "ppid": "notanumber", "sid": "S-1-5-18", "signer": None,
-        "user": r"NT AUTHORITY\SYSTEM", "integrity_level": "System",
+        "user": r"NT AUTHORITY\SYSTEM", "integrity_level": "system",
         "parent_command_line": None, "current_working_directory": r"C:\ ".strip(),
         "env_vars": "A=1\nB=2", "access_level": None, "call_trace": None,
         "parent_guid": "PP1", "signature_valid": 1, "target_guid": None,
@@ -46,8 +50,8 @@ def test_header_identity_timestamp_guid_confidence_provenance_native():
     assert doc["car"]["link_confidence"] == 1.0
     assert doc["labels"]["link_confidence"] == "definitive"
     # volume_guid/mac_address/device_serial -> car.*
-    assert doc["car"]["volume_guid"] == "Volume{abc}"
-    assert doc["car"]["mac_address"] == "AA:BB:CC:DD:EE:FF"
+    assert doc["car"]["volume_guid"] == VOLUME
+    assert doc["car"]["mac_address"] == "28:e3:47:01:77:77"
     assert doc["car"]["device_serial"] == "SN123"
     # native -> car.native, verbatim JSON object
     assert doc["car"]["native"] == {"EventId": 1}
@@ -72,8 +76,8 @@ def test_ecs_also_fallback_native_and_related_pivots():
     assert doc["process"]["name"] == "cmd.exe"
     assert doc["process"]["parent"]["entity_id"] == "PP1"
     # also: unconditional copies (process.hash.md5 -> related.hash)
-    assert doc["process"]["hash"]["md5"] == "deadbeef"
-    assert doc["related"]["hash"] == ["deadbeef"]
+    assert doc["process"]["hash"]["md5"] == MD5
+    assert doc["related"]["hash"] == [MD5]
     assert doc["related"]["user"] == [r"NT AUTHORITY\SYSTEM"]
     # fallback: hostname (primary, no fallback:) fills host.hostname; fqdn
     # (fallback: true) loses it but its also: (related.hosts) still lands,
@@ -86,8 +90,8 @@ def test_ecs_also_fallback_native_and_related_pivots():
     assert doc["user"]["id"] == "S-1-5-18"
     assert "uid" not in doc["car"]["process"]
     # native: true (no ECS home)
-    assert doc["car"]["process"]["integrity_level"] == "System"
-    # process.env_vars: the one process.yml normalisation note — split on \n
+    assert doc["car"]["process"]["integrity_level"] == "system"
+    # process.env_vars is one text in a row and a list in ECS (`ecs_separator`)
     assert doc["process"]["env_vars"] == ["A=1", "B=2"]
     # a null CAR value projects to an absent field, never an empty string
     assert "subject_name" not in doc["process"].get("code_signature", {})
@@ -103,7 +107,7 @@ def test_authentication_fallback_losers_keep_their_also_copies_and_native_captur
          "car_action": "success", "guid": "A1", "source_host": "H",
          "target_user": "alice", "user": "bob",
          "target_ad_domain": "CORP", "ad_domain": "OTHERDOM",
-         "target_uid": "S-1-TGT", "uid": "S-1-SRC"}
+         "target_uid": "S-1-5-21-1-2-3-1002", "uid": "S-1-5-21-1-2-3-1001"}
     _, _, doc = pj.project_event(ev, "default")
     assert doc["user"]["name"] == "alice"                       # target_user: primary
     assert doc["source"]["user"]["name"] == "bob"                # user: also:, unconditional
@@ -111,8 +115,8 @@ def test_authentication_fallback_losers_keep_their_also_copies_and_native_captur
     assert doc["car"]["authentication"]["user"] == "bob"         # the fallback loser, preserved
     assert doc["user"]["domain"] == "CORP"
     assert doc["car"]["authentication"]["ad_domain"] == "OTHERDOM"
-    assert doc["source"]["user"]["id"] == "S-1-SRC"               # uid's also:, unconditional
-    assert doc["car"]["authentication"]["uid"] == "S-1-SRC"
+    assert doc["source"]["user"]["id"] == "S-1-5-21-1-2-3-1001"   # uid's also:, unconditional
+    assert doc["car"]["authentication"]["uid"] == "S-1-5-21-1-2-3-1001"
 
 
 def test_event_defaults_category_type_and_outcome_from_action():
@@ -142,35 +146,46 @@ def test_event_defaults_outcome_from_a_boolean_object_field():
     assert doc2["event"]["outcome"] == "failure"
 
 
-def test_derived_http_request_method():
-    tunnel = {"car_object": "http", "timestamp": "2024-01-01T00:00:00Z", "car_action": "tunnel",
-             "guid": "H1", "source_host": "H"}
-    _, _, doc = pj.project_event(tunnel, "default")
-    assert doc["http"]["request"]["method"] == "CONNECT"
-    get = dict(tunnel, car_action="get", guid="H2")
-    _, _, doc2 = pj.project_event(get, "default")
-    assert doc2["http"]["request"]["method"] == "GET"
+@pytest.mark.parametrize(("action", "method"), [("tunnel", "CONNECT"), ("get", "GET"), ("post", "POST"), ("put", "PUT")])
+def test_a_field_that_is_made_of_the_action(action, method):
+    row = {"car_object": "http", "timestamp": "2024-01-01T00:00:00Z", "car_action": action, "guid": "H1", "source_host": "H"}
+    doc = pj.project_event(row, "default")[2]
+    assert doc["http"]["request"]["method"] == method and doc["event"]["action"] == action
 
 
-def test_verbatim_normalisations_hive_protocol_direction_extension():
-    reg = {"car_object": "registry", "timestamp": "2024-01-01T00:00:00Z", "car_action": "create",
-          "guid": "R1", "source_host": "H", "hive": "HKEY_LOCAL_MACHINE"}
-    assert pj.project_event(reg, "default")[2]["registry"]["hive"] == "HKLM"
+@pytest.mark.parametrize(("name", "column", "said", "path", "stored"), [
+    ("registry", "hive", "HKEY_LOCAL_MACHINE", "registry.hive", "HKLM"),
+    ("registry", "key", r"HKEY_USERS\S-1-5-18", "registry.key", r"HKU\S-1-5-18"),
+    ("registry", "type", "RegSz", "registry.data.type", "REG_SZ"),
+    ("flow", "application_protocol", "HTTP", "network.protocol", "http"),
+    ("flow", "transport_protocol", "TCP", "network.transport", "tcp"),
+    ("flow", "network_direction", "in", "network.direction", "inbound"),
+    ("flow", "network_direction", "internal", "network.direction", "internal"),
+    ("flow", "dest_ip", "2001:DB8::A", "destination.ip", "2001:db8::a"),
+    ("file", "extension", ".DOCX", "file.extension", "docx"),
+    ("file", "sha1_hash", "2AAE6C35C94FCFB415DBE95F408B9CE91EE846ED", "file.hash.sha1", "2aae6c35c94fcfb415dbe95f408b9ce91ee846ed"),
+    ("process", "integrity_level", "High", "car.process.integrity_level", "high"),
+    ("process", "volume_guid", "{09931F21-7FAF-44A9-81D8-1E73C14B9EAF}", "car.volume_guid", VOLUME),
+])
+def test_a_value_that_an_older_engine_wrote_gets_its_form(name, column, said, path, stored):
+    """rules.form: a row has the form already, and a tree that was built before it had may not."""
+    row = {"car_object": name, "timestamp": "2024-01-01T00:00:00Z", "guid": "G1", "source_host": "H"}
 
-    flow = {"car_object": "flow", "timestamp": "2024-01-01T00:00:00Z", "car_action": "start",
-           "guid": "F1", "source_host": "H", "application_protocol": "HTTP",
-           "transport_protocol": "TCP", "network_direction": "in"}
-    _, _, fdoc = pj.project_event(flow, "default")
-    assert fdoc["network"]["protocol"] == "http"
-    assert fdoc["network"]["transport"] == "tcp"
-    assert fdoc["network"]["direction"] == "inbound"
-    # a value outside the in/out vocabulary passes through verbatim
-    other = dict(flow, network_direction="internal", guid="F2")
-    assert pj.project_event(other, "default")[2]["network"]["direction"] == "internal"
+    def at(value):
+        node = pj.project_event({**row, column: value}, "default")[2]
+        for part in path.split("."):
+            node = node[part]
+        return node
 
-    f = {"car_object": "file", "timestamp": "2024-01-01T00:00:00Z", "car_action": "create",
-        "guid": "FL1", "source_host": "H", "extension": ".docx"}
-    assert pj.project_event(f, "default")[2]["file"]["extension"] == "docx"
+    assert at(said) == at(stored) == stored
+
+
+def test_a_value_that_is_not_of_its_form_is_kept():
+    row = {"car_object": "flow", "timestamp": "2024-01-01T00:00:00Z", "guid": "G1", "source_host": "H",
+           "network_direction": "sideways", "src_ip": "PC1", "mac_address": "none"}
+    doc = pj.project_event(row, "default")[2]
+    assert doc["car"]["unconverted"] == {"network_direction": "sideways", "src_ip": "PC1", "mac_address": "none"}
+    assert "network" not in doc and "source" not in doc and "mac_address" not in doc["car"]
 
 
 def test_coercion_long_ip_boolean_date_success_and_failure():
@@ -220,7 +235,6 @@ def test_no_parseable_timestamp_returns_none():
 
 
 def test_unknown_car_object_raises():
-    import pytest
     with pytest.raises(ValueError):
         pj.project_event({"car_object": "not_a_real_object", "timestamp": "2024-01-01T00:00:00Z"},
                          "default")

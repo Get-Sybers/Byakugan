@@ -38,6 +38,7 @@ go/internal/analytics/car_analytics.json linguist-generated
 go/internal/authoring/identity.json linguist-generated
 go/internal/authoring/parsers.json linguist-generated
 go/internal/carmodel/car_model.json linguist-generated
+go/internal/carmodel/testdata/forms.json linguist-generated
 go/internal/ids/namespaces.go linguist-generated
 go/internal/ir/ir.json linguist-generated
 go/internal/nativeids/wellknown_guid_nodes.json linguist-generated

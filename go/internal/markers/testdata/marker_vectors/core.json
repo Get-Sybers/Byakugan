@@ -273,7 +273,7 @@
    "rec": {
     "p": "a.TXT"
    },
-   "out": "txt"
+   "out": ".TXT"
   },
   {
    "spec": {
@@ -297,7 +297,7 @@
    "rec": {
     "p": "C:\\d\\a.tar.GZ"
    },
-   "out": "gz"
+   "out": ".GZ"
   },
   {
    "spec": {
@@ -333,7 +333,7 @@
    "rec": {
     "p": "a..gz"
    },
-   "out": "gz"
+   "out": ".gz"
   },
   {
    "spec": {
@@ -498,7 +498,7 @@
    "rec": {
     "h": "user@EXAMPLE.com"
    },
-   "out": "example.com"
+   "out": "EXAMPLE.com"
   },
   {
    "spec": {
@@ -510,7 +510,7 @@
    "rec": {
     "h": "Host.Example.COM"
    },
-   "out": "host.example.com"
+   "out": "Host.Example.COM"
   },
   {
    "spec": {

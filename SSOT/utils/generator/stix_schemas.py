@@ -9,6 +9,13 @@ SSOT/utils/generator/build.py writes what `files()` returns:
 They are made from the vendored OASIS schemas, the extension's, ATT&CK's relationships and the model's own
 (edges.py), and the types the schema gives the rows. `SSOT/utils/stix_validator/wirecheck.py` checks a
 bundle with them.
+
+An object conforms to what the model says of it, and to the standard for the rest. Where the model says how a value
+is written (SSOT/model/car/types.yaml), its property has the schema of that form here: a hash is in small letters, a
+registry key does not begin with the short name of a hive. And what is in the `extensions` of a thing seen is what the
+columns put there (`stix_path`), in the standard's own extensions too, and nothing else. OASIS's schema of a type says
+everything else of it. The build has asked OASIS's schemas about each such property, its words and its examples
+before (stix_files.py), so ours is never looser than the text of the standard.
 """
 
 from __future__ import annotations
@@ -19,7 +26,7 @@ import re
 
 from SSOT.utils import tree
 from SSOT.utils.generator.edges import ACCOUNT, Edges
-from SSOT.utils.generator.stix_files import types_of_rows
+from SSOT.utils.generator.stix_files import projection, types_of_rows
 from SSOT.utils.stix_export.exchange.objects import (EVIDENCE_EXTENSION_ID, EVIDENCE_EXTENSION_OBJECTS, EVIDENCE_PROPERTIES,
                                                      RELEASE_FILE)
 from SSOT.utils.stix_export.stix import MADE
@@ -43,6 +50,65 @@ def _end(model, thing: str) -> str:
         return "user-account"
     ann = model.annotations(model.cls(thing))
     return str(ann.get("stix_relationship_end", ann["stix_type"]))
+
+
+def _value(field: dict, forms: dict[str, dict]) -> dict:
+    """The schema of what a column's value is where it goes."""
+    kind = field["as"]
+    if kind in ("value", "word"):
+        return {"enum": list(dict.fromkeys(field["values"].values() if kind == "value" else field["words"]))}
+    if kind in ("integer", "boolean"):
+        return {"type": kind}
+    text = {"type": "string"}
+    if short := [word for word, other in field.get("starts", {}).items() if word != other]:
+        text["pattern"] = f"^(?!({'|'.join(short)})(\\\\|$))"
+    elif "pattern" in forms.get(field.get("form"), {}):
+        text["pattern"] = forms[field["form"]]["pattern"]
+    return {"type": "array", "minItems": 1, "items": text} if kind == "texts" else text
+
+
+def _holds(fields: list[tuple[list, dict]], needed: list[str] = ()) -> dict:
+    """The schema of what several columns put in one place: {what is left of the path to each property: its schema}
+    as pairs. An object has one of them at least, as the standard asks of an extension and of a dictionary, and no
+    other; a list has them in each of its places."""
+    if not fields[0][0]:
+        said = [schema for i, (_, schema) in enumerate(fields) if schema not in [other for _, other in fields[:i]]]
+        return said[0] if len(said) == 1 else {"anyOf": said}
+    if isinstance(fields[0][0][0], int):
+        return {"type": "array", "minItems": 1, "items": _holds([(rest[1:], schema) for rest, schema in fields])}
+    names = dict.fromkeys(rest[0] for rest, _ in fields)
+    return {"type": "object", "properties": {name: _holds([(rest[1:], schema) for rest, schema in fields if rest[0] == name]) for name in names},
+            **({"required": list(needed)} if needed else {}), "minProperties": 1, "additionalProperties": False}
+
+
+def _written(model) -> dict[str, dict[str, dict]]:
+    """{a type: {a property: its schema}}, for the properties that are ours to say: those with a form, or with
+    a part that has one, and the extensions of the standard, each by its name."""
+    fields: dict[tuple[str, str], list] = {}
+    needs: dict[tuple[str, str], list] = {}
+    formed: set[tuple[str, str]] = set()
+
+    def walk(thing: dict) -> None:
+        # what a value alone decides, an address or a name, is the standard's to say
+        for field in thing["fields"] if isinstance(thing["type"], str) else ():
+            top, *rest = field["to"][1:] if field["to"][0] == "extensions" else field["to"]
+            key = (thing["type"], top)
+            fields.setdefault(key, []).append((rest, _value(field, model.forms)))
+            if field["to"][0] == "extensions":
+                needs[key] = thing.get("needs", {}).get(top, [])
+            elif "form" in field:
+                formed.add(key)
+        for part in thing.get("refs", {}).values():
+            walk(part)
+
+    for spec in projection(model, "")["objects"].values():
+        for thing in ([spec["own"]] if "own" in spec else []) + list(spec["others"].values()):
+            walk(thing)
+    out: dict[str, dict[str, dict]] = {}
+    for (type_, name), said in fields.items():
+        if (type_, name) in needs or (type_, name) in formed:
+            out.setdefault(type_, {})[name] = _holds(said, needs.get((type_, name), []))
+    return out
 
 
 def _overlay() -> dict:
@@ -72,8 +138,9 @@ def _relationship(model) -> str:
         return re.sub(r"[^a-z0-9-]+", "-", verb.lower()).strip("-")
 
     def leg(prefixes: set[str]) -> dict:
-        # an id starts with its type; and either end of a derived edge may be a node that no record shows
-        return {"pattern": "^(" + "|".join(sorted(prefixes | {"x-car-inferred-node"})) + ")--"}
+        # an id starts with its type. At either end there may also be the record of a row that is no object of the
+        # standard (a connection whose addresses nobody noted), or, of a derived edge, a node that no record shows
+        return {"pattern": "^(" + "|".join(sorted(prefixes | {"x-car-inferred-node", "x-car-record"})) + ")--"}
 
     pairs: dict[str, list] = {}
     for source, verb, target in sorted(edges.catalogue):
@@ -104,7 +171,7 @@ def _relationship(model) -> str:
 
 def _objects(model) -> str:
     """Each type a bundle may hold, by its name: what the schema gives the rows, and what the exporter makes besides."""
-    held = sorted({*types_of_rows(model), *MADE})
+    held, written = sorted({*types_of_rows(model), *MADE}), _written(model)
     defs: dict[str, dict] = {"overlay": _overlay()}
     for name in held:
         if name == "relationship":
@@ -112,8 +179,14 @@ def _objects(model) -> str:
             continue
         ours = [] if name not in EVIDENCE_EXTENSION_OBJECTS else [{"properties": {"type": {"const": name}}}]
         core = "core" if EVIDENCE_EXTENSION_OBJECTS.get(name) == "new-sdo" else "cyber-observable-core"
-        defs[name] = {"allOf": [{"$ref": f"{_UP}{f'{VENDOR}/common/{core}.json' if ours else _vendored(name)}"},
-                                {"$ref": "#/$defs/overlay"}, *ours],
+        path = f"{VENDOR}/common/{core}.json" if ours else _vendored(name)
+        said = written.get(name, {})
+        properties = {key: schema for key, schema in said.items() if not key.endswith("-ext")}
+        if ours or "/observables/" in path:
+            extensions = {key: schema for key, schema in said.items() if key.endswith("-ext")}
+            properties["extensions"] = {"properties": {EVIDENCE_EXTENSION_ID: True, **extensions}, "additionalProperties": False}
+        defs[name] = {"allOf": [_standard(path, set(properties)), {"$ref": "#/$defs/overlay"}, *ours,
+                                *([{"properties": properties}] if properties else [])],
                       "unevaluatedProperties": False}
     return _dump("objects.schema.json", "What a bundle holds",
                  "Each object is checked by its type: OASIS's schema of it, with the properties of the extension. An attack-pattern "
@@ -122,6 +195,36 @@ def _objects(model) -> str:
                   "allOf": [{"if": {"properties": {"type": {"const": name}}, "required": ["type"]},
                              "then": {"$ref": f"#/$defs/{name}"}} for name in held],
                   "$defs": defs})
+
+
+def _standard(path: str, ours: set[str]) -> dict:
+    """OASIS's schema of a type: a reference to it, or, when it says something of a property that is ours to say,
+    the schema without those properties."""
+    with open(os.path.join(tree.REPO, *path.split("/")), encoding="utf-8") as fh:
+        doc = json.load(fh)
+    if not any(ours & set(part.get("properties", {})) for part in doc.get("allOf", ())):
+        return {"$ref": _UP + path}
+
+    def here(node, names: bool = False):
+        """A part of the schema, for a file in another folder. `names` when its keys are names of properties."""
+        if isinstance(node, list):
+            return [here(item) for item in node]
+        if not isinstance(node, dict):
+            return node
+        out = {key: here(value, key in ("properties", "patternProperties") and not names) for key, value in node.items()
+               if names or key not in ("$id", "$schema", "title", "description", "definitions")}
+        if not names and "$ref" in out:
+            file, _, inside = out["$ref"].partition("#")
+            to = os.path.normpath(os.path.join(os.path.dirname(path), file)).replace(os.sep, "/") if file else path
+            out["$ref"] = _UP + to + (f"#{inside}" if inside else "")
+        return out
+
+    kept = here(doc)
+    for part in kept["allOf"]:
+        part["properties"] = {name: schema for name, schema in part.get("properties", {}).items() if name not in ours}
+        if not part["properties"]:
+            del part["properties"]
+    return kept
 
 
 def _vendored(name: str) -> str:

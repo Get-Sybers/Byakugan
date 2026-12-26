@@ -38,7 +38,7 @@ func fsxPeMap(stamp string) *Leaf {
 			{"file_path", fsxPath()},
 			{"file_name", Basename(fsxPath())},
 			{"extension", Ext(fsxPath())},
-			{"sha256_hash", Lower(plr("sha256_hash"))},
+			{"sha256_hash", Lower(plr("sha256_hash"))}, // the guid is made from it, before a row gets its forms
 			{"hostname", plr("image_hostname")},
 		},
 		NativeExtract: native,
@@ -53,7 +53,7 @@ func fsxOleMap(action string) *Leaf {
 			{"file_path", fsxPath()},
 			{"file_name", Basename(fsxPath())},
 			{"extension", Ext(fsxPath())},
-			{"sha256_hash", Lower(plr("sha256_hash"))},
+			{"sha256_hash", plr("sha256_hash")},
 			{"owner", plr("author")},
 			{"hostname", plr("image_hostname")},
 		},

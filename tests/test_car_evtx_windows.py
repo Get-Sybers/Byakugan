@@ -203,7 +203,7 @@ def test_service_fqdn_when_computer_is_one():
     data = {"ServiceName": "S", "ImagePath": "C:\\x.exe"}
     ev = go_normalize("evtx_services",
                              _evtx(7045, "System", data, Computer="HOST1.example.com"))
-    assert ev["fqdn"] == "HOST1.example.com" and ev["hostname"] == "HOST1"
+    assert ev["fqdn"] == "host1.example.com" and ev["hostname"] == "HOST1"    # a name in the DNS has no capitals
 
 
 def test_service_wrong_channel_and_ids_stay_raw():

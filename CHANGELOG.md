@@ -6,8 +6,26 @@ All notable changes are documented here, following
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-26
+
+How a value is written is said once now, in the schema, and everything takes it from
+there: a hash in small letters, `HKLM` for `HKEY_LOCAL_MACHINE`, `REG_SZ` for RECmd's
+`RegSz`. **Build a case again and load it again**: a store that has both kinds of rows
+has two ways to write one thing. No guid moves. A STIX bundle is version 9 of its
+contract, and some of its objects get another id
+([what changed](SSOT/model/stix/changelog/v9.md)).
+
 ### Added
 
+- **One form for each value**, in `SSOT/model/car/types.yaml`: hashes, addresses, SIDs,
+  logon ids, MAC addresses, volume ids, device serials, registry keys, hives and value
+  types, names in the DNS, protocols, address families, file extensions, integrity levels
+  and the direction of a flow. The engine writes every value of such a field in it,
+  whatever the source wrote, and one that is not of the form however it is read goes to
+  `native.unconverted`. The build holds every example in the schema to its form, and asks
+  OASIS's schemas about it as the export writes it.
+- `carmodel.Written` gives a value the form of its column, for a Go program outside this
+  repository.
 - **Where each column goes in STIX is written on it, in the schema** (`stix_path`,
   `stix_type` and eight more annotations), in the notation of STIX's own patterns.
   The build looks each one up in OASIS's schemas: a property that does not exist, a
@@ -20,14 +38,29 @@ All notable changes are documented here, following
 
 ### Changed
 
+- **What a row says in another way than before**: `registry.key` starts with the short
+  name of its hive, `registry.type` is the name of the constant, `integrity_level` is in
+  small letters, and so are names in the DNS (`fqdn`, `dest_fqdn`, `url_domain`). An
+  address is in its short form, and an IPv4 address written as an IPv6 one is IPv4. The
+  remote address of a UDP socket in a memory image (`*`) is empty.
+- **A STIX bundle is valid STIX**, version 9 of the contract
+  ([change log](SSOT/model/stix/changelog/v9.md)). Of the objects made from the test rows
+  375 were not: a hive in short, a header of a request that was no list, a connection of
+  which no end is known. The schemas a bundle is held to say what the model says of each
+  object, and OASIS's the rest.
+- The identity rules, the Elastic loader, the export and the import of indicators have no
+  rule of their own for how a value is written. `normalize` is gone from the identities in
+  `relationships.yml`, and so are their patterns for a hash and the loader's table of
+  transformations. What ECS has in another way is in the schema: `ecs_value` on an action
+  (`CONNECT` for `tunnel`), and `ecs_separator` on the environment of a process.
+- In the Go package `carmodel`, `Process.IntegrityLevel` and `Registry.Type` have a type
+  with constants (they were `*string`).
 - **The STIX export makes a bundle by what is generated from the schema**
-  (`stix/car_projection.json`), and not by thirteen functions of its own. A bundle
-  holds the same objects, with the same ids. The keys in the file are in alphabetical
-  order now, and the observation of an e-mail lists the message before its two
-  addresses.
+  (`stix/car_projection.json`), and not by thirteen functions of its own. The keys in
+  the file are in alphabetical order now, and the observation of an e-mail lists the
+  message before its two addresses.
 - **The schemas that a STIX bundle is held to are in `stix/schemas/`** (they were in
-  `SSOT/model/schema/wire/`), and allow what they allowed. The schema's build writes
-  them.
+  `SSOT/model/schema/wire/`). The schema's build writes them.
 - The list of the parsers has Anamnesis 0.5.0, which called itself 2.0.0 before, and
   `gowindowlicker` 0.3.3.
 - **CI calls BalrogsGate v0.6.0** (was v0.1.0) and fails when a newer release has
@@ -40,6 +73,14 @@ All notable changes are documented here, following
 
 ### Fixed
 
+- **An indicator matches what it is of.** One from a feed was compared with a row as the
+  feed wrote it, so `HKEY_LOCAL_MACHINE\…`, a hash in capital letters or a MAC address with
+  dashes matched nothing.
+- A SID in small letters names the same account as one in capitals.
+- A connection gets the name that the DNS gave its address when the two sources write that
+  address in different ways.
+- `make regen` writes everything in one run after a change to the maps: the descriptions
+  of the sources were made before the maps they describe.
 - **A STIX export drops nothing that a row says.** The volume, the MAC address and the
   USB serial number of a row were left out, and so was the signer of a process of which
   no path, name or hash is known. They are on the observation now, under
@@ -217,7 +258,8 @@ this and the earlier tags.
 
 ## [0.1.0] - 2026-08-30
 
-[Unreleased]: https://github.com/Get-Sybers/Byakugan/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/Get-Sybers/Byakugan/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/Get-Sybers/Byakugan/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Get-Sybers/Byakugan/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/Get-Sybers/Byakugan/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/Get-Sybers/Byakugan/compare/v0.1.0...v0.2.0

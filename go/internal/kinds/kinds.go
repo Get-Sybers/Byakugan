@@ -1,12 +1,14 @@
-// Package kinds gives every value of an event the one kind its column holds.
-// A source writes a process id as 100, as "100" or as "0x64", and a truth value
-// as true, as "True" or, out of SQLite, as 1. A row holds 100, and true.
+// Package kinds gives every value of an event the one kind its column holds,
+// written in the one form it has. A source writes a process id as 100, as "100"
+// or as "0x64", and a truth value as true, as "True" or, out of SQLite, as 1. A
+// row holds 100, and true. One source writes a hash in capital letters, another
+// HKEY_LOCAL_MACHINE for HKLM: a row has the hash in small ones, and HKLM.
 //
-// The kind of a column is the range the schema gives the field
-// (SSOT/model/car/objects/), as it is in the embedded model. It is applied
-// once, where an event is made: to what a map gives and to what a car.db holds.
-// Every stage after that, and every reader of a stored row, meets one kind. The
-// two process ids that enrichment links an event by go through it too.
+// The kind and the form of a column are the range the schema gives the field
+// (SSOT/model/car/), as it is in the embedded model. They are applied once, where
+// an event is made: to what a map gives and to what a car.db holds. Every stage
+// after that, and every reader of a stored row, meets one of each. The two
+// process ids that enrichment links an event by go through it too.
 package kinds
 
 import (
@@ -26,8 +28,9 @@ import (
 // empty, and what the source said is kept as it said it.
 const Unconverted = "unconverted"
 
-// Apply gives the event's columns their kinds, in place. It goes last, after
-// the event has its guid: an identity is made from the values as they arrived.
+// Apply gives the event's columns their kinds and forms, in place. It goes last,
+// after the event has its guid: an identity is made from the values as they
+// arrived.
 func Apply(ev *pyjson.Object) error {
 	model, err := carmodel.Load()
 	if err != nil {
@@ -43,6 +46,9 @@ func Apply(ev *pyjson.Object) error {
 		}
 		v := event.Get(ev, column)
 		converted, ok := Convert(kind, v)
+		if form := model.FormOf(column); ok && form != nil {
+			converted, ok = written(form, converted)
+		}
 		if !ok {
 			refused.Set(column, v)
 		}
@@ -74,6 +80,19 @@ func Convert(kind carmodel.Kind, v pyjson.Value) (converted pyjson.Value, ok boo
 		return list(v)
 	}
 	return text(v)
+}
+
+// written is a text in the form of its column. One that says there is no value
+// is nothing to keep.
+func written(form *carmodel.Form, v pyjson.Value) (pyjson.Value, bool) {
+	s, ok := v.(string)
+	if !ok || record.Blank(record.Strip(s)) {
+		return nil, true
+	}
+	if s, ok = form.Written(s); !ok {
+		return nil, false
+	}
+	return s, true
 }
 
 // text is the value itself when it is text, and otherwise what a number or a

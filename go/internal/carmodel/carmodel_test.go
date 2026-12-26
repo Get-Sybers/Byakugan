@@ -67,7 +67,8 @@ func TestParseRejectsBrokenModels(t *testing.T) {
 		objects = `"objects": [{"name": "file", "fields": ["a"], "kinds": {"a": "integer"}, "actions": ["create"]}]`
 		rows    = `"rows": {"relationships": ["timestamp"]}`
 		db      = `"car_db": {"key": "event_id", "header": ["guid", "owning_pid"], "kinds": {"owning_pid": "integer"}, "tables": {"side": ["a"]}}`
-		carDB   = db + `, "inherits": {"from_owning_process": ["uid"]}, "service_accounts": {"S-1-5-18": "SYSTEM"}`
+		others  = db + `, "inherits": {"from_owning_process": ["uid"]}, "service_accounts": {"S-1-5-18": "SYSTEM"}`
+		carDB   = others + `, "forms": {"hex": {"letters": "lower", "pattern": "^[0-9a-f]+$"}}, "written": {"a": "hex"}`
 	)
 	if _, err := parse([]byte("{" + header + "," + objects + "," + rows + "," + carDB + "}")); err != nil {
 		t.Fatalf("the sound model the cases are made from: %v", err)
@@ -89,6 +90,12 @@ func TestParseRejectsBrokenModels(t *testing.T) {
 		{"inherits not a list", "{" + header + "," + objects + "," + rows + "," + db + `, "inherits": {"from_owning_process": "uid"}}`, "from_owning_process is not a list"},
 		{"no service accounts", "{" + header + "," + objects + "," + rows + "," + db + `, "inherits": {}}`, "has no service accounts"},
 		{"an account without a name", "{" + header + "," + objects + "," + rows + "," + db + `, "inherits": {}, "service_accounts": {"S-1-5-18": 1}}`, "S-1-5-18 has no name"},
+		{"no forms", "{" + header + "," + objects + "," + rows + "," + others + "}", "how its values are written"},
+		{"a form that is not an object", "{" + header + "," + objects + "," + rows + "," + others + `, "forms": {"hex": 1}, "written": {}}`, "form hex: it is not an object"},
+		{"a form's pattern that is none", "{" + header + "," + objects + "," + rows + "," + others + `, "forms": {"hex": {"pattern": "["}}, "written": {}}`, "form hex: error parsing regexp"},
+		{"a form's words that are none", "{" + header + "," + objects + "," + rows + "," + others + `, "forms": {"hex": {"words": "a"}}, "written": {}}`, "form hex: words is not an object"},
+		{"a form that says what nothing reads", "{" + header + "," + objects + "," + rows + "," + others + `, "forms": {"hex": {"colour": "blue"}}, "written": {}}`, `form hex: it says "colour"`},
+		{"a column with a form that is none", "{" + header + "," + objects + "," + rows + "," + others + `, "forms": {}, "written": {"a": "hex"}}`, `a is "hex", which is no form`},
 		{"unnamed object", "{" + header + "," + rows + "," + carDB + `, "objects": [{"fields": ["a"]}]}`, "object 0 has no name"},
 		{"duplicate name", "{" + header + "," + rows + "," + carDB + `, "objects": [{"name": "file", "kinds": {}}, {"name": "file"}]}`, "is listed twice"},
 		{"fields not a list", "{" + header + "," + rows + "," + carDB + `, "objects": [{"name": "file", "fields": "a"}]}`, "fields is not a list"},

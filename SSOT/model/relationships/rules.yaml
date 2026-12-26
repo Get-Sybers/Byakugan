@@ -156,12 +156,12 @@ classes:
       fields:
         description: For content, the columns that hold it, the strongest first.
         multivalued: true
+      value:
+        description: For an instance, how it is written, a type of car/types.yaml. A value of any
+          other is compared as it is. Content is written as its fields are.
       accept:
-        description: Patterns, one of which a value has to match to count.
+        description: Patterns, one of which a value in its form has to match to count.
         multivalued: true
-      normalize:
-        description: The case a value is compared in.
-        range: LetterCase
       properties:
         description: For content, the columns of its rows that the node collects.
         multivalued: true
@@ -426,13 +426,6 @@ enums:
         description: One thing on one host, such as a process.
       content:
         description: The same content wherever it is, such as the bytes of a file.
-  LetterCase:
-    description: The case a value is compared in.
-    permissible_values:
-      lower:
-        description: Lower case.
-      upper:
-        description: Upper case.
   AuthorityClass:
     description: What standing a source has for an identity.
     permissible_values:

@@ -40,6 +40,23 @@ func TestTheEmbeddedModel(t *testing.T) {
 	}
 }
 
+func TestAValueIsWrittenAsARowHasIt(t *testing.T) {
+	for _, c := range []struct {
+		column, value, want string
+		ok                  bool
+	}{
+		{"md5_hash", "5EB63BBBE01EEED093CB22BB8F5ACDC3", "5eb63bbbe01eeed093cb22bb8f5acdc3", true},
+		{"key", `HKEY_LOCAL_MACHINE\SYSTEM`, `HKLM\SYSTEM`, true},
+		{"type", "RegSz", string(RegistryValueTypeREGSZ), true},
+		{"remote_address", "*", "", false},
+		{"command_line", " As It Is ", " As It Is ", true},
+	} {
+		if got, ok := Written(c.column, c.value); got != c.want || ok != c.ok {
+			t.Errorf("Written(%q, %q) = %q, %v, want %q, %v", c.column, c.value, got, ok, c.want, c.ok)
+		}
+	}
+}
+
 func TestAnUnknownNameIsNil(t *testing.T) {
 	if Has("no_such_object") || Fields("no_such_object") != nil || Actions("no_such_object") != nil {
 		t.Error("an object the model does not have: reported present")

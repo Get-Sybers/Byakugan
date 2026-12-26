@@ -55,17 +55,20 @@
   "volume_guid": {
    "ecs": "car.volume_guid",
    "type": "keyword",
+   "form": "volume_id",
    "note": "the globally-unique volume identity (Volume{GUID}, case-folded) — the second non-MITRE header field (B1). ECS has no volume-GUID home, so it projects to the custom car.volume_guid; it ties a row to the USN journal / registry mount / event log / cloud-sync that name the same volume."
   },
   "mac_address": {
    "ecs": "car.mac_address",
    "type": "keyword",
-   "note": "a hardware MAC (literal xx:xx:xx:xx:xx:xx, or the NIC MAC recovered from a version-1 GUID node — a DLT birth-droid) — the third non-MITRE header field (B3), ':'-lower. ECS's mac fields are role-specific (source.mac / destination.mac / host.mac); this is a cross-object device-linkage key not tied to one role, so it homes at the custom car.mac_address. A per-object projection to the role-appropriate ECS mac field is a later refinement."
+   "form": "mac_address",
+   "note": "a hardware MAC (literal xx:xx:xx:xx:xx:xx, or the NIC MAC recovered from a version-1 GUID node — a DLT birth-droid) — the third non-MITRE header field (B3). ECS's mac fields are role-specific (source.mac / destination.mac / host.mac); this is a cross-object device-linkage key not tied to one role, so it homes at the custom car.mac_address. A per-object projection to the role-appropriate ECS mac field is a later refinement."
   },
   "device_serial": {
    "ecs": "car.device_serial",
    "type": "keyword",
-   "note": "a USB device serial (the USBSTOR iSerialNumber from a device-instance path) — the fourth non-MITRE header field (B3), UPPER-folded. ECS has no device-serial field, so it homes at the custom car.device_serial; it is the physical-device join key tying USBSTOR ↔ setupapi ↔ DeviceClasses ↔ MountedDevices ↔ EMDMgmt rows that name the same stick."
+   "form": "serial_number",
+   "note": "a USB device serial (the USBSTOR iSerialNumber from a device-instance path) — the fourth non-MITRE header field (B3). ECS has no device-serial field, so it homes at the custom car.device_serial; it is the physical-device join key tying USBSTOR ↔ setupapi ↔ DeviceClasses ↔ MountedDevices ↔ EMDMgmt rows that name the same stick."
   },
   "link_confidence": {
    "ecs": "car.link_confidence",
@@ -157,7 +160,7 @@
     {
      "car": "response_time",
      "ecs": "event.duration",
-     "note": "nanoseconds. MITRE's example is a loose duration (\"12ms\"), which is not a number; the engine keeps such a value in car.native.unconverted."
+     "note": "nanoseconds, as ECS has it."
     },
     {
      "car": "fqdn",
@@ -166,6 +169,7 @@
      "also": [
       "related.hosts"
      ],
+     "form": "domain_name",
      "note": "FQDN of the requesting host; fills source.domain only when the short hostname is absent."
     },
     {
@@ -192,6 +196,7 @@
      "also": [
       "source.user.id"
      ],
+     "form": "user_id",
      "note": "SID/uid of the initiating account (4624 SubjectUserSid)."
     },
     {
@@ -226,6 +231,7 @@
     {
      "car": "target_uid",
      "ecs": "user.id",
+     "form": "user_id",
      "note": "SID/uid of the account being authenticated (4624 TargetUserSid)."
     },
     {
@@ -275,6 +281,7 @@
      "also": [
       "related.hosts"
      ],
+     "form": "domain_name",
      "note": "fills host.hostname only when the short hostname is absent; always a related.hosts pivot."
     },
     {
@@ -300,21 +307,24 @@
      "ecs": "file.hash.md5",
      "also": [
       "related.hash"
-     ]
+     ],
+     "form": "md5"
     },
     {
      "car": "sha1_hash",
      "ecs": "file.hash.sha1",
      "also": [
       "related.hash"
-     ]
+     ],
+     "form": "sha1"
     },
     {
      "car": "sha256_hash",
      "ecs": "file.hash.sha256",
      "also": [
       "related.hash"
-     ]
+     ],
+     "form": "sha256"
     },
     {
      "car": "module_name",
@@ -384,7 +394,8 @@
      "ecs": "destination.ip",
      "also": [
       "related.ip"
-     ]
+     ],
+     "form": "ip_address"
     },
     {
      "car": "dest_port",
@@ -430,7 +441,8 @@
      "car": "src_domain",
      "native": true,
      "type": "keyword",
-     "rationale": "ECS has no sender-mailbox-domain field; source.domain would describe the sending system, not the mailbox."
+     "rationale": "ECS has no sender-mailbox-domain field; source.domain would describe the sending system, not the mailbox.",
+     "form": "domain_name"
     },
     {
      "car": "return_address",
@@ -451,7 +463,8 @@
      "ecs": "source.ip",
      "also": [
       "related.ip"
-     ]
+     ],
+     "form": "ip_address"
     },
     {
      "car": "src_port",
@@ -526,7 +539,8 @@
      "fallback": true,
      "also": [
       "related.hosts"
-     ]
+     ],
+     "form": "domain_name"
     },
     {
      "car": "hostname",
@@ -545,21 +559,24 @@
      "ecs": "file.hash.md5",
      "also": [
       "related.hash"
-     ]
+     ],
+     "form": "md5"
     },
     {
      "car": "sha1_hash",
      "ecs": "file.hash.sha1",
      "also": [
       "related.hash"
-     ]
+     ],
+     "form": "sha1"
     },
     {
      "car": "sha256_hash",
      "ecs": "file.hash.sha256",
      "also": [
       "related.hash"
-     ]
+     ],
+     "form": "sha256"
     },
     {
      "car": "pid",
@@ -597,7 +614,8 @@
     },
     {
      "car": "owner_uid",
-     "ecs": "file.uid"
+     "ecs": "file.uid",
+     "form": "user_id"
     },
     {
      "car": "owner",
@@ -612,7 +630,7 @@
     {
      "car": "extension",
      "ecs": "file.extension",
-     "note": "ECS stores the extension without the leading dot; CAR carries \".docx\" — strip the dot (rules.verbatim exception, demanded by the ECS definition)."
+     "form": "file_extension"
     },
     {
      "car": "gid",
@@ -642,7 +660,8 @@
     },
     {
      "car": "uid",
-     "ecs": "user.id"
+     "ecs": "user.id",
+     "form": "user_id"
     }
    ]
   },
@@ -687,6 +706,7 @@
      "also": [
       "related.hosts"
      ],
+     "form": "domain_name",
      "note": "the observing host's FQDN."
     },
     {
@@ -707,7 +727,8 @@
      "ecs": "destination.ip",
      "also": [
       "related.ip"
-     ]
+     ],
+     "form": "ip_address"
     },
     {
      "car": "dest_port",
@@ -718,7 +739,8 @@
      "ecs": "source.ip",
      "also": [
       "related.ip"
-     ]
+     ],
+     "form": "ip_address"
     },
     {
      "car": "src_port",
@@ -770,7 +792,8 @@
      "ecs": "source.domain",
      "also": [
       "related.hosts"
-     ]
+     ],
+     "form": "domain_name"
     },
     {
      "car": "src_hostname",
@@ -786,7 +809,8 @@
      "ecs": "destination.domain",
      "also": [
       "related.hosts"
-     ]
+     ],
+     "form": "domain_name"
     },
     {
      "car": "dest_hostname",
@@ -799,7 +823,7 @@
     {
      "car": "application_protocol",
      "ecs": "network.protocol",
-     "note": "lower-case per ECS (HTTP -> http)."
+     "form": "protocol"
     },
     {
      "car": "in_bytes",
@@ -814,7 +838,7 @@
     {
      "car": "network_direction",
      "ecs": "network.direction",
-     "note": "ECS vocabulary — CAR \"in\" -> inbound, \"out\" -> outbound; other values verbatim (internal, external, unknown)."
+     "form": "NetworkDirection"
     },
     {
      "car": "tcp_flags",
@@ -825,11 +849,12 @@
     {
      "car": "transport_protocol",
      "ecs": "network.transport",
-     "note": "lower-case per ECS (TCP -> tcp)."
+     "form": "protocol"
     },
     {
      "car": "uid",
-     "ecs": "user.id"
+     "ecs": "user.id",
+     "form": "user_id"
     }
    ]
   },
@@ -886,7 +911,8 @@
      "ecs": "source.ip",
      "also": [
       "related.ip"
-     ]
+     ],
+     "form": "ip_address"
     },
     {
      "car": "response_body_bytes",
@@ -909,7 +935,8 @@
      "ecs": "url.domain",
      "also": [
       "related.hosts"
-     ]
+     ],
+     "form": "domain_name"
     },
     {
      "car": "url_remainder",
@@ -918,7 +945,8 @@
     },
     {
      "car": "url_scheme",
-     "ecs": "url.scheme"
+     "ecs": "url.scheme",
+     "form": "protocol"
     },
     {
      "car": "user_agent_full",
@@ -941,7 +969,12 @@
     {
      "ecs": "http.request.method",
      "from": "car_action",
-     "note": "the CAR action IS the method — upper-cased per ECS (get -> GET); tunnel -> CONNECT."
+     "values": {
+      "get": "GET",
+      "post": "POST",
+      "put": "PUT",
+      "tunnel": "CONNECT"
+     }
     }
    ]
   },
@@ -974,7 +1007,8 @@
      "fallback": true,
      "also": [
       "related.hosts"
-     ]
+     ],
+     "form": "domain_name"
     },
     {
      "car": "hostname",
@@ -1001,6 +1035,7 @@
       "file.hash.md5",
       "related.hash"
      ],
+     "form": "md5",
      "note": "hash of the module at module_path (upstream CAR wording alternates between module_path and image_path; the sources hash the loaded module)."
     },
     {
@@ -1009,7 +1044,8 @@
      "also": [
       "file.hash.sha1",
       "related.hash"
-     ]
+     ],
+     "form": "sha1"
     },
     {
      "car": "sha256_hash",
@@ -1017,7 +1053,8 @@
      "also": [
       "file.hash.sha256",
       "related.hash"
-     ]
+     ],
+     "form": "sha256"
     },
     {
      "car": "module_path",
@@ -1093,7 +1130,8 @@
      "fallback": true,
      "also": [
       "related.hosts"
-     ]
+     ],
+     "form": "domain_name"
     },
     {
      "car": "hostname",
@@ -1119,21 +1157,24 @@
      "ecs": "process.hash.md5",
      "also": [
       "related.hash"
-     ]
+     ],
+     "form": "md5"
     },
     {
      "car": "sha1_hash",
      "ecs": "process.hash.sha1",
      "also": [
       "related.hash"
-     ]
+     ],
+     "form": "sha1"
     },
     {
      "car": "sha256_hash",
      "ecs": "process.hash.sha256",
      "also": [
       "related.hash"
-     ]
+     ],
+     "form": "sha256"
     },
     {
      "car": "parent_exe",
@@ -1154,6 +1195,7 @@
     {
      "car": "sid",
      "ecs": "user.id",
+     "form": "sid",
      "note": "the Windows SID of the process token; POSIX rows carry uid instead (see uid)."
     },
     {
@@ -1172,7 +1214,8 @@
      "car": "integrity_level",
      "native": true,
      "type": "keyword",
-     "rationale": "ECS has no process integrity-level field (Elastic keeps Sysmon IntegrityLevel outside ECS core)."
+     "rationale": "ECS has no process integrity-level field (Elastic keeps Sysmon IntegrityLevel outside ECS core).",
+     "form": "IntegrityLevel"
     },
     {
      "car": "parent_command_line",
@@ -1185,7 +1228,8 @@
     {
      "car": "env_vars",
      "ecs": "process.env_vars",
-     "note": "ECS is a keyword array of NAME=value bindings; CAR stores one string — split on newline, else a single-element array."
+     "separator": "\n",
+     "note": "ECS has a list of NAME=value, and a row has one text with a line for each."
     },
     {
      "car": "access_level",
@@ -1236,6 +1280,7 @@
      "car": "uid",
      "ecs": "user.id",
      "fallback": true,
+     "form": "user_id",
      "note": "POSIX uid of the process owner; fills user.id only when sid is absent (rules.fallback)."
     }
    ]
@@ -1281,7 +1326,8 @@
      "fallback": true,
      "also": [
       "related.hosts"
-     ]
+     ],
+     "form": "domain_name"
     },
     {
      "car": "hostname",
@@ -1293,6 +1339,7 @@
     {
      "car": "key",
      "ecs": "registry.key",
+     "form": "registry_key",
      "note": "CAR key carries the hive prefix (HKLM\\...) and, for Sysmon value events, the value name; ECS registry.key is hive-relative. Projected verbatim — a loader that splits it fills registry.hive / registry.path as ECS defines them."
     },
     {
@@ -1307,12 +1354,12 @@
     {
      "car": "type",
      "ecs": "registry.data.type",
-     "note": "REG_SZ / REG_BINARY / REG_DWORD ... verbatim."
+     "form": "RegistryValueType"
     },
     {
      "car": "hive",
      "ecs": "registry.hive",
-     "note": "ECS uses the abbreviated hive (HKLM, HKCU, HKU, HKCR, HKCC); CAR gives HKEY_LOCAL_MACHINE — abbreviate (an ECS-demanded normalisation)."
+     "form": "registry_hive"
     },
     {
      "car": "image_path",
@@ -1381,7 +1428,8 @@
      "fallback": true,
      "also": [
       "related.hosts"
-     ]
+     ],
+     "form": "domain_name"
     },
     {
      "car": "hostname",
@@ -1424,7 +1472,8 @@
     },
     {
      "car": "uid",
-     "ecs": "user.id"
+     "ecs": "user.id",
+     "form": "user_id"
     }
    ]
   },
@@ -1465,12 +1514,13 @@
     {
      "car": "family",
      "ecs": "network.type",
+     "form": "address_family",
      "note": "ECS network.type is the network-layer family (ipv4, ipv6) — AF_INET -> ipv4, AF_INET6 -> ipv6, AF_UNIX -> unix."
     },
     {
      "car": "protocol",
      "ecs": "network.transport",
-     "note": "lower-case per ECS (TCP -> tcp)."
+     "form": "protocol"
     },
     {
      "car": "local_address",
@@ -1478,6 +1528,7 @@
      "also": [
       "related.ip"
      ],
+     "form": "ip_address",
      "note": "the local end."
     },
     {
@@ -1494,6 +1545,7 @@
      "also": [
       "related.ip"
      ],
+     "form": "ip_address",
      "note": "the remote end."
     },
     {
@@ -1610,7 +1662,8 @@
     },
     {
      "car": "uid",
-     "ecs": "user.id"
+     "ecs": "user.id",
+     "form": "user_id"
     }
    ]
   },
@@ -1656,6 +1709,7 @@
      "also": [
       "related.ip"
      ],
+     "form": "ip_address",
      "note": "remote/RDP sessions only."
     },
     {
@@ -1673,7 +1727,8 @@
      "car": "login_id",
      "native": true,
      "type": "keyword",
-     "rationale": "ECS has no logon-session id (Elastic keeps it as winlog.logon.id); this is the LUID the cascade joins on."
+     "rationale": "ECS has no logon-session id (Elastic keeps it as winlog.logon.id); this is the LUID the cascade joins on.",
+     "form": "logon_id"
     },
     {
      "car": "src_ip",
@@ -1681,6 +1736,7 @@
      "also": [
       "related.ip"
      ],
+     "form": "ip_address",
      "note": "remote/RDP sessions only."
     },
     {
@@ -1702,7 +1758,8 @@
     },
     {
      "car": "uid",
-     "ecs": "user.id"
+     "ecs": "user.id",
+     "form": "user_id"
     },
     {
      "car": "login_successful",

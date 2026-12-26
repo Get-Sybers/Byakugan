@@ -14,7 +14,7 @@ import (
 )
 
 // asGuid is the guid the missing node would carry for an identity value: the
-// value itself, the value normalized and put in a form (a logon id becomes
+// value itself, the value as the identity has it in a pattern (a logon id becomes
 // user_session-<id>), or the form the artefact mints for it (an offset
 // becomes proc-<hex>). ok is false for a value that has no such guid.
 func (id *identity) asGuid(v pyjson.Value) (guid string, ok bool, err error) {
@@ -22,7 +22,8 @@ func (id *identity) asGuid(v pyjson.Value) (guid string, ok bool, err error) {
 	case id.guidForm == "":
 		return record.PyStr(v), true, nil
 	case strings.Contains(id.guidForm, "{value}"):
-		return strings.ReplaceAll(id.guidForm, "{value}", id.normalized(v)), true, nil
+		value, ok := id.value(v)
+		return strings.ReplaceAll(id.guidForm, "{value}", value), ok, nil
 	}
 	if f, isFloat := v.(float64); isFloat && math.IsInf(f, 0) {
 		return "", false, errors.New("cannot convert an infinite float to an integer")
@@ -110,7 +111,10 @@ func (rule *reconstructRule) infer(in *inferred, ev *pyjson.Object, observed map
 		return nil, err
 	}
 	guid := get(ev, "guid")
-	if event.Missing(ref) || guid == nil || !rule.identity.accepts(ref) {
+	if event.Missing(ref) || guid == nil {
+		return nil, nil
+	}
+	if _, ok := rule.identity.value(ref); !ok {
 		return nil, nil
 	}
 	if rule.unlessLinked != "" {

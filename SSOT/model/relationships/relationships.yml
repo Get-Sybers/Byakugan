@@ -89,6 +89,10 @@ derived:
   # artefact at event time, observed = read live from memory, mapping = a
   # cross-reference table. New maps grow the spindle by naming which declared
   # source their artefact carries.
+  # Two values are compared in the form that a row has them in, which is said
+  # where the value is (car/types.yaml): that of the field, or, where a rule
+  # reads the value from `native`, the one `value` names. `accept` is for an
+  # identity that is less than every value of the form.
   identities:
     guid:
       kind: instance          # Sysmon ProcessGuid / ParentProcessGuid / TargetProcessGuid, a Zeek uid/fuid
@@ -101,9 +105,9 @@ derived:
     luid:
       kind: instance          # logon-session LUID, per boot per host (joins.auth_session_luid)
       guid_form: "user_session-{value}"
-      normalize: lower        # hex case differs between artefacts
+      value: logon_id
       # 0x0 names no session; the per-boot singletons recur every boot — excluded
-      accept: ['(?i)^0x(?!0$|3e4$|3e5$|3e7$)[0-9a-f]+$']
+      accept: ['^0x(?!0$|3e4$|3e5$|3e7$)']
       sources:
         - {authority: LSA logon-session table, class: observed, carries: the live LUIDs (memory windows.anamnesis.sessions)}
         - {authority: Security event log, class: recorded, carries: TargetLogonId / SubjectLogonId (4624/4634/4647/4672)}
@@ -111,8 +115,6 @@ derived:
       kind: content
       node: file_content
       fields: [sha256_hash, sha1_hash, md5_hash]     # strongest first
-      accept: ['^[0-9A-Fa-f]{64}$', '^[0-9A-Fa-f]{40}$', '^[0-9A-Fa-f]{32}$']
-      normalize: lower
       properties: [file_path, image_path, module_path, file_name, signer]   # context unioned onto the node
       sources:
         - {authority: the bytes themselves, class: computed, carries: hashes computed from content (disk image / zeek files.log)}
@@ -125,7 +127,6 @@ derived:
       # REAL accounts only: local/domain (S-1-5-21-…) and Azure AD (S-1-12-1-…)
       # SIDs; the well-known singletons (S-1-5-18/19/20 …) identify no account.
       accept: ['^S-1-5-21-\d+-\d+-\d+-\d+$', '^S-1-12-1-\d+-\d+-\d+-\d+$']
-      normalize: upper
       properties: [user, hostname]
       sources:                    # the D3 exemplar: where a SID can be sourced from
         - {authority: Active Directory (ntds.dit), class: issuer, carries: domain account SIDs}

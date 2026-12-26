@@ -8,10 +8,11 @@ assembled. This folder holds the tools that work on it.
 | file | what it does | how it is used |
 | --- | --- | --- |
 | `build.py` | **the schema's build**: reads the LinkML schema (`SSOT/model/byakugan.yaml`) and the two hand-written files beside it (`SSOT/model/projection/elasticsearch.yml`, `SSOT/model/stix/conventions.yml`), checks them against its own rules and the annotation vocabulary, and writes what is generated from them: the Go engine's model (`go/internal/carmodel/car_model.json`), the loader's projection (`elastic/loader/car_projection.json`), the Go and Python types, the templates (`elastic/elasticsearch/`) and the Kibana space (`elastic/kibana/`). Needs LinkML and gofmt, a development dependency; nothing that runs in the image imports it | `python -m SSOT.utils.generator.build` (`--check` verifies without writing; part of `make drift` and CI) |
+| `forms.py` | how the values of a field are written: the types and the closed sets of the schema (`SSOT/model/car/types.yaml`), as the engine and the Python tools have them, and whether every example is of its field's form | imported by `build.py`, `rule_files.py` and `stix_files.py` |
 | `elastic_templates.py` | the build's emitter for Elasticsearch: the 17 component templates, the 16 index templates and the lookup index's, from the projection. It decides no home and no type, and reads no file | imported by `build.py` |
 | `kibana_space.py` | the build's emitter for Kibana: the Byakugan space, its data view and the CAR timeline | imported by `build.py` |
 | `stix_files.py` | the build's emitter for STIX: holds each `stix_path` of the schema to OASIS's own schemas, and writes the projection that the export makes objects by (`stix/car_projection.json`) | imported by `build.py` |
-| `stix_schemas.py` | what a STIX bundle is held to: OASIS's schemas, composed with the properties of the extension, the relationships of ATT&CK and the model's own (`stix/schemas/`) | imported by `build.py` |
+| `stix_schemas.py` | what a STIX bundle is held to (`stix/schemas/`): what the model says of each object, OASIS's schemas for the rest, the properties of the extension, the relationships of ATT&CK and the model's own | imported by `build.py` |
 | `row_types.py` | the build's emitter for types, by LinkML's own generators: the Go structs (`go/carmodel/types.go`), the Pydantic models (`elastic/loader/car_models.py`), and the fixtures as JSON for that package's test. Needs gofmt | imported by `build.py` |
 | `shapes.py` | holds a file of the model that is data to the LinkML schema beside it, with LinkML's own validator | imported by `rule_files.py`, `identity_files.py` and `layer_files.py` |
 | `layer_files.py` | holds the artefact classes, the evidence rules and the parser profiles (`SSOT/model/schema/`) to the schema and to the names the model has, and gives the Go engine its routing table: which maps read a file (`go/internal/authoring/parsers.json`) | imported by `build.py` |
@@ -77,7 +78,8 @@ they read them. The Elastic loader and the STIX export use it, and so does
 | the CAR model: `objects()`, `object_fields()`, `actions()`, `header()` | the model generated from the schema, as the engine embeds it (`go/internal/carmodel/car_model.json`) |
 | the columns of the relationship, inferred-node and content-node rows: `rows()` | the same generated model (`car_model.json`, `rows`) |
 | the projection to ECS, whole (`projection()`), or of the header, of each object and of those rows: `projection_header()`, `projection_objects()`, `projection_rows()` | generated from the schema (`elastic/loader/car_projection.json`) |
-| the strong identities: `identity()`, `accepts()`, `normalize()` | `SSOT/model/relationships/relationships.yml` |
+| how a value is written: `forms()`, `form_of()`, `as_written()` | the same generated model (`car_model.json`, `forms` and `written`), from `SSOT/model/car/types.yaml` |
+| a value as a strong identity has it: `identified()` | `SSOT/model/relationships/relationships.yml` |
 | the namespaces ids are made under: `namespace()` | `SSOT/model/spindle/namespaces.yml` |
 | a tree's rows: `read_jsonl()`, `read_object_jsonl()`, `read_events()` | the tree's own JSONL files |
 | values: `parse_ts()`, `to_int()` | no rule in them |

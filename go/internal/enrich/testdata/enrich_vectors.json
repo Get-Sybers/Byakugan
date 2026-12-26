@@ -1685,9 +1685,9 @@
     "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"C4\", \"_native\": {}, \"source_artefact\": \"zeek_conn\", \"dest_ip\": \"fe80::1%eth0\", \"dest_fqdn\": \"ips.example\"}",
     "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"C5\", \"_native\": {}, \"source_artefact\": \"zeek_conn\", \"dest_ip\": \"::ffff:192.0.2.12\", \"dest_fqdn\": \"ips.example\"}",
     "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"C6\", \"_native\": {}, \"source_artefact\": \"zeek_conn\", \"dest_ip\": \"2001:DB8::A\", \"dest_fqdn\": \"ips.example\"}",
-    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"C7\", \"_native\": {}, \"source_artefact\": \"zeek_conn\", \"dest_ip\": \"2001:db8::a\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"C7\", \"_native\": {}, \"source_artefact\": \"zeek_conn\", \"dest_ip\": \"2001:db8::a\", \"dest_fqdn\": \"ips.example\"}",
     "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"C8\", \"_native\": {}, \"source_artefact\": \"zeek_conn\", \"dest_ip\": 3232235777}",
-    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"C9\", \"_native\": {}, \"source_artefact\": \"zeek_conn\", \"dest_ip\": \" 192.0.2.11\"}"
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"C9\", \"_native\": {}, \"source_artefact\": \"zeek_conn\", \"dest_ip\": \" 192.0.2.11\", \"dest_fqdn\": \"ips.example\"}"
    ]
   },
   {

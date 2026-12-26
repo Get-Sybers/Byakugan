@@ -121,8 +121,9 @@ def test_the_schema_keeps_its_own_rules(tmp_path):
     found = _broken_copy(tmp_path, "car/objects/flow.yaml",
                          "          ecs_field: source.port\n",
                          "          ecs_field: source.port\n          es_type: ip\n")
-    assert len(found) == 1 and found[0].startswith("source.port: one field in Elasticsearch has one type"), found
-    assert "ip (Flow.src_port)" in found[0] and "long (" in found[0]
+    assert found[0] == "Flow.src_port: its `es_type` is ip, so its `range` is an address"
+    assert len(found) == 2 and found[1].startswith("source.port: one field in Elasticsearch has one type"), found
+    assert "ip (Flow.src_port)" in found[1] and "long (" in found[1]
     # a field that is a number where it goes holds a number
     found = _broken_copy(tmp_path, "car/objects/process.yaml",
                          "          ecs_field: process.command_line\n",
@@ -130,7 +131,7 @@ def test_the_schema_keeps_its_own_rules(tmp_path):
     assert "Process.command_line: its `es_type` is a number, so its `range` is integer" in found
     assert len(found) == 2      # and the service object's command line goes to the same path, as a keyword
     # a field holds one kind of value: neither "a number or a text", nor a kind the engine does not know
-    one_kind = "a field has one kind of value, its `range`: string, integer, boolean, ip_address"
+    one_kind = "a field has one kind of value, its `range`: string, integer, boolean, or a type or a closed set of car/types.yaml"
     pid = "        range: integer\n        annotations:\n          ecs_field: process.pid\n"
     for other in ("        range: Any\n        any_of:\n        - range: integer\n        - range: string\n",
                   "        range: datetime\n"):
@@ -277,7 +278,7 @@ def test_the_schema_holds_the_pinned_upstream_model():
 
 def test_the_schema_accepts_the_valid_fixtures_and_rejects_the_invalid_ones():
     valid, invalid = _fixtures("valid"), _fixtures("invalid")
-    assert len(valid) >= 13 and len(invalid) >= 11
+    assert len(valid) >= 13 and len(invalid) >= 17
     for name, row in valid:
         assert _errors(row, _rows_of(name)) == [], name
     for name, row in invalid:
@@ -297,14 +298,20 @@ def _typed(cname: str, row: dict):
 
 def test_the_python_models_hold_the_fixtures():
     """Every valid row goes into its generated model and comes back the same;
-    every invalid one is refused. The Go types have the same test, in their own
-    package (go/carmodel/types_test.go)."""
+    every invalid one is refused, but for a text that is not in its form: LinkML
+    puts the pattern of a type in the JSON Schema and not in these models. The Go
+    types have the same test, in their own package (go/carmodel/types_test.go)."""
     for name, row in _fixtures("valid"):
         back = _typed(_model().fixture_class(name, row), row).model_dump(exclude_none=True)
         assert back == {c: v for c, v in row.items() if v is not None and c != "car_object"}, name
+    taken = []
     for name, row in _fixtures("invalid"):
-        with pytest.raises(pydantic.ValidationError):
+        try:
             _typed(_model().fixture_class(name, row), row)
+        except pydantic.ValidationError:
+            continue
+        taken.append(name)
+    assert taken == ["file.hash-in-capital-letters.yaml", "flow.address-is-none.yaml"]
 
 
 def _run_through(tmp_path, rows: list[dict]) -> subprocess.CompletedProcess:

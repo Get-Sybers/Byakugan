@@ -105,6 +105,11 @@ what it does, not what seems sensible):
   number until it is too large for one and then as text. A row holds `true`, and
   every address as text. What is not of its column's kind however it is read is
   kept in the row's `native`, under `unconverted`.
+- **And the form its column has** (`SSOT/model/car/types.yaml`), as every other
+  source's: a protocol in small letters, `HKLM` for `HKEY_LOCAL_MACHINE`. The remote
+  address of a UDP socket is `*` in an image, which is no address: the column is
+  empty, and `native.unconverted` has the `*`. The Go package `carmodel` has the
+  forms for a producer that wants to write them itself (`carmodel.Written`).
 - **`user`** is written as the model names the accounts every Windows has
   (`SSOT/model/spindle/accounts.yml`): `SYSTEM`, `LOCAL SERVICE`,
   `NETWORK SERVICE`. Anamnesis writes these names itself since 0.5.0, which takes

@@ -1,0 +1,390 @@
+{
+ "generated_by": "python -m SSOT.utils.generator.build (from SSOT/model/byakugan.yaml). DO NOT EDIT.",
+ "values": [
+  {
+   "form": "ip_address",
+   "value": "192.168.1.5",
+   "written": "192.168.1.5"
+  },
+  {
+   "form": "ip_address",
+   "value": " 192.0.2.11 ",
+   "written": "192.0.2.11"
+  },
+  {
+   "form": "ip_address",
+   "value": "2001:DB8::A",
+   "written": "2001:db8::a"
+  },
+  {
+   "form": "ip_address",
+   "value": "2001:0db8:0000:0000:0000:0000:0000:000a",
+   "written": "2001:db8::a"
+  },
+  {
+   "form": "ip_address",
+   "value": "2001:db8:0:1:1:1:1:1",
+   "written": "2001:db8:0:1:1:1:1:1"
+  },
+  {
+   "form": "ip_address",
+   "value": "fe80::1%12",
+   "written": "fe80::1"
+  },
+  {
+   "form": "ip_address",
+   "value": "::ffff:192.0.2.5",
+   "written": "192.0.2.5"
+  },
+  {
+   "form": "ip_address",
+   "value": "::FFFF:C000:0205",
+   "written": "192.0.2.5"
+  },
+  {
+   "form": "ip_address",
+   "value": "64:ff9b::192.0.2.33",
+   "written": "64:ff9b::c000:221"
+  },
+  {
+   "form": "ip_address",
+   "value": "::",
+   "written": "::"
+  },
+  {
+   "form": "ip_address",
+   "value": "0.0.0.0",
+   "written": "0.0.0.0"
+  },
+  {
+   "form": "ip_address",
+   "value": "192.0.2.010",
+   "written": null
+  },
+  {
+   "form": "ip_address",
+   "value": "3232235777",
+   "written": null
+  },
+  {
+   "form": "ip_address",
+   "value": "192.0.2.5:443",
+   "written": null
+  },
+  {
+   "form": "ip_address",
+   "value": "192.0.2.0/24",
+   "written": null
+  },
+  {
+   "form": "ip_address",
+   "value": "*",
+   "written": null
+  },
+  {
+   "form": "ip_address",
+   "value": "cdn.example.net",
+   "written": null
+  },
+  {
+   "form": "md5",
+   "value": "5EB63BBBE01EEED093CB22BB8F5ACDC3",
+   "written": "5eb63bbbe01eeed093cb22bb8f5acdc3"
+  },
+  {
+   "form": "md5",
+   "value": "5eb63bbbe01eeed093cb22bb8f5acdc",
+   "written": null
+  },
+  {
+   "form": "md5",
+   "value": "2aae6c35c94fcfb415dbe95f408b9ce91ee846ed",
+   "written": null
+  },
+  {
+   "form": "sha1",
+   "value": "2AAE6C35C94FCFB415DBE95F408B9CE91EE846ED",
+   "written": "2aae6c35c94fcfb415dbe95f408b9ce91ee846ed"
+  },
+  {
+   "form": "sha1",
+   "value": "00002aae6c35c94fcfb415dbe95f408b9ce91ee846ed",
+   "written": null
+  },
+  {
+   "form": "sha256",
+   "value": "68E656B251E67E8358BEF8483AB0D51C6619F3E7A1A9F0E75838D41FF368F728",
+   "written": "68e656b251e67e8358bef8483ab0d51c6619f3e7a1a9f0e75838d41ff368f728"
+  },
+  {
+   "form": "sha256",
+   "value": "deadbeef",
+   "written": null
+  },
+  {
+   "form": "sid",
+   "value": "s-1-5-21-1-2-3-1001",
+   "written": "S-1-5-21-1-2-3-1001"
+  },
+  {
+   "form": "sid",
+   "value": "S-1-5-18",
+   "written": "S-1-5-18"
+  },
+  {
+   "form": "sid",
+   "value": "509",
+   "written": null
+  },
+  {
+   "form": "sid",
+   "value": "NT AUTHORITY\\SYSTEM",
+   "written": null
+  },
+  {
+   "form": "user_id",
+   "value": "s-1-5-18",
+   "written": "S-1-5-18"
+  },
+  {
+   "form": "user_id",
+   "value": "509",
+   "written": "509"
+  },
+  {
+   "form": "user_id",
+   "value": "S-1-5-",
+   "written": null
+  },
+  {
+   "form": "user_id",
+   "value": "root",
+   "written": null
+  },
+  {
+   "form": "logon_id",
+   "value": "0x3E7",
+   "written": "0x3e7"
+  },
+  {
+   "form": "logon_id",
+   "value": "0X1F",
+   "written": "0x1f"
+  },
+  {
+   "form": "logon_id",
+   "value": "1008115",
+   "written": "1008115"
+  },
+  {
+   "form": "logon_id",
+   "value": "3e7",
+   "written": null
+  },
+  {
+   "form": "mac_address",
+   "value": "00-1C-C4-2D-F4-0B",
+   "written": "00:1c:c4:2d:f4:0b"
+  },
+  {
+   "form": "mac_address",
+   "value": "28:E3:47:01:77:77",
+   "written": "28:e3:47:01:77:77"
+  },
+  {
+   "form": "mac_address",
+   "value": "001CC42DF40B",
+   "written": null
+  },
+  {
+   "form": "volume_id",
+   "value": "{09931F21-7FAF-44A9-81D8-1E73C14B9EAF}",
+   "written": "09931f21-7faf-44a9-81d8-1e73c14b9eaf"
+  },
+  {
+   "form": "volume_id",
+   "value": "\\\\?\\Volume{09931f21-7faf-44a9-81d8-1e73c14b9eaf}",
+   "written": null
+  },
+  {
+   "form": "serial_number",
+   "value": "aa010215170355310594",
+   "written": "AA010215170355310594"
+  },
+  {
+   "form": "serial_number",
+   "value": "7&1e8dc766&0&0",
+   "written": null
+  },
+  {
+   "form": "protocol",
+   "value": "TCP",
+   "written": "tcp"
+  },
+  {
+   "form": "protocol",
+   "value": "smb,gssapi",
+   "written": "smb,gssapi"
+  },
+  {
+   "form": "protocol",
+   "value": "a word",
+   "written": null
+  },
+  {
+   "form": "address_family",
+   "value": "af_inet",
+   "written": "AF_INET"
+  },
+  {
+   "form": "address_family",
+   "value": "2",
+   "written": null
+  },
+  {
+   "form": "domain_name",
+   "value": "HOST1.Corp.Example",
+   "written": "host1.corp.example"
+  },
+  {
+   "form": "domain_name",
+   "value": "www.example.com.",
+   "written": "www.example.com"
+  },
+  {
+   "form": "domain_name",
+   "value": ".example.com",
+   "written": "example.com"
+  },
+  {
+   "form": "domain_name",
+   "value": "192.0.2.5",
+   "written": "192.0.2.5"
+  },
+  {
+   "form": "file_extension",
+   "value": ".docx",
+   "written": "docx"
+  },
+  {
+   "form": "file_extension",
+   "value": "EXE",
+   "written": "exe"
+  },
+  {
+   "form": "file_extension",
+   "value": "my ext",
+   "written": "my ext"
+  },
+  {
+   "form": "file_extension",
+   "value": "tar.gz",
+   "written": null
+  },
+  {
+   "form": "registry_key",
+   "value": "HKEY_LOCAL_MACHINE\\System\\ControlSet001\\Services\\BITS",
+   "written": "HKLM\\System\\ControlSet001\\Services\\BITS"
+  },
+  {
+   "form": "registry_key",
+   "value": "hkey_current_user",
+   "written": "HKCU"
+  },
+  {
+   "form": "registry_key",
+   "value": "\\REGISTRY\\MACHINE\\SOFTWARE\\Run",
+   "written": "HKLM\\SOFTWARE\\Run"
+  },
+  {
+   "form": "registry_key",
+   "value": "\\Registry\\User\\S-1-5-18",
+   "written": "HKU\\S-1-5-18"
+  },
+  {
+   "form": "registry_key",
+   "value": "hklm\\System",
+   "written": "HKLM\\System"
+  },
+  {
+   "form": "registry_key",
+   "value": "HKLMX\\System",
+   "written": "HKLMX\\System"
+  },
+  {
+   "form": "registry_key",
+   "value": "Microsoft\\Windows",
+   "written": "Microsoft\\Windows"
+  },
+  {
+   "form": "registry_hive",
+   "value": "HKEY_USERS",
+   "written": "HKU"
+  },
+  {
+   "form": "registry_hive",
+   "value": "SOFTWARE",
+   "written": "SOFTWARE"
+  },
+  {
+   "form": "registry_hive",
+   "value": "NTFS:\\Users\\jo\\NTUSER.DAT",
+   "written": "NTFS:\\Users\\jo\\NTUSER.DAT"
+  },
+  {
+   "form": "RegistryValueType",
+   "value": "RegSz",
+   "written": "REG_SZ"
+  },
+  {
+   "form": "RegistryValueType",
+   "value": "reg_multi_sz",
+   "written": "REG_MULTI_SZ"
+  },
+  {
+   "form": "RegistryValueType",
+   "value": "REG_DWORD_LITTLE_ENDIAN",
+   "written": "REG_DWORD"
+  },
+  {
+   "form": "RegistryValueType",
+   "value": "RegUnknown",
+   "written": null
+  },
+  {
+   "form": "IntegrityLevel",
+   "value": "High",
+   "written": "high"
+  },
+  {
+   "form": "IntegrityLevel",
+   "value": "S-1-16-12288",
+   "written": "high"
+  },
+  {
+   "form": "IntegrityLevel",
+   "value": "AppContainer",
+   "written": null
+  },
+  {
+   "form": "NetworkDirection",
+   "value": "In",
+   "written": "inbound"
+  },
+  {
+   "form": "NetworkDirection",
+   "value": "out",
+   "written": "outbound"
+  },
+  {
+   "form": "NetworkDirection",
+   "value": "egress",
+   "written": "egress"
+  },
+  {
+   "form": "NetworkDirection",
+   "value": "sideways",
+   "written": null
+  }
+ ]
+}

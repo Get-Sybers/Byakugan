@@ -219,7 +219,7 @@
   "code": 0,
   "printed": "{\"car_dir\": \"ROOT\", \"timeline\": \"OUT\", \"entries\": 1507, \"objects\": 698, \"relationships\": 809, \"first\": \"2009-11-20T09:31:29.671875Z\", \"last\": \"2024-06-01T00:00:09Z\", \"out_of_range\": 1084}\n",
   "stderr": "",
-  "written": "1507 lines, sha256 f39fe0d0643972b9326a1d1af34948ba4cbaa3b9f961424e26f6657a007d7fd3"
+  "written": "1507 lines, sha256 9e956be28da86e8dc0c749d47045d7986cf2ff04cb91ea15a3a78cc470979509"
  },
  "every-tree --after 2020-01-01T00:00:05+00:00 --before 2020-01-01T00:00:20Z": {
   "code": 0,
@@ -249,7 +249,7 @@
   "code": 0,
   "printed": "{\"car_dir\": \"ROOT\", \"timeline\": \"OUT\", \"entries\": 166, \"objects\": 78, \"relationships\": 88, \"first\": \"2009-11-20T09:31:29.671875Z\", \"last\": \"2020-01-01T00:00:10Z\", \"out_of_range\": 0}\n",
   "stderr": "",
-  "written": "166 lines, sha256 0eb4e3014d999e30daa5166780123b2f6faed5c087fb93b357fed1eb2faa3c3c"
+  "written": "166 lines, sha256 8eadaebc005187003a4ad1759a75c1adfb202f0f482b8c0bb1a21f8080c7fd4c"
  },
  "every-tree --edges-only": {
   "code": 0,
@@ -273,19 +273,19 @@
   "code": 0,
   "printed": "{\"car_dir\": \"ROOT\", \"timeline\": \"OUT\", \"entries\": 423, \"objects\": 206, \"relationships\": 217, \"first\": \"2009-11-20T09:31:29.671875Z\", \"last\": \"2024-06-01T00:00:09Z\", \"out_of_range\": 1084}\n",
   "stderr": "",
-  "written": "423 lines, sha256 384431b264a3d8306426f1300aa7791c801b8d483e8f5cfd10d3ce371b2c6626"
+  "written": "423 lines, sha256 6352c2d4343fbc5505dbc751ca0a909ec53af600ec205408da974f64e0957f39"
  },
  "every-tree --in-range-only --objects-only": {
   "code": 0,
   "printed": "{\"car_dir\": \"ROOT\", \"timeline\": \"OUT\", \"entries\": 206, \"objects\": 206, \"relationships\": 0, \"first\": \"2009-11-20T09:31:29.671875Z\", \"last\": \"2024-06-01T00:00:09Z\", \"out_of_range\": 492}\n",
   "stderr": "",
-  "written": "206 lines, sha256 7022a797dd1dad4909608d3765952bfef49fabf06171cf620c282dc8e7816a98"
+  "written": "206 lines, sha256 a3c408b5d4c10a6a03941f031ff9aae7b01b7386efd1f7f9a152aa75f5455ae4"
  },
  "every-tree --objects-only": {
   "code": 0,
   "printed": "{\"car_dir\": \"ROOT\", \"timeline\": \"OUT\", \"entries\": 698, \"objects\": 698, \"relationships\": 0, \"first\": \"2009-11-20T09:31:29.671875Z\", \"last\": \"2024-06-01T00:00:09Z\", \"out_of_range\": 492}\n",
   "stderr": "",
-  "written": "698 lines, sha256 e54bf9639ac8fe9ead9714b9929e49c8b10e666277ead56b6be3b131d289128d"
+  "written": "698 lines, sha256 1613bda9aba57b2441b9b4cd0b85139d665e9b4361423af710dfdb0a40bf01e4"
  },
  "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat (no filter)": {
   "code": 0,
@@ -579,7 +579,7 @@
   "code": 0,
   "printed": "{\"car_dir\": \"ROOT/car-6\", \"timeline\": \"OUT\", \"entries\": 1, \"objects\": 1, \"relationships\": 0, \"first\": \"2020-01-01T00:00:03.0000000\", \"last\": \"2020-01-01T00:00:03.0000000\", \"out_of_range\": 0}\n",
   "stderr": "",
-  "written": "1 lines, sha256 78e75cab1d62989e3ed4e68ac0cb4aa02b8c08d790cba807c646b56423d41163"
+  "written": "1 lines, sha256 5dff828e0288570696bc306ee40297e21a2618023b2e3e2392e2d0c773f76d2c"
  },
  "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE --after 2020-01-01T00:00:05+00:00 --before 2020-01-01T00:00:20Z": {
   "code": 1,
@@ -609,7 +609,7 @@
   "code": 0,
   "printed": "{\"car_dir\": \"ROOT/car-6\", \"timeline\": \"OUT\", \"entries\": 1, \"objects\": 1, \"relationships\": 0, \"first\": \"2020-01-01T00:00:03.0000000\", \"last\": \"2020-01-01T00:00:03.0000000\", \"out_of_range\": 0}\n",
   "stderr": "",
-  "written": "1 lines, sha256 78e75cab1d62989e3ed4e68ac0cb4aa02b8c08d790cba807c646b56423d41163"
+  "written": "1 lines, sha256 5dff828e0288570696bc306ee40297e21a2618023b2e3e2392e2d0c773f76d2c"
  },
  "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE --edges-only": {
   "code": 1,
@@ -633,19 +633,19 @@
   "code": 0,
   "printed": "{\"car_dir\": \"ROOT/car-6\", \"timeline\": \"OUT\", \"entries\": 1, \"objects\": 1, \"relationships\": 0, \"first\": \"2020-01-01T00:00:03.0000000\", \"last\": \"2020-01-01T00:00:03.0000000\", \"out_of_range\": 0}\n",
   "stderr": "",
-  "written": "1 lines, sha256 78e75cab1d62989e3ed4e68ac0cb4aa02b8c08d790cba807c646b56423d41163"
+  "written": "1 lines, sha256 5dff828e0288570696bc306ee40297e21a2618023b2e3e2392e2d0c773f76d2c"
  },
  "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE --in-range-only --objects-only": {
   "code": 0,
   "printed": "{\"car_dir\": \"ROOT/car-6\", \"timeline\": \"OUT\", \"entries\": 1, \"objects\": 1, \"relationships\": 0, \"first\": \"2020-01-01T00:00:03.0000000\", \"last\": \"2020-01-01T00:00:03.0000000\", \"out_of_range\": 0}\n",
   "stderr": "",
-  "written": "1 lines, sha256 78e75cab1d62989e3ed4e68ac0cb4aa02b8c08d790cba807c646b56423d41163"
+  "written": "1 lines, sha256 5dff828e0288570696bc306ee40297e21a2618023b2e3e2392e2d0c773f76d2c"
  },
  "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE --objects-only": {
   "code": 0,
   "printed": "{\"car_dir\": \"ROOT/car-6\", \"timeline\": \"OUT\", \"entries\": 1, \"objects\": 1, \"relationships\": 0, \"first\": \"2020-01-01T00:00:03.0000000\", \"last\": \"2020-01-01T00:00:03.0000000\", \"out_of_range\": 0}\n",
   "stderr": "",
-  "written": "1 lines, sha256 78e75cab1d62989e3ed4e68ac0cb4aa02b8c08d790cba807c646b56423d41163"
+  "written": "1 lines, sha256 5dff828e0288570696bc306ee40297e21a2618023b2e3e2392e2d0c773f76d2c"
  },
  "l2t_M57-JO.E01 (no filter)": {
   "code": 0,

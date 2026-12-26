@@ -135,7 +135,9 @@ def test_a_memory_image_has_one_kind_too(tmp_path):
     pipeline.process_file(car_db, str(out))
     rows = _rows(out)
     [module], [driver], [socket] = rows["module"], rows["driver"], rows["socket"]
-    assert (socket["success"], socket["local_port"], socket["remote_address"]) == (True, 53, "*")
+    # `*` is what stands for no address there: the column holds addresses, and what the image said is kept
+    assert (socket["success"], socket["local_port"], socket["remote_address"]) == (True, 53, None)
+    assert socket["protocol"] == "udp" and socket["native"][UNCONVERTED] == {"remote_address": "*"}
     assert (module["base_address"], module["signature_valid"], module["pid"]) == ("140695483154432", False, 200)
     assert (driver["base_address"], driver["signature_valid"], driver["pid"]) == (KERNEL_ADDRESS, True, 4)
     odd = next(row for row in rows["process"] if row["native"].get(UNCONVERTED))

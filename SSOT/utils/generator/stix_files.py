@@ -25,6 +25,11 @@ import re
 from typing import NamedTuple
 
 import yaml
+from jsonschema import Draft202012Validator
+from referencing import Registry, Resource
+from referencing.jsonschema import DRAFT202012
+
+from SSOT.utils.stix_export import stix
 
 PROJECTION = os.path.join("stix", "car_projection.json")
 CONVENTIONS = "stix/conventions.yml"
@@ -92,6 +97,7 @@ class Standard:
         self.roles: list[str] = self.conventions["roles"]
         self.changelog = os.path.join(folder, "stix", "changelog")
         self._files: dict[str, dict] = {}
+        self._registry: Registry | None = None
         self._types = {name[:-5]: os.path.join(self.vendor, kind, name) for kind in ("observables", "sdos", "sros")
                        for name in os.listdir(os.path.join(self.vendor, kind)) if name.endswith(".json")}
         # a type of ours has what every object of the standard has
@@ -144,11 +150,48 @@ class Standard:
         parts = [part for node, file in said for part in self._parts(node, file)]
         if any(p.endswith("timestamp.json") for _, p in parts):
             return {"kind": "timestamp"}
+        if any(part.get("type") == "array" for node, file in said for part, _ in self._parts(node, file, ("allOf",))):
+            return {"kind": "texts"}            # a list of texts, such as the values of a request's header
         for part, _ in parts:
             if "enum" in part:
                 return {"kind": "word", "words": list(part["enum"])}
         kinds = {part["type"] for part, _ in parts if isinstance(part.get("type"), str)}
         return {"kind": next((k for k in ("integer", "boolean") if k in kinds), "text")}
+
+    def refuses(self, type_: str, at: tuple[str | int, ...], value) -> str | None:
+        """What the standard has against a value in a property of an object of a type, None if nothing."""
+        if self._registry is None:
+            docs = [self._file(os.path.join(folder, name)) for folder, _, names in os.walk(self.vendor)
+                    for name in names if name.endswith(".json")]
+            self._registry = Registry().with_resources(
+                [(doc["$id"], Resource.from_contents(doc, default_specification=DRAFT202012)) for doc in docs])
+        held: dict = {"type": type_}
+        node = held
+        for step, after in zip(at, [*at[1:], None]):
+            new = value if after is None else [] if isinstance(after, int) else {}
+            if isinstance(node, list):
+                node.append(new)
+                step = 0
+            else:
+                node[step] = new
+            node = new
+        where = [0 if isinstance(step, int) else step for step in at]
+        validator = Draft202012Validator({"$ref": self._file(self._types[type_])["$id"]}, registry=self._registry)
+        for error in validator.iter_errors(held):
+            for one in [error, *error.context]:
+                if list(one.absolute_path)[:len(where)] == where:
+                    return one.message
+        return None
+
+    def one_of(self, type_: str) -> list[str]:
+        """The properties of which an object of a type has at least one, where the standard asks that. `extensions`
+        is one of them for some types, and every object of ours has that."""
+        for part, _ in self._parts(self._file(self._types[type_]), self._types[type_], ("allOf",)):
+            asked = [list(choice.get("required", ())) for choice in part.get("anyOf", ())]
+            names = list(dict.fromkeys(name for names in asked for name in names))
+            if asked and all(len(names) == 1 for names in asked):
+                return [] if "extensions" in names else names
+        return []
 
     def required(self, type_: str, extension: str) -> list[str]:
         """What an extension of the standard cannot be without."""
@@ -245,13 +288,16 @@ def problems(model) -> list[str]:
             types = _led_to(std, ref, range_)
         if p.each and (len(p.refs), p.at) != (1, VALUE):
             found.append(f"{where}: {text}: a list of objects is one of values, such as to_refs[*].value")
-        if set(types) & set(ADDRESSES) and range_ != ADDRESS_RANGE:
+        if set(types) <= set(ADDRESSES) and range_ != ADDRESS_RANGE:
             found.append(f"{where}: {text} is an address, so the `range` of the column is {ADDRESS_RANGE}")
         held = std.property(types[0], p.at)
         if held is None:
             found.append(f"{where}: {text}: {_a(types[0])} has no {'.'.join(map(str, p.at))}")
         elif held["kind"] in _HOLDS and not _fits(held["kind"], range_, words):
             found.append(f"{where}: {text} holds {_HOLDS[held['kind']]}, and the column does not")
+        elif held["kind"] == "word" and words and (none := sorted({str(w) for w in words.values()} - set(held["words"]))):
+            found.append(f"{where}: {text} is one of {', '.join(held['words'])}, and {', '.join(none)} is not: a word is another "
+                         "there (`stix_value`), or STIX has none for it (`stix_native`)")
         return p
 
     def says(where: str, slot, kind: str, own: str, columns) -> None:
@@ -299,7 +345,7 @@ def problems(model) -> list[str]:
             if moment and (std.property(own, (str(moment),)) or {}).get("kind") != "timestamp":
                 found.append(f"{cname}: the action {action} has a `stix_time` that is not a time of {_a(own)}: {moment}")
         if len(found) == before:
-            found += _object_problems(std, cname, homes(model, obj))
+            found += _object_problems(std, cname, homes(model, obj)) or _example_problems(model, obj, cname)
     for cname in model.rows.values():
         cls = model.view.get_class(cname)
         own = str(model.annotations(cls).get("stix_type", ""))
@@ -310,10 +356,6 @@ def problems(model) -> list[str]:
             continue
         for name, slot in cls.attributes.items():
             says(f"{cname}.{name}", slot, "row", own, set(cls.attributes))
-    for enum in model.view.all_enums().values():
-        valued = [w for w, v in enum.permissible_values.items() if "stix_value" in model.annotations(v)]
-        if valued and len(valued) != len(enum.permissible_values):
-            found.append(f"{enum.name}: every value has a `stix_value`, or none has")
     version = std.conventions["contract"]["version"]
     if std.version.split(".")[0] != str(version):
         found.append(f"{CONVENTIONS}: the contract is version {version}, and the extension's schema is version {std.version}")
@@ -348,53 +390,96 @@ def _object_problems(std: Standard, cname: str, all_homes: list[Home]) -> list[s
     return found
 
 
+def _example_problems(model, obj: str, cname: str) -> list[str]:
+    """What the standard has against the examples of an object's fields, each written as the export writes it."""
+    found, slots = [], _slots(model, obj)
+
+    def said(slot) -> list[str]:
+        enum = model.enum_of(slot)
+        return [str(e.value) for e in slot.examples or ()] if enum is None else list(enum.permissible_values)
+
+    def of(thing: dict) -> None:
+        for field in thing["fields"]:
+            for example in said(slots[field["from"]]):
+                value = stix.written(example, {**field, **({"form": model.forms[field["form"]]} if "form" in field else {})})
+                if value is None:
+                    if "values" not in field:           # a word that STIX has not says so
+                        found.append(f"{cname}.{field['from']}: the example {example} is nothing that {'.'.join(map(str, field['to']))} can hold")
+                    continue
+                type_ = stix.type_of(thing["type"], value)
+                if model.standard.property(type_, tuple(field["to"]))["kind"] != "ours" \
+                        and (why := model.standard.refuses(type_, tuple(field["to"]), value)):
+                    found.append(f"{cname}.{field['from']}: STIX refuses {value} as the {'.'.join(map(str, field['to']))} of {_a(type_)}: {why}")
+        for part in thing.get("refs", {}).values():
+            of(part)
+
+    _, own, others = _observation(model, obj)
+    for thing in (own, *others.values()):
+        of(thing)
+    return found
+
+
+def _slots(model, obj: str) -> dict:
+    """The columns of an object's rows, each as the object has it."""
+    return {**{n: model.header_override(obj, n) or model.header_slot(n) for n in model.header},
+            **{n: s for n, s in model.cls(obj).attributes.items() if n not in model.header}}
+
+
 def _a(name: str) -> str:
     return ("an " if name[0] in "aeioux" else "a ") + name
 
 
 def _fits(kind: str, range_: str, words: dict) -> bool:
     """Whether a column's values can be what a property holds: a time is a text in a row, and a word of a
-    closed set is what the schema says it is (`stix_value`)."""
+    closed set is what the schema says it is (`stix_value`), every word of it."""
     if words:
         return {type(v) for v in words.values()} == {{"integer": int, "boolean": bool}.get(kind)}
     return range_ == {"timestamp": "string"}.get(kind, kind)
 
 
 def _led_to(std: Standard, ref: str, range_: str) -> list[str]:
-    """The types a reference leads to from a column: an address, or a name, where the standard allows both."""
+    """The types a reference leads to from a column. Where the standard allows an address or a name, the value
+    decides which it is, but for a column that holds addresses only."""
     to = std.references[ref]["to"]
     if isinstance(to, str):
         return [to]
-    return [t for t in to if (t in ADDRESSES) == (range_ == ADDRESS_RANGE)]
+    return [t for t in to if t in ADDRESSES or range_ != ADDRESS_RANGE]
 
 
 def _words(model, slot) -> dict[str, object]:
-    """What each word of a column's closed set is in STIX, where the schema says so."""
+    """What each word of a column's closed set is in STIX: what the schema says it is there, or the word itself.
+    A word that STIX has not is left out."""
     enum = model.enum_of(slot)
-    said = {} if enum is None else {w: model.annotations(v).get("stix_value") for w, v in enum.permissible_values.items()}
-    return {w: yaml.safe_load(str(v)) for w, v in said.items()} if said and None not in said.values() else {}
+    said = {} if enum is None else {w: model.annotations(v) for w, v in enum.permissible_values.items()}
+    return {w: yaml.safe_load(str(ann["stix_value"])) if "stix_value" in ann else w
+            for w, ann in said.items() if "stix_native" not in ann}
 
 
 # --------------------------------------------------------------------------- #
 # the projection
 # --------------------------------------------------------------------------- #
-def _kind(std: Standard, types: list[str], home: Home, slot) -> dict:
-    """How a column's value is written where it goes."""
-    if types[0] in ADDRESSES:
-        return {"as": "address"}
-    if home.path.at[0] == "hashes":
-        return {"as": "hash"}
-    held = std.property(types[0], home.path.at)
+def _kind(model, types: list[str], home: Home, slot) -> dict:
+    """How a column's value is written where it goes: by its form, which the row has it in already, and as the
+    kind that the property holds."""
+    form = str(slot.range) if str(slot.range) in model.forms else None
+    out = {"form": form} if form else {}
+    held = model.standard.property(types[0], home.path.at)
     if held["kind"] == "ours":          # as the row has it, which is of the kind the schema gives the column
-        held = {"kind": "integer" if str(slot.range) == "integer" else "verbatim"}
-    return {"as": held["kind"], **({"words": held["words"]} if "words" in held else {})}
+        return {**out, "as": "integer" if str(slot.range) == "integer" else "verbatim"}
+    words = _words(model, slot)
+    if words and (held["kind"] in ("integer", "boolean") or any(str(v) != w for w, v in words.items())
+                  or len(words) != len(model.enum_of(slot).permissible_values)):
+        return {**out, "as": "value", "values": words}
+    # the first part of a path is a word of a closed set, which may be another in STIX
+    begins = model.annotations(model.view.all_types()[form]).get("starts_with") if form in model.view.all_types() else None
+    starts = {w: str(model.annotations(v).get("stix_value", w)) for w, v in model.view.get_enum(str(begins)).permissible_values.items()} \
+        if begins else {}
+    return {**out, "as": held["kind"], **({"starts": starts} if starts else {}),
+            **({"words": held["words"]} if "words" in held and not words else {})}
 
 
 def _field(model, types: list[str], home: Home, slot) -> dict:
-    out = {"from": home.column, "to": list(home.path.at), **_kind(model.standard, types, home, slot)}
-    words = _words(model, slot)
-    if words and out["as"] in ("integer", "boolean"):
-        out.update({"as": "value", "values": words})
+    out = {"from": home.column, "to": list(home.path.at), **_kind(model, types, home, slot)}
     if home.instead is not None:
         out["else"] = list(home.instead.at)
     if home.path.named is not None:              # the column that names the object, where this one does not
@@ -406,11 +491,14 @@ def _thing(types: list[str]) -> dict:
     return {"type": types[0] if len(types) == 1 else list(types), "fields": [], "refs": {}}
 
 
+def _types(thing: dict) -> list[str]:
+    return thing["type"] if isinstance(thing["type"], list) else [thing["type"]]
+
+
 def _observation(model, obj: str) -> tuple[dict, dict, dict]:
     """The objects of a row's observation: the observation itself, the row's own, and the others by the column
     that names each. A thing has its type, the columns that fill it, and what it refers to."""
-    std, slots = model.standard, {**{n: model.header_override(obj, n) or model.header_slot(n) for n in model.header},
-                                  **{n: s for n, s in model.cls(obj).attributes.items() if n not in model.header}}
+    std, slots = model.standard, _slots(model, obj)
     seen, own, others = _thing([OBSERVATION]), _thing([str(model.annotations(model.cls(obj))["stix_type"])]), {}
     for home in sorted(homes(model, obj), key=lambda h: h.rank):
         p, slot = home.path, slots[home.column]
@@ -418,16 +506,15 @@ def _observation(model, obj: str) -> tuple[dict, dict, dict]:
         if p.of is None:
             thing = seen if p.type == OBSERVATION else own
         else:
-            thing = others.setdefault(p.of, _thing([p.type]))
-            if range_ == ADDRESS_RANGE:
-                thing["type"] = list(ADDRESSES)
+            thing = others.setdefault(p.of, _thing(list(ADDRESSES) if range_ == ADDRESS_RANGE else [p.type]))
         for ref in p.refs:
             types = _led_to(std, ref, range_)
             thing = thing["refs"].setdefault(ref, _thing(types))
+            if len(types) > len(_types(thing)):          # a name may stand where an address would
+                thing["type"] = types
             if p.each:
                 thing["each"] = True
-        types = thing["type"] if isinstance(thing["type"], list) else [thing["type"]]
-        field = _field(model, types, home, slot)
+        field = _field(model, _types(thing), home, slot)
         if field not in thing["fields"]:
             thing["fields"].append(field)
     others = {role: others[role] for role in std.roles if role in others}
@@ -450,6 +537,8 @@ def _finish(std: Standard, thing: dict) -> None:
     needs = {name: needed for name in extensions if (needed := std.required(thing["type"], name))}
     if needs:
         thing["needs"] = needs
+    if isinstance(thing["type"], str) and (one_of := std.one_of(thing["type"])):
+        thing["one_of"] = one_of
     if not thing["refs"]:
         del thing["refs"]
 
@@ -468,7 +557,8 @@ def projection(model, generated_by: str) -> dict:
     rows are about (`type`), what a relationship ends on (`end`), that object (`own`), and the others of an
     observation by the column that names each (`others`). An object has its type, or two for an address, of
     which the value decides; its `fields`, each from a column, to a property, and how it is written there
-    (`as`); the objects it refers to (`refs`); and what an extension of it cannot be without (`needs`)."""
+    (`as`); the objects it refers to (`refs`); what an extension of it cannot be without (`needs`); and the
+    properties of which it has to have one (`one_of`)."""
     std = model.standard
     objects = {}
     for obj in model.objects:
@@ -498,7 +588,7 @@ def projection(model, generated_by: str) -> dict:
 def types_of_rows(model) -> set[str]:
     """Every type of object that the schema gives a row, or a column of one."""
     def of(spec: dict):
-        yield from [spec["type"]] if isinstance(spec["type"], str) else spec["type"]
+        yield from _types(spec)
         for part in spec.get("refs", {}).values():
             yield from of(part)
 

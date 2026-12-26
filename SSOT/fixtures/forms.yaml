@@ -1,0 +1,102 @@
+# Values as sources write them, and what each is in a row: by the type or the closed set of
+# SSOT/model/car/types.yaml, the value and its form. `null` is a value that is not of the form however
+# it is read: its column stays empty, and the value is kept in `native`, under `unconverted`.
+#
+# The engine (go/internal/carmodel) and the tools (SSOT/utils/tree.py) are both held to these.
+
+ip_address:
+- [192.168.1.5, 192.168.1.5]
+- [' 192.0.2.11 ', 192.0.2.11]
+- ['2001:DB8::A', '2001:db8::a']
+- ['2001:0db8:0000:0000:0000:0000:0000:000a', '2001:db8::a']
+- ['2001:db8:0:1:1:1:1:1', '2001:db8:0:1:1:1:1:1']
+- ['fe80::1%12', 'fe80::1']
+- ['::ffff:192.0.2.5', 192.0.2.5]
+- ['::FFFF:C000:0205', 192.0.2.5]
+- ['64:ff9b::192.0.2.33', '64:ff9b::c000:221']
+- ['::', '::']
+- [0.0.0.0, 0.0.0.0]
+- [192.0.2.010, null]
+- ['3232235777', null]
+- ['192.0.2.5:443', null]
+- [192.0.2.0/24, null]
+- ['*', null]
+- [cdn.example.net, null]
+md5:
+- [5EB63BBBE01EEED093CB22BB8F5ACDC3, 5eb63bbbe01eeed093cb22bb8f5acdc3]
+- [5eb63bbbe01eeed093cb22bb8f5acdc, null]
+- [2aae6c35c94fcfb415dbe95f408b9ce91ee846ed, null]
+sha1:
+- [2AAE6C35C94FCFB415DBE95F408B9CE91EE846ED, 2aae6c35c94fcfb415dbe95f408b9ce91ee846ed]
+- [00002aae6c35c94fcfb415dbe95f408b9ce91ee846ed, null]
+sha256:
+- [68E656B251E67E8358BEF8483AB0D51C6619F3E7A1A9F0E75838D41FF368F728, 68e656b251e67e8358bef8483ab0d51c6619f3e7a1a9f0e75838d41ff368f728]
+- [deadbeef, null]
+sid:
+- [s-1-5-21-1-2-3-1001, S-1-5-21-1-2-3-1001]
+- [S-1-5-18, S-1-5-18]
+- ['509', null]
+- [NT AUTHORITY\SYSTEM, null]
+user_id:
+- [s-1-5-18, S-1-5-18]
+- ['509', '509']
+- [S-1-5-, null]
+- [root, null]
+logon_id:
+- ['0x3E7', '0x3e7']
+- ['0X1F', '0x1f']
+- ['1008115', '1008115']
+- [3e7, null]
+mac_address:
+- [00-1C-C4-2D-F4-0B, '00:1c:c4:2d:f4:0b']
+- ['28:E3:47:01:77:77', '28:e3:47:01:77:77']
+- [001CC42DF40B, null]
+volume_id:
+- ['{09931F21-7FAF-44A9-81D8-1E73C14B9EAF}', 09931f21-7faf-44a9-81d8-1e73c14b9eaf]
+- ['\\?\Volume{09931f21-7faf-44a9-81d8-1e73c14b9eaf}', null]
+serial_number:
+- [aa010215170355310594, AA010215170355310594]
+- ['7&1e8dc766&0&0', null]
+protocol:
+- [TCP, tcp]
+- ['smb,gssapi', 'smb,gssapi']
+- [a word, null]
+address_family:
+- [af_inet, AF_INET]
+- ['2', null]
+domain_name:
+- [HOST1.Corp.Example, host1.corp.example]
+- [www.example.com., www.example.com]
+- [.example.com, example.com]
+- [192.0.2.5, 192.0.2.5]
+file_extension:
+- [.docx, docx]
+- [EXE, exe]
+- [my ext, my ext]
+- [tar.gz, null]
+registry_key:
+- [HKEY_LOCAL_MACHINE\System\ControlSet001\Services\BITS, HKLM\System\ControlSet001\Services\BITS]
+- [hkey_current_user, HKCU]
+- [\REGISTRY\MACHINE\SOFTWARE\Run, HKLM\SOFTWARE\Run]
+- [\Registry\User\S-1-5-18, HKU\S-1-5-18]
+- [hklm\System, HKLM\System]
+- [HKLMX\System, HKLMX\System]
+- [Microsoft\Windows, Microsoft\Windows]
+registry_hive:
+- [HKEY_USERS, HKU]
+- [SOFTWARE, SOFTWARE]
+- ['NTFS:\Users\jo\NTUSER.DAT', 'NTFS:\Users\jo\NTUSER.DAT']
+RegistryValueType:
+- [RegSz, REG_SZ]
+- [reg_multi_sz, REG_MULTI_SZ]
+- [REG_DWORD_LITTLE_ENDIAN, REG_DWORD]
+- [RegUnknown, null]
+IntegrityLevel:
+- [High, high]
+- [S-1-16-12288, high]
+- [AppContainer, null]
+NetworkDirection:
+- [In, inbound]
+- [out, outbound]
+- [egress, egress]
+- [sideways, null]

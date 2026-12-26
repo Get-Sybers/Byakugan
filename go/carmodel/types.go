@@ -2,6 +2,71 @@
 
 package carmodel
 
+// The hives of a registry, by the short names that most tools write.
+type RegistryHive string
+
+const (
+	// The machine's.
+	RegistryHiveHKLM RegistryHive = "HKLM"
+	// Every user's, by SID.
+	RegistryHiveHKU RegistryHive = "HKU"
+	// The user's who reads it.
+	RegistryHiveHKCU RegistryHive = "HKCU"
+	// File types and COM classes.
+	RegistryHiveHKCR RegistryHive = "HKCR"
+	// The current hardware profile.
+	RegistryHiveHKCC RegistryHive = "HKCC"
+)
+
+// The type of a registry value, by the name of its constant. The aliases are RECmd's.
+type RegistryValueType string
+
+const (
+	RegistryValueTypeREGNONE                     RegistryValueType = "REG_NONE"
+	RegistryValueTypeREGSZ                       RegistryValueType = "REG_SZ"
+	RegistryValueTypeREGEXPANDSZ                 RegistryValueType = "REG_EXPAND_SZ"
+	RegistryValueTypeREGBINARY                   RegistryValueType = "REG_BINARY"
+	RegistryValueTypeREGDWORD                    RegistryValueType = "REG_DWORD"
+	RegistryValueTypeREGDWORDBIGENDIAN           RegistryValueType = "REG_DWORD_BIG_ENDIAN"
+	RegistryValueTypeREGLINK                     RegistryValueType = "REG_LINK"
+	RegistryValueTypeREGMULTISZ                  RegistryValueType = "REG_MULTI_SZ"
+	RegistryValueTypeREGRESOURCELIST             RegistryValueType = "REG_RESOURCE_LIST"
+	RegistryValueTypeREGFULLRESOURCEDESCRIPTOR   RegistryValueType = "REG_FULL_RESOURCE_DESCRIPTOR"
+	RegistryValueTypeREGRESOURCEREQUIREMENTSLIST RegistryValueType = "REG_RESOURCE_REQUIREMENTS_LIST"
+	RegistryValueTypeREGQWORD                    RegistryValueType = "REG_QWORD"
+)
+
+// How far Windows trusts a process. The aliases are the SIDs of its mandatory label.
+type IntegrityLevel string
+
+const (
+	IntegrityLevelUntrusted IntegrityLevel = "untrusted"
+	IntegrityLevelLow       IntegrityLevel = "low"
+	IntegrityLevelMedium    IntegrityLevel = "medium"
+	IntegrityLevelHigh      IntegrityLevel = "high"
+	IntegrityLevelSystem    IntegrityLevel = "system"
+)
+
+// Which way a flow goes, as ECS has it, seen from a host or from the edge of a network.
+type NetworkDirection string
+
+const (
+	// Into the host.
+	NetworkDirectionIngress NetworkDirection = "ingress"
+	// Out of the host.
+	NetworkDirectionEgress NetworkDirection = "egress"
+	// Into the network.
+	NetworkDirectionInbound NetworkDirection = "inbound"
+	// Out of the network.
+	NetworkDirectionOutbound NetworkDirection = "outbound"
+	// Between two hosts inside the network.
+	NetworkDirectionInternal NetworkDirection = "internal"
+	// Between two hosts outside the network.
+	NetworkDirectionExternal NetworkDirection = "external"
+	// The source could not tell.
+	NetworkDirectionUnknown NetworkDirection = "unknown"
+)
+
 // How a row was tied to its owning process.
 type LinkConfidence string
 
@@ -559,7 +624,7 @@ type Flow struct {
 	// Integer value of total number of bytes sent.
 	OutBytes *int `json:"out_bytes,omitempty"`
 	// Direction of the original of the flow initiator, relative to network perimiter.
-	NetworkDirection *string `json:"network_direction,omitempty"`
+	NetworkDirection NetworkDirection `json:"network_direction,omitempty"`
 	// flags turned on in the TCP header.
 	TcpFlags *string `json:"tcp_flags,omitempty"`
 	// Layer 4 protocol contained within the flow.
@@ -674,8 +739,8 @@ type Process struct {
 	Signer *string `json:"signer,omitempty"`
 	// The user token that process was created with. May be a local, domain or SYSTEM user. Formatted with "<DOMAIN>\<USER>". Individual threads in the process may gain more privilege or change tokens, so the active token in any thread is not necessarily the one the process was created under.
 	User *string `json:"user,omitempty"`
-	// The Windows integrity level associated with the process. MUST be one of low, medium, high, or system.
-	IntegrityLevel *string `json:"integrity_level,omitempty"`
+	// The Windows integrity level associated with the process.
+	IntegrityLevel IntegrityLevel `json:"integrity_level,omitempty"`
 	// All of the arguments passed to the parent process upon execution.
 	ParentCommandLine *string `json:"parent_command_line,omitempty"`
 	// The absolute path to the current working directory of the process.
@@ -719,7 +784,7 @@ type Registry struct {
 	// The content of `value`, typically a text string.
 	Data *string `json:"data,omitempty"`
 	// The type of data being stored in `value`. Types include binary data, 32 bit numbers, strings, etc.
-	Type *string `json:"type,omitempty"`
+	Type RegistryValueType `json:"type,omitempty"`
 	// The logical group of keys, subkeys, and values in the registry.
 	Hive *string `json:"hive,omitempty"`
 	// Inherited from the [process](https://car.mitre.org/data_model/process) that made the registry access.

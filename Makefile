@@ -24,13 +24,13 @@ build: ## the Go engine and its two SQLite readers (go/bin/)
 	$(MAKE) -C go/anamnesis build
 	$(MAKE) -C go/l1physical build
 
-# layers and sigma_fields read the maps that gen-ir writes, and gen-ir what the build writes: each
-# comes after.
+# gen_sources, layers and sigma_fields read the maps that gen-ir writes, and gen-ir what the build
+# writes: each comes after.
 regen: ## regenerate every generated layer, in dependency order, then run drift
 	$(PYTHON) -m SSOT.utils.generator.build
-	$(PYTHON) -m SSOT.utils.generator.gen_sources --write-go
 	$(PYTHON) SSOT/utils/generator/go_inputs.py
 	$(MAKE) -C go gen-ir
+	$(PYTHON) -m SSOT.utils.generator.gen_sources --write-go
 	$(PYTHON) SSOT/utils/generator/sigma_fields.py
 	$(PYTHON) -m SSOT.utils.generator.layers
 	$(PYTHON) -m SSOT.utils.generator.relationship_pages

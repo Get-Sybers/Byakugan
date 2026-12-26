@@ -32,22 +32,20 @@ NAMESPACE = "default"
 
 # --------------------------------------------------------------------------- #
 # A real materialised tree: CarStore + SupersetStore over 2 synthetic sources
-# (mirrors tests/test_load.py's own _build_tree). Every value is deliberately
-# given in a form that round-trips byte-exactly through ECS coercion/
-# normalisation (native Python types for typed fields, canonical-form
-# strings for the rules.verbatim normalisations) — see
-# elastic/loader/inverse_projection.py's own docstring for exactly which cases
-# that sidesteps and why they are not phase-5's to fix.
+# (mirrors tests/test_load.py's own _build_tree). Every value is as a row of the
+# engine has it: of its field's kind and in its form, so that it comes back the
+# same. elastic/loader/inverse_projection.py says in its own docstring which cases
+# that leaves out, and why they are not phase-5's to fix.
 # --------------------------------------------------------------------------- #
 def _events(host: str, prefix: str) -> list[dict]:
     return [
         {"car_object": "process", "car_action": "create", "guid": f"{prefix}P1",
          "source_host": host, "timestamp": "2020-01-01T00:00:00Z",
          "source_artefact": "evtx_sysmon", "link_confidence": "definitive",
-         "volume_guid": "Volume{abc}", "mac_address": "aa:bb:cc:dd:ee:ff",
-         "device_serial": "SN1", "exe": "a.exe", "command_line": "a -x",
+         "volume_guid": "09931f21-7faf-44a9-81d8-1e73c14b9eaf", "mac_address": "aa:bb:cc:dd:ee:ff",
+         "device_serial": "SN01", "exe": "a.exe", "command_line": "a -x",
          "image_path": r"C:\a.exe", "pid": 100, "sid": "S-1-5-18",
-         "hostname": host, "integrity_level": "System",
+         "hostname": host, "integrity_level": "system",
          # the hash mints a content node -> a logs-car.content-* bundle, the
          # OTHER non-timeline stream the elastic fetch must exclude
          "sha256_hash": "c1" * 32,
@@ -63,7 +61,7 @@ def _events(host: str, prefix: str) -> list[dict]:
          "source_host": host, "timestamp": "2020-01-01T00:00:02Z",
          "owning_guid": f"{prefix}P1", "link_confidence": "definitive",
          "source_artefact": "evtx_sysmon", "module_path": r"C:\a.dll",
-         "module_name": "a.dll", "md5_hash": "deadbeef"},
+         "module_name": "a.dll", "md5_hash": "ab" * 16},
         {"car_object": "socket", "car_action": "bind", "guid": f"{prefix}S1",
          "source_host": host, "timestamp": "2020-01-01T00:00:03Z",
          "owning_guid": f"{prefix}P1", "success": 1, "local_address": "10.0.0.5",

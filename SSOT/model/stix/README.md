@@ -16,6 +16,7 @@ STIX, is somewhere to send a bundle. The tree stays the truth.
 | what a row becomes, and what its relationships end on | on the class, in the schema: `stix_type`, `stix_relationship_end` |
 | what a reference leads to, the order of an observation's objects, and the version of the contract | [`conventions.yml`](conventions.yml) |
 | the properties and types that are ours | the schema of the extension, [`dxdfir-evidence.schema.json`](../schema/extensions/dxdfir-evidence.schema.json) |
+| how a value is written, in a row and in STIX | on its type or on the words of its closed set, in the schema: [`car/types.yaml`](../car/types.yaml) |
 | the namespaces that ids are made under | [`spindle/namespaces.yml`](../spindle/namespaces.yml) |
 | what each version of the contract changed, and why | [`changelog/`](changelog) |
 
@@ -40,18 +41,19 @@ column's name in brackets.
 | `email-message:to_refs[*].value` | of an object for each value of the column |
 
 The column in brackets is also what the observation says of that object
-(`x_car_roles`). A value that the property cannot hold is not put there, such as
-a word that is not in the standard's closed set, or an address that is not one.
-It stays on the observation, under `x_car_fields`, as does every column that is
-`stix_native`, and every value whose object the row does not say enough to make.
-Nothing a row says is dropped.
+(`x_car_roles`). A value goes there as the standard has it, which may be another way
+than the row's: a hive in full (`stix_value`). A value that the property cannot hold
+is not put there, such as a word that is not in the standard's closed set, or an
+address that is not one. It stays on the observation, under `x_car_fields`, as does
+every column that is `stix_native`, and every value whose object the row does not say
+enough to make. Nothing a row says is dropped.
 
 ## What a bundle holds
 
 | STIX object | one for each |
 | --- | --- |
 | `process`, `file`, `directory`, `windows-registry-key`, `network-traffic`, `user-account`, `ipv4-addr`, `ipv6-addr`, `domain-name`, `url`, `email-addr`, `email-message`, `x-car-thread` | thing that the rows are about or name. Several rows about one thing fill one object |
-| `x-car-record` | row that does not say which object it is about |
+| `x-car-record` | row that does not say which object it is about, or not what the standard asks of that object: a connection of which no end is known, a key without a name |
 | `file` with nothing but hashes, `user-account` with a real SID | content, or account, that is the same wherever it is seen |
 | `observed-data` | row with an identity and a time |
 | `relationship` | row of the relationship timeline, declared or derived |
@@ -196,6 +198,20 @@ a setting of the exchange: `tlp: white|green|amber|red|none`, `amber` unless set
 objects that are not things seen. It is a reference to one of the four TLP markings of the
 standard. A marking of somebody else, on content that was merged in, is counted and never
 refused.
+
+## What an object is held to
+
+The schemas in [`stix/schemas/`](../../../stix/README.md) are made from the model. An
+object conforms to what the model says of it: where the model says how a value is
+written, the property has that form, and the standard's own extensions hold what the
+columns put in them and nothing else. For the rest it conforms to OASIS's schemas, as
+they are published. The two never part: the build asks OASIS's schemas about each
+property, its words and its examples before it writes ours. Where a file of OASIS's is
+not what the text of the standard says, ours follows the text, and the change log names
+the place ([v9](changelog/v9.md#what-an-object-is-held-to)).
+
+`tests/test_schema_wire.py` holds the export to them: whole trees of the test sources,
+and a row with each field on its own.
 
 ## Making and checking a bundle
 

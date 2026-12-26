@@ -17,7 +17,6 @@ from __future__ import annotations
 import argparse
 import functools
 import glob
-import ipaddress
 import json
 import os
 import re
@@ -289,7 +288,8 @@ def _fill(cur: dict, new: dict, root: dict, prefix: str = "") -> None:
 @functools.lru_cache(maxsize=None)
 def _projection() -> dict:
     """What the rows become (stix/car_projection.json, generated from the schema), made ready to go through for
-    each row: a path is a tuple, `native` is where an event has it, and `lists` are the properties with places."""
+    each row: a path is a tuple, a form is the form itself, `native` is where an event has it, and `lists` are the
+    properties with places."""
     def ready(node):
         if isinstance(node, list):
             return [ready(item) for item in node]
@@ -298,6 +298,8 @@ def _projection() -> dict:
         out = {key: ready(value) for key, value in node.items()}
         if "to" in out:
             out.update({"to": tuple(out["to"]), "from": "_native" if out["from"] == "native" else out["from"]})
+        if "form" in out:
+            out["form"] = tree.forms()[out["form"]]
         if "fields" in out:
             out["lists"] = {f["to"][0] for f in out["fields"] if len(f["to"]) > 1 and isinstance(f["to"][1], int)}
         return out
@@ -312,28 +314,40 @@ def _projection() -> dict:
     return doc
 
 
-def _value(v, field: dict):
-    """A column's value as it is written where it goes, None when it cannot be that."""
+def written(v, field: dict):
+    """A column's value as it is written where it goes, None when it cannot be that. A row has it in the form of
+    its column already, unless an older engine wrote the row."""
+    if "form" in field and (v := tree.as_written(field["form"], v)) is None:
+        return None
     kind = field["as"]
     if kind == "integer":
         return tree.to_int(v)                    # hex-tolerant, as the engine reads a process id
     if kind == "timestamp":
         return stix_ts(v)
-    if kind == "text":
-        return str(v)
-    if kind == "word":                           # one of a closed set of the standard's, in its case
-        return next((word for word in field["words"] if word.lower() == str(v).lower()), None)
-    if kind == "value":
+    if kind == "value":                          # a word of a closed set, as the standard has it
         return field["values"].get(str(v))
-    if kind == "hash":
-        rule = tree.identity("hash")             # the rule the engine keys content nodes by
-        return tree.normalize(rule, v) if tree.accepts(rule, v) else None
-    if kind == "address":
-        try:
-            return str(ipaddress.ip_address(str(v).strip()))
-        except ValueError:
-            return None
+    if kind == "word":                           # one of a closed set of the standard's
+        return v if v in field["words"] else None
+    if kind == "texts":
+        return [str(v)]
+    if kind == "text":
+        text = str(v)
+        if "starts" in field:                    # a path whose first part is a word of a closed set
+            first, slash, rest = text.partition("\\")
+            text = field["starts"].get(first, first) + slash + rest
+        return text
     return v
+
+
+_ADDRESS = {"read_as": "address"}                # whether a value is one, whatever its form
+
+
+def type_of(types: str | list[str], value) -> str:
+    """The type of an object, where its value decides: an address of either kind, or the name of a host."""
+    if isinstance(types, str):
+        return types
+    address = tree.as_written(_ADDRESS, value)
+    return types[-1] if address is None else types[":" in address]
 
 
 def _put_at(o: dict, path, value) -> None:
@@ -348,7 +362,7 @@ def _filled(row: dict, spec: dict) -> tuple[dict, dict]:
     said: dict[tuple, tuple] = {}
     for field in spec["fields"]:
         v = row.get(field["from"])
-        if v not in _MISSING and field["to"] not in said and (v := _value(v, field)) is not None:
+        if v not in _MISSING and field["to"] not in said and (v := written(v, field)) is not None:
             said[field["to"]] = (field, v)
     for name, needed in spec.get("needs", {}).items():
         if not all(("extensions", name, prop) in said for prop in needed):
@@ -410,9 +424,8 @@ def _key(kind: str, o: dict, c: _Ctx, own: bool, row: tuple) -> tuple | dict | N
             return ("path", o["x_car_path"])
         return ("name", o["name"]) if "name" in o else ("row", *row) if "hashes" in o or own and o else None
     if kind == "user-account":
-        real = tree.identity("sid")
-        if "user_id" in o and tree.accepts(real, o["user_id"]):
-            return {"user_id": tree.normalize(real, o["user_id"])}
+        if "user_id" in o and (sid := tree.identified("sid", o["user_id"])) is not None:
+            return {"user_id": sid}
         return ("id", o["user_id"]) if "user_id" in o else ("name", o["account_login"]) if "account_login" in o else None
     if kind == "windows-registry-key":
         return ("key", o["key"]) if "key" in o else ("row", *row)
@@ -491,19 +504,16 @@ class Projection:
     # -- an object of a row's observation --------------------------------------
     def _object(self, ev: dict, c: _Ctx, spec: dict, role: str | None = None, own: bool = False,
                 row: tuple = ()) -> str | None:
-        """One object, after what it refers to: its id. None when the row does not say which object it is, and
-        then no column of it is used."""
+        """One object, after what it refers to: its id. None when the row does not say which object it is, or not
+        what the standard asks of one, and then no column of it is used."""
         o, landed = _filled(ev, spec)
-        kind = spec["type"]
-        if isinstance(kind, list):               # an address: which of the two, its value says
-            kind = kind[":" in o.get("value", "")]
+        kind = type_of(spec["type"], o.get("value", ""))
         key = _key(kind, o, c, own, row)
         if key is None:
             return None
         everywhere = isinstance(key, dict)
         oid = global_id(kind, key) if everywhere else case_id(self.ns, kind, c.host, *key)
         o.update(key if everywhere else {"x_car_source_host": c.host})
-        self._used.update(field["from"] for field in landed.values())
         for ref, part in spec.get("refs", {}).items():
             if part.get("each"):                 # one for each value of the column
                 columns = [field["from"] for field in part["fields"]]
@@ -512,10 +522,13 @@ class Projection:
                 continue
             o[ref] = self._object(ev, c, part, row=(kind, *key))
             for field in _fields(part) if o[ref] is None else ():
-                if "else" in field and ev.get(field["from"]) not in _MISSING and (v := _value(ev[field["from"]], field)) is not None:
+                if "else" in field and ev.get(field["from"]) not in _MISSING and (v := written(ev[field["from"]], field)) is not None:
                     _put_at(o, field["else"], v)
                     self._used.add(field["from"])
         self._finish(kind, o, c, everywhere)
+        if "one_of" in spec and all(o.get(name) is None for name in spec["one_of"]):
+            return None
+        self._used.update(field["from"] for field in landed.values())
         if own and c.action in c.times:
             o.setdefault(c.times[c.action], c.ts)
         self._put({"type": kind, "spec_version": SPEC, "id": oid, **o})
@@ -549,7 +562,7 @@ class Projection:
         elif kind == "network-traffic":
             o["x_car_object"] = c.obj
             # a protocol is required: an HTTP request has two, and of another connection "ip" is sure
-            said = [str(p).lower() for p in o.get("protocols", ())]
+            said = o.get("protocols", [])
             o["protocols"] = ["tcp", *(said or ["http"])] if c.obj == "http" else said or ["ip"]
             if o.get("end"):
                 o["is_active"] = False

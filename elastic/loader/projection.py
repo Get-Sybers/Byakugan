@@ -66,21 +66,23 @@ Nulls: a missing/blank source value (`None` or `""` — the two spellings a
 `car_<object>.jsonl` row uses for "the pipeline never set this") contributes
 to nothing: no ECS field, no `also:` copy, no `car.<object>.<field>` fallback
 capture (rules.nulls: "a null CAR value projects to an absent
-field, never to an empty string"). Coercion (rules.coercion) is attempted only
-for the 5 typed buckets the schema's fields actually state — date, long, float,
-boolean, ip; every other target (keyword, text, flattened) is accepted verbatim,
-unattempted. A value that fails is kept at car.unconverted.<field>, which has no
-type to fail. It is never written to car.<object>.<field>: for a mapped field that
-is an alias, and Elasticsearch refuses a document that writes to one.
+field, never to an empty string"). A field whose values have a form is read by it
+(rules.form), addresses among them. Coercion (rules.coercion) is attempted only
+for the 4 typed buckets besides those that the schema's fields actually state —
+date, long, float, boolean; every other target (keyword, text, flattened) is
+accepted verbatim, unattempted. A value that fails either is kept at
+car.unconverted.<field>, which has no type to fail. It is never written to
+car.<object>.<field>: for a mapped field that is an alias, and Elasticsearch
+refuses a document that writes to one. What a field needs of these is in the
+contract, from the schema: there is no field that is named here for its value.
 """
 from __future__ import annotations
 
 import hashlib
-import ipaddress
 import os
 import re
 
-from SSOT.utils.tree import parse_ts, projection
+from SSOT.utils.tree import as_written, forms, parse_ts, projection
 
 # the generated config tree (python -m SSOT.utils.generator.build -> elastic/):
 # what `byakugan load --setup` PUTs / imports
@@ -146,7 +148,7 @@ def _format_iso_z(dt) -> str:
 
 
 # --------------------------------------------------------------------------- #
-# Coercion (rules.coercion): the 5 typed ECS buckets attempt a parse and
+# Coercion (rules.coercion): four typed ECS buckets attempt a parse and
 # report failure; everything else (keyword/text/flattened) is verbatim.
 # --------------------------------------------------------------------------- #
 _BOOL_TRUE = {"1", "true", "yes", "on"}
@@ -199,30 +201,35 @@ def _coerce_boolean(value):
     return False, None
 
 
-def _coerce_ip(value):
-    """Validated, never reformatted: rules.verbatim projects the value
-    exactly as given once it is known to be a real IP literal."""
-    try:
-        ipaddress.ip_address(str(value).strip())
-    except ValueError:
-        return False, None
-    return True, value
-
-
 # where a value that its home's type cannot hold is kept, by the name of its field
 UNCONVERTED = "car.unconverted"
 
-_COERCERS = {"date": _coerce_date, "long": _coerce_long, "float": _coerce_float,
-            "boolean": _coerce_boolean, "ip": _coerce_ip}
+_COERCERS = {"date": _coerce_date, "long": _coerce_long, "float": _coerce_float, "boolean": _coerce_boolean}
 
 
 def _coerce(value, ecs_type: str):
     """(ok, value-to-store). `ecs_type` absent from `_COERCERS` (keyword,
     text, flattened — ECS's own overwhelming default, per the schema's own
     docstring) is always ok, value unchanged: rules.verbatim, no parse
-    attempted."""
+    attempted. An address is one of the fields that have a form (`_stored`)."""
     fn = _COERCERS.get(ecs_type)
     return fn(value) if fn else (True, value)
+
+
+def _stored(value, entry: dict, ecs_type: str):
+    """(ok, the value as its row has it, value-to-store) of a field's value: in the
+    form that the schema gives the field (rules.form), then as its home's type
+    (rules.coercion), and, where ECS has a list of a text's parts, that list. A
+    row of this engine has its form already: one that an older engine wrote gets
+    it here."""
+    if "form" in entry:
+        value = as_written(entry["form"], value)
+        if value is None:
+            return False, None, None
+    if "separator" in entry:
+        return True, value, str(value).split(entry["separator"])
+    ok, stored = _coerce(value, ecs_type)
+    return ok, value, stored
 
 
 def _target_type(path: str, ecs_types: dict) -> str:
@@ -230,71 +237,6 @@ def _target_type(path: str, ecs_types: dict) -> str:
     else keyword — the exact lookup elastic_templates.py's `_type_of` uses for
     the same paths, kept in step deliberately."""
     return (ecs_types.get(path) or {}).get("type", "keyword")
-
-
-# --------------------------------------------------------------------------- #
-# The handful of normalisations rules.verbatim permits,
-# each named on the objects/*.yml entry that needs it — hard-coded because
-# the YAML only carries them as prose (a `note:`), never as data a generic
-# engine could execute. Keyed (object, car field name); applied to the raw
-# value before coercion (every target below is ECS keyword, so coercion is a
-# verbatim no-op regardless — this is the ONLY transform of the value).
-# --------------------------------------------------------------------------- #
-def _strip_leading_dot(v):
-    s = str(v)
-    return s[1:] if s.startswith(".") else s
-
-
-_HIVE_ABBREVIATIONS = {
-    "HKEY_LOCAL_MACHINE": "HKLM", "HKEY_CURRENT_USER": "HKCU",
-    "HKEY_USERS": "HKU", "HKEY_CLASSES_ROOT": "HKCR", "HKEY_CURRENT_CONFIG": "HKCC",
-}
-
-
-def _abbreviate_hive(v):
-    return _HIVE_ABBREVIATIONS.get(str(v).strip().upper(), v)
-
-
-def _lower(v):
-    return str(v).lower()
-
-
-_DIRECTION_WORDS = {"in": "inbound", "out": "outbound"}
-
-
-def _network_direction(v):
-    return _DIRECTION_WORDS.get(str(v).strip().lower(), v)
-
-
-def _split_env_vars(v):
-    return str(v).split("\n")
-
-
-# (object, car field) -> raw value -> raw value, applied before coercion.
-_VERBATIM_TRANSFORMS = {
-    ("file", "extension"): _strip_leading_dot,                 # file.yml: ECS excludes the leading dot
-    ("registry", "hive"): _abbreviate_hive,                    # registry.yml: ECS uses the abbreviated hive
-    ("flow", "application_protocol"): _lower,                  # flow.yml: lower-case per ECS
-    ("flow", "transport_protocol"): _lower,                    # flow.yml: lower-case per ECS
-    ("socket", "protocol"): _lower,                             # socket.yml: lower-case per ECS
-    ("flow", "network_direction"): _network_direction,         # flow.yml: the ECS network.direction vocabulary
-    ("process", "env_vars"): _split_env_vars,                  # process.yml: ECS wants an array
-}
-
-# `derived:` entries (objects/*.yml): the ECS field is built from CAR data
-# that is not a field of its own. The only one in the contract today
-# (http.yml http.request.method from car_action) — a registry, not a DSL,
-# because the transform itself is prose (the entry's `note:`), not data.
-def _http_request_method(row: dict):
-    action = row.get("car_action")
-    if _blank(action):
-        return None
-    return "CONNECT" if action == "tunnel" else str(action).upper()
-
-
-_DERIVED_TRANSFORMS = {
-    ("http", "http.request.method"): _http_request_method,
-}
 
 
 # --------------------------------------------------------------------------- #
@@ -357,7 +299,7 @@ def _compile_object(doc: dict, ecs_types: dict) -> dict:
     also copied there verbatim."""
     groups: dict[str, dict] = {}
     natives: list[dict] = []
-    for e in doc.get("fields") or []:
+    for e in map(_with_its_form, doc.get("fields") or []):
         if e.get("native") is True:
             natives.append(e)
             continue
@@ -372,6 +314,11 @@ def _compile_object(doc: dict, ecs_types: dict) -> dict:
     return {"stream": doc["data_stream"], "groups": groups, "natives": natives,
            "derived": list(doc.get("derived") or []),
            "event_defaults": doc.get("event_defaults") or {}}
+
+
+def _with_its_form(entry: dict) -> dict:
+    """An entry of the contract with the form it names in place of the name."""
+    return {**entry, "form": forms()[entry["form"]]} if "form" in entry else entry
 
 
 def stream_constants(constants: dict, dataset: str) -> dict:
@@ -419,7 +366,7 @@ def load_contract() -> dict:
         "constants": constants,
         "document_id": generated["document_id"],
         "ecs_types": ecs_types,
-        "header": generated["header"],
+        "header": {column: _with_its_form(entry) for column, entry in generated["header"].items()},
         "objects": {name: _compile_object(doc, ecs_types) for name, doc in sorted(generated["objects"].items())},
         **{rows: _compile_edge(doc, constants) for rows, doc in generated["rows"].items()},
         "lookup": generated["lookup"],
@@ -469,9 +416,8 @@ def _apply_header(doc: dict, row: dict, name: str, header: dict) -> None:
         if _blank(raw):
             continue
         entry = header.get(field) or {}
-        ok, val = _coerce(raw, entry.get("type", "keyword"))
-        if ok:
-            _nest_set(doc, entry["ecs"], val)
+        ok, _, val = _stored(raw, entry, entry.get("type", "keyword"))
+        _nest_set(doc, entry["ecs"] if ok else f"{UNCONVERTED}.{field}", val if ok else raw)
 
     # guid -> event.id, always (the row identity, in every case); on a
     # process row it ALSO wins process.entity_id when owning_guid is absent
@@ -515,13 +461,10 @@ def _apply_object_fields(doc: dict, plan: dict, row: dict, name: str, ecs_types:
         filled = False
         for entry in order:
             car_field = entry["car"]
-            raw = row.get(car_field)
-            if _blank(raw):
+            said = row.get(car_field)
+            if _blank(said):
                 continue
-            transform = _VERBATIM_TRANSFORMS.get((name, car_field))
-            if transform is not None:
-                raw = transform(raw)
-            ok, val = _coerce(raw, ecs_type)
+            ok, raw, val = _stored(said, entry, ecs_type)
             if ok and not filled:
                 _nest_set(doc, target, val)
                 filled = True
@@ -553,22 +496,20 @@ def _apply_object_fields(doc: dict, plan: dict, row: dict, name: str, ecs_types:
                 # target (primary or not) is left unset, also: copies too
                 # (same value, same type, same failure) — verbatim capture
                 # is the only thing that happens.
-                _nest_set(doc, f"{UNCONVERTED}.{car_field}", raw)
+                _nest_set(doc, f"{UNCONVERTED}.{car_field}", said)
 
     for entry in plan["natives"]:
         raw = row.get(entry["car"])
         if _blank(raw):
             continue
-        ok, val = _coerce(raw, entry["type"])
+        ok, _, val = _stored(raw, entry, entry["type"])
         _nest_set(doc, f"car.{name}.{entry['car']}" if ok else f"{UNCONVERTED}.{entry['car']}", val if ok else raw)
 
 
-def _apply_derived(doc: dict, plan: dict, row: dict, name: str) -> None:
+def _apply_derived(doc: dict, plan: dict, row: dict) -> None:
+    """The ECS fields that are made of a column's word (`ecs_derived_field`)."""
     for d in plan["derived"]:
-        fn = _DERIVED_TRANSFORMS.get((name, d["ecs"]))
-        if fn is None:
-            continue
-        val = fn(row)
+        val = d["values"].get(row.get(d["from"]))
         if val is not None:
             _nest_set(doc, d["ecs"], val)
 
@@ -668,7 +609,7 @@ def project_event(ev: dict, namespace: str):
     _nest_set(doc, "car.timestamp", ev.get("timestamp"))       # verbatim, id-reproducibility companion
     _apply_header(doc, ev, name, contract["header"])
     _apply_object_fields(doc, plan, ev, name, contract["ecs_types"])
-    _apply_derived(doc, plan, ev, name)
+    _apply_derived(doc, plan, ev)
     _apply_event_defaults(doc, plan, ev, name)
 
     doc_id = _object_document_id(contract["document_id"]["recipe"], ev, name)

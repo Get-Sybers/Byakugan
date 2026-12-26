@@ -137,6 +137,16 @@ func TestApply(t *testing.T) {
 			`{"car_object": "module", "_native": {}, "base_address": "140695483154432", "pid": 200}`,
 		},
 		{
+			"each column's values are written in one way, and the source's own record keeps them as they came",
+			`{"car_object": "registry", "_native": {"key": "HKEY_LOCAL_MACHINE\\Run"}, "key": "HKEY_LOCAL_MACHINE\\Run", "type": "RegSz", "data": "HKEY_LOCAL_MACHINE", "volume_guid": "{09931F21-7FAF-44A9-81D8-1E73C14B9EAF}"}`,
+			`{"car_object": "registry", "_native": {"key": "HKEY_LOCAL_MACHINE\\Run"}, "key": "HKLM\\Run", "type": "REG_SZ", "data": "HKEY_LOCAL_MACHINE", "volume_guid": "09931f21-7faf-44a9-81d8-1e73c14b9eaf"}`,
+		},
+		{
+			"a value that is not of its column's form is kept as it was said, and one that says nothing is not",
+			`{"car_object": "flow", "_native": {}, "src_ip": "2001:DB8::A", "dest_ip": "*", "transport_protocol": "TCP", "application_protocol": "-", "uid": ""}`,
+			`{"car_object": "flow", "_native": {"unconverted": {"dest_ip": "*"}}, "src_ip": "2001:db8::a", "dest_ip": null, "transport_protocol": "tcp", "application_protocol": null, "uid": null}`,
+		},
+		{
 			"an event of no object the model has is left alone",
 			`{"car_object": "website", "pid": "100"}`,
 			`{"car_object": "website", "pid": "100"}`,

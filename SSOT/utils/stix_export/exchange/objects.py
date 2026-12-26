@@ -46,7 +46,6 @@ never marked ("it makes no sense to restrict the sharing of an IP address").
 from __future__ import annotations
 
 import datetime
-import ipaddress
 import json
 import os
 import re
@@ -106,10 +105,10 @@ with open(os.path.join(tree.MODEL, "schema", "extensions", "dxdfir-evidence.sche
 EVIDENCE_EXTENSION_ID = f"extension-definition--{uuid.uuid5(DX_NAMESPACE, 'extension-definition|dxdfir-evidence')}"
 EVIDENCE_EXTENSION_VERSION: str = _EVIDENCE["version"]
 EVIDENCE_EXTENSION_CREATED = "2026-09-30T00:00:00.000Z"
-EVIDENCE_EXTENSION_MODIFIED = "2026-12-26T00:00:00.000Z"
+EVIDENCE_EXTENSION_MODIFIED = "2026-12-26T06:00:00.000Z"
 EVIDENCE_EXTENSION_NAME = "Byakugan CAR evidence"
 EVIDENCE_EXTENSION_SCHEMA_URL: str = _EVIDENCE["$id"]
-EVIDENCE_EXTENSION_DOC_URL = RELEASE_PAGE.format(release="v0.3.0", path="SSOT/model/stix/changelog/v8.md")
+EVIDENCE_EXTENSION_DOC_URL = RELEASE_PAGE.format(release="v0.4.0", path="SSOT/model/stix/changelog/v9.md")
 EVIDENCE_PROPERTIES = tuple(_EVIDENCE["$defs"]["top-level-properties"]["properties"])
 # The evidence extension's extension_type per object it appears on.
 EVIDENCE_EXTENSION_OBJECTS = {"x-car-thread": "new-sco", "x-car-record": "new-sco",
@@ -147,6 +146,7 @@ _TS_FORMATS = (
 )
 # §2.9: when hashes contribute to a file id, ONE hash does, in this preference order.
 _HASH_PREFERENCE = ("MD5", "SHA-1", "SHA-256", "SHA-512")
+_HASH_FORMS = {"MD5": "md5", "SHA-1": "sha1", "SHA-256": "sha256"}
 _EMPTY = (None, "", [], {})
 
 
@@ -316,7 +316,7 @@ def evidence_extension_definition(created_by: str) -> dict:
                 extension_properties=list(EVIDENCE_PROPERTIES),
                 external_references=[{"source_name": "dxdfir",
                                       "url": EVIDENCE_EXTENSION_DOC_URL,
-                                      "description": "the car-stix-projection contract v8 change log"}])
+                                      "description": "the car-stix-projection contract v9 change log"}])
 
 
 def producer_identity(name: str = DEFAULT_PRODUCER, contact: str | None = DEFAULT_CONTACT) -> dict:
@@ -370,23 +370,27 @@ def relationship(source_ref: str, target_ref: str, relationship_type: str, *, cr
     return extend(obj, relationship_class=relationship_class)
 
 
+def written(form: str, value) -> str | None:
+    """A value as the rows have it, by a type of the model (SSOT/model/car/types.yaml). What a detection
+    names is then the same object, with the same id, as in the export of the evidence."""
+    return None if value is None else tree.as_written(tree.forms()[form], value)
+
+
 def ip_address(value) -> dict | None:
     """An ``ipv4-addr`` / ``ipv6-addr`` SCO with the spec's deterministic id, or
     ``None`` when ``value`` is not an address (nothing is invented)."""
-    try:
-        ip = ipaddress.ip_address(str(value).strip())
-    except ValueError:
+    v = written("ip_address", value)
+    if v is None:
         return None
-    stix_type = "ipv4-addr" if ip.version == 4 else "ipv6-addr"
-    v = str(ip)
+    stix_type = "ipv6-addr" if ":" in v else "ipv4-addr"
     return {"type": stix_type, "spec_version": SPEC_VERSION,
             "id": sco_id(stix_type, {"value": v}), "value": v}
 
 
 def domain_name(value) -> dict | None:
-    """A ``domain-name`` SCO (spec id over the lower-cased name, trailing dot
-    dropped), or ``None`` when ``value`` is not a name."""
-    v = str(value or "").strip().rstrip(".").lower()
+    """A ``domain-name`` SCO (spec id over the name), or ``None`` when ``value``
+    is not a name."""
+    v = written("domain_name", value)
     if not v or " " in v or "/" in v:
         return None
     return {"type": "domain-name", "spec_version": SPEC_VERSION,
@@ -403,8 +407,10 @@ def url(value) -> dict | None:
 
 def file_observable(name: str | None = None, hashes: dict | None = None) -> dict | None:
     """A ``file`` SCO. Id-contributing properties per §2.9: ONE hash (MD5 >
-    SHA-1 > SHA-256 > SHA-512) and the name, whichever are present."""
-    hashes = {k: str(v) for k, v in (hashes or {}).items() if v}
+    SHA-1 > SHA-256 > SHA-512) and the name, whichever are present. A value
+    that is no hash of its kind is left out."""
+    hashes = {k: v for k, said in (hashes or {}).items()
+              if said and (v := written(_HASH_FORMS[k], said) if k in _HASH_FORMS else str(said))}
     contributing: dict = {}
     if hashes:
         chosen = next((h for h in _HASH_PREFERENCE if h in hashes), sorted(hashes)[0])
@@ -429,7 +435,7 @@ def network_traffic(src_ref: str | None, dst_ref: str | None, *, src_port: int |
     properties can be contained in the same Observed Data"). ``protocols`` is
     required by the spec, outer to inner. Id-contributing (§2.9): start, end,
     src_ref, dst_ref, src_port, dst_port, protocols, extensions."""
-    protocols = [str(p).lower() for p in protocols if p]
+    protocols = [v for p in protocols if p and (v := written("protocol", p))]
     if not (src_ref or dst_ref) or not protocols:
         return None
     contributing: dict = {}

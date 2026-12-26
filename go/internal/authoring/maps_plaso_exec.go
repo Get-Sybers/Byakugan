@@ -13,7 +13,8 @@ package authoring
 func execImgHost() Src { return plr("image_hostname") }
 
 // amcache stores the PROGRAM's SHA-1 in file_identifier as "0000"+40hex; extract
-// the 40-hex honestly, LOWERcased.
+// the 40-hex honestly. The link-time entity's guid is made from it, before a row
+// gets its forms, so its case is set here.
 func execAmcacheSha1() Src {
 	return Lower(Regex1(plr("file_identifier"), `(?i)^0000([0-9a-f]{40})$`))
 }

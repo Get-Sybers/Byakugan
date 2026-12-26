@@ -293,15 +293,18 @@
     "link_confidence": "definitive",
     "source_artefact": "memory/windows.anamnesis.network",
     "source_host": "IMG-7",
-    "native": {},
+    "native": {
+     "unconverted": {
+      "remote_address": "*"
+     }
+    },
     "pid": 200,
     "success": true,
     "family": "AF_INET",
-    "protocol": "UDP",
+    "protocol": "udp",
     "local_address": "0.0.0.0",
     "local_port": 53,
-    "remote_port": 0,
-    "remote_address": "*"
+    "remote_port": 0
    }
   },
   {
@@ -363,6 +366,36 @@
     },
     "first_seen": "2024-04-21T06:35:01.000000Z",
     "last_seen": "2024-04-21T06:35:01.000000Z"
+   }
+  },
+  {
+   "name": "file.hash-in-capital-letters",
+   "valid": false,
+   "class": "File",
+   "row": {
+    "timestamp": "2024-06-01T00:00:00Z",
+    "car_action": "create",
+    "guid": "file-1",
+    "source_artefact": "evtx_sysmon",
+    "source_host": "HOST1",
+    "native": {},
+    "file_path": "C:\\evil.exe",
+    "md5_hash": "5EB63BBBE01EEED093CB22BB8F5ACDC3"
+   }
+  },
+  {
+   "name": "flow.address-is-none",
+   "valid": false,
+   "class": "Flow",
+   "row": {
+    "timestamp": "2024-06-01T00:00:00Z",
+    "car_action": "start",
+    "guid": "flow-1",
+    "source_artefact": "zeek_conn",
+    "source_host": "HOST1",
+    "native": {},
+    "dest_ip": "cdn.example.net",
+    "dest_port": 443
    }
   },
   {
@@ -557,6 +590,23 @@
     "ppid": 4,
     "user": "CORP\\alice",
     "link_confidence": "probably"
+   }
+  },
+  {
+   "name": "registry.value-type-is-a-tool-s-own-word",
+   "valid": false,
+   "class": "Registry",
+   "row": {
+    "timestamp": "2024-06-01T00:00:00Z",
+    "car_action": "add",
+    "guid": "registry-1",
+    "source_artefact": "recmd_batch",
+    "source_host": "HOST1",
+    "native": {},
+    "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+    "value": "Updater",
+    "data": "C:\\updater.exe",
+    "type": "RegSz"
    }
   },
   {

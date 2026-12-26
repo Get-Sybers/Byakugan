@@ -520,7 +520,7 @@
      "filename": "\\Program Files\\app\\FPEXT.MSG"
     }
    },
-   "out": "msg"
+   "out": ".MSG"
   },
   {
    "spec": {
@@ -565,7 +565,7 @@
      "filename": "a15f3474-ab93-46b9-8834-124287ab1646.tmp"
     }
    },
-   "out": "tmp"
+   "out": ".tmp"
   },
   {
    "spec": {

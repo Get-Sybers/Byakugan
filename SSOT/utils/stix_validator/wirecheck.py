@@ -1,8 +1,9 @@
-"""Check a STIX bundle: what is in it is held to OASIS's schemas and the extension's.
+"""Check a STIX bundle: every object in it is held to the schema of its type.
 
-The schemas are in stix/schemas/, generated: OASIS's own, vendored under SSOT/model/schema/vendor/, composed
-with what Byakugan adds. Everything that is wrong is a finding, {object_id, rule, path, message}. All of them
-are reported and counted, and the first does not stop the check.
+The schemas are in stix/schemas/, generated: what the model says of an object, and OASIS's own, vendored under
+SSOT/model/schema/vendor/, for the rest. There is no exception to them here. Everything that is wrong is a
+finding, {object_id, rule, path, message}. All of them are reported and counted, and the first does not stop the
+check.
 
 Rules:
   wire-schema           the object fails the schema of its type

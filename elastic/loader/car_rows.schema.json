@@ -47,6 +47,7 @@
      ]
     },
     "device_serial": {
+     "pattern": "^[0-9A-Z]{4,}$",
      "type": [
       "string",
       "null"
@@ -78,6 +79,7 @@
      ]
     },
     "mac_address": {
+     "pattern": "^([0-9a-f]{2}:){5}[0-9a-f]{2}$",
      "type": [
       "string",
       "null"
@@ -121,6 +123,7 @@
      ]
     },
     "target_uid": {
+     "pattern": "^(S-1-[0-9]+(-[0-9]+)*|[0-9]+)$",
      "type": [
       "string",
       "null"
@@ -151,6 +154,7 @@
      ]
     },
     "uid": {
+     "pattern": "^(S-1-[0-9]+(-[0-9]+)*|[0-9]+)$",
      "type": [
       "string",
       "null"
@@ -181,6 +185,7 @@
      ]
     },
     "volume_guid": {
+     "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
      "type": [
       "string",
       "null"
@@ -213,6 +218,7 @@
      ]
     },
     "device_serial": {
+     "pattern": "^[0-9A-Z]{4,}$",
      "type": [
       "string",
       "null"
@@ -250,12 +256,14 @@
      ]
     },
     "mac_address": {
+     "pattern": "^([0-9a-f]{2}:){5}[0-9a-f]{2}$",
      "type": [
       "string",
       "null"
      ]
     },
     "md5_hash": {
+     "pattern": "^[0-9a-f]{32}$",
      "type": [
       "string",
       "null"
@@ -281,12 +289,14 @@
      ]
     },
     "sha1_hash": {
+     "pattern": "^[0-9a-f]{40}$",
      "type": [
       "string",
       "null"
      ]
     },
     "sha256_hash": {
+     "pattern": "^[0-9a-f]{64}$",
      "type": [
       "string",
       "null"
@@ -323,6 +333,7 @@
      ]
     },
     "volume_guid": {
+     "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
      "type": [
       "string",
       "null"
@@ -390,6 +401,7 @@
      ]
     },
     "dest_ip": {
+     "pattern": "^[0-9a-f.:]+$",
      "type": [
       "string",
       "null"
@@ -402,6 +414,7 @@
      ]
     },
     "device_serial": {
+     "pattern": "^[0-9A-Z]{4,}$",
      "type": [
       "string",
       "null"
@@ -427,6 +440,7 @@
      ]
     },
     "mac_address": {
+     "pattern": "^([0-9a-f]{2}:){5}[0-9a-f]{2}$",
      "type": [
       "string",
       "null"
@@ -503,6 +517,7 @@
      ]
     },
     "src_ip": {
+     "pattern": "^[0-9a-f.:]+$",
      "type": [
       "string",
       "null"
@@ -536,6 +551,7 @@
      ]
     },
     "volume_guid": {
+     "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
      "type": [
       "string",
       "null"
@@ -587,12 +603,14 @@
      ]
     },
     "device_serial": {
+     "pattern": "^[0-9A-Z]{4,}$",
      "type": [
       "string",
       "null"
      ]
     },
     "extension": {
+     "pattern": "^[^.\\\\/]+$",
      "type": [
       "string",
       "null"
@@ -660,12 +678,14 @@
      ]
     },
     "mac_address": {
+     "pattern": "^([0-9a-f]{2}:){5}[0-9a-f]{2}$",
      "type": [
       "string",
       "null"
      ]
     },
     "md5_hash": {
+     "pattern": "^[0-9a-f]{32}$",
      "type": [
       "string",
       "null"
@@ -691,6 +711,7 @@
      ]
     },
     "owner_uid": {
+     "pattern": "^(S-1-[0-9]+(-[0-9]+)*|[0-9]+)$",
      "type": [
       "string",
       "null"
@@ -721,12 +742,14 @@
      ]
     },
     "sha1_hash": {
+     "pattern": "^[0-9a-f]{40}$",
      "type": [
       "string",
       "null"
      ]
     },
     "sha256_hash": {
+     "pattern": "^[0-9a-f]{64}$",
      "type": [
       "string",
       "null"
@@ -763,6 +786,7 @@
      ]
     },
     "uid": {
+     "pattern": "^(S-1-[0-9]+(-[0-9]+)*|[0-9]+)$",
      "type": [
       "string",
       "null"
@@ -775,6 +799,7 @@
      ]
     },
     "volume_guid": {
+     "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
      "type": [
       "string",
       "null"
@@ -793,6 +818,7 @@
      "const": "flow"
     },
     "application_protocol": {
+     "pattern": "^[a-z0-9][a-z0-9._+/,-]*$",
      "type": [
       "string",
       "null"
@@ -828,6 +854,7 @@
      ]
     },
     "dest_ip": {
+     "pattern": "^[0-9a-f.:]+$",
      "type": [
       "string",
       "null"
@@ -840,6 +867,7 @@
      ]
     },
     "device_serial": {
+     "pattern": "^[0-9A-Z]{4,}$",
      "type": [
       "string",
       "null"
@@ -895,6 +923,7 @@
      ]
     },
     "mac_address": {
+     "pattern": "^([0-9a-f]{2}:){5}[0-9a-f]{2}$",
      "type": [
       "string",
       "null"
@@ -902,9 +931,15 @@
     },
     "native": true,
     "network_direction": {
-     "type": [
-      "string",
-      "null"
+     "enum": [
+      "ingress",
+      "egress",
+      "inbound",
+      "outbound",
+      "internal",
+      "external",
+      "unknown",
+      null
      ]
     },
     "out_bytes": {
@@ -968,6 +1003,7 @@
      ]
     },
     "src_ip": {
+     "pattern": "^[0-9a-f.:]+$",
      "type": [
       "string",
       "null"
@@ -998,12 +1034,14 @@
      ]
     },
     "transport_protocol": {
+     "pattern": "^[a-z0-9][a-z0-9._+/,-]*$",
      "type": [
       "string",
       "null"
      ]
     },
     "uid": {
+     "pattern": "^(S-1-[0-9]+(-[0-9]+)*|[0-9]+)$",
      "type": [
       "string",
       "null"
@@ -1016,6 +1054,7 @@
      ]
     },
     "volume_guid": {
+     "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
      "type": [
       "string",
       "null"
@@ -1043,6 +1082,7 @@
      ]
     },
     "device_serial": {
+     "pattern": "^[0-9A-Z]{4,}$",
      "type": [
       "string",
       "null"
@@ -1074,6 +1114,7 @@
      ]
     },
     "mac_address": {
+     "pattern": "^([0-9a-f]{2}:){5}[0-9a-f]{2}$",
      "type": [
       "string",
       "null"
@@ -1105,6 +1146,7 @@
      ]
     },
     "requester_ip_address": {
+     "pattern": "^[0-9a-f.:]+$",
      "type": [
       "string",
       "null"
@@ -1165,6 +1207,7 @@
      ]
     },
     "url_scheme": {
+     "pattern": "^[a-z0-9][a-z0-9._+/,-]*$",
      "type": [
       "string",
       "null"
@@ -1195,6 +1238,7 @@
      ]
     },
     "volume_guid": {
+     "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
      "type": [
       "string",
       "null"
@@ -1228,6 +1272,7 @@
      ]
     },
     "device_serial": {
+     "pattern": "^[0-9A-Z]{4,}$",
      "type": [
       "string",
       "null"
@@ -1265,12 +1310,14 @@
      ]
     },
     "mac_address": {
+     "pattern": "^([0-9a-f]{2}:){5}[0-9a-f]{2}$",
      "type": [
       "string",
       "null"
      ]
     },
     "md5_hash": {
+     "pattern": "^[0-9a-f]{32}$",
      "type": [
       "string",
       "null"
@@ -1302,12 +1349,14 @@
      ]
     },
     "sha1_hash": {
+     "pattern": "^[0-9a-f]{40}$",
      "type": [
       "string",
       "null"
      ]
     },
     "sha256_hash": {
+     "pattern": "^[0-9a-f]{64}$",
      "type": [
       "string",
       "null"
@@ -1350,6 +1399,7 @@
      ]
     },
     "volume_guid": {
+     "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
      "type": [
       "string",
       "null"
@@ -1403,6 +1453,7 @@
      ]
     },
     "device_serial": {
+     "pattern": "^[0-9A-Z]{4,}$",
      "type": [
       "string",
       "null"
@@ -1445,9 +1496,13 @@
      ]
     },
     "integrity_level": {
-     "type": [
-      "string",
-      "null"
+     "enum": [
+      "untrusted",
+      "low",
+      "medium",
+      "high",
+      "system",
+      null
      ]
     },
     "link_confidence": {
@@ -1458,12 +1513,14 @@
      ]
     },
     "mac_address": {
+     "pattern": "^([0-9a-f]{2}:){5}[0-9a-f]{2}$",
      "type": [
       "string",
       "null"
      ]
     },
     "md5_hash": {
+     "pattern": "^[0-9a-f]{32}$",
      "type": [
       "string",
       "null"
@@ -1513,18 +1570,21 @@
      ]
     },
     "sha1_hash": {
+     "pattern": "^[0-9a-f]{40}$",
      "type": [
       "string",
       "null"
      ]
     },
     "sha256_hash": {
+     "pattern": "^[0-9a-f]{64}$",
      "type": [
       "string",
       "null"
      ]
     },
     "sid": {
+     "pattern": "^S-1-[0-9]+(-[0-9]+)*$",
      "type": [
       "string",
       "null"
@@ -1585,6 +1645,7 @@
      ]
     },
     "uid": {
+     "pattern": "^(S-1-[0-9]+(-[0-9]+)*|[0-9]+)$",
      "type": [
       "string",
       "null"
@@ -1597,6 +1658,7 @@
      ]
     },
     "volume_guid": {
+     "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
      "type": [
       "string",
       "null"
@@ -1634,6 +1696,7 @@
      ]
     },
     "device_serial": {
+     "pattern": "^[0-9A-Z]{4,}$",
      "type": [
       "string",
       "null"
@@ -1683,6 +1746,7 @@
      ]
     },
     "mac_address": {
+     "pattern": "^([0-9a-f]{2}:){5}[0-9a-f]{2}$",
      "type": [
       "string",
       "null"
@@ -1726,9 +1790,20 @@
      ]
     },
     "type": {
-     "type": [
-      "string",
-      "null"
+     "enum": [
+      "REG_NONE",
+      "REG_SZ",
+      "REG_EXPAND_SZ",
+      "REG_BINARY",
+      "REG_DWORD",
+      "REG_DWORD_BIG_ENDIAN",
+      "REG_LINK",
+      "REG_MULTI_SZ",
+      "REG_RESOURCE_LIST",
+      "REG_FULL_RESOURCE_DESCRIPTOR",
+      "REG_RESOURCE_REQUIREMENTS_LIST",
+      "REG_QWORD",
+      null
      ]
     },
     "user": {
@@ -1744,6 +1819,7 @@
      ]
     },
     "volume_guid": {
+     "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
      "type": [
       "string",
       "null"
@@ -1782,6 +1858,7 @@
      ]
     },
     "device_serial": {
+     "pattern": "^[0-9A-Z]{4,}$",
      "type": [
       "string",
       "null"
@@ -1825,6 +1902,7 @@
      ]
     },
     "mac_address": {
+     "pattern": "^([0-9a-f]{2}:){5}[0-9a-f]{2}$",
      "type": [
       "string",
       "null"
@@ -1874,6 +1952,7 @@
      ]
     },
     "uid": {
+     "pattern": "^(S-1-[0-9]+(-[0-9]+)*|[0-9]+)$",
      "type": [
       "string",
       "null"
@@ -1886,6 +1965,7 @@
      ]
     },
     "volume_guid": {
+     "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
      "type": [
       "string",
       "null"
@@ -1912,12 +1992,14 @@
      ]
     },
     "device_serial": {
+     "pattern": "^[0-9A-Z]{4,}$",
      "type": [
       "string",
       "null"
      ]
     },
     "family": {
+     "pattern": "^AF_[A-Z0-9_]+$",
      "type": [
       "string",
       "null"
@@ -1943,6 +2025,7 @@
      ]
     },
     "local_address": {
+     "pattern": "^[0-9a-f.:]+$",
      "type": [
       "string",
       "null"
@@ -1961,6 +2044,7 @@
      ]
     },
     "mac_address": {
+     "pattern": "^([0-9a-f]{2}:){5}[0-9a-f]{2}$",
      "type": [
       "string",
       "null"
@@ -1980,12 +2064,14 @@
      ]
     },
     "protocol": {
+     "pattern": "^[a-z0-9][a-z0-9._+/,-]*$",
      "type": [
       "string",
       "null"
      ]
     },
     "remote_address": {
+     "pattern": "^[0-9a-f.:]+$",
      "type": [
       "string",
       "null"
@@ -2022,6 +2108,7 @@
      ]
     },
     "volume_guid": {
+     "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
      "type": [
       "string",
       "null"
@@ -2049,6 +2136,7 @@
      ]
     },
     "device_serial": {
+     "pattern": "^[0-9A-Z]{4,}$",
      "type": [
       "string",
       "null"
@@ -2074,6 +2162,7 @@
      ]
     },
     "mac_address": {
+     "pattern": "^([0-9a-f]{2}:){5}[0-9a-f]{2}$",
      "type": [
       "string",
       "null"
@@ -2165,6 +2254,7 @@
      ]
     },
     "uid": {
+     "pattern": "^(S-1-[0-9]+(-[0-9]+)*|[0-9]+)$",
      "type": [
       "string",
       "null"
@@ -2189,6 +2279,7 @@
      ]
     },
     "volume_guid": {
+     "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
      "type": [
       "string",
       "null"
@@ -2220,6 +2311,7 @@
      ]
     },
     "dest_ip": {
+     "pattern": "^[0-9a-f.:]+$",
      "type": [
       "string",
       "null"
@@ -2232,6 +2324,7 @@
      ]
     },
     "device_serial": {
+     "pattern": "^[0-9A-Z]{4,}$",
      "type": [
       "string",
       "null"
@@ -2257,6 +2350,7 @@
      ]
     },
     "login_id": {
+     "pattern": "^(0x[0-9a-f]+|[0-9]+)$",
      "type": [
       "string",
       "null"
@@ -2275,6 +2369,7 @@
      ]
     },
     "mac_address": {
+     "pattern": "^([0-9a-f]{2}:){5}[0-9a-f]{2}$",
      "type": [
       "string",
       "null"
@@ -2300,6 +2395,7 @@
      ]
     },
     "src_ip": {
+     "pattern": "^[0-9a-f.:]+$",
      "type": [
       "string",
       "null"
@@ -2318,6 +2414,7 @@
      ]
     },
     "uid": {
+     "pattern": "^(S-1-[0-9]+(-[0-9]+)*|[0-9]+)$",
      "type": [
       "string",
       "null"
@@ -2330,6 +2427,7 @@
      ]
     },
     "volume_guid": {
+     "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
      "type": [
       "string",
       "null"

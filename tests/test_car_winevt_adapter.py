@@ -118,7 +118,7 @@ def test_channel_aware_sysmon_process_and_definitive_guid():
                                       "Microsoft-Windows-Sysmon"))
     assert ev["car_object"] == "process" and ev["car_action"] == "create"
     assert ev["guid"] == "{DFAE8213-70EB-5CDD-0000-0010F66D0A00}"   # REAL Sysmon ProcessGuid
-    assert ev["integrity_level"] == "High" and ev["user"] == r"insecurebank\Administrator"
+    assert ev["integrity_level"] == "high" and ev["user"] == r"insecurebank\Administrator"
     # a Sysmon EID 8 spoke carries the owning ProcessGuid (definitive link source)
     s8 = ["-", "2019-05-26", "{365ABB72-0FA6}", "3884", r"C:\jjs.exe",
           "{365ABB72-0FA7}", "3908", r"C:\svchost.exe", "3916", "0x60000", None, None]

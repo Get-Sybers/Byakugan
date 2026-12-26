@@ -21,7 +21,7 @@ import re
 import yaml
 from linkml_runtime.utils.schemaview import SchemaView
 
-from SSOT.utils.generator import shapes
+from SSOT.utils.generator import forms, shapes
 
 RELATIONSHIPS, CASCADE = "relationships.yml", "cascade_relationships.yml"
 # each file, the class of rules.yaml it is one of, and the copy the engine embeds
@@ -84,6 +84,7 @@ class _Names:
         self.columns = {obj: {*model.header, *model.fields(obj)} - {"native"} for obj in model.objects}
         self.actions = {obj: model.actions(obj) for obj in model.objects}
         self.keys = {*model.car_db, *ENGINE_KEYS}
+        self.forms, self.written_as = model.forms, forms.by_column(model)
         self.found: list[str] = []
 
     def say(self, where: str, what: str) -> None:
@@ -142,8 +143,10 @@ class _Names:
             for key in ("node", "fields"):
                 if content != (key in spec):
                     self.say(where, f"content has its `{key}`" if content else f"`{key}` is for content")
-            if content and "guid_form" in spec:
-                self.say(where, "`guid_form` is for an instance")
+            for key in ("guid_form", "value"):
+                if content and key in spec:
+                    self.say(where, f"`{key}` is for an instance")
+            self.written(where, spec, content)
             for column in [*spec.get("fields", ()), *spec.get("properties", ())]:
                 self.known(where, everywhere, column)
             for pattern in spec.get("accept", ()):
@@ -162,6 +165,18 @@ class _Names:
                 elif kind == "links" and identities[rule["identity"]]["kind"] != "content" and "join" not in rule:
                     self.say(where, f"{rule['identity']} is not content, so the rule says where each end holds it (`join`)")
                 getattr(self, kind)(where, rule)
+
+    def written(self, where: str, spec: dict, content: bool) -> None:
+        """An identity's values have a form (car/types.yaml), and every column of that form is one of its fields."""
+        if "value" in spec and spec["value"] not in self.forms:
+            self.say(where, f"{spec['value']} is not a type of car/types.yaml")
+        fields = spec.get("fields", ()) if content else ()
+        for column in fields:
+            if column not in self.written_as:
+                self.say(where, f"{column} has no form (car/types.yaml), so two values of it cannot be compared")
+        for form in dict.fromkeys(self.written_as[c] for c in fields if c in self.written_as):
+            for column in (c for c, f in self.written_as.items() if f == form and c not in fields):
+                self.say(where, f"{column} is {form} too, and is not one of its `fields`")
 
     def actors(self, where: str, rule: dict) -> None:
         scope = self.scope(where, rule["on"])
