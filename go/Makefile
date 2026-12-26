@@ -23,10 +23,10 @@ vet:
 	$(GO) vet ./...
 
 fmt: ## gofmt -w (writes)
-	gofmt -l -w ./cmd ./internal
+	gofmt -l -w ./carmodel ./cmd ./internal
 
 fmt-check: ## fail if any Go file needs gofmt (gates)
-	@out=$$(gofmt -l ./cmd ./internal); if [ -n "$$out" ]; then echo "gofmt needed:"; echo "$$out"; exit 1; fi
+	@out=$$(gofmt -l ./carmodel ./cmd ./internal); if [ -n "$$out" ]; then echo "gofmt needed:"; echo "$$out"; exit 1; fi
 
 tidy:
 	$(GO) mod tidy

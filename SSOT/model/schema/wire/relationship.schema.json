@@ -1,6 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "https://raw.githubusercontent.com/Get-Sybers/Byakugan/main/model/schema/wire/relationship.schema.json",
+ "$id": "https://raw.githubusercontent.com/Get-Sybers/Byakugan/v0.3.0/SSOT/model/schema/wire/relationship.schema.json",
  "title": "Wire relationship — GENERATED from ATT&CK's relationships and the model's own",
  "description": "Never hand-edited: python -m SSOT.utils.generator.schema_gen regenerates it (conform class-regen gates drift). Composed over the verbatim vendored OASIS core; the closed relationship_type enum means an undeclared verb cannot pass vacuously (generics like related-to are excluded by construction — doubt is tallied, never modeled).",
  "allOf": [

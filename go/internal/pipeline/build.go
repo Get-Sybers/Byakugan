@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/Get-Sybers/Byakugan/go/internal/anamnesis"
 	"github.com/Get-Sybers/Byakugan/go/internal/derive"
 	"github.com/Get-Sybers/Byakugan/go/internal/enrich"
 	"github.com/Get-Sybers/Byakugan/go/internal/helper"
@@ -39,18 +40,32 @@ type Options struct {
 // binary or on PATH.
 const AnamnesisBinEnv = "BYAKUGAN_ANAMNESIS_BIN"
 
-// anamnesis is the car.db reader. It is another module's binary, because it
-// needs SQLite and this module has no dependencies.
-var anamnesis = helper.Program{
+// carDBReader is another module's binary, because it needs SQLite and this
+// module has no dependencies.
+var carDBReader = helper.Program{
 	Name: "byakugan-anamnesis", Env: AnamnesisBinEnv,
 	What: "the car.db reader", Needs: "a memory image is read by it",
 	Build: "make -C go/anamnesis build",
 }
 
-// memoryImage is the events of an Anamnesis car.db, which is finished CAR
-// already: they are read, not mapped.
-func memoryImage(carDB string) ([]*pyjson.Object, error) {
-	return anamnesis.Objects("--in", carDB)
+// MemoryImage is the events of an Anamnesis car.db, which is finished CAR
+// already: they are read, not mapped. imageName is the source host of a row
+// that names none; empty means the directory that holds carDB.
+func MemoryImage(carDB, imageName string) ([]*pyjson.Object, error) {
+	other, err := anamnesis.OtherTables()
+	if err != nil {
+		return nil, err
+	}
+	rows, err := carDBReader.Objects("--in", carDB, "--skip", strings.Join(other, ","))
+	if err != nil {
+		return nil, err
+	}
+	if imageName == "" {
+		if imageName, err = anamnesis.ImageName(carDB); err != nil {
+			return nil, err
+		}
+	}
+	return anamnesis.Events(rows, imageName)
 }
 
 // collector gathers a source's events as its files are parsed, and the maps
@@ -153,7 +168,7 @@ func (c *collector) split(path, outDir string) (err error) {
 // to make them.
 func collect(inPath, outDir string, opts Options) ([]*pyjson.Object, []string, error) {
 	if basename(strings.TrimRight(inPath, "/")) == "car.db" {
-		events, err := memoryImage(inPath)
+		events, err := MemoryImage(inPath, "")
 		return events, []string{"memory (passthrough)"}, err
 	}
 	c := &collector{host: opts.Host, events: []*pyjson.Object{}, used: []string{}}

@@ -5,20 +5,17 @@
   {
    "name": "definitive links are handed on, heuristic ones are not",
    "image_name": null,
-   "sql": [
-    "CREATE TABLE \"process\" (event_id INTEGER PRIMARY KEY, \"timestamp\", \"car_action\", \"guid\", \"owning_pid\", \"owning_offset\", \"owning_guid\", \"parent_pid\", \"parent_guid\", \"link_confidence\", \"source_plugin\", \"source_image\", \"native\", \"hostname\", \"pid\", \"ppid\", \"exe\", \"user\", \"command_line\")",
-    "INSERT INTO \"process\" (\"timestamp\", \"car_action\", \"guid\", \"link_confidence\", \"source_plugin\", \"source_image\", \"native\", \"hostname\", \"pid\", \"exe\") VALUES ('2024-05-01T10:00:00Z', 'create', 'G-P1', NULL, 'pslist', 'IMG-7', '{\"offset\": 4096}', 'WS01', 4, 'System')",
-    "INSERT INTO \"process\" (\"timestamp\", \"car_action\", \"guid\", \"parent_pid\", \"parent_guid\", \"link_confidence\", \"source_plugin\", \"native\", \"hostname\", \"pid\", \"ppid\", \"exe\", \"command_line\") VALUES ('2024-05-01T10:00:01Z', 'create', 'G-P2', 4, 'G-P1', 'definitive', 'pslist', '{\"offset\": 8192}', 'WS01', 100, 4, 'evil.exe', 'evil.exe /x')",
-    "INSERT INTO \"process\" (\"guid\", \"parent_pid\", \"parent_guid\", \"link_confidence\", \"source_plugin\", \"hostname\", \"pid\") VALUES ('G-P3', 4, 'G-P1', 'heuristic', 'psscan', 'WS01', 200)",
-    "INSERT INTO \"process\" (\"guid\", \"parent_guid\", \"link_confidence\", \"source_plugin\", \"hostname\", \"pid\") VALUES ('G-P4', '', 'definitive', 'pslist', 'WS01', 300)",
-    "INSERT INTO \"process\" (\"guid\", \"parent_guid\", \"link_confidence\", \"native\", \"hostname\", \"pid\") VALUES ('G-P5', 'G-P1', 'definitive', '{\"ParentProcessGuid\": \"already set\"}', 'WS01', 400)",
-    "CREATE TABLE \"module\" (event_id INTEGER PRIMARY KEY, \"timestamp\", \"car_action\", \"guid\", \"owning_pid\", \"owning_offset\", \"owning_guid\", \"parent_pid\", \"parent_guid\", \"link_confidence\", \"source_plugin\", \"source_image\", \"native\", \"hostname\", \"pid\", \"module_name\", \"image_path\")",
-    "INSERT INTO \"module\" (\"guid\", \"owning_pid\", \"owning_offset\", \"owning_guid\", \"link_confidence\", \"source_plugin\", \"hostname\", \"pid\", \"module_name\", \"image_path\") VALUES ('G-M1', 100, 8192, 'G-P2', 'definitive', 'dlllist', 'WS01', 100, 'x.dll', 'C:\\x.dll')",
-    "INSERT INTO \"module\" (\"guid\", \"owning_pid\", \"owning_guid\", \"link_confidence\", \"source_plugin\", \"hostname\") VALUES ('G-M2', 100, 'G-P2', 'heuristic', 'dlllist', 'WS01')",
-    "INSERT INTO \"module\" (\"guid\", \"owning_guid\", \"link_confidence\") VALUES ('G-M3', NULL, 'definitive')",
-    "INSERT INTO \"module\" (\"guid\", \"owning_guid\", \"link_confidence\") VALUES ('G-M4', '', 'definitive')",
-    "CREATE TABLE image_context (source_image TEXT, source_plugin TEXT, record TEXT)",
-    "INSERT INTO image_context VALUES ('IMG-7', 'cmdline', '{\"raw\": \"never translated\"}')"
+   "rows": [
+    "{\"table\": \"process\", \"row\": {\"event_id\": 1, \"timestamp\": \"2024-05-01T10:00:00Z\", \"car_action\": \"create\", \"guid\": \"G-P1\", \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": \"pslist\", \"source_image\": \"IMG-7\", \"native\": \"{\\\"offset\\\": 4096}\", \"hostname\": \"WS01\", \"pid\": 4, \"ppid\": null, \"exe\": \"System\", \"user\": null, \"command_line\": null}}",
+    "{\"table\": \"process\", \"row\": {\"event_id\": 2, \"timestamp\": \"2024-05-01T10:00:01Z\", \"car_action\": \"create\", \"guid\": \"G-P2\", \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": 4, \"parent_guid\": \"G-P1\", \"link_confidence\": \"definitive\", \"source_plugin\": \"pslist\", \"source_image\": null, \"native\": \"{\\\"offset\\\": 8192}\", \"hostname\": \"WS01\", \"pid\": 100, \"ppid\": 4, \"exe\": \"evil.exe\", \"user\": null, \"command_line\": \"evil.exe /x\"}}",
+    "{\"table\": \"process\", \"row\": {\"event_id\": 3, \"timestamp\": null, \"car_action\": null, \"guid\": \"G-P3\", \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": 4, \"parent_guid\": \"G-P1\", \"link_confidence\": \"heuristic\", \"source_plugin\": \"psscan\", \"source_image\": null, \"native\": null, \"hostname\": \"WS01\", \"pid\": 200, \"ppid\": null, \"exe\": null, \"user\": null, \"command_line\": null}}",
+    "{\"table\": \"process\", \"row\": {\"event_id\": 4, \"timestamp\": null, \"car_action\": null, \"guid\": \"G-P4\", \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": \"\", \"link_confidence\": \"definitive\", \"source_plugin\": \"pslist\", \"source_image\": null, \"native\": null, \"hostname\": \"WS01\", \"pid\": 300, \"ppid\": null, \"exe\": null, \"user\": null, \"command_line\": null}}",
+    "{\"table\": \"process\", \"row\": {\"event_id\": 5, \"timestamp\": null, \"car_action\": null, \"guid\": \"G-P5\", \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": \"G-P1\", \"link_confidence\": \"definitive\", \"source_plugin\": null, \"source_image\": null, \"native\": \"{\\\"ParentProcessGuid\\\": \\\"already set\\\"}\", \"hostname\": \"WS01\", \"pid\": 400, \"ppid\": null, \"exe\": null, \"user\": null, \"command_line\": null}}",
+    "{\"table\": \"module\", \"row\": {\"event_id\": 1, \"timestamp\": null, \"car_action\": null, \"guid\": \"G-M1\", \"owning_pid\": 100, \"owning_offset\": 8192, \"owning_guid\": \"G-P2\", \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": \"definitive\", \"source_plugin\": \"dlllist\", \"source_image\": null, \"native\": null, \"hostname\": \"WS01\", \"pid\": 100, \"module_name\": \"x.dll\", \"image_path\": \"C:\\\\x.dll\"}}",
+    "{\"table\": \"module\", \"row\": {\"event_id\": 2, \"timestamp\": null, \"car_action\": null, \"guid\": \"G-M2\", \"owning_pid\": 100, \"owning_offset\": null, \"owning_guid\": \"G-P2\", \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": \"heuristic\", \"source_plugin\": \"dlllist\", \"source_image\": null, \"native\": null, \"hostname\": \"WS01\", \"pid\": null, \"module_name\": null, \"image_path\": null}}",
+    "{\"table\": \"module\", \"row\": {\"event_id\": 3, \"timestamp\": null, \"car_action\": null, \"guid\": \"G-M3\", \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": \"definitive\", \"source_plugin\": null, \"source_image\": null, \"native\": null, \"hostname\": null, \"pid\": null, \"module_name\": null, \"image_path\": null}}",
+    "{\"table\": \"module\", \"row\": {\"event_id\": 4, \"timestamp\": null, \"car_action\": null, \"guid\": \"G-M4\", \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": \"\", \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": \"definitive\", \"source_plugin\": null, \"source_image\": null, \"native\": null, \"hostname\": null, \"pid\": null, \"module_name\": null, \"image_path\": null}}",
+    "{\"table\": \"image_context\", \"row\": {\"source_image\": \"IMG-7\", \"source_plugin\": \"cmdline\", \"record\": \"{\\\"raw\\\": \\\"never translated\\\"}\"}}"
    ],
    "events": [
     "{\"car_object\": \"process\", \"car_action\": \"create\", \"timestamp\": \"2024-05-01T10:00:00Z\", \"guid\": \"G-P1\", \"owning_pid\": null, \"owning_offset\": null, \"owning_guid_native\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_artefact\": \"memory/pslist\", \"source_host\": \"WS01\", \"_native\": {\"offset\": 4096}, \"hostname\": \"WS01\", \"pid\": 4, \"ppid\": null, \"exe\": \"System\", \"user\": null, \"command_line\": null}",
@@ -35,22 +32,21 @@
   {
    "name": "what native becomes",
    "image_name": null,
-   "sql": [
-    "CREATE TABLE \"module\" (event_id INTEGER PRIMARY KEY, \"timestamp\", \"car_action\", \"guid\", \"owning_pid\", \"owning_offset\", \"owning_guid\", \"parent_pid\", \"parent_guid\", \"link_confidence\", \"source_plugin\", \"source_image\", \"native\", \"hostname\", \"pid\", \"module_name\", \"image_path\")",
-    "INSERT INTO \"module\" (\"module_name\", \"native\") VALUES ('object', '{\"a\": 1, \"b\": [1.5, null, \"x\"]}')",
-    "INSERT INTO \"module\" (\"module_name\", \"native\") VALUES ('broken', '{\"a\": 1')",
-    "INSERT INTO \"module\" (\"module_name\", \"native\") VALUES ('null column', NULL)",
-    "INSERT INTO \"module\" (\"module_name\", \"native\") VALUES ('empty text', '')",
-    "INSERT INTO \"module\" (\"module_name\", \"native\") VALUES ('list', '[1, 2]')",
-    "INSERT INTO \"module\" (\"module_name\", \"native\") VALUES ('spaced', ' \t{\"spaced\": true}\n')",
-    "INSERT INTO \"module\" (\"module_name\", \"native\") VALUES ('integer column', 5)",
-    "INSERT INTO \"module\" (\"module_name\", \"native\") VALUES ('real column', 1.5)",
-    "INSERT INTO \"module\" (\"module_name\", \"native\") VALUES ('zero', 0)",
-    "INSERT INTO \"module\" (\"module_name\", \"native\") VALUES ('json string', '\"text\"')",
-    "INSERT INTO \"module\" (\"module_name\", \"native\") VALUES ('json null', 'null')",
-    "INSERT INTO \"module\" (\"module_name\", \"native\") VALUES ('json number', '42')",
-    "INSERT INTO \"module\" (\"module_name\", \"native\") VALUES ('duplicate keys', '{\"k\": 1, \"k\": 2}')",
-    "INSERT INTO \"module\" (\"module_name\", \"native\") VALUES ('unicode', '{\"caf\u00e9\": \"\ud83d\ude00\"}')"
+   "rows": [
+    "{\"table\": \"module\", \"row\": {\"event_id\": 1, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": \"{\\\"a\\\": 1, \\\"b\\\": [1.5, null, \\\"x\\\"]}\", \"hostname\": null, \"pid\": null, \"module_name\": \"object\", \"image_path\": null}}",
+    "{\"table\": \"module\", \"row\": {\"event_id\": 2, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": \"{\\\"a\\\": 1\", \"hostname\": null, \"pid\": null, \"module_name\": \"broken\", \"image_path\": null}}",
+    "{\"table\": \"module\", \"row\": {\"event_id\": 3, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": null, \"hostname\": null, \"pid\": null, \"module_name\": \"null column\", \"image_path\": null}}",
+    "{\"table\": \"module\", \"row\": {\"event_id\": 4, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": \"\", \"hostname\": null, \"pid\": null, \"module_name\": \"empty text\", \"image_path\": null}}",
+    "{\"table\": \"module\", \"row\": {\"event_id\": 5, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": \"[1, 2]\", \"hostname\": null, \"pid\": null, \"module_name\": \"list\", \"image_path\": null}}",
+    "{\"table\": \"module\", \"row\": {\"event_id\": 6, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": \" \\t{\\\"spaced\\\": true}\\n\", \"hostname\": null, \"pid\": null, \"module_name\": \"spaced\", \"image_path\": null}}",
+    "{\"table\": \"module\", \"row\": {\"event_id\": 7, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": 5, \"hostname\": null, \"pid\": null, \"module_name\": \"integer column\", \"image_path\": null}}",
+    "{\"table\": \"module\", \"row\": {\"event_id\": 8, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": 1.5, \"hostname\": null, \"pid\": null, \"module_name\": \"real column\", \"image_path\": null}}",
+    "{\"table\": \"module\", \"row\": {\"event_id\": 9, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": 0, \"hostname\": null, \"pid\": null, \"module_name\": \"zero\", \"image_path\": null}}",
+    "{\"table\": \"module\", \"row\": {\"event_id\": 10, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": \"\\\"text\\\"\", \"hostname\": null, \"pid\": null, \"module_name\": \"json string\", \"image_path\": null}}",
+    "{\"table\": \"module\", \"row\": {\"event_id\": 11, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": \"null\", \"hostname\": null, \"pid\": null, \"module_name\": \"json null\", \"image_path\": null}}",
+    "{\"table\": \"module\", \"row\": {\"event_id\": 12, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": \"42\", \"hostname\": null, \"pid\": null, \"module_name\": \"json number\", \"image_path\": null}}",
+    "{\"table\": \"module\", \"row\": {\"event_id\": 13, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": \"{\\\"k\\\": 1, \\\"k\\\": 2}\", \"hostname\": null, \"pid\": null, \"module_name\": \"duplicate keys\", \"image_path\": null}}",
+    "{\"table\": \"module\", \"row\": {\"event_id\": 14, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": \"{\\\"café\\\": \\\"😀\\\"}\", \"hostname\": null, \"pid\": null, \"module_name\": \"unicode\", \"image_path\": null}}"
    ],
    "events": [
     "{\"car_object\": \"module\", \"car_action\": null, \"timestamp\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid_native\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_artefact\": \"memory/unknown\", \"source_host\": \"IMG-7\", \"_native\": {\"a\": 1, \"b\": [1.5, null, \"x\"]}, \"hostname\": null, \"pid\": null, \"module_name\": \"object\", \"image_path\": null}",
@@ -72,14 +68,13 @@
   {
    "name": "the source artefact and the source host fall back",
    "image_name": null,
-   "sql": [
-    "CREATE TABLE \"driver\" (event_id INTEGER PRIMARY KEY, \"timestamp\", \"car_action\", \"guid\", \"owning_pid\", \"owning_offset\", \"owning_guid\", \"parent_pid\", \"parent_guid\", \"link_confidence\", \"source_plugin\", \"source_image\", \"native\", \"hostname\", \"driver_name\")",
-    "INSERT INTO \"driver\" (\"driver_name\", \"source_plugin\", \"hostname\") VALUES ('plugin and host', 'modules', 'WS01')",
-    "INSERT INTO \"driver\" (\"driver_name\") VALUES ('neither')",
-    "INSERT INTO \"driver\" (\"driver_name\", \"source_plugin\", \"hostname\") VALUES ('empty text', '', '')",
-    "INSERT INTO \"driver\" (\"driver_name\", \"source_plugin\", \"hostname\") VALUES ('zeros', 0, 0)",
-    "INSERT INTO \"driver\" (\"driver_name\", \"source_plugin\", \"hostname\") VALUES ('numbers', 5, 7)",
-    "INSERT INTO \"driver\" (\"driver_name\", \"source_plugin\", \"hostname\") VALUES ('real', 1.5, 2.5)"
+   "rows": [
+    "{\"table\": \"driver\", \"row\": {\"event_id\": 1, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": \"modules\", \"source_image\": null, \"native\": null, \"hostname\": \"WS01\", \"driver_name\": \"plugin and host\"}}",
+    "{\"table\": \"driver\", \"row\": {\"event_id\": 2, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": null, \"hostname\": null, \"driver_name\": \"neither\"}}",
+    "{\"table\": \"driver\", \"row\": {\"event_id\": 3, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": \"\", \"source_image\": null, \"native\": null, \"hostname\": \"\", \"driver_name\": \"empty text\"}}",
+    "{\"table\": \"driver\", \"row\": {\"event_id\": 4, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": 0, \"source_image\": null, \"native\": null, \"hostname\": 0, \"driver_name\": \"zeros\"}}",
+    "{\"table\": \"driver\", \"row\": {\"event_id\": 5, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": 5, \"source_image\": null, \"native\": null, \"hostname\": 7, \"driver_name\": \"numbers\"}}",
+    "{\"table\": \"driver\", \"row\": {\"event_id\": 6, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": 1.5, \"source_image\": null, \"native\": null, \"hostname\": 2.5, \"driver_name\": \"real\"}}"
    ],
    "events": [
     "{\"car_object\": \"driver\", \"car_action\": null, \"timestamp\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid_native\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_artefact\": \"memory/modules\", \"source_host\": \"WS01\", \"_native\": {}, \"hostname\": \"WS01\", \"driver_name\": \"plugin and host\"}",
@@ -93,22 +88,21 @@
   {
    "name": "user is folded to its canonical token",
    "image_name": null,
-   "sql": [
-    "CREATE TABLE \"process\" (event_id INTEGER PRIMARY KEY, \"timestamp\", \"car_action\", \"guid\", \"owning_pid\", \"owning_offset\", \"owning_guid\", \"parent_pid\", \"parent_guid\", \"link_confidence\", \"source_plugin\", \"source_image\", \"native\", \"hostname\", \"pid\", \"ppid\", \"exe\", \"user\", \"command_line\")",
-    "INSERT INTO \"process\" (\"pid\", \"user\") VALUES (0, 'Local System')",
-    "INSERT INTO \"process\" (\"pid\", \"user\") VALUES (1, 'NT AUTHORITY\\SYSTEM')",
-    "INSERT INTO \"process\" (\"pid\", \"user\") VALUES (2, 'LocalService')",
-    "INSERT INTO \"process\" (\"pid\", \"user\") VALUES (3, 'NetworkService')",
-    "INSERT INTO \"process\" (\"pid\", \"user\") VALUES (4, 'Local Service')",
-    "INSERT INTO \"process\" (\"pid\", \"user\") VALUES (5, 'CORP\\alice')",
-    "INSERT INTO \"process\" (\"pid\", \"user\") VALUES (6, 'alice')",
-    "INSERT INTO \"process\" (\"pid\", \"user\") VALUES (7, '')",
-    "INSERT INTO \"process\" (\"pid\", \"user\") VALUES (8, NULL)",
-    "INSERT INTO \"process\" (\"pid\", \"user\") VALUES (9, 'S-1-5-18')",
-    "INSERT INTO \"process\" (\"pid\", \"user\") VALUES (10, '  padded  ')",
-    "INSERT INTO \"process\" (\"pid\", \"user\") VALUES (11, 'BUILTIN\\Administrators')",
-    "INSERT INTO \"process\" (\"pid\", \"user\") VALUES (12, 5)",
-    "INSERT INTO \"process\" (\"pid\", \"user\") VALUES (13, 1.5)"
+   "rows": [
+    "{\"table\": \"process\", \"row\": {\"event_id\": 1, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": null, \"hostname\": null, \"pid\": 0, \"ppid\": null, \"exe\": null, \"user\": \"Local System\", \"command_line\": null}}",
+    "{\"table\": \"process\", \"row\": {\"event_id\": 2, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": null, \"hostname\": null, \"pid\": 1, \"ppid\": null, \"exe\": null, \"user\": \"NT AUTHORITY\\\\SYSTEM\", \"command_line\": null}}",
+    "{\"table\": \"process\", \"row\": {\"event_id\": 3, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": null, \"hostname\": null, \"pid\": 2, \"ppid\": null, \"exe\": null, \"user\": \"LocalService\", \"command_line\": null}}",
+    "{\"table\": \"process\", \"row\": {\"event_id\": 4, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": null, \"hostname\": null, \"pid\": 3, \"ppid\": null, \"exe\": null, \"user\": \"NetworkService\", \"command_line\": null}}",
+    "{\"table\": \"process\", \"row\": {\"event_id\": 5, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": null, \"hostname\": null, \"pid\": 4, \"ppid\": null, \"exe\": null, \"user\": \"Local Service\", \"command_line\": null}}",
+    "{\"table\": \"process\", \"row\": {\"event_id\": 6, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": null, \"hostname\": null, \"pid\": 5, \"ppid\": null, \"exe\": null, \"user\": \"CORP\\\\alice\", \"command_line\": null}}",
+    "{\"table\": \"process\", \"row\": {\"event_id\": 7, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": null, \"hostname\": null, \"pid\": 6, \"ppid\": null, \"exe\": null, \"user\": \"alice\", \"command_line\": null}}",
+    "{\"table\": \"process\", \"row\": {\"event_id\": 8, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": null, \"hostname\": null, \"pid\": 7, \"ppid\": null, \"exe\": null, \"user\": \"\", \"command_line\": null}}",
+    "{\"table\": \"process\", \"row\": {\"event_id\": 9, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": null, \"hostname\": null, \"pid\": 8, \"ppid\": null, \"exe\": null, \"user\": null, \"command_line\": null}}",
+    "{\"table\": \"process\", \"row\": {\"event_id\": 10, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": null, \"hostname\": null, \"pid\": 9, \"ppid\": null, \"exe\": null, \"user\": \"S-1-5-18\", \"command_line\": null}}",
+    "{\"table\": \"process\", \"row\": {\"event_id\": 11, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": null, \"hostname\": null, \"pid\": 10, \"ppid\": null, \"exe\": null, \"user\": \"  padded  \", \"command_line\": null}}",
+    "{\"table\": \"process\", \"row\": {\"event_id\": 12, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": null, \"hostname\": null, \"pid\": 11, \"ppid\": null, \"exe\": null, \"user\": \"BUILTIN\\\\Administrators\", \"command_line\": null}}",
+    "{\"table\": \"process\", \"row\": {\"event_id\": 13, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": null, \"hostname\": null, \"pid\": 12, \"ppid\": null, \"exe\": null, \"user\": 5, \"command_line\": null}}",
+    "{\"table\": \"process\", \"row\": {\"event_id\": 14, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": null, \"hostname\": null, \"pid\": 13, \"ppid\": null, \"exe\": null, \"user\": 1.5, \"command_line\": null}}"
    ],
    "events": [
     "{\"car_object\": \"process\", \"car_action\": null, \"timestamp\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid_native\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_artefact\": \"memory/unknown\", \"source_host\": \"IMG-7\", \"_native\": {}, \"hostname\": null, \"pid\": 0, \"ppid\": null, \"exe\": null, \"user\": \"SYSTEM\", \"command_line\": null}",
@@ -130,12 +124,11 @@
   {
    "name": "values keep the type SQLite stored",
    "image_name": null,
-   "sql": [
-    "CREATE TABLE \"file\" (event_id INTEGER PRIMARY KEY, \"timestamp\" TIMESTAMP, \"car_action\", \"source_plugin\", \"source_image\", \"native\", \"source_host\", \"created\" DATETIME, \"day\" DATE, \"count\" INTEGER, \"ratio\" REAL, \"label\" TEXT, \"anything\")",
-    "INSERT INTO \"file\" (\"timestamp\", \"car_action\", \"source_image\", \"source_host\", \"created\", \"day\", \"count\", \"ratio\", \"label\", \"anything\") VALUES ('2020-01-01 00:00:00', 'create', 'dropped', 'set by a column', '2020-01-02T03:04:05Z', '2020-01-03', 9223372036854775807, 1.0, 'caf\u00e9 \ud83d\ude00', '007')",
-    "INSERT INTO \"file\" (\"timestamp\", \"created\", \"day\", \"count\", \"ratio\", \"label\", \"anything\") VALUES ('not a time', '2020-01-02 03:04:05.123456', '03/01/2020', -1, 1e+300, '', 0)",
-    "INSERT INTO \"file\" (\"count\", \"ratio\", \"label\", \"anything\") VALUES (0, 0.1, '''quoted'' \"double\" back\\slash', -0.5)",
-    "INSERT INTO \"file\" (\"count\", \"ratio\", \"anything\") VALUES ('text in an integer column', 'text', NULL)"
+   "rows": [
+    "{\"table\": \"file\", \"row\": {\"event_id\": 1, \"timestamp\": \"2020-01-01 00:00:00\", \"car_action\": \"create\", \"source_plugin\": null, \"source_image\": \"dropped\", \"native\": null, \"source_host\": \"set by a column\", \"created\": \"2020-01-02T03:04:05Z\", \"day\": \"2020-01-03\", \"count\": 9223372036854775807, \"ratio\": 1.0, \"label\": \"café 😀\", \"anything\": \"007\"}}",
+    "{\"table\": \"file\", \"row\": {\"event_id\": 2, \"timestamp\": \"not a time\", \"car_action\": null, \"source_plugin\": null, \"source_image\": null, \"native\": null, \"source_host\": null, \"created\": \"2020-01-02 03:04:05.123456\", \"day\": \"03/01/2020\", \"count\": -1, \"ratio\": 1e+300, \"label\": \"\", \"anything\": 0}}",
+    "{\"table\": \"file\", \"row\": {\"event_id\": 3, \"timestamp\": null, \"car_action\": null, \"source_plugin\": null, \"source_image\": null, \"native\": null, \"source_host\": null, \"created\": null, \"day\": null, \"count\": 0, \"ratio\": 0.1, \"label\": \"'quoted' \\\"double\\\" back\\\\slash\", \"anything\": -0.5}}",
+    "{\"table\": \"file\", \"row\": {\"event_id\": 4, \"timestamp\": null, \"car_action\": null, \"source_plugin\": null, \"source_image\": null, \"native\": null, \"source_host\": null, \"created\": null, \"day\": null, \"count\": \"text in an integer column\", \"ratio\": \"text\", \"label\": null, \"anything\": null}}"
    ],
    "events": [
     "{\"car_object\": \"file\", \"car_action\": \"create\", \"timestamp\": \"2020-01-01 00:00:00\", \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid_native\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_artefact\": \"memory/unknown\", \"source_host\": \"set by a column\", \"_native\": {}, \"created\": \"2020-01-02T03:04:05Z\", \"day\": \"2020-01-03\", \"count\": 9223372036854775807, \"ratio\": 1.0, \"label\": \"caf\\u00e9 \\ud83d\\ude00\", \"anything\": \"007\"}",
@@ -147,17 +140,13 @@
   {
    "name": "tables are read in the order they were created",
    "image_name": null,
-   "sql": [
-    "CREATE TABLE \"thread\" (event_id INTEGER PRIMARY KEY, \"timestamp\", \"car_action\", \"guid\", \"owning_pid\", \"owning_offset\", \"owning_guid\", \"parent_pid\", \"parent_guid\", \"link_confidence\", \"source_plugin\", \"source_image\", \"native\", \"tid\")",
-    "CREATE TABLE \"driver\" (event_id INTEGER PRIMARY KEY, \"timestamp\", \"car_action\", \"guid\", \"owning_pid\", \"owning_offset\", \"owning_guid\", \"parent_pid\", \"parent_guid\", \"link_confidence\", \"source_plugin\", \"source_image\", \"native\", \"driver_name\")",
-    "CREATE TABLE image_context (source_image TEXT, source_plugin TEXT, record TEXT)",
-    "INSERT INTO image_context VALUES ('IMG-7', 'cmdline', '{\"raw\": \"never translated\"}')",
-    "CREATE TABLE \"authentication\" (event_id INTEGER PRIMARY KEY, \"timestamp\", \"car_action\", \"guid\", \"owning_pid\", \"owning_offset\", \"owning_guid\", \"parent_pid\", \"parent_guid\", \"link_confidence\", \"source_plugin\", \"source_image\", \"native\", \"user\")",
-    "INSERT INTO \"authentication\" (\"user\") VALUES ('Local System')",
-    "INSERT INTO \"driver\" (\"driver_name\") VALUES ('d1')",
-    "INSERT INTO \"thread\" (\"tid\") VALUES (2)",
-    "INSERT INTO \"thread\" (\"tid\") VALUES (1)",
-    "INSERT INTO \"driver\" (\"driver_name\") VALUES ('d2')"
+   "rows": [
+    "{\"table\": \"thread\", \"row\": {\"event_id\": 1, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": null, \"tid\": 2}}",
+    "{\"table\": \"thread\", \"row\": {\"event_id\": 2, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": null, \"tid\": 1}}",
+    "{\"table\": \"driver\", \"row\": {\"event_id\": 1, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": null, \"driver_name\": \"d1\"}}",
+    "{\"table\": \"driver\", \"row\": {\"event_id\": 2, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": null, \"driver_name\": \"d2\"}}",
+    "{\"table\": \"image_context\", \"row\": {\"source_image\": \"IMG-7\", \"source_plugin\": \"cmdline\", \"record\": \"{\\\"raw\\\": \\\"never translated\\\"}\"}}",
+    "{\"table\": \"authentication\", \"row\": {\"event_id\": 1, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": null, \"user\": \"Local System\"}}"
    ],
    "events": [
     "{\"car_object\": \"thread\", \"car_action\": null, \"timestamp\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid_native\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_artefact\": \"memory/unknown\", \"source_host\": \"IMG-7\", \"_native\": {}, \"tid\": 2}",
@@ -170,10 +159,9 @@
   {
    "name": "the image name is used when given",
    "image_name": "IMG-GIVEN",
-   "sql": [
-    "CREATE TABLE \"driver\" (event_id INTEGER PRIMARY KEY, \"timestamp\", \"car_action\", \"guid\", \"owning_pid\", \"owning_offset\", \"owning_guid\", \"parent_pid\", \"parent_guid\", \"link_confidence\", \"source_plugin\", \"source_image\", \"native\", \"hostname\", \"driver_name\")",
-    "INSERT INTO \"driver\" (\"driver_name\") VALUES ('no host')",
-    "INSERT INTO \"driver\" (\"driver_name\", \"hostname\") VALUES ('own host', 'WS09')"
+   "rows": [
+    "{\"table\": \"driver\", \"row\": {\"event_id\": 1, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": null, \"hostname\": null, \"driver_name\": \"no host\"}}",
+    "{\"table\": \"driver\", \"row\": {\"event_id\": 2, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": null, \"hostname\": \"WS09\", \"driver_name\": \"own host\"}}"
    ],
    "events": [
     "{\"car_object\": \"driver\", \"car_action\": null, \"timestamp\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid_native\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_artefact\": \"memory/unknown\", \"source_host\": \"IMG-GIVEN\", \"_native\": {}, \"hostname\": null, \"driver_name\": \"no host\"}",
@@ -183,9 +171,8 @@
   {
    "name": "a table that is not a CAR object is still read",
    "image_name": null,
-   "sql": [
-    "CREATE TABLE \"not_car\" (event_id INTEGER PRIMARY KEY, \"timestamp\", \"car_action\", \"guid\", \"owning_pid\", \"owning_offset\", \"owning_guid\", \"parent_pid\", \"parent_guid\", \"link_confidence\", \"source_plugin\", \"source_image\", \"native\", \"x\")",
-    "INSERT INTO \"not_car\" (\"x\") VALUES (1)"
+   "rows": [
+    "{\"table\": \"not_car\", \"row\": {\"event_id\": 1, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_plugin\": null, \"source_image\": null, \"native\": null, \"x\": 1}}"
    ],
    "events": [
     "{\"car_object\": \"not_car\", \"car_action\": null, \"timestamp\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid_native\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_artefact\": \"memory/unknown\", \"source_host\": \"IMG-7\", \"_native\": {}, \"x\": 1}"
@@ -194,17 +181,16 @@
   {
    "name": "a database with no tables",
    "image_name": null,
-   "sql": [],
+   "rows": [],
    "events": []
   },
   {
    "name": "each value has the kind of its column",
    "image_name": null,
-   "sql": [
-    "CREATE TABLE \"module\" (event_id INTEGER PRIMARY KEY, \"owning_pid\", \"native\", \"base_address\", \"pid\", \"signature_valid\")",
-    "INSERT INTO \"module\" (\"owning_pid\", \"base_address\", \"pid\", \"signature_valid\") VALUES (4, 140695483154432, 4, 1)",
-    "INSERT INTO \"module\" (\"base_address\", \"pid\", \"signature_valid\") VALUES ('18446735277684027392', '0x64', 0)",
-    "INSERT INTO \"module\" (\"native\", \"pid\", \"signature_valid\") VALUES ('{\"Hidden\": true}', 'N/A', 'Valid')"
+   "rows": [
+    "{\"table\": \"module\", \"row\": {\"event_id\": 1, \"owning_pid\": 4, \"native\": null, \"base_address\": 140695483154432, \"pid\": 4, \"signature_valid\": 1}}",
+    "{\"table\": \"module\", \"row\": {\"event_id\": 2, \"owning_pid\": null, \"native\": null, \"base_address\": \"18446735277684027392\", \"pid\": \"0x64\", \"signature_valid\": 0}}",
+    "{\"table\": \"module\", \"row\": {\"event_id\": 3, \"owning_pid\": null, \"native\": \"{\\\"Hidden\\\": true}\", \"base_address\": null, \"pid\": \"N/A\", \"signature_valid\": \"Valid\"}}"
    ],
    "events": [
     "{\"car_object\": \"module\", \"car_action\": null, \"timestamp\": null, \"guid\": null, \"owning_pid\": 4, \"owning_offset\": null, \"owning_guid_native\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": null, \"link_confidence\": null, \"source_artefact\": \"memory/unknown\", \"source_host\": \"IMG-7\", \"_native\": {}, \"base_address\": \"140695483154432\", \"pid\": 4, \"signature_valid\": true}",
@@ -216,9 +202,8 @@
  "error_cases": [
   {
    "name": "a definitive parent link with a native that is not an object",
-   "sql": [
-    "CREATE TABLE \"process\" (event_id INTEGER PRIMARY KEY, \"timestamp\", \"car_action\", \"guid\", \"owning_pid\", \"owning_offset\", \"owning_guid\", \"parent_pid\", \"parent_guid\", \"link_confidence\", \"source_plugin\", \"source_image\", \"native\", \"pid\")",
-    "INSERT INTO \"process\" (\"pid\", \"parent_guid\", \"link_confidence\", \"native\") VALUES (1, 'G-P1', 'definitive', '[1, 2]')"
+   "rows": [
+    "{\"table\": \"process\", \"row\": {\"event_id\": 1, \"timestamp\": null, \"car_action\": null, \"guid\": null, \"owning_pid\": null, \"owning_offset\": null, \"owning_guid\": null, \"parent_pid\": null, \"parent_guid\": \"G-P1\", \"link_confidence\": \"definitive\", \"source_plugin\": null, \"source_image\": null, \"native\": \"[1, 2]\", \"pid\": 1}}"
    ],
    "raises": "AttributeError"
   }

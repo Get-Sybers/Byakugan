@@ -8,6 +8,7 @@ import subprocess
 import sys
 
 from SSOT.utils.generator import conform
+from SSOT.utils.stix_export.exchange.objects import EVIDENCE_EXTENSION_VERSION
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -61,9 +62,10 @@ def test_an_id_scope_under_no_namespace_is_found(tmp_path, monkeypatch):
     shutil.copytree(conform.SCHEMA_DIR, fake)
     path = fake / "identity" / "object-ids.yaml"
     text = path.read_text(encoding="utf-8")
-    assert text.count("    namespace: CATALOGUE_NS\n") == 1 and text.count('schema_version: "7.0.0"') == 1
+    version = f'schema_version: "{EVIDENCE_EXTENSION_VERSION}"'
+    assert text.count("    namespace: CATALOGUE_NS\n") == 1 and text.count(version) == 1
     path.write_text(text.replace("    namespace: CATALOGUE_NS\n", "    namespace: OTHER_NS\n")
-                    .replace('schema_version: "7.0.0"', 'schema_version: "6.0.0"'), encoding="utf-8")
+                    .replace(version, 'schema_version: "6.0.0"'), encoding="utf-8")
     monkeypatch.setattr(conform, "SCHEMA_DIR", str(fake))
     assert [f.path for f in conform._RULES["identity-object-ids"]()] == ["scopes.catalogue.namespace"]     # noqa: SLF001
     # one version for the evidence extension, its schema and these scopes

@@ -7,10 +7,10 @@ assembled. This folder holds the tools that work on it.
 
 | file | what it does | how it is used |
 | --- | --- | --- |
-| `build.py` | **the schema's build**: reads the LinkML schema (`SSOT/model/byakugan.yaml`) and the one hand-written file beside it (`SSOT/model/projection/elasticsearch.yml`), checks them against its own rules and the annotation vocabulary, and writes what is generated from them: the Go engine's model (`go/internal/carmodel/car_model.json`, and `go/carmodel/`), the loader's projection (`elastic/loader/car_projection.json`), the Go and Python types, the templates (`elastic/elasticsearch/`) and the Kibana space (`elastic/kibana/`). Needs LinkML and gofmt, a development dependency; nothing that runs in the image imports it | `python -m SSOT.utils.generator.build` (`--check` verifies without writing; part of `make drift` and CI) |
+| `build.py` | **the schema's build**: reads the LinkML schema (`SSOT/model/byakugan.yaml`) and the one hand-written file beside it (`SSOT/model/projection/elasticsearch.yml`), checks them against its own rules and the annotation vocabulary, and writes what is generated from them: the Go engine's model (`go/internal/carmodel/car_model.json`), the loader's projection (`elastic/loader/car_projection.json`), the Go and Python types, the templates (`elastic/elasticsearch/`) and the Kibana space (`elastic/kibana/`). Needs LinkML and gofmt, a development dependency; nothing that runs in the image imports it | `python -m SSOT.utils.generator.build` (`--check` verifies without writing; part of `make drift` and CI) |
 | `elastic_templates.py` | the build's emitter for Elasticsearch: the 17 component templates, the 16 index templates and the lookup index's, from the projection. It decides no home and no type, and reads no file | imported by `build.py` |
 | `kibana_space.py` | the build's emitter for Kibana: the Byakugan space, its data view and the CAR timeline | imported by `build.py` |
-| `row_types.py` | the build's emitter for types, by LinkML's own generators: the Go structs (`go/carmodel/types.go`), the Pydantic models (`elastic/loader/car_models.py`), and the fixtures as JSON for the Go module's test. Needs gofmt | imported by `build.py` |
+| `row_types.py` | the build's emitter for types, by LinkML's own generators: the Go structs (`go/carmodel/types.go`), the Pydantic models (`elastic/loader/car_models.py`), and the fixtures as JSON for that package's test. Needs gofmt | imported by `build.py` |
 | `shapes.py` | holds a file of the model that is data to the LinkML schema beside it, with LinkML's own validator | imported by `rule_files.py`, `identity_files.py` and `layer_files.py` |
 | `layer_files.py` | holds the artefact classes, the evidence rules and the parser profiles (`SSOT/model/schema/`) to the schema and to the names the model has, and gives the Go engine its routing table: which maps read a file (`go/internal/authoring/parsers.json`) | imported by `build.py` |
 | `layers.py` | holds the same lists and the maps together, and writes a page for each of the model's first three layers (`docs/ingest-sources/`) | `python -m SSOT.utils.generator.layers` (`--check` verifies without writing) |
@@ -70,9 +70,9 @@ asks the engine's binary for the content entities, the analytics and the
 behaviour hits. It owns the STIX id recipe (`STIX_NS`, `CAR_NS`,
 `canonical_json`), which the engine's row identities hang one level under.
 
-`exchange/extension/dxdfir-extension.schema.json` carries a published
-address in its `$id`, which still names `main/byakugan/exchange/extension/`,
-as does `EXTENSION_SCHEMA_URL` in `exchange/objects.py`. Neither was changed.
+`exchange/extension/dxdfir-extension.schema.json` is published: every STIX bundle
+carries its address, which is also its `$id`. It names a release, so the file can
+move here without breaking a bundle (`exchange/objects.py`).
 
 ## `tree.py`
 
@@ -82,6 +82,7 @@ they read them. The Elastic loader and the STIX export use it, and so does
 
 | what | where it comes from |
 | --- | --- |
+| the version of this checkout: `version()` | `pyproject.toml` |
 | the CAR model: `objects()`, `object_fields()`, `actions()`, `header()` | the model generated from the schema, as the engine embeds it (`go/internal/carmodel/car_model.json`) |
 | the columns of the relationship, inferred-node and content-node rows: `rows()` | the same generated model (`car_model.json`, `rows`) |
 | the projection to ECS, whole (`projection()`), or of the header, of each object and of those rows: `projection_header()`, `projection_objects()`, `projection_rows()` | generated from the schema (`elastic/loader/car_projection.json`) |
@@ -149,17 +150,13 @@ The tools import each other the same way: relatively inside one folder
 (`from ..stix_export.stix import CATALOGUE_NS`), and by full name from the
 loader (`from SSOT.utils import tree`).
 
-Two things do not follow the files:
+One thing does not follow the files:
 
 - **`SSOT/utils/import/`** cannot be named in an `import` statement, because
   `import` is a Python keyword. The OpenCTI import's two modules are therefore
   linked into the exchange package (`stix_export/exchange/cti/indicators.py`,
   `stix_export/exchange/opencti.py`), which is where they are imported from.
   The Sigma rule reader is run by its path.
-- **The published address of the extension schema** names the path the schema
-  had: `.../main/byakugan/exchange/extension/dxdfir-extension.schema.json`. It
-  is written into every STIX bundle, so it stays as published until what
-  replaces it is decided (`docs/restructure-handover.md`, open decisions).
 
 The `byakugan` command itself is the Go binary (`go/bin/byakugan`). It starts
 the loader and the STIX tools as `$BYAKUGAN_PYTHON -m <module>`.

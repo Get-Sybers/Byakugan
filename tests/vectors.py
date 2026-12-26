@@ -16,7 +16,7 @@ import sqlite3
 from SSOT.utils.generator import l1physical_ddl
 
 _GO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "go"))
-_PACKAGE = {"anamnesis": "anamnesis", "fold": os.path.join("internal", "enrich")}
+_PACKAGE = {"fold": os.path.join("internal", "enrich")}
 
 MACHINE = "8b9b9f31-6016-4b10-83ef-324b62a37898"    # the machine id the registry cases share
 
@@ -26,6 +26,13 @@ def load(name: str) -> dict:
     package = _PACKAGE.get(name, os.path.join("internal", name))
     with open(os.path.join(_GO, package, "testdata", name + "_vectors.json"), encoding="utf-8") as fh:
         return json.load(fh)
+
+
+def car_dbs() -> dict[str, dict]:
+    """The cases of the car.db reader, by name: the statements that make each file, and its rows
+    (go/anamnesis/testdata/rows.json). What the engine makes of the rows is `load("anamnesis")`."""
+    with open(os.path.join(_GO, "anamnesis", "testdata", "rows.json"), encoding="utf-8") as fh:
+        return {case["name"]: case for case in json.load(fh)["cases"]}
 
 
 def anamnesis_db(root: str, case: dict) -> str:

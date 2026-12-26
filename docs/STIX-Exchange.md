@@ -78,8 +78,11 @@ bundle and whose JSON schema is
 
 Bump `EXTENSION_VERSION` and `EXTENSION_MODIFIED` in
 [`objects.py`](../SSOT/utils/stix_export/exchange/objects.py) together when the schema
-changes; `EXTENSION_MODIFIED` alone when only the definition's metadata moved
-(as when the schema/doc locations moved into this repository).
+changes; `EXTENSION_MODIFIED` alone when only the definition's metadata moved.
+The definition names its schema and this page in a release (`v0.3.0`), not on
+`main`: a bundle keeps the addresses for good, and a file on a branch moves. When
+the schema changes, both name the next release
+([contract v8](../SSOT/model/stix/changelog/v8.md)).
 
 ## Markings (BP §3.5)
 

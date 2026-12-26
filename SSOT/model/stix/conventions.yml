@@ -8,7 +8,7 @@
 
 contract:
   name: car-stix-projection
-  version: 7                       # bump on any change to an id recipe or a target property
+  version: 8                       # bump on any change to an id recipe or a target property
                                    # 2: the row identity's forms (the spindle uuid5 + native.spindle_*),
                                    #    the fold's native keys (contributions / contributed_by)
                                    # 3: the behaviour layer — attack-pattern / indicator / indicates
@@ -35,6 +35,9 @@ contract:
                                    #    references); schema set 7.0.0. No id moves — `modified`
                                    #    stamps and the evidence extension's version move. See
                                    #    SSOT/model/stix/changelog/v7.md.
+                                   # 8: the addresses in both extension-definitions name a release,
+                                   #    not the branch `main`, on which their files had moved; schema
+                                   #    set 8.0.0. No id moves. See SSOT/model/stix/changelog/v8.md.
   stix_version: '2.1'
   engine: SSOT/utils/stix_export/stix.py
   validated_by: SSOT/utils/stix_validator/validate.py

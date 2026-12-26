@@ -238,7 +238,7 @@ def test_the_generated_files_are_the_ones_the_schema_gives():
         with open(os.path.join(_REPO, rel), encoding="utf-8") as fh:
             assert fh.read() == text, f"{rel}: run python -m SSOT.utils.generator.build"
     files = build.outputs(_model())
-    assert {os.path.relpath(tree.GO_MODEL, _REPO), build.GO_SHARED_MODEL, os.path.relpath(tree.PROJECTION, _REPO)} < set(files)
+    assert {os.path.relpath(tree.GO_MODEL, _REPO), os.path.relpath(tree.PROJECTION, _REPO)} < set(files)
     # the loader's projection, models and row check, a component template for the header, each object
     # and each other row, an index template for each stream, the lookup index's, and the Kibana space
     kinds = [rel.split(os.sep)[-2] for rel in files if rel.startswith("elastic" + os.sep)]
@@ -255,14 +255,13 @@ def test_a_file_nothing_generates_is_found(tmp_path):
     assert build.strays(files, str(tmp_path)) == [left]
 
 
-def test_the_shared_go_module_has_the_model_the_engine_embeds():
-    """go/carmodel is the Go module other repositories import (Anamnesis does).
-    Its model is the same generated file, and it says which schema it is of."""
-    with open(os.path.join(_REPO, build.GO_SHARED_MODEL), encoding="utf-8") as fh:
-        shared = fh.read()
+def test_the_model_of_the_go_module_says_which_schema_it_is_of():
+    """The engine embeds it, and gives it to the programs that import go/carmodel (Anamnesis does)."""
     with open(tree.GO_MODEL, encoding="utf-8") as fh:
-        assert shared == fh.read()
-    assert json.loads(shared)["version"] == str(_model().view.schema.version)
+        assert json.load(fh)["version"] == str(_model().view.schema.version)
+    # written once: no other file of the module holds the model
+    held = subprocess.run(["git", "-C", _REPO, "ls-files", "--", "go/**/car_model.json"], capture_output=True, text=True, check=True).stdout
+    assert held.split() == [os.path.relpath(tree.GO_MODEL, _REPO).replace(os.sep, "/")]
 
 
 def test_the_schema_holds_the_pinned_upstream_model():
@@ -299,7 +298,7 @@ def _typed(cname: str, row: dict):
 def test_the_python_models_hold_the_fixtures():
     """Every valid row goes into its generated model and comes back the same;
     every invalid one is refused. The Go types have the same test, in their own
-    module (go/carmodel/types_test.go)."""
+    package (go/carmodel/types_test.go)."""
     for name, row in _fixtures("valid"):
         back = _typed(_model().fixture_class(name, row), row).model_dump(exclude_none=True)
         assert back == {c: v for c, v in row.items() if v is not None and c != "car_object"}, name

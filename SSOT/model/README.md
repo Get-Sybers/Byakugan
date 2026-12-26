@@ -24,9 +24,8 @@ python -m SSOT.utils.generator.build --check    # fail if one differs, or the sc
 
 | generated file | who uses it |
 | --- | --- |
-| `go/internal/carmodel/car_model.json` | the Go engine embeds it: the header, each object's fields and actions, and the columns of the relationship, inferred-node and content-node rows. The Python tools read the same file |
-| `go/carmodel/car_model.json` | the same model, in the Go module that programs outside this repository import at a pinned version (`github.com/Get-Sybers/Byakugan/go/carmodel`). Anamnesis does, instead of keeping a copy |
-| `go/carmodel/types.go` | Go types in the same module, for a program that handles rows: a struct for each class, and constants for each closed set (`ProcessActionCreate`). The fixtures go with it (`testdata/fixtures.json`), for the module's own test |
+| `go/internal/carmodel/car_model.json` | the Go engine embeds it: the header, each object's fields and actions, and the columns of the relationship, inferred-node and content-node rows. The Python tools read the same file. A Go program outside this repository has it from the package `github.com/Get-Sybers/Byakugan/go/carmodel`, at the version of the engine's module that it pins. Anamnesis does, instead of keeping a copy |
+| `go/carmodel/types.go` | Go types in that package, for a program that handles rows: a struct for each class, and constants for each closed set (`ProcessActionCreate`). The fixtures go with it (`testdata/fixtures.json`), for the package's own test |
 | `elastic/loader/car_models.py` | Python types: a [Pydantic](https://docs.pydantic.dev/) model for each class. Needs pydantic, which nothing that runs in the image does |
 | `elastic/loader/car_rows.schema.json` | the Elastic loader checks every row against it: the columns of its class, each of its kind, and no other. A row that does not conform is loaded all the same, and counted in the load's report |
 | `elastic/loader/car_projection.json` | the Elastic loader projects rows by it: the header, each object, the relationship, inferred-node and content-node rows, and the row of the lookup index |

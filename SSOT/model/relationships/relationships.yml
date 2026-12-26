@@ -10,7 +10,7 @@
 inheritance:
   # an event linked to its owning process (a module, a flow, a file, or the
   # process's own end or access) may inherit this context. Anamnesis inherits by
-  # the same list, from the Go module generated here (go/carmodel):
+  # the same list, from the Go package that gives the model out (go/carmodel):
   from_owning_process:
     - exe
     - image_path

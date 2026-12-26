@@ -47,8 +47,7 @@ and both carry `created_by_ref` → their producer identity.
   indicator / sighting / relationship — the closed set in
   `exchange/extension/dxdfir-extension.schema.json`.
   Its id is `extension-definition--uuid5(DX_NAMESPACE,
-  'extension-definition|dxdfir')`; its `$id` URL and `DX_NAMESPACE` are wire
-  constants.
+  'extension-definition|dxdfir')`; `DX_NAMESPACE` is a wire constant.
 - **`dxdfir-evidence`** — the CAR evidence extension (`extension_types:
   ["toplevel-property-extension", "new-sco", "new-sdo"]`). Its
   `extension_properties` list declares every `x_car_*` top-level property —
@@ -57,9 +56,14 @@ and both carry `created_by_ref` → their producer identity.
   `x-car-thread` and `x-car-record` (new-SCO) and `x-car-inferred-node`
   (new-SDO). Its id is `extension-definition--uuid5(DX_NAMESPACE,
   'extension-definition|dxdfir-evidence')`; its definition carries a
-  description and an external reference to this contract; its `schema` URL
-  is the raw `github.com/Get-Sybers` path of
-  `SSOT/model/schema/extensions/dxdfir-evidence.schema.json`.
+  description and an external reference to this contract; its `schema` is the
+  address of `SSOT/model/schema/extensions/dxdfir-evidence.schema.json`.
+
+Both definitions name files of this repository, and a bundle keeps those
+addresses for good. So each names a **release** that has the file, never a branch,
+where files move ([v8](changelog/v8.md)). When a file changes, its address names
+the next release (`exchange/objects.py`), and
+`tests/test_published_addresses.py` holds every address to its file.
 
 Where the spec predefines an SCO extension, the predefined extension is the
 home: `http` rides `network-traffic` + `http-request-ext`, `socket` rides

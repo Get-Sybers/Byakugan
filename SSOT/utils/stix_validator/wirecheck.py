@@ -37,7 +37,6 @@ from ..generator.conform import Finding, SCHEMA_DIR
 
 WIRE_DIR = os.path.join(SCHEMA_DIR, "wire")
 VENDOR_DIR = os.path.join(SCHEMA_DIR, "vendor", "oasis")
-_GITHUB_RAW = "https://raw.githubusercontent.com/Get-Sybers/Byakugan/main/model/schema/"
 
 # The four TLP marking-definition singletons (STIX 2.1 §7.2.1.4) — the only
 # marking refs byakugan itself emits; anything else is third-party (F14).
@@ -50,9 +49,10 @@ TLP_IDS = frozenset({
 
 
 # --------------------------------------------------------------------------- #
-# the composed validator: every schema under SSOT/model/schema is registered under
-# its GitHub raw URI; every vendored OASIS file ALSO under its upstream $id,
-# so the vendored files' own relative $refs resolve byte-verbatim.
+# the composed validator: every schema under SSOT/model/schema is registered where
+# the wire schemas' own addresses ($id) put it, so their relative $refs resolve;
+# every vendored OASIS file ALSO under its upstream $id, so the vendored files'
+# own relative $refs resolve byte-verbatim.
 # --------------------------------------------------------------------------- #
 _validators: dict | None = None
 
@@ -65,6 +65,11 @@ def _load_validators() -> dict:
     from referencing import Registry, Resource
     from referencing.jsonschema import DRAFT202012
 
+    objects_schema = json.load(open(os.path.join(WIRE_DIR, "objects.schema.json"),
+                                    encoding="utf-8"))
+    bundle_schema = json.load(open(os.path.join(WIRE_DIR, "bundle.schema.json"),
+                                   encoding="utf-8"))
+    root = objects_schema["$id"].removesuffix("wire/objects.schema.json")
     resources = []
     for base, _dirs, names in os.walk(SCHEMA_DIR):
         for name in sorted(names):
@@ -74,26 +79,22 @@ def _load_validators() -> dict:
             doc = json.load(open(path, encoding="utf-8"))
             rel = os.path.relpath(path, SCHEMA_DIR).replace(os.sep, "/")
             res = Resource.from_contents(doc, default_specification=DRAFT202012)
-            resources.append((_GITHUB_RAW + rel, res))
+            resources.append((root + rel, res))
             if doc.get("$id"):
                 resources.append((doc["$id"], res))
     registry = Registry().with_resources(resources)  # exposed below: the one
     #            resolution surface every SSOT/model/schema consumer builds on
-    objects_schema = json.load(open(os.path.join(WIRE_DIR, "objects.schema.json"),
-                                    encoding="utf-8"))
-    bundle_schema = json.load(open(os.path.join(WIRE_DIR, "bundle.schema.json"),
-                                   encoding="utf-8"))
     _validators = {
         "registry": registry,
         "types": frozenset(objects_schema["properties"]["type"]["enum"]),
         "x_props": frozenset(k for k in objects_schema["$defs"]["overlay"]["properties"]
                              if k.startswith("x_car_")),
         "member": jsonschema.Draft202012Validator(
-            {"$ref": _GITHUB_RAW + "wire/objects.schema.json"}, registry=registry),
+            {"$ref": objects_schema["$id"]}, registry=registry),
         # the whole-bundle validator (consumers' entry point; wirecheck itself
         # walks members so findings carry object ids)
         "bundle": jsonschema.Draft202012Validator(
-            {"$ref": _GITHUB_RAW + "wire/bundle.schema.json"}, registry=registry),
+            {"$ref": bundle_schema["$id"]}, registry=registry),
     }
     return _validators
 

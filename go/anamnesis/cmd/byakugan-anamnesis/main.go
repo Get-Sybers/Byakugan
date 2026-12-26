@@ -1,10 +1,11 @@
-// byakugan-anamnesis reads an Anamnesis car.db and prints its events, one per
-// line, in the encoding the engine's stages hand each other:
+// byakugan-anamnesis reads an Anamnesis car.db and prints its rows, one line
+// of JSON each, as they are stored:
 //
-//	byakugan-anamnesis --in car.db [--image NAME]
+//	byakugan-anamnesis --in car.db [--skip TABLE,TABLE]
 //
-// It is a separate binary because reading car.db needs SQLite, and the engine
-// module has no dependencies.
+// The engine starts it and makes events of what it prints
+// (`byakugan-parse anamnesis` prints those). It is a binary of its own because
+// reading car.db needs SQLite, and the engine's module has no dependencies.
 package main
 
 import (
@@ -12,9 +13,9 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/Get-Sybers/Byakugan/go/anamnesis"
-	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
 )
 
 func main() {
@@ -24,7 +25,7 @@ func main() {
 func run(args []string) int {
 	fs := flag.NewFlagSet("byakugan-anamnesis", flag.ContinueOnError)
 	in := fs.String("in", "", "the car.db to read (required)")
-	image := fs.String("image", "", "source host of a row that names none (default: the directory holding car.db)")
+	skip := fs.String("skip", "", "tables to leave out, separated by commas")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
@@ -32,22 +33,12 @@ func run(args []string) int {
 		fmt.Fprintln(os.Stderr, "byakugan-anamnesis: --in is required")
 		return 2
 	}
-	events, err := anamnesis.Load(*in, *image)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "byakugan-anamnesis: %v\n", err)
-		return 1
-	}
 	out := bufio.NewWriterSize(os.Stdout, 1<<20)
-	for _, ev := range events {
-		line, err := pyjson.Dumps(ev)
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "byakugan-anamnesis: %v\n", err)
-			return 1
-		}
-		_, _ = out.WriteString(line)
-		_ = out.WriteByte('\n')
+	err := anamnesis.WriteRows(out, *in, strings.Split(*skip, ",")...)
+	if ferr := out.Flush(); err == nil {
+		err = ferr
 	}
-	if err := out.Flush(); err != nil {
+	if err != nil {
 		fmt.Fprintf(os.Stderr, "byakugan-anamnesis: %v\n", err)
 		return 1
 	}
