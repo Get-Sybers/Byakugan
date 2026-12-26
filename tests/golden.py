@@ -16,14 +16,20 @@ import hashlib
 import json
 import os
 
+from SSOT.utils import tree as checkout
+
 _DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "golden")
 RECORDING = os.environ.get("BYAKUGAN_RECORD_GOLDEN") == "1"
+# a source's manifest says which version made it; the record was made when that was 0.1.0, and a release
+# moves nothing else
+_MADE_BY, _RECORDED = (f"\nsensor_version: {v}\n".encode() for v in (checkout.version(), "0.1.0"))
 
 
 def digest(data: bytes | str) -> str:
     """A file or a long output, as the record holds it."""
     if isinstance(data, str):
         data = data.encode("utf-8")
+    data = data.replace(_MADE_BY, _RECORDED)
     return f"{data.count(10)} lines, sha256 {hashlib.sha256(data).hexdigest()}"
 
 

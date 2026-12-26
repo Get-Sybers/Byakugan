@@ -12,12 +12,12 @@ import subprocess
 
 import pytest
 
+from SSOT.utils import tree
 from SSOT.utils.generator.schema_gen import SCHEMA_DIR
 from SSOT.utils.stix_export.exchange import export, objects
 from go_engine import _REPO
 
-with open(os.path.join(_REPO, "pyproject.toml"), encoding="utf-8") as _fh:
-    THIS_RELEASE = "v" + re.search(r'(?m)^version = "(.+)"$', _fh.read()).group(1)
+THIS_RELEASE = f"v{tree.version()}"
 _OURS = re.compile(r"https://(?:raw\.githubusercontent|github)\.com/Get-Sybers/Byakugan/(?:blob/|raw/|tree/)?([^/]+)/(.+)", re.I)
 _PRODUCER = "identity--00000000-0000-5000-8000-000000000000"
 

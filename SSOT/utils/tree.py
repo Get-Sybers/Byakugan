@@ -39,6 +39,14 @@ PROJECTION = os.path.join(REPO, "elastic", "loader", "car_projection.json")
 PARSE_BIN_ENV = "BYAKUGAN_PARSE_BIN"
 
 
+@functools.lru_cache(maxsize=None)
+def version() -> str:
+    """The version of this checkout, written in pyproject.toml. Not that of the installed package: an
+    editable install keeps the number it was installed with."""
+    with open(os.path.join(REPO, "pyproject.toml"), encoding="utf-8") as fh:
+        return re.search(r'(?m)^version = "(.+)"$', fh.read()).group(1)
+
+
 # --------------------------------------------------------------------------- #
 # the published model
 # --------------------------------------------------------------------------- #

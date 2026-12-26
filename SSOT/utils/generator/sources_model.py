@@ -269,18 +269,6 @@ def identity_block(artefact_key: str) -> dict:
 
 # --- CAR sensor document ----------------------------------------------------
 
-def _version() -> str:
-    try:
-        from importlib.metadata import PackageNotFoundError, version
-        try:
-            return version("byakugan")
-        except PackageNotFoundError:
-            pass
-    except Exception:  # noqa: BLE001
-        pass
-    return "0.1.0"
-
-
 def build_source_doc(artefact_key: str) -> dict:
     """One artefact key -> a CAR-schema sensor document (a plain dict ready to
     dump as YAML). Deterministic: objects/actions/fields are sorted, so the same
@@ -328,7 +316,7 @@ def build_source_doc(artefact_key: str) -> dict:
 
     return {
         "sensor_name": artefact_key,
-        "sensor_version": _version(),
+        "sensor_version": tree.version(),
         "sensor_developer": d.developer,
         "sensor_url": d.url,
         "sensor_description": desc,
@@ -354,7 +342,7 @@ def build_passthrough_doc(name: str) -> dict:
     d = Derivation(tool, t["developer"], t["url"], spec["parser"], spec["evidence"], [])
     return {
         "sensor_name": name,
-        "sensor_version": _version(),
+        "sensor_version": tree.version(),
         "sensor_developer": d.developer,
         "sensor_url": d.url,
         "sensor_description": spec["description"],

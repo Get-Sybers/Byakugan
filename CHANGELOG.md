@@ -111,7 +111,9 @@ engine, the Elastic loader and the documents say of the model is generated.
   their documentation in a release, not on a branch
   (`SSOT/model/stix/changelog/v8.md`). No id changes.
 - `sources.yaml` says more of where a source's rows came from, and corrects the home
-  of two parsers: `goprefetch` and `goese` are gowindowlicker's.
+  of two parsers: `goprefetch` and `goese` are gowindowlicker's. Its
+  `sensor_version` is the version of Byakugan that made it. It said 0.1.0 in every
+  release.
 - A row that is linked to its process also takes the process's `uid`, where its
   object has one and the source gave none.
 - A `car.db` with a BLOB in an object's table, or one that is not there, is an

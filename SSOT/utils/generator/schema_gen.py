@@ -19,6 +19,7 @@ import re
 
 import yaml
 
+from SSOT.utils import tree
 from SSOT.utils.generator import build
 from SSOT.utils.generator.edges import ACCOUNT, Edges
 
@@ -49,11 +50,9 @@ _X_CAR_SDOS = {"x-car-inferred-node"}          # new-sdo; the rest are new-sco
 
 
 def _address(name: str) -> str:
-    """The `$id` of a wire schema: its address in the release this tree becomes (pyproject.toml, `version`)."""
+    """The `$id` of a wire schema: its address in the release this tree becomes."""
     from ..stix_export.exchange.objects import RELEASE_FILE
-    with open(os.path.join(_ROOT, "pyproject.toml"), encoding="utf-8") as fh:
-        version = re.search(r'(?m)^version = "(.+)"$', fh.read()).group(1)
-    return RELEASE_FILE.format(release=f"v{version}", path=f"SSOT/model/schema/wire/{name}")
+    return RELEASE_FILE.format(release=f"v{tree.version()}", path=f"SSOT/model/schema/wire/{name}")
 
 
 def harvest_x_car() -> list[str]:

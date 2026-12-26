@@ -82,6 +82,7 @@ they read them. The Elastic loader and the STIX export use it, and so does
 
 | what | where it comes from |
 | --- | --- |
+| the version of this checkout: `version()` | `pyproject.toml` |
 | the CAR model: `objects()`, `object_fields()`, `actions()`, `header()` | the model generated from the schema, as the engine embeds it (`go/internal/carmodel/car_model.json`) |
 | the columns of the relationship, inferred-node and content-node rows: `rows()` | the same generated model (`car_model.json`, `rows`) |
 | the projection to ECS, whole (`projection()`), or of the header, of each object and of those rows: `projection_header()`, `projection_objects()`, `projection_rows()` | generated from the schema (`elastic/loader/car_projection.json`) |

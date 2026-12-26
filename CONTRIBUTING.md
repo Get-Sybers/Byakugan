@@ -258,7 +258,7 @@ A release, step by step:
 
 1. In a pull request: raise `version`, give the `[Unreleased]` section of
    `CHANGELOG.md` its number and date, and run `make regen` (the schemas a STIX
-   bundle is held to name the release). If the schema of a STIX extension changed,
+   bundle is held to name the release, and so does each case's `sources.yaml`). If the schema of a STIX extension changed,
    its address names this release too (`SSOT/utils/stix_export/exchange/objects.py`):
    `tests/test_published_addresses.py` compares it with the release it names, in a
    checkout that has the tags.
