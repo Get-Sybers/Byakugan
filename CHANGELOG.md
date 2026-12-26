@@ -6,8 +6,12 @@ All notable changes are documented here, following
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-26
+
 An odd record costs itself and no other. One of them could stop the build of its whole
-source, or crash the engine. Evidence that is as it should be gives the rows it did.
+source, or crash the engine. Evidence that is as it should be gives the rows it did, so a
+case that was built needs no second build. Build again a source that failed, a memory image
+that gave no rows, and a raw timeline that gave none.
 
 ### Added
 
@@ -59,8 +63,8 @@ source, or crash the engine. Evidence that is as it should be gives the rows it 
   The lines of a JSON array are read as well.
 - **The registry of a case is in the folder of the case.** With a `#` or a `?` in the name
   it was not: `Case #12` and `Case #13` shared one file, `Case`, beside the two folders.
-  The tools that write it have this once they raise `go/l1physical`. And an asset id that
-  is made of a disk's serial number is a name now, whatever the disk says, never a path.
+  A program that opens it has this once it raises `go/l1physical`. And an asset id that is
+  made of a disk's serial number is a name now, whatever the disk says, never a path.
 - What Anamnesis kept in `native.unconverted` stays there when the engine adds to it.
 - `. exe` is the extension `exe`, and `. example.com` the name `example.com`. The engine
   wrote them with the space, and the loader without.
@@ -323,7 +327,8 @@ this and the earlier tags.
 
 ## [0.1.0] - 2026-08-30
 
-[Unreleased]: https://github.com/Get-Sybers/Byakugan/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/Get-Sybers/Byakugan/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/Get-Sybers/Byakugan/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/Get-Sybers/Byakugan/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Get-Sybers/Byakugan/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/Get-Sybers/Byakugan/compare/v0.2.0...v0.2.1
