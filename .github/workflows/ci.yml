@@ -35,7 +35,7 @@ concurrency:
 
 jobs:
   changes:
-    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-changes.yml@v0.6.0
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-changes.yml@v0.8.0
     permissions:
       contents: read
     with:
@@ -77,7 +77,7 @@ jobs:
         run: make drift
 
   lint:
-    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-lint.yml@v0.6.0
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-lint.yml@v0.8.0
     permissions:
       contents: read
     with:
@@ -90,14 +90,14 @@ jobs:
       skip-hooks: no-commit-to-branch,markdownlint-cli2,golangci-lint-config-verify
 
   docs:
-    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-docs.yml@v0.6.0
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-docs.yml@v0.8.0
     permissions:
       contents: read
 
   go:
     needs: [changes, lint, docs]
     if: needs.changes.outputs.run == 'true'
-    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-go.yml@v0.6.0
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-go.yml@v0.8.0
     permissions:
       contents: read
 
@@ -147,7 +147,7 @@ jobs:
       - docs
       - go
       - python
-    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-all-green.yml@v0.6.0
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-all-green.yml@v0.8.0
     permissions:
       contents: none
     with:
@@ -176,7 +176,7 @@ jobs:
     needs:
       - all_green
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-release-version.yml@v0.6.0
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-release-version.yml@v0.8.0
     permissions:
       contents: write
     with:

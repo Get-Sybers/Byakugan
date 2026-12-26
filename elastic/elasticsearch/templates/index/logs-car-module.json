@@ -2,7 +2,7 @@
   "_meta": {
     "contract": "car-ecs-projection",
     "generated_by": "python -m SSOT.utils.generator.build",
-    "generated_from": "byakugan 0.4.1",
+    "generated_from": "byakugan 0.4.2",
     "notes": "logs-car@custom is the operator's own component (DX_DFIR's customization hook); ignore_missing_component_templates lets this template apply before it exists.",
     "source": [
       "SSOT/model/car/objects/module.yaml",

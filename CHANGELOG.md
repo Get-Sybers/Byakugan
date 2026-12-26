@@ -6,6 +6,10 @@ All notable changes are documented here, following
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-26
+
+No row changes, so a case that is loaded stays as it is.
+
 ### Added
 
 - **A check of the version against the last release**
@@ -342,7 +346,8 @@ this and the earlier tags.
 
 ## [0.1.0] - 2026-08-30
 
-[Unreleased]: https://github.com/Get-Sybers/Byakugan/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/Get-Sybers/Byakugan/compare/v0.4.2...HEAD
+[0.4.2]: https://github.com/Get-Sybers/Byakugan/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/Get-Sybers/Byakugan/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/Get-Sybers/Byakugan/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Get-Sybers/Byakugan/compare/v0.2.1...v0.3.0

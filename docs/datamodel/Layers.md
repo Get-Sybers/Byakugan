@@ -142,7 +142,7 @@ Written in [`SSOT/model/relationships/cascade_relationships.yml`](../../SSOT/mod
 
 Which version of the model this is, and which version of each source it was made from.
 
-The schema is that of release 0.4.1. A generated file says in its first lines what made it, and from what.
+The schema is that of release 0.4.2. A generated file says in its first lines what made it, and from what.
 
 The model was made from these, each at one commit:
 
