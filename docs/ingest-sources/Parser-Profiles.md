@@ -836,7 +836,7 @@ The Zeek Project, <https://zeek.org>, versions `>=5.0`. It writes JSON Lines.
 
 ## goprefetch
 
-Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. It writes JSON Lines.
+Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.3`. It writes JSON Lines.
 
 | In the name of a file | Read by |
 | --- | --- |
@@ -863,7 +863,7 @@ Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. 
 
 ## goese
 
-Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. It writes JSON Lines.
+Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.3`. It writes JSON Lines.
 
 It writes more than its fields: the columns of the ESE table, as go-ese decoded them. They differ from table to table.
 
@@ -887,7 +887,7 @@ It writes more than its fields: the columns of the ESE table, as go-ese decoded 
 
 ## gorb
 
-Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. It writes JSON Lines.
+Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.3`. It writes JSON Lines.
 
 | In the name of a file | Read by |
 | --- | --- |
@@ -907,7 +907,7 @@ Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. 
 
 ## goamcache
 
-Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. It writes JSON Lines.
+Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.3`. It writes JSON Lines.
 
 | In the name of a file | Read by |
 | --- | --- |
@@ -936,7 +936,7 @@ Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. 
 
 ## goappcompat
 
-Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. It writes JSON Lines.
+Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.3`. It writes JSON Lines.
 
 | In the name of a file | Read by |
 | --- | --- |
@@ -956,7 +956,7 @@ Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. 
 
 ## gole
 
-Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. It writes JSON Lines.
+Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.3`. It writes JSON Lines.
 
 | In the name of a file | Read by |
 | --- | --- |
@@ -988,7 +988,7 @@ Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. 
 
 ## goevtx
 
-Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. It writes JSON Lines.
+Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.3`. It writes JSON Lines.
 
 Its record is that of EvtxECmd, whose maps read it.
 
@@ -1016,7 +1016,7 @@ Its record is that of EvtxECmd, whose maps read it.
 
 ## gore
 
-Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. It writes JSON Lines.
+Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.3`. It writes JSON Lines.
 
 Its record is that of RECmd, whose maps read it.
 
@@ -1045,7 +1045,7 @@ Its record is that of RECmd, whose maps read it.
 
 ## gojle
 
-Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. It writes JSON Lines.
+Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.3`. It writes JSON Lines.
 
 Its record is that of JLECmd, whose maps read it.
 
@@ -1075,7 +1075,7 @@ Its record is that of JLECmd, whose maps read it.
 
 ## gomft
 
-Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. It writes JSON Lines.
+Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.3`. It writes JSON Lines.
 
 | In the name of a file | Read by |
 | --- | --- |
@@ -1115,7 +1115,7 @@ Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. 
 
 ## gosbe
 
-Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. It writes JSON Lines.
+Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.3`. It writes JSON Lines.
 
 | In the name of a file | Read by |
 | --- | --- |
@@ -1139,7 +1139,7 @@ Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. 
 
 ## gowxt
 
-Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. It writes JSON Lines.
+Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.3`. It writes JSON Lines.
 
 | In the name of a file | Read by |
 | --- | --- |
@@ -1171,7 +1171,7 @@ Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. 
 
 ## anamnesis (MemProcFS)
 
-Get-Sybers, <https://github.com/Get-Sybers/Anamnesis>, versions `==2.0.0`. It writes JSON.
+Get-Sybers, <https://github.com/Get-Sybers/Anamnesis>, versions `==0.5.0`. It writes JSON.
 
 It has no class: it reads memory, and no class is of that domain.
 
@@ -1193,7 +1193,7 @@ Its `car.db` is finished CAR, which goes in without a map.
 | `link_confidence` | string | as it is | anamnesis internal/normalize/normalize.go:305 |
 | `source_plugin` | string | as it is | anamnesis internal/normalize/normalize.go:306 |
 | `source_image` | string | as it is | anamnesis internal/pipeline/pipeline.go:78 |
-| `native` | object | as it is | anamnesis internal/store/store.go:134 |
+| `native` | object | as it is | anamnesis internal/store/store.go:143 |
 
 ## godaemonhunter
 
