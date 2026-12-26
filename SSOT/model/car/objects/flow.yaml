@@ -29,6 +29,7 @@ classes:
       car_object: flow
       es_data_stream: logs-car.flow-*
       ecs_category: network
+      attack_elements: network traffic, network traffic flow, ip, port, host
     slot_usage:
       car_action:
         range: FlowAction

@@ -1,66 +1,70 @@
 # Data model
 
-Two models and a relationship catalogue, all reconstructed **live from the
-pinned sources** — the CAR submodule and the vendored ATT&CK data-sources file —
-never hand-edited copies, so nothing can drift from upstream.
+Byakugan's model is 13 objects, the relationships between them, and the small
+header that every row has. It is written once, as a LinkML schema and the data
+beside it ([SSOT/model/README.md](../SSOT/model/README.md)), and what the
+engine, the loader and the tools use is generated from that. It began as two of
+MITRE's models, CAR and ATT&CK's data sources, which are pinned under
+`SSOT/model/sources/` and never edited.
 
-## CAR — 13 objects
+## The 13 objects
 
-The canonical MITRE CAR model: `authentication, driver, email, file, flow, http,
-module, process, registry, service, socket, thread, user_session`. Reconstructed
-by `carmodel.load()` from `SSOT/model/sources/car/data_model/*.yaml` (the pinned
-[mitre-attack/car](https://github.com/mitre-attack/car) fork). CAR is the source
-of **scalar fields** — the row shape of every object `store.CarStore` holds
-(and every `car_<object>.jsonl` line materialises).
+They are the objects of MITRE's CAR: `authentication, driver, email, file, flow,
+http, module, process, registry, service, socket, thread, user_session`. Each is
+a module of the schema, `SSOT/model/car/objects/<object>.yaml`. The **fields** are
+CAR's: they are the columns of a row, and of every line of `car_<object>.jsonl`.
+The actions are those of CAR and of ATT&CK together.
 
-## Superset — CAR + ATT&CK data-sources
+## Superset: CAR and ATT&CK's data sources
 
-CAR has no principal/host/volume object and no relationship model. The
-[ATT&CK data-sources](https://github.com/mitre-attack/attack-datasources) model
-supplies them, so `build_data_model.build_superset()` merges the two (from the
-vendored, frozen `SSOT/model/sources/attack-datasources/attack_data_sources_objects.yaml`
-— upstream is archived, and the pin rides in the file's own header):
+CAR has no principal, host or volume object, and no relationships.
+[ATT&CK's data sources](https://github.com/mitre-attack/attack-datasources) have
+both, so `build_data_model.build_superset()` puts the two together, from the
+pinned files (ATT&CK's is a copy,
+`SSOT/model/sources/attack-datasources/attack_data_sources_objects.yaml`:
+upstream is archived, and the commit is in the file's own header):
 
-- the 13 CAR objects (kept verbatim — the only source of scalar fields), **plus**
-- the ATT&CK data-source objects CAR lacks (`user_account`, `group`, `volume`,
-  `logon_session`→`user_session`, …), whose **actions come from ATT&CK data
-  components** (scalar fields are added as events are mapped to them).
+- the 13 CAR objects, kept as they are, the only source of fields, **plus**
+- the objects only ATT&CK has (`user_account`, `group`, `volume`, ...), whose
+  **actions come from ATT&CK's data components**. They have no fields.
 
-**Never a replace, always a superset** — ATT&CK data-sources carry no scalar
-fields (they describe an object as relationships to *other objects*), so replacing
-CAR would lose the object model's own columns.
+**Never a replace, always a superset**: ATT&CK's data sources describe an object
+by its relationships to *other objects* and give it no fields, so replacing CAR
+would lose the columns of every row.
 
-## Relationships — the cascade vocabulary
+All 38 objects and ATT&CK's 243 relationships are on
+[one page](authoritative-sources/Superset.md).
 
-ATT&CK models an object as a graph: each data component carries
-`source → relationship → target` edges between data elements (mostly object
-references). `build_superset()` emits this catalogue (~243 edge-types) — the
-proven-relationship vocabulary. The cascade's own edges (owning-process, parent,
-auth↔session by LUID, file→process by image path, thread injection) are typed
-instances of it: `cascade_relationships.yml` maps each cascade edge to a verb, and
-a test enforces every verb exists in the reconstructed ATT&CK catalogue. The
-relationship *instances* land in `SupersetStore.relationships`, exported as
-`car_relationships.jsonl` — a timestamped timeline (see
-[Architecture.md](Architecture.md)).
+## Relationships
 
-## Regenerating / inspecting
+ATT&CK models an object as a graph: each data component has
+`source → relationship → target` edges between data elements, which are mostly
+objects. Byakugan's own relationships (owning process, parent, a logon and its
+session by LUID, a file and the process that ran it by image path, thread
+injection) take their verbs from there. `cascade_relationships.yml` has the verb
+of each edge, the verbs are a closed list in the schema, and a test holds that
+list to ATT&CK's.
 
-The objects, their fields and actions, and the row header are written in the
-schema (`SSOT/model/byakugan.yaml`), and what the engine and the loader use is
-generated from it (`python -m SSOT.utils.generator.build`). The superset and
-the readable relationship model under `SSOT/model/` are still snapshots
-generated from the pinned sources (`python -m SSOT.utils.generator.snapshots`), never
-hand-edited. To export the upstream models for inspection:
+[Every relationship the engine can write](datamodel/Relationships.md) is on one
+page, with its verb, the facts it carries, and whether ATT&CK has it between the
+same two things. The relationships of a case are written to
+`car_relationships.jsonl`, in order of time (see [Architecture.md](Architecture.md)).
+
+## Regenerating and inspecting
+
+`python -m SSOT.utils.generator.build` writes what the engine and the loader use,
+and `make regen` runs every generator, the pages among them. To export MITRE's
+models for a look:
 
 ```sh
 git submodule update --init SSOT/model/sources/car
 python -m SSOT.utils.generator.build_data_model --write out/
 ```
 
-A refresh of the upstream model is a **submodule-pin bump** (CAR) or a refresh
-of the vendored file with its header pin (ATT&CK data sources), then
-`python -m SSOT.utils.generator.snapshots`. If the bump changes an object, a field or an
-action, `tests/test_schema.py` fails until the schema takes the change.
+A refresh of MITRE's files is a **submodule-pin bump** (CAR) or a new copy with
+its commit in the header (ATT&CK's data sources), then `make regen`. If it
+changes an object, a field or an action, `tests/test_schema.py` fails until the
+schema takes the change.
 
 ## One kind of value for each column
 

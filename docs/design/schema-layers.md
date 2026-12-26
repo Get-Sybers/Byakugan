@@ -177,7 +177,7 @@ anamnesis's `internal/normalize/mappings.yaml` resolver grammar
   with `relationship_type` itself closed by a generated enum so
   undeclared types cannot pass vacuously; STIX ids carry their type
   prefix, so each leg stays a pattern check
-  (`SSOT/model/superset/relationship-types.yml`, 243 edges, plus
+  (ATT&CK's 243 edges, plus the model's own, from
   `SSOT/model/relationships/`). Same-type rules (ATT&CK's `revoked-by`,
   handled today in `exchange/attack_index.py`) stay code checks.
 - The OASIS JSON schemas for the core types are vendored under
@@ -329,7 +329,7 @@ All meta-schemas are JSON Schema **2020-12**; closed shapes use
    trees.
 2. Generate instances (generators extend `go/internal/authoring` and the
    model tooling) from what already exists as data: Model Mapping
-   from `ir.json`; Object Model from `SSOT/model/car` + `SSOT/model/superset` +
+   from `ir.json`; Object Model from `SSOT/model/car` + the superset +
    `SSOT/model/relationships`; Identity Rules from `spindle.yml` + `ids.py`;
    Enrichment Rules from `relationships.yml` + `canon_user`; Artefact
    Class from gomount's sets. Parser Profiles authored fresh from the Go

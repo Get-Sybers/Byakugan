@@ -32,10 +32,9 @@ repos.
 
 One table, `spindle`, keyed per-asset. The DDL byakugan owns is
 [`../go/l1physical/schema.sql`](../go/l1physical/schema.sql), emitted by
-`python -m SSOT.utils.generator.snapshots` from the single renderer
-[`go/l1physical`](../go/l1physical) `render_ddl` — the source
-of truth the Go module embeds and the Python reader reads (drift-gated, like the
-spindle snapshot).
+`python -m SSOT.utils.generator.l1physical_ddl` from the column definitions in
+[that script](../SSOT/utils/generator/l1physical_ddl.py). The Go module embeds it,
+and `make drift` fails when the two differ.
 
 | column | type | what |
 | --- | --- | --- |

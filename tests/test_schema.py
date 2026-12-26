@@ -105,6 +105,10 @@ def test_the_schema_keeps_its_own_rules(tmp_path):
                         "          ecs_field: process.command_line\n",
                         "          ecs_field: process.command_line\n          es_colour: blue\n") == [
         "Process.command_line: annotation `es_colour` is not in the vocabulary for a slot"]
+    # on a word of any closed set as well, not only on an action
+    assert _broken_copy(tmp_path, os.path.join("relationships", "vocabulary.yaml"),
+                        "          attack_elements: user\n", "          attack_element: user\n") == [
+        "ContentKind.user_account: annotation `attack_element` is not in the vocabulary for a value"]
     # a header column without its type
     assert _broken_copy(tmp_path, "car/header.yaml", "          es_type: flattened\n", "") == [
         "CarRow.native: a header column states its `ecs_field` and its `es_type`"]

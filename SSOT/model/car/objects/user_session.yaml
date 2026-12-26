@@ -30,6 +30,7 @@ classes:
       car_object: user_session
       es_data_stream: logs-car.user_session-*
       ecs_category: session
+      attack_elements: logon session
       ecs_outcome_from_field: login_successful
     slot_usage:
       car_action:

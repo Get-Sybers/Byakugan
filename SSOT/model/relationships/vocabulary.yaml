@@ -2,7 +2,7 @@
 # (rules.yaml) share.
 #
 # A verb is one of ATT&CK's: tests/test_relationship_rules.py holds the list to the pinned catalogue
-# (superset/relationship-types.yml). To use another one, add it here first.
+# (docs/authoritative-sources/Superset.md). To use another one, add it here first.
 
 id: https://github.com/Get-Sybers/Byakugan/model/relationships/vocabulary
 name: car_relationship_vocabulary
@@ -64,6 +64,8 @@ enums:
         description: Bytes, known by their hash.
       user_account:
         description: An account, known by its SID.
+        annotations:
+          attack_elements: user
   InferredEnd:
     description: The end of a relationship that is an inferred node.
     permissible_values:

@@ -30,6 +30,7 @@ classes:
       car_object: socket
       es_data_stream: logs-car.socket-*
       ecs_category: network
+      attack_elements: port
       ecs_outcome_from_field: success
     slot_usage:
       car_action:

@@ -14,6 +14,9 @@ assembled. This folder holds the tools that work on it.
 | `shapes.py` | holds a file of the model that is data to the LinkML schema beside it, with LinkML's own validator | imported by `rule_files.py`, `identity_files.py` and `layer_files.py` |
 | `layer_files.py` | holds the artefact classes, the evidence rules and the parser profiles (`SSOT/model/schema/`) to the schema and to the names the model has, and gives the Go engine its routing table: which maps read a file (`go/internal/authoring/parsers.json`) | imported by `build.py` |
 | `layers.py` | holds the same lists and the maps together, and writes a page for each of the model's first three layers (`docs/ingest-sources/`) | `python -m SSOT.utils.generator.layers` (`--check` verifies without writing) |
+| `edges.py` | every relationship the engine can write: its two ends, its verb, and whether ATT&CK has it, from the rule files and the schema | imported by `relationship_pages.py` and `schema_gen.py` |
+| `relationship_pages.py` | writes the page of those relationships (`docs/datamodel/Relationships.md`), and the page of the objects and the relationships that CAR and ATT&CK have (`docs/authoritative-sources/Superset.md`) | `python -m SSOT.utils.generator.relationship_pages` (`--check` verifies without writing) |
+| `pages.py` | what the generated pages are made with: Markdown tables, and a writer that can also check | imported by `layers.py` and `relationship_pages.py` |
 | `schema_gen.py` | writes the schemas a STIX bundle is held to (`SSOT/model/schema/wire/`): OASIS's own, composed with what Byakugan adds | `python -m SSOT.utils.generator.schema_gen` (`--check` verifies without writing) |
 | `conform.py` | the rules that hold those schemas | `python -m SSOT.utils.generator.conform --strict` |
 | `gen_sources.py` | exports the per-source manifests for reading, and writes them as the Go build embeds them (`go/internal/pipeline/source_manifests.json`) | `python -m SSOT.utils.generator.gen_sources --out DIR`; `--write-go` (`--check-go` verifies without writing) |
@@ -26,8 +29,7 @@ assembled. This folder holds the tools that work on it.
 | `spindle.py` | holds the identity registry and the maps together: each map's entry reads what the map emits, and each guid that is not made here has one of the registry's external forms | `python -m SSOT.utils.generator.spindle` |
 | `mappings/` | reads the engine's maps, routing table and EVTX family back from `go/internal/ir/ir.json`, as data the generators can walk. It runs no map | imported |
 | `ids.py` | the id recipe: canonical JSON and `mint`. The engine's own is `go/internal/ids`, and both are held to the samples in the registry | imported by `identity_files.py` and the tests |
-| `l1physical_ddl.py` | renders the L1-physical registry's DDL from its column definitions (`go/l1physical/schema.sql`, which the Go module embeds) | `python -m SSOT.utils.generator.l1physical_ddl` (`--check` verifies without writing); `SSOT/utils/generator/snapshots.py` |
-| `snapshots.py` | writes the snapshots under `SSOT/model/` that are still generated from the pinned sources and the rule files: the superset, the readable relationship model, and the L1-physical DDL | `python -m SSOT.utils.generator.snapshots` (`--check` writes nothing and fails on a snapshot of the superset or of the relationship model that differs; part of `make drift`) |
+| `l1physical_ddl.py` | renders the L1-physical registry's DDL from its column definitions (`go/l1physical/schema.sql`, which the Go module embeds) | `python -m SSOT.utils.generator.l1physical_ddl` (`--check` verifies without writing) |
 
 The engine is Go, and none of them imports it or runs it. What they need of
 the engine they take from what the engine writes (`ir.json`) or from the model's own files:

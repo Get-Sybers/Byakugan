@@ -30,6 +30,7 @@ classes:
       car_object: file
       es_data_stream: logs-car.file-*
       ecs_category: file
+      attack_elements: file
     slot_usage:
       car_action:
         range: FileAction

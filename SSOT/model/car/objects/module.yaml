@@ -31,6 +31,7 @@ classes:
       car_object: module
       es_data_stream: logs-car.module-*
       ecs_category: library
+      attack_elements: module, kernel module
     slot_usage:
       car_action:
         range: ModuleAction

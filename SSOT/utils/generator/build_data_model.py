@@ -16,7 +16,7 @@ Nothing is committed — the models are always the pinned upstream source:
 This reads the UPSTREAM model: what MITRE publishes, pinned. Byakugan's own
 model is the schema (SSOT/model/byakugan.yaml), which began as a copy of this
 and is what the engine, the loader and the Elastic templates are generated
-from. tests/test_schema_source.py fails when the two differ, which is what a
+from. tests/test_schema.py fails when the two differ, which is what a
 bump of the pinned sources looks like until the schema takes the change.
 """
 from __future__ import annotations
@@ -187,7 +187,7 @@ def car_model() -> dict[str, dict]:
     """{object: {"fields": [...], "actions": [...]}} in model order: fields from
     the pinned car submodule, actions overlaid from the CAR + ATT&CK superset.
     The upstream model: the schema holds the same objects, fields and actions
-    (tests/test_schema_source.py)."""
+    (tests/test_schema.py)."""
     doc = build_car()
     sup, _ = build_superset()
     sup_actions = {(o["name"][0] if isinstance(o["name"], list) else o["name"]):

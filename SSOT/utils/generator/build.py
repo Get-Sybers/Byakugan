@@ -88,6 +88,8 @@ VOCABULARY = {
         "car_db_table": "for a table of a car.db that is not an object's: its name",
         "ecs_category": "its `event.category`: one value, or several separated by commas",
         "ecs_outcome_from_field": "the field whose value decides `event.outcome`",
+        "attack_elements": "the data elements of ATT&CK that are the same thing, by their names there, separated "
+                           "by commas. An object without one is not in ATT&CK",
     },
     "slot": {
         "ecs_field": "the ECS field the value goes to",
@@ -108,6 +110,7 @@ VOCABULARY = {
         "ecs_event_type": "the `event.type` of a row with this action: one value, or several separated by commas",
         "ecs_event_outcome": "the `event.outcome` of a row with this action",
         "es_value": "the number the value is stored as in Elasticsearch, beside the word itself",
+        "attack_elements": "for a kind of content node: as for an object",
     },
 }
 # What an object may add, for its own rows, to the home of a header column.
@@ -225,6 +228,11 @@ class Model:
         """The columns of the relationship lookup index's row."""
         return self.view.get_class(LOOKUP_CLASS).attributes
 
+    def attack_elements(self, name: str) -> list[str]:
+        """The data elements of ATT&CK that an object is, or a kind of content node."""
+        kinds = self.view.get_enum("ContentKind").permissible_values
+        return _list(_annotations(self.cls(name) if name in self.objects else kinds[name]).get("attack_elements", ""))
+
     def enum_of(self, slot):
         """The enum a slot's values are restricted to, if it has one."""
         return self.view.get_enum(slot.range) if slot.range in self.view.all_enums() else None
@@ -257,6 +265,9 @@ def problems(model: Model) -> list[str]:
             if part not in columns:
                 found.append(f"{cname}: `es_document_id` names {part}, which is not one of its columns")
 
+    for enum in model.view.all_enums().values():
+        for word, value in enum.permissible_values.items():
+            check(f"{enum.name}.{word}", value, "value")
     document_id(HEADER_CLASS, check(HEADER_CLASS, model.view.get_class(HEADER_CLASS), "class"),
                 {"<object>", *model.header, *(f for obj in model.objects for f in model.fields(obj))})
     for name in model.header:
@@ -275,7 +286,7 @@ def problems(model: Model) -> list[str]:
                 found.append(f"{where}: `{key}` is not for a header column")
         enum = model.enum_of(slot)
         if enum is not None:
-            numbered = [v for v, pv in enum.permissible_values.items() if "es_value" in check(f"{enum.name}.{v}", pv, "value")]
+            numbered = [v for v, pv in enum.permissible_values.items() if "es_value" in _annotations(pv)]
             if numbered and len(numbered) != len(enum.permissible_values):
                 found.append(f"{enum.name}: every value has an `es_value`, or none has")
     for obj, cname in model.objects.items():
@@ -293,7 +304,7 @@ def problems(model: Model) -> list[str]:
             found.append(f"{cname}: `car_action` has no enum of actions")
             continue
         for action, value in enum.permissible_values.items():
-            a = check(f"{enum.name}.{action}", value, "value")
+            a = _annotations(value)
             if not a.get("ecs_event_type"):
                 found.append(f"{enum.name}.{action}: an action names its `ecs_event_type`")
             if a.get("ecs_event_outcome", OUTCOMES[0]) not in OUTCOMES:

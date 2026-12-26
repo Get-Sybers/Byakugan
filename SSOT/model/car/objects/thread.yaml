@@ -35,6 +35,7 @@ classes:
       car_object: thread
       es_data_stream: logs-car.thread-*
       ecs_category: process
+      attack_elements: thread
     slot_usage:
       car_action:
         range: ThreadAction

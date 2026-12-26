@@ -455,18 +455,55 @@ enums:
         description: A rule of thumb.
   SpecialEdge:
     description: The edges the engine has a name for, besides that from a process to a row it owns.
+      `edge_from` and `edge_to` are the objects at its ends, `edge_on` the rows that make it, and
+      `edge_by` what such a row has of the other end.
     permissible_values:
       parent_process:
         description: From a process to one it started.
+        annotations:
+          edge_from: process
+          edge_to: process
+          edge_on: process/create
+          edge_by: parent_guid
       process_access:
         description: From a process to one it opened.
+        annotations:
+          edge_from: process
+          edge_to: process
+          edge_on: process/access
+          edge_by: target_guid
       thread_injection:
         description: From a process to one it started a thread in.
+        annotations:
+          edge_from: process
+          edge_to: process
+          edge_on: thread
+          edge_by: native.target_process_guid
       file_executed:
         description: From a process to the file it runs.
+        annotations:
+          edge_from: process
+          edge_to: file
+          edge_on: file
+          edge_by: native.executed_as_process_guid
       auth_session:
-        description: From a logon to its session.
+        description: From a logon to the session it opened, and to the one it was asked from.
+        annotations:
+          edge_from: authentication
+          edge_to: user_session
+          edge_on: authentication
+          edge_by: native.target_session_guid, native.subject_session_guid
       flow_contains:
         description: From a connection to a request or a file that rode on it.
+        annotations:
+          edge_from: flow
+          edge_to: http, file
+          edge_on: http, file
+          edge_by: native.flow_guid
       process_modify:
         description: From a process to one it tampered with.
+        annotations:
+          edge_from: process
+          edge_to: process
+          edge_on: process/modify
+          edge_by: native.modifier_process_guid

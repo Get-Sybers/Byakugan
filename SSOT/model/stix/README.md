@@ -156,7 +156,8 @@ sighting triple (`sighting_of_ref` / `observed_data_refs` /
 `network-traffic.src_ref`/`dst_ref`, `email-message.from_ref`/`to_refs`.
 Every analyst- or derivation-level link is an SRO from the relationship
 timeline: the evidence vocabulary (closed, generated — hyphenated verbs with
-pair-wise source/target constraints from `SSOT/model/superset/`), `indicates`, and
+pair-wise source/target constraints: ATT&CK's relationships, and
+[the model's own](../../../docs/datamodel/Relationships.md)), `indicates`, and
 `sighting`. Extension-carried ids (`x_car_corroborated_by`,
 `x_car_corroborating_refs`, `x_car_event_id`, `car_guid`) are provenance
 pointers — data, never resolved as graph edges. The generic verbs

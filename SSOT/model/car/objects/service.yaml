@@ -32,6 +32,7 @@ classes:
       car_object: service
       es_data_stream: logs-car.service-*
       ecs_category: configuration
+      attack_elements: service
     slot_usage:
       car_action:
         range: ServiceAction

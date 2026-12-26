@@ -14,7 +14,7 @@ import os
 
 import pytest
 
-from SSOT.utils.generator import build, layer_files, layers, mappings, sources_model
+from SSOT.utils.generator import build, build_data_model, layer_files, layers, mappings, pages, sources_model
 from SSOT.utils.generator.mappings import _from_ir
 from test_schema import _broken_copy, _model
 
@@ -105,9 +105,7 @@ def test_the_build_holds_the_lists(tmp_path):
 
 def test_the_objects_taken_in_from_attack_are_attacks():
     """classes.yml says which objects of ATT&CK's a row can be of, and what can happen to them."""
-    import yaml
-    with open(os.path.join(build.ROOT, "SSOT", "model", "superset", "model-objects.yml"), encoding="utf-8") as fh:
-        superset = {o["name"]: set(o["actions"]) for o in yaml.safe_load(fh)["model_objects"]}
+    superset = {o["name"][0]: set(o["actions"]) for o in build_data_model.build_superset()[0]["objects"]}
     promoted = _lists().docs[CLASSES]["promoted"]
     assert set(promoted) == {"group", "scheduled_job", "user_account"}
     assert not set(promoted) & set(_model().objects)
@@ -269,9 +267,9 @@ def test_the_engine_routes_files_by_the_list():
 # the pages
 # --------------------------------------------------------------------------- #
 def test_the_pages_are_what_the_lists_and_the_maps_give():
-    pages = layers.pages(_lists())
-    assert sorted(os.listdir(os.path.join(build.ROOT, layers.PAGES))) == sorted(os.path.basename(p) for p in pages)
-    for rel, text in pages.items():
+    made = layers.pages(_lists())
+    assert sorted(os.listdir(os.path.join(build.ROOT, layers.PAGES))) == sorted(os.path.basename(p) for p in made)
+    for rel, text in made.items():
         with open(os.path.join(build.ROOT, rel), encoding="utf-8") as fh:
             assert fh.read() == text, f"{rel}: run python -m SSOT.utils.generator.layers"
 
@@ -293,5 +291,5 @@ def test_a_page_has_a_section_for_each_class_parser_and_map():
 
 
 def test_a_cell_keeps_its_table_whole():
-    assert layers._table("A | B", [("x | y", ""), ("one\ntwo", "z")]) == (   # noqa: SLF001
+    assert pages.table("A | B", [("x | y", ""), ("one\ntwo", "z")]) == (
         "| A | B |\n| --- | --- |\n| x \\| y | |\n| one two | z |")

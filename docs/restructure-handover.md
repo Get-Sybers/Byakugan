@@ -174,10 +174,10 @@ their paths, and CI runs and passes on `SSOT` (section 6).
    because the export reads the same file. There is no YARA importer. The
    Sigma rule reader is `SSOT/utils/import/detections_sigma/rules.py`.
 3. **`SSOT/model/` holds only the model** (done). Its scripts are under
-   `SSOT/utils/`: `generator/snapshots.py` (it was `generate.py`), and
-   `import/wellknown_guids.py` and `import/forensicartifacts.py` (the two
-   `ingest_*.py`). The projection's two scripts became part of the schema's
-   build (section 5a).
+   `SSOT/utils/`: `import/wellknown_guids.py` and `import/forensicartifacts.py`
+   (the two `ingest_*.py`). `generate.py` and the projection's two scripts became
+   part of the schema's build and of the pages (section 5a). The one generated
+   part left in the folder is the STIX schemas (`schema/wire/`).
    `scripts/e2e_elastic.py` still needs a home (`elastic/` or `SSOT/utils/`).
 4. **Move the remaining layers into the schema**, one at a time, deleting
    the hand-written definitions as each one moves (issue 158).
@@ -351,6 +351,18 @@ Things to know:
   and the first match won, so `.L2tUtmp` took the files of `.L2tUtmpx`: macOS logins
   were written as `l2t_utmp`. The build writes the longest name first, so the order in
   the list means nothing. Four recorded vectors held the wrong answer.
+- **The relationships and MITRE's models are two pages.**
+  `docs/datamodel/Relationships.md` has every relationship the engine can write,
+  and `docs/authoritative-sources/Superset.md` what CAR and ATT&CK have
+  (`relationship_pages.py`). They were four YAML files under `SSOT/model/`, which
+  `snapshots.py` wrote. Two facts were only in that script's code, and are in the
+  schema now: what is at the ends of the seven edges that have a name
+  (`SpecialEdge` in `rules.yaml`), and which of ATT&CK's data elements an object
+  is (`attack_elements`). `edges.py` gives the edges as data, to the page and to
+  the STIX schemas. Both pages were read back and compared with the four files:
+  every relationship, rule, identity, object and verb is the same. The old file
+  said that a `process/execute` row makes an edge, and none does: the page has
+  only what the engine writes, which a test holds it to.
 - **The fixtures go into a real Elasticsearch** (`scripts/e2e_elastic.py`, step
   F), which takes every valid one, and each stream's mapping there is compared
   with the schema, field for field.
@@ -894,9 +906,8 @@ updated. What is worth knowing afterwards:
   `main`, where the files still are. When `SSOT` replaces `main` they stop
   resolving: that needs a contract version bump or a stable address, decided
   before the swap.
-- **The model's scripts are run as modules**:
-  `python -m SSOT.utils.generator.build` and
-  `python -m SSOT.utils.generator.snapshots`. `make regen`, `make drift` and
+- **The model's scripts are run as modules**, such as
+  `python -m SSOT.utils.generator.build`. `make regen`, `make drift` and
   `make check` hide the commands.
 - **Paths built from parts gained an `"SSOT"` part**
   (`os.path.join(root, "SSOT", "model", ...)`), in Python and in
@@ -916,10 +927,10 @@ updated. What is worth knowing afterwards:
 
 - **The check that could not fail is fixed.** `make drift` ran
   `python SSOT/model/generate.py --check`, but the script had no check mode:
-  it rewrote its outputs and exited 0, so a hand edit to a snapshot passed
-  every check. The script is `SSOT/utils/generator/snapshots.py` now, and its
-  `--check` writes nothing and fails on a snapshot of the superset or of the
-  readable relationship model that differs (`tests/test_model_snapshots.py`).
+  it rewrote its outputs and exited 0, so a hand edit to a generated file passed
+  every check. The script is gone. Each generator's `--check` writes nothing and
+  fails on a file that differs: `tests/test_relationship_pages.py` edits a page by
+  hand to see that it does.
 - **A derived link that cannot fire.** `http_file_transfer` joins an http
   row's `native.resp_fuids` to a file row's `guid`. The Zeek files map mints
   that guid as `file-<fuid>`, so `FdEQ` never equals `file-FdEQ`, and a real
