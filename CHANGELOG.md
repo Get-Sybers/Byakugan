@@ -23,7 +23,7 @@ All notable changes are documented here, following
 - **The schemas that a STIX bundle is held to are in `stix/schemas/`** (they were in
   `SSOT/model/schema/wire/`), and allow what they allowed. The schema's build writes
   them.
-- **CI calls BalrogsGate v0.5.0** (was v0.1.0) and fails when a newer release has
+- **CI calls BalrogsGate v0.6.0** (was v0.1.0) and fails when a newer release has
   been out for three days. Dependabot looks for one every day. A skipped gate passes
   only where the plan said that it is not needed. The Python tests have the tags, so
   the test of the published addresses holds each schema to its release.
