@@ -129,14 +129,14 @@ When a row refers to a thing that no record shows, Byakugan writes a node for it
 
 What two rows have to share, or what a row says of the other end. One of an `instance` is of one thing on one host. One of `content` is the same wherever it is seen, and is a node of its own.
 
-| Identity | Of | Read from | A value matches | Compared in | Written as | The node | And what is known of it |
+| Identity | Of | Read from | [Its form](Objects.md#how-a-value-is-written) | One that counts matches | Its guid | The node | And what is known of it |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `file_offset` | instance | | | | `file-{hex}` | | |
 | `guid` | instance | | | | | | |
-| `hash` | content | `sha256_hash`, `sha1_hash`, `md5_hash` | | | | `file_content` | `file_path`, `image_path`, `module_path`, `file_name`, `signer` |
-| `luid` | instance | | `^0x(?!0$\|3e4$\|3e5$\|3e7$)` | | `user_session-{value}` | | |
+| `hash` | content | `sha256_hash`, `sha1_hash`, `md5_hash` | `sha256`, `sha1`, `md5` | | | `file_content` | `file_path`, `image_path`, `module_path`, `file_name`, `signer` |
+| `luid` | instance | | `logon_id` | `^0x(?!0$\|3e4$\|3e5$\|3e7$)` | `user_session-{value}` | | |
 | `offset` | instance | | | | `proc-{hex}` | | |
-| `sid` | content | `sid`, `uid`, `owner_uid`, `target_uid` | `^S-1-5-21-\d+-\d+-\d+-\d+$`, `^S-1-12-1-\d+-\d+-\d+-\d+$` | | | `user_account` | `user`, `hostname` |
+| `sid` | content | `sid`, `uid`, `owner_uid`, `target_uid` | `sid`, `user_id` | `^S-1-5-21-\d+-\d+-\d+-\d+$`, `^S-1-12-1-\d+-\d+-\d+-\d+$` | | `user_account` | `user`, `hostname` |
 
 Who says so matters. A source is one of these:
 

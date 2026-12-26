@@ -4,12 +4,6 @@
 # templates are generated from it: python -m SSOT.utils.generator.build
 #
 # The fields and their descriptions began as MITRE's (SSOT/model/sources/car, pinned).
-#
-# CAR to ECS:
-#   CAR `module` -> ECS 8.x dll.* (+ a file.* copy). Header: ../header.yaml.
-#   ECS dll.* is the loaded library; Elastic's Sysmon 7 mapping double-homes it
-#   as file.* too, and prebuilt rules query both — so `also:` copies keep the
-#   module queryable either way. process.* is the process that loaded it.
 
 id: https://github.com/Get-Sybers/Byakugan/model/car/objects/module
 name: car_module
@@ -18,6 +12,8 @@ prefixes:
   car: https://github.com/Get-Sybers/Byakugan/model/car/
 default_prefix: car
 default_range: string
+in_subset:
+- object_model
 imports:
 - linkml:types
 - ../header
@@ -31,6 +27,9 @@ classes:
       car_object: module
       es_data_stream: logs-car.module-*
       ecs_category: library
+      ecs_note: '`dll.*` is the library that was loaded. `file.*` has a copy, as in Elastic''s own mapping
+        of Sysmon''s event 7, because Elastic''s rules ask for either. `process.*` is the process that
+        loaded it.'
       attack_elements: module, kernel module
       stix_type: file
     slot_usage:

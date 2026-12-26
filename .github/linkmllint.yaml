@@ -1,5 +1,5 @@
 # LinkML's linter over the schemas of SSOT/model/ (make drift). It wants every name in one style. These
-# are words from elsewhere: RFC 2119's, and the layer design's (docs/design/schema-layers.md).
+# are words from elsewhere: RFC 2119's, and one of the evidence list's (SSOT/model/schema/evidence.yaml).
 extends: recommended
 rules:
   standard_naming:

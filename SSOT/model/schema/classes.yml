@@ -1,6 +1,6 @@
 # The artefact classes: what each kind of evidence is, whichever parser reads it, and what it shows.
-# The model's first layer (docs/design/schema-layers.md). Written by hand; layers.yaml beside this file
-# says what an entry is made of, and SSOT/utils/generator/layers.py holds it to the maps.
+# The model's first layer (../layers.yaml). Written by hand; evidence.yaml beside this file
+# says what an entry is made of, and SSOT/utils/generator/evidence_pages.py holds it to the maps.
 #
 #   platform   where it is found; [] is anywhere
 #   domain     how it is acquired

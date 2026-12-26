@@ -8,22 +8,19 @@
 
 The community [ForensicArtifacts/artifacts](https://github.com/ForensicArtifacts/artifacts)
 catalogue: 732 declarative artifact definitions (the as-data format consumed
-by GRR, Velociraptor and Plaso) in `artifacts/data/*.yaml`. It is the prior
-art for declaring forensic artefacts as data, and the seed catalogue for the
-**Artefact Class** layer of the schema mission (#123).
+by GRR, Velociraptor and Plaso) in `artifacts/data/*.yaml`. The artefact
+classes, the model's [first layer](datamodel/Layers.md#artefact-class-1), cite
+its definitions.
 
-The asymmetry that scopes this pipeline: ForensicArtifacts declares where
-evidence **lives** (collection paths, registry keys, WMI queries); the
-Artefact Class layer declares what evidence **is and yields**
-(parser-independent `dfir_fields`). The catalogue therefore seeds names,
-OS scoping and grouping — never field semantics.
+ForensicArtifacts says where evidence **is** (collection paths, registry keys,
+WMI queries). An artefact class says what evidence **shows**. So the catalogue
+gives names, systems and groups, and says nothing of fields.
 
 ## The refresh-time pattern
 
-Per [docs/design/schema-layers.md](design/schema-layers.md), the
-submodule is a refresh-time input: engines and tests never read it, and CI
-never checks it out (`GIT_SUBMODULE_STRATEGY` stays unset). Only `ingest.py`
-consults it, and the committed index is canonical.
+The submodule is read only when the index is refreshed. The engine and the
+tests never read it, and CI does not check it out. The committed index is what
+counts.
 
 ```text
 bump pin        git -C SSOT/model/sources/forensicartifacts fetch && git -C SSOT/model/sources/forensicartifacts checkout <new>
@@ -34,9 +31,8 @@ gate            python SSOT/utils/import/forensicartifacts.py --check
 
 `--check` regenerates in memory and byte-compares against the committed
 index. The index embeds the submodule commit under `generated_from`, so a
-pin bump without regeneration fails the check — the staleness gate the
-design doc requires. Because it needs the submodule, `--check` stays **out
-of the no-submodule CI tier**, alongside `spindle --check`.
+pin bump without regeneration fails the check. It needs the submodule, so it is
+no part of `make drift`: run it with a refresh.
 
 ## Index contract
 
@@ -58,8 +54,7 @@ byte-exact check and review diffs stay meaningful.
 
 ## Downstream
 
-The crosswalk of this index onto gomount's materialise sets and byakugan's
-lane manifests (`SSOT.utils.generator.sources_model`) selects which definitions become Artefact Class seed
-instances under `SSOT/model/schema/`. Group composition (`triage.yaml`'s
-`Triage*` surfaces, `WindowsPersistenceRegistryKeys`, …) is the upstream
-analogue of gomount's evidence sets and feeds the same seeding decision.
+A class names the definitions that are the same evidence, or a larger thing the
+evidence is in (`fa` in `SSOT/model/schema/classes.yml`). The build fails for a name
+that this index does not have. A class needs more than a definition here: a parser of
+ours that reads it, or something that collects it.

@@ -18,11 +18,11 @@
   stays **null** (never a near-miss); a record with no canonical action stays raw
   (never an action-less phantom). The only floor is that the object must exist in
   the model.
-- **Everything is data, reconstructed from source.** The object model and the
-  relationship vocabulary are reconstructed **live from the pinned CAR submodule
-  and the vendored ATT&CK data-sources file**, never hand-copied (see [DataModel.md](DataModel.md)). The cascade rules, source
-  manifests, and relationship-verb bridge are generated/declared as data, with
-  drift-guarding tests — the engine implements mechanics, data declares rules.
+- **The model is written once, as data.** The rows, the rules, the identities and the
+  parsers are in `SSOT/model/`, in [seven layers](datamodel/Layers.md), and what the
+  engine, the loader and the exporter use is generated from there
+  ([DataModel.md](DataModel.md)). A check fails when a generated file differs. The
+  engine has the mechanics, and the data has the rules.
 - **Confidence is explicit.** Every enrichment link is tagged `definitive` (a
   natively-carried guid) or `heuristic` (a pid + create-time-window match).
 
@@ -54,8 +54,10 @@ one contract every consumer reads: downstream ingestion, `go/internal/verify`,
 
 | | |
 | --- | --- |
-| `go/internal/carmodel` | the 13 CAR objects, reconstructed live from the pinned car submodule |
-| `SSOT/utils/generator/build_data_model.py` | reconstructs CAR (13) and the CAR+ATT&CK superset (38) + the ATT&CK relationship catalogue from the pinned submodules |
+| `SSOT/model/` | the model, written by hand: the LinkML schema, and the rules, the identities and the lists beside it |
+| `SSOT/utils/generator/build.py` | writes from it what the engine, the loader, Elasticsearch and the STIX export use |
+| `go/internal/carmodel` | the model as the engine has it: the objects, the header, the other rows, and how each value is written |
+| `SSOT/utils/generator/build_data_model.py` | reads MITRE's two models from the pinned files: CAR's 13 objects, and what CAR and ATT&CK have together (38), with ATT&CK's relationships |
 | `go/internal/authoring/` → `go/internal/ir/ir.json` | the declarative per-artefact maps, authored in Go (one `maps_<family>.go` per family, predicates in `go/internal/predicates/`) and serialised to the IR the engine embeds; `SSOT/utils/generator/mappings/` decodes the same tables from `ir.json` for the Python introspection consumers |
 | `go/internal/normalize` | the marker DSL constructors and value normalisers — the introspection substrate for `sources_model`, `spindle` and `sigma`; the resolver that runs the markers at parse time is `go/internal/markers` |
 | `go/` | the **parse engine** (`go/bin/byakugan-parse`, `make -C go build`): line reading, the format adapters (Plaso winevt(x) → EvtxECmd shape; jump lists), l2t container splitting, the marker resolver and the spindle identity — proven byte-identical to the Python path it replaced before that path was retired; the committed Go vectors are the spec now |

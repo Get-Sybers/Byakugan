@@ -30,7 +30,7 @@ hand-written file each, `SSOT/model/projection/elasticsearch.yml` and
                                             go/internal/rules/accounts.json, and
                                             go/internal/ids/namespaces.go, what the ids are
                                             made under (identity_files.py)
-    go/internal/authoring/parsers.json      which maps read a file, by its name (layer_files.py)
+    go/internal/authoring/parsers.json      which maps read a file, by its name (evidence_files.py)
     stix/car_projection.json                the exporter's projection to STIX of every row
                                             (stix_files.py)
     stix/schemas/                           what a STIX bundle is held to (stix_schemas.py)
@@ -41,7 +41,9 @@ hand-written file each, `SSOT/model/projection/elasticsearch.yml` and
                                                     that is not generated, or if the schema
                                                     breaks one of its own rules, or if
                                                     the rules, the identities or the lists
-                                                    of the first two layers do
+                                                    of the evidence do, or if a file is in no
+                                                    layer, or refers to one it may not
+                                                    (layers.py)
 
 A generated file is never edited: `--check` runs in `make drift` and in CI.
 A target's own hints are annotations with that target's prefix (`ecs_`,
@@ -64,8 +66,8 @@ import sys
 import yaml
 from linkml_runtime.utils.schemaview import SchemaView
 
-from SSOT.utils.generator import (elastic_templates, forms, identity_files, kibana_space, layer_files, row_types, rule_files, stix_files,
-                                  stix_schemas)
+from SSOT.utils.generator import (elastic_templates, evidence_files, forms, identity_files, kibana_space, layers, row_types, rule_files,
+                                  stix_files, stix_schemas)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 SCHEMA = os.path.join(ROOT, "SSOT", "model", "byakugan.yaml")
@@ -84,9 +86,9 @@ LOOKUP_CLASS = "RelationshipEnd"
 VOCABULARY = {
     "class": {
         "car_object": "the object's name on a row (`car_object`) and in file and stream names",
-        "car_rows": "for a row that is not an object's: its name in its file's name, car_<name>.jsonl",
+        "car_rows": "for a row that is not an object's: its name in its file's name, `car_<name>.jsonl`",
         "es_data_stream": "the data stream its rows are loaded into",
-        "es_dataset": "for a row that is not an object's: its dataset, car.<short name>",
+        "es_dataset": "for a row that is not an object's: its dataset, `car.<short name>`",
         "es_lookup_index": "for the row of a lookup index: the index's name, before its namespace",
         "es_document_id": "how a document's id is made from the row's columns. Every object's rows take the "
                           "header class's, in which `<object>` is the object's name",
@@ -94,6 +96,7 @@ VOCABULARY = {
         "car_db_table": "for a table of a car.db that is not an object's: its name",
         "ecs_category": "its `event.category`: one value, or several separated by commas",
         "ecs_outcome_from_field": "the field whose value decides `event.outcome`",
+        "ecs_note": "for an object: what decided the homes of its fields",
         "attack_elements": "the data elements of ATT&CK that are the same thing, by their names there, separated "
                            "by commas. An object without one is not in ATT&CK",
         "stix_type": "the type of STIX object that the thing a row is about becomes. The header class's is what "
@@ -141,6 +144,14 @@ VOCABULARY = {
         "read_as": "`address`: a value is an IP address, and is written in the short form of one",
         "starts_with": "the closed set that the first part of a value is a word of, where it is one of them",
         "es_type": "the Elasticsearch type of a field with this range, where it is not a keyword",
+    },
+    "layer": {
+        "feeds": "the layer that a value goes to next",
+        "acts_on": "the layers that its rules are about, separated by commas",
+        "made_from": "for the projection: the layer it is made from",
+        "around": "true: it is around all the others",
+        "written_in": "what else of the layer is written by hand, and has no shape in the schema, separated by commas",
+        "read_more": "the pages about it, separated by commas",
     },
 }
 # What an object may add, for its own rows, to the home of a header column.
@@ -197,7 +208,8 @@ class Model:
         self.header = list(self.view.get_class(HEADER_CLASS).attributes)
         self.rules = rule_files.Rules(os.path.dirname(path))
         self.identity = identity_files.Identity(os.path.dirname(path))
-        self.lists = layer_files.Lists(os.path.dirname(path))
+        self.lists = evidence_files.Lists(os.path.dirname(path))
+        self.layers = layers.Layers(os.path.dirname(path))
         self.standard = stix_files.Standard(os.path.dirname(path))
         self.objects = {}
         for cname, cls in self.view.all_classes().items():
@@ -316,6 +328,8 @@ def problems(model: Model) -> list[str]:
             check(f"{enum.name}.{word}", value, "value")
     for name, t in model.view.all_types().items():
         check(f"type {name}", t, "type")
+    for name, layer in model.view.all_subsets().items():
+        check(f"layer {name}", layer, "layer")
     document_id(HEADER_CLASS, check(HEADER_CLASS, model.view.get_class(HEADER_CLASS), "class"),
                 {"<object>", *model.header, *(f for obj in model.objects for f in model.fields(obj))})
     for name in model.header:
@@ -483,10 +497,10 @@ def problems(model: Model) -> list[str]:
         if len(types) > 1:
             said = "; ".join(f"{t} ({', '.join(sorted(where))})" for t, where in sorted(types.items()))
             found.append(f"{path}: one field in Elasticsearch has one type, and this one is given several: {said}")
-    if misread := forms.problems(model):
-        return [*found, *misread]           # the rest writes values by the forms
+    if misread := [*layers.problems(model.layers), *forms.problems(model)]:
+        return [*found, *misread]           # the rest takes the model apart by these
     return [*found, *rule_files.problems(model.rules, model), *identity_files.problems(model.identity, model, ROOT),
-            *layer_files.problems(model.lists, model), *stix_files.problems(model)]
+            *evidence_files.problems(model.lists, model), *stix_files.problems(model)]
 
 
 def _range(slot) -> str:
@@ -755,7 +769,7 @@ def outputs(model: Model) -> dict[str, str]:
             row_types.ROW_SCHEMA: row_types.row_schema(model.path, model.objects, model.rows),
             PROJECTION: json.dumps(doc, indent=1, ensure_ascii=False) + "\n",
             **stix_files.files(model, GENERATED_BY), **stix_schemas.files(model),
-            **rule_files.files(model.rules), **identity_files.files(model.identity), **layer_files.files(model.lists),
+            **rule_files.files(model.rules), **identity_files.files(model.identity), **evidence_files.files(model.lists),
             **{os.path.join("elastic", *rel.split("/")): text
                for rel, text in {**templates.files(), **kibana_space.files()}.items()}}
 

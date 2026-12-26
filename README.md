@@ -195,12 +195,15 @@ lists them, and CI makes all of them again from `SSOT/` for every pull request
 | --- | --- |
 | [docs/Architecture.md](docs/Architecture.md) | principles, components, coverage, the two-store model |
 | [docs/DataModel.md](docs/DataModel.md) | the 13 objects, the relationships and the stored header, and where MITRE's CAR and ATT&CK come in |
+| [docs/datamodel/Layers.md](docs/datamodel/Layers.md) | the model's seven layers, generated: what each is for, what there is in it, and where it is written |
+| [docs/datamodel/Objects.md](docs/datamodel/Objects.md) | every row the engine writes, generated: each column, what it says, in which form, and where it goes in Elasticsearch and in STIX |
 | [docs/datamodel/Relationships.md](docs/datamodel/Relationships.md) | every relationship the engine can write, generated: its two ends, its verb, whether ATT&CK has it, and the facts it carries |
+| [docs/datamodel/Annotations.md](docs/datamodel/Annotations.md) | every annotation the schema may carry, generated |
 | [docs/authoritative-sources/Superset.md](docs/authoritative-sources/Superset.md) | what the two upstream models have, generated: the 38 objects of CAR and ATT&CK, and ATT&CK's 243 relationships |
 | [docs/CAR-Pipeline.md](docs/CAR-Pipeline.md) | how the pipeline works end to end |
 | [docs/CAR-Relations.md](docs/CAR-Relations.md) | per-object rules and the enrichment-cascade reasoning |
 | [docs/Anamnesis-Interchange.md](docs/Anamnesis-Interchange.md) | the Anamnesis car.db contract: schema, the translation, what the second enrich pass does (and does not) do to it |
-| [docs/ingest-sources/](docs/ingest-sources/Artefact-Classes.md) | what goes in, a page for each of the model's first three layers, generated: [what each kind of evidence is and shows](docs/ingest-sources/Artefact-Classes.md), [what each parser writes](docs/ingest-sources/Parser-Profiles.md), and [what the maps make of it](docs/ingest-sources/Model-Mapping.md) |
+| [docs/ingest-sources/](docs/ingest-sources/Artefact-Classes.md) | what goes in, a page for each of the first three layers, generated: [what each kind of evidence is and shows](docs/ingest-sources/Artefact-Classes.md), [what each parser writes](docs/ingest-sources/Parser-Profiles.md), and [what the maps make of it](docs/ingest-sources/Model-Mapping.md) |
 | [docs/CAR-Extraction-Rules.md](docs/CAR-Extraction-Rules.md) | the four extraction principles every CAR object is built by |
 | [docs/CAR-CrossSource.md](docs/CAR-CrossSource.md) | the cross-source aggregate stage (`go/internal/crosssource`): the analysis behind it, the four join tiers and what is still open |
 | [docs/L1-Physical-Registry.md](docs/L1-Physical-Registry.md) | the artefact spindle-identity registry (`L1-physical.db`): the per-asset host→disk→volume→image object, host-identity reconciliation, and the Go module + Python read path |

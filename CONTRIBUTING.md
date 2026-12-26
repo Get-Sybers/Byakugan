@@ -88,13 +88,14 @@ each directory is):
 | you want to change | edit | then regenerate |
 | --- | --- | --- |
 | an object's field or action, a header column, a column of a relationship, an inferred node or a content node, or where any of them goes in Elasticsearch | the schema: `SSOT/model/car/objects/<object>.yaml`, `SSOT/model/car/header.yaml`, `SSOT/model/relationships/rows.yaml` ([how it is written](SSOT/model/README.md#the-schema)) | `python -m SSOT.utils.generator.build`, then `make regen` (→ the engine's model, the loader's projection, the `elastic/` templates) |
+| what a layer of the model is for, or what it may refer to | `SSOT/model/layers.yaml`. A module names its layer (`in_subset`) | `make regen` (→ `docs/datamodel/Layers.md`) |
 | how a value is written, whatever the source: a hash, an address, a registry key, the words of a closed set and what other tools call them | `SSOT/model/car/types.yaml`; the field names the type as its `range`. Add what sources write to `SSOT/fixtures/forms.yaml` | `make regen` (→ the engine, the loader, the STIX export and the bundles' schemas) |
 | a map (the object / action / props / guid of an artefact family), or one of its predicates. Its object, actions and props are the schema's: `gen-ir` refuses any other name, so a new field goes into `SSOT/model/car/objects/` first | `go/internal/authoring/maps_<family>.go`, `go/internal/predicates/predicates_<family>.go` | `make regen` |
 | a row identity (the fields a disk-image row's guid is minted from) | `SSOT/model/spindle/spindle.yml` | as above (the build says what is wrong with an entry, and which guid its sample gets) |
 | a relationship rule: what folds, what a row inherits, which rows are linked, an edge's verb | `SSOT/model/relationships/relationships.yml`, `cascade_relationships.yml` beside it | `python -m SSOT.utils.generator.build`, which says what is wrong with a rule, then `make regen` (→ `go/internal/rules/`, `docs/datamodel/`) |
 | the name a row has for a well-known Windows account, or a way a source writes it | `SSOT/model/spindle/accounts.yml` | as above |
 | what a rule may say, the list of verbs, or what is at the ends of an edge that has a name | `SSOT/model/relationships/rules.yaml`, `vocabulary.yaml` beside it | `make regen` |
-| what a kind of evidence is, what it shows and how surely, or how far that goes | `SSOT/model/schema/classes.yml`, `evidence_rules.yml` beside it | `python -m SSOT.utils.generator.build --check`, which says what is wrong with an entry, then `python -m SSOT.utils.generator.layers` (→ `docs/ingest-sources/`) |
+| what a kind of evidence is, what it shows and how surely, or how far that goes | `SSOT/model/schema/classes.yml`, `evidence_rules.yml` beside it | `python -m SSOT.utils.generator.build --check`, which says what is wrong with an entry, then `python -m SSOT.utils.generator.evidence_pages` (→ `docs/ingest-sources/`) |
 | a parser: its home and versions, the files it writes and which maps read each, the fields of its record | `SSOT/model/schema/profiles.yml` | `make regen` (→ the engine's routing table, every case's `sources.yaml`, `docs/ingest-sources/`) |
 | what Elasticsearch needs that is not about a column or a field: the constants on every document, the templates' settings | `SSOT/model/projection/elasticsearch.yml` (hand-written) | `python -m SSOT.utils.generator.build` (→ the loader's projection, `elastic/elasticsearch/`, `elastic/kibana/`) |
 | where a field or a column goes in STIX, or what the rows of an object become there | the same schema files: `stix_path`, `stix_type` and the other `stix_` annotations. What a reference leads to, and the version of the contract, are in `SSOT/model/stix/conventions.yml` ([when to raise it](SSOT/model/stix/README.md#changing-it)) | `python -m SSOT.utils.generator.build` (→ `stix/`) |
@@ -145,8 +146,9 @@ make regen                                          # regenerate every generated
 make -C go build test                               # build the parse engine + go vet/test
 make -C go gen-ir                                   # re-serialise ir.json after a map / route / identity change, and rebuild
 python -m SSOT.utils.generator.gen_sources --out DIR            # export the source manifests the maps imply (a reading copy; nothing is committed)
-python -m SSOT.utils.generator.layers                           # regenerate docs/ingest-sources/
-python -m SSOT.utils.generator.relationship_pages               # regenerate docs/datamodel/ and docs/authoritative-sources/
+python -m SSOT.utils.generator.evidence_pages                   # regenerate docs/ingest-sources/
+python -m SSOT.utils.generator.model_pages                      # regenerate docs/datamodel/: the layers, the rows, the annotations
+python -m SSOT.utils.generator.relationship_pages               # regenerate the page of the relationships and docs/authoritative-sources/
 python -m SSOT.utils.generator.l1physical_ddl                   # regenerate go/l1physical/schema.sql
 pytest -q                                           # the suite (the CAR map tests drive the Go engine)
 ```
@@ -188,8 +190,9 @@ of its own; the container is GoDFIR-toolz's `get-sybers/byakugan`.
   relationship-verb bridge (`cascade_relationships.yml`), both of the shape
   the schema gives them (`rules.yaml`), the row-identity registry
   (`spindle.yml`, of the shape in `registry.yaml`), the source
-  manifests (`SSOT.utils.generator.sources_model`, built from the IR) and the schema layers (`SSOT/model/schema/`) are
-  data; the engines implement mechanics.
+  manifests (`SSOT.utils.generator.sources_model`, built from the IR), and the evidence and
+  the parsers (`SSOT/model/schema/`, of the shape in `evidence.yaml`) are
+  data; the engine implements mechanics.
 - **Honest mapping** — map a record only when it fits a canonical CAR
   object + action; nulls/duplicates are fine, near-misses are not (see
   [docs/CAR-Relations.md](docs/CAR-Relations.md)). Unvalidated inferences go in
@@ -225,7 +228,7 @@ of its own; the container is GoDFIR-toolz's `get-sybers/byakugan`.
    SSOT.utils.generator.spindle` refuses a Plaso leaf without an entry and a timed
    identity on an untimed leaf.
 4. Name the map in the artefact class it reads, in `SSOT/model/schema/classes.yml`: a
-   new kind of evidence is a new class there. `python -m SSOT.utils.generator.layers`
+   new kind of evidence is a new class there. `python -m SSOT.utils.generator.evidence_pages`
    refuses a map that no class or no parser has, and one that reads a field which one
    of our own parsers does not write.
 5. Regenerate and commit the outputs: `make regen`. It runs the schema's build,

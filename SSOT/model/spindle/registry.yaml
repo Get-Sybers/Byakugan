@@ -19,8 +19,11 @@ prefixes:
   car: https://github.com/Get-Sybers/Byakugan/model/car/
 default_prefix: car
 default_range: string
+in_subset:
+- identity_rules
 imports:
 - linkml:types
+- ../layers
 classes:
   IdentityRegistry:
     description: The file spindle.yml.

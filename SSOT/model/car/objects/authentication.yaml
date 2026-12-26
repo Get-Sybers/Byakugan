@@ -4,12 +4,6 @@
 # templates are generated from it: python -m SSOT.utils.generator.build
 #
 # The fields and their descriptions began as MITRE's (SSOT/model/sources/car, pinned).
-#
-# CAR to ECS:
-#   CAR `authentication` -> ECS 8.x. Header: ../header.yaml.
-#   Decision: user.* is the account being AUTHENTICATED (Windows Target*, or
-#   the only account on sources with no subject/target split); source.user.*
-#   is always the INITIATING account (Windows Subject*). Both pivot via related.user.
 
 id: https://github.com/Get-Sybers/Byakugan/model/car/objects/authentication
 name: car_authentication
@@ -18,6 +12,8 @@ prefixes:
   car: https://github.com/Get-Sybers/Byakugan/model/car/
 default_prefix: car
 default_range: string
+in_subset:
+- object_model
 imports:
 - linkml:types
 - ../header
@@ -30,6 +26,9 @@ classes:
       car_object: authentication
       es_data_stream: logs-car.authentication-*
       ecs_category: authentication
+      ecs_note: '`user.*` is the account being authenticated: the Target of a Windows event, or the only
+        account where a source has one. `source.user.*` is always the account that asked, the Subject of a
+        Windows event. `related.user` has both.'
       stix_type: user-account
       stix_relationship_end: observed-data
     slot_usage:

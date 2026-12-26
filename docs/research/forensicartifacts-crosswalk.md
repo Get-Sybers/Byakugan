@@ -3,7 +3,7 @@
 **Inputs:** `model/sources/forensicartifacts/` at pin `7272630` (732
 definitions; structural index at `model/sources/forensicartifacts.index.json`),
 gomount `materialise-sets.yml` (17 sets), byakugan `sources/*.yaml` +
-`car_source_schema.yaml`, and [the design doc](../design/schema-layers.md).
+`car_source_schema.yaml`, and [the design doc](https://github.com/Get-Sybers/Byakugan/blob/v0.4.0/docs/design/schema-layers.md).
 Method: four independent readers (format spec + tooling, windows, unix/mac,
 apps/groups), a crosswalk pass, and an adversarial gapcheck; every claim
 below survived verification, and the gapcheck's corrections are applied.

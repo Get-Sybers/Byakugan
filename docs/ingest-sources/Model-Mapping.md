@@ -1,6 +1,6 @@
 # Model mapping
 
-<!-- Made by python -m SSOT.utils.generator.layers. Do not edit: the next run writes over it. -->
+<!-- Made by python -m SSOT.utils.generator.evidence_pages. Do not edit: the next run writes over it. -->
 
 What the maps make of each record a parser writes. This is the model's third layer. The maps are written in Go (`go/internal/authoring/`), and the engine embeds them as `go/internal/ir/ir.json`.
 

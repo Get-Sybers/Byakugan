@@ -4,12 +4,6 @@
 # templates are generated from it: python -m SSOT.utils.generator.build
 #
 # The fields and their descriptions began as MITRE's (SSOT/model/sources/car, pinned).
-#
-# CAR to ECS:
-#   CAR `email` -> ECS 8.x email.* (ECS >= 8.1). Header: ../header.yaml.
-#   ECS distinguishes envelope sender (email.sender) from header From (email.from)
-#   but has ONE recipient list (email.to): the envelope recipient wins it, the
-#   header To falls back / overflows.
 
 id: https://github.com/Get-Sybers/Byakugan/model/car/objects/email
 name: car_email
@@ -18,6 +12,8 @@ prefixes:
   car: https://github.com/Get-Sybers/Byakugan/model/car/
 default_prefix: car
 default_range: string
+in_subset:
+- object_model
 imports:
 - linkml:types
 - ../header
@@ -29,6 +25,9 @@ classes:
       car_object: email
       es_data_stream: logs-car.email-*
       ecs_category: email
+      ecs_note: 'ECS tells the sender on the envelope (`email.sender`) from the one in the header
+        (`email.from`), but has one list of recipients (`email.to`). The recipient on the envelope takes it,
+        and the one in the header only when that is empty.'
       stix_type: email-message
     slot_usage:
       car_action:

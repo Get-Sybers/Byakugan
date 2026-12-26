@@ -1,6 +1,6 @@
 # How far the evidence goes: what a class must show, what it may show, and what may not be read from it.
 # The rules over the rows of classes.yml, and over the relationships and observations made from them.
-# Written by hand; layers.yaml beside this file says what a rule is made of.
+# Written by hand; evidence.yaml beside this file says what a rule is made of.
 #
 # MUST: guaranteed by the artefact's nature under default configuration. MAY: gated by a policy that is not
 # the default, installed software, SACLs, or the role of the machine. A producer reads them when they are
@@ -161,7 +161,7 @@ rules:
       absence of the activity; the producer marks the guaranteed field with
       the absence vocabulary (not-applicable | unsupported | unknown), never
       as a negative finding.
-    grounds: ["gated-records-may", "docs/design/schema-layers.md:62-68"]
+    grounds: ["gated-records-may", "https://github.com/Get-Sybers/Byakugan/blob/v0.2.1/docs/design/schema-layers.md#L62-L68"]
     enforcement: review
   - id: shell-history-time-upgrade
     level: MAY

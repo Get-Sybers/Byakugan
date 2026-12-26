@@ -4,13 +4,6 @@
 # templates are generated from it: python -m SSOT.utils.generator.build
 #
 # The fields and their descriptions began as MITRE's (SSOT/model/sources/car, pinned).
-#
-# CAR to ECS:
-#   CAR `file` -> ECS 8.x. Header: ../header.yaml.
-#   Decision: hash/signature/company describe the FILE (file.*). Upstream CAR
-#   wording says "of the file located at image_path", but every source this
-#   pipeline has (Zeek files.log, Sysmon 23, memory) supplies the file's own
-#   hash; the acting process's image is process.executable (no hash of its own here).
 
 id: https://github.com/Get-Sybers/Byakugan/model/car/objects/file
 name: car_file
@@ -19,6 +12,8 @@ prefixes:
   car: https://github.com/Get-Sybers/Byakugan/model/car/
 default_prefix: car
 default_range: string
+in_subset:
+- object_model
 imports:
 - linkml:types
 - ../header
@@ -30,6 +25,9 @@ classes:
       car_object: file
       es_data_stream: logs-car.file-*
       ecs_category: file
+      ecs_note: 'The hash, the signature and the company are those of the file (`file.*`). MITRE''s
+        wording says they are of the process, but every source that is read gives the file''s own.
+        `process.*` is the process that acted.'
       attack_elements: file
       stix_type: file
     slot_usage:

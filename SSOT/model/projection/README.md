@@ -69,21 +69,11 @@ where ECS *lacks* a field is the point: a bad mapping is worse than an honest
 
 ### The objects
 
-| object | ECS home | native (`car.<object>.*`) |
-| --- | --- | --- |
-| authentication | `user.*` = the account **being authenticated**, `source.user.*` = the initiating account, `related.user`, `event.outcome`, `source.domain`, `destination.domain` | `method`, `user_type`, `target_user_type` |
-| driver | `file.*` (the driver image; ECS has no driver object), `file.code_signature.*`, `process.pid` | `base_address` |
-| email | `email.*` (sender = envelope, from = header, to = envelope recipient), `source/destination.*` | `dest`-vs-`to` overflow, `server_relay`, `message_links`, `src_domain`, `message_body` |
-| file | `file.*`, `file.hash.*` (the file's own hash), `process.*` (the acting process) | `previous_creation_time`, `content` |
-| flow | `network.*`, `source.*` (initiator), `destination.*` (responder), `event.start/end`, `process.*` | `content`, `proto_info`, `tcp_flags` |
-| http | `url.*`, `http.*`, `user_agent.*`, `source.ip` | — |
-| module | `dll.*` (+ `file.*` copies, as Elastic's Sysmon 7 does), `process.*` | `base_address` |
-| process | `process.*`, `process.parent.*`, `process.hash.*`, `process.code_signature.*`, `user.*` | `integrity_level`, `access_level`, `call_trace`, `target_guid/pid/address/name` (ECS has no target-process block) |
-| registry | `registry.*` (the short names of the hives, as a row has them), `process.*` | `new_content` |
-| service | `service.name`, `process.*`, `user.*`; Windows-service specifics arrive via `car.native` | — |
-| socket | `source.*` = local end, `destination.*` = remote end, `network.transport/type`, `event.outcome` | — |
-| thread | `process.*` = the **acting** process/thread, `dll.*` for the start module | `tgt_pid`, `tgt_tid`, every stack/start address, `start_function` |
-| user_session | `user.*`, `related.user`, `source/destination.*`, `event.outcome` | `login_id` (the LUID join key), `login_type` |
+[Objects.md](../../../docs/datamodel/Objects.md) has every field of every object with its
+home, and says which have none in ECS. It also says what decided them, which is on the
+object in the schema (`ecs_note`): that the `process.*` of a registry row is the process
+that acted, for example, or that the `user.*` of an authentication is the account being
+authenticated.
 
 As it is written on a field:
 
@@ -104,7 +94,7 @@ As it is written on a field:
           es_rationale: ECS has no process integrity-level field ...
 ```
 
-The whole vocabulary is in [`../README.md`](../README.md#the-schema).
+[Annotations.md](../../../docs/datamodel/Annotations.md) has the whole vocabulary.
 
 ### The relationship lookup index
 

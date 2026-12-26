@@ -4,13 +4,6 @@
 # templates are generated from it: python -m SSOT.utils.generator.build
 #
 # The fields and their descriptions began as MITRE's (SSOT/model/sources/car, pinned).
-#
-# CAR to ECS:
-#   CAR `service` -> ECS 8.x service.* + process.* (the service's process).
-#   ECS has no service event category: configuration is the closest (Elastic
-#   files 7045/4697 there). Windows-service specifics the CAR object lacks
-#   (start type, service type, account) arrive in the header `native` bag and
-#   land in car.native untouched.
 
 id: https://github.com/Get-Sybers/Byakugan/model/car/objects/service
 name: car_service
@@ -19,6 +12,8 @@ prefixes:
   car: https://github.com/Get-Sybers/Byakugan/model/car/
 default_prefix: car
 default_range: string
+in_subset:
+- object_model
 imports:
 - linkml:types
 - ../header
@@ -32,6 +27,9 @@ classes:
       car_object: service
       es_data_stream: logs-car.service-*
       ecs_category: configuration
+      ecs_note: 'ECS has no category for a service. `configuration` is the closest, and Elastic has it for
+        the events that install one. `process.*` is the process of the service. What the model has no column
+        for, such as how it starts, is in `car.native`.'
       attack_elements: service
       stix_type: process
     slot_usage:

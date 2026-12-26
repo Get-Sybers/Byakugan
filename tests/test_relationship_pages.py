@@ -109,11 +109,11 @@ def test_the_pages_are_what_the_model_gives():
 
 def test_a_page_that_was_edited_by_hand_is_found(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(pages, "ROOT", str(tmp_path))
-    assert pages.write({"docs/a.md": "made\n", "docs/b.md": "made\n"}, "layers", check=False) == []
+    assert pages.write({"docs/a.md": "made\n", "docs/b.md": "made\n"}, "evidence_pages", check=False) == []
     assert capsys.readouterr().out == "wrote docs/a.md\nwrote docs/b.md\n"
-    assert pages.write({"docs/a.md": "made\n", "docs/b.md": "made\n"}, "layers", check=True) == []
+    assert pages.write({"docs/a.md": "made\n", "docs/b.md": "made\n"}, "evidence_pages", check=True) == []
     (tmp_path / "docs" / "b.md").write_text("made, and edited\n", encoding="utf-8")
-    assert pages.write({"docs/a.md": "made\n", "docs/b.md": "made\n"}, "layers", check=True) == [
-        "docs/b.md: out of step; run python -m SSOT.utils.generator.layers"]
+    assert pages.write({"docs/a.md": "made\n", "docs/b.md": "made\n"}, "evidence_pages", check=True) == [
+        "docs/b.md: out of step; run python -m SSOT.utils.generator.evidence_pages"]
     # and nothing was written: the edit is still there
     assert (tmp_path / "docs" / "b.md").read_text(encoding="utf-8") == "made, and edited\n"

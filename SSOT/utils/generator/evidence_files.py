@@ -4,7 +4,7 @@ SSOT/model/schema/ has three files written by hand: classes.yml (what each kind 
 shows), evidence_rules.yml (how far that goes) and profiles.yml (what each parser writes). `problems()`
 says what is wrong with them:
 
-- their shape, by LinkML's own validator, against layers.yaml beside them;
+- their shape, by LinkML's own validator, against evidence.yaml beside them;
 - what a shape cannot say: an object and an action are the model's, a map belongs to one class and one
   parser and a file to one parser, and a class, a parser, a row, a STIX object or a ForensicArtifacts
   definition that an entry names is one there is.
@@ -12,7 +12,7 @@ says what is wrong with them:
 profiles.yml also says which maps read a file, by its name. `files()` is that as the engine's module
 embeds it, because it has no YAML reader; the build writes it.
 
-That the lists and the maps fit together is SSOT/utils/generator/layers.py's to check: the maps are in Go.
+That the lists and the maps fit together is SSOT/utils/generator/evidence_pages.py's to check: the maps are in Go.
 """
 
 from __future__ import annotations
@@ -99,7 +99,7 @@ def files(lists: Lists) -> dict[str, str]:
 def problems(lists: Lists, model, root: str = ROOT) -> list[str]:
     """Everything that is wrong with the lists, over the model (build.Model). `root` is the repository
     that has the index of ForensicArtifacts."""
-    found = shapes.problems(os.path.join(lists.folder, "layers.yaml"), lists.docs, SHAPES)
+    found = shapes.problems(os.path.join(lists.folder, "evidence.yaml"), lists.docs, SHAPES)
     if found:
         return found                  # a file of another shape cannot be read any further
     actions = {obj: set(model.actions(obj)) for obj in model.objects} | {

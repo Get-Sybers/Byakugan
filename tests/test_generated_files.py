@@ -16,8 +16,8 @@ import pytest
 import yaml
 
 from go_engine import _REPO, _binary
-from SSOT.utils.generator import (build, gen_sources, go_inputs, l1physical_ddl, layer_files, layers, relationship_pages,
-                                  sigma_fields)
+from SSOT.utils.generator import (build, evidence_files, evidence_pages, gen_sources, go_inputs, l1physical_ddl, model_pages,
+                                  relationship_pages, sigma_fields)
 
 IR = "go/internal/ir/ir.json"
 # what a file says in its first lines when a program wrote it
@@ -47,8 +47,8 @@ def _written() -> set[str]:
     """Every file that a generator writes, by what the generators say."""
     inputs = [target for _, target in (go_inputs.NODES, go_inputs.ANALYTICS)]
     whole = [os.path.relpath(path, _REPO) for path in (gen_sources.GO_MANIFESTS, l1physical_ddl.DDL_PATH)]
-    return {IR, sigma_fields.TARGET, *inputs, *whole, *build.outputs(build.Model()), *layers.pages(layer_files.Lists()),
-            *relationship_pages.pages()}
+    return {IR, sigma_fields.TARGET, *inputs, *whole, *build.outputs(build.Model()), *evidence_pages.pages(evidence_files.Lists()),
+            *relationship_pages.pages(), *model_pages.pages()}
 
 
 def test_the_list_is_the_files_that_the_generators_write(listed):
@@ -79,7 +79,8 @@ def test_a_change_by_hand_to_any_of_them_is_found(tmp_path, listed):
     for folder in ("SSOT", "go", "elastic", "stix", "docs/ingest-sources", "docs/datamodel", "docs/authoritative-sources"):
         shutil.copytree(os.path.join(_REPO, folder), root / folder,
                         ignore=shutil.ignore_patterns(".git", "__pycache__", "bin", "docs", "scripts"))
-    shutil.copy(os.path.join(_REPO, "pyproject.toml"), root)
+    for file in ("pyproject.toml", ".gitmodules"):
+        shutil.copy(os.path.join(_REPO, file), root)
     comment = {".go": "// by hand\n", ".py": "# by hand\n", ".sql": "-- by hand\n", ".md": "\nby hand\n"}
     for path in listed:
         with open(root / path, "a", encoding="utf-8") as fh:

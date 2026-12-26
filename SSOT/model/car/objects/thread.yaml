@@ -4,13 +4,6 @@
 # templates are generated from it: python -m SSOT.utils.generator.build
 #
 # The fields and their descriptions began as MITRE's (SSOT/model/sources/car, pinned).
-#
-# CAR to ECS:
-#   CAR `thread` -> ECS 8.x process.thread.* (thin) + native. Header: ../header.yaml.
-#   ECS has no thread object: process.* is the ACTING (source) process/thread,
-#   as in Elastic's Sysmon 8 mapping; the target process/thread and every
-#   address have no ECS home and go native under car.thread.*. The injected
-#   target's guid arrives in the header bag as car.native.target_process_guid.
 
 id: https://github.com/Get-Sybers/Byakugan/model/car/objects/thread
 name: car_thread
@@ -19,6 +12,8 @@ prefixes:
   car: https://github.com/Get-Sybers/Byakugan/model/car/
 default_prefix: car
 default_range: string
+in_subset:
+- object_model
 imports:
 - linkml:types
 - ../header
@@ -35,6 +30,9 @@ classes:
       car_object: thread
       es_data_stream: logs-car.thread-*
       ecs_category: process
+      ecs_note: 'ECS has no object for a thread. `process.*` is the process, and the thread, that acted,
+        as in Elastic''s own mapping of Sysmon''s event 8. The ones it acted on, and every address, are
+        under `car.thread.*`. The guid of the process it acted on is `car.native.target_process_guid`.'
       attack_elements: thread
       stix_type: x-car-thread
     slot_usage:

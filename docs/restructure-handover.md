@@ -185,7 +185,7 @@ their paths, and CI runs and passes on `SSOT` (section 6).
    `scripts/e2e_elastic.py` still needs a home (`elastic/` or `SSOT/utils/`).
 4. **Move the remaining layers into the schema**, one at a time, deleting
    the hand-written definitions as each one moves (issue 158). STIX was the last with
-   definitions of its own. The tags of the model canvas and the version checks are left.
+   definitions of its own. The version checks are left.
 
 ## 5a. The schema: where it stands
 
@@ -193,7 +193,7 @@ Built as the design doc describes, in the repository's own layout:
 
 | the design doc's | here |
 | --- | --- |
-| `schema/*.yaml`, one file per module | `SSOT/model/byakugan.yaml` (the root), `car/header.yaml`, `car/types.yaml`, `car/objects/<object>.yaml`, `relationships/rows.yaml`, `relationships/lookup.yaml`; and `relationships/rules.yaml`, `spindle/registry.yaml` and `schema/layers.yaml`, the shapes of the rule files, of the identity registry and of the lists of the first two layers |
+| `schema/*.yaml`, one file per module | `SSOT/model/byakugan.yaml` (the root), `car/header.yaml`, `car/types.yaml`, `car/objects/<object>.yaml`, `relationships/rows.yaml`, `relationships/lookup.yaml`; and `relationships/rules.yaml`, `spindle/registry.yaml` and `schema/evidence.yaml`, the shapes of the rule files, of the identity registry and of the lists of the evidence and the parsers |
 | `manual/es/`, what the schema cannot say about a target | `SSOT/model/projection/elasticsearch.yml` and `SSOT/model/stix/conventions.yml` |
 | `emit_stix`, a class for each type | `stix_files.py`, a projection: one row becomes several objects of the standard, not one of ours |
 | `fixtures/valid`, `fixtures/invalid` | `SSOT/fixtures/` |
@@ -342,12 +342,22 @@ Things to know:
   words for how sure an edge is. They are in `relationships/rows.yaml` now. Before a
   hand-written check goes, break a row in each way it finds, and see that the
   generated one finds it too.
+- **The schema has the canvas's layers.** `layers.yaml` names the seven, and the
+  projection, as LinkML subsets, with the canvas's arrows between them. A module says
+  which one it is of (`in_subset`), and what it has of another layer says so itself, as
+  three classes of `schema/evidence.yaml` do. The build finds a file that is in no layer,
+  and a class that refers to one it may not. `docs/datamodel/Layers.md` is the canvas's
+  first page and `Objects.md` its thirteen others, made from the schema: they cannot
+  fall behind, as the canvas and `docs/design/schema-layers.md` had. That was the plan
+  of October, and each of its sections said that it was built another way. It is
+  deleted. A field is of its class's layer and names none: what fills it is said once
+  already, by the maps and by the rules.
 - **The canvas's first three layers are two lists, the maps and three pages.**
   `schema/classes.yml` has the artefact classes with what each shows, and
-  `schema/profiles.yml` the parsers; `layers.yaml` is their shape. They were three
+  `schema/profiles.yml` the parsers; `evidence.yaml` is their shape. They were three
   "seed" files, and 110 YAML files were generated from them and the maps, which
   nothing but their own checks read. Those are three pages under
-  `docs/ingest-sources/` now (`layers.py`). What the pages say was compared with
+  `docs/ingest-sources/` now (`evidence_pages.py`). What the pages say was compared with
   the 110 files, entry by entry. All 124 rows of the classes are the same. The rest
   of the differences were faults of the old generator: it called the action of two
   maps open, because it took the `upper` of `map_value` for a fallback; in 14

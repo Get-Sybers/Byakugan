@@ -4,10 +4,6 @@
 # templates are generated from it: python -m SSOT.utils.generator.build
 #
 # The fields and their descriptions began as MITRE's (SSOT/model/sources/car, pinned).
-#
-# CAR to ECS:
-#   CAR `http` -> ECS 8.x url.* / http.* / user_agent.*. Header: ../header.yaml.
-#   Fields the loader derives from CAR data (not a CAR field of their own).
 
 id: https://github.com/Get-Sybers/Byakugan/model/car/objects/http
 name: car_http
@@ -16,6 +12,8 @@ prefixes:
   car: https://github.com/Get-Sybers/Byakugan/model/car/
 default_prefix: car
 default_range: string
+in_subset:
+- object_model
 imports:
 - linkml:types
 - ../header
