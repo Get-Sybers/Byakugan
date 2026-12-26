@@ -4,7 +4,7 @@
     "description": "One row for each end of a relationship, over the same edges as logs-car.rel-*. ES|QL `LOOKUP JOIN car-relationships-<namespace> ON event.id` stamps an object's rows with its relationships (car.related.*).",
     "document_id": "sha1(local_guid | direction | relationship | related_guid | timestamp | class | identity_key)",
     "generated_by": "python -m SSOT.utils.generator.build",
-    "generated_from": "byakugan 0.4.1",
+    "generated_from": "byakugan 0.4.2",
     "join_keys": [
       "event.id",
       "process.entity_id"
