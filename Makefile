@@ -35,18 +35,16 @@ regen: ## regenerate every generated layer, in dependency order, then run drift
 	$(PYTHON) -m SSOT.utils.generator.evidence_pages
 	$(PYTHON) -m SSOT.utils.generator.relationship_pages
 	$(PYTHON) -m SSOT.utils.generator.model_pages
-	$(PYTHON) -m SSOT.utils.generator.l1physical_ddl
 	$(MAKE) drift
 
 # Not part of regen: the record is what the engine is held to, so it moves only
 # when a change to what the engine writes is meant. Review the diff it leaves.
 golden: build ## record again what the engine writes for the real sources (tests/golden/), after a change that is meant
 	rm -rf tests/golden
-	BYAKUGAN_RECORD_GOLDEN=1 $(PYTHON) -m pytest -q -p no:cacheprovider tests/test_go_*.py
+	BYAKUGAN_RECORD_GOLDEN=1 $(PYTHON) -m pytest -q -p no:cacheprovider tests/test_go_*.py tests/test_stix*.py
 
 drift: ## every drift gate and validator: the generated layers match their sources
 	$(MAKE) -C go gen-ir-check ir-check
-	$(MAKE) -C go/l1physical ddl-check
 	$(LINKML_LINT) SSOT/model/byakugan.yaml
 	$(LINKML_LINT) SSOT/model/relationships/rules.yaml
 	$(LINKML_LINT) SSOT/model/spindle/registry.yaml

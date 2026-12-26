@@ -9,6 +9,7 @@ import (
 	"github.com/Get-Sybers/Byakugan/go/internal/crosssource"
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
 	"github.com/Get-Sybers/Byakugan/go/internal/pypath"
+	"github.com/Get-Sybers/Byakugan/go/internal/registry"
 )
 
 // cmdCrossSource is `python -m byakugan.crosssource`: it converges the rows
@@ -18,8 +19,8 @@ import (
 func cmdCrossSource(args []string) int {
 	fs := flag.NewFlagSet("crosssource", flag.ContinueOnError)
 	out := fs.String("out", "", "output path (default: <case_dir>/crosssource.jsonl)")
-	registry := fs.String("registry", "",
-		"the case's L1-physical registry (default: <case_dir>/"+crosssource.RegistryFile+", when it is there)")
+	db := fs.String("registry", "",
+		"the case's L1-physical registry (default: <case_dir>/"+registry.File+", when it is there)")
 	positional, err := commands.ParseInterleaved(fs, args)
 	if err != nil {
 		return 2
@@ -34,7 +35,7 @@ func cmdCrossSource(args []string) int {
 		return 1
 	}
 	var rows []*pyjson.Object
-	if path := crosssource.RegistryPath(caseDir, *registry); path != "" {
+	if path := crosssource.RegistryPath(caseDir, *db); path != "" {
 		if rows, err = crosssource.RegistryRows(path); err != nil {
 			return fail(err)
 		}

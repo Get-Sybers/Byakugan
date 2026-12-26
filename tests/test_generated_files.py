@@ -16,8 +16,7 @@ import pytest
 import yaml
 
 from go_engine import _REPO, _binary
-from SSOT.utils.generator import (build, evidence_files, evidence_pages, gen_sources, go_inputs, l1physical_ddl, model_pages,
-                                  relationship_pages, sigma_fields)
+from SSOT.utils.generator import build, evidence_files, evidence_pages, gen_sources, go_inputs, model_pages, relationship_pages, sigma_fields
 
 IR = "go/internal/ir/ir.json"
 # what a file says in its first lines when a program wrote it
@@ -46,9 +45,8 @@ def listed(tracked) -> set[str]:
 def _written() -> set[str]:
     """Every file that a generator writes, by what the generators say."""
     inputs = [target for _, target in (go_inputs.NODES, go_inputs.ANALYTICS)]
-    whole = [os.path.relpath(path, _REPO) for path in (gen_sources.GO_MANIFESTS, l1physical_ddl.DDL_PATH)]
-    return {IR, sigma_fields.TARGET, *inputs, *whole, *build.outputs(build.Model()), *evidence_pages.pages(evidence_files.Lists()),
-            *relationship_pages.pages(), *model_pages.pages()}
+    return {IR, sigma_fields.TARGET, *inputs, os.path.relpath(gen_sources.GO_MANIFESTS, _REPO), *build.outputs(build.Model()),
+            *evidence_pages.pages(evidence_files.Lists()), *relationship_pages.pages(), *model_pages.pages()}
 
 
 def test_the_list_is_the_files_that_the_generators_write(listed):
@@ -86,8 +84,8 @@ def test_a_change_by_hand_to_any_of_them_is_found(tmp_path, listed):
         with open(root / path, "a", encoding="utf-8") as fh:
             fh.write(comment.get(os.path.splitext(path)[1], " \n"))
     commands = [[sys.executable, *args.split()] for args in re.findall(r"^\t\$\(PYTHON\) (.*generator.* --check\S*)$", drift, re.M)]
-    assert "gen-ir-check" in drift and "ddl-check" in drift        # these two are targets of the Go modules' own Makefiles
-    commands += [[_binary(), "gen-ir", "--check", IR], [sys.executable, "-m", "SSOT.utils.generator.l1physical_ddl", "--check"]]
+    assert "gen-ir-check" in drift                                  # a target of the Go module's own Makefile
+    commands += [[_binary(), "gen-ir", "--check", IR]]
     index = subprocess.run(["git", "rev-parse", "--absolute-git-dir"], cwd=_REPO, capture_output=True, text=True, check=True)
     env = {**os.environ, "PYTHONPATH": str(root), "PYTHONDONTWRITEBYTECODE": "1", "GIT_DIR": index.stdout.strip()}
     running = [subprocess.Popen(c, cwd=root, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for c in commands]

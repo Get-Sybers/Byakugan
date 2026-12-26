@@ -2,9 +2,11 @@ package sigma
 
 import (
 	"os"
+	"slices"
 	"testing"
 
 	"github.com/Get-Sybers/Byakugan/go/internal/analytics"
+	"github.com/Get-Sybers/Byakugan/go/internal/carmodel"
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
 )
 
@@ -51,6 +53,27 @@ func dumps(t testing.TB, v pyjson.Value) string {
 		t.Fatal(err)
 	}
 	return s
+}
+
+// The lists written by hand here name objects, actions and columns of the model.
+func TestTheListsNameWhatTheModelHas(t *testing.T) {
+	model, err := carmodel.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for category, to := range logsource {
+		if object, ok := model.Get(to[0]); !ok || !slices.Contains(object.Actions, to[1]) {
+			t.Errorf("%s: the model has no %s with the action %s", category, to[0], to[1])
+		}
+	}
+	file, _ := model.Get("file")
+	for field, columns := range supplement {
+		for _, column := range columns { // the import hash has none: it stays in the source's own record
+			if column != "imphash" && !slices.Contains(file.Fields, column) {
+				t.Errorf("%s: a file has no column %s", field, column)
+			}
+		}
+	}
 }
 
 func TestConditionsReadAsPythonReadsThem(t *testing.T) {

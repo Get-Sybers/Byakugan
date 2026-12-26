@@ -13,13 +13,31 @@ All notable changes are documented here, following
   breaks whoever uses a release and what is new, in the rows and in where their values
   go in Elasticsearch and in STIX, and fails when the version is too low for it. The
   rules are in `SSOT/model/README.md`, "Versions".
+- **The table of `L1-physical.db` is in the schema**, as the class `EvidenceSpindle`
+  (`SSOT/model/spindle/l1_physical.yaml`), and in `go/carmodel` with it. The table itself
+  is the same, so every registry that is there can be read and written as before.
+  `docs/datamodel/Evidence-Registry.md` lists its columns.
 - `CONTRIBUTING.md` says how to upgrade LinkML.
 
 ### Changed
 
+- What `go/l1physical` has of the registry's table is generated from the schema, with the
+  type of a row, `Spindle`. The module is used as before. Another table needs the next
+  `sqlite_version`, and CI says so.
+- Nothing goes into `main` that CI has not passed. GitHub refuses the merge, whoever
+  merges, and CI fails when that rule is not in force
+  (`.github/rulesets/ci-has-to-pass.json`). The test against a real Elasticsearch and
+  Kibana is one of the checks a merge waits for.
+- The bundles that the two STIX exports make are recorded (`tests/golden/stix.json`), so an
+  id that moves fails CI. No id has moved.
 - The schema has the version of the release. It said `1.0.0`, whatever was in it. The
   Elasticsearch templates (`_meta.generated_from`), the generated Python models and
   `carmodel.Version()` of the Go module name the release they are from.
+
+### Removed
+
+- `SSOT/utils/generator/l1physical_ddl.py`, which had the columns of that table. The build
+  writes what it wrote.
 
 ## [0.4.1] - 2026-12-26
 

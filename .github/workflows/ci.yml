@@ -2,11 +2,11 @@
 # CI: a thin caller of BalrogsGate's reusable workflows, pinned to an exact
 # release, plus the Python harness gate this repository owns.
 #
-# Order: `changes`, `generated`, `lint` and `docs` run first; `go` and `python`
-# run only after lint and docs pass and only when `changes` finds a file outside
-# the documentation; `verdict` holds every job to what the plan asked of it, and
-# `all_green`, the one status check for the ruleset to require, passes on that
-# verdict. Raise the BalrogsGate tag in every `uses:` line and in
+# Order: `changes`, `rules`, `generated`, `lint` and `docs` run first; `go`, `python`
+# and `elastic` run only after lint and docs pass and only when `changes` finds a
+# file outside the documentation; `verdict` holds every job to what the plan asked
+# of it, and `all_green`, the one status check that the ruleset requires, passes on
+# that verdict. Raise the BalrogsGate tag in every `uses:` line and in
 # .github/ci-deployment/requirements.yml together.
 name: CI
 
@@ -42,6 +42,14 @@ jobs:
       # The Ansible planner reads .github/ci-deployment/ from main, so it is
       # enabled once that manifest has landed there.
       ansible-plan: false
+
+  # GitHub takes nothing into `main` that has not passed `all_green`, whoever merges, or
+  # this fails: the rule is .github/rulesets/ci-has-to-pass.json, and the owner applies it.
+  # A change to it is applied on GitHub first and merged second.
+  rules:
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-rules.yml@v0.6.0
+    permissions:
+      contents: read
 
   # A generated file (.gitattributes lists them) is what the SSOT makes, or this fails.
   # It waits for no plan and nothing skips it: some of the files are pages, which
@@ -137,23 +145,151 @@ jobs:
       - name: Tests (the CAR map tests run against the built engine)
         run: pytest -q
 
+  # The generated elastic/ tree and elastic.loader.load, against a real Elasticsearch and
+  # Kibana: scripts/e2e_elastic.py says what it proves, step by step. The two are throwaway
+  # containers, started here with plain `docker run`: this repository ships no stack or
+  # Dockerfile of its own. The account that loads is the one that DX_DFIR's dxdfir_stack
+  # role makes on deploy (byakugan_loader, with the role logs_car_writer).
+  elastic:
+    name: Elasticsearch and Kibana
+    needs: [changes, lint, docs]
+    if: needs.changes.outputs.run == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    env:
+      ELASTIC_VERSION: 9.5.4
+      ELASTIC_PASSWORD: ci-elastic-superuser-pw
+      KIBANA_SYSTEM_PASSWORD: ci-kibana-system-pw
+      BYAKUGAN_LOADER_PASSWORD: ci-byakugan-loader-pw
+      ES_URL: http://127.0.0.1:9200
+      KIBANA_URL: http://127.0.0.1:5601
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # SSOT/model/sources/car is part of the model
+          submodules: recursive
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go/go.mod
+          cache: false
+      # the gate's tree is written by the engine, and both of its timelines are the engine's
+      - name: Build the engine
+        working-directory: go
+        run: go build -o bin/byakugan-parse ./cmd/byakugan-parse
+      - name: Host prerequisite for a single-node Elasticsearch container
+        run: sudo sysctl -w vm.max_map_count=262144
+      - name: Start a throwaway single-node Elasticsearch (security on, HTTP TLS off, loopback only)
+        run: |
+          docker network create byakugan-e2e
+          docker run -d --name es --network byakugan-e2e -p 127.0.0.1:9200:9200 \
+            -e discovery.type=single-node \
+            -e ELASTIC_PASSWORD="${ELASTIC_PASSWORD}" \
+            -e xpack.security.enabled=true \
+            -e xpack.security.http.ssl.enabled=false \
+            -e xpack.license.self_generated.type=basic \
+            -e ES_JAVA_OPTS="-Xms1g -Xmx1g" \
+            "docker.elastic.co/elasticsearch/elasticsearch:${ELASTIC_VERSION}"
+      - name: Wait for Elasticsearch (authenticated)
+        run: |
+          set -u
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -u "elastic:${ELASTIC_PASSWORD}" "${ES_URL}/" || true)
+            echo "attempt $i: HTTP $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 5
+          done
+          echo "::error::Elasticsearch did not answer authenticated within the timeout"
+          exit 1
+      - name: Create the stack identities (kibana_system's password; the least-privilege byakugan_loader)
+        run: |
+          set -eu
+          curl -sf -X POST -u "elastic:${ELASTIC_PASSWORD}" -H 'Content-Type: application/json' \
+            "${ES_URL}/_security/user/kibana_system/_password" \
+            -d "{\"password\":\"${KIBANA_SYSTEM_PASSWORD}\"}"
+          # create_doc/create_index/auto_configure/read/view_index_metadata on logs-car.* and
+          # the car-relationships-* LOOKUP index (SSOT/model/relationships/lookup.yaml) only —
+          # evidence immutability at the credential layer (steps D, F and G authenticate as
+          # it). auto_configure: the first document of a new case sets its streams' constants
+          curl -sf -X PUT -u "elastic:${ELASTIC_PASSWORD}" -H 'Content-Type: application/json' \
+            "${ES_URL}/_security/role/logs_car_writer" \
+            -d '{"indices":[{"names":["logs-car.*","car-relationships-*"],"privileges":["create_doc","create_index","auto_configure","read","view_index_metadata"]}]}'
+          curl -sf -X PUT -u "elastic:${ELASTIC_PASSWORD}" -H 'Content-Type: application/json' \
+            "${ES_URL}/_security/user/byakugan_loader" \
+            -d "{\"password\":\"${BYAKUGAN_LOADER_PASSWORD}\",\"roles\":[\"logs_car_writer\"],\"full_name\":\"byakugan load (CAR to logs-car.*)\"}"
+      - name: Start a throwaway Kibana
+        run: |
+          # the three encryption keys are not optional: Kibana 9.x runs its Fleet
+          # setup unconditionally at boot and retries forever without them
+          docker run -d --name kibana --network byakugan-e2e -p 127.0.0.1:5601:5601 \
+            -e SERVER_NAME=byakugan-e2e-kibana \
+            -e SERVER_PUBLICBASEURL="${KIBANA_URL}" \
+            -e ELASTICSEARCH_HOSTS=http://es:9200 \
+            -e ELASTICSEARCH_USERNAME=kibana_system \
+            -e ELASTICSEARCH_PASSWORD="${KIBANA_SYSTEM_PASSWORD}" \
+            -e TELEMETRY_OPTIN=false \
+            -e XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY="$(openssl rand -hex 32)" \
+            -e XPACK_SECURITY_ENCRYPTIONKEY="$(openssl rand -hex 32)" \
+            -e XPACK_REPORTING_ENCRYPTIONKEY="$(openssl rand -hex 32)" \
+            "docker.elastic.co/kibana/kibana:${ELASTIC_VERSION}"
+      - name: Wait for Kibana's /api/status
+        run: |
+          set -u
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -u "elastic:${ELASTIC_PASSWORD}" "${KIBANA_URL}/api/status" || true)
+            echo "attempt $i: HTTP $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 5
+          done
+          echo "::error::Kibana did not answer /api/status within the timeout"
+          exit 1
+      - name: Run the live-Elasticsearch end-to-end gate
+        run: |
+          python scripts/e2e_elastic.py \
+            --es-url "${ES_URL}" --kibana-url "${KIBANA_URL}" \
+            --es-user elastic --es-password "${ELASTIC_PASSWORD}" \
+            --loader-user byakugan_loader --loader-password "${BYAKUGAN_LOADER_PASSWORD}" \
+            --namespace e2e
+      - name: Dump container logs
+        if: always()
+        run: |
+          docker logs es 2>&1 | tail -200 || true
+          docker logs kibana 2>&1 | tail -200 || true
+      - name: Tear down
+        if: always()
+        run: |
+          docker rm -f kibana es || true
+          docker network rm byakugan-e2e || true
+
   # A skipped gate passes only where the plan said that it is not needed.
   verdict:
     if: ${{ always() }}
     needs:
       - changes
+      - rules
       - generated
       - lint
       - docs
       - go
       - python
+      - elastic
     uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-all-green.yml@v0.6.0
     permissions:
       contents: none
     with:
       results: ${{ toJSON(needs) }}
       not-needed: >-
-        ${{ needs.changes.outputs.run == 'false' && 'go python' || '' }}
+        ${{ needs.changes.outputs.run == 'false' && 'go python elastic' || '' }}
 
   all_green:
     name: all_green

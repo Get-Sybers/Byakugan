@@ -33,7 +33,7 @@ assembled. This folder holds the tools that work on it.
 | `spindle.py` | holds the identity registry and the maps together: each map's entry reads what the map emits, and each guid that is not made here has one of the registry's external forms | `python -m SSOT.utils.generator.spindle` |
 | `mappings/` | reads the engine's maps, routing table and EVTX family back from `go/internal/ir/ir.json`, as data the generators can walk. It runs no map | imported |
 | `ids.py` | the id recipe: canonical JSON and `mint`. The engine's own is `go/internal/ids`, and both are held to the samples in the registry | imported by `identity_files.py` and the tests |
-| `l1physical_ddl.py` | renders the L1-physical registry's DDL from its column definitions (`go/l1physical/schema.sql`, which the Go module embeds) | `python -m SSOT.utils.generator.l1physical_ddl` (`--check` verifies without writing) |
+| `registry_files.py` | holds the table of the registry of a case's evidence (`SSOT/model/spindle/l1_physical.yaml`) to what the Go module can write, and gives that module its DDL and the Go type of a row (`go/l1physical/`), and the engine the names of the columns (`go/internal/registry/`) | imported by `build.py` |
 
 The engine is Go, and none of them imports it or runs it. What they need of
 the engine they take from what the engine writes (`ir.json`) or from the model's own files:

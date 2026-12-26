@@ -31,6 +31,9 @@ hand-written file each, `SSOT/model/projection/elasticsearch.yml` and
                                             go/internal/ids/namespaces.go, what the ids are
                                             made under (identity_files.py)
     go/internal/authoring/parsers.json      which maps read a file, by its name (evidence_files.py)
+    go/l1physical/                          the table of the registry of a case's evidence, as DDL and as a
+                                            Go type, and go/internal/registry/registry.go, its names for
+                                            the engine (registry_files.py)
     stix/car_projection.json                the exporter's projection to STIX of every row
                                             (stix_files.py)
     stix/schemas/                           what a STIX bundle is held to (stix_schemas.py)
@@ -67,8 +70,8 @@ import yaml
 from linkml_runtime.utils.schemaview import SchemaView
 
 from SSOT.utils import tree
-from SSOT.utils.generator import (elastic_templates, evidence_files, forms, identity_files, kibana_space, layers, row_types, rule_files,
-                                  stix_files, stix_schemas)
+from SSOT.utils.generator import (elastic_templates, evidence_files, forms, identity_files, kibana_space, layers, registry_files,
+                                  row_types, rule_files, stix_files, stix_schemas)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 SCHEMA = os.path.join(ROOT, "SSOT", "model", "byakugan.yaml")
@@ -95,6 +98,11 @@ VOCABULARY = {
                           "header class's, in which `<object>` is the object's name",
         "es_document_id_note": "why the document id is made that way",
         "car_db_table": "for a table of a car.db that is not an object's: its name",
+        "sqlite_file": "for the row of a SQLite file of its own: the file's name",
+        "sqlite_table": "for such a row: the name of its table",
+        "sqlite_version": "for such a row: the version of its table, which the file has as its `user_version`. It goes up "
+                          "when anything of the table changes",
+        "sqlite_index": "for such a row: the index of its table, by its name, with its columns in brackets",
         "ecs_category": "its `event.category`: one value, or several separated by commas",
         "ecs_outcome_from_field": "the field whose value decides `event.outcome`",
         "ecs_note": "for an object: what decided the homes of its fields",
@@ -127,6 +135,8 @@ VOCABULARY = {
         "stix_else": "where the value goes when the object that `stix_path` leads to cannot be made",
         "stix_native": "true: STIX has no property for it, so it is kept on the observation, under `x_car_fields`",
         "stix_skip": "true: on a column of a row that is not an object's: it is not in a bundle as such",
+        "stamped": "true: on a column of the registry of a case's evidence: a record of the asset is given its value, where "
+                   "it has none of its own",
     },
     "value": {
         "ecs_event_type": "the `event.type` of a row with this action: one value, or several separated by commas",
@@ -491,7 +501,8 @@ def problems(model: Model) -> list[str]:
                 found.append(f"{where}: a column has a description")
             if check(where, slot, "slot"):
                 found.append(f"{where}: a car.db is read, not loaded into Elasticsearch: its columns state no home")
-    found += _settings_problems(model.elasticsearch)
+    check(registry_files.CLASS, model.view.get_class(registry_files.CLASS), "class")
+    found += [*registry_files.problems(model), *_settings_problems(model.elasticsearch)]
     for where, es_type in _stated_types(model):
         if es_type not in ES_TYPES:
             found.append(f"{where}: `es_type` {es_type} is not one of {', '.join(ES_TYPES)}")
@@ -772,6 +783,7 @@ def outputs(model: Model) -> dict[str, str]:
             PROJECTION: json.dumps(doc, indent=1, ensure_ascii=False) + "\n",
             **stix_files.files(model, GENERATED_BY), **stix_schemas.files(model),
             **rule_files.files(model.rules), **identity_files.files(model.identity), **evidence_files.files(model.lists),
+            **registry_files.files(model, row_types.gofmt),
             **{os.path.join("elastic", *rel.split("/")): text
                for rel, text in {**templates.files(), **kibana_space.files()}.items()}}
 

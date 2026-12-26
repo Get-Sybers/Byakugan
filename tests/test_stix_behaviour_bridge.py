@@ -15,6 +15,7 @@ import uuid
 
 import pytest
 
+import golden
 from SSOT.utils.stix_export.exchange import attack_index, behaviour, export, objects
 
 # Real techniques that resolve in the committed ATT&CK index.
@@ -212,6 +213,34 @@ def test_bundle_validates_clean_with_attack_ids_as_external(car_and_detections):
     assert errors == []
     # the attack-pattern references are non-local by design (external_ids) -> no warning about them
     assert not [w for w in warnings if "attack-pattern--" in w]
+
+
+def test_the_bundle_is_the_recorded_one(tmp_path, car_and_detections):
+    """With every column of a row that a detection leads to: which hash or which name a row has, differs by source."""
+    car_dir, det_dir = car_and_detections
+    other = tmp_path / "another-source"
+    other.mkdir()
+    nothing = dict.fromkeys(behaviour._FLOW_COLS + behaviour._PROCESS_COLS + behaviour._FILE_COLS)
+    row = {**nothing, "timestamp": WHEN, "fqdn": f"{HOST}.example.com"}
+    _write_jsonl(other / "car_flow.jsonl", [{**row, "guid": "f2", "src_ip": "2001:db8::1", "dest_ip": "2001:db8::2", "src_port": 1, "dest_port": 2,
+                                             "transport_protocol": "udp", "application_protocol": "dns"},
+                                            {**row, "guid": "f3", "src_ip": "203.0.113.7"}])
+    _write_jsonl(other / "car_process.jsonl", [{**row, "guid": "p2", "pid": 77, "exe": "/usr/bin/y", "image_path": "/usr/bin/x", "md5_hash": "b" * 32},
+                                               {**row, "guid": "p3", "pid": 78, "image_path": "/usr/bin/z"}])
+    _write_jsonl(other / "car_file.jsonl", [{**row, "guid": "x1", "file_path": "/tmp/one", "sha1_hash": "c" * 40},
+                                            {**row, "guid": "x2", "file_name": "two", "md5_hash": "d" * 32}])
+    idx = behaviour.CarIndex()
+    for folder in (car_dir, str(other)):
+        idx.add_store(folder)
+    found = [behaviour.Detection(source=source, detection_id="d", name=str(key), techniques=[T_SCAN], timestamp=WHEN, **key) for source, key in (
+        ("suricata", {"ips": ["2001:db8::1", "2001:db8::2"]}), ("suricata", {"ips": ["203.0.113.7"]}), ("yara", {"pid": 77}), ("yara", {"pid": 78}),
+        ("yara", {"hashes": ["c" * 40]}), ("yara", {"hashes": ["d" * 32]}))]
+    assert [len(idx.match(d)) for d in found] == [1] * 6
+    bundle, report = behaviour.build_behaviour_bundle(behaviour.load_detections(det_dir) + found, idx, case_id="case-1")
+    assert report["entities"] == 8
+    golden.check("stix", "detections", golden.bundle(bundle))
+    # and the name of a row that a person reads
+    assert [idx.match(d)[0].label for d in found] == ["2001:db8::1 -> 2001:db8::2", "203.0.113.7 -> ?", "y", "z", "one", "two"]
 
 
 def test_ids_are_deterministic(car_and_detections):

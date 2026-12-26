@@ -337,8 +337,8 @@ def test_push_mode_chunks_and_verifies(tmp_path, es_stub):
 
 def test_push_mode_es_url_scheme_is_plain_http_not_https(tmp_path, es_stub):
     """`--es-url` takes the URL's OWN scheme — push mode never requires or
-    assumes https. A lab Elasticsearch with HTTP TLS off (the elastic-e2e
-    workflow's throwaway cluster) is reached over plain http://, so this
+    assumes https. A lab Elasticsearch with HTTP TLS off (the throwaway cluster of CI's job
+    `elastic`) is reached over plain http://, so this
     makes that contract explicit rather than incidental: every `es_stub` push
     test above already runs over http (the stub only ever serves plain HTTP),
     proving it end to end; this test just names why that is safe. `load.run`

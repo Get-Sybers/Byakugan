@@ -9,8 +9,9 @@
 // the physical-identity fields stamped on every record, superseding the
 // per-lane host string that docs/CAR-CrossSource.md calls the master blocker
 // ("host identity fragmented across lanes"). The knowledge-registry brief and
-// byakugan#136 scope it; SSOT/utils/generator/l1physical_ddl.py emits the DDL (schema.sql), which
-// this package embeds, so the Go and Python consumers share one schema.
+// byakugan#136 scope it. The table is written once, in the data model
+// (SSOT/model/spindle/l1_physical.yaml): schema.sql and spindle.go are generated
+// from it, and nothing else here lists its columns.
 //
 // The mechanics mirror DX_DFIR's collection .registry.db: the pure-Go
 // modernc.org/sqlite driver (no cgo — FROM-scratch safe), opened "?mode=ro" to
@@ -39,18 +40,10 @@ import (
 	_ "modernc.org/sqlite" // pure-Go SQLite driver (no cgo)
 )
 
-// schemaDDL is the registry DDL byakugan owns, emitted by SSOT/utils/generator/l1physical_ddl.py
-// (byakugan/l1physical.py:render_ddl) and embedded verbatim — the one schema the
-// Python reader and this writer share.
+// schemaDDL is what makes the registry's table.
 //
 //go:embed schema.sql
 var schemaDDL string
-
-// FileName is the on-disk name of a per-case registry. The logical db is
-// "L1-physical.db" (decision 1); it is dot-prefixed so it stays outside
-// byakugan's source-discovery walk (the .registry.db / _scratch lesson,
-// decision 4).
-const FileName = ".L1-physical.db"
 
 // busyTimeoutMS is how long a writer waits on a locked db before giving up —
 // the lanes are separate processes sharing one per-case file (decision 5).
@@ -62,19 +55,29 @@ func Schema() string { return schemaDDL }
 // Path is the registry path for a case directory.
 func Path(caseDir string) string { return filepath.Join(caseDir, FileName) }
 
-// Spindle is one artefact/asset's evidence spindle identity, stored as-is:
-// host -> disk -> volume -> image, scoped to a case. The disk/volume/image
-// values come from the gomount manifest; HostID is the OS-native stable id
-// (Win MachineGuid / Linux machine-id / mac hw-UUID); HostLabel is the human
-// name (source_host / ComputerName) for R2's alias reconciliation, never a key.
-type Spindle struct {
-	CaseID      string
-	HostID      string
-	HostLabel   string
-	DiskSerial  string
-	VolumeGUID  string
-	ImageSHA256 string
-	Name        string
+// A column of the table that a Spindle has the value of. A stamped one is put on
+// the records of the asset, too.
+type column struct {
+	name    string
+	value   *string
+	stamped bool
+}
+
+// insert writes a row, or writes over the one that its asset has, and lookup reads
+// one. Both have every column that a Spindle has.
+var insert, lookup = statements()
+
+func statements() (insert, lookup string) {
+	var names, taken []string
+	for _, c := range new(Spindle).columns() {
+		names = append(names, c.name)
+		taken = append(taken, c.name+" = excluded."+c.name)
+	}
+	columns := strings.Join(names, ", ")
+	insert = "INSERT INTO spindle (case_id, asset_id, registered_at, updated_at, " + columns + ")" +
+		" VALUES (?, ?, ?, ?" + strings.Repeat(", ?", len(names)) + ")" +
+		" ON CONFLICT (case_id, asset_id) DO UPDATE SET updated_at = excluded.updated_at, " + strings.Join(taken, ", ")
+	return insert, "SELECT " + columns + " FROM spindle WHERE case_id = ? AND asset_id = ?"
 }
 
 // AssetID is the per-asset key = the flat-output leaf: the first non-blank of
@@ -205,24 +208,11 @@ func (d *DB) Register(s Spindle) error {
 		return ErrNoIdentity
 	}
 	now := nowUTC()
-	_, err := d.db.Exec(
-		`INSERT INTO spindle
-		    (case_id, asset_id, host_id, host_label, disk_serial, volume_guid,
-		     image_sha256, name, registered_at, updated_at)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-		 ON CONFLICT(case_id, asset_id) DO UPDATE SET
-		     host_id      = excluded.host_id,
-		     host_label   = excluded.host_label,
-		     disk_serial  = excluded.disk_serial,
-		     volume_guid  = excluded.volume_guid,
-		     image_sha256 = excluded.image_sha256,
-		     name         = excluded.name,
-		     updated_at   = excluded.updated_at`,
-		strings.TrimSpace(s.CaseID), assetID,
-		nullable(s.HostID), nullable(s.HostLabel), nullable(s.DiskSerial),
-		nullable(s.VolumeGUID), nullable(s.ImageSHA256), nullable(s.Name),
-		now, now)
-	if err != nil {
+	values := []any{strings.TrimSpace(s.CaseID), assetID, now, now}
+	for _, c := range s.columns() {
+		values = append(values, nullable(*c.value))
+	}
+	if _, err := d.db.Exec(insert, values...); err != nil {
 		return fmt.Errorf("l1physical: register %q: %w", assetID, err)
 	}
 	return nil
@@ -231,28 +221,23 @@ func (d *DB) Register(s Spindle) error {
 // Lookup returns the stored spindle for (caseID, assetID) and whether it was
 // found.
 func (d *DB) Lookup(caseID, assetID string) (Spindle, bool, error) {
-	var (
-		s                                                         Spindle
-		hostID, hostLabel, diskSerial, volumeGUID, imageSHA, name sql.NullString
-	)
-	err := d.db.QueryRow(
-		`SELECT case_id, host_id, host_label, disk_serial, volume_guid,
-		        image_sha256, name
-		   FROM spindle WHERE case_id = ? AND asset_id = ?`,
-		strings.TrimSpace(caseID), assetID,
-	).Scan(&s.CaseID, &hostID, &hostLabel, &diskSerial, &volumeGUID, &imageSHA, &name)
+	s := Spindle{CaseID: strings.TrimSpace(caseID)}
+	columns := s.columns()
+	values := make([]sql.NullString, len(columns))
+	into := make([]any, len(columns))
+	for i := range values {
+		into[i] = &values[i]
+	}
+	err := d.db.QueryRow(lookup, s.CaseID, assetID).Scan(into...)
 	switch {
 	case errors.Is(err, sql.ErrNoRows):
 		return Spindle{}, false, nil
 	case err != nil:
 		return Spindle{}, false, fmt.Errorf("l1physical: lookup %q: %w", assetID, err)
 	}
-	s.HostID = hostID.String
-	s.HostLabel = hostLabel.String
-	s.DiskSerial = diskSerial.String
-	s.VolumeGUID = volumeGUID.String
-	s.ImageSHA256 = imageSHA.String
-	s.Name = name.String
+	for i, c := range columns {
+		*c.value = values[i].String
+	}
 	return s, true, nil
 }
 
@@ -311,7 +296,16 @@ func (d *DB) Get(s Spindle) (Spindle, bool, error) {
 }
 
 // StampFields names the physical-identity fields Stamp fills, in order.
-var StampFields = []string{"host_id", "disk_serial", "volume_guid", "image_sha256"}
+var StampFields = stampFields()
+
+func stampFields() (names []string) {
+	for _, c := range new(Spindle).columns() {
+		if c.stamped {
+			names = append(names, c.name)
+		}
+	}
+	return names
+}
 
 // Stamp fills the spindle's physical-identity fields onto rec BESIDE its native
 // values — fill-only: a field already carrying a non-blank value is never
@@ -322,19 +316,14 @@ func Stamp(rec map[string]any, s Spindle) {
 	if rec == nil {
 		return
 	}
-	for field, value := range map[string]string{
-		"host_id":      s.HostID,
-		"disk_serial":  s.DiskSerial,
-		"volume_guid":  s.VolumeGUID,
-		"image_sha256": s.ImageSHA256,
-	} {
-		if blank(value) {
+	for _, c := range s.columns() {
+		if !c.stamped || blank(*c.value) {
 			continue
 		}
-		if cur, ok := rec[field]; ok && !blankAny(cur) {
+		if cur, ok := rec[c.name]; ok && !blankAny(cur) {
 			continue
 		}
-		rec[field] = value
+		rec[c.name] = *c.value
 	}
 }
 

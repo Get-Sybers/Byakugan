@@ -2,10 +2,9 @@
 # go.sum, pulls modernc.org/sqlite) so the parse engine at ../ stays
 # stdlib-only; `go` there never descends into it. `make conform` is the gate.
 GO ?= go
-PYTHON ?= python
 GOLANGCI_CONFIG := ../../.github/.golangci.yml
 
-.PHONY: build test vet fmt fmt-check tidy tidy-check ddl-check cross conform lint vuln
+.PHONY: build test vet fmt fmt-check tidy tidy-check cross conform lint vuln
 
 build: ## the module, and the registry reader's binary beside the engine's
 	$(GO) build ./...
@@ -30,15 +29,10 @@ tidy:
 tidy-check: ## fail if go.mod or go.sum is not tidy
 	$(GO) mod tidy -diff
 
-# The embedded schema.sql is written by `python -m SSOT.utils.generator.l1physical_ddl`; the
-# Python side owns the DDL.
-ddl-check: ## fail if schema.sql has drifted from the DDL's source (SSOT/utils/generator/l1physical_ddl.py)
-	cd ../.. && $(PYTHON) -m SSOT.utils.generator.l1physical_ddl --check
-
 cross: ## the arm64 build CI also runs
 	GOOS=linux GOARCH=arm64 $(GO) build ./...
 
-conform: fmt-check tidy-check test ddl-check cross ## the gate
+conform: fmt-check tidy-check test cross ## the gate
 	@echo "go/l1physical: conform ok"
 
 lint: ## golangci-lint with the repository's configuration

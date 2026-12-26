@@ -12,7 +12,8 @@ the next one when they choose. Its number has to tell them what to expect:
 Before 1.0.0 the major one is the minor one, and the minor one the patch. The version is the one in pyproject.toml, and
 the last release the newest tag. What goes out to Elasticsearch and to STIX has a version of its own besides (`contract`
 in SSOT/model/projection/elasticsearch.yml and in SSOT/model/stix/conventions.yml), for whoever wrote a query or a rule:
-it goes up when something there goes to another place.
+it goes up when something there goes to another place. So does the table of the registry (`sqlite_version` in
+SSOT/model/spindle/l1_physical.yaml), when anything of it changes.
 
     python -m SSOT.utils.generator.compat                       list the changes, and fail if a version is too low
     python -m SSOT.utils.generator.compat --against v0.3.0      since another release
@@ -64,7 +65,8 @@ class Release:
         # (the name of its class or set, its own)
         self.facts: dict[tuple[str, str], dict] = {}
         for name, cls in view.all_classes().items():
-            self.facts[name, ""] = {"is_a": cls.is_a, **_annotations(cls)}
+            key = [column for one in cls.unique_keys.values() for column in one.unique_key_slots]
+            self.facts[name, ""] = {"is_a": cls.is_a, **({"key": ", ".join(key)} if key else {}), **_annotations(cls)}
             for slot in [*cls.attributes.values(), *cls.slot_usage.values()]:
                 self.facts[name, slot.name] = {**{key: getattr(slot, key, None) for key in SAYS}, **{key: bool(getattr(slot, key)) for key in IS},
                                                "range": slot.range or view.schema.default_range}
@@ -177,6 +179,11 @@ def problems(old: Release, new: Release, released: str, version: str) -> list[st
             now, was = (release.goes[where]["contract"]["version"] for release in (new, old))
             if now <= was:
                 out.append(f"{contract} has contract version {now}, as in {released}, and something in {where} is not where it was")
+    # a file of a case keeps the table that it was made with, so whoever opens one has to know which it is
+    for (name, _), facts in new.facts.items():
+        if (version := facts.get("sqlite_version")) and version == old.facts.get((name, ""), {}).get("sqlite_version") \
+                and any(change.what.split(".")[0] == name for change in found if change.where == ROWS):
+            out.append(f"the table of {name} is not the one of {released}, and its `sqlite_version` is still {version}")
     return out
 
 

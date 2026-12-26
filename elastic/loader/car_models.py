@@ -31,7 +31,7 @@ from pydantic import (
 
 
 metamodel_version = "1.12.0"
-version = "0.4.1"
+version = "0.4.2"
 
 
 class ConfiguredBaseModel(BaseModel):
@@ -1038,6 +1038,22 @@ class RelationshipEnd(ConfiguredBaseModel):
     timestamp: Optional[str] = Field(default=None, description="""When the edge happened, as the edge has it.""")
 
 
+class EvidenceSpindle(ConfiguredBaseModel):
+    """
+    One asset of a case, which is a disk, a volume, an image or a file. It says what the asset is by the ids that a disk and a machine have of their own, whatever a tool called them.
+    """
+    case_id: str = Field(default=..., description="""The case that the asset is of. Whoever writes the row says which one it is, and nobody works it out.""")
+    asset_id: str = Field(default=..., description="""What the asset is called in the case, and the name of the file with its records.""")
+    host_id: Optional[str] = Field(default=None, description="""The id that the operating system gave its machine. It is the MachineGuid of Windows, the machine-id of Linux or the hardware UUID of macOS.""")
+    host_label: Optional[str] = Field(default=None, description="""What the machine is called, by whoever wrote the row. One machine has many names, so this is never a key.""")
+    disk_serial: Optional[str] = Field(default=None, description="""The serial number of the disk.""")
+    volume_guid: Optional[str] = Field(default=None, description="""The GUID of the volume.""")
+    image_sha256: Optional[str] = Field(default=None, description="""The SHA-256 hash of the image that the disk was acquired as.""")
+    name: Optional[str] = Field(default=None, description="""The name of the file that was parsed. It is what an asset without any of the three ids is known by.""")
+    registered_at: str = Field(default=..., description="""When the asset was first registered, in UTC.""")
+    updated_at: str = Field(default=..., description="""When its row was last written, in UTC.""")
+
+
 # Model rebuild
 # see https://pydantic-docs.helpmanual.io/usage/models/#rebuilding-a-model
 CarRow.model_rebuild()
@@ -1060,3 +1076,4 @@ Relationship.model_rebuild()
 InferredNode.model_rebuild()
 ContentNode.model_rebuild()
 RelationshipEnd.model_rebuild()
+EvidenceSpindle.model_rebuild()

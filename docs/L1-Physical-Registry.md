@@ -30,26 +30,13 @@ repos.
 
 ## The object — one row per artefact/asset
 
-One table, `spindle`, keyed per-asset. The DDL byakugan owns is
-[`../go/l1physical/schema.sql`](../go/l1physical/schema.sql), emitted by
-`python -m SSOT.utils.generator.l1physical_ddl` from the column definitions in
-[that script](../SSOT/utils/generator/l1physical_ddl.py). The Go module embeds it,
-and `make drift` fails when the two differ.
+One table, `spindle`, keyed per-asset. **Its columns are written in the data model**,
+[`l1_physical.yaml`](../SSOT/model/spindle/l1_physical.yaml), and
+[Evidence-Registry.md](datamodel/Evidence-Registry.md) lists them, with what each
+says and where its value is from. What the Go module has of the table is generated
+from there, and `make drift` fails when it differs.
 
-| column | type | what |
-| --- | --- | --- |
-| `case_id` | `TEXT NOT NULL` | the asserted investigation scope (see **Case scope**) |
-| `asset_id` | `TEXT NOT NULL` | the per-asset key = the flat leaf (see **The asset-id**) |
-| `host_id` | `TEXT` | OS-native stable host id, stored **as-is**: Win MachineGuid / Linux `machine-id` / mac hardware UUID |
-| `host_label` | `TEXT` | the human host name (`source_host` / `ComputerName`), for R2 alias reconciliation; never a key |
-| `disk_serial` | `TEXT` | physical disk serial (gomount manifest) |
-| `volume_guid` | `TEXT` | volume GUID (gomount manifest) |
-| `image_sha256` | `TEXT` | evidence image SHA-256 (gomount manifest) |
-| `name` | `TEXT` | the cleaned item name — the last rung of `asset_id` |
-| `registered_at` | `TEXT NOT NULL` | first registration time (UTC, `…Z`) |
-| `updated_at` | `TEXT NOT NULL` | last upsert time (UTC, `…Z`) |
-
-`PRIMARY KEY (case_id, asset_id)`. A second registration of the same asset
+The key is `(case_id, asset_id)`. A second registration of the same asset
 **upserts** — the identity fields and `updated_at` refresh, `registered_at`
 stays — because an artefact's physical identity is the same whoever parses it, so
 both engines register into **one** per-case store rather than one each.
@@ -181,8 +168,8 @@ lanes are separate, possibly-overlapping processes (decision 5), on the pure-Go
 foreign keys on to write — the `.registry.db` open discipline.
 
 **The Go shared module** — [`../go/l1physical`](../go/l1physical), import path
-`github.com/Get-Sybers/Byakugan/go/l1physical`. It `go:embed`s `schema.sql` and
-carries the mechanics:
+`github.com/Get-Sybers/Byakugan/go/l1physical`. What makes the table (`schema.sql`) and the type of a row (`spindle.go`) are
+generated from the data model, and the module carries the mechanics:
 
 | call | what |
 | --- | --- |
@@ -197,21 +184,19 @@ It is its **own** Go module (own `go.mod`/`go.sum`) so pulling the SQLite
 dependency never touches the deliberately stdlib-only parse engine at `go/`;
 consumers (DX, both engines) import it directly.
 
-**The DDL's source and the read path.** The DDL is written in Python,
-[`../SSOT/utils/generator/l1physical_ddl.py`](../SSOT/utils/generator/l1physical_ddl.py):
-`render_ddl` / `write_ddl` emit it, `load_ddl` / `verify_ddl` read and
-drift-gate it, and `python -m SSOT.utils.generator.l1physical_ddl --check` is
-the CI drift gate (the committed `schema.sql` must equal `render_ddl()`). The
-reader is Go, [`../go/l1physical`](../go/l1physical): `byakugan-l1physical`
-opens the registry read-only, and the cross-source stage starts it when a case
-has one. It is a module of its own because it reads SQLite, and the engine's
-module uses the Go standard library only.
+**The read path.** `byakugan-l1physical` opens the registry read-only, and the
+cross-source stage starts it when a case has one. It is a module of its own because
+it reads SQLite, and the engine's module uses the Go standard library only. The
+engine has the names of the file and of its columns from the data model, too
+(`go/internal/registry`).
 
 ## Scope & boundary
 
 - **Physical-identity role only** (decision 7): `gohost` `host.id` + the gomount
   disk/volume/image. The uid/gid/network enrichment stays per-item JSONL.
-- **Forward-only** schema (`PRAGMA user_version`); no backfiller — re-process.
+- **Forward-only** schema (`PRAGMA user_version`); no backfiller — re-process. A table
+  that is not the one of the last release needs the next version, and CI says so
+  ([the rules](../SSOT/model/README.md#versions)).
 - The downstream consumers (DX `internal/collection` convergence, the engines'
   registration, the gopinfo stdlib-safe hook) are later phases, unblocked by this
   step. See [Architecture.md](Architecture.md) for where this sits in the engine.

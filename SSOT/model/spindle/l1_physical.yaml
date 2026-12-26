@@ -1,0 +1,81 @@
+# The registry of a case's evidence, L1-physical.db: which disk, volume and image each asset of the case
+# is, and which machine it is of. It is a SQLite file with one table. Whoever has collected or parsed an
+# asset writes its row, and the engine reads the rows to tell the machines of a case apart
+# (docs/L1-Physical-Registry.md).
+#
+# This file is the source. What makes the table, the Go type of a row with what writes and reads one
+# (go/l1physical), and the page docs/datamodel/Evidence-Registry.md are generated from it:
+# python -m SSOT.utils.generator.build
+#
+# Every value is a text and is kept as its source has it. The engine brings it into one form when it reads
+# it. A column that is `readonly` is filled by the module that writes the row, and never by who calls it.
+#
+# A case keeps the file that it has, and no program changes the table of one. So a table that is not the
+# same any more has the next `sqlite_version`, and is a change that breaks (../README.md, "Versions").
+
+id: https://github.com/Get-Sybers/Byakugan/model/spindle/l1_physical
+name: car_l1_physical
+prefixes:
+  linkml: https://w3id.org/linkml/
+  car: https://github.com/Get-Sybers/Byakugan/model/car/
+default_prefix: car
+default_range: string
+in_subset:
+- identity_rules
+imports:
+- linkml:types
+- ../layers
+classes:
+  EvidenceSpindle:
+    description: One asset of a case, which is a disk, a volume, an image or a file. It says what the
+      asset is by the ids that a disk and a machine have of their own, whatever a tool called them.
+    annotations:
+      sqlite_file: .L1-physical.db
+      sqlite_table: spindle
+      sqlite_version: 1
+      sqlite_index: idx_spindle_host (case_id, host_id)
+    unique_keys:
+      asset:
+        unique_key_slots:
+        - case_id
+        - asset_id
+    attributes:
+      case_id:
+        description: The case that the asset is of. Whoever writes the row says which one it is, and
+          nobody works it out.
+        required: true
+      asset_id:
+        description: What the asset is called in the case, and the name of the file with its records.
+        required: true
+        readonly: It is the first of disk_serial, volume_guid, image_sha256 and name that says something.
+      host_id:
+        description: The id that the operating system gave its machine. It is the MachineGuid of Windows,
+          the machine-id of Linux or the hardware UUID of macOS.
+        annotations:
+          stamped: true
+      host_label:
+        description: What the machine is called, by whoever wrote the row. One machine has many names, so
+          this is never a key.
+      disk_serial:
+        description: The serial number of the disk.
+        annotations:
+          stamped: true
+      volume_guid:
+        description: The GUID of the volume.
+        annotations:
+          stamped: true
+      image_sha256:
+        description: The SHA-256 hash of the image that the disk was acquired as.
+        annotations:
+          stamped: true
+      name:
+        description: The name of the file that was parsed. It is what an asset without any of the three
+          ids is known by.
+      registered_at:
+        description: When the asset was first registered, in UTC.
+        required: true
+        readonly: It is the time of the first writing, and stays.
+      updated_at:
+        description: When its row was last written, in UTC.
+        required: true
+        readonly: It is the time of the last writing.

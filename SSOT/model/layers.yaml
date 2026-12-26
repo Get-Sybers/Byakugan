@@ -62,11 +62,12 @@ subsets:
   identity_rules:
     rank: 5
     title: Identity rules
-    description: What identifies a row that comes without an id, what every id is made under, and the
-      one name of each account that every Windows has.
+    description: What identifies a row that comes without an id, what every id is made under, the one
+      name of each account that every Windows has, and what the disks and the machines of a case are
+      known by.
     annotations:
       acts_on: model_mapping, object_model
-      read_more: docs/Spindle-Identity.md
+      read_more: docs/Spindle-Identity.md, docs/L1-Physical-Registry.md
   enrichment_rules:
     rank: 6
     title: Enrichment rules

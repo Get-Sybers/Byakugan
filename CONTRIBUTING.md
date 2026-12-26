@@ -66,8 +66,8 @@ which the root calls.
 | target | what it does | needs |
 | --- | --- | --- |
 | `make check` | `drift`, `conform` and the pytest suite — run it before every push | Python, Go |
-| `make drift` | every drift gate and validator: `ir.json`, the IR's predicates, the L1 DDL, the spindle snapshot, `SSOT/model/`, `SSOT/model/schema/`, `elastic/` and `stix/`, the rules | Python, Go |
-| `make conform` | the Go gate in both modules: gofmt, `go vet`, `go mod tidy -diff`, build, test, the arm64 build, and each module's own drift check (`ir.json`; the L1 DDL) | Go, Python |
+| `make drift` | every drift gate and validator: `ir.json`, the IR's predicates, the spindle snapshot, `SSOT/model/`, `SSOT/model/schema/`, `elastic/` and `stix/`, the rules | Python, Go |
+| `make conform` | the Go gate in both modules: gofmt, `go vet`, `go mod tidy -diff`, build, test, the arm64 build, and the engine's own drift check (`ir.json`) | Go |
 | `make regen` | regenerate every generated layer in dependency order, then `drift` | Python, Go |
 | `make test` | pytest, and `go vet` + `go test` in both modules | Python, Go |
 | `make lint` | golangci-lint in both modules, then every prek hook (Markdown included) | golangci-lint, prek |
@@ -94,6 +94,7 @@ each directory is):
 | a row identity (the fields a disk-image row's guid is minted from) | `SSOT/model/spindle/spindle.yml` | as above (the build says what is wrong with an entry, and which guid its sample gets) |
 | a relationship rule: what folds, what a row inherits, which rows are linked, an edge's verb | `SSOT/model/relationships/relationships.yml`, `cascade_relationships.yml` beside it | `python -m SSOT.utils.generator.build`, which says what is wrong with a rule, then `make regen` (→ `go/internal/rules/`, `docs/datamodel/`) |
 | the name a row has for a well-known Windows account, or a way a source writes it | `SSOT/model/spindle/accounts.yml` | as above |
+| the registry of a case's evidence (`L1-physical.db`): a column, the key, or what a record is stamped with | `SSOT/model/spindle/l1_physical.yaml`. The table of a case's file stays as it was made, so another table has the next `sqlite_version`, and breaks | `make regen` (→ `go/l1physical/`, `go/internal/registry/`, `docs/datamodel/`) |
 | what a rule may say, the list of verbs, or what is at the ends of an edge that has a name | `SSOT/model/relationships/rules.yaml`, `vocabulary.yaml` beside it | `make regen` |
 | what a kind of evidence is, what it shows and how surely, or how far that goes | `SSOT/model/schema/classes.yml`, `evidence_rules.yml` beside it | `python -m SSOT.utils.generator.build --check`, which says what is wrong with an entry, then `python -m SSOT.utils.generator.evidence_pages` (→ `docs/ingest-sources/`) |
 | a parser: its home and versions, the files it writes and which maps read each, the fields of its record | `SSOT/model/schema/profiles.yml` | `make regen` (→ the engine's routing table, every case's `sources.yaml`, `docs/ingest-sources/`) |
@@ -150,7 +151,6 @@ python -m SSOT.utils.generator.gen_sources --out DIR            # export the sou
 python -m SSOT.utils.generator.evidence_pages                   # regenerate docs/ingest-sources/
 python -m SSOT.utils.generator.model_pages                      # regenerate docs/datamodel/: the layers, the rows, the annotations
 python -m SSOT.utils.generator.relationship_pages               # regenerate the page of the relationships and docs/authoritative-sources/
-python -m SSOT.utils.generator.l1physical_ddl                   # regenerate go/l1physical/schema.sql
 pytest -q                                           # the suite (the CAR map tests drive the Go engine)
 ```
 
@@ -168,14 +168,22 @@ documentation changed, its Go gate runs gofmt, `go vet`, `go mod tidy -diff`,
 golangci-lint, build and test (on amd64 and arm64) and govulncheck for each of
 `go/`, `go/l1physical/` and `go/anamnesis/`, and the `python` job runs `pytest`, with
 the submodules checked
-out. `all_green` is the one required check. `make ci` runs the same checks
-locally (see **The Makefile**). Run the hooks alone with
+out. At the same time the `elastic` job starts a throwaway Elasticsearch + Kibana
+with plain `docker run` and runs `scripts/e2e_elastic.py` against it. This repo ships
+no stack or Dockerfile of its own; the container is GoDFIR-toolz's
+`get-sybers/byakugan`.
+
+**Nothing goes into `main` that CI has not passed.** `all_green` waits for every one
+of these jobs, and GitHub refuses a merge until it has passed on a branch that is up
+to date with `main`, whoever merges. That is a ruleset without exemptions, and its
+file is `.github/rulesets/ci-has-to-pass.json`. The `rules` job fails when GitHub does
+not hold to it, so a change to the file is applied on GitHub first and merged second.
+`tests/test_ci_gate.py` holds `all_green` to every job there is.
+
+`make ci` runs the same checks locally, except for `rules` and `elastic` (see
+**The Makefile**). Run the hooks alone with
 `prek run --config .github/.pre-commit-config.yaml --all-files`, and install
-them with `prek install --config .github/.pre-commit-config.yaml`. The
-`elastic-e2e` workflow (path-filtered, or by hand) starts a throwaway
-Elasticsearch + Kibana with plain `docker run` and runs
-`scripts/e2e_elastic.py` against it — this repo ships no stack or Dockerfile
-of its own; the container is GoDFIR-toolz's `get-sybers/byakugan`.
+them with `prek install --config .github/.pre-commit-config.yaml`.
 
 ## Code style — [module-best-practices](https://github.com/mattdesl/module-best-practices)
 
