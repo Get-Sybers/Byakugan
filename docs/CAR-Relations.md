@@ -168,10 +168,10 @@ terminated (`enrich._alive_at`), improving owner/parent link correctness.
 | R4 | **BITS transfer pairing** — pair a stop event (60) with the start event (59) of the same transfer; a retried transfer pairs each stop with the latest start at or before it | `transferId` GUID (definitive) | `_native.transfer_start_guid` on the stop row; `transfer_stop_guid` / `transfer_end` on the start row. Not built: the owner from the BITS job-created event's process (that event is not mapped) |
 | R7 | **service→process by image** (SPEC — not implemented; weak) — link a 7045 install to a run of its binary | 7045 `ImagePath` ↔ 4688 `NewProcessName` exe+window (heuristic) | service `owning_guid`. Open questions before it can be built honestly: the window is undefined, and the services one `svchost.exe` hosts cannot be told apart by image |
 
-The declared/derived relationship model these rules feed — every emittable
-edge with its verb, typing tier and the association properties it carries —
-is rendered readable at `SSOT/model/relationships/` (`python -m SSOT.utils.generator.snapshots`);
-the completeness register behind it is
+Every relationship the engine can write, with its verb, whether ATT&CK has it
+and the facts it carries, is on one page:
+[datamodel/Relationships.md](datamodel/Relationships.md). What is missing from
+it, and why, is in
 [research/relationship-model-gaps.md](research/relationship-model-gaps.md).
 
 **Deferred to the cross-source aggregate stage (different sources):**

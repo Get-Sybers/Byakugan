@@ -29,6 +29,7 @@ classes:
       car_object: registry
       es_data_stream: logs-car.registry-*
       ecs_category: registry
+      attack_elements: windows registry key, windows registry key value
     slot_usage:
       car_action:
         range: RegistryAction

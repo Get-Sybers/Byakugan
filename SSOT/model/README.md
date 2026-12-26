@@ -39,9 +39,9 @@ A generated file is never edited: `--check` runs in `make drift` and in CI,
 and fails too on a file in `elastic/elasticsearch/` or `elastic/kibana/` that
 nothing generates.
 
-The layers that are not in the schema yet are still written the older way: the
-superset, listed below, and the JSON Schemas of a STIX bundle (`schema/wire/`).
-Issue 158 tracks moving each one. What
+One layer is not in the schema yet: STIX, which is the contract in
+[`stix/`](stix/README.md) and the JSON Schemas a bundle is held to
+(`schema/wire/`). Issue 158 tracks it. What
 Elasticsearch needs that is not about a column or a field stays in one small
 hand-written file, [`projection/elasticsearch.yml`](projection/README.md).
 
@@ -118,6 +118,7 @@ One module per file. The root, `byakugan.yaml`, only imports them.
 | `ecs_event_type` | action | the `event.type` of a row with this action |
 | `ecs_event_outcome` | action | the `event.outcome` of a row with this action |
 | `es_value` | value of an enum | the number the value is stored as in Elasticsearch, beside the word itself |
+| `attack_elements` | class, or a kind of content node | the data elements of ATT&CK that are the same thing, by their names there, separated by commas. An object without one is not in ATT&CK |
 
 The build's own rules, beyond LinkML's lint: a field has an `ecs_field` or is
 `es_native`, never both; an `ecs_field` is a field ECS has; a home that two
@@ -151,6 +152,11 @@ words the two share are in `relationships/vocabulary.yaml`, among them the list
 of verbs (`RelationshipVerb`). Each verb is one of ATT&CK's. To use another,
 add it there.
 
+Seven edges have a name in the engine, such as `parent_process`. The schema
+says of each which objects are at its ends (`edge_from`, `edge_to`), which rows
+make it (`edge_on`), and what such a row has of the other end (`edge_by`), in
+the enum `SpecialEdge` of `rules.yaml`.
+
 The build holds both files to it with LinkML's own validator, and then checks
 what a shape cannot say. A rule may only name an object, an action, a field or
 an identity that exists. Every action of every object but the process has its
@@ -159,6 +165,15 @@ verb. A mistake reads like this:
 ```text
 relationships.yml: rule auth_subject_target: target_id is not a field of authentication
 ```
+
+Every relationship the rules give is on
+[one page](../../docs/datamodel/Relationships.md), with its two ends, its verb,
+the facts it carries, and whether ATT&CK has it: whether its data sources have
+this verb between these two things, by the `attack_elements` of each. When they
+do not, the verb is applied where Byakugan's evidence says more than ATT&CK's
+data elements do. `python -m SSOT.utils.generator.relationship_pages` writes the
+page. The gaps in the relationships, and why each is there, are in
+[a register](../../docs/research/relationship-model-gaps.md).
 
 ### The artefact classes and the parser profiles
 
@@ -196,20 +211,20 @@ fails when the schema's objects, fields or actions differ from the pinned
 files, which is what a bump of the pin looks like until the schema takes the
 change.
 
-## The other layers: generated snapshots
+All that the two have is on
+[one page](../../docs/authoritative-sources/Superset.md): the 38 objects of CAR
+and ATT&CK together, of which Byakugan's are 13, and the 243 relationships of
+ATT&CK's data sources, whose verbs the relationship rules use.
+[`build_data_model.py`](../utils/generator/build_data_model.py) reads both from
+the pinned files each time.
 
-The files below are still **generated from the project's own model code** at
-the pinned submodules, never hand-written, with two exceptions: the
-hand-written rule files they are rendered from, and the boundary contract
-[`stix/`](stix/README.md) (CAR → STIX).
-
-| Submodule | Pinned commit |
+| pinned file | commit |
 | --- | --- |
-| [`SSOT/model/sources/car`](sources/car) (MITRE CAR data model) | `1b922fe1527d956e222a99473472e594f10f610b` |
-| [`SSOT/model/sources/attack-datasources/`](sources/attack-datasources/) (ATT&CK data sources — vendored frozen file; upstream archived) | `5d50f731de441eb09078623a2c29cc3420a01949` (in the envelope header) |
+| [`sources/car`](sources/car) (MITRE's CAR data model, a submodule) | `1b922fe1527d956e222a99473472e594f10f610b` |
+| [`sources/attack-datasources/`](sources/attack-datasources/) (ATT&CK's data sources, a copy: upstream is archived) | `5d50f731de441eb09078623a2c29cc3420a01949` (in the header of the file) |
 
-A refresh of these is a **submodule-pin bump** followed by re-running the
-generator — never a hand edit ([`docs/DataModel.md`](../../docs/DataModel.md)).
+A refresh is a **bump of the pin** and then `make regen`, never a hand edit
+([`docs/DataModel.md`](../../docs/DataModel.md)).
 
 ## Layout
 
@@ -220,20 +235,13 @@ SSOT/model/
 │   ├── header.yaml                  the row header (source)
 │   ├── car_db.yaml                  the shape of a car.db, finished CAR from Anamnesis (source)
 │   └── objects/<object>.yaml        one module per CAR object (13) (source)
-├── superset/
-│   ├── model-objects.yml            the CAR + ATT&CK object catalogue (38)
-│   └── relationship-types.yml       the ATT&CK relationship vocabulary (243 edge-types)
 ├── relationships/
 │   ├── rows.yaml                    the relationship, inferred-node and content-node rows (source)
 │   ├── lookup.yaml                  the row of the relationship lookup index (source)
-│   ├── relationships.yml,           the relationship rules (hand-written data, the source of
-│   │   cascade_relationships.yml    what the engine embeds)
-│   ├── declared.yml                 the DECLARED relationship model: per object the owner-edge
-│   │                                verb per action, the special edges, the association
-│   │                                properties each edge carries — typing-tiered (exact |
-│   │                                extension) against the pinned ATT&CK catalogue
-│   └── derived.yml                  the DERIVED relationship model: strong identities, 1:1
-│                                    links, reconstruction rules
+│   ├── relationships.yml,           the relationship rules (by hand)
+│   │   cascade_relationships.yml
+│   ├── rules.yaml                   the shape of the two, and the edges that have a name (LinkML)
+│   └── vocabulary.yaml              the words the rules and the rows share, the verbs among them (LinkML)
 ├── spindle/
 │   ├── spindle.yml                  the row-identity registry: which fields identify a row that
 │   │                                comes without an id, each with a sample and its guid (by hand)
@@ -248,47 +256,6 @@ SSOT/model/
     └── wire/, vendor/,              what a STIX bundle is held to: OASIS's schemas, composed with
         extensions/, identity/       what Byakugan adds
 ```
-
-### `relationships/` — the declared + derived relationship model, readable
-
-The hand-authored relationship sources (`SSOT/model/relationships/cascade_relationships.yml`,
-`SSOT/model/relationships/relationships.yml` `derived:`) rendered for the reader — one place to
-see every edge the engine can materialize: the owner-edge verb per (object,
-action) with its association properties (facts *of* the edge, the #108
-pattern), the special edges with their triggers, and the derived
-links/reconstructs with their identities. Every edge carries a **typing
-tier**: `exact` (the triple exists in the pinned ATT&CK catalogue under the
-element aliasing in `SSOT/utils/generator/snapshots.py`) or `extension` (a catalogue verb applied
-where Byakugan's evidence is finer-grained than ATT&CK's elements). The gap
-register behind the declarations is
-[`docs/research/relationship-model-gaps.md`](../../docs/research/relationship-model-gaps.md).
-
-(`stix/`, the hand-authored boundary contract, sits beside these; see its own
-README.)
-
-### `superset/` — the CAR + ATT&CK superset
-
-- **`model-objects.yml`** — the 38-object catalogue: each object's `name`,
-  `source` (`car` | `attack` | `car+attack`), `actions`, and `definition`
-  (the ATT&CK data-source definition, `null` for CAR-only objects).
-- **`relationship-types.yml`** — the 243 identified ATT&CK relationships, each a
-  `source --relationship--> target` edge, grouped by source element for
-  navigability. This is the cascade *vocabulary*.
-
-> **Identifier note.** `relationship-types.yml` uses the upstream ATT&CK
-> *data-element labels* (spaced, lower-case — e.g. `application log`), whereas
-> `model-objects.yml` and the object filenames use the normalized object *keys*
-> (underscored — e.g. `application_log`). They correspond one-to-one but are
-> **not string-identical**, so don't join the two files on the raw label.
-
-The row shape of a relationship is not a snapshot here: it is the schema's
-`Relationship` row ([`relationships/rows.yaml`](relationships/rows.yaml)),
-which the engine's column list is generated from. The engine holds the
-relationships in memory for the duration of a build and writes only
-`car_relationships.jsonl`; there is no SQLite schema to snapshot any more (the `sql/` directory that used
-to hold `car.sql`/`superset.sql` dumps of the old per-source SQLite stores is
-gone — Byakugan is an elastic engine now, and the materialised JSONL tree is
-its only on-disk product; see [docs/Architecture.md](../../docs/Architecture.md)).
 
 ### `spindle/` — how a row gets its guid
 
@@ -336,21 +303,12 @@ the submodules are checked out and the development dependencies installed:
 git submodule update --init SSOT/model/sources/car   # attack-datasources is vendored (SSOT/model/sources/attack-datasources/)
 pip install -e '.[dev]'
 python -m SSOT.utils.generator.build                 # what the schema generates
-python -m SSOT.utils.generator.snapshots             # the snapshots
-python -m SSOT.utils.generator.snapshots --check     # write nothing: fail if a snapshot differs
+python -m SSOT.utils.generator.relationship_pages    # the pages of the relationships and of MITRE's models
+python -m SSOT.utils.generator.layers                # the pages of the first three layers
 ```
 
-[`SSOT/utils/generator/snapshots.py`](../utils/generator/snapshots.py) reproduces the snapshots — the
-superset and the readable relationship model —
-deterministically from the pinned submodules. It re-uses the project's own model code rather than
-re-implementing anything:
-
-- [`SSOT/utils/generator/build_data_model.py`](../utils/generator/build_data_model.py) —
-  builds the CAR + ATT&CK superset (objects) and the relationship catalogue.
-- [`go/internal/superset`](../../go/internal/superset) — the
-  `SupersetStore` row shapes (`REL_COLUMNS`/`INFERRED_COLUMNS`).
-- [`SSOT/utils/generator/spindle.py`](../../SSOT/utils/generator/spindle.py) — the spindle
-  registry resolved against the maps, and the spindle record shape (`spindle/`).
+Each takes `--check`, which writes nothing and fails when a file differs. `make drift`
+runs every such check.
 
 ## Inputs that feed the model
 

@@ -92,6 +92,25 @@ def test_process_access_edges_source_to_target():
     assert (e["source_guid"], e["relationship"], e["target_guid"]) == ("SRC", "accessed", "TGT")
 
 
+# a row that makes each of the edges the engine has a name for
+NAMED_EDGES = {
+    "thread_injection": {"car_object": "thread", "car_action": "remote_create", "guid": "TH", "owning_guid": "P",
+     "source_host": "H", "timestamp": "t", "_native": {"target_process_guid": "PT"}},
+    "auth_session": {"car_object": "authentication", "car_action": "success", "guid": "A", "owning_guid": "P",
+     "source_host": "H", "timestamp": "t", "_native": {"target_session_guid": "S"}},
+    "parent_process": {"car_object": "process", "car_action": "create", "guid": "C", "parent_guid": "P",
+     "source_host": "H", "timestamp": "t"},
+    "process_access": {"car_object": "process", "car_action": "access", "guid": "REC", "owning_guid": "P",
+     "target_guid": "PT2", "source_host": "H", "timestamp": "t"},
+    "process_modify": {"car_object": "process", "car_action": "modify", "guid": "PM", "source_host": "H",
+     "timestamp": "t", "_native": {"modifier_process_guid": "P"}},
+    "file_executed": {"car_object": "file", "car_action": "create", "guid": "FX", "source_host": "H",
+     "timestamp": "t", "_native": {"executed_as_process_guid": "P"}},
+    "flow_contains": {"car_object": "http", "car_action": "get", "guid": "HT", "source_host": "H",
+     "timestamp": "t", "_native": {"flow_guid": "FL", "flow_link": "definitive"}},
+}
+
+
 def test_all_emittable_verbs_are_attack_vocabulary():
     """Every relationship verb the cascade can emit must be a real ATT&CK verb
     (in the seeded catalogue) — the 'typed edge' contract, self-enforcing.
@@ -109,23 +128,7 @@ def test_all_emittable_verbs_are_attack_vocabulary():
             i += 1
             events.append({"car_object": obj, "car_action": act, "guid": f"S{i}",
                            "owning_guid": "P", "source_host": "H", "timestamp": "t"})
-    # the special edge branches
-    events += [
-        {"car_object": "thread", "car_action": "remote_create", "guid": "TH", "owning_guid": "P",
-         "source_host": "H", "timestamp": "t", "_native": {"target_process_guid": "PT"}},
-        {"car_object": "authentication", "car_action": "success", "guid": "A", "owning_guid": "P",
-         "source_host": "H", "timestamp": "t", "_native": {"target_session_guid": "S"}},
-        {"car_object": "process", "car_action": "create", "guid": "C", "parent_guid": "P",
-         "source_host": "H", "timestamp": "t"},
-        {"car_object": "process", "car_action": "access", "guid": "REC", "owning_guid": "P",
-         "target_guid": "PT2", "source_host": "H", "timestamp": "t"},
-        {"car_object": "process", "car_action": "modify", "guid": "PM", "source_host": "H",
-         "timestamp": "t", "_native": {"modifier_process_guid": "P"}},
-        {"car_object": "file", "car_action": "create", "guid": "FX", "source_host": "H",
-         "timestamp": "t", "_native": {"executed_as_process_guid": "P"}},
-        {"car_object": "http", "car_action": "get", "guid": "HT", "source_host": "H",
-         "timestamp": "t", "_native": {"flow_guid": "FL", "flow_link": "definitive"}},
-    ]
+    events += list(NAMED_EDGES.values())
     emitted = {e["relationship"] for e in superset.edges_from_events(events)}
     assert emitted, "no edges emitted"
     assert emitted <= vocab, f"verbs not in ATT&CK vocabulary: {emitted - vocab}"

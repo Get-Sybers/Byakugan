@@ -52,9 +52,9 @@ the generators. Each is a module named by its path
 on the Python path: run it from the checkout, or after `pip install -e .`.
 See [SSOT/utils/README.md](SSOT/utils/README.md).
 
-A model refresh is a **submodule-pin bump** (or, for the vendored ATT&CK file, a
-refresh with its header pin) followed by `python -m SSOT.utils.generator.snapshots` — never a
-hand edit of anything under `SSOT/model/` (see [docs/DataModel.md](docs/DataModel.md)).
+A refresh of MITRE's files is a **submodule-pin bump** (or, for the vendored ATT&CK
+file, a refresh with its header pin) followed by `make regen`. Nothing under
+`SSOT/model/sources/` is edited by hand (see [docs/DataModel.md](docs/DataModel.md)).
 
 ## The Makefile
 
@@ -90,9 +90,9 @@ each directory is):
 | an object's field or action, a header column, a column of a relationship, an inferred node or a content node, or where any of them goes in Elasticsearch | the schema: `SSOT/model/car/objects/<object>.yaml`, `SSOT/model/car/header.yaml`, `SSOT/model/relationships/rows.yaml` ([how it is written](SSOT/model/README.md#the-schema)) | `python -m SSOT.utils.generator.build`, then `make regen` (→ the engine's model, the loader's projection, the `elastic/` templates) |
 | a map (the object / action / props / guid of an artefact family), or one of its predicates. Its object, actions and props are the schema's: `gen-ir` refuses any other name, so a new field goes into `SSOT/model/car/objects/` first | `go/internal/authoring/maps_<family>.go`, `go/internal/predicates/predicates_<family>.go` | `make regen` |
 | a row identity (the fields a disk-image row's guid is minted from) | `SSOT/model/spindle/spindle.yml` | as above (the build says what is wrong with an entry, and which guid its sample gets) |
-| a relationship rule: what folds, what a row inherits, which rows are linked, an edge's verb | `SSOT/model/relationships/relationships.yml`, `cascade_relationships.yml` beside it | `python -m SSOT.utils.generator.build`, which says what is wrong with a rule, then `make regen` (→ `go/internal/rules/`, and the readable model beside the rules) |
+| a relationship rule: what folds, what a row inherits, which rows are linked, an edge's verb | `SSOT/model/relationships/relationships.yml`, `cascade_relationships.yml` beside it | `python -m SSOT.utils.generator.build`, which says what is wrong with a rule, then `make regen` (→ `go/internal/rules/`, `docs/datamodel/`) |
 | the name a row has for a well-known Windows account, or a way a source writes it | `SSOT/model/spindle/accounts.yml` | as above |
-| what a rule may say, or the list of verbs | `SSOT/model/relationships/rules.yaml`, `vocabulary.yaml` beside it | as above |
+| what a rule may say, the list of verbs, or what is at the ends of an edge that has a name | `SSOT/model/relationships/rules.yaml`, `vocabulary.yaml` beside it | `make regen` |
 | what a kind of evidence is, what it shows and how surely, or how far that goes | `SSOT/model/schema/classes.yml`, `evidence_rules.yml` beside it | `python -m SSOT.utils.generator.build --check`, which says what is wrong with an entry, then `python -m SSOT.utils.generator.layers` (→ `docs/ingest-sources/`) |
 | a parser: its home and versions, the files it writes and which maps read each, the fields of its record | `SSOT/model/schema/profiles.yml` | `make regen` (→ the engine's routing table, every case's `sources.yaml`, `docs/ingest-sources/`) |
 | what Elasticsearch needs that is not about a column or a field: the constants on every document, the templates' settings | `SSOT/model/projection/elasticsearch.yml` (hand-written) | `python -m SSOT.utils.generator.build` (→ the loader's projection, `elastic/elasticsearch/`, `elastic/kibana/`) |
@@ -100,11 +100,10 @@ each directory is):
 | a detection rule | `rules/<id>.yml` (+ `PINNED_IDS` in `rules/validate.py`) | `python rules/validate.py` |
 
 Generated — never hand-edited, always committed: `go/internal/ir/ir.json`,
-`go/internal/rules/*.json`, `SSOT/model/superset/`,
-`SSOT/model/relationships/declared.yml` and `derived.yml`,
-`go/internal/authoring/identity.json`, `go/internal/ids/namespaces.go`,
-`SSOT/model/schema/wire/`, `docs/ingest-sources/`, `elastic/elasticsearch/` and
-`elastic/kibana/`.
+`go/internal/rules/*.json`, `go/internal/authoring/identity.json`,
+`go/internal/ids/namespaces.go`, `SSOT/model/schema/wire/`,
+`docs/ingest-sources/`, `docs/datamodel/`, `docs/authoritative-sources/`,
+`elastic/elasticsearch/` and `elastic/kibana/`.
 
 ## Dependencies
 
@@ -145,11 +144,10 @@ make -C go gen-ir                                   # re-serialise ir.json after
 python -m SSOT.utils.generator.gen_sources --out DIR            # export the source manifests the maps imply (a reading copy; nothing is committed)
 python -m SSOT.utils.generator.layers                           # regenerate docs/ingest-sources/
 python -m SSOT.utils.generator.schema_gen                       # regenerate SSOT/model/schema/wire/
-python -m SSOT.utils.generator.snapshots                        # regenerate the readable parts of SSOT/model/{superset,relationships}
+python -m SSOT.utils.generator.relationship_pages               # regenerate docs/datamodel/ and docs/authoritative-sources/
+python -m SSOT.utils.generator.l1physical_ddl                   # regenerate go/l1physical/schema.sql
 pytest -q                                           # the suite (the CAR map tests drive the Go engine)
 ```
-
-The import package is `byakugan` — write all code against it.
 
 CI (`.github/workflows/ci.yml`) is a thin caller of
 [BalrogsGate](https://github.com/Get-Sybers/BalrogsGate), pinned to an exact

@@ -19,13 +19,14 @@ from __future__ import annotations
 import argparse
 import os
 import sys
-from collections.abc import Iterable
 from typing import NamedTuple
 
 from SSOT.utils.generator import mappings, sources_model, spindle
-from SSOT.utils.generator.layer_files import CLASSES, PROFILES, ROOT, Lists
+from SSOT.utils.generator.layer_files import CLASSES, PROFILES, Lists
 from SSOT.utils.generator.mappings import _from_ir
+from SSOT.utils.generator.pages import code, listed, page, table, write
 
+MODULE = "layers"
 PAGES = os.path.join("docs", "ingest-sources")
 # what a leaf of a map reads besides its columns
 SLOTS = ("ts", "host", "owning_pid", "owning_guid", "parent_pid")
@@ -167,31 +168,9 @@ def profiles(lists: Lists, rows: list[Leaf]) -> list[tuple[str, str, str | None]
 # --------------------------------------------------------------------------- #
 # the pages
 # --------------------------------------------------------------------------- #
-_MADE = "<!-- Made by python -m SSOT.utils.generator.layers. Do not edit: the next run writes over it. -->"
 _ON = {"filesystem": "a disk", "memory": "an image of memory", "network": "captured traffic", "cloud": "a service's records"}
 _SYSTEMS = {"windows": "Windows", "linux": "Linux", "macos": "macOS"}
 _FORMS = {"jsonl": "JSON Lines", "json": "JSON", "csv": "CSV", "tsv": "TSV"}
-
-
-def _code(*names: str) -> str:
-    return ", ".join(f"`{name}`" for name in names)
-
-
-def _and(names: list[str]) -> str:
-    return " and ".join(filter(None, (", ".join(names[:-1]), names[-1]))) if names else ""
-
-
-def _table(head: str, rows: Iterable[Iterable[str]]) -> str:
-    """A Markdown table; a cell's bars and line ends are its own no longer."""
-    def cell(text: str) -> str:
-        return " " + " ".join(text.replace("|", "\\|").split()) + " " if text else " "
-
-    lines = [head.split(" | "), ["---" for _ in head.split(" | ")], *rows]
-    return "\n".join("|" + "|".join(map(cell, row)) + "|" for row in lines)
-
-
-def _page(title: str, *parts: str) -> str:
-    return "\n\n".join([f"# {title}", _MADE, *parts]) + "\n"
 
 
 def classes_page(lists: Lists, rows: list[Leaf]) -> str:
@@ -208,20 +187,20 @@ def classes_page(lists: Lists, rows: list[Leaf]) -> str:
     for family, c in sorted(lists.classes.items()):
         if family in held:
             continue
-        where = _and([_SYSTEMS[p] for p in c["platform"]]) or "Any system"
+        where = listed([_SYSTEMS[p] for p in c["platform"]]) or "Any system"
         says = [f"{where}, read from {_ON[c['domain']]}."]
         says += [f"It is about a STIX `{c['object']}`."] if c.get("object") else []
         says += [f"Collected as `{c['surface']}`."] if c.get("surface") else ["Not collected by name."]
-        says += [f"ForensicArtifacts: {_code(*(f['id'] for f in c['fa']))}."] if c["fa"] else []
-        says += [f"Maps: {_code(*c['lanes'])}."] if c["lanes"] else ["No map reads it yet."]
+        says += [f"ForensicArtifacts: {code(*(f['id'] for f in c['fa']))}."] if c["fa"] else []
+        says += [f"Maps: {code(*c['lanes'])}."] if c["lanes"] else ["No map reads it yet."]
         parts += [f"## {family}", " ".join(says)]
-        table = [(r["object"], r["action"], r["evidence"], r["time"], r.get("when", ""),
+        said = [(r["object"], r["action"], r["evidence"], r["time"], r.get("when", ""),
                   " ".join(filter(None, (r.get("basis"), r.get("note")))), "yes" if r["mapped"] else "")
                  for r in shown(lists, rows, family)]
-        if table:
-            parts.append(_table("Object | Action | Evidence | Time | When | Why | Map", table))
-    parts += ["## Not classes yet", f"{_code(*sorted(held))}: no map reads them and nothing collects them."]
-    return _page("Artefact classes", *parts)
+        if said:
+            parts.append(table("Object | Action | Evidence | Time | When | Why | Map", said))
+    parts += ["## Not classes yet", f"{code(*sorted(held))}: no map reads them and nothing collects them."]
+    return page("Artefact classes", MODULE, *parts)
 
 
 def _files_of(lists: Lists, tool: str) -> list[str]:
@@ -231,8 +210,8 @@ def _files_of(lists: Lists, tool: str) -> list[str]:
     own = sorted((file, names) for file, of, names in lists.routes if of == tool)
     said = [f"Its record is that of {stand['tool']}, whose maps read it."] if stand and "adapter" not in stand else []
     said += [f"The adapter `{stand['adapter']}` turns some of its files into the record of {stand['tool']}."] if "adapter" in stand else []
-    said += [f"Its {_code(*t['finished']['files'])} is finished CAR, which goes in without a map."] if "finished" in t else []
-    return [*said, _table("In the name of a file | Read by", [(_code(file), _code(*names) or f"no map: {why[file]}") for file, names in own])] if own else said
+    said += [f"Its {code(*t['finished']['files'])} is finished CAR, which goes in without a map."] if "finished" in t else []
+    return [*said, table("In the name of a file | Read by", [(code(file), code(*names) or f"no map: {why[file]}") for file, names in own])] if own else said
 
 
 def profiles_page(lists: Lists, rows: list[Leaf]) -> str:
@@ -252,11 +231,11 @@ def profiles_page(lists: Lists, rows: list[Leaf]) -> str:
         for name, of, family in named:
             if of != tool:
                 continue
-            table = fields(lists, rows, tool, family)
+            record = fields(lists, rows, tool, family)
             ours = "fields" in t
-            parts += [f"### {name}", _table("Field | Kind | Use" + (" | Written by" if ours else ""),
-                                            [(_code(f["name"]), f["type"], f["use"], *([f["at"]] if ours else [])) for f in table])]
-    return _page("Parser profiles", *parts)
+            parts += [f"### {name}", table("Field | Kind | Use" + (" | Written by" if ours else ""),
+                                            [(code(f["name"]), f["type"], f["use"], *([f["at"]] if ours else [])) for f in record])]
+    return page("Parser profiles", MODULE, *parts)
 
 
 def maps_page(lists: Lists, rows: list[Leaf]) -> str:
@@ -267,29 +246,29 @@ def maps_page(lists: Lists, rows: list[Leaf]) -> str:
              "What is in a file's name decides, and the longest one of these when several are. A `.jsonl` file whose "
              "name has none goes by its folder's. A file with no map is known, and skipped: "
              "[Parser-Profiles.md](Parser-Profiles.md) says why.",
-             _table("In the name of a file | Written by | Maps",
-                    sorted(((_code(file), tool, _code(*names) or "none") for file, tool, names in lists.routes), key=lambda r: r[0].lower())),
+             table("In the name of a file | Written by | Maps",
+                    sorted(((code(file), tool, code(*names) or "none") for file, tool, names in lists.routes), key=lambda r: r[0].lower())),
              "An adapter takes some files apart first, and what comes out goes to the maps:",
-             _table("Adapter | Maps", [(_code(name), _code(*spec["maps"])) for name, spec in adapters]),
+             table("Adapter | Maps", [(code(name), code(*spec["maps"])) for name, spec in adapters]),
              "## The maps",
              "A record gets the first row whose condition it meets, and no row when it meets none. The conditions are "
              "functions of the engine (`go/internal/predicates/`). **Identity** is the entry of the identity registry "
              "that the row's guid is made by, for a source that gives its records none."]
     for lane in sorted({leaf.lane for leaf in rows}):
         own = [leaf for leaf in rows if leaf.lane == lane]
-        read = _code(*sorted({leaf.family for leaf in own if leaf.family}))
+        read = code(*sorted({leaf.family for leaf in own if leaf.family}))
         source = lists.tools[own[0].tool]["maps"][lane]
         parts += [f"### {lane}", f"It reads {read}, as {own[0].tool} writes it: {source['parser']}, from {source['evidence']}.",
-                  _table("When | Object | Action | Identity | Columns",
-                         [(_code(leaf.when) if leaf.when else "any other", leaf.object, ", ".join(leaf.actions),
-                           _code(leaf.identity) if leaf.identity else "", ", ".join(leaf.does["props"])) for leaf in own])]
-    return _page("Model mapping", *parts)
+                  table("When | Object | Action | Identity | Columns",
+                         [(code(leaf.when) if leaf.when else "any other", leaf.object, ", ".join(leaf.actions),
+                           code(leaf.identity) if leaf.identity else "", ", ".join(leaf.does["props"])) for leaf in own])]
+    return page("Model mapping", MODULE, *parts)
 
 
 def pages(lists: Lists) -> dict[str, str]:
     """{path below the repository's root: the text} of what is made from the lists and the maps."""
     rows = leaves(lists)
-    return {os.path.join(PAGES, name): page(lists, rows) for name, page in (
+    return {os.path.join(PAGES, name): make(lists, rows) for name, make in (
         ("Artefact-Classes.md", classes_page), ("Parser-Profiles.md", profiles_page), ("Model-Mapping.md", maps_page))}
 
 
@@ -298,17 +277,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--check", action="store_true", help="write nothing; exit 1 if a page is out of step or something does not fit")
     args = ap.parse_args(argv)
     lists = Lists()
-    found = misfits(lists)
-    for rel, text in ({} if found else pages(lists)).items():
-        path = os.path.join(ROOT, rel)
-        have = open(path, encoding="utf-8").read() if os.path.isfile(path) else None
-        if have != text and args.check:
-            found.append(f"{rel}: out of step; run python -m SSOT.utils.generator.layers")
-        elif have != text:
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            with open(path, "w", encoding="utf-8") as fh:
-                fh.write(text)
-            print("wrote", rel)
+    found = misfits(lists) or write(pages(lists), MODULE, args.check)
     print("\n".join(found) or "layers: the lists, the maps and the pages fit together", file=sys.stderr if found else sys.stdout)
     return 1 if found else 0
 

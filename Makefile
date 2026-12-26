@@ -24,8 +24,8 @@ build: ## the Go engine and its two SQLite readers (go/bin/)
 	$(MAKE) -C go/anamnesis build
 	$(MAKE) -C go/l1physical build
 
-# schema_gen reads the superset and the relationship model that snapshots writes, and layers reads the
-# maps that gen-ir writes: each comes after.
+# layers and sigma_fields read the maps that gen-ir writes, and gen-ir what the build writes: each
+# comes after.
 regen: ## regenerate every generated layer, in dependency order, then run drift
 	$(PYTHON) -m SSOT.utils.generator.build
 	$(PYTHON) -m SSOT.utils.generator.gen_sources --write-go
@@ -33,7 +33,8 @@ regen: ## regenerate every generated layer, in dependency order, then run drift
 	$(MAKE) -C go gen-ir
 	$(PYTHON) SSOT/utils/generator/sigma_fields.py
 	$(PYTHON) -m SSOT.utils.generator.layers
-	$(PYTHON) -m SSOT.utils.generator.snapshots
+	$(PYTHON) -m SSOT.utils.generator.relationship_pages
+	$(PYTHON) -m SSOT.utils.generator.l1physical_ddl
 	$(PYTHON) -m SSOT.utils.generator.schema_gen
 	$(MAKE) drift
 
@@ -56,7 +57,7 @@ drift: ## every drift gate and validator: the generated layers match their sourc
 	$(PYTHON) SSOT/utils/generator/sigma_fields.py --check
 	$(PYTHON) -m SSOT.utils.generator.spindle
 	$(PYTHON) -m SSOT.utils.generator.layers --check
-	$(PYTHON) -m SSOT.utils.generator.snapshots --check
+	$(PYTHON) -m SSOT.utils.generator.relationship_pages --check
 	$(PYTHON) -m SSOT.utils.generator.schema_gen --check
 	$(PYTHON) -m SSOT.utils.generator.conform --strict
 	$(PYTHON) SSOT/utils/stix_validator/validate.py

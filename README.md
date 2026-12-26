@@ -177,7 +177,7 @@ What each top-level directory is, and whether anything runs from it:
 | --- | --- | --- |
 | `SSOT/` | the single source of truth: `model/` (below) and `utils/`, the Python tools around it — `generator/`, the code that generates and checks the model, `stix_validator/`, the two STIX checks, `stix_export/`, the CAR→STIX projection and the STIX/CTI exchange, and `import/`, the OpenCTI indicator import and the Sigma rule reader. Each tool is a module named by its path ([SSOT/utils/README.md](SSOT/utils/README.md)) | **live** — `make regen`, `make drift` |
 | `go/` | the engine: the `byakugan` command and its stages (`go/internal/`), the two SQLite readers (`go/anamnesis`, `go/l1physical`), the data model as a Go module other repositories import (`go/carmodel`), and the map tables, authored in Go (`go/internal/authoring/maps_<family>.go`) and serialised to the embedded `go/internal/ir/ir.json` | **live** — what the image runs, and the single source of truth for every map and predicate; `make build`, `make -C go test` |
-| `SSOT/model/` | the model. **Its source is a LinkML schema** (`byakugan.yaml`, `car/header.yaml`, `car/objects/<object>.yaml`): the row header and the 13 objects, with their fields, their actions and where each field goes in Elasticsearch. What the engine embeds and the loader projects by is generated from it (`python -m SSOT.utils.generator.build`). Beside it, data that is held to a schema of its own: the relationship rules (`relationships/`), the identity registry (`spindle/`), and the artefact classes and parser profiles (`schema/`). Not in the schema yet: the superset (`superset/`), the readable relationship model, the schemas a STIX bundle is held to (`schema/wire/`, `schema/vendor/`), the hand-authored boundary contract `stix/` (CAR→STIX), and `sources/` (the upstream inputs, all three: the pinned CAR submodule, the vendored ATT&CK data-sources file, the ForensicArtifacts submodule, plus `forensicartifacts.index.json`, the refresh-time index `SSOT/utils/import/forensicartifacts.py` writes from it — nothing reads it at run time) | **live** — what is generated from it is drift-gated in CI; `schema/wire/` is what a STIX bundle is checked against |
+| `SSOT/model/` | the model. **Its source is a LinkML schema** (`byakugan.yaml`, `car/header.yaml`, `car/objects/<object>.yaml`): the row header and the 13 objects, with their fields, their actions and where each field goes in Elasticsearch. What the engine embeds and the loader projects by is generated from it (`python -m SSOT.utils.generator.build`). Beside it, data that is held to a schema of its own: the relationship rules (`relationships/`), the identity registry (`spindle/`), and the artefact classes and parser profiles (`schema/`). Not in the schema yet: the schemas a STIX bundle is held to (`schema/wire/`, `schema/vendor/`) and the hand-authored boundary contract `stix/` (CAR→STIX). `sources/` has the upstream inputs (all three: the pinned CAR submodule, the vendored ATT&CK data-sources file, the ForensicArtifacts submodule, plus `forensicartifacts.index.json`, the refresh-time index `SSOT/utils/import/forensicartifacts.py` writes from it — nothing reads it at run time) | **live** — what is generated from it is drift-gated in CI; `schema/wire/` is what a STIX bundle is checked against |
 | `elastic/` | Byakugan's Elastic config tree, **generated from the schema** in the shape of DX_DFIR's own `elastic/`, a folder for each Elastic product: `elasticsearch/templates/` (component templates `logs-car@<model>`, index templates `logs-car-<stream>`) and `kibana/dashboards/byakugan/` — the Byakugan Kibana space (`space.json`) with its data view and CAR timeline. Beside them, hand-written: `loader/`, the Python that projects CAR rows to ECS and loads them (`python -m elastic.loader.load`) | **live** — `byakugan load` runs `loader/`, and `--setup` applies the tree to whatever Elasticsearch + Kibana it is pointed at; the `elastic-e2e` workflow proves it against a live cluster |
 | `rules/` | the Elastic detection rules-as-code | **live** — baked into the image at `/rules`; `rules/validate.py` gates the pinned set |
 | `scripts/` | `e2e_elastic.py`, the live-Elasticsearch gate the `elastic-e2e` workflow runs | **live (CI)** |
@@ -187,15 +187,19 @@ What each top-level directory is, and whether anything runs from it:
 The generated layers are regenerable, never hand-edited, and each has a
 CI gate: what the schema generates, in `go/` and `elastic/`
 (`SSOT/utils/generator/build.py --check`), `go/internal/ir/ir.json`
-(`gen-ir --check`), `docs/ingest-sources/` (`layers --check`) and
-`SSOT/model/schema/wire/` (`schema_gen --check` + `conform --strict`).
+(`gen-ir --check`), `docs/ingest-sources/` (`layers --check`),
+`docs/datamodel/` and `docs/authoritative-sources/`
+(`relationship_pages --check`), and `SSOT/model/schema/wire/`
+(`schema_gen --check` + `conform --strict`).
 
 ## Documentation
 
 | doc | what |
 | --- | --- |
 | [docs/Architecture.md](docs/Architecture.md) | principles, components, coverage, the two-store model |
-| [docs/DataModel.md](docs/DataModel.md) | CAR (13) + the CAR+ATT&CK superset (38), reconstructed live from pinned submodules |
+| [docs/DataModel.md](docs/DataModel.md) | the 13 objects, the relationships and the stored header, and where MITRE's CAR and ATT&CK come in |
+| [docs/datamodel/Relationships.md](docs/datamodel/Relationships.md) | every relationship the engine can write, generated: its two ends, its verb, whether ATT&CK has it, and the facts it carries |
+| [docs/authoritative-sources/Superset.md](docs/authoritative-sources/Superset.md) | what the two upstream models have, generated: the 38 objects of CAR and ATT&CK, and ATT&CK's 243 relationships |
 | [docs/CAR-Pipeline.md](docs/CAR-Pipeline.md) | how the pipeline works end to end |
 | [docs/CAR-Relations.md](docs/CAR-Relations.md) | per-object rules and the enrichment-cascade reasoning |
 | [docs/Anamnesis-Interchange.md](docs/Anamnesis-Interchange.md) | the Anamnesis car.db contract: schema, the translation, what the second enrich pass does (and does not) do to it |

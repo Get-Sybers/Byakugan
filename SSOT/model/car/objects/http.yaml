@@ -27,6 +27,7 @@ classes:
       car_object: http
       es_data_stream: logs-car.http-*
       ecs_category: network,web
+      attack_elements: web traffic
     slot_usage:
       car_action:
         range: HttpAction

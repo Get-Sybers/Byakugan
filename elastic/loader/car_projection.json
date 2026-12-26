@@ -1740,7 +1740,7 @@
      "car": "relationship",
      "ecs": "car.rel.relationship",
      "type": "keyword",
-     "note": "the ATT&CK-vocabulary edge verb (created, loaded, accessed, executed ...; see SSOT/model/superset/relationship-types.yml). ECS has no field for a graph-edge verb."
+     "note": "the ATT&CK-vocabulary edge verb (created, loaded, accessed, executed ...; see docs/authoritative-sources/Superset.md). ECS has no field for a graph-edge verb."
     },
     {
      "car": "source_object",

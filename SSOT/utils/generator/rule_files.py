@@ -32,15 +32,27 @@ NATIVE = "native."
 ENGINE_KEYS = {"owning_guid_native"}
 
 
+# what the schema says of an edge that has a name: the objects at its ends, the rows that make it, and
+# what such a row has of the other end
+EDGE_KEYS = {"edge_from", "edge_to", "edge_on", "edge_by"}
+
+
 class Rules:
     """Both files, of the model in a directory."""
 
     def __init__(self, folder: str):
         self.folder = os.path.join(folder, "relationships")
+        self.view = SchemaView(os.path.join(self.folder, "rules.yaml"))
         self.docs = {}
         for name in FILES:
             with open(os.path.join(self.folder, name), encoding="utf-8") as fh:
                 self.docs[name] = yaml.safe_load(fh)
+
+    @property
+    def edges(self) -> dict[str, dict[str, list[str]]]:
+        """The edges the engine has a name for: {name: {"edge_from": [...], ...}}."""
+        return {name: {key: [part.strip() for part in str(a.value).split(",")] for key, a in value.annotations.items()}
+                for name, value in self.view.get_enum("SpecialEdge").permissible_values.items()}
 
     @property
     def inherited(self) -> dict:
@@ -60,7 +72,8 @@ def problems(rules: Rules, model) -> list[str]:
         return found                  # a file of another shape cannot be read any further
     names = _Names(model)
     names.relationships(rules.docs[RELATIONSHIPS])
-    names.cascade(rules.docs[CASCADE], list(SchemaView(schema).get_enum("SpecialEdge").permissible_values))
+    names.cascade(rules.docs[CASCADE], list(rules.edges))
+    names.edges(rules.edges)
     return names.found
 
 
@@ -92,6 +105,20 @@ class _Names:
         if action and action not in self.actions[obj]:
             self.say(where, f"{action} is not an action of {obj}")
         return [obj]
+
+    def edges(self, edges: dict[str, dict[str, list[str]]]) -> None:
+        """What the schema says of an edge that has a name is of the model."""
+        for name, said in edges.items():
+            where = f"rules.yaml: SpecialEdge.{name}"
+            if set(said) != EDGE_KEYS:
+                self.say(where, f"it says its {', '.join(sorted(EDGE_KEYS))}")
+                continue
+            for obj in [*said["edge_from"], *said["edge_to"]]:
+                if obj not in self.columns:
+                    self.say(where, f"{obj} is not an object")
+            made_by = [obj for on in said["edge_on"] for obj in self.scope(where, on)]
+            for column in said["edge_by"]:
+                self.known(where, made_by, column)
 
     def relationships(self, doc: dict) -> None:
         everywhere, inherits = list(self.columns), doc["inheritance"]

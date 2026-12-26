@@ -71,7 +71,7 @@ classes:
         annotations:
           ecs_field: car.rel.relationship
           es_type: keyword
-          ecs_note: the ATT&CK-vocabulary edge verb (created, loaded, accessed, executed ...; see SSOT/model/superset/relationship-types.yml).
+          ecs_note: the ATT&CK-vocabulary edge verb (created, loaded, accessed, executed ...; see docs/authoritative-sources/Superset.md).
             ECS has no field for a graph-edge verb.
       source_object:
         description: 'The kind of thing at the source end: a CAR object''s name, or user_account.'

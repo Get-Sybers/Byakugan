@@ -312,6 +312,18 @@ All notable changes are documented here, following
 
 ### Changed
 
+- Every relationship the engine can write is on one page,
+  `docs/datamodel/Relationships.md`: its two ends, its verb, whether ATT&CK has it,
+  and the facts it carries. What CAR and ATT&CK have is on another,
+  `docs/authoritative-sources/Superset.md`. `python -m
+  SSOT.utils.generator.relationship_pages` writes both. The schema now says what is
+  at the ends of the seven edges that have a name (`SpecialEdge` in
+  `SSOT/model/relationships/rules.yaml`) and which of ATT&CK's data elements an
+  object is (`attack_elements`); both were tables in Python. The STIX schemas allow
+  what they allowed before. Removed: `SSOT/model/superset/`, `declared.yml` and
+  `derived.yml` in `SSOT/model/relationships/`, and
+  `SSOT/utils/generator/snapshots.py`. The L1-physical DDL is written by
+  `python -m SSOT.utils.generator.l1physical_ddl`.
 - Which fields identify a row without an id of its own is written in one file,
   `SSOT/model/spindle/spindle.yml`. Half of it was in Go and half in notes, with
   three generated copies. The schema says what an entry is made of

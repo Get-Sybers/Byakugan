@@ -30,6 +30,7 @@ classes:
       car_object: process
       es_data_stream: logs-car.process-*
       ecs_category: process
+      attack_elements: process
     slot_usage:
       car_action:
         range: ProcessAction

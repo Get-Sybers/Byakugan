@@ -39,14 +39,17 @@ jobs:
       # enabled once that manifest has landed there.
       ansible-plan: false
 
-  # The pages in docs/ingest-sources/ are generated. `changes` takes them for
-  # documentation, which needs no gate; the Python job checks that they are in step.
+  # These pages are generated. `changes` takes them for documentation, which needs no
+  # gate; the Python job checks that they are in step.
   pages:
     uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-changes.yml@v0.1.0
     permissions:
       contents: read
     with:
-      paths: docs/ingest-sources/*
+      paths: |
+        docs/ingest-sources/*
+        docs/datamodel/*
+        docs/authoritative-sources/*
 
   lint:
     uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-lint.yml@v0.1.0
@@ -115,6 +118,8 @@ jobs:
         run: |
           python -m SSOT.utils.generator.spindle
           python -m SSOT.utils.generator.layers --check
+      - name: The pages of the relationships match the model
+        run: python -m SSOT.utils.generator.relationship_pages --check
       - name: L1-physical registry DDL matches the code
         run: python -m SSOT.utils.generator.l1physical_ddl --check
       - name: Every IR predicate is ported to the Go engine
