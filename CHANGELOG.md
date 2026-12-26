@@ -6,6 +6,13 @@ All notable changes are documented here, following
 
 ## [Unreleased]
 
+### Changed
+
+- **CI calls BalrogsGate v0.5.0** (was v0.1.0) and fails when a newer release has
+  been out for three days. Dependabot looks for one every day. A skipped gate passes
+  only where the plan said that it is not needed. The Python tests have the tags, so
+  the test of the published addresses holds each schema to its release.
+
 ## [0.3.0] - 2026-12-26
 
 The engine is one Go program, and the data model is written once: a LinkML
