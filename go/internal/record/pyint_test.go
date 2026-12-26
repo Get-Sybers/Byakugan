@@ -7,7 +7,8 @@ import (
 
 // int() reads a decimal digit of any script as the digit it is, and refuses
 // a base-10 number of more than 4,300 digits. Both were checked against
-// CPython 3.13.
+// CPython 3.13. It has no limit in base 16; here a number that is longer than
+// that in base 10 is refused as well, because no reader of a row takes it.
 func TestPyIntParseReadsAnyScriptAndStopsAtThe4300thDigit(t *testing.T) {
 	for _, tc := range []struct {
 		in   string
@@ -28,7 +29,8 @@ func TestPyIntParseReadsAnyScriptAndStopsAtThe4300thDigit(t *testing.T) {
 		{strings.Repeat("9", 4301), 10, ""},
 		{strings.Repeat("0", 4301), 10, ""},
 		{"1" + strings.Repeat("_0", 4299), 10, "1" + strings.Repeat("0", 4299)},
-		{"0x" + strings.Repeat("f", 5000), 16, "big"},
+		{"0x" + strings.Repeat("f", 3440), 16, "big"},
+		{"0x" + strings.Repeat("f", 5000), 16, ""},
 	} {
 		got, ok := PyIntParse(tc.in, tc.base)
 		switch {

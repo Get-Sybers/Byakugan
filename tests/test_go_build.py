@@ -202,20 +202,19 @@ def test_a_source_that_fails_does_not_stop_a_batch(tmp_path):
     tree = tmp_path / "go"
     tree.mkdir()
     write_framework_tree(tree)
-    # a record that is not an object: the parser refuses the file
-    bad = tree / "windows_logs" / "BROKEN" / "goevtx.jsonl"
+    bad = tree / "memory" / "BROKEN" / "car.db"
     bad.parent.mkdir(parents=True)
-    bad.write_text('{"EventId": 4624}\n[1, 2, 3]\n', encoding="utf-8")
+    bad.write_bytes(b"not a database, however it is read" * 20)
     proc = _go_build("--batch", str(tree))
     assert proc.returncode == 0
     go = json.loads(proc.stdout)
     golden.check("build", "batch/one-fails", _batch(proc, tree / "car", tmp_path))
     failed = [r for r in go if "error" in r]
-    assert [r["source"] for r in failed] == ["windows_logs_BROKEN"] and "not a JSON object" in failed[0]["error"]
+    assert [r["source"] for r in failed] == ["memory_BROKEN"] and "not a database" in failed[0]["error"]
 
     # alone, the same source is an error and exits 1; nothing but its directory is left
-    alone = _go_build("--in", str(tree / "windows_logs" / "BROKEN"), "--out", str(tmp_path / "alone"))
-    assert alone.returncode == 1 and "not a JSON object" in alone.stderr and alone.stdout == ""
+    alone = _go_build("--in", str(bad), "--out", str(tmp_path / "alone"))
+    assert alone.returncode == 1 and "not a database" in alone.stderr and alone.stdout == ""
 
 
 def test_a_batch_in_which_nothing_builds_exits_1(tmp_path):

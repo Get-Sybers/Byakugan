@@ -31,33 +31,40 @@ func zcDerive(r *record.Record) {
 		start, ok := zcParseTs(r.Get("ts"))
 		if ok {
 			if durSec, durUs, numeric := durationParts(r.Get("duration")); numeric {
-				end := start.add(durSec, durUs)
-				// end.isoformat().replace("+00:00", "Z")
-				r.Set("_zc_end_time", strings.ReplaceAll(end.isoformat(), "+00:00", "Z"))
+				if end := start.add(durSec, durUs); end.inCalendar() {
+					// end.isoformat().replace("+00:00", "Z")
+					r.Set("_zc_end_time", strings.ReplaceAll(end.isoformat(), "+00:00", "Z"))
+				}
 			}
 		}
 	}
 	if !r.Has("_zc_packet_count") {
 		counters := make([]pyjson.Value, 0, 2)
 		for _, v := range []pyjson.Value{r.Get("orig_pkts"), r.Get("resp_pkts")} {
-			if isPyNumber(v) { // isinstance(c, (int, float)) — bool included
+			if isCount(v) {
 				counters = append(counters, v)
 			}
 		}
-		if len(counters) > 0 {
-			r.Set("_zc_packet_count", intSum(counters))
+		if sum, ok := intSum(counters); ok && len(counters) > 0 {
+			r.Set("_zc_packet_count", sum)
 		}
 	}
 }
 
-// isPyNumber is isinstance(v, (int, float)) — Python bools are ints.
-func isPyNumber(v pyjson.Value) bool {
-	switch v.(type) {
-	case *big.Int, float64, bool:
+// isCount is isinstance(v, (int, float)), of which a Python bool is one. A number
+// that is infinite, or none, counts nothing.
+func isCount(v pyjson.Value) bool {
+	switch x := v.(type) {
+	case *big.Int, bool:
 		return true
+	case float64:
+		return !math.IsNaN(x) && !math.IsInf(x, 0)
 	}
 	return false
 }
+
+// maxDuration is more seconds than the calendar has: no duration is as long.
+const maxDuration = 1e12
 
 // durationParts is `isinstance(dur, (int, float))` + timedelta(seconds=dur)'s
 // split into whole seconds and HALF-EVEN-rounded microseconds.
@@ -69,12 +76,12 @@ func durationParts(v pyjson.Value) (sec int64, us int, numeric bool) {
 		}
 		return 0, 0, true
 	case *big.Int:
-		if !x.IsInt64() {
-			return 0, 0, false // beyond any real duration; avoid overflow
+		if x.CmpAbs(big.NewInt(maxDuration)) > 0 {
+			return 0, 0, false
 		}
 		return x.Int64(), 0, true
 	case float64:
-		if math.IsNaN(x) || math.IsInf(x, 0) || math.Abs(x) > 1e15 {
+		if math.IsNaN(x) || math.Abs(x) > maxDuration {
 			return 0, 0, false
 		}
 		whole, frac := math.Modf(x)            // Go Modf: (int, frac) — reversed vs Python
@@ -85,8 +92,9 @@ func durationParts(v pyjson.Value) (sec int64, us int, numeric bool) {
 }
 
 // intSum is `int(sum(counters))` — an int sum stays exact; any float makes
-// the sum float and int() truncates toward zero.
-func intSum(counters []pyjson.Value) *big.Int {
+// the sum float and int() truncates toward zero. ok is false for a sum that no
+// float holds, as that of two very large ones.
+func intSum(counters []pyjson.Value) (sum *big.Int, ok bool) {
 	anyFloat := false
 	for _, c := range counters {
 		if _, ok := c.(float64); ok {
@@ -99,10 +107,13 @@ func intSum(counters []pyjson.Value) *big.Int {
 			g, _ := record.PyFloat(c)
 			f += g
 		}
-		bi, _ := big.NewFloat(math.Trunc(f)).Int(nil)
-		return bi
+		if math.IsInf(f, 0) {
+			return nil, false
+		}
+		sum, _ = big.NewFloat(math.Trunc(f)).Int(nil)
+		return sum, true
 	}
-	sum := big.NewInt(0)
+	sum = big.NewInt(0)
 	for _, c := range counters {
 		switch x := c.(type) {
 		case *big.Int:
@@ -113,7 +124,7 @@ func intSum(counters []pyjson.Value) *big.Int {
 			}
 		}
 	}
-	return sum
+	return sum, true
 }
 
 // --- the zeek lane's own _parse_ts + datetime arithmetic ---------------------
@@ -133,6 +144,13 @@ func (t zcTime) add(sec int64, us int) zcTime {
 	t.sec += sec + int64(floorDiv(nus, 1000000))
 	t.us = mod(nus, 1000000)
 	return t
+}
+
+// inCalendar reports whether the time is one a date can be written for, which is
+// what Python's datetime holds: the years 1 to 9999.
+func (t zcTime) inCalendar() bool {
+	year := time.Unix(t.sec, 0).UTC().Year()
+	return 1 <= year && year <= 9999
 }
 
 func floorDiv(a, b int) int {

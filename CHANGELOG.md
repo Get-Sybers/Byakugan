@@ -6,10 +6,15 @@ All notable changes are documented here, following
 
 ## [Unreleased]
 
-Nothing that a program reads has changed.
+An odd record costs itself and no other. One of them could stop the build of its whole
+source, or crash the engine. Evidence that is as it should be gives the rows it did.
 
 ### Added
 
+- **Fuzz tests for all that reads evidence**, in the three Go modules. They put made-up
+  values and damaged files through whole builds, and hold each build to finishing, to a
+  tree that every reader takes, and to giving the same files again
+  ([what they are](go/README.md#fuzz-tests)).
 - **The practices of the [OpenSSF](https://openssf.org/).** Its Scorecard runs every
   week and shows what it finds under *Security, Code scanning*. `SECURITY.md` says by
   when a report is answered, and GitHub's form for a private report is switched on. The
@@ -31,6 +36,9 @@ Nothing that a program reads has changed.
 - Five Python files were mostly comment, and repeated what the documents say. They say what
   the code does now. What a timeline from Elasticsearch cannot give back as it was is in
   `SSOT/model/projection/README.md` ("The way back").
+- The record of a source may nest 900 levels deep, and a whole number may have 4,300
+  digits. No reader of the rows takes more. A deeper record gave a row that could not be
+  read again, and a number of three million digits took 15 seconds.
 
 ### Removed
 
@@ -39,6 +47,27 @@ Nothing that a program reads has changed.
 
 ### Fixed
 
+- **These crashed the engine or stopped the source, and are a value that is missing now**:
+  a Zeek connection with an infinite number of packets, DNS answers that are no list, a
+  jump list or an event log record of another shape, an infinite offset in a memory image,
+  a memory row whose native record is no object, a line that is JSON and no record, and a
+  parser's name that is too long for the name of a file.
+- **A memory image with a text that is not UTF-8 is read.** A process name from a damaged
+  page was enough to lose the whole image. The text has U+FFFD in it, and a BLOB is in hex.
+- **A raw timeline is known by its first record, not by its first line.** One that began
+  with a byte order mark, or with a line that was cut off, gave no rows and no reason.
+  The lines of a JSON array are read as well.
+- **The registry of a case is in the folder of the case.** With a `#` or a `?` in the name
+  it was not: `Case #12` and `Case #13` shared one file, `Case`, beside the two folders.
+  The tools that write it have this once they raise `go/l1physical`. And an asset id that
+  is made of a disk's serial number is a name now, whatever the disk says, never a path.
+- What Anamnesis kept in `native.unconverted` stays there when the engine adds to it.
+- `. exe` is the extension `exe`, and `. example.com` the name `example.com`. The engine
+  wrote them with the space, and the loader without.
+- A connection whose end is after the year 9999 has no end time. It had one that nothing
+  reads.
+- A Sigma rule that gives its log source in another shape is put off with the reason. It
+  stopped the whole corpus.
 - The page of the relationships says how the value of an identity is written. Since 0.4.0
   that column was empty.
 

@@ -14,19 +14,36 @@ import (
 // can recover from.
 const MaxDepth = 9998
 
-// ErrTooDeep is the error of a document nested deeper than MaxDepth. Python
-// raises RecursionError for it, which is not the ValueError of a malformed
-// document, so a caller that mirrors an `except ValueError` must tell them
-// apart.
+// MaxRecordDepth is how deep the record of a source may nest. The row that holds
+// it is a few levels deeper, and has to be read again by everything that reads
+// rows: Python before 3.12 stops at 994.
+const MaxRecordDepth = 900
+
+// MaxDigits is the most digits that a whole number may have, which is what
+// Python's int() reads in base 10 (sys.int_info.default_max_str_digits). The
+// time that a longer one takes grows with the square of its length.
+const MaxDigits = 4300
+
+// ErrTooDeep is the error of a document that is nested too deep.
 var ErrTooDeep = errors.New("pyjson: nested too deep")
 
 // Decode parses one JSON document exactly the way Python json.loads does:
 // NaN / Infinity / -Infinity accepted, int-vs-float decided by the token
-// shape (no '.', 'e' or 'E' → unbounded int), dict order preserved, strict
-// about raw control characters in strings, no bytes allowed after the
-// document (only whitespace), and nesting no deeper than MaxDepth.
-func Decode(data []byte) (Value, error) {
-	d := &decoder{s: string(data)}
+// shape (no '.', 'e' or 'E' → int, of MaxDigits at most), dict order preserved,
+// strict about raw control characters in strings, no bytes that are not UTF-8,
+// none allowed after the document (only whitespace), and nesting no deeper than
+// MaxDepth.
+func Decode(data []byte) (Value, error) { return decode(string(data), MaxDepth) }
+
+// DecodeString is Decode over a string.
+func DecodeString(s string) (Value, error) { return decode(s, MaxDepth) }
+
+// DecodeRecord is DecodeString for what a source says: a record, or a text in one
+// that is JSON itself. It may nest no deeper than MaxRecordDepth.
+func DecodeRecord(s string) (Value, error) { return decode(s, MaxRecordDepth) }
+
+func decode(s string, maxDepth int) (Value, error) {
+	d := &decoder{s: s, maxDepth: maxDepth}
 	d.ws()
 	v, err := d.value()
 	if err != nil {
@@ -39,13 +56,11 @@ func Decode(data []byte) (Value, error) {
 	return v, nil
 }
 
-// DecodeString is Decode over a string.
-func DecodeString(s string) (Value, error) { return Decode([]byte(s)) }
-
 type decoder struct {
-	s     string
-	i     int
-	depth int // lists and objects open around the value being read
+	s        string
+	i        int
+	depth    int // lists and objects open around the value being read
+	maxDepth int
 }
 
 func (d *decoder) ws() {
@@ -73,7 +88,7 @@ func (d *decoder) value() (Value, error) {
 	}
 	switch c := d.s[d.i]; {
 	case c == '{' || c == '[':
-		if d.depth >= MaxDepth {
+		if d.depth >= d.maxDepth {
 			return nil, fmt.Errorf("%w at offset %d", ErrTooDeep, d.i)
 		}
 		d.depth++
@@ -171,6 +186,9 @@ func (d *decoder) number() (Value, error) {
 		}
 		return f, nil
 	}
+	if len(strings.TrimPrefix(tok, "-")) > MaxDigits {
+		return nil, fmt.Errorf("pyjson: a number of more than %d digits at offset %d", MaxDigits, start)
+	}
 	n := new(big.Int)
 	if _, ok := n.SetString(tok, 10); !ok {
 		return nil, fmt.Errorf("pyjson: bad int %q", tok)
@@ -241,7 +259,10 @@ func (d *decoder) string_() (string, error) {
 			return "", fmt.Errorf("pyjson: invalid control character at offset %d", d.i)
 		default:
 			// copy one code point verbatim
-			_, size := nextRune(d.s, d.i)
+			size := codePoint(d.s[d.i:])
+			if size == 0 {
+				return "", fmt.Errorf("pyjson: not UTF-8 at offset %d", d.i)
+			}
 			b.WriteString(d.s[d.i : d.i+size])
 			d.i += size
 		}

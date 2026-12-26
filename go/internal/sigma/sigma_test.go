@@ -10,7 +10,7 @@ import (
 
 // vectors loads testdata/sigma_vectors.json: what byakugan/sigma.py answers,
 // recorded before it was retired.
-func vectors(t *testing.T) *pyjson.Object {
+func vectors(t testing.TB) *pyjson.Object {
 	t.Helper()
 	raw, err := os.ReadFile("testdata/sigma_vectors.json")
 	if err != nil {
@@ -31,7 +31,7 @@ func str(o *pyjson.Object, key string) string {
 	return s
 }
 
-func objects(t *testing.T, v pyjson.Value, what string, atLeast int) []*pyjson.Object {
+func objects(t testing.TB, v pyjson.Value, what string, atLeast int) []*pyjson.Object {
 	t.Helper()
 	items, _ := v.([]pyjson.Value)
 	if len(items) < atLeast {
@@ -44,7 +44,7 @@ func objects(t *testing.T, v pyjson.Value, what string, atLeast int) []*pyjson.O
 	return out
 }
 
-func dumps(t *testing.T, v pyjson.Value) string {
+func dumps(t testing.TB, v pyjson.Value) string {
 	t.Helper()
 	s, err := pyjson.Dumps(v)
 	if err != nil {
@@ -215,6 +215,21 @@ func TestRulesCompileAndFireAsInPython(t *testing.T) {
 		}
 		if len(hits) != len(wanted) {
 			t.Errorf("%d hits, the Python rules score %d", len(hits), len(wanted))
+		}
+	}
+}
+
+// A rule that says its log source in another way than a rule does is put off with the
+// reason, like any other that cannot run, and the ones beside it run.
+func TestARuleOfAnotherShapeIsPutOff(t *testing.T) {
+	for _, source := range []string{`"windows"`, `["process_creation"]`, `{"category": ["process_creation"]}`, `{"category": {"a": 1}}`, `null`} {
+		v, err := pyjson.DecodeString(`{"id": "x", "tags": ["attack.t1059"], "logsource": ` + source + `, "detection": {"a": {"Image": "x"}, "condition": "a"}}`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		an, ok, err := Compile(v, Options{})
+		if err != nil || !ok || an.Runnable || an.SkipReason == "" {
+			t.Errorf("logsource %s: %+v, %v, %v", source, an, ok, err)
 		}
 	}
 }

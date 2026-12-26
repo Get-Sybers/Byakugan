@@ -10,6 +10,7 @@ package anamnesis
 
 import (
 	"database/sql"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -19,7 +20,6 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"unicode/utf8"
 
 	_ "modernc.org/sqlite" // pure-Go SQLite driver (no cgo)
 )
@@ -160,7 +160,9 @@ func rowLine(table string, columns []string, values []any) ([]byte, error) {
 }
 
 // value is a stored SQLite value as JSON. A real number keeps a point or an
-// exponent, so that nobody takes it for a whole one.
+// exponent, so that nobody takes it for a whole one. What was carved out of memory
+// can be anything, and no value stops the reading: text has U+FFFD for what is not
+// UTF-8, as that of every other source, and a BLOB is given in hex.
 func value(v any) ([]byte, error) {
 	switch x := v.(type) {
 	case nil:
@@ -180,12 +182,9 @@ func value(v any) ([]byte, error) {
 		}
 		return []byte(s), nil
 	case string:
-		if !utf8.ValidString(x) {
-			return nil, errors.New("text that is not valid UTF-8")
-		}
 		return json.Marshal(x)
 	case []byte:
-		return nil, errors.New("a BLOB has no place in a CAR event")
+		return json.Marshal(hex.EncodeToString(x))
 	default:
 		return nil, fmt.Errorf("unexpected %T from the driver", v)
 	}

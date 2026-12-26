@@ -68,10 +68,6 @@ func cmdRoute(args []string) int {
 	}
 	for _, file := range pipeline.SourceFiles(*in) {
 		keys, err := pipeline.Route(file)
-		var raw bool
-		if err == nil {
-			raw, err = pipeline.IsRawL2T(file)
-		}
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "byakugan-parse route: %v\n", err)
 			return 1
@@ -83,7 +79,7 @@ func cmdRoute(args []string) int {
 		row := pyjson.NewObject()
 		row.Set("file", file)
 		row.Set("artefacts", artefacts)
-		row.Set("raw_l2t", raw)
+		row.Set("raw_l2t", pipeline.IsRawL2T(file))
 		line, err := pyjson.Dumps(row)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "byakugan-parse route: %v\n", err)

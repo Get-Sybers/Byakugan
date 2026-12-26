@@ -15,6 +15,7 @@ package readers
 
 import (
 	"bufio"
+	"bytes"
 	"os"
 	"strings"
 
@@ -22,66 +23,58 @@ import (
 	"github.com/Get-Sybers/Byakugan/go/internal/record"
 )
 
-// ForEach streams every JSON record of path through fn, in input order.
+// ForEach streams every JSON value of path through fn, in input order.
 // fn's error aborts the stream and is returned.
 func ForEach(path string, fn func(pyjson.Value) error) error {
+	_, err := each(path, func(_ int, v pyjson.Value) error { return fn(v) })
+	return err
+}
+
+// Records is ForEach for what a parser wrote: fn gets each record, which is an
+// object, with the number of its line. A line that holds anything else is no
+// record and is skipped, as one that is not JSON is: a file that was cut off, or
+// written by two at once, costs that line and no other. Every line counts, so that
+// a record has the same number whatever is made of its neighbours, and lines is
+// how many the file has.
+func Records(path string, fn func(line int, rec *pyjson.Object) error) (lines int, err error) {
+	return each(path, func(line int, v pyjson.Value) error {
+		if rec, ok := v.(*pyjson.Object); ok {
+			return fn(line, rec)
+		}
+		return nil
+	})
+}
+
+// each gives fn every value, with the number of its line.
+func each(path string, fn func(line int, v pyjson.Value) error) (lines int, err error) {
 	f, err := os.Open(path)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	defer f.Close()
 
 	sc := bufio.NewScanner(f)
 	sc.Buffer(make([]byte, 64*1024), 256*1024*1024)
 	sc.Split(scanUniversalLines)
-	first := true
 	for sc.Scan() {
 		line := sc.Bytes()
-		if first {
-			first = false
-			if len(line) >= 3 && line[0] == 0xEF && line[1] == 0xBB && line[2] == 0xBF {
-				line = line[3:] // utf-8-sig: strip ONE leading BOM
-			}
+		if lines++; lines == 1 {
+			line = bytes.TrimPrefix(line, []byte("\xef\xbb\xbf")) // utf-8-sig: strip ONE leading BOM
 		}
 		s := decodeReplace(line)
 		s = strings.TrimRight(record.Strip(s), ",")
 		if s == "" || s == "[" || s == "]" {
 			continue
 		}
-		v, err := pyjson.DecodeString(s)
+		v, err := pyjson.DecodeRecord(s)
 		if err != nil {
 			continue // json.JSONDecodeError → skip silently
 		}
-		if err := fn(v); err != nil {
-			return err
+		if err := fn(lines, v); err != nil {
+			return lines, err
 		}
 	}
-	return sc.Err()
-}
-
-// FirstRecordLine returns the first line of path that could hold a record:
-// one that, cleaned as ForEach cleans a line (str.strip(), then every trailing
-// comma), is not blank and not a bare "[" or "]". The file is read as utf-8
-// with errors='replace' and universal newlines, but not as utf-8-sig: a
-// leading BOM stays on the line. ok is false for a file with no such line.
-func FirstRecordLine(path string) (line string, ok bool, err error) {
-	f, err := os.Open(path)
-	if err != nil {
-		return "", false, err
-	}
-	defer f.Close()
-
-	sc := bufio.NewScanner(f)
-	sc.Buffer(make([]byte, 64*1024), 256*1024*1024)
-	sc.Split(scanUniversalLines)
-	for sc.Scan() {
-		s := strings.TrimRight(record.Strip(decodeReplace(sc.Bytes())), ",")
-		if s == "" || s == "[" || s == "]" {
-			continue
-		}
-		return s, true, nil
-	}
-	return "", false, sc.Err()
+	return lines, sc.Err()
 }
 
 // Lines streams the lines of path as Python reads a text file opened with

@@ -258,6 +258,11 @@
   },
   {
    "form": "domain_name",
+   "value": ". example.com .",
+   "written": "example.com"
+  },
+  {
+   "form": "domain_name",
    "value": "192.0.2.5",
    "written": "192.0.2.5"
   },
@@ -275,6 +280,16 @@
    "form": "file_extension",
    "value": "my ext",
    "written": "my ext"
+  },
+  {
+   "form": "file_extension",
+   "value": ". exe",
+   "written": "exe"
+  },
+  {
+   "form": "file_extension",
+   "value": " .exe. ",
+   "written": "exe"
   },
   {
    "form": "file_extension",

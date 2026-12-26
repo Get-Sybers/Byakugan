@@ -11,7 +11,7 @@ import (
 
 // vectors loads testdata/analytics_vectors.json: what byakugan/analytics.py
 // answers, recorded before it was retired.
-func vectors(t *testing.T) *pyjson.Object {
+func vectors(t testing.TB) *pyjson.Object {
 	t.Helper()
 	raw, err := os.ReadFile("testdata/analytics_vectors.json")
 	if err != nil {
@@ -29,7 +29,7 @@ func text(o *pyjson.Object, key string) string {
 	return s
 }
 
-func objects(t *testing.T, v pyjson.Value, what string, atLeast int) []*pyjson.Object {
+func objects(t testing.TB, v pyjson.Value, what string, atLeast int) []*pyjson.Object {
 	t.Helper()
 	items, _ := v.([]pyjson.Value)
 	if len(items) < atLeast {
@@ -42,7 +42,7 @@ func objects(t *testing.T, v pyjson.Value, what string, atLeast int) []*pyjson.O
 	return out
 }
 
-func dumps(t *testing.T, v pyjson.Value) string {
+func dumps(t testing.TB, v pyjson.Value) string {
 	t.Helper()
 	s, err := pyjson.Dumps(v)
 	if err != nil {

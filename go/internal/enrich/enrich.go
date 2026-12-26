@@ -398,11 +398,7 @@ func (l *linker) stampFlowCert(ev *pyjson.Object) error {
 	if err != nil {
 		return err
 	}
-	chain, err := each(get(nat, "cert_chain_fps"))
-	if err != nil {
-		return err
-	}
-	for _, fp := range chain {
+	for _, fp := range each(get(nat, "cert_chain_fps")) {
 		if subject := l.ix.certByFP[record.PyStr(fp)]; record.Truthy(subject) {
 			target, err := setdefaultNative(ev)
 			if err != nil {
@@ -556,9 +552,9 @@ func (l *linker) aliveAt(owner *pyjson.Object, ts pyjson.Value) (bool, error) {
 // byPID looks up the processes created under pid on the event's host. ok is
 // false when pid is not a number.
 func (l *linker) byPID(ev *pyjson.Object, pid pyjson.Value) (rows []*pyjson.Object, ok bool, err error) {
-	n, ok, err := toInt(pid)
-	if err != nil || !ok {
-		return nil, false, err
+	n, ok := toInt(pid)
+	if !ok {
+		return nil, false, nil
 	}
 	rows, _, err = find(l.ix.byPID, get(ev, "source_host"), n.Text(10))
 	return rows, true, err

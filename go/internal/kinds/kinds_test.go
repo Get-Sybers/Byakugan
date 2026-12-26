@@ -132,6 +132,11 @@ func TestApply(t *testing.T) {
 			`{"car_object": "file", "pid": null, "_native": {"unconverted": {"pid": "N/A"}}}`,
 		},
 		{
+			"a value that the row's producer kept is kept beside it",
+			`{"car_object": "file", "pid": "N/A", "_native": {"unconverted": {"md5_hash": "none"}, "k": 1}, "extension": "a.b"}`,
+			`{"car_object": "file", "pid": null, "_native": {"unconverted": {"md5_hash": "none", "pid": "N/A", "extension": "a.b"}, "k": 1}, "extension": null}`,
+		},
+		{
 			"an address is text, however small",
 			`{"car_object": "module", "_native": {}, "base_address": 140695483154432, "pid": 200}`,
 			`{"car_object": "module", "_native": {}, "base_address": "140695483154432", "pid": 200}`,

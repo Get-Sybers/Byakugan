@@ -1,0 +1,3 @@
+go test fuzz v1
+string("jlecmd_AutomaticDestinations.json")
+[]byte("{\"AppId\": 1, \"SourceFile\": \"/in/fb3b.automaticDestinations-ms\", \"DestListEntries\": [{\"Path\": \"C:\\\\Users\\\\j\\\\Planning.docx\", \"EntryNumber\": 1, \"LastModified\": \"/Date(1522917168677)/\", \"Hostname\": \"desktop-1\"}]}\n{\"AppId\": {\"AppId\": \"fb3b\", \"Description\": \"Word\"}, \"SourceFile\": \"/in/fb3b.automaticDestinations-ms\", \"DestListEntries\": {\"a\": 1}}\n{\"AppId\": {\"AppId\": \"fb3b\", \"Description\": \"Word\"}, \"SourceFile\": \"/in/fb3b.automaticDestinations-ms\", \"DestListEntries\": [{\"Path\": \"C:\\\\Users\\\\j\\\\Planning.docx\", \"EntryNumber\": 1, \"LastModified\": \"/Date(1522917168677)/\", \"Hostname\": \"desktop-1\"}]}\n")

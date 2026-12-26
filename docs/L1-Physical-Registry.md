@@ -76,8 +76,9 @@ disk_serial  >  volume_guid  >  image_sha256  >  cleaned(name)
 
 — exactly the leaf that names the flat output. The cleaned-name rung is the
 fallback when no stable physical id was captured: a filesystem-safe basename
-(`clean_name` / `CleanName`, mirrored in Python and Go). A blank value — `None`,
-`""`, whitespace or `-` — never wins a rung. `AssetID()` is the authoritative
+(`CleanName`). A blank value — `None`, `""`, whitespace, `-` or dots alone — never
+wins a rung. A disk says its own serial number and can say anything, so a slash, a
+backslash or a control character of an id is a `_`. `AssetID()` is the authoritative
 computation of this key; the registry is therefore the one place that decides
 what the flat leaf *is*.
 

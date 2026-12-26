@@ -18,6 +18,8 @@ func TestAssetIDPrecedence(t *testing.T) {
 		{"name cleaned", "-", "", "", "weird name!.evtx", "weird_name_.evtx"},
 		{"all blank", "", "-", "  ", "", ""},
 		{"trims the winner", "  SER123  ", "", "", "", "SER123"},
+		{"a serial that is a path", "../../etc/x\\y\x00", "", "", "", ".._.._etc_x_y_"},
+		{"a serial of dots alone", " .. ", "", "SHA256VAL", "", "SHA256VAL"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

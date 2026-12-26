@@ -73,7 +73,7 @@ func TestRowVectors(t *testing.T) {
 			rid = int(n.Int64())
 		}
 		src, _ := source.(string)
-		gotTable, gotLine, err := Row(rec, src, rid)
+		gotTable, gotLine, err := Row(rec.(*pyjson.Object), src, rid)
 		if err != nil {
 			t.Fatalf("row[%d]: %v", i, err)
 		}
@@ -151,16 +151,9 @@ func TestSplitL2tCountsPhysicalLines(t *testing.T) {
 	}
 }
 
-// TestSplitL2tMissingFileIsVanishTolerant pins l2t_split's `except OSError:
-// return` — the library yields nothing rather than failing (the CLI checks the
-// file itself so a typo'd --in is still an error).
-func TestSplitL2tMissingFileIsVanishTolerant(t *testing.T) {
+func TestSplitL2tMissingFileIsAnError(t *testing.T) {
 	dir := t.TempDir()
-	res, err := SplitL2t(filepath.Join(dir, "nope.jsonl"), "nope.jsonl", dir, "nope.jsonl")
-	if err != nil {
-		t.Fatalf("want no error, got %v", err)
-	}
-	if len(res.Tables) != 0 || res.Lines != 0 {
-		t.Fatalf("want an empty result, got %+v", res)
+	if _, err := SplitL2t(filepath.Join(dir, "nope.jsonl"), "nope.jsonl", dir, "nope.jsonl"); err == nil {
+		t.Fatal("a container that is not there was split")
 	}
 }

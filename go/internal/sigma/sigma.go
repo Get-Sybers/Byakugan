@@ -588,17 +588,8 @@ func Compile(v pyjson.Value, o Options) (an *analytics.Analytic, ok bool, err er
 		return nil, false, nil
 	}
 	var category pyjson.Value
-	switch source := get(doc, "logsource").(type) {
-	case *pyjson.Object:
+	if source, ok := get(doc, "logsource").(*pyjson.Object); ok {
 		category = get(source, "category")
-	default:
-		if record.Truthy(source) {
-			return nil, false, fmt.Errorf("sigma: a rule's logsource is %s, not a mapping", record.PyStr(source))
-		}
-	}
-	switch category.(type) {
-	case []pyjson.Value, *pyjson.Object: // Python cannot look these up, and stops
-		return nil, false, fmt.Errorf("sigma: a rule's logsource category is %s, not a name", record.PyStr(category))
 	}
 	id := get(doc, "id")
 	if !record.Truthy(id) {

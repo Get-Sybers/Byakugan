@@ -248,15 +248,6 @@ func cmdSplitL2t(args []string) int {
 		fmt.Fprintln(os.Stderr, "byakugan-parse split-l2t: --in and --out-dir are required")
 		return 2
 	}
-	// split.SplitL2t is vanish-tolerant (the Python reference returns {} for a
-	// container it cannot open); a CLI invocation naming an unreadable file is
-	// a user error, so check it here rather than exit 0 on an empty split.
-	fh, err := os.Open(*in)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "byakugan-parse split-l2t: %v\n", err)
-		return 1
-	}
-	fh.Close()
 	if err := os.MkdirAll(*outDir, 0o755); err != nil {
 		fmt.Fprintf(os.Stderr, "byakugan-parse split-l2t: %v\n", err)
 		return 1

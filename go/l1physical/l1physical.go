@@ -34,6 +34,7 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+	"unicode"
 
 	_ "modernc.org/sqlite" // pure-Go SQLite driver (no cgo)
 )
@@ -85,10 +86,18 @@ func (s Spindle) AssetID() string {
 // AssetID is the per-asset key for the given components: the first non-blank of
 // disk_serial > volume_guid > image_sha256 > cleaned name (exactly the flat
 // leaf). It returns "" when no component applies.
+//
+// A disk says its own serial number, and it can say anything. The id names a file,
+// so what would make a path of it is a '_', and one of dots alone counts as blank.
 func AssetID(diskSerial, volumeGUID, imageSHA256, name string) string {
 	for _, v := range []string{diskSerial, volumeGUID, imageSHA256} {
-		if !blank(v) {
-			return strings.TrimSpace(v)
+		if v = strings.TrimSpace(v); !blank(v) && strings.Trim(v, ".") != "" {
+			return strings.Map(func(r rune) rune {
+				if r == '/' || r == '\\' || unicode.IsControl(r) {
+					return '_'
+				}
+				return r
+			}, v)
 		}
 	}
 	return CleanName(name)
@@ -133,6 +142,13 @@ func blank(s string) bool {
 // DB is an open L1-physical registry.
 type DB struct{ db *sql.DB }
 
+// uriPath is a path as SQLite's URI has it, in which three characters mean
+// something else: without this, the registry of the case folder "Case #12" would be
+// the file "Case ", and that of "Case #13" the same one.
+func uriPath(path string) string {
+	return strings.NewReplacer("%", "%25", "?", "%3f", "#", "%23").Replace(path)
+}
+
 // Open opens the per-case registry read-write, creating it if absent, applying
 // the embedded DDL (IF NOT EXISTS, a no-op on an existing store) with WAL +
 // busy_timeout and foreign keys enforced — the .registry.db open discipline.
@@ -144,7 +160,7 @@ func Open(path string) (*DB, error) {
 	}
 	dsn := fmt.Sprintf(
 		"file:%s?_pragma=busy_timeout(%d)&_pragma=journal_mode(WAL)&_pragma=foreign_keys(1)",
-		path, busyTimeoutMS)
+		uriPath(path), busyTimeoutMS)
 	db, err := sql.Open("sqlite", dsn)
 	if err != nil {
 		return nil, fmt.Errorf("l1physical: open %q: %w", path, err)
@@ -162,7 +178,7 @@ func OpenRead(path string) (*DB, error) {
 	if _, err := os.Stat(path); err != nil {
 		return nil, fmt.Errorf("l1physical: open read-only %q: %w", path, err)
 	}
-	db, err := sql.Open("sqlite", "file:"+path+"?mode=ro")
+	db, err := sql.Open("sqlite", "file:"+uriPath(path)+"?mode=ro")
 	if err != nil {
 		return nil, fmt.Errorf("l1physical: open read-only %q: %w", path, err)
 	}

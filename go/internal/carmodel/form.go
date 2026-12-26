@@ -35,7 +35,7 @@ func (f *Form) Written(value string) (written string, ok bool) {
 		word, ok := f.words[record.PyLower(s)]
 		return word, ok
 	}
-	s = strings.Trim(s, f.around)
+	s = strings.TrimFunc(s, func(r rune) bool { return record.IsSpace(r) || strings.ContainsRune(f.around, r) })
 	switch f.letters {
 	case "lower":
 		s = record.PyLower(s)

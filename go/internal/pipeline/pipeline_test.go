@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
+	"github.com/Get-Sybers/Byakugan/go/internal/store"
 )
 
 // vectors loads testdata/pipeline_vectors.json: what byakugan/pipeline.py
@@ -129,26 +130,81 @@ func TestRawL2TVectors(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			got, err := IsRawL2T(path)
-			if err != nil {
-				t.Fatal(err)
-			}
+			got := IsRawL2T(path)
 			if want, _ := get(c, "raw").(bool); got != want {
-				t.Errorf("IsRawL2T = %v, the Python pipeline says %v", got, want)
+				t.Errorf("IsRawL2T = %v, want %v", got, want)
 			}
 		})
 	}
 }
 
-// A first record nested too deep to read is an error in Python too, where
-// RecursionError is not among the errors the check forgives.
-func TestRawL2TRefusesARecordNestedTooDeep(t *testing.T) {
+// A first record that is nested too deep to read is none, as the maps' reader has it.
+func TestRawL2TSkipsARecordNestedTooDeep(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "deep.jsonl")
-	if err := os.WriteFile(path, []byte(strings.Repeat("[", pyjson.MaxDepth+1)), 0o600); err != nil {
+	deep := `{"data_type": ` + strings.Repeat("[", pyjson.MaxRecordDepth) + strings.Repeat("]", pyjson.MaxRecordDepth) + "}"
+	if err := os.WriteFile(path, []byte(deep), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := IsRawL2T(path); err == nil {
+	if IsRawL2T(path) {
 		t.Fatal("IsRawL2T read a record nested too deep")
+	}
+}
+
+// A row holds what its record does a few levels deeper, and has to be read again. A
+// record that is nested deeper than one can be is skipped, and no other with it.
+func TestARowIsAsDeepAsItsReadersRead(t *testing.T) {
+	dir := t.TempDir()
+	source := filepath.Join(dir, "conn.json")
+	record := func(uid string, depth int) string { // the record itself is one level
+		return `{"ts": 1, "uid": "` + uid + `", "conn_state": "SF", "history": ` + strings.Repeat("[", depth-1) + strings.Repeat("]", depth-1) + "}\n"
+	}
+	data := record("deepest", pyjson.MaxRecordDepth) + record("deeper", pyjson.MaxRecordDepth+1) + record("other", 2)
+	if err := os.WriteFile(source, []byte(data), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ProcessFile(source, filepath.Join(dir, "out"), Options{Derive: true}); err != nil {
+		t.Fatal(err)
+	}
+	line, err := os.ReadFile(filepath.Join(dir, "out", "car_flow.jsonl"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows, err := store.ReadObjectJSONL(filepath.Join(dir, "out"), "flow")
+	if err != nil || len(rows) != 2 || strings.Count(string(line), "\n") != 2 {
+		t.Fatalf("%d rows of %d lines, %v, want those of two records", len(rows), strings.Count(string(line), "\n"), err)
+	}
+	if deep := strings.Count(string(line), "["); deep < pyjson.MaxRecordDepth-1 {
+		t.Fatalf("the deepest value is not in its row: %d brackets", deep)
+	}
+}
+
+// A timeline that was cut off and written on, saved with a byte order mark and as
+// the lines of an array, loses the lines that are no record and nothing else.
+func TestADamagedTimelineKeepsItsRecords(t *testing.T) {
+	event := func(parser, name string) string {
+		return `{"data_type": "windows:prefetch:execution", "parser": "` + parser + `", "timestamp": 1600262070462820, ` +
+			`"timestamp_desc": "Last Time Executed", "executable": "` + name + `", "path_hints": ["\\A\\` + name + `"]}`
+	}
+	dir := t.TempDir()
+	source := filepath.Join(dir, strings.Repeat("timeline-", 26)+".jsonl") // 240 characters: a name with more is none
+	lines := []string{"\ufeff[", `{"data_type": "windows:pre`, "17", event("prefetch", "A.EXE") + ",", "[1, 2]",
+		event(strings.Repeat("a", 300), "NONE.EXE") + ",", event("prefetch", "B.EXE"), "]"}
+	if err := os.WriteFile(source, []byte(strings.Join(lines, "\n")), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if !IsRawL2T(source) {
+		t.Fatal("it was not taken for a timeline")
+	}
+	events, err := Parsed(source, filepath.Join(dir, "out"), Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, ev := range events {
+		got = append(got, text(ev, "exe"))
+	}
+	if strings.Join(got, " ") != "A.EXE B.EXE" {
+		t.Fatalf("the events of %q, want those of A.EXE and B.EXE", got)
 	}
 }
 

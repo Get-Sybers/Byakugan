@@ -61,7 +61,14 @@ func Apply(ev *pyjson.Object) error {
 	if err != nil {
 		return fmt.Errorf("a value of the wrong kind cannot be kept: %w", err)
 	}
-	native.Set(Unconverted, refused)
+	before, ok := event.Get(native, Unconverted).(*pyjson.Object)
+	if !ok {
+		native.Set(Unconverted, refused)
+		return nil
+	}
+	for _, column := range refused.Keys() { // beside what the producer of the row could not convert
+		before.Set(column, event.Get(refused, column))
+	}
 	return nil
 }
 

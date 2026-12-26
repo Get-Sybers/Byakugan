@@ -28,7 +28,7 @@ Python drift gates and the test suite.
 | `internal/pyre` | Python-regex adapter: RE2 compile + the start-anchored negative-lookahead idiom as {deny, accept} pairs, `re.search` and `re.match`; vectors under `testdata/` |
 | `internal/ir` | embedded IR load + validation |
 | `internal/record` | the input-record type: ordered object, blank rule, Python str()/truthiness/strip/int()/float(), EvtxECmd Payload lazy parse (stripped view) + `EvtxPayloadField` (unstripped gating view) |
-| `internal/readers` | `iter_jsonl` semantics: utf-8-sig, errors='replace' maximal subparts, universal newlines, line cleaning; byte-level vectors under `testdata/` |
+| `internal/readers` | `iter_jsonl` semantics: utf-8-sig, errors='replace' maximal subparts, universal newlines, line cleaning; a line that is no record is skipped, and counts; byte-level vectors under `testdata/` |
 | `internal/markers` | the 23-kind resolver (the Python marker DSL's `_resolve`), `parse_ts`, `_clean_ts`, epoch/isoformat rendering; vectors globbed from `testdata/marker_vectors/*.json` (`core.json` = the engine-wide set) |
 | `internal/predicates` | `Register(name, fn)` registry, one `predicates_<family>.go` per map family — all 98 IR predicates; `Check` is a HARD completeness gate (`ir-check` exits 1, `TestRegistryAgainstIR` fails). Vectors globbed from `testdata/predicate_vectors/*.json`, one file per family |
 | `internal/spindle` | identity resolution over the normalized event + positional fallback + spindle natives, and the rule for when rows of two sources are the same record (`EquatableAcrossSources`); vectors under `testdata/` |
@@ -49,6 +49,7 @@ Python drift gates and the test suite.
 | `internal/verify` | the run-through over a written tree, ported from `byakugan/verify.py`: every object's key fields, the sanity of its values, the edges; the report and the exit code; vectors under `testdata/` |
 | `internal/timeline` | one time-ordered timeline from a written tree, ported from `byakugan/timeline.py`: objects and edges, the filters, the order, the extent; vectors under `testdata/` |
 | `internal/treetest` | writes the trees the vectors describe, for the tests that replay them |
+| `internal/oddvalue` | puts another value in the place of one in a valid document, for the [fuzz tests](#fuzz-tests) |
 | `internal/crosssource` | the stage over a whole case, ported from `byakugan/crosssource.py` and the read side of `byakugan/l1physical.py`: the machine a row belongs to, the four tiers a row is joined on, the merged view; vectors under `testdata/` |
 | `internal/analytics` | the behaviour layer, ported from `byakugan/analytics.py`: the pinned MITRE CAR analytics (embedded `car_analytics.json`), the compiler from their pseudocode to a test of a row, the hits and the coverage report; vectors under `testdata/` |
 | `internal/sigma` | Sigma rules over CAR rows, ported from `byakugan/sigma.py`: selections, modifiers and the condition grammar, compiled to the analytics' shape; the field map (embedded `sigma_fields.json`); vectors under `testdata/` |
@@ -363,7 +364,8 @@ image's `car.db`. A `_`-prefixed staging directory is never walked, and a
 name is used once.
 
 `route` prints the files that make up one source and, for each, the maps it
-is routed to and whether it is a raw log2timeline container. Routing is by
+is routed to and whether it is a raw log2timeline container, which its first
+record says. Routing is by
 file name, from the `routes` table of the embedded IR, which is made from the
 list of parsers (`SSOT/model/schema/profiles.yml`): the longest name in it that
 the file's name holds decides. A
@@ -480,7 +482,7 @@ Deliberate differences from the Python modules:
   as numbers; the timeline refuses a pair that is a list or a NaN, which
   Python orders somehow (the same rule as enrichment).
 - A line nested deeper than the decoder reads is passed over by `verify`,
-  where the Python module stops (the `pyjson` point below).
+  where the Python module stops.
 - `--objects-only` with `--edges-only` is refused with exit code 2, in
   Go's words.
 
@@ -645,12 +647,16 @@ from the Python reader before it was retired, and
 `tests/test_go_anamnesis.py` holds both programs to them, to the rows Python's
 own SQLite reads, and to the record.
 
-Three deliberate differences from the Python reader. Two are refusals: a BLOB
-column is an error (Python would hand the bytes on), and a missing file is
-an error (Python would create an empty database). And each value has the kind
-its column has in a stored row (`internal/kinds`), where Python handed it on as
-SQLite holds it: a truth value as 1, and an address as a number until it is too
-large for one. The file is opened read-only.
+Deliberate differences from the Python reader:
+
+- **No value stops the reading.** What was carved out of memory can be anything.
+  Text that is not UTF-8 has U+FFFD for what is not, and a BLOB is given in hex. A
+  native record that is not an object is kept in one, under `unconverted`.
+- **Each value has the kind its column has** in a stored row (`internal/kinds`).
+  Python handed it on as SQLite holds it: a truth value as 1, and an address as a
+  number until it is too large for one.
+- **A missing file is an error.** Python would create an empty database. The file
+  is opened read-only.
 
 ## Asking a stage what it makes
 
@@ -706,6 +712,41 @@ change is meant, `make golden` records it again, and the diff of
 `tests/golden/` says which files of which builds moved. A vector that a
 meant change moves has to be changed with it, by hand: see the open decisions
 in `docs/restructure-handover.md`.
+
+### Fuzz tests
+
+Evidence can be made by whoever is being looked for, and a memory image or a file
+that was cut off is damaged without anybody's doing. So one rule holds for all that
+reads it: **an odd record costs itself, and no other.** It does not stop the build of
+its source, let alone the engine. What it cannot supply is empty, and what it says
+instead is kept in `native`.
+
+The fuzz tests put made-up input through the code until it breaks that rule:
+
+| test | in | puts |
+| --- | --- | --- |
+| `FuzzOddValue` | `internal/pipeline` | one odd value into a valid record of any parser, through a whole build |
+| `FuzzBuild` | `internal/pipeline` | any bytes into a file of any parser, through a whole build |
+| `FuzzMemoryImage` | `internal/pipeline` | one odd value into a row of a memory image, through a whole build |
+| `FuzzRule`, `FuzzPseudocode` | `internal/sigma`, `internal/analytics` | an odd value into a Sigma rule, any text into the logic of an analytic |
+| `FuzzDecode`, `FuzzWritten`, `FuzzIn` | `internal/pyjson`, `internal/carmodel`, `internal/nativeids` | anything into the JSON reader, the forms, the finders of ids |
+| `FuzzRow`, `FuzzDamaged` | `go/anamnesis` | any value into a `car.db`, and a `car.db` with other bytes |
+| `FuzzRegister` | `go/l1physical` | what a disk may say of itself, for a case folder of any name |
+
+A build has to finish, its tree has to be one that every reader of a tree takes, with
+each value of the kind and in the form of its column, and a second build has to give
+the same files.
+
+`go test` tries the inputs that are committed. To look for new ones:
+
+```sh
+cd go && go test -run '^$' -fuzz '^FuzzOddValue$' -fuzztime 2m ./internal/pipeline
+```
+
+An input that breaks something is written to `testdata/fuzz/` beside the test. Commit it
+with the repair, under a name that says what it is: from then on every test run tries
+it. Valid records to start from are in `internal/pipeline/testdata/records.jsonl`, one for
+each thing that a map makes: a new map adds its own.
 
 ## Benchmark
 
@@ -827,7 +868,9 @@ the ones that bite most often:
   identically; the parity vectors are lone-surrogate-free by design.
 - `pyjson` reads lists and objects nested 9,998 deep and refuses deeper
   ones with `ErrTooDeep`. That is where CPython 3.13's `json.loads` raises
-  `RecursionError`; other Python versions draw the line elsewhere.
+  `RecursionError`; other Python versions draw the line elsewhere. The record of a
+  source may be 900 deep (`DecodeRecord`): its row is a few levels deeper, and has to
+  be read by every Python the tools run on, of which 3.11 stops at 994.
 - `nativeids` inherits the `pyre` point. The case of what it finds is the
   form's (`carmodel.Form`), which gives capital letters by Go's rules, where
   Python's map a few letters to more than one (`ß` to `SS`). No form with
@@ -836,9 +879,10 @@ the ones that bite most often:
   [Enrichment, step by step](#enrichment-step-by-step).
 - `superset` and `derive` refuse the same times, and `derive` inherits the
   `pyre` point for the digits of a SID: see [Relationships](#relationships).
-- `pyjson` reads an integer of any length. CPython refuses one of more
-  than 4,300 digits, so a line that holds one stops the Python readers and
-  not these.
+- A hex number is read when it has no more than 4,300 digits in base 10, the
+  limit that CPython and `pyjson` both have there. CPython has none for hex.
+- A record that Python stopped on is one with a value missing: an infinite
+  process id or offset, DNS answers that are a number, a line that is no record.
 - `verify` and `timeline`: see
   [Reading a written tree](#reading-a-written-tree-verify-and-timeline).
 - `crosssource`: see
