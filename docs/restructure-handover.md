@@ -344,8 +344,8 @@ Things to know:
   profiles it listed 37 names that are Byakugan's own, not the parser's; and it
   missed what a map reads only for the time or the guid of a row, or only keeps. A
   new check found a fault in the lists too: a rule was for the time `bounded|none`,
-  as one word. CI skips the Python job for a change to `docs/` alone, so `ci.yml`
-  has a job that runs it for these pages.
+  as one word. CI skips the Python job for a change to `docs/` alone. The job
+  `generated`, which nothing skips, holds these pages to the model.
 - **A parser is one entry.** `schema/profiles.yml` had its versions and its record. Its
   home, developer and evidence were a table in Python (`DERIVATIONS`), and which maps
   read its files were 400 lines of Go (`irRoutes`). All of it is in the entry now: the

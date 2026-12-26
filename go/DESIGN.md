@@ -237,8 +237,8 @@ memory passthrough) produced byte-identical `car_<object>.jsonl`, `sources.yaml`
 `stix_bundle.json`, car.db + superset.db SQL dumps, summary JSON lines and exit codes against a
 worktree of the pre-wiring commit — 211/211 files identical.
 CI (ci.yml): BalrogsGate's Go gate (gofmt, go vet, golangci-lint, build and test,
-per module), then the python job's `ir-check`, `gen-ir --check` and the CAR map
-tests (which drive byakugan-parse) inside pytest.
+per module), the generated job's `ir-check` and `gen-ir --check` (`make drift`), and the
+CAR map tests (which drive byakugan-parse) inside the python job's pytest.
 
 ## Benchmark (report numbers honestly)
 

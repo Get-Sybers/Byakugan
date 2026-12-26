@@ -185,12 +185,9 @@ What each top-level directory is, and whether anything runs from it:
 | `tests/` | the pytest suite; the CAR map tests drive the Go engine through `tests/go_engine.py` | **live** |
 | `docs/` | the documentation (table below); `research/` (the research record); `standards/` (vendored STIX 2.1 spec text); `to-be-validated/` (quarantined mapping specs the engine never runs) | reference |
 
-The generated layers are regenerable, never hand-edited, and each has a
-CI gate: what the schema generates, in `go/`, `elastic/` and `stix/`
-(`SSOT/utils/generator/build.py --check`), `go/internal/ir/ir.json`
-(`gen-ir --check`), `docs/ingest-sources/` (`layers --check`), and
-`docs/datamodel/` and `docs/authoritative-sources/`
-(`relationship_pages --check`).
+The generated files are never edited by hand. [`.gitattributes`](.gitattributes)
+lists them, and CI makes all of them again from `SSOT/` for every pull request
+(`make drift`) and fails if one is not the same.
 
 ## Documentation
 

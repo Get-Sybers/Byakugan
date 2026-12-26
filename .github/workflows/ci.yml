@@ -2,10 +2,10 @@
 # CI: a thin caller of BalrogsGate's reusable workflows, pinned to an exact
 # release, plus the Python harness gate this repository owns.
 #
-# Order: `changes`, `lint` and `docs` run first; `go` and `python` run only
-# after lint and docs pass and only when `changes` finds a file outside the
-# documentation; `verdict` holds every job to what the plans asked of it, and
-# `all_green`, the one status check the ruleset requires, passes on that
+# Order: `changes`, `generated`, `lint` and `docs` run first; `go` and `python`
+# run only after lint and docs pass and only when `changes` finds a file outside
+# the documentation; `verdict` holds every job to what the plan asked of it, and
+# `all_green`, the one status check for the ruleset to require, passes on that
 # verdict. Raise the BalrogsGate tag in every `uses:` line and in
 # .github/ci-deployment/requirements.yml together.
 name: CI
@@ -43,20 +43,38 @@ jobs:
       # enabled once that manifest has landed there.
       ansible-plan: false
 
-  # These pages are generated. `changes` takes them for documentation, which needs no
-  # gate; the Python job checks that they are in step.
-  pages:
-    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-changes.yml@v0.6.0
+  # A generated file (.gitattributes lists them) is what the SSOT makes, or this fails.
+  # It waits for no plan and nothing skips it: some of the files are pages, which
+  # `changes` takes for documentation.
+  generated:
+    name: Generated files match the SSOT
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
       contents: read
-    with:
-      paths: |
-        docs/ingest-sources/*
-        docs/datamodel/*
-        docs/authoritative-sources/*
-      # Everything else is for the plan above.
-      not-needed: |
-        *
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # SSOT/model/sources/car is one of the sources; forensicartifacts rides along
+          submodules: recursive
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go/go.mod
+          cache: false
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e '.[dev]'
+      # The command is the one of a workstation, so CI has no list of its own to fall behind it.
+      - name: Make every generated file again, and fail if one is not the same
+        run: make drift
 
   lint:
     uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-lint.yml@v0.6.0
@@ -85,8 +103,8 @@ jobs:
 
   python:
     name: Python harness
-    needs: [changes, pages, lint, docs]
-    if: needs.changes.outputs.run == 'true' || needs.pages.outputs.run == 'true'
+    needs: [changes, lint, docs]
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -116,34 +134,15 @@ jobs:
       - name: Build the parse engine
         working-directory: go
         run: go build -o bin/byakugan-parse ./cmd/byakugan-parse
-      - name: The schema lints, and every file generated from it matches it
-        run: |
-          python -m linkml.linter.cli --config .github/linkmllint.yaml SSOT/model/byakugan.yaml
-          python -m linkml.linter.cli --config .github/linkmllint.yaml SSOT/model/relationships/rules.yaml
-          python -m linkml.linter.cli --config .github/linkmllint.yaml SSOT/model/spindle/registry.yaml
-          python -m linkml.linter.cli --config .github/linkmllint.yaml SSOT/model/schema/layers.yaml
-          python -m SSOT.utils.generator.build --check
-      - name: The identity registry, the artefact classes and the parsers fit the maps
-        run: |
-          python -m SSOT.utils.generator.spindle
-          python -m SSOT.utils.generator.layers --check
-      - name: The pages of the relationships match the model
-        run: python -m SSOT.utils.generator.relationship_pages --check
-      - name: L1-physical registry DDL matches the code
-        run: python -m SSOT.utils.generator.l1physical_ddl --check
-      - name: Every IR predicate is ported to the Go engine
-        run: ./go/bin/byakugan-parse ir-check --in go/internal/ir/ir.json
-      - name: ir.json matches the Go authoring tables
-        run: ./go/bin/byakugan-parse gen-ir --check go/internal/ir/ir.json
       - name: Tests (the CAR map tests run against the built engine)
         run: pytest -q
 
-  # A skipped gate passes only where the plans said that it is not needed.
+  # A skipped gate passes only where the plan said that it is not needed.
   verdict:
     if: ${{ always() }}
     needs:
       - changes
-      - pages
+      - generated
       - lint
       - docs
       - go
@@ -154,7 +153,7 @@ jobs:
     with:
       results: ${{ toJSON(needs) }}
       not-needed: >-
-        ${{ needs.changes.outputs.run == 'false' && (needs.pages.outputs.run == 'false' && 'go python' || 'go') || '' }}
+        ${{ needs.changes.outputs.run == 'false' && 'go python' || '' }}
 
   all_green:
     name: all_green
