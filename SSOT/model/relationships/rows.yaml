@@ -75,6 +75,7 @@ classes:
             ECS has no field for a graph-edge verb.
       source_object:
         description: 'The kind of thing at the source end: a CAR object''s name, or user_account.'
+        required: true
         annotations:
           ecs_field: car.rel.source.object
           es_type: keyword
@@ -82,6 +83,7 @@ classes:
             field.
       source_guid:
         description: The guid of the row at the source end, or the node_id of the node there.
+        required: true
         annotations:
           ecs_field: car.rel.source.guid
           es_type: keyword
@@ -92,28 +94,28 @@ classes:
             singular per ECS document.'
       target_object:
         description: 'The kind of thing at the target end: a CAR object''s name, or user_account.'
+        required: true
         annotations:
           ecs_field: car.rel.target.object
           es_type: keyword
           ecs_note: the CAR object name at the target end. See source_object.
       target_guid:
         description: The guid of the row at the target end, or the node_id of the node there.
+        required: true
         annotations:
           ecs_field: car.rel.target.guid
           es_type: keyword
           ecs_note: the target endpoint's event.id — a join key back to its object (or inferred) row.
             See source_guid.
       confidence:
-        description: 'How sure the edge is, as a word: definitive or heuristic from enrichment, inferred
-          when one end is a node no record shows, or a derived rule''s own word.'
+        description: How sure the edge is, as a word.
+        range: RelationshipConfidence
         annotations:
           ecs_field: car.rel.confidence
           es_type: keyword
-          ecs_note: the pipeline's confidence WORD for this edge (definitive / heuristic from the cascade,
-            inferred from a reconstruct edge, or a derived rule's own word) — open-ended across DECLARED
-            and DERIVED edges (go/internal/derive), unlike the object stream's link_confidence (a closed
-            two-word vocabulary, the LinkConfidence enum, whose values carry a float). Kept a word, not coerced to a number,
-            rather than force a vocabulary this projection cannot promise is closed.
+          ecs_note: the pipeline's confidence WORD for this edge (definitive / heuristic from the cascade
+            or a derived rule, inferred from a reconstruct edge). Kept a word, unlike the object stream's
+            link_confidence, whose words carry a float.
       method:
         description: 'How the edge was found: the kind of identity that ties the two ends, such as native_guid,
           pid_window or luid, or a derived rule''s name for it.'
@@ -125,6 +127,7 @@ classes:
       class:
         description: Whether the edge was read off a link the records state, or worked out from an identity
           two rows share.
+        required: true
         range: RelationshipClass
         annotations:
           ecs_field: car.rel.class
@@ -183,6 +186,7 @@ classes:
       node_id:
         description: 'The node''s identity: the guid the records refer to, or the form of it the artefact''s
           map would have given it.'
+        required: true
         annotations:
           ecs_field: car.inferred.node_id
           es_type: keyword
@@ -280,6 +284,7 @@ classes:
       node_id:
         description: 'The node''s identity: its kind and its value, such as sha256:<hex> or sid:<SID>.
           The same content has the same node_id in every source.'
+        required: true
         annotations:
           ecs_field: car.content.node_id
           es_type: keyword
@@ -352,3 +357,12 @@ enums:
         description: Read off a link that enrichment resolved from what the records state.
       derived:
         description: Worked out from a strong identity that two rows share.
+  RelationshipConfidence:
+    description: How sure a relationship is.
+    permissible_values:
+      definitive:
+        description: By an identity that leaves no doubt.
+      heuristic:
+        description: By a rule of thumb, such as a process id within a window of time.
+      inferred:
+        description: One end is a node that no record shows.

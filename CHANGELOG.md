@@ -322,6 +322,15 @@ All notable changes are documented here, following
   `SSOT/model/schema/identity-rules.schema.json`, and two conformance rules that the
   build covers. `python -m SSOT.utils.generator.spindle` only checks now, that the
   registry and the maps fit together, and takes no option.
+- `byakugan load` checks every row against its class in the schema: each column, of
+  its kind, and no other (`elastic/loader/car_rows.schema.json`, generated). The
+  check knew the header and the actions before. As before, a row that does not
+  conform is loaded and counted (`nonconforming`), so a tree that an older engine
+  built, with a process id as text, now says so. The schema says which columns of
+  a relationship or a node have to have a value (an edge's two ends and its class,
+  a node's id), and that an edge is `definitive`, `heuristic` or `inferred`. Removed:
+  `SSOT/model/schema/wire/row.schema.json`, and the variable `BYAKUGAN_SCHEMA_DIR`,
+  which nothing set.
 - The names of the accounts every Windows has are written in one file,
   `SSOT/model/spindle/accounts.yml`. The engine had them in Go, and three of them
   again in the relationship rules. Nothing it writes changes. The shared Go module

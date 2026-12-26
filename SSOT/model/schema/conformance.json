@@ -51,12 +51,6 @@
    "proves": "Every generated profiles/*.yaml validates against the Parser Profile"
   },
   {
-   "name": "row-gate",
-   "engine": "python",
-   "command": "python -m SSOT.utils.generator.conform --strict",
-   "proves": "The engine-input load gate is live: row.schema.json exists, compiles,"
-  },
-  {
    "name": "schema-build",
    "engine": "python",
    "command": "python -m SSOT.utils.generator.conform --strict",
@@ -120,7 +114,7 @@
    "name": "row-load-gate",
    "engine": "python",
    "command": "byakugan load (tallies `nonconforming` per source)",
-   "proves": "graph-engine input rows validate against wire/row.schema.json at load, count-and-carry"
+   "proves": "rows validate at load against their class in the schema (elastic/loader/car_rows.schema.json), count-and-carry"
   },
   {
    "name": "wirecheck",

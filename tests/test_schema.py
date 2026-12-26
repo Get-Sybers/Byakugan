@@ -235,10 +235,10 @@ def test_the_generated_files_are_the_ones_the_schema_gives():
             assert fh.read() == text, f"{rel}: run python -m SSOT.utils.generator.build"
     files = build.outputs(_model())
     assert {os.path.relpath(tree.GO_MODEL, _REPO), build.GO_SHARED_MODEL, os.path.relpath(tree.PROJECTION, _REPO)} < set(files)
-    # the loader's projection and models, a component template for the header, each object and each
-    # other row, an index template for each stream, the lookup index's, and the Kibana space
+    # the loader's projection, models and row check, a component template for the header, each object
+    # and each other row, an index template for each stream, the lookup index's, and the Kibana space
     kinds = [rel.split(os.sep)[-2] for rel in files if rel.startswith("elastic" + os.sep)]
-    assert {k: kinds.count(k) for k in set(kinds)} == {"loader": 2, "component": 17, "index": 16, "lookup": 1, "byakugan": 3}
+    assert {k: kinds.count(k) for k in set(kinds)} == {"loader": 3, "component": 17, "index": 16, "lookup": 1, "byakugan": 3}
     assert build.strays(files) == []
 
 

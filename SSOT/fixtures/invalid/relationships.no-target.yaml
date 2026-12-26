@@ -1,0 +1,16 @@
+# An edge has two ends.
+timestamp: '2024-06-01T00:00:06Z'
+source_host: WORKSTATION1
+relationship: loaded
+source_object: process
+source_guid: proc-fffff8a000002080
+target_object: module
+target_guid: null
+confidence: definitive
+method: native_guid
+class: declared
+identity_key: null
+inferred_end: null
+corroborated_by: null
+properties:
+  base_address: '0x7ffe0000'

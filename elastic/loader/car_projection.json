@@ -1770,7 +1770,7 @@
      "car": "confidence",
      "ecs": "car.rel.confidence",
      "type": "keyword",
-     "note": "the pipeline's confidence WORD for this edge (definitive / heuristic from the cascade, inferred from a reconstruct edge, or a derived rule's own word) — open-ended across DECLARED and DERIVED edges (go/internal/derive), unlike the object stream's link_confidence (a closed two-word vocabulary, the LinkConfidence enum, whose values carry a float). Kept a word, not coerced to a number, rather than force a vocabulary this projection cannot promise is closed."
+     "note": "the pipeline's confidence WORD for this edge (definitive / heuristic from the cascade or a derived rule, inferred from a reconstruct edge). Kept a word, unlike the object stream's link_confidence, whose words carry a float."
     },
     {
      "car": "method",
@@ -2014,7 +2014,7 @@
     "car": "confidence",
     "ecs": "car.related.confidence",
     "type": "keyword",
-    "note": "the edge's confidence word (definitive / heuristic / a derived rule's own word), verbatim."
+    "note": "the edge's confidence word (definitive / heuristic / inferred), verbatim."
    },
    {
     "car": "method",

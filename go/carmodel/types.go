@@ -172,6 +172,18 @@ const (
 	RelationshipClassDerived RelationshipClass = "derived"
 )
 
+// How sure a relationship is.
+type RelationshipConfidence string
+
+const (
+	// By an identity that leaves no doubt.
+	RelationshipConfidenceDefinitive RelationshipConfidence = "definitive"
+	// By a rule of thumb, such as a process id within a window of time.
+	RelationshipConfidenceHeuristic RelationshipConfidence = "heuristic"
+	// One end is a node that no record shows.
+	RelationshipConfidenceInferred RelationshipConfidence = "inferred"
+)
+
 // What the source of an edge did to its target.
 type RelationshipVerb string
 
@@ -842,19 +854,19 @@ type Relationship struct {
 	// What the source did to the target: a verb of the ATT&CK relationship vocabulary, such as created, loaded or accessed.
 	Relationship RelationshipVerb `json:"relationship,omitempty"`
 	// The kind of thing at the source end: a CAR object's name, or user_account.
-	SourceObject *string `json:"source_object,omitempty"`
+	SourceObject string `json:"source_object"`
 	// The guid of the row at the source end, or the node_id of the node there.
-	SourceGuid *string `json:"source_guid,omitempty"`
+	SourceGuid string `json:"source_guid"`
 	// The kind of thing at the target end: a CAR object's name, or user_account.
-	TargetObject *string `json:"target_object,omitempty"`
+	TargetObject string `json:"target_object"`
 	// The guid of the row at the target end, or the node_id of the node there.
-	TargetGuid *string `json:"target_guid,omitempty"`
-	// How sure the edge is, as a word: definitive or heuristic from enrichment, inferred when one end is a node no record shows, or a derived rule's own word.
-	Confidence *string `json:"confidence,omitempty"`
+	TargetGuid string `json:"target_guid"`
+	// How sure the edge is, as a word.
+	Confidence RelationshipConfidence `json:"confidence,omitempty"`
 	// How the edge was found: the kind of identity that ties the two ends, such as native_guid, pid_window or luid, or a derived rule's name for it.
 	Method *string `json:"method,omitempty"`
 	// Whether the edge was read off a link the records state, or worked out from an identity two rows share.
-	Class RelationshipClass `json:"class,omitempty"`
+	Class RelationshipClass `json:"class"`
 	// For a derived edge, the field whose shared value ties the two ends. Empty on a declared edge.
 	IdentityKey *string `json:"identity_key,omitempty"`
 	// Which end, if either, is a node that no record shows.
@@ -868,7 +880,7 @@ type Relationship struct {
 // A thing no record shows directly, but that other records refer to: a parent process whose creation was not logged, for example. It is never written as a row of an object.
 type InferredNode struct {
 	// The node's identity: the guid the records refer to, or the form of it the artefact's map would have given it.
-	NodeId *string `json:"node_id,omitempty"`
+	NodeId string `json:"node_id"`
 	// The host the evidence was taken from.
 	SourceHost *string `json:"source_host,omitempty"`
 	// The CAR object the node would have been a row of, had a source recorded it.
@@ -894,7 +906,7 @@ type InferredNode struct {
 // The same content wherever it is seen: bytes known by their hash, an account known by its SID. It is not tied to one host.
 type ContentNode struct {
 	// The node's identity: its kind and its value, such as sha256:<hex> or sid:<SID>. The same content has the same node_id in every source.
-	NodeId *string `json:"node_id,omitempty"`
+	NodeId string `json:"node_id"`
 	// What the node is: file_content for bytes known by their hash, user_account for an account known by its SID.
 	Kind ContentKind `json:"kind,omitempty"`
 	// The field the node was made from, such as sha256_hash or sid.

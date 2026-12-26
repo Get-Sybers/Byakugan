@@ -316,6 +316,16 @@ Things to know:
   the IR, the `identity` rules of the enrichment and the list Anamnesis had were the
   same fact three times, and Anamnesis had other names (`Local System` for
   `SYSTEM`). A build evens those out, so only a `car.db` read by itself shows them.
+- **The loader checks each row against its class** (`car_rows.schema.json`), by the
+  JSON Schema that LinkML generates. The one written by hand in `schema_gen.py`
+  knew the header and the actions; this one knows every column and its kind.
+  LinkML puts a reference where a column has a closed set of words, and following
+  it for every row made a load 45 percent slower, so the build writes the words out
+  in place. A load takes as long as before. The old check demanded four things the
+  schema did not say: an edge's ends, its class, a node's id, and a closed set of
+  words for how sure an edge is. They are in `relationships/rows.yaml` now. Before a
+  hand-written check goes, break a row in each way it finds, and see that the
+  generated one finds it too.
 - **The fixtures go into a real Elasticsearch** (`scripts/e2e_elastic.py`, step
   F), which takes every valid one, and each stream's mapping there is compared
   with the schema, field for field.
@@ -791,7 +801,7 @@ must come from generated files instead:
 - the rules: `relationships.yml` is done in 150 and
   `cascade_relationships.yml` in 153 (`go/internal/rules/*.json`, written by
   `python -m SSOT.utils.generator.build` since layer 6);
-- the schema directory (`schemadata`);
+- the schema directory (`schemadata`, gone since layer 8);
 - generated data the engine reads at run time: `wellknown_guid_nodes.json`
   is copied beside the Go code by the same `go_inputs.py` (151). When the
   Python engine goes, `SSOT/utils/import/wellknown_guids.py` (it was
