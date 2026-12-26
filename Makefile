@@ -5,6 +5,7 @@
 # go/carmodel/Makefile; this file calls them.
 PYTHON ?= python
 PREK_CONFIG := .github/.pre-commit-config.yaml
+LINKML_LINT := $(PYTHON) -m linkml.linter.cli --config .github/linkmllint.yaml
 GO_MODULES := go go/l1physical go/anamnesis go/carmodel
 
 .DEFAULT_GOAL := help
@@ -23,14 +24,15 @@ build: ## the Go engine and its two SQLite readers (go/bin/)
 	$(MAKE) -C go/anamnesis build
 	$(MAKE) -C go/l1physical build
 
-# SSOT/utils/generator/snapshots.py comes before schema_gen: schema_gen reads the SSOT/model/car,
-# SSOT/model/superset and SSOT/model/relationships snapshots it writes.
+# schema_gen reads the superset and the relationship model that snapshots writes, and layers reads the
+# maps that gen-ir writes: each comes after.
 regen: ## regenerate every generated layer, in dependency order, then run drift
 	$(PYTHON) -m SSOT.utils.generator.build
 	$(PYTHON) -m SSOT.utils.generator.gen_sources --write-go
 	$(PYTHON) SSOT/utils/generator/go_inputs.py
 	$(MAKE) -C go gen-ir
 	$(PYTHON) SSOT/utils/generator/sigma_fields.py
+	$(PYTHON) -m SSOT.utils.generator.layers
 	$(PYTHON) -m SSOT.utils.generator.snapshots
 	$(PYTHON) -m SSOT.utils.generator.schema_gen
 	$(MAKE) drift
@@ -44,14 +46,16 @@ golden: build ## record again what the engine writes for the real sources (tests
 drift: ## every drift gate and validator: the generated layers match their sources
 	$(MAKE) -C go gen-ir-check ir-check
 	$(MAKE) -C go/l1physical ddl-check
-	$(PYTHON) -m linkml.linter.cli SSOT/model/byakugan.yaml
-	$(PYTHON) -m linkml.linter.cli SSOT/model/relationships/rules.yaml
-	$(PYTHON) -m linkml.linter.cli SSOT/model/spindle/registry.yaml
+	$(LINKML_LINT) SSOT/model/byakugan.yaml
+	$(LINKML_LINT) SSOT/model/relationships/rules.yaml
+	$(LINKML_LINT) SSOT/model/spindle/registry.yaml
+	$(LINKML_LINT) SSOT/model/schema/layers.yaml
 	$(PYTHON) -m SSOT.utils.generator.build --check
 	$(PYTHON) -m SSOT.utils.generator.gen_sources --check-go
 	$(PYTHON) SSOT/utils/generator/go_inputs.py --check
 	$(PYTHON) SSOT/utils/generator/sigma_fields.py --check
 	$(PYTHON) -m SSOT.utils.generator.spindle
+	$(PYTHON) -m SSOT.utils.generator.layers --check
 	$(PYTHON) -m SSOT.utils.generator.snapshots --check
 	$(PYTHON) -m SSOT.utils.generator.schema_gen --check
 	$(PYTHON) -m SSOT.utils.generator.conform --strict

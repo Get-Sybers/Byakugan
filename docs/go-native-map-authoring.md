@@ -36,12 +36,12 @@ this page records where the *authoring* side stands.
 
 | what | where | status |
 | --- | --- | --- |
-| the source manifests | `SSOT/utils/generator/sources_model.py` (`DERIVATIONS` — tool / parser / URL provenance; `gen_sources.py` exports what it builds) | provenance the IR does not carry. Nothing is committed: every build writes its own `sources.yaml` and `SSOT.utils.generator.schema_gen` reads the manifests in memory. |
+| the source manifests | `SSOT/utils/generator/sources_model.py` (`DERIVATIONS` — tool / parser / URL provenance; `gen_sources.py` exports what it builds) | provenance the IR does not carry. Nothing is committed: every build writes its own `sources.yaml`. |
 | the marker DSL constructors + value normalisers | `go/internal/normalize` | the introspection substrate for `sources_model`, `spindle` and `sigma`; the resolver that runs the markers is `go/internal/markers`. |
-| the schema generators and gates | `SSOT/utils/generator/schema_gen.py`, `conform.py`; `SSOT/utils/stix_validator/wirecheck.py` | Python owns the JSON Schema side by decision (the Go engine stays stdlib-only). |
+| the generators and gates of the model | `SSOT/utils/generator/`; `SSOT/utils/stix_validator/` | Python owns the schema side by decision (the Go engine stays stdlib-only). |
 
 What remains in Python is by decision: provenance the IR has no reason to
-carry, and the JSON Schema side.
+carry, and the schema side.
 
 ## Rulings on items carried over from the port
 

@@ -39,6 +39,15 @@ jobs:
       # enabled once that manifest has landed there.
       ansible-plan: false
 
+  # The pages in docs/ingest-sources/ are generated. `changes` takes them for
+  # documentation, which needs no gate; the Python job checks that they are in step.
+  pages:
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-changes.yml@v0.1.0
+    permissions:
+      contents: read
+    with:
+      paths: docs/ingest-sources/*
+
   lint:
     uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-lint.yml@v0.1.0
     permissions:
@@ -66,8 +75,8 @@ jobs:
 
   python:
     name: Python harness
-    needs: [changes, lint, docs]
-    if: needs.changes.outputs.run == 'true'
+    needs: [changes, pages, lint, docs]
+    if: needs.changes.outputs.run == 'true' || needs.pages.outputs.run == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -97,12 +106,15 @@ jobs:
         run: go build -o bin/byakugan-parse ./cmd/byakugan-parse
       - name: The schema lints, and every file generated from it matches it
         run: |
-          python -m linkml.linter.cli SSOT/model/byakugan.yaml
-          python -m linkml.linter.cli SSOT/model/relationships/rules.yaml
-          python -m linkml.linter.cli SSOT/model/spindle/registry.yaml
+          python -m linkml.linter.cli --config .github/linkmllint.yaml SSOT/model/byakugan.yaml
+          python -m linkml.linter.cli --config .github/linkmllint.yaml SSOT/model/relationships/rules.yaml
+          python -m linkml.linter.cli --config .github/linkmllint.yaml SSOT/model/spindle/registry.yaml
+          python -m linkml.linter.cli --config .github/linkmllint.yaml SSOT/model/schema/layers.yaml
           python -m SSOT.utils.generator.build --check
-      - name: The identity registry and the maps fit together
-        run: python -m SSOT.utils.generator.spindle
+      - name: The identity registry, the artefact classes and the parsers fit the maps
+        run: |
+          python -m SSOT.utils.generator.spindle
+          python -m SSOT.utils.generator.layers --check
       - name: L1-physical registry DDL matches the code
         run: python -m SSOT.utils.generator.l1physical_ddl --check
       - name: Every IR predicate is ported to the Go engine
@@ -115,7 +127,7 @@ jobs:
   all_green:
     name: all_green
     if: ${{ always() }}
-    needs: [changes, lint, docs, go, python]
+    needs: [changes, pages, lint, docs, go, python]
     runs-on: ubuntu-24.04
     permissions: {}
     timeout-minutes: 2

@@ -88,7 +88,7 @@ def _broken_copy(tmp_path, module: str, *edit: str | tuple[str, str]) -> list[st
     (the old text and the new), or with several, each such a pair."""
     root = tmp_path / f"copy{len(list(tmp_path.iterdir()))}"
     shutil.copytree(os.path.dirname(build.SCHEMA), root,
-                    ignore=shutil.ignore_patterns("sources", "schema", "__pycache__"))
+                    ignore=shutil.ignore_patterns("sources", "__pycache__"))
     path = root / module
     text = path.read_text(encoding="utf-8")
     for old, new in [edit] if isinstance(edit[0], str) else edit:
@@ -391,9 +391,6 @@ def test_the_rows_of_a_car_db_start_as_the_schema_says():
         assert [e.message for e in validator.iter_errors(start)] == [], row
         assert list(validator.iter_errors({**start, "source_plugins": "pslist"}))
         assert list(validator.iter_errors({**start, "link_confidence": "probably"}))
-    # the parser profile's seed lists the same columns, with where Anamnesis sets each
-    with open(os.path.join(_REPO, "SSOT", "model", "schema", "profiles-seed.yaml"), encoding="utf-8") as fh:
-        seed = fh.read()
-    listed = seed[seed.index("    # the CAR-event interchange record"):seed.index("  godaemonhunter:")]
-    names = re.findall(r"- \{name: ([a-z_]+),", listed)
-    assert sorted(names) == sorted(["car_object", *shape["header"]])
+    # Anamnesis's profile lists the same columns, with where each is set
+    listed = [f["name"] for f in _model().lists.tools["anamnesis (MemProcFS)"]["fields"]]
+    assert sorted(listed) == sorted(["car_object", *shape["header"]])

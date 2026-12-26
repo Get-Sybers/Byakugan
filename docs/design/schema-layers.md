@@ -45,6 +45,14 @@ Class; one Model Mapping per artefact class feeds the Object Model.**
 
 ### Artefact Class — what the evidence is (parser-independent)
 
+> Built another way than planned here. The classes are one list, written by hand
+> (`SSOT/model/schema/classes.yml`), with the rows of `evidences` in it. The rules
+> over the rows are beside it (`evidence_rules.yml`), and both are held to a LinkML
+> schema (`layers.yaml`). No file is generated for a class: what each shows, with
+> what the maps write, is [one page](../ingest-sources/Artefact-Classes.md).
+> `dfir_fields`, `absence` and `aliases` never had a value in any class, so the
+> schema does not have them.
+
 One declaration per artefact class:
 
 - `object`: the STIX SCO type it grounds to (spec §6: `file`, `process`,
@@ -107,6 +115,10 @@ index (naming, scope and citations only).
 
 ### Parser Profile — what one parser literally emits
 
+> Built another way than planned here. The parsers are one list, written by hand
+> (`SSOT/model/schema/profiles.yml`), held to the same LinkML schema. The profile for
+> each class is made from it and the maps, on [one page](../ingest-sources/Parser-Profiles.md).
+
 Many per artefact class; the normalisation and automated-ingestion
 wiring. One declaration per (parser, artefact class):
 
@@ -127,6 +139,9 @@ struct — which is authored fresh, mined from the Go record structs
 (read-only grounding from the toolz repos and anamnesis).
 
 ### Model Mapping — artefact fields to object properties
+
+> Built another way than planned here. The maps stay in Go: they are logic. What
+> they make of each record is on [one page](../ingest-sources/Model-Mapping.md).
 
 One per artefact class; the hourglass waist. The IR, flipped from
 code-authored to declared:
@@ -178,8 +193,8 @@ anamnesis's `internal/normalize/mappings.yaml` resolver grammar
 
 > Built another way than planned here. The registry and the namespaces are two
 > files under `SSOT/model/spindle/`, held to a LinkML schema beside them
-> (`registry.yaml`), so there is no `identity-rules.schema.json`, and
-> `constants.yaml` takes the namespaces from there.
+> (`registry.yaml`), so there is no `identity-rules.schema.json` and no
+> `constants.yaml`.
 
 Already data: `SSOT/model/spindle/spindle.yml` is a versioned registry of GUID
 recipes with golden vectors; `ids.py` holds the CAR/spindle namespaces
@@ -224,6 +239,10 @@ and anamnesis's `internal/enrich/data.yaml` (read-only grounding).
 
 ### Schema Envelope — version and provenance
 
+> The files that carried it are gone, but for `identity/object-ids.yaml`. A
+> generated file names what it is made by and from in its first lines, and the
+> model's schema has a version of its own (`SSOT/model/byakugan.yaml`).
+
 Every file in every layer carries the envelope: `schema_version` (ONE
 formal version for the whole schema set, replacing today's four ad hoc
 markers), `generated_from` (upstream pins, when derived) and `source`
@@ -238,6 +257,9 @@ as count-and-carry warnings. Retirements use native `deprecated: true`
 with loader-surfaced counts; removals ride the schema version.
 
 ## Layout
+
+> As it was planned. What there is now is in
+> [SSOT/model/README.md](../../SSOT/model/README.md#layout).
 
 ```text
 SSOT/model/schema/

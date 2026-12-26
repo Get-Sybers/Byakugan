@@ -7,7 +7,7 @@ package authoring
 //
 // The row is a STATE assertion: the service is configured this way. It records
 // no moment at which anything happened, so it is service/metadata with no
-// timestamp (SSOT/model/schema/matched-evidences.yaml, "SYSTEM hive services
+// timestamp (SSOT/model/schema/classes.yml, "SYSTEM hive services
 // enumeration"). The key's last-write time is a bound and rides in native.
 //
 // plaso_service_drivers re-reads the subkeys whose Type is 1 or 2 — a kernel

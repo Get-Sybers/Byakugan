@@ -1,7 +1,6 @@
-"""Phase 7 (#136): the Python graph engine consumes the one schema.
-
-The count-and-carry row gate at load, the schema's build as a conform rule,
-and the named check-pass conformance table both engines read."""
+"""The loader checks every row against its class in the schema
+(elastic/loader/car_rows.schema.json, generated): a row that does not conform is
+counted, and loaded all the same."""
 
 import json
 import os
@@ -75,31 +74,3 @@ def test_the_check_and_the_schema_agree_on_the_fixtures():
                 continue
             check = elload._row_validator(f"car_{_rows_of(name) or name.split('.', 1)[0]}.jsonl")
             assert (elload.jsonschema_first_error(check, row) is None) == (kind == "valid"), name
-
-
-def test_conformance_table_is_generated_and_complete():
-    table = json.load(open(os.path.join(_ROOT, "SSOT", "model", "schema",
-                                        "conformance.json"), encoding="utf-8"))
-    committed = open(os.path.join(_ROOT, "SSOT", "model", "schema", "conformance.json"),
-                     encoding="utf-8").read()
-    assert committed == c.render_conformance()
-    names = {e["name"] for e in table["checks"]}
-    # every registered python rule is listed…
-    assert set(c._RULES) <= names
-    # …and the table never claims a python rule that does not run
-    python_rules = {e["name"] for e in table["checks"]
-                    if e["engine"] == "python"
-                    and e["command"].endswith("--strict")}
-    assert python_rules == set(c._RULES)
-    # the Go gates ride the same table (go/internal/conform reads it back)
-    go_names = {e["name"] for e in table["checks"] if e["engine"] == "go"}
-    assert go_names == {"gen-ir-check", "registry-against-ir", "finding-wire-parity"}
-    go_src = open(os.path.join(_ROOT, "go", "internal", "conform", "conform.go"),
-                  encoding="utf-8").read()
-    for name in go_names:
-        assert f'"{name}"' in go_src
-
-
-def test_phase7_conform_rules_green():
-    for rule in ("schema-build", "conformance-table"):
-        assert [f.as_dict() for f in c._RULES[rule]()] == [], rule

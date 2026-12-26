@@ -11,8 +11,11 @@ assembled. This folder holds the tools that work on it.
 | `elastic_templates.py` | the build's emitter for Elasticsearch: the 17 component templates, the 16 index templates and the lookup index's, from the projection. It decides no home and no type, and reads no file | imported by `build.py` |
 | `kibana_space.py` | the build's emitter for Kibana: the Byakugan space, its data view and the CAR timeline | imported by `build.py` |
 | `row_types.py` | the build's emitter for types, by LinkML's own generators: the Go structs (`go/carmodel/types.go`), the Pydantic models (`elastic/loader/car_models.py`), and the fixtures as JSON for the Go module's test. Needs gofmt | imported by `build.py` |
-| `schema_gen.py` | writes the generated files under `SSOT/model/schema/` | `python -m SSOT.utils.generator.schema_gen` (`--check` verifies without writing) |
-| `conform.py` | the conformance rules over `SSOT/model/schema/` and the files generated from it | `python -m SSOT.utils.generator.conform --strict` |
+| `shapes.py` | holds a file of the model that is data to the LinkML schema beside it, with LinkML's own validator | imported by `rule_files.py`, `identity_files.py` and `layer_files.py` |
+| `layer_files.py` | holds the artefact classes, the evidence rules and the parser profiles (`SSOT/model/schema/`) to the schema and to the names the model has | imported by `build.py` |
+| `layers.py` | holds the same lists and the maps together, and writes a page for each of the model's first three layers (`docs/ingest-sources/`) | `python -m SSOT.utils.generator.layers` (`--check` verifies without writing) |
+| `schema_gen.py` | writes the schemas a STIX bundle is held to (`SSOT/model/schema/wire/`): OASIS's own, composed with what Byakugan adds | `python -m SSOT.utils.generator.schema_gen` (`--check` verifies without writing) |
+| `conform.py` | the rules that hold those schemas | `python -m SSOT.utils.generator.conform --strict` |
 | `gen_sources.py` | exports the per-source manifests for reading, and writes them as the Go build embeds them (`go/internal/pipeline/source_manifests.json`) | `python -m SSOT.utils.generator.gen_sources --out DIR`; `--write-go` (`--check-go` verifies without writing) |
 | `sources_model.py` | builds the per-source manifests from the maps, and holds `DERIVATIONS`, the hand-written provenance of each source | imported |
 | `build_data_model.py` | reads the upstream model: MITRE's CAR objects and the CAR + ATT&CK superset, from the pinned files under `SSOT/model/sources/`. The schema began as a copy of its objects, and `tests/test_schema.py` fails when the two differ | imported by the other generators; `python -m SSOT.utils.generator.build_data_model --write DIR` exports it |
@@ -45,8 +48,8 @@ others generate move to it one at a time (issue 158).
 
 `validate.py` stands alone and is run by path. It finds the native keys the
 contract names in the Go engine's sources (`go/internal/enrich`, `derive`,
-`normalize`, `spindle`). `wirecheck.py` imports `conform`, so it is still a
-module of the `byakugan` package, through a link.
+`normalize`, `spindle`). `wirecheck.py` imports `conform`, so it is run as a
+module.
 
 ## `stix_export/`
 

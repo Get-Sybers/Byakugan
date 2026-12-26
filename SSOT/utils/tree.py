@@ -74,7 +74,8 @@ def declared() -> dict[str, dict]:
 
 
 @functools.lru_cache(maxsize=None)
-def _namespaces() -> dict[str, dict]:
+def namespaces() -> dict[str, dict]:
+    """The namespaces that ids are made under, by name, as the model writes them."""
     with open(os.path.join(MODEL, "spindle", "namespaces.yml"), encoding="utf-8") as fh:
         return yaml.safe_load(fh)["namespaces"]
 
@@ -82,7 +83,7 @@ def _namespaces() -> dict[str, dict]:
 def namespace(name: str) -> uuid.UUID:
     """A namespace that ids are made under, by the name the model gives it
     (SSOT/model/spindle/namespaces.yml)."""
-    return uuid.UUID(_namespaces()[name]["uuid"])
+    return uuid.UUID(namespaces()[name]["uuid"])
 
 
 def projection() -> dict:
