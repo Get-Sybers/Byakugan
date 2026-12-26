@@ -41,7 +41,7 @@ engine, the Elastic loader and the documents say of the model is generated.
 - **Build a case again, and load it again.** Rows are corrected below, and
   Elasticsearch keeps the old mapping of a case that is loaded already. Delete the
   case's streams and its lookup index, then load its new tree with
-  `--setup --force` ([elastic/README.md](elastic/README.md)).
+  `--setup --force` ([elastic/README.md](https://github.com/Get-Sybers/Byakugan/blob/v0.3.0/elastic/README.md)).
 - **Give the account that loads `auto_configure`** on `logs-car.*` and
   `car-relationships-*`, if it is not `elastic`. DX_DFIR's stack does on its next
   deploy.
