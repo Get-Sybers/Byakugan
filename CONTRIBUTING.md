@@ -99,11 +99,13 @@ each directory is):
 | where a field or a column goes in STIX, or what the rows of an object become there | the same schema files: `stix_path`, `stix_type` and the other `stix_` annotations. What a reference leads to, and the version of the contract, are in `SSOT/model/stix/conventions.yml` ([when to raise it](SSOT/model/stix/README.md#changing-it)) | `python -m SSOT.utils.generator.build` (→ `stix/`) |
 | a detection rule | `rules/<id>.yml` (+ `PINNED_IDS` in `rules/validate.py`) | `python rules/validate.py` |
 
-Generated — never hand-edited, always committed: `go/internal/ir/ir.json`,
-`go/internal/rules/*.json`, `go/internal/authoring/identity.json`,
-`go/internal/ids/namespaces.go`,
-`docs/ingest-sources/`, `docs/datamodel/`, `docs/authoritative-sources/`,
-`elastic/elasticsearch/`, `elastic/kibana/` and `stix/`.
+The generated files are committed and never edited by hand.
+[`.gitattributes`](.gitattributes) lists them (`linguist-generated`). CI's job
+**Generated files match the SSOT** makes every one of them again (`make drift`) for
+each pull request, to documentation too, and fails if one is not the same. A new
+generator goes into `make regen` and `make drift`, and what it writes onto that
+list: `tests/test_generated_files.py` fails until it is there, and until a change
+by hand to it is found.
 
 ## Dependencies
 
@@ -155,13 +157,13 @@ tier runs every hook in `.github/.pre-commit-config.yaml` (YAML, Ansible,
 workflows, secrets, editorconfig),
 scans every commit with gitleaks, holds each file and the repository to a
 comment budget, and checks the PR title is a Conventional Commit; its docs tier
-lints Markdown, offline links and spelling (`.github/_typos.toml`). Then, unless only
+lints Markdown, offline links and spelling (`.github/_typos.toml`). The `generated`
+job runs `make drift`: it makes every generated file again and compares, and holds
+the hand-written lists to the maps. Then, unless only
 documentation changed, its Go gate runs gofmt, `go vet`, `go mod tidy -diff`,
 golangci-lint, build and test (on amd64 and arm64) and govulncheck for each of
-`go/`, `go/l1physical/` and `go/anamnesis/`, and the `python` job runs `spindle` (the
-identity registry and the maps fit together), `l1physical --check`,
-`ir-check` (every IR predicate is ported) and `gen-ir --check` (ir.json is in
-step with the authoring tables), then `pytest` — with the submodules checked
+`go/`, `go/l1physical/` and `go/anamnesis/`, and the `python` job runs `pytest`, with
+the submodules checked
 out. `all_green` is the one required check. `make ci` runs the same checks
 locally (see **The Makefile**). Run the hooks alone with
 `prek run --config .github/.pre-commit-config.yaml --all-files`, and install

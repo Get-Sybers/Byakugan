@@ -19,3 +19,31 @@ docs/research/event-warrant-map.csv -text
 
 # linguist
 docs/** linguist-documentation
+
+# The generated files. The SSOT makes each of them (`make regen`) and nobody edits one: CI makes them all
+# again for every pull request (`make drift`) and fails when one is not the same. This is the list of them:
+# tests/test_generated_files.py holds it to what the generators write. GitHub folds the files away in a
+# pull request.
+docs/authoritative-sources/Superset.md linguist-generated
+docs/datamodel/Relationships.md linguist-generated
+docs/ingest-sources/*.md linguist-generated
+elastic/elasticsearch/** linguist-generated
+elastic/kibana/** linguist-generated
+elastic/loader/car_models.py linguist-generated
+elastic/loader/car_projection.json linguist-generated
+elastic/loader/car_rows.schema.json linguist-generated
+go/carmodel/testdata/fixtures.json linguist-generated
+go/carmodel/types.go linguist-generated
+go/internal/analytics/car_analytics.json linguist-generated
+go/internal/authoring/identity.json linguist-generated
+go/internal/authoring/parsers.json linguist-generated
+go/internal/carmodel/car_model.json linguist-generated
+go/internal/ids/namespaces.go linguist-generated
+go/internal/ir/ir.json linguist-generated
+go/internal/nativeids/wellknown_guid_nodes.json linguist-generated
+go/internal/pipeline/source_manifests.json linguist-generated
+go/internal/rules/*.json linguist-generated
+go/internal/sigma/sigma_fields.json linguist-generated
+go/l1physical/schema.sql linguist-generated
+stix/car_projection.json linguist-generated
+stix/schemas/** linguist-generated

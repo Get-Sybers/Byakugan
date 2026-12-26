@@ -12,6 +12,11 @@ All notable changes are documented here, following
   `stix_type` and eight more annotations), in the notation of STIX's own patterns.
   The build looks each one up in OASIS's schemas: a property that does not exist, a
   number where a text goes, or a field without a home fails it.
+- **CI has a job of its own for the generated files.** It makes every one of them again
+  from the SSOT (`make drift`) and fails if one is not the same, for each pull request,
+  whatever it changes. `.gitattributes` lists the files, so GitHub folds them away in a
+  pull request, and `tests/test_generated_files.py` fails for one that is not listed or
+  that nothing checks.
 
 ### Changed
 
