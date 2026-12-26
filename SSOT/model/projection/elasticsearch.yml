@@ -9,7 +9,7 @@
 
 contract:                       # named in each template's _meta and in the manifest of a load
   name: car-ecs-projection
-  version: 4                    # bump on any change to a target field path (CHANGELOG.md)
+  version: 4                    # raised when a value goes to another place (SSOT/utils/generator/compat.py)
 
 # On every document of every stream, besides its row. `<object>` is the object's name. A stream
 # that is not an object's takes the same values with its own dataset, and no car.object.

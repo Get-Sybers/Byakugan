@@ -107,7 +107,7 @@ def _has(model: build.Model, layer: str, n: Counter) -> list[str]:
                 table("Object | Fields | Actions | What it is", [(name, str(fields), str(actions), text) for name, fields, actions, text in rows]),
                 "And what is not an object:", table("Row | Columns | What it is", other)]
     if layer == ENVELOPE:
-        return [f"The schema is version {model.view.schema.version}. A generated file says in its first lines what made it, and from what.",
+        return [f"The schema is that of release {model.view.schema.version}. A generated file says in its first lines what made it, and from what.",
                 "The model was made from these, each at one commit:",
                 table("Source | Commit | Here as", [(f"[{s.home.removeprefix('https://github.com/')}]({s.home})", code(s.commit), _links([s.path]))
                                                     for s in layers.sources()])]

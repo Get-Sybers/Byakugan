@@ -6,6 +6,21 @@ All notable changes are documented here, following
 
 ## [Unreleased]
 
+### Added
+
+- **A check of the version against the last release**
+  (`python -m SSOT.utils.generator.compat`, in `make drift` and in CI). It lists what
+  breaks whoever uses a release and what is new, in the rows and in where their values
+  go in Elasticsearch and in STIX, and fails when the version is too low for it. The
+  rules are in `SSOT/model/README.md`, "Versions".
+- `CONTRIBUTING.md` says how to upgrade LinkML.
+
+### Changed
+
+- The schema has the version of the release. It said `1.0.0`, whatever was in it. The
+  Elasticsearch templates (`_meta.generated_from`), the generated Python models and
+  `carmodel.Version()` of the Go module name the release they are from.
+
 ## [0.4.1] - 2026-12-26
 
 An odd record costs itself and no other. One of them could stop the build of its whole

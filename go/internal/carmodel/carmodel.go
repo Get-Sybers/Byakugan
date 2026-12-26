@@ -299,7 +299,7 @@ func names(o *pyjson.Object, key string) ([]string, error) {
 	return out, nil
 }
 
-// Version returns the version of the schema the model was generated from.
+// Version returns the release of Byakugan that the model is of.
 func (m *Model) Version() string { return m.version }
 
 // InheritedFromOwner returns the columns a row takes from the process it is

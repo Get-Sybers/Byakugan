@@ -52,6 +52,7 @@ drift: ## every drift gate and validator: the generated layers match their sourc
 	$(LINKML_LINT) SSOT/model/spindle/registry.yaml
 	$(LINKML_LINT) SSOT/model/schema/evidence.yaml
 	$(PYTHON) -m SSOT.utils.generator.build --check
+	$(PYTHON) -m SSOT.utils.generator.compat
 	$(PYTHON) -m SSOT.utils.generator.gen_sources --check-go
 	$(PYTHON) SSOT/utils/generator/go_inputs.py --check
 	$(PYTHON) SSOT/utils/generator/sigma_fields.py --check
