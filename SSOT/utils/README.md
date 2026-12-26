@@ -7,18 +7,18 @@ assembled. This folder holds the tools that work on it.
 
 | file | what it does | how it is used |
 | --- | --- | --- |
-| `build.py` | **the schema's build**: reads the LinkML schema (`SSOT/model/byakugan.yaml`) and the one hand-written file beside it (`SSOT/model/projection/elasticsearch.yml`), checks them against its own rules and the annotation vocabulary, and writes what is generated from them: the Go engine's model (`go/internal/carmodel/car_model.json`), the loader's projection (`elastic/loader/car_projection.json`), the Go and Python types, the templates (`elastic/elasticsearch/`) and the Kibana space (`elastic/kibana/`). Needs LinkML and gofmt, a development dependency; nothing that runs in the image imports it | `python -m SSOT.utils.generator.build` (`--check` verifies without writing; part of `make drift` and CI) |
+| `build.py` | **the schema's build**: reads the LinkML schema (`SSOT/model/byakugan.yaml`) and the two hand-written files beside it (`SSOT/model/projection/elasticsearch.yml`, `SSOT/model/stix/conventions.yml`), checks them against its own rules and the annotation vocabulary, and writes what is generated from them: the Go engine's model (`go/internal/carmodel/car_model.json`), the loader's projection (`elastic/loader/car_projection.json`), the Go and Python types, the templates (`elastic/elasticsearch/`) and the Kibana space (`elastic/kibana/`). Needs LinkML and gofmt, a development dependency; nothing that runs in the image imports it | `python -m SSOT.utils.generator.build` (`--check` verifies without writing; part of `make drift` and CI) |
 | `elastic_templates.py` | the build's emitter for Elasticsearch: the 17 component templates, the 16 index templates and the lookup index's, from the projection. It decides no home and no type, and reads no file | imported by `build.py` |
 | `kibana_space.py` | the build's emitter for Kibana: the Byakugan space, its data view and the CAR timeline | imported by `build.py` |
+| `stix_files.py` | the build's emitter for STIX: holds each `stix_path` of the schema to OASIS's own schemas, and writes the projection that the export makes objects by (`stix/car_projection.json`) | imported by `build.py` |
+| `stix_schemas.py` | what a STIX bundle is held to: OASIS's schemas, composed with the properties of the extension, the relationships of ATT&CK and the model's own (`stix/schemas/`) | imported by `build.py` |
 | `row_types.py` | the build's emitter for types, by LinkML's own generators: the Go structs (`go/carmodel/types.go`), the Pydantic models (`elastic/loader/car_models.py`), and the fixtures as JSON for that package's test. Needs gofmt | imported by `build.py` |
 | `shapes.py` | holds a file of the model that is data to the LinkML schema beside it, with LinkML's own validator | imported by `rule_files.py`, `identity_files.py` and `layer_files.py` |
 | `layer_files.py` | holds the artefact classes, the evidence rules and the parser profiles (`SSOT/model/schema/`) to the schema and to the names the model has, and gives the Go engine its routing table: which maps read a file (`go/internal/authoring/parsers.json`) | imported by `build.py` |
 | `layers.py` | holds the same lists and the maps together, and writes a page for each of the model's first three layers (`docs/ingest-sources/`) | `python -m SSOT.utils.generator.layers` (`--check` verifies without writing) |
-| `edges.py` | every relationship the engine can write: its two ends, its verb, and whether ATT&CK has it, from the rule files and the schema | imported by `relationship_pages.py` and `schema_gen.py` |
+| `edges.py` | every relationship the engine can write: its two ends, its verb, and whether ATT&CK has it, from the rule files and the schema | imported by `relationship_pages.py` and `stix_schemas.py` |
 | `relationship_pages.py` | writes the page of those relationships (`docs/datamodel/Relationships.md`), and the page of the objects and the relationships that CAR and ATT&CK have (`docs/authoritative-sources/Superset.md`) | `python -m SSOT.utils.generator.relationship_pages` (`--check` verifies without writing) |
 | `pages.py` | what the generated pages are made with: Markdown tables, and a writer that can also check | imported by `layers.py` and `relationship_pages.py` |
-| `schema_gen.py` | writes the schemas a STIX bundle is held to (`SSOT/model/schema/wire/`): OASIS's own, composed with what Byakugan adds | `python -m SSOT.utils.generator.schema_gen` (`--check` verifies without writing) |
-| `conform.py` | the rules that hold those schemas | `python -m SSOT.utils.generator.conform --strict` |
 | `gen_sources.py` | exports the per-source manifests for reading, and writes them as the Go build embeds them (`go/internal/pipeline/source_manifests.json`) | `python -m SSOT.utils.generator.gen_sources --out DIR`; `--write-go` (`--check-go` verifies without writing) |
 | `sources_model.py` | builds the per-source manifests, from the maps and from the list of parsers (`SSOT/model/schema/profiles.yml`) | imported |
 | `build_data_model.py` | reads the upstream model: MITRE's CAR objects and the CAR + ATT&CK superset, from the pinned files under `SSOT/model/sources/`. The schema began as a copy of its objects, and `tests/test_schema.py` fails when the two differ | imported by the other generators; `python -m SSOT.utils.generator.build_data_model --write DIR` exports it |
@@ -38,20 +38,11 @@ the stored header and the objects from the model generated from the schema
 relationship, inferred-node and content-node rows, and the relationship rules
 from `SSOT/model/relationships/`, through `tree.py`.
 
-`build.py` is the first of these to work from the schema, and the layers the
-others generate move to it one at a time (issue 158).
-
 ## `stix_validator/`
 
 | file | what it does | how it is used |
 | --- | --- | --- |
-| `validate.py` | checks that the CAR to STIX contract in `SSOT/model/stix/` still matches the CAR objects and the rules the engine declares | `python SSOT/utils/stix_validator/validate.py` (part of `make drift`) |
-| `wirecheck.py` | validates a produced STIX bundle against the wire schemas in `SSOT/model/schema/wire/` and tallies every violation | `python -m SSOT.utils.stix_validator.wirecheck bundle.json` (`--strict` exits 1 on findings); imported by `conform` |
-
-`validate.py` stands alone and is run by path. It finds the native keys the
-contract names in the Go engine's sources (`go/internal/enrich`, `derive`,
-`normalize`, `spindle`). `wirecheck.py` imports `conform`, so it is run as a
-module.
+| `wirecheck.py` | checks a STIX bundle: each object in it against the schemas in `stix/schemas/`, and what a schema cannot say. It reports everything that is wrong | `python -m SSOT.utils.stix_validator.wirecheck bundle.json` (`--strict` exits 1 on findings) |
 
 ## `stix_export/`
 
@@ -60,7 +51,7 @@ Python: it is not part of the engine's port to Go.
 
 | file | what it does | how it is used |
 | --- | --- | --- |
-| `stix.py` | projects the rows of a built tree to a STIX bundle, by the contract in `SSOT/model/stix/` | `python -m SSOT.utils.stix_export.stix export <car-dir>`; the `--stix` step of a build |
+| `stix.py` | makes a STIX bundle of the rows of a built tree. Where each column goes it reads from `stix/car_projection.json`, which is generated from the schema; [`SSOT/model/stix/`](../model/stix/README.md) describes the rest | `python -m SSOT.utils.stix_export.stix export <car-dir>`; the `--stix` step of a build |
 | `exchange/` | the detection exchange: bundles of hits and behaviours, the object helpers and identifiers, the ATT&CK index, the sightings sent back to OpenCTI, and its command line | the `stix-export`, `stix-behaviour`, `cti-pull` and `cti-sightings` sub-tools; `python -m SSOT.utils.stix_export.exchange` |
 
 `SSOT/utils/stix_export/stix.py` and `SSOT/utils/stix_export/exchange` are links to these, so the import

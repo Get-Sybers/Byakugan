@@ -33,9 +33,10 @@ import yaml
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
 MODEL = os.path.join(REPO, "SSOT", "model")
-# generated from the schema: the model as the engine embeds it, and the loader's projection
+# generated from the schema: the model as the engine embeds it, the loader's projection and the STIX exporter's
 GO_MODEL = os.path.join(REPO, "go", "internal", "carmodel", "car_model.json")
 PROJECTION = os.path.join(REPO, "elastic", "loader", "car_projection.json")
+STIX_PROJECTION = os.path.join(REPO, "stix", "car_projection.json")
 PARSE_BIN_ENV = "BYAKUGAN_PARSE_BIN"
 
 
@@ -134,6 +135,13 @@ def projection_objects() -> dict[str, dict]:
     """Each object's projection to ECS, as generated from the schema for the
     loader: {object: {"object", "data_stream", "event_defaults", "fields", ...}}."""
     return _generated(PROJECTION)["objects"]
+
+
+def stix_projection() -> dict:
+    """The projection to STIX as generated for the exporter: `observation` (where the header goes), `objects`
+    (what the row's own object and the others of its observation are filled by, and what each refers to) and
+    `rows` (the relationship and inferred-node rows)."""
+    return _generated(STIX_PROJECTION)
 
 
 def objects() -> list[str]:

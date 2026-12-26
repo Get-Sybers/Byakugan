@@ -30,6 +30,7 @@ classes:
       es_data_stream: logs-car.registry-*
       ecs_category: registry
       attack_elements: windows registry key, windows registry key value
+      stix_type: windows-registry-key
     slot_usage:
       car_action:
         range: RegistryAction
@@ -42,6 +43,7 @@ classes:
           ecs_field: host.hostname
           ecs_fallback: true
           ecs_also: related.hosts
+          stix_native: true
       hostname:
         description: The hostname of the host, without the domain.
         examples:
@@ -49,6 +51,7 @@ classes:
         annotations:
           ecs_field: host.hostname
           ecs_also: related.hosts
+          stix_native: true
       key:
         description: The registry key of the event. Similar to a folder in a traditional file system.
         examples:
@@ -58,12 +61,14 @@ classes:
           ecs_note: CAR key carries the hive prefix (HKLM\...) and, for Sysmon value events, the value
             name; ECS registry.key is hive-relative. Projected verbatim — a loader that splits it fills
             registry.hive / registry.path as ECS defines them.
+          stix_path: windows-registry-key:key
       value:
         description: The descriptive name for the data being stored.
         examples:
         - value: InstalledVersion
         annotations:
           ecs_field: registry.value
+          stix_path: windows-registry-key:values[0].name
       data:
         description: The content of `value`, typically a text string.
         examples:
@@ -72,6 +77,7 @@ classes:
           ecs_field: registry.data.strings
           ecs_note: ECS keeps written content as strings (numbers in decimal); binary content is base64
             in registry.data.bytes — CAR gives text, so strings.
+          stix_path: windows-registry-key:values[0].data
       type:
         description: The type of data being stored in `value`. Types include binary data, 32 bit numbers,
           strings, etc.
@@ -80,6 +86,7 @@ classes:
         annotations:
           ecs_field: registry.data.type
           ecs_note: REG_SZ / REG_BINARY / REG_DWORD ... verbatim.
+          stix_path: windows-registry-key:values[0].data_type
       hive:
         description: The logical group of keys, subkeys, and values in the registry.
         examples:
@@ -88,6 +95,7 @@ classes:
           ecs_field: registry.hive
           ecs_note: ECS uses the abbreviated hive (HKLM, HKCU, HKU, HKCR, HKCC); CAR gives HKEY_LOCAL_MACHINE
             — abbreviate (an ECS-demanded normalisation).
+          stix_native: true
       image_path:
         description: Inherited from the [process](https://car.mitre.org/data_model/process) that made
           the registry access.
@@ -95,6 +103,7 @@ classes:
         - value: C:\path\to\example.exe
         annotations:
           ecs_field: process.executable
+          stix_path: process[owning_guid]:image_ref.x_car_path
       pid:
         description: Inherited from the [process](https://car.mitre.org/data_model/process) that made
           the registry access.
@@ -103,6 +112,7 @@ classes:
         range: integer
         annotations:
           ecs_field: process.pid
+          stix_path: process[owning_guid]:pid
       user:
         description: The user in the context of the process that performed the action on the registry
           key.
@@ -111,6 +121,7 @@ classes:
         annotations:
           ecs_field: user.name
           ecs_also: related.user
+          stix_path: windows-registry-key:creator_user_ref.account_login
       new_content:
         description: The data within the new value, or the new name of a key, after an edit event.
         examples:
@@ -120,6 +131,7 @@ classes:
           es_type: keyword
           es_rationale: ECS has no after-edit field (new value data or new key name on a rename; Elastic
             keeps Sysmon 14 NewName outside ECS core).
+          stix_native: true
 enums:
   RegistryAction:
     description: 'What can happen to a `registry`: the actions a row of it may carry.'

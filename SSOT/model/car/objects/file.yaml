@@ -31,6 +31,7 @@ classes:
       es_data_stream: logs-car.file-*
       ecs_category: file
       attack_elements: file
+      stix_type: file
     slot_usage:
       car_action:
         range: FileAction
@@ -43,12 +44,14 @@ classes:
           ecs_field: file.created
           es_type: date
           ecs_note: UTC date.
+          stix_path: file:ctime
       file_name:
         description: The name of the file.
         examples:
         - value: MyWordDoc.docx
         annotations:
           ecs_field: file.name
+          stix_path: file:name
       fqdn:
         description: The fully qualified domain name of the host. Contains the hostname appended with
           the domain.
@@ -58,6 +61,7 @@ classes:
           ecs_field: host.hostname
           ecs_fallback: true
           ecs_also: related.hosts
+          stix_native: true
       hostname:
         description: The hostname of the host, without the domain.
         examples:
@@ -65,6 +69,7 @@ classes:
         annotations:
           ecs_field: host.hostname
           ecs_also: related.hosts
+          stix_native: true
       image_path:
         description: The file system location of the executable that is associated with the pid that generated
           this event.
@@ -73,6 +78,7 @@ classes:
         annotations:
           ecs_field: process.executable
           ecs_note: the executable of the process that generated the file event.
+          stix_path: process[owning_guid]:image_ref.x_car_path
       md5_hash:
         description: An MD5 hash of the contents of the file located at `image_path`. The field is in
           hex notation, without the 0x prefix.
@@ -81,6 +87,7 @@ classes:
         annotations:
           ecs_field: file.hash.md5
           ecs_also: related.hash
+          stix_path: file:hashes.MD5
       sha1_hash:
         description: The SHA1 hash of the contents of the file located at `image_path`.
         examples:
@@ -88,6 +95,7 @@ classes:
         annotations:
           ecs_field: file.hash.sha1
           ecs_also: related.hash
+          stix_path: file:hashes.SHA-1
       sha256_hash:
         description: The SHA256 hash of the contents of the file located at `image_path`.
         examples:
@@ -95,6 +103,7 @@ classes:
         annotations:
           ecs_field: file.hash.sha256
           ecs_also: related.hash
+          stix_path: file:hashes.SHA-256
       pid:
         description: The process ID for the process that generated this file event, represented in decimal
           notation.
@@ -103,6 +112,7 @@ classes:
         range: integer
         annotations:
           ecs_field: process.pid
+          stix_path: process[owning_guid]:pid
       ppid:
         description: The process ID of the parent process of the process associated with this file event,
           represented in decimal notation.
@@ -111,6 +121,7 @@ classes:
         range: integer
         annotations:
           ecs_field: process.parent.pid
+          stix_path: process[owning_guid]:x_car_ppid
       previous_creation_time:
         description: The creation_time associated with the file before it was changed for this file event.
         examples:
@@ -120,6 +131,7 @@ classes:
           es_type: date
           es_rationale: ECS has no previous-timestamp field (timestomp evidence); Elastic keeps Sysmon
             2 PreviousCreationUtcTime outside ECS core.
+          stix_native: true
       signer:
         description: The company listed on the certificate of the program at `image_path` if that program
           is signed.
@@ -127,6 +139,7 @@ classes:
         - value: Microsoft Corporation
         annotations:
           ecs_field: file.code_signature.subject_name
+          stix_path: file:x_car_signer
       user:
         description: The user context in which the thread that caused this event was running. May be a
           local, domain or SYSTEM user. Formatted as <DOMAIN>\<USER>. Because threads are allowed to impersonate
@@ -138,28 +151,33 @@ classes:
           ecs_also: related.user
           ecs_note: the acting user context, verbatim (<DOMAIN>\<USER>); a loader that splits the domain
             into user.domain must keep the verbatim string in related.user.
+          stix_path: user-account[uid]:account_login
       company:
         description: The name of the organization listed in the file located at `image_path`.
         annotations:
           ecs_field: file.pe.company
+          stix_native: true
       file_path:
         description: The full path to the file on the file system.
         examples:
         - value: C:\users\fakeuser\documents\MyFile.
         annotations:
           ecs_field: file.path
+          stix_path: file:x_car_path
       owner_uid:
         description: The user ID of the owner of the file.
         examples:
         - value: '501'
         annotations:
           ecs_field: file.uid
+          stix_path: user-account[owner_uid]:user_id
       owner:
         description: The username of the owner of the file.
         examples:
         - value: adam
         annotations:
           ecs_field: file.owner
+          stix_path: user-account[owner_uid]:account_login
       content:
         description: The contents of the file.
         examples:
@@ -168,6 +186,7 @@ classes:
           es_native: true
           es_type: text
           es_rationale: ECS has no file-content field.
+          stix_native: true
       extension:
         description: The file extension of the file.
         examples:
@@ -176,30 +195,35 @@ classes:
           ecs_field: file.extension
           ecs_note: ECS stores the extension without the leading dot; CAR carries ".docx" — strip the
             dot (rules.verbatim exception, demanded by the ECS definition).
+          stix_native: true
       gid:
         description: The group ID of the file.
         examples:
         - value: '801'
         annotations:
           ecs_field: file.gid
+          stix_native: true
       group:
         description: The group owner of the file.
         examples:
         - value: admin
         annotations:
           ecs_field: file.group
+          stix_native: true
       link_target:
         description: The target path of a symbolic link.
         examples:
         - value: C:\my_special_file.exe
         annotations:
           ecs_field: file.target_path
+          stix_native: true
       mime_type:
         description: The MIME type of the file.
         examples:
         - value: PE
         annotations:
           ecs_field: file.mime_type
+          stix_path: file:mime_type
       mode:
         description: The mode or permissions set of the file.
         examples:
@@ -208,6 +232,7 @@ classes:
           ecs_field: file.mode
           ecs_note: ECS expects an octal mode ("0644"); an NTFS ACL string does not parse and stays verbatim
             (rules.coercion).
+          stix_native: true
       signature_valid:
         description: Boolean indicator of whether the signature is valid; empty if file is not signed.
         examples:
@@ -216,12 +241,14 @@ classes:
         annotations:
           ecs_field: file.code_signature.valid
           ecs_note: boolean; empty when the file is not signed.
+          stix_path: file:x_car_signature_valid
       uid:
         description: The user ID or SID for the acting entity.
         examples:
         - value: S-1-5-18
         annotations:
           ecs_field: user.id
+          stix_path: user-account[uid]:user_id
 enums:
   FileAction:
     description: 'What can happen to a `file`: the actions a row of it may carry.'

@@ -1,0 +1,1989 @@
+{
+ "generated_by": "python -m SSOT.utils.generator.build (from SSOT/model/byakugan.yaml). DO NOT EDIT.",
+ "contract": {
+  "name": "car-stix-projection",
+  "version": 8
+ },
+ "observation": [
+  {
+   "from": "timestamp",
+   "to": [
+    "first_observed"
+   ],
+   "as": "timestamp"
+  },
+  {
+   "from": "car_action",
+   "to": [
+    "x_car_action"
+   ],
+   "as": "verbatim"
+  },
+  {
+   "from": "guid",
+   "to": [
+    "x_car_event_id"
+   ],
+   "as": "verbatim"
+  },
+  {
+   "from": "owning_guid",
+   "to": [
+    "x_car_process_entity_id"
+   ],
+   "as": "verbatim"
+  },
+  {
+   "from": "link_confidence",
+   "to": [
+    "x_car_link_confidence"
+   ],
+   "as": "verbatim"
+  },
+  {
+   "from": "source_artefact",
+   "to": [
+    "x_car_source_artefact"
+   ],
+   "as": "verbatim"
+  },
+  {
+   "from": "source_host",
+   "to": [
+    "x_car_source_host"
+   ],
+   "as": "verbatim"
+  },
+  {
+   "from": "native",
+   "to": [
+    "x_car_native"
+   ],
+   "as": "verbatim"
+  },
+  {
+   "from": "timestamp",
+   "to": [
+    "last_observed"
+   ],
+   "as": "timestamp"
+  },
+  {
+   "from": "timestamp",
+   "to": [
+    "created"
+   ],
+   "as": "timestamp"
+  },
+  {
+   "from": "timestamp",
+   "to": [
+    "modified"
+   ],
+   "as": "timestamp"
+  },
+  {
+   "from": "timestamp",
+   "to": [
+    "x_car_timestamp"
+   ],
+   "as": "verbatim"
+  }
+ ],
+ "objects": {
+  "authentication": {
+   "type": "user-account",
+   "end": "observed-data",
+   "others": {
+    "target_uid": {
+     "type": "user-account",
+     "fields": [
+      {
+       "from": "target_uid",
+       "to": [
+        "user_id"
+       ],
+       "as": "text"
+      },
+      {
+       "from": "target_user",
+       "to": [
+        "account_login"
+       ],
+       "as": "text"
+      }
+     ]
+    },
+    "uid": {
+     "type": "user-account",
+     "fields": [
+      {
+       "from": "uid",
+       "to": [
+        "user_id"
+       ],
+       "as": "text"
+      },
+      {
+       "from": "user",
+       "to": [
+        "account_login"
+       ],
+       "as": "text"
+      }
+     ]
+    },
+    "owning_guid": {
+     "type": "process",
+     "fields": [
+      {
+       "from": "owning_guid",
+       "to": [
+        "x_car_entity_id"
+       ],
+       "as": "verbatim"
+      }
+     ]
+    }
+   }
+  },
+  "driver": {
+   "type": "file",
+   "end": "file",
+   "own": {
+    "type": "file",
+    "fields": [
+     {
+      "from": "base_address",
+      "to": [
+       "x_car_base_address"
+      ],
+      "as": "verbatim"
+     },
+     {
+      "from": "image_path",
+      "to": [
+       "x_car_path"
+      ],
+      "as": "verbatim"
+     },
+     {
+      "from": "md5_hash",
+      "to": [
+       "hashes",
+       "MD5"
+      ],
+      "as": "hash"
+     },
+     {
+      "from": "sha1_hash",
+      "to": [
+       "hashes",
+       "SHA-1"
+      ],
+      "as": "hash"
+     },
+     {
+      "from": "sha256_hash",
+      "to": [
+       "hashes",
+       "SHA-256"
+      ],
+      "as": "hash"
+     },
+     {
+      "from": "module_name",
+      "to": [
+       "name"
+      ],
+      "as": "text"
+     },
+     {
+      "from": "signer",
+      "to": [
+       "x_car_signer"
+      ],
+      "as": "verbatim"
+     },
+     {
+      "from": "signature_valid",
+      "to": [
+       "x_car_signature_valid"
+      ],
+      "as": "verbatim"
+     }
+    ]
+   },
+   "others": {
+    "owning_guid": {
+     "type": "process",
+     "fields": [
+      {
+       "from": "pid",
+       "to": [
+        "pid"
+       ],
+       "as": "integer"
+      },
+      {
+       "from": "owning_guid",
+       "to": [
+        "x_car_entity_id"
+       ],
+       "as": "verbatim"
+      }
+     ]
+    }
+   }
+  },
+  "email": {
+   "type": "email-message",
+   "end": "email-message",
+   "own": {
+    "type": "email-message",
+    "fields": [
+     {
+      "from": "date",
+      "to": [
+       "date"
+      ],
+      "as": "timestamp"
+     },
+     {
+      "from": "message_body",
+      "to": [
+       "body"
+      ],
+      "as": "text"
+     },
+     {
+      "from": "subject",
+      "to": [
+       "subject"
+      ],
+      "as": "text"
+     }
+    ],
+    "refs": {
+     "from_ref": {
+      "type": "email-addr",
+      "fields": [
+       {
+        "from": "from",
+        "to": [
+         "value"
+        ],
+        "as": "text",
+        "role": "from"
+       }
+      ]
+     },
+     "sender_ref": {
+      "type": "email-addr",
+      "fields": [
+       {
+        "from": "return_address",
+        "to": [
+         "value"
+        ],
+        "as": "text",
+        "role": "return_address"
+       }
+      ]
+     },
+     "to_refs": {
+      "type": "email-addr",
+      "fields": [
+       {
+        "from": "to",
+        "to": [
+         "value"
+        ],
+        "as": "text",
+        "role": "to"
+       }
+      ],
+      "each": true
+     },
+     "x_car_attachment_ref": {
+      "type": "file",
+      "fields": [
+       {
+        "from": "attachment_name",
+        "to": [
+         "name"
+        ],
+        "as": "text",
+        "role": "attachment_name"
+       },
+       {
+        "from": "attachment_size",
+        "to": [
+         "size"
+        ],
+        "as": "integer"
+       },
+       {
+        "from": "attachment_mime_type",
+        "to": [
+         "mime_type"
+        ],
+        "as": "text"
+       }
+      ]
+     },
+     "x_car_link_refs": {
+      "type": "url",
+      "fields": [
+       {
+        "from": "message_links",
+        "to": [
+         "value"
+        ],
+        "as": "text",
+        "role": "message_links"
+       }
+      ],
+      "each": true
+     }
+    }
+   },
+   "others": {
+    "src_ip": {
+     "type": [
+      "ipv4-addr",
+      "ipv6-addr"
+     ],
+     "fields": [
+      {
+       "from": "src_ip",
+       "to": [
+        "value"
+       ],
+       "as": "address"
+      }
+     ]
+    },
+    "dest_ip": {
+     "type": [
+      "ipv4-addr",
+      "ipv6-addr"
+     ],
+     "fields": [
+      {
+       "from": "dest_ip",
+       "to": [
+        "value"
+       ],
+       "as": "address"
+      }
+     ]
+    },
+    "owning_guid": {
+     "type": "process",
+     "fields": [
+      {
+       "from": "owning_guid",
+       "to": [
+        "x_car_entity_id"
+       ],
+       "as": "verbatim"
+      }
+     ]
+    }
+   }
+  },
+  "file": {
+   "type": "file",
+   "end": "file",
+   "own": {
+    "type": "file",
+    "fields": [
+     {
+      "from": "creation_time",
+      "to": [
+       "ctime"
+      ],
+      "as": "timestamp"
+     },
+     {
+      "from": "file_name",
+      "to": [
+       "name"
+      ],
+      "as": "text"
+     },
+     {
+      "from": "md5_hash",
+      "to": [
+       "hashes",
+       "MD5"
+      ],
+      "as": "hash"
+     },
+     {
+      "from": "sha1_hash",
+      "to": [
+       "hashes",
+       "SHA-1"
+      ],
+      "as": "hash"
+     },
+     {
+      "from": "sha256_hash",
+      "to": [
+       "hashes",
+       "SHA-256"
+      ],
+      "as": "hash"
+     },
+     {
+      "from": "signer",
+      "to": [
+       "x_car_signer"
+      ],
+      "as": "verbatim"
+     },
+     {
+      "from": "file_path",
+      "to": [
+       "x_car_path"
+      ],
+      "as": "verbatim"
+     },
+     {
+      "from": "mime_type",
+      "to": [
+       "mime_type"
+      ],
+      "as": "text"
+     },
+     {
+      "from": "signature_valid",
+      "to": [
+       "x_car_signature_valid"
+      ],
+      "as": "verbatim"
+     }
+    ]
+   },
+   "others": {
+    "owner_uid": {
+     "type": "user-account",
+     "fields": [
+      {
+       "from": "owner_uid",
+       "to": [
+        "user_id"
+       ],
+       "as": "text"
+      },
+      {
+       "from": "owner",
+       "to": [
+        "account_login"
+       ],
+       "as": "text"
+      }
+     ]
+    },
+    "uid": {
+     "type": "user-account",
+     "fields": [
+      {
+       "from": "user",
+       "to": [
+        "account_login"
+       ],
+       "as": "text"
+      },
+      {
+       "from": "uid",
+       "to": [
+        "user_id"
+       ],
+       "as": "text"
+      }
+     ]
+    },
+    "owning_guid": {
+     "type": "process",
+     "fields": [
+      {
+       "from": "pid",
+       "to": [
+        "pid"
+       ],
+       "as": "integer"
+      },
+      {
+       "from": "ppid",
+       "to": [
+        "x_car_ppid"
+       ],
+       "as": "integer"
+      },
+      {
+       "from": "owning_guid",
+       "to": [
+        "x_car_entity_id"
+       ],
+       "as": "verbatim"
+      }
+     ],
+     "refs": {
+      "image_ref": {
+       "type": "file",
+       "fields": [
+        {
+         "from": "image_path",
+         "to": [
+          "x_car_path"
+         ],
+         "as": "verbatim"
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  "flow": {
+   "type": "network-traffic",
+   "end": "network-traffic",
+   "own": {
+    "type": "network-traffic",
+    "fields": [
+     {
+      "from": "dest_port",
+      "to": [
+       "dst_port"
+      ],
+      "as": "integer"
+     },
+     {
+      "from": "src_port",
+      "to": [
+       "src_port"
+      ],
+      "as": "integer"
+     },
+     {
+      "from": "start_time",
+      "to": [
+       "start"
+      ],
+      "as": "timestamp"
+     },
+     {
+      "from": "end_time",
+      "to": [
+       "end"
+      ],
+      "as": "timestamp"
+     },
+     {
+      "from": "application_protocol",
+      "to": [
+       "protocols",
+       1
+      ],
+      "as": "text"
+     },
+     {
+      "from": "in_bytes",
+      "to": [
+       "dst_byte_count"
+      ],
+      "as": "integer"
+     },
+     {
+      "from": "out_bytes",
+      "to": [
+       "src_byte_count"
+      ],
+      "as": "integer"
+     },
+     {
+      "from": "transport_protocol",
+      "to": [
+       "protocols",
+       0
+      ],
+      "as": "text"
+     }
+    ],
+    "refs": {
+     "src_ref": {
+      "type": [
+       "ipv4-addr",
+       "ipv6-addr"
+      ],
+      "fields": [
+       {
+        "from": "src_ip",
+        "to": [
+         "value"
+        ],
+        "as": "address",
+        "role": "src_ip"
+       }
+      ]
+     },
+     "dst_ref": {
+      "type": [
+       "ipv4-addr",
+       "ipv6-addr"
+      ],
+      "fields": [
+       {
+        "from": "dest_ip",
+        "to": [
+         "value"
+        ],
+        "as": "address",
+        "role": "dest_ip"
+       }
+      ]
+     }
+    }
+   },
+   "others": {
+    "owning_guid": {
+     "type": "process",
+     "fields": [
+      {
+       "from": "pid",
+       "to": [
+        "pid"
+       ],
+       "as": "integer"
+      },
+      {
+       "from": "ppid",
+       "to": [
+        "x_car_ppid"
+       ],
+       "as": "integer"
+      },
+      {
+       "from": "owning_guid",
+       "to": [
+        "x_car_entity_id"
+       ],
+       "as": "verbatim"
+      }
+     ],
+     "refs": {
+      "image_ref": {
+       "type": "file",
+       "fields": [
+        {
+         "from": "exe",
+         "to": [
+          "name"
+         ],
+         "as": "text"
+        },
+        {
+         "from": "image_path",
+         "to": [
+          "x_car_path"
+         ],
+         "as": "verbatim"
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  "http": {
+   "type": "network-traffic",
+   "end": "network-traffic",
+   "own": {
+    "type": "network-traffic",
+    "fields": [
+     {
+      "from": "request_body_bytes",
+      "to": [
+       "extensions",
+       "http-request-ext",
+       "message_body_length"
+      ],
+      "as": "integer"
+     },
+     {
+      "from": "http_version",
+      "to": [
+       "extensions",
+       "http-request-ext",
+       "request_version"
+      ],
+      "as": "text"
+     },
+     {
+      "from": "request_referrer",
+      "to": [
+       "extensions",
+       "http-request-ext",
+       "request_header",
+       "Referer"
+      ],
+      "as": "text"
+     },
+     {
+      "from": "response_body_bytes",
+      "to": [
+       "x_car_response_body_bytes"
+      ],
+      "as": "integer"
+     },
+     {
+      "from": "response_status_code",
+      "to": [
+       "x_car_response_status_code"
+      ],
+      "as": "integer"
+     },
+     {
+      "from": "url_remainder",
+      "to": [
+       "extensions",
+       "http-request-ext",
+       "request_value"
+      ],
+      "as": "text"
+     },
+     {
+      "from": "url_scheme",
+      "to": [
+       "protocols",
+       1
+      ],
+      "as": "text"
+     },
+     {
+      "from": "user_agent_full",
+      "to": [
+       "extensions",
+       "http-request-ext",
+       "request_header",
+       "User-Agent"
+      ],
+      "as": "text"
+     },
+     {
+      "from": "car_action",
+      "to": [
+       "extensions",
+       "http-request-ext",
+       "request_method"
+      ],
+      "as": "text"
+     },
+     {
+      "from": "url_full",
+      "to": [
+       "extensions",
+       "http-request-ext",
+       "request_value"
+      ],
+      "as": "text"
+     },
+     {
+      "from": "url_domain",
+      "to": [
+       "extensions",
+       "http-request-ext",
+       "request_header",
+       "Host"
+      ],
+      "as": "text"
+     }
+    ],
+    "refs": {
+     "src_ref": {
+      "type": [
+       "ipv4-addr",
+       "ipv6-addr"
+      ],
+      "fields": [
+       {
+        "from": "requester_ip_address",
+        "to": [
+         "value"
+        ],
+        "as": "address",
+        "role": "requester_ip_address"
+       }
+      ]
+     },
+     "dst_ref": {
+      "type": "domain-name",
+      "fields": [
+       {
+        "from": "url_domain",
+        "to": [
+         "value"
+        ],
+        "as": "text",
+        "role": "url_domain"
+       }
+      ]
+     },
+     "x_car_url_ref": {
+      "type": "url",
+      "fields": [
+       {
+        "from": "url_full",
+        "to": [
+         "value"
+        ],
+        "as": "text",
+        "role": "url_full"
+       }
+      ]
+     }
+    },
+    "needs": {
+     "http-request-ext": [
+      "request_method",
+      "request_value"
+     ]
+    }
+   },
+   "others": {
+    "owning_guid": {
+     "type": "process",
+     "fields": [
+      {
+       "from": "owning_guid",
+       "to": [
+        "x_car_entity_id"
+       ],
+       "as": "verbatim"
+      }
+     ]
+    }
+   }
+  },
+  "module": {
+   "type": "file",
+   "end": "file",
+   "own": {
+    "type": "file",
+    "fields": [
+     {
+      "from": "base_address",
+      "to": [
+       "x_car_base_address"
+      ],
+      "as": "verbatim"
+     },
+     {
+      "from": "md5_hash",
+      "to": [
+       "hashes",
+       "MD5"
+      ],
+      "as": "hash"
+     },
+     {
+      "from": "sha1_hash",
+      "to": [
+       "hashes",
+       "SHA-1"
+      ],
+      "as": "hash"
+     },
+     {
+      "from": "sha256_hash",
+      "to": [
+       "hashes",
+       "SHA-256"
+      ],
+      "as": "hash"
+     },
+     {
+      "from": "module_path",
+      "to": [
+       "x_car_path"
+      ],
+      "as": "verbatim"
+     },
+     {
+      "from": "module_name",
+      "to": [
+       "name"
+      ],
+      "as": "text"
+     },
+     {
+      "from": "signer",
+      "to": [
+       "x_car_signer"
+      ],
+      "as": "verbatim"
+     },
+     {
+      "from": "signature_valid",
+      "to": [
+       "x_car_signature_valid"
+      ],
+      "as": "verbatim"
+     }
+    ]
+   },
+   "others": {
+    "owning_guid": {
+     "type": "process",
+     "fields": [
+      {
+       "from": "pid",
+       "to": [
+        "pid"
+       ],
+       "as": "integer"
+      },
+      {
+       "from": "owning_guid",
+       "to": [
+        "x_car_entity_id"
+       ],
+       "as": "verbatim"
+      }
+     ],
+     "refs": {
+      "image_ref": {
+       "type": "file",
+       "fields": [
+        {
+         "from": "image_path",
+         "to": [
+          "x_car_path"
+         ],
+         "as": "verbatim"
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  "process": {
+   "type": "process",
+   "end": "process",
+   "times": {
+    "create": "created_time"
+   },
+   "observation": [
+    {
+     "from": "guid",
+     "to": [
+      "x_car_process_entity_id"
+     ],
+     "as": "verbatim"
+    }
+   ],
+   "own": {
+    "type": "process",
+    "fields": [
+     {
+      "from": "command_line",
+      "to": [
+       "command_line"
+      ],
+      "as": "text"
+     },
+     {
+      "from": "pid",
+      "to": [
+       "pid"
+      ],
+      "as": "integer"
+     },
+     {
+      "from": "integrity_level",
+      "to": [
+       "extensions",
+       "windows-process-ext",
+       "integrity_level"
+      ],
+      "as": "word",
+      "words": [
+       "low",
+       "medium",
+       "high",
+       "system"
+      ]
+     },
+     {
+      "from": "current_working_directory",
+      "to": [
+       "cwd"
+      ],
+      "as": "text"
+     },
+     {
+      "from": "owning_guid",
+      "to": [
+       "x_car_entity_id"
+      ],
+      "as": "verbatim"
+     },
+     {
+      "from": "guid",
+      "to": [
+       "x_car_entity_id"
+      ],
+      "as": "verbatim"
+     }
+    ],
+    "refs": {
+     "parent_ref": {
+      "type": "process",
+      "fields": [
+       {
+        "from": "ppid",
+        "to": [
+         "pid"
+        ],
+        "as": "integer",
+        "else": [
+         "x_car_parent",
+         "pid"
+        ]
+       },
+       {
+        "from": "parent_command_line",
+        "to": [
+         "command_line"
+        ],
+        "as": "text",
+        "else": [
+         "x_car_parent",
+         "command_line"
+        ]
+       },
+       {
+        "from": "parent_guid",
+        "to": [
+         "x_car_entity_id"
+        ],
+        "as": "verbatim"
+       }
+      ],
+      "refs": {
+       "image_ref": {
+        "type": "file",
+        "fields": [
+         {
+          "from": "parent_exe",
+          "to": [
+           "name"
+          ],
+          "as": "text",
+          "else": [
+           "x_car_parent",
+           "exe"
+          ]
+         },
+         {
+          "from": "parent_image_path",
+          "to": [
+           "x_car_path"
+          ],
+          "as": "verbatim",
+          "else": [
+           "x_car_parent",
+           "image_path"
+          ]
+         }
+        ]
+       }
+      }
+     },
+     "creator_user_ref": {
+      "type": "user-account",
+      "fields": [
+       {
+        "from": "sid",
+        "to": [
+         "user_id"
+        ],
+        "as": "text",
+        "role": "sid"
+       },
+       {
+        "from": "uid",
+        "to": [
+         "user_id"
+        ],
+        "as": "text",
+        "role": "sid"
+       },
+       {
+        "from": "user",
+        "to": [
+         "account_login"
+        ],
+        "as": "text",
+        "role": "user"
+       }
+      ]
+     },
+     "image_ref": {
+      "type": "file",
+      "fields": [
+       {
+        "from": "exe",
+        "to": [
+         "name"
+        ],
+        "as": "text"
+       },
+       {
+        "from": "image_path",
+        "to": [
+         "x_car_path"
+        ],
+        "as": "verbatim"
+       },
+       {
+        "from": "md5_hash",
+        "to": [
+         "hashes",
+         "MD5"
+        ],
+        "as": "hash"
+       },
+       {
+        "from": "sha1_hash",
+        "to": [
+         "hashes",
+         "SHA-1"
+        ],
+        "as": "hash"
+       },
+       {
+        "from": "sha256_hash",
+        "to": [
+         "hashes",
+         "SHA-256"
+        ],
+        "as": "hash"
+       },
+       {
+        "from": "signer",
+        "to": [
+         "x_car_signer"
+        ],
+        "as": "verbatim"
+       },
+       {
+        "from": "signature_valid",
+        "to": [
+         "x_car_signature_valid"
+        ],
+        "as": "verbatim"
+       }
+      ]
+     }
+    }
+   },
+   "others": {
+    "target_guid": {
+     "type": "process",
+     "fields": [
+      {
+       "from": "target_guid",
+       "to": [
+        "x_car_entity_id"
+       ],
+       "as": "verbatim"
+      },
+      {
+       "from": "target_pid",
+       "to": [
+        "pid"
+       ],
+       "as": "integer"
+      }
+     ],
+     "refs": {
+      "image_ref": {
+       "type": "file",
+       "fields": [
+        {
+         "from": "target_name",
+         "to": [
+          "x_car_path"
+         ],
+         "as": "verbatim"
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  "registry": {
+   "type": "windows-registry-key",
+   "end": "windows-registry-key",
+   "own": {
+    "type": "windows-registry-key",
+    "fields": [
+     {
+      "from": "key",
+      "to": [
+       "key"
+      ],
+      "as": "text"
+     },
+     {
+      "from": "value",
+      "to": [
+       "values",
+       0,
+       "name"
+      ],
+      "as": "text"
+     },
+     {
+      "from": "data",
+      "to": [
+       "values",
+       0,
+       "data"
+      ],
+      "as": "text"
+     },
+     {
+      "from": "type",
+      "to": [
+       "values",
+       0,
+       "data_type"
+      ],
+      "as": "word",
+      "words": [
+       "REG_NONE",
+       "REG_SZ",
+       "REG_EXPAND_SZ",
+       "REG_BINARY",
+       "REG_DWORD",
+       "REG_DWORD_BIG_ENDIAN",
+       "REG_DWORD_LITTLE_ENDIAN",
+       "REG_LINK",
+       "REG_MULTI_SZ",
+       "REG_RESOURCE_LIST",
+       "REG_FULL_RESOURCE_DESCRIPTION",
+       "REG_RESOURCE_REQUIREMENTS_LIST",
+       "REG_QWORD",
+       "REG_INVALID_TYPE"
+      ]
+     }
+    ],
+    "refs": {
+     "creator_user_ref": {
+      "type": "user-account",
+      "fields": [
+       {
+        "from": "user",
+        "to": [
+         "account_login"
+        ],
+        "as": "text",
+        "role": "user"
+       }
+      ]
+     }
+    }
+   },
+   "others": {
+    "owning_guid": {
+     "type": "process",
+     "fields": [
+      {
+       "from": "pid",
+       "to": [
+        "pid"
+       ],
+       "as": "integer"
+      },
+      {
+       "from": "owning_guid",
+       "to": [
+        "x_car_entity_id"
+       ],
+       "as": "verbatim"
+      }
+     ],
+     "refs": {
+      "image_ref": {
+       "type": "file",
+       "fields": [
+        {
+         "from": "image_path",
+         "to": [
+          "x_car_path"
+         ],
+         "as": "verbatim"
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  "service": {
+   "type": "process",
+   "end": "process",
+   "own": {
+    "type": "process",
+    "fields": [
+     {
+      "from": "command_line",
+      "to": [
+       "command_line"
+      ],
+      "as": "text"
+     },
+     {
+      "from": "name",
+      "to": [
+       "extensions",
+       "windows-service-ext",
+       "service_name"
+      ],
+      "as": "text"
+     },
+     {
+      "from": "pid",
+      "to": [
+       "pid"
+      ],
+      "as": "integer"
+     }
+    ],
+    "refs": {
+     "creator_user_ref": {
+      "type": "user-account",
+      "fields": [
+       {
+        "from": "uid",
+        "to": [
+         "user_id"
+        ],
+        "as": "text",
+        "role": "uid"
+       },
+       {
+        "from": "user",
+        "to": [
+         "account_login"
+        ],
+        "as": "text",
+        "role": "uid"
+       }
+      ]
+     },
+     "image_ref": {
+      "type": "file",
+      "fields": [
+       {
+        "from": "exe",
+        "to": [
+         "name"
+        ],
+        "as": "text"
+       },
+       {
+        "from": "image_path",
+        "to": [
+         "x_car_path"
+        ],
+        "as": "verbatim"
+       }
+      ]
+     }
+    }
+   },
+   "others": {
+    "owning_guid": {
+     "type": "process",
+     "fields": [
+      {
+       "from": "owning_guid",
+       "to": [
+        "x_car_entity_id"
+       ],
+       "as": "verbatim"
+      }
+     ]
+    }
+   }
+  },
+  "socket": {
+   "type": "network-traffic",
+   "end": "network-traffic",
+   "own": {
+    "type": "network-traffic",
+    "fields": [
+     {
+      "from": "family",
+      "to": [
+       "extensions",
+       "socket-ext",
+       "address_family"
+      ],
+      "as": "word",
+      "words": [
+       "AF_UNSPEC",
+       "AF_INET",
+       "AF_IPX",
+       "AF_APPLETALK",
+       "AF_NETBIOS",
+       "AF_INET6",
+       "AF_IRDA",
+       "AF_BTH"
+      ]
+     },
+     {
+      "from": "protocol",
+      "to": [
+       "protocols",
+       0
+      ],
+      "as": "text"
+     },
+     {
+      "from": "local_port",
+      "to": [
+       "src_port"
+      ],
+      "as": "integer"
+     },
+     {
+      "from": "remote_port",
+      "to": [
+       "dst_port"
+      ],
+      "as": "integer"
+     },
+     {
+      "from": "car_action",
+      "to": [
+       "extensions",
+       "socket-ext",
+       "is_listening"
+      ],
+      "as": "value",
+      "values": {
+       "bind": false,
+       "listen": true,
+       "close": false
+      }
+     }
+    ],
+    "refs": {
+     "src_ref": {
+      "type": [
+       "ipv4-addr",
+       "ipv6-addr"
+      ],
+      "fields": [
+       {
+        "from": "local_address",
+        "to": [
+         "value"
+        ],
+        "as": "address",
+        "role": "local_address"
+       }
+      ]
+     },
+     "dst_ref": {
+      "type": [
+       "ipv4-addr",
+       "ipv6-addr"
+      ],
+      "fields": [
+       {
+        "from": "remote_address",
+        "to": [
+         "value"
+        ],
+        "as": "address",
+        "role": "remote_address"
+       }
+      ]
+     }
+    },
+    "needs": {
+     "socket-ext": [
+      "address_family"
+     ]
+    }
+   },
+   "others": {
+    "owning_guid": {
+     "type": "process",
+     "fields": [
+      {
+       "from": "pid",
+       "to": [
+        "pid"
+       ],
+       "as": "integer"
+      },
+      {
+       "from": "owning_guid",
+       "to": [
+        "x_car_entity_id"
+       ],
+       "as": "verbatim"
+      }
+     ],
+     "refs": {
+      "image_ref": {
+       "type": "file",
+       "fields": [
+        {
+         "from": "image_path",
+         "to": [
+          "x_car_path"
+         ],
+         "as": "verbatim"
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  "thread": {
+   "type": "x-car-thread",
+   "end": "x-car-thread",
+   "own": {
+    "type": "x-car-thread",
+    "fields": [
+     {
+      "from": "src_pid",
+      "to": [
+       "src_pid"
+      ],
+      "as": "integer"
+     },
+     {
+      "from": "src_tid",
+      "to": [
+       "src_tid"
+      ],
+      "as": "integer"
+     },
+     {
+      "from": "tgt_pid",
+      "to": [
+       "tgt_pid"
+      ],
+      "as": "integer"
+     },
+     {
+      "from": "tgt_tid",
+      "to": [
+       "tgt_tid"
+      ],
+      "as": "integer"
+     },
+     {
+      "from": "stack_base",
+      "to": [
+       "stack_base"
+      ],
+      "as": "verbatim"
+     },
+     {
+      "from": "stack_limit",
+      "to": [
+       "stack_limit"
+      ],
+      "as": "verbatim"
+     },
+     {
+      "from": "start_address",
+      "to": [
+       "start_address"
+      ],
+      "as": "verbatim"
+     },
+     {
+      "from": "user_stack_base",
+      "to": [
+       "user_stack_base"
+      ],
+      "as": "verbatim"
+     },
+     {
+      "from": "user_stack_limit",
+      "to": [
+       "user_stack_limit"
+      ],
+      "as": "verbatim"
+     },
+     {
+      "from": "start_function",
+      "to": [
+       "start_function"
+      ],
+      "as": "verbatim"
+     },
+     {
+      "from": "start_module_name",
+      "to": [
+       "start_module_name"
+      ],
+      "as": "verbatim"
+     }
+    ],
+    "refs": {
+     "start_module_ref": {
+      "type": "file",
+      "fields": [
+       {
+        "from": "start_module",
+        "to": [
+         "x_car_path"
+        ],
+        "as": "verbatim"
+       }
+      ]
+     },
+     "creator_user_ref": {
+      "type": "user-account",
+      "fields": [
+       {
+        "from": "uid",
+        "to": [
+         "user_id"
+        ],
+        "as": "text",
+        "role": "uid"
+       },
+       {
+        "from": "user",
+        "to": [
+         "account_login"
+        ],
+        "as": "text",
+        "role": "uid"
+       }
+      ]
+     }
+    }
+   },
+   "others": {
+    "owning_guid": {
+     "type": "process",
+     "fields": [
+      {
+       "from": "owning_guid",
+       "to": [
+        "x_car_entity_id"
+       ],
+       "as": "verbatim"
+      },
+      {
+       "from": "src_pid",
+       "to": [
+        "pid"
+       ],
+       "as": "integer"
+      }
+     ]
+    }
+   }
+  },
+  "user_session": {
+   "type": "user-account",
+   "end": "observed-data",
+   "others": {
+    "uid": {
+     "type": "user-account",
+     "fields": [
+      {
+       "from": "user",
+       "to": [
+        "account_login"
+       ],
+       "as": "text"
+      },
+      {
+       "from": "uid",
+       "to": [
+        "user_id"
+       ],
+       "as": "text"
+      }
+     ]
+    },
+    "src_ip": {
+     "type": [
+      "ipv4-addr",
+      "ipv6-addr"
+     ],
+     "fields": [
+      {
+       "from": "src_ip",
+       "to": [
+        "value"
+       ],
+       "as": "address"
+      }
+     ]
+    },
+    "dest_ip": {
+     "type": [
+      "ipv4-addr",
+      "ipv6-addr"
+     ],
+     "fields": [
+      {
+       "from": "dest_ip",
+       "to": [
+        "value"
+       ],
+       "as": "address"
+      }
+     ]
+    },
+    "owning_guid": {
+     "type": "process",
+     "fields": [
+      {
+       "from": "owning_guid",
+       "to": [
+        "x_car_entity_id"
+       ],
+       "as": "verbatim"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "rows": {
+  "relationships": {
+   "type": "relationship",
+   "fields": [
+    {
+     "from": "timestamp",
+     "to": [
+      "start_time"
+     ],
+     "as": "timestamp"
+    },
+    {
+     "from": "source_host",
+     "to": [
+      "x_car_source_host"
+     ],
+     "as": "verbatim"
+    },
+    {
+     "from": "relationship",
+     "to": [
+      "relationship_type"
+     ],
+     "as": "text"
+    },
+    {
+     "from": "source_guid",
+     "to": [
+      "source_ref"
+     ],
+     "as": "text"
+    },
+    {
+     "from": "target_guid",
+     "to": [
+      "target_ref"
+     ],
+     "as": "text"
+    },
+    {
+     "from": "confidence",
+     "to": [
+      "x_car_confidence"
+     ],
+     "as": "verbatim"
+    },
+    {
+     "from": "method",
+     "to": [
+      "x_car_method"
+     ],
+     "as": "verbatim"
+    },
+    {
+     "from": "class",
+     "to": [
+      "x_car_class"
+     ],
+     "as": "verbatim"
+    },
+    {
+     "from": "identity_key",
+     "to": [
+      "x_car_identity_key"
+     ],
+     "as": "verbatim"
+    },
+    {
+     "from": "inferred_end",
+     "to": [
+      "x_car_inferred_end"
+     ],
+     "as": "verbatim"
+    },
+    {
+     "from": "corroborated_by",
+     "to": [
+      "x_car_corroborated_by"
+     ],
+     "as": "verbatim"
+    },
+    {
+     "from": "properties",
+     "to": [
+      "x_car_properties"
+     ],
+     "as": "verbatim"
+    },
+    {
+     "from": "timestamp",
+     "to": [
+      "created"
+     ],
+     "as": "timestamp"
+    },
+    {
+     "from": "timestamp",
+     "to": [
+      "modified"
+     ],
+     "as": "timestamp"
+    },
+    {
+     "from": "confidence",
+     "to": [
+      "confidence"
+     ],
+     "as": "value",
+     "values": {
+      "definitive": 100,
+      "heuristic": 50,
+      "inferred": 20
+     }
+    }
+   ]
+  },
+  "inferred": {
+   "type": "x-car-inferred-node",
+   "fields": [
+    {
+     "from": "node_id",
+     "to": [
+      "x_car_node_id"
+     ],
+     "as": "verbatim"
+    },
+    {
+     "from": "source_host",
+     "to": [
+      "x_car_source_host"
+     ],
+     "as": "verbatim"
+    },
+    {
+     "from": "object",
+     "to": [
+      "x_car_object"
+     ],
+     "as": "verbatim"
+    },
+    {
+     "from": "identity_key",
+     "to": [
+      "x_car_identity_key"
+     ],
+     "as": "verbatim"
+    },
+    {
+     "from": "identity_value",
+     "to": [
+      "x_car_identity_value"
+     ],
+     "as": "verbatim"
+    },
+    {
+     "from": "reason",
+     "to": [
+      "x_car_reason"
+     ],
+     "as": "verbatim"
+    },
+    {
+     "from": "method",
+     "to": [
+      "x_car_method"
+     ],
+     "as": "verbatim"
+    },
+    {
+     "from": "corroborated_by",
+     "to": [
+      "x_car_corroborated_by"
+     ],
+     "as": "verbatim"
+    },
+    {
+     "from": "properties",
+     "to": [
+      "x_car_properties"
+     ],
+     "as": "verbatim"
+    },
+    {
+     "from": "first_seen",
+     "to": [
+      "x_car_first_seen"
+     ],
+     "as": "verbatim"
+    },
+    {
+     "from": "last_seen",
+     "to": [
+      "x_car_last_seen"
+     ],
+     "as": "verbatim"
+    },
+    {
+     "from": "first_seen",
+     "to": [
+      "created"
+     ],
+     "as": "timestamp"
+    },
+    {
+     "from": "last_seen",
+     "to": [
+      "modified"
+     ],
+     "as": "timestamp"
+    }
+   ]
+  }
+ }
+}

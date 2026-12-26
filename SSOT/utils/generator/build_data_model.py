@@ -105,13 +105,28 @@ def build_car() -> dict:
     return _load_car_base()
 
 
-def build_superset() -> tuple[dict, list[dict]]:
-    base = _load_car_base()
+def _load_attack() -> list[dict]:
     if not os.path.exists(_ADS):
         raise SystemExit("vendored attack-datasources file missing: "
                          "SSOT/model/sources/attack-datasources/attack_data_sources_objects.yaml")
     with open(_ADS, encoding="utf-8") as fh:
-        ads = yaml.safe_load(fh)
+        return yaml.safe_load(fh)
+
+
+def _relationships(source: dict) -> list[tuple[str, list]]:
+    """Each component of a data source of ATT&CK, with its relationships as (data element, verb, data element)."""
+    return [(c["name"], [edge for r in c.get("relationships") or []
+                         if all(edge := (r.get("source_data_element"), r.get("relationship"), r.get("target_data_element")))])
+            for c in source.get("data_components") or []]
+
+
+def attack_relationships() -> set[tuple[str, str, str]]:
+    """ATT&CK's relationships between its data elements. They need no submodule."""
+    return {edge for source in _load_attack() for _, edges in _relationships(source) for edge in edges}
+
+
+def build_superset() -> tuple[dict, list[dict]]:
+    base, ads = _load_car_base(), _load_attack()
 
     # index the CAR base by key (name may be a 1-list)
     objs: dict[str, dict] = {}
@@ -122,17 +137,9 @@ def build_superset() -> tuple[dict, list[dict]]:
                       "actions": list(o["actions"]), "source": "car"}
         order.append(name)
 
-    edges: set[tuple[str, str, str]] = set()
     for a in ads:
         k = _key(a["name"])
-        comp_actions = set()
-        for c in a.get("data_components") or []:
-            comp_actions.add(_action_for(c["name"], a["name"]))
-            for r in c.get("relationships") or []:
-                s, rel, t = (r.get("source_data_element"), r.get("relationship"),
-                             r.get("target_data_element"))
-                if s and rel and t:
-                    edges.add((s, rel, t))
+        comp_actions = {_action_for(component, a["name"]) for component, _ in _relationships(a)}
         if k in objs:
             # overlap: keep CAR fields, UNION in ATT&CK-derived actions
             merged = sorted(set(objs[k]["actions"]) | comp_actions)
@@ -151,7 +158,7 @@ def build_superset() -> tuple[dict, list[dict]]:
 
     model = {"objects": [objs[k] for k in sorted(order)]}
     rels = [{"source": s, "relationship": r, "target": t}
-            for (s, r, t) in sorted(edges)]
+            for (s, r, t) in sorted(attack_relationships())]
     return model, rels
 
 

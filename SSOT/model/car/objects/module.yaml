@@ -32,6 +32,7 @@ classes:
       es_data_stream: logs-car.module-*
       ecs_category: library
       attack_elements: module, kernel module
+      stix_type: file
     slot_usage:
       car_action:
         range: ModuleAction
@@ -45,6 +46,7 @@ classes:
           ecs_field: host.hostname
           ecs_fallback: true
           ecs_also: related.hosts
+          stix_native: true
       hostname:
         description: The hostname of the host, without the domain.
         examples:
@@ -52,6 +54,7 @@ classes:
         annotations:
           ecs_field: host.hostname
           ecs_also: related.hosts
+          stix_native: true
       base_address:
         description: A hex address indicating where the module is loaded into the process’s virtual address
           space.
@@ -62,6 +65,7 @@ classes:
           es_type: keyword
           es_rationale: ECS has no load-address field; the value exceeds signed 64-bit, so it is kept
             as text.
+          stix_path: file:x_car_base_address
       image_path:
         description: The file system location of the process image.
         examples:
@@ -69,6 +73,7 @@ classes:
         annotations:
           ecs_field: process.executable
           ecs_note: the image of the process the module is loaded into (Sysmon 7 Image).
+          stix_path: process[owning_guid]:image_ref.x_car_path
       md5_hash:
         description: The MD5 hash of the contents of the file located at `module_path`. The field is in
           hex notation, without the 0x prefix.
@@ -79,6 +84,7 @@ classes:
           ecs_also: file.hash.md5,related.hash
           ecs_note: hash of the module at module_path (upstream CAR wording alternates between module_path
             and image_path; the sources hash the loaded module).
+          stix_path: file:hashes.MD5
       sha1_hash:
         description: The SHA1 hash of the contents of the file located at `image_path`.
         examples:
@@ -86,6 +92,7 @@ classes:
         annotations:
           ecs_field: dll.hash.sha1
           ecs_also: file.hash.sha1,related.hash
+          stix_path: file:hashes.SHA-1
       sha256_hash:
         description: The SHA256 hash of the contents of the file located at `image_path`.
         examples:
@@ -93,6 +100,7 @@ classes:
         annotations:
           ecs_field: dll.hash.sha256
           ecs_also: file.hash.sha256,related.hash
+          stix_path: file:hashes.SHA-256
       module_path:
         description: The full file system path to the module loaded into the memory space of the process.
         examples:
@@ -100,6 +108,7 @@ classes:
         annotations:
           ecs_field: dll.path
           ecs_also: file.path
+          stix_path: file:x_car_path
       module_name:
         description: The name of the file where the module is loaded on disk. This is also the string
           that is used internally by the program to lookup information about the module.
@@ -108,6 +117,7 @@ classes:
         annotations:
           ecs_field: dll.name
           ecs_also: file.name
+          stix_path: file:name
       pid:
         description: Process ID of the process in which the module is loaded (or unloaded).
         examples:
@@ -115,6 +125,7 @@ classes:
         range: integer
         annotations:
           ecs_field: process.pid
+          stix_path: process[owning_guid]:pid
       signer:
         description: The name of the organization which signed the module.
         examples:
@@ -122,6 +133,7 @@ classes:
         annotations:
           ecs_field: dll.code_signature.subject_name
           ecs_also: file.code_signature.subject_name
+          stix_path: file:x_car_signer
       tid:
         description: The thread ID of the thread responsible for the load or unload event.
         examples:
@@ -129,6 +141,7 @@ classes:
         range: integer
         annotations:
           ecs_field: process.thread.id
+          stix_native: true
       signature_valid:
         description: Boolean indicator of whether the signature is current and not revoked
         examples:
@@ -138,6 +151,7 @@ classes:
           ecs_field: dll.code_signature.valid
           ecs_also: file.code_signature.valid
           ecs_note: boolean; only a true 'Valid' status maps to true (see mappings/sysmon.py).
+          stix_path: file:x_car_signature_valid
 enums:
   ModuleAction:
     description: 'What can happen to a `module`: the actions a row of it may carry.'

@@ -10,12 +10,12 @@ row header ([`car/header.yaml`](car/header.yaml)), the 13 CAR objects
 ([`car/objects/`](car/objects/)), each with its fields and its actions, and
 the relationship, inferred-node and content-node rows
 ([`relationships/rows.yaml`](relationships/rows.yaml)), with where each
-column and field goes in Elasticsearch. It also holds the row of the
+column and field goes in Elasticsearch and in STIX. It also holds the row of the
 relationship lookup index ([`relationships/lookup.yaml`](relationships/lookup.yaml)),
 which the Elastic loader makes from the relationships, and the shape of a
 `car.db` ([`car/car_db.yaml`](car/car_db.yaml)), the finished CAR Anamnesis
-hands over. A field, a closed set of values or the Elasticsearch home of a
-field is written there and nowhere else.
+hands over. A field, a closed set of values, or where a field goes in
+Elasticsearch or in STIX, is written there and nowhere else.
 
 ```sh
 python -m SSOT.utils.generator.build            # write every file generated from the schema
@@ -29,20 +29,20 @@ python -m SSOT.utils.generator.build --check    # fail if one differs, or the sc
 | `elastic/loader/car_models.py` | Python types: a [Pydantic](https://docs.pydantic.dev/) model for each class. Needs pydantic, which nothing that runs in the image does |
 | `elastic/loader/car_rows.schema.json` | the Elastic loader checks every row against it: the columns of its class, each of its kind, and no other. A row that does not conform is loaded all the same, and counted in the load's report |
 | `elastic/loader/car_projection.json` | the Elastic loader projects rows by it: the header, each object, the relationship, inferred-node and content-node rows, and the row of the lookup index |
+| `stix/car_projection.json` | the STIX export makes a bundle by it: for the rows of each object, what they become, and the property that each column fills |
+| `stix/schemas/` | whoever checks a STIX bundle: `wirecheck` does. OASIS's own schemas, with what Byakugan adds |
 | `elastic/elasticsearch/`, `elastic/kibana/` | the 34 templates of the streams and of the lookup index, and the Byakugan Kibana space, which `byakugan load --setup` applies |
 | `go/internal/rules/*.json` | the Go engine embeds the two files of [relationship rules](#the-relationship-rules), as JSON |
 | `go/internal/authoring/parsers.json` | the Go engine embeds which maps read a file, by its name, from the list of [parsers](#the-artefact-classes-and-the-parser-profiles) |
 | `go/internal/authoring/identity.json`, `go/internal/ids/namespaces.go`, `go/internal/rules/accounts.json` | the Go engine embeds the [identity registry](#spindle--how-a-row-gets-its-guid) with its samples, the seeds of the namespaces, and the well-known accounts |
 
 A generated file is never edited: `--check` runs in `make drift` and in CI,
-and fails too on a file in `elastic/elasticsearch/` or `elastic/kibana/` that
-nothing generates.
+and fails too on a file in `elastic/elasticsearch/`, `elastic/kibana/` or
+`stix/schemas/` that nothing generates.
 
-One layer is not in the schema yet: STIX, which is the contract in
-[`stix/`](stix/README.md) and the JSON Schemas a bundle is held to
-(`schema/wire/`). Issue 158 tracks it. What
-Elasticsearch needs that is not about a column or a field stays in one small
-hand-written file, [`projection/elasticsearch.yml`](projection/README.md).
+What a target needs that is not about a column or a field stays in one small
+hand-written file for each: [`projection/elasticsearch.yml`](projection/README.md)
+and [`stix/conventions.yml`](stix/README.md).
 
 ## The schema
 
@@ -90,6 +90,17 @@ One module per file. The root, `byakugan.yaml`, only imports them.
   value (`ecs_also`) has the same type. The build holds one path to one type,
   whichever fields go there, and a number or a boolean there to a field that
   holds one.
+- **An address has a range of its own**, `ip_address`: a text that is an IPv4 or
+  an IPv6 address. Elasticsearch's `ip` follows from it, and which of the two
+  address types it is in STIX.
+- **Every column says where it goes in STIX** (`stix_path`), in the notation of
+  STIX's own patterns: the type of an object, and its property, through whatever
+  it refers to (`process:image_ref.hashes.MD5`). A column in brackets names
+  another object of the observation than the one the row is about
+  (`process[owning_guid]:pid`). One without a place there says so
+  (`stix_native`), and is kept on the observation. The build looks each path up in
+  OASIS's own schemas. [`stix/README.md`](stix/README.md#how-a-path-is-written)
+  has the notation.
 - **What a target needs to know is an annotation** with that target's prefix.
   This is the whole vocabulary, and the build fails on any other key:
 
@@ -117,6 +128,16 @@ One module per file. The root, `byakugan.yaml`, only imports them.
 | `ecs_event_type` | action | the `event.type` of a row with this action |
 | `ecs_event_outcome` | action | the `event.outcome` of a row with this action |
 | `es_value` | value of an enum | the number the value is stored as in Elasticsearch, beside the word itself |
+| `stix_type` | class | the type of STIX object that the thing a row is about becomes. The header class's is what every row becomes besides, the observation of it |
+| `stix_relationship_end` | class | `observed-data`, for an object that is an event and not a thing: its relationships end on the observation |
+| `stix_path` | field or column | where the value goes in STIX |
+| `stix_also` | field or column | paths the value goes to as well, separated by commas, where no column of their own fills them |
+| `stix_fallback` | field | `true`: the value goes there only when the column that owns the path is empty |
+| `stix_else` | field | where the value goes when the object that `stix_path` leads to cannot be made |
+| `stix_native` | field or column | `true`: STIX has no property for it, so it is kept on the observation, under `x_car_fields` |
+| `stix_skip` | column | on a column of a row that is not an object's, `true`: it is not in a bundle as such |
+| `stix_time` | action | the property of the row's own object that takes the time of a row with this action |
+| `stix_value` | value of an enum | what the word is in STIX where the property is a number or a truth value |
 | `attack_elements` | class, or a kind of content node | the data elements of ATT&CK that are the same thing, by their names there, separated by commas. An object without one is not in ATT&CK |
 
 The build's own rules, beyond LinkML's lint: a field has an `ecs_field` or is
@@ -125,7 +146,9 @@ fields of an object share is owned by one of them; a native field states its
 type and its reason; a header column states its home and its type; an object
 names its data stream and its category, and each of its actions its
 `event.type`; a field holds one kind of value; one path in Elasticsearch has
-one type; a document id is made from columns the row has.
+one type; a document id is made from columns the row has; a column has a
+`stix_path` to a property the standard has, of the kind the column holds, or says
+that it has none.
 
 [`SSOT/fixtures/`](../fixtures/README.md) holds rows the schema must accept
 and rows it must reject, and `tests/test_schema.py` also holds every row the
@@ -252,8 +275,8 @@ SSOT/model/
     ├── evidence_rules.yml           how far that goes (by hand)
     ├── profiles.yml                 the parsers, and what each writes (by hand)
     ├── layers.yaml                  the shape of the three (LinkML)
-    └── wire/, vendor/,              what a STIX bundle is held to: OASIS's schemas, composed with
-        extensions/, identity/       what Byakugan adds
+    ├── vendor/                      OASIS's schemas of STIX 2.1, copied unchanged
+    └── extensions/                  the schema of what is ours in STIX, which is published (by hand)
 ```
 
 ### `spindle/` — how a row gets its guid
@@ -283,6 +306,13 @@ enrichment and Anamnesis take it from there.
 
 How to change what identifies a row, and why its `version` has to rise with it:
 [docs/Spindle-Identity.md](../../docs/Spindle-Identity.md#changing-an-entry-the-change-protocol).
+
+### `stix/` — what a row becomes in STIX
+
+Where each column goes is written on it, in the schema.
+[`stix/README.md`](stix/README.md) has what a bundle holds, how its ids are made and
+what the export does besides. `stix/conventions.yml` has the little that the build
+needs to read a path, and the version of the contract.
 
 ### `projection/` — how a row lands in Elasticsearch
 

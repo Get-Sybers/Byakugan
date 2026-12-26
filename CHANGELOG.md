@@ -6,8 +6,23 @@ All notable changes are documented here, following
 
 ## [Unreleased]
 
+### Added
+
+- **Where each column goes in STIX is written on it, in the schema** (`stix_path`,
+  `stix_type` and eight more annotations), in the notation of STIX's own patterns.
+  The build looks each one up in OASIS's schemas: a property that does not exist, a
+  number where a text goes, or a field without a home fails it.
+
 ### Changed
 
+- **The STIX export makes a bundle by what is generated from the schema**
+  (`stix/car_projection.json`), and not by thirteen functions of its own. A bundle
+  holds the same objects, with the same ids. The keys in the file are in alphabetical
+  order now, and the observation of an e-mail lists the message before its two
+  addresses.
+- **The schemas that a STIX bundle is held to are in `stix/schemas/`** (they were in
+  `SSOT/model/schema/wire/`), and allow what they allowed. The schema's build writes
+  them.
 - **CI calls BalrogsGate v0.6.0** (was v0.1.0) and fails when a newer release has
   been out for three days. Dependabot looks for one every day. A skipped gate passes
   only where the plan said that it is not needed. The Python tests have the tags, so
@@ -15,6 +30,22 @@ All notable changes are documented here, following
 - **CI makes the release.** Merging a pull request that gives the changelog a new
   version is all it takes: once `main` has passed, CI makes the tag `vX.Y.Z`, the
   GitHub release and the tag `go/vX.Y.Z` of the Go module.
+
+### Fixed
+
+- **A STIX export drops nothing that a row says.** The volume, the MAC address and the
+  USB serial number of a row were left out, and so was the signer of a process of which
+  no path, name or hash is known. They are on the observation now, under
+  `x_car_fields`. A socket's family that STIX has no word for, such as `AF_UNIX`, is
+  there too: it made the connection invalid.
+
+### Removed
+
+- `SSOT/model/stix/objects.yml` (the same homes, in prose), and the three scripts whose
+  work the schema's build does: `SSOT/utils/stix_validator/validate.py`,
+  `SSOT/utils/generator/schema_gen.py` and `conform.py`.
+- `SSOT/model/schema/identity/object-ids.yaml`, which said again how ids are made. It is
+  in `SSOT/model/stix/README.md`.
 
 ## [0.3.0] - 2026-12-26
 

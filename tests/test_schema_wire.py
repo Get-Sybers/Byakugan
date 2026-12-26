@@ -1,30 +1,39 @@
-"""Phase 4 (#133): the Object Model wire layer.
-
-The generated composed schemas (SSOT/model/schema/wire/*) admit exactly what the
-projection emits; wirecheck is count-and-carry over produced bundles; the
-R3/R5/R6 conformance follow-ups hold.
+"""What a STIX bundle is held to: the generated schemas (stix/schemas/) allow what
+the exporter makes and nothing else, and wirecheck finds what is wrong in a bundle.
 """
 
 import copy
 import json
 import os
+import re
+
+import jsonschema
 
 from SSOT.utils.stix_export import stix
 
 from SSOT.utils.stix_validator import wirecheck
-from SSOT.utils.generator import conform as c
-from SSOT.utils.generator import schema_gen
+from SSOT.utils.generator import build, stix_files
 from SSOT.utils.stix_export.exchange.attack_index import load_attack_index
 from SSOT.utils.stix_export.exchange.objects import EVIDENCE_PROPERTIES
 
 from test_stix import _H, _ev, _proc
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WIRE = os.path.join(_ROOT, "SSOT", "model", "schema", "wire")
+_EXPORTERS = [os.path.join(_ROOT, "SSOT", "utils", "stix_export", *name) for name in (("stix.py",), ("exchange", "objects.py"))]
 
 
 def _load(name):
-    return json.load(open(os.path.join(WIRE, name), encoding="utf-8"))
+    with open(os.path.join(wirecheck.SCHEMAS, name), encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def _written(pattern: str, *files: str) -> set[str]:
+    """What the code of the exporters writes out, by a pattern."""
+    out = set()
+    for path in files:
+        with open(path, encoding="utf-8") as fh:
+            out |= set(re.findall(pattern, fh.read()))
+    return out
 
 
 def _small_bundle():
@@ -73,7 +82,10 @@ def test_wire_type_inventory_is_the_emitted_surface():
     assert {"x-car-thread", "x-car-record", "x-car-inferred-node",
             "observed-data", "relationship", "sighting", "indicator",
             "extension-definition"} <= set(types)
-    assert types == schema_gen.harvest_wire_types()
+    # what the schema gives the rows, and what the exporters make besides: every type their code names is one of them
+    assert types == sorted({*stix_files.types_of_rows(build.Model()), *stix.MADE})
+    made = _written(r'"type": "([a-z0-9-]+)"', *_EXPORTERS) | _written(r'_sdo\(\s*"([a-z0-9-]+)"', *_EXPORTERS)
+    assert made - set(types) == {"bundle", "marking-definition"} and len(made) > 10
 
 
 # --------------------------------------------------------------------------- #
@@ -164,18 +176,55 @@ def test_catalogue_modified_is_the_later_of_both_pins():
 
 
 # --------------------------------------------------------------------------- #
-# R6: the standing harvest gate
+# one list of properties, and schemas that hold together
 # --------------------------------------------------------------------------- #
-def test_x_property_registry_is_one_list_everywhere():
-    harvested = schema_gen.harvest_x_car()
-    assert harvested == sorted(EVIDENCE_PROPERTIES)
+def test_the_properties_of_ours_are_one_list():
+    """The extension's schema declares them, and the exporter's definition of it lists them. Each is where the
+    schema puts a column, or one that the exporter writes by itself, and there is no other."""
+    declared = set(EVIDENCE_PROPERTIES)
     overlay = _load("objects.schema.json")["$defs"]["overlay"]["properties"]
-    assert sorted(k for k in overlay if k.startswith("x_car_")) == harvested
-    assert [f.as_dict() for f in c._RULES["x-property-registry"]()] == []
+    assert {k for k in overlay if k.startswith("x_car_")} == declared and len(declared) == 47
+    with open(os.path.join(_ROOT, "stix", "car_projection.json"), encoding="utf-8") as fh:
+        given = set(re.findall(r'"(x_car_[a-z0-9_]+)"', fh.read()))
+    made = _written(r"\bx_car_[a-z0-9_]+\b", _EXPORTERS[0])
+    assert given | made == declared and len(given) > 30
 
 
-def test_wire_schemas_conform_rule_green():
-    assert [f.as_dict() for f in c._RULES["wire-schemas"]()] == []
+def _leading_nowhere(registry, doc: dict) -> list[str]:
+    """Each `$ref` of a schema, and of every schema it leads to, that leads to none."""
+    def refs(node):
+        if isinstance(node, dict):
+            for key, value in node.items():
+                yield from [value] if key == "$ref" and isinstance(value, str) else refs(value)
+        elif isinstance(node, list):
+            for item in node:
+                yield from refs(item)
+
+    lost, seen, queue = [], set(), [(registry.resolver(doc["$id"]), doc)]
+    while queue:
+        resolver, node = queue.pop()
+        if id(node) in seen:
+            continue
+        seen.add(id(node))
+        for ref in refs(node):
+            try:
+                found = resolver.lookup(ref)
+            except Exception:  # noqa: BLE001 - what it raises depends on where the reference breaks
+                lost.append(ref)
+                continue
+            queue.append((found.resolver, found.contents))
+    return lost
+
+
+def test_the_schemas_are_schemas_and_every_reference_leads_to_one():
+    v = wirecheck._load_validators()  # noqa: SLF001
+    for doc in v["schemas"].values():
+        jsonschema.Draft202012Validator.check_schema(doc)
+        assert _leading_nowhere(v["registry"], doc) == []
+    # the crawl goes into every type: one wrong path in one of them is found
+    broken = copy.deepcopy(v["schemas"]["objects"])
+    broken["$defs"]["process"]["allOf"][0]["$ref"] = "../../SSOT/model/schema/vendor/oasis/observables/no-such.json"
+    assert _leading_nowhere(v["registry"], broken) == ["../../SSOT/model/schema/vendor/oasis/observables/no-such.json"]
 
 
 def test_full_bundle_validates_against_the_composed_bundle_schema():
@@ -195,24 +244,3 @@ def test_unmapped_verb_with_inferred_end_strands_no_node():
     bundle, stats = stix.project(events, edges=[edge], case="c")
     assert stats["relationships_unmapped"] == 1
     assert [o for o in bundle["objects"] if o["type"] == "x-car-inferred-node"] == []
-
-
-def test_wire_schemas_crawl_covers_every_dispatch_branch(tmp_path, monkeypatch):
-    """Review follow-up: the $ref crawl is transitive over every type leg —
-    a typo'd vendor path in a non-identity branch is a finding."""
-    import shutil
-    fake = tmp_path / "schema"
-    shutil.copytree(os.path.join(_ROOT, "SSOT", "model", "schema"), fake)
-    p = fake / "wire" / "objects.schema.json"
-    doc = json.loads(p.read_text())
-    doc["$defs"]["process"]["allOf"][0]["$ref"] = "../vendor/oasis/observables/no-such.json"
-    p.write_text(json.dumps(doc))
-    monkeypatch.setattr(c, "SCHEMA_DIR", str(fake))
-    monkeypatch.setattr(wirecheck, "SCHEMA_DIR", str(fake))
-    monkeypatch.setattr(wirecheck, "WIRE_DIR", str(fake / "wire"))
-    monkeypatch.setattr(wirecheck, "_validators", None)
-    try:
-        findings = [f.as_dict() for f in c._RULES["wire-schemas"]()]
-    finally:
-        wirecheck._validators = None            # never leak the doctored cache
-    assert any("no-such.json" in (f.get("path") or "") for f in findings)

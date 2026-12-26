@@ -7,7 +7,7 @@ import os
 
 import pytest
 
-from SSOT.utils.generator import conform as c
+from SSOT.utils import tree
 from test_schema import _fixtures, _rows_of
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -17,7 +17,7 @@ def test_the_schema_has_one_path_and_nothing_packages_a_copy():
     # byakugan/_schema was a link to the schema, and the wheel carried what it
     # pointed at: a second path to the one authority. Both are gone.
     assert not os.path.lexists(os.path.join(_ROOT, "byakugan"))
-    assert os.path.isdir(os.path.join(c.SCHEMA_DIR, "wire"))
+    assert os.path.isfile(os.path.join(tree.MODEL, "byakugan.yaml"))
     pyproject = open(os.path.join(_ROOT, "pyproject.toml"), encoding="utf-8").read()
     assert "_schema" not in pyproject and "SSOT/model" not in pyproject.split("[tool.setuptools.package-data]")[1]
 

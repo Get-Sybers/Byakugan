@@ -168,6 +168,11 @@ terminated (`enrich._alive_at`), improving owner/parent link correctness.
 | R4 | **BITS transfer pairing** — pair a stop event (60) with the start event (59) of the same transfer; a retried transfer pairs each stop with the latest start at or before it | `transferId` GUID (definitive) | `_native.transfer_start_guid` on the stop row; `transfer_stop_guid` / `transfer_end` on the start row. Not built: the owner from the BITS job-created event's process (that event is not mapped) |
 | R7 | **service→process by image** (SPEC — not implemented; weak) — link a 7045 install to a run of its binary | 7045 `ImagePath` ↔ 4688 `NewProcessName` exe+window (heuristic) | service `owning_guid`. Open questions before it can be built honestly: the window is undefined, and the services one `svchost.exe` hosts cannot be told apart by image |
 
+Beside a guid that a link puts in `native` there is a key that says how sure the
+link is, `definitive` or `heuristic`: `flow_link`, `target_session_link`,
+`subject_session_link`, `target_process_link`, `transfer_link`,
+`executed_as_process_link`.
+
 Every relationship the engine can write, with its verb, whether ATT&CK has it
 and the facts it carries, is on one page:
 [datamodel/Relationships.md](datamodel/Relationships.md). What is missing from

@@ -243,9 +243,8 @@ var lifts = []struct {
 // LUID is unique per boot.
 // sessionKeys are the native keys an authentication's sessions are linked
 // under, by the side of the logon the session is on: the session's guid, and
-// how sure the link is. They are written out in full because the CAR to STIX
-// contract names them (SSOT/model/stix/conventions.yml, inheritance_trace),
-// and its check looks for each key in these sources.
+// how sure the link is. They are written out in full, so that a search for a
+// key finds where it is written.
 var sessionKeys = map[string][2]string{
 	"target":  {"target_session_guid", "target_session_link"},
 	"subject": {"subject_session_guid", "subject_session_link"},

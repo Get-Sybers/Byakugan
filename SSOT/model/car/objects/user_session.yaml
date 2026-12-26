@@ -32,6 +32,8 @@ classes:
       ecs_category: session
       attack_elements: logon session
       ecs_outcome_from_field: login_successful
+      stix_type: user-account
+      stix_relationship_end: observed-data
     slot_usage:
       car_action:
         range: UserSessionAction
@@ -41,11 +43,13 @@ classes:
           sessions.
         examples:
         - value: 192.168.1.5
+        range: ip_address
         annotations:
           ecs_field: destination.ip
-          es_type: ip
           ecs_also: related.ip
           ecs_note: remote/RDP sessions only.
+          stix_path: ipv4-addr[dest_ip]:value
+          stix_also: ipv6-addr[dest_ip]:value
       dest_port:
         description: The destination port of the user session. Only applicable to remote or RDP sessions.
         examples:
@@ -53,6 +57,7 @@ classes:
         range: integer
         annotations:
           ecs_field: destination.port
+          stix_native: true
       hostname:
         description: The hostname of the host, without the domain.
         examples:
@@ -60,6 +65,7 @@ classes:
         annotations:
           ecs_field: host.hostname
           ecs_also: related.hosts
+          stix_native: true
       login_id:
         description: A hex value corresponding to the session. The logon id will persist until logout
           occurs.
@@ -70,15 +76,18 @@ classes:
           es_type: keyword
           es_rationale: ECS has no logon-session id (Elastic keeps it as winlog.logon.id); this is the
             LUID the cascade joins on.
+          stix_native: true
       src_ip:
         description: The source IP address of the user session. Only applicable to remote or RDP sessions.
         examples:
         - value: 10.0.0.54
+        range: ip_address
         annotations:
           ecs_field: source.ip
-          es_type: ip
           ecs_also: related.ip
           ecs_note: remote/RDP sessions only.
+          stix_path: ipv4-addr[src_ip]:value
+          stix_also: ipv6-addr[src_ip]:value
       src_port:
         description: The source port of the user session. Only applicable to remote or RDP sessions.
         examples:
@@ -86,6 +95,7 @@ classes:
         range: integer
         annotations:
           ecs_field: source.port
+          stix_native: true
       user:
         description: The user affiliated with the session. May be a local, domain or SYSTEM user.
         examples:
@@ -93,6 +103,7 @@ classes:
         annotations:
           ecs_field: user.name
           ecs_also: related.user
+          stix_path: user-account[uid]:account_login
       login_type:
         description: The type of login that was accomplished or attempted
         examples:
@@ -102,12 +113,14 @@ classes:
           es_type: keyword
           es_rationale: ECS has no logon-type field; CAR's vocabulary (interactive, local, rdp, remote)
             is not the Windows numeric type either.
+          stix_native: true
       uid:
         description: ID or SID of the user for which a session event occurred
         examples:
         - value: S-1-5-18
         annotations:
           ecs_field: user.id
+          stix_path: user-account[uid]:user_id
       login_successful:
         description: Boolean indicator of whether a login attempt was successful
         examples:
@@ -117,6 +130,7 @@ classes:
           ecs_field: event.outcome
           es_type: keyword
           ecs_note: boolean -> success / failure.
+          stix_native: true
 enums:
   UserSessionAction:
     description: 'What can happen to a `user_session`: the actions a row of it may carry.'

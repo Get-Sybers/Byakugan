@@ -48,6 +48,7 @@ from __future__ import annotations
 import datetime
 import ipaddress
 import json
+import os
 import re
 import uuid
 
@@ -98,38 +99,18 @@ RELATIONSHIP_CLASSES = (RELATIONSHIP_CLASS_DECLARED, RELATIONSHIP_CLASS_DERIVED)
 # one hybrid definition legalizing the car projection's x_car_* top-level
 # properties (toplevel-property-extension) and its extension-defined objects
 # (x-car-thread / x-car-record: new-sco; x-car-inferred-node: new-sdo).
-# EVIDENCE_EXTENSION_VERSION renders from the schema set's one version
-# (semver); bump it with EVIDENCE_EXTENSION_MODIFIED together.
+# Its schema is where it is written: the version, the address, and every property there is. When it
+# changes, raise its version, and EVIDENCE_EXTENSION_MODIFIED with it.
+with open(os.path.join(tree.MODEL, "schema", "extensions", "dxdfir-evidence.schema.json"), encoding="utf-8") as _fh:
+    _EVIDENCE = json.load(_fh)
 EVIDENCE_EXTENSION_ID = f"extension-definition--{uuid.uuid5(DX_NAMESPACE, 'extension-definition|dxdfir-evidence')}"
-EVIDENCE_EXTENSION_VERSION = "8.0.0"
+EVIDENCE_EXTENSION_VERSION: str = _EVIDENCE["version"]
 EVIDENCE_EXTENSION_CREATED = "2026-09-30T00:00:00.000Z"
 EVIDENCE_EXTENSION_MODIFIED = "2026-12-26T00:00:00.000Z"
 EVIDENCE_EXTENSION_NAME = "Byakugan CAR evidence"
-EVIDENCE_EXTENSION_SCHEMA_URL = RELEASE_FILE.format(
-    release="v0.3.0", path="SSOT/model/schema/extensions/dxdfir-evidence.schema.json")
+EVIDENCE_EXTENSION_SCHEMA_URL: str = _EVIDENCE["$id"]
 EVIDENCE_EXTENSION_DOC_URL = RELEASE_PAGE.format(release="v0.3.0", path="SSOT/model/stix/changelog/v8.md")
-# The closed top-level property list — harvested from the EMITTED surface
-# (SSOT/utils/stix_export/stix.py + SSOT/model/stix/{conventions,objects}.yml); the count-and-carry
-# gate tallies any emitted x_car_* name outside this tuple. The content
-# aggregates (x_car_content / hosts / logins / names / paths / ref_count /
-# signers) left the surface with the v6 pure-content-SCO rule.
-EVIDENCE_PROPERTIES = (
-    "x_car_action", "x_car_analytic", "x_car_asserted", "x_car_attachment_ref",
-    "x_car_base_address", "x_car_car_action", "x_car_car_object", "x_car_class",
-    "x_car_clause", "x_car_confidence", "x_car_conflicts",
-    "x_car_content_ref", "x_car_corroborated_by", "x_car_corroborating_refs",
-    "x_car_entity_id", "x_car_event_id", "x_car_fields", "x_car_first_seen",
-    "x_car_identity_key", "x_car_identity_value", "x_car_inferred",
-    "x_car_inferred_end", "x_car_last_seen", "x_car_link_confidence",
-    "x_car_link_refs", "x_car_method",
-    "x_car_native", "x_car_node_id", "x_car_object", "x_car_parent", "x_car_path",
-    "x_car_ppid", "x_car_process_entity_id", "x_car_properties",
-    "x_car_reason", "x_car_response_body_bytes",
-    "x_car_response_status_code", "x_car_roles", "x_car_signature_valid",
-    "x_car_signer", "x_car_source_artefact", "x_car_source_host",
-    "x_car_techniques", "x_car_timestamp", "x_car_title", "x_car_url_ref",
-    "x_car_would_be",
-)
+EVIDENCE_PROPERTIES = tuple(_EVIDENCE["$defs"]["top-level-properties"]["properties"])
 # The evidence extension's extension_type per object it appears on.
 EVIDENCE_EXTENSION_OBJECTS = {"x-car-thread": "new-sco", "x-car-record": "new-sco",
                               "x-car-inferred-node": "new-sdo"}

@@ -36,6 +36,7 @@ classes:
       es_data_stream: logs-car.thread-*
       ecs_category: process
       attack_elements: thread
+      stix_type: x-car-thread
     slot_usage:
       car_action:
         range: ThreadAction
@@ -47,6 +48,7 @@ classes:
         annotations:
           ecs_field: host.hostname
           ecs_also: related.hosts
+          stix_native: true
       src_pid:
         description: The process ID of the process that created the thread.
         examples:
@@ -55,6 +57,8 @@ classes:
         annotations:
           ecs_field: process.pid
           ecs_note: the creating (acting) process — consistent with owning_guid -> process.entity_id.
+          stix_path: x-car-thread:src_pid
+          stix_also: process[owning_guid]:pid
       src_tid:
         description: The thread ID of the thread that created the event.
         examples:
@@ -63,6 +67,7 @@ classes:
         annotations:
           ecs_field: process.thread.id
           ecs_note: the acting thread.
+          stix_path: x-car-thread:src_tid
       tgt_pid:
         description: The process ID of the process in which the new thread runs.
         examples:
@@ -73,6 +78,7 @@ classes:
           es_type: long
           es_rationale: ECS has no target-process block; Elastic keeps Sysmon 8 TargetProcessId outside
             ECS core.
+          stix_path: x-car-thread:tgt_pid
       tgt_tid:
         description: The thread ID of the new thread that was created.
         examples:
@@ -82,6 +88,7 @@ classes:
           es_native: true
           es_type: long
           es_rationale: the new/target thread id has no ECS field (process.thread.id is the acting thread).
+          stix_path: x-car-thread:tgt_tid
       stack_base:
         description: The base address of the thread's stack.
         examples:
@@ -90,6 +97,7 @@ classes:
           es_native: true
           es_type: keyword
           es_rationale: ECS has no stack-address fields; values exceed signed 64-bit, kept as text.
+          stix_path: x-car-thread:stack_base
       stack_limit:
         description: The limit of the thread's stack.
         examples:
@@ -98,6 +106,7 @@ classes:
           es_native: true
           es_type: keyword
           es_rationale: see stack_base.
+          stix_path: x-car-thread:stack_limit
       start_address:
         description: The memory address at which the thread's execution starts.
         examples:
@@ -106,6 +115,7 @@ classes:
           es_native: true
           es_type: keyword
           es_rationale: ECS has no thread start-address field (injection evidence); kept as text.
+          stix_path: x-car-thread:start_address
       user:
         description: The user context in which the source thread was running. May be a local, domain or
           SYSTEM user. Formatted as <DOMAIN>\<USER>. Because threads are allowed to impersonate users,
@@ -116,6 +126,7 @@ classes:
           ecs_field: user.name
           ecs_also: related.user
           ecs_note: the source thread's user context, verbatim (<DOMAIN>\<USER>).
+          stix_path: x-car-thread:creator_user_ref[uid].account_login
       user_stack_base:
         description: The base address of the thread's stack.
         examples:
@@ -124,6 +135,7 @@ classes:
           es_native: true
           es_type: keyword
           es_rationale: see stack_base.
+          stix_path: x-car-thread:user_stack_base
       user_stack_limit:
         description: The limit of the thread's stack.
         examples:
@@ -132,6 +144,7 @@ classes:
           es_native: true
           es_type: keyword
           es_rationale: see stack_base.
+          stix_path: x-car-thread:user_stack_limit
       start_function:
         description: The function at `start_address`.
         examples:
@@ -140,6 +153,7 @@ classes:
           es_native: true
           es_type: keyword
           es_rationale: ECS has no thread start-function field (LoadLibrary etc. is injection evidence).
+          stix_path: x-car-thread:start_function
       start_module:
         description: The module in which `start_address` resides.
         examples:
@@ -148,18 +162,21 @@ classes:
           ecs_field: dll.path
           ecs_note: the library the start address resides in — an ECS dll (a code library referenced by
             the event).
+          stix_path: x-car-thread:start_module_ref.x_car_path
       start_module_name:
         description: The short name of the `start_module`.
         examples:
         - value: ntdll.dll
         annotations:
           ecs_field: dll.name
+          stix_path: x-car-thread:start_module_name
       uid:
         description: The ID of SID of the user who directly or indirectly acted on the thread
         examples:
         - value: S-1-5-18
         annotations:
           ecs_field: user.id
+          stix_path: x-car-thread:creator_user_ref.user_id
 enums:
   ThreadAction:
     description: 'What can happen to a `thread`: the actions a row of it may carry.'

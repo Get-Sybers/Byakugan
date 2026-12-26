@@ -2,7 +2,7 @@
 
 The rules are SSOT/model/relationships/cascade_relationships.yml and relationships.yml. The schema says
 which objects are at the ends of an edge that has a name (rules.yaml), and which of ATT&CK's data elements
-an object is (`attack_elements`). relationship_pages.py makes a page of this, and schema_gen.py the schema
+an object is (`attack_elements`). relationship_pages.py makes a page of this, and stix_schemas.py the schema
 that a STIX relationship is held to.
 """
 
@@ -31,7 +31,7 @@ class Edges:
         self.cascade = model.rules.docs[rule_files.CASCADE]
         self.derived = model.rules.docs[rule_files.RELATIONSHIPS]["derived"]
         # ATT&CK's, as (data element, verb, data element)
-        self.catalogue = {(r["source"], r["relationship"], r["target"]) for r in build_data_model.build_superset()[1]}
+        self.catalogue = build_data_model.attack_relationships()
 
     def in_attack(self, edge: Edge) -> bool:
         """Whether ATT&CK has this relationship between these two things. When it does not, the verb is
