@@ -15,9 +15,10 @@ describe a state that is gone, they say so.
 
 Decisions the owner has made:
 
-- **`SSOT` is the integration branch.** Every restructure pull request targets
-  `SSOT`. `main` is left alone until the restructure is finished, and `SSOT`
-  then replaces it.
+- **`SSOT` became `main` on 26 December**, at the owner's word: a fast-forward to
+  the merge of pull request 177, so both are the same history. It was the
+  integration branch until then, and `main` was left alone. Pull requests target
+  `main` again, and nothing works on `SSOT` any more.
 - **The engine is to be ported to Go.** Python stays for the Elastic loader
   (under `elastic/`) and for the STIX export, the STIX validators, the STIX
   import and the generators (all under `SSOT/utils/`). The owner settled the
@@ -37,8 +38,9 @@ Decisions the owner has made:
 - **Folder names are lowercase** (`SSOT/model`, `SSOT/utils`), and generated
   files do not live under `SSOT/`.
 
-`main` is at `e6ed2b6`: the working product, untouched. `SSOT` is `main` plus
-twelve pull requests:
+The old `main` ended at `e6ed2b6`, the last commit with the Python engine whole.
+The first twelve pull requests after it, which ported the engine (the later ones
+moved the model into the schema, section 5a):
 
 | pull request | what it did |
 | --- | --- |
@@ -162,8 +164,9 @@ their paths, and CI runs and passes on `SSOT` (section 6).
 1. **Change the image** (GoDFIR-toolz), as section 3 says. Its pull request 137
    builds the image from this branch, with the Go command as the entry point;
    the same evidence through both images gives the same files. The image is
-   published by hand after it merges. That must happen before `SSOT` replaces
-   `main`: the published image still starts `python -m byakugan`, which is gone.
+   published by hand after it merges, from the release. The image that is
+   published today still starts `python -m byakugan`. It pins an older commit, so
+   the change of `main` does not touch it.
 2. **Let the STIX import stand alone.** `indicators.py` and `opencti.py` are in
    `SSOT/utils/import/cti_stix/`, but `indicators.py` still imports
    `exchange.config`, `export`, `hits` and `objects`, and `opencti.py` is the
@@ -371,10 +374,13 @@ Things to know:
   (`projection/ecs_types.yml`) is gone: the table the loader and the renderer
   look types up in is generated, and was compared with the hand-written one
   before that was deleted. The build holds one path to one type.
-- **Anamnesis takes the model from here.** It imports
-  `github.com/Get-Sybers/Byakugan/go/carmodel`, a Go module with no
-  dependency that carries the generated `car_model.json`, at the version its
-  `go.mod` pins. Its vendored copy of the model is gone, and so is this
+- **Anamnesis takes the model from here.** It imports the package
+  `github.com/Get-Sybers/Byakugan/go/carmodel`, which gives out the model the engine
+  embeds, at the version of the engine's module that its `go.mod` pins. (It was a
+  module of its own with a second copy of the file, until release 0.3.0: a module
+  has to build from what is published, so none may need another at the same commit.
+  For the same reason `go/anamnesis` prints the rows of a `car.db` and leaves their
+  meaning to the engine.) Its vendored copy of the model is gone, and so is this
   repository's copy of that copy. The shape of a `car.db` (the key, the 12
   header columns, the side table) is in the schema too
   (`SSOT/model/car/car_db.yaml`): the reader here and Anamnesis's store both
@@ -873,12 +879,10 @@ Two changes fixed it:
    locked.
 2. **In Byakugan: the workflow runs for `SSOT`.** Pull request 146 added
    `SSOT` to the pull request and push triggers of `ci.yml`, and to the push
-   trigger of `elastic-e2e.yml`. Remove `SSOT` from those lists when it
-   replaces `main`. `main`'s copy of the workflow names the same tag, so it
-   needs no change.
+   trigger of `elastic-e2e.yml`. It has no use there now that `SSOT` is `main`.
 
 The first real run, on pull request 146, passed all 20 jobs, and the run on
-`SSOT` after the merge passed too. `main` has not run since the fix.
+`SSOT` after the merge passed too.
 
 Most gates can be reproduced locally with the tool versions BalrogsGate pins:
 the must-have file check, every hook over every file (prek 0.5.5), the
@@ -897,15 +901,12 @@ per file. A few more comment lines fail CI.
 `model/` moved to `SSOT/model/` in pull request 147, with every reference
 updated. What is worth knowing afterwards:
 
-- **The published addresses still say `main/model/`.** Every schema `$id`,
-  the two `_GITHUB_RAW` constants, and `EVIDENCE_EXTENSION_SCHEMA_URL` and
-  `EVIDENCE_EXTENSION_DOC_URL` in `byakugan/exchange/objects.py` were left
-  untouched on purpose, and the published extension schema
-  (`schema/extensions/dxdfir-evidence.schema.json`) is byte-identical. These
-  addresses are written into exported STIX bundles and resolve against
-  `main`, where the files still are. When `SSOT` replaces `main` they stop
-  resolving: that needs a contract version bump or a stable address, decided
-  before the swap.
+- **The published addresses name a release now** (contract v8,
+  `SSOT/model/stix/changelog/v8.md`). They named the files on `main`, at the paths
+  they had before the move, and were left so on purpose until `SSOT` became `main`:
+  three of them, which every exported STIX bundle carries, then gave a 404. A file
+  of a release never moves. `tests/test_published_addresses.py` holds each address
+  to its file.
 - **The model's scripts are run as modules**, such as
   `python -m SSOT.utils.generator.build`. `make regen`, `make drift` and
   `make check` hide the commands.
@@ -991,9 +992,6 @@ updated. What is worth knowing afterwards:
 - Are mappings still authored in Go, or moved to data that Go reads?
 - Are Logstash and Beats real targets? Nothing in the repository configures
   either today.
-- What replaces the published addresses at the swap? They name
-  `.../main/model/...` and, for the `dxdfir` extension schema,
-  `.../main/byakugan/exchange/extension/...`.
 - How is a vector changed when a change to a stage is meant? The vectors
   under `go/**/testdata/` were recorded from the Python engine, and nothing
   records them again. A change to the model that moves what a stage returns
@@ -1017,7 +1015,7 @@ make check
 
 `make check` runs every drift check, the Go checks in all three modules and
 the test suite. It needs the development dependencies, LinkML among them
-(`pip install -e '.[dev]'`), and passes with 936 tests.
+(`pip install -e '.[dev]'`), and passes with 1,054 tests.
 
 To reproduce the check the image has to make now, install only the two
 runtime dependencies, then run from outside the checkout with the repository

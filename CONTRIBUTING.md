@@ -251,7 +251,20 @@ with a `version` bump** — the version is hashed into every guid as `_v`:
 
 - Work on a **feature branch**; open a **pull request to `main`**; CI must be
   green. Maintainers merge — open the PR and leave it.
-- Follow **SemVer** for `version` in `pyproject.toml`. The
-  [GoDFIR-toolz](https://github.com/Get-Sybers/GoDFIR-toolz/tree/main/byakugan)
-  image pins this repository by commit (`BYAKUGAN_REF`), so a release is a tag
-  here plus a pin bump there.
+- Follow **SemVer** for `version` in `pyproject.toml`, which is what
+  `byakugan --version` prints.
+
+A release, step by step:
+
+1. In a pull request: raise `version`, give the `[Unreleased]` section of
+   `CHANGELOG.md` its number and date, and run `make regen` (the schemas a STIX
+   bundle is held to name the release). If the schema of a STIX extension changed,
+   its address names this release too (`SSOT/utils/stix_export/exchange/objects.py`):
+   `tests/test_published_addresses.py` compares it with the release it names, in a
+   checkout that has the tags.
+2. A maintainer merges it, and pushes two tags on the merged commit: `vX.Y.Z`, the
+   release, and `go/vX.Y.Z`, by which a Go program requires the engine's module for
+   the package `go/carmodel`.
+3. [GoDFIR-toolz](https://github.com/Get-Sybers/GoDFIR-toolz/tree/main/byakugan)
+   builds the image from the release (`BYAKUGAN_REF`), and Anamnesis raises its
+   requirement.

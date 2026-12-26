@@ -30,14 +30,22 @@ def _texts(value):
         yield from _texts(item)
 
 
-def _in_release(release: str, path: str) -> bool:
-    """Whether the release has the file: this tree, when it is the one this tree becomes, else git."""
-    if release == THIS_RELEASE:
-        return os.path.isfile(os.path.join(_REPO, path))
-    known = subprocess.run(["git", "-C", _REPO, "rev-parse", "-q", "--verify", f"refs/tags/{release}"], capture_output=True, check=False)
-    if known.returncode:
+def _published(release: str, path: str) -> bytes | None:
+    """The file as its release has it, None when it has none. A release without a tag is the one this tree
+    becomes."""
+    def git(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", "-C", _REPO, *args], capture_output=True, check=False)
+
+    if git("rev-parse", "-q", "--verify", f"refs/tags/{release}").returncode == 0:
+        found = git("cat-file", "blob", f"{release}:{path}")
+        return None if found.returncode else found.stdout
+    if release != THIS_RELEASE:
         pytest.skip(f"this checkout does not have the tag {release}")
-    return not subprocess.run(["git", "-C", _REPO, "cat-file", "-e", f"{release}:{path}"], capture_output=True, check=False).returncode
+    file = os.path.join(_REPO, path)
+    if not os.path.isfile(file):
+        return None
+    with open(file, "rb") as fh:
+        return fh.read()
 
 
 @pytest.mark.parametrize("definition", [objects.extension_definition, objects.evidence_extension_definition], ids=["dxdfir", "dxdfir-evidence"])
@@ -48,21 +56,30 @@ def test_an_extension_names_files_of_a_release(definition):
     for address in addresses:
         release, path = _OURS.fullmatch(address).groups()
         assert re.fullmatch(r"v\d+\.\d+\.\d+", release), f"{address} names a branch: a file there moves"
-        assert _in_release(release, path), f"{address}: the release has no such file"
+        assert _published(release, path) is not None, f"{address}: the release has no such file"
 
 
-def test_a_schema_says_its_own_address():
-    """The `$id` of each schema of ours is the address it is published at."""
-    exchange = os.path.join(os.path.dirname(objects.__file__), "extension")
-    found = [os.path.join(folder, name) for top in (exchange, os.path.join(SCHEMA_DIR, "extensions"), os.path.join(SCHEMA_DIR, "wire"))
-             for folder, _, names in os.walk(top) for name in names if name.endswith(".json")]
-    assert len(found) == 5
-    for file in found:
-        with open(file, encoding="utf-8") as fh:
-            release, path = _OURS.fullmatch(json.load(fh)["$id"]).groups()
-        if release == THIS_RELEASE:
-            assert path == os.path.relpath(file, _REPO).replace(os.sep, "/")
-        assert _in_release(release, path)
+def _own_address(file: str) -> tuple[str, str]:
+    with open(file, encoding="utf-8") as fh:
+        return _OURS.fullmatch(json.load(fh)["$id"]).groups()
+
+
+@pytest.mark.parametrize("file", [
+    os.path.join(os.path.dirname(objects.__file__), "extension", "dxdfir-extension.schema.json"),
+    os.path.join(SCHEMA_DIR, "extensions", "dxdfir-evidence.schema.json")], ids=os.path.basename)
+def test_an_extensions_schema_is_the_one_at_its_address(file):
+    """Its `$id` is where it is published. A schema that changes names the next release, with the versions
+    and `modified` of the definition that carries it."""
+    release, path = _own_address(file)
+    with open(file, "rb") as fh:
+        assert fh.read() == _published(release, path), f"{os.path.basename(file)} is not the one {release} has: name the next release"
+
+
+def test_the_schemas_a_bundle_is_held_to_are_this_releases():
+    wire = os.path.join(SCHEMA_DIR, "wire")
+    assert sorted(os.listdir(wire)) == ["bundle.schema.json", "objects.schema.json", "relationship.schema.json"]
+    for name in os.listdir(wire):
+        assert _own_address(os.path.join(wire, name)) == (THIS_RELEASE, f"SSOT/model/schema/wire/{name}")
 
 
 def test_an_indicator_leads_to_its_rule():
