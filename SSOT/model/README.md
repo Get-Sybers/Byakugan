@@ -35,11 +35,12 @@ python -m SSOT.utils.generator.build --check    # fail if one differs, or the sc
 | `go/internal/authoring/identity.json`, `go/internal/ids/namespaces.go`, `go/internal/rules/accounts.json` | the Go engine embeds the [identity registry](#spindle--how-a-row-gets-its-guid) with its samples, the seeds of the namespaces, and the well-known accounts |
 
 A generated file is never edited: `--check` runs in `make drift` and in CI,
-and fails too on a file in the last two folders that nothing generates.
+and fails too on a file in `elastic/elasticsearch/` or `elastic/kibana/` that
+nothing generates.
 
-The layers that are not in the schema yet are still written the older way,
-and are listed below: the superset and the JSON Schemas. Issue 158 tracks
-moving each one. What
+The layers that are not in the schema yet are still written the older way: the
+superset, listed below, and the JSON Schemas of a STIX bundle (`schema/wire/`).
+Issue 158 tracks moving each one. What
 Elasticsearch needs that is not about a column or a field stays in one small
 hand-written file, [`projection/elasticsearch.yml`](projection/README.md).
 
@@ -158,6 +159,30 @@ verb. A mistake reads like this:
 relationships.yml: rule auth_subject_target: target_id is not a field of authentication
 ```
 
+### The artefact classes and the parser profiles
+
+What goes in is the model's first three layers. The first two are lists, written
+by hand:
+
+- [`schema/classes.yml`](schema/classes.yml): the artefact classes. One entry says
+  what a kind of evidence is, whichever parser reads it, which maps read it, and
+  what it shows: each action, how surely, and why. How far that goes is in
+  [`schema/evidence_rules.yml`](schema/evidence_rules.yml).
+- [`schema/profiles.yml`](schema/profiles.yml): the parsers. One entry says what a
+  parser writes, down to each field of the record for one of ours.
+
+The third layer is the maps, which are logic and stay in Go
+(`go/internal/authoring/`).
+
+`schema/layers.yaml` says what an entry is made of: a root of its own, like that of
+the relationship rules. The build holds the lists to it, and checks each name in
+them: an action the object does not have, a map in two classes, or a definition
+ForensicArtifacts does not have is an error. `python -m SSOT.utils.generator.layers`
+then holds them to the maps, and writes a page for each layer:
+[what evidence shows](../../docs/ingest-sources/Artefact-Classes.md),
+[what the parsers write](../../docs/ingest-sources/Parser-Profiles.md) and
+[what the maps make of it](../../docs/ingest-sources/Model-Mapping.md).
+
 ### Where MITRE comes in
 
 The objects, their fields and their descriptions began as MITRE's CAR data
@@ -206,12 +231,19 @@ SSOT/model/
 │   │                                extension) against the pinned ATT&CK catalogue
 │   └── derived.yml                  the DERIVED relationship model: strong identities, 1:1
 │                                    links, reconstruction rules
-└── spindle/
-    ├── spindle.yml                  the row-identity registry: which fields identify a row that
-    │                                comes without an id, each with a sample and its guid (by hand)
-    ├── namespaces.yml               the namespaces every id is made under (by hand)
-    ├── accounts.yml                 the accounts every Windows has, by SID (by hand)
-    └── registry.yaml                the shape of the three (LinkML)
+├── spindle/
+│   ├── spindle.yml                  the row-identity registry: which fields identify a row that
+│   │                                comes without an id, each with a sample and its guid (by hand)
+│   ├── namespaces.yml               the namespaces every id is made under (by hand)
+│   ├── accounts.yml                 the accounts every Windows has, by SID (by hand)
+│   └── registry.yaml                the shape of the three (LinkML)
+└── schema/
+    ├── classes.yml                  the artefact classes, and what each shows (by hand)
+    ├── evidence_rules.yml           how far that goes (by hand)
+    ├── profiles.yml                 the parsers, and what each writes (by hand)
+    ├── layers.yaml                  the shape of the three (LinkML)
+    └── wire/, vendor/,              what a STIX bundle is held to: OASIS's schemas, composed with
+        extensions/, identity/       what Byakugan adds
 ```
 
 ### `relationships/` — the declared + derived relationship model, readable
@@ -272,8 +304,8 @@ the model, makes every guid in it again, and writes what the engine embeds
 `python -m SSOT.utils.generator.spindle`, because the maps are in Go.
 
 [`spindle/namespaces.yml`](spindle/namespaces.yml) has the namespaces that every id
-is made under, of rows and of STIX objects. The engine, the tools and
-`schema/constants.yaml` take them from there. **They never change:** every id that
+is made under, of rows and of STIX objects. The engine and the tools take them
+from there. **They never change:** every id that
 was ever written depends on one.
 
 [`spindle/accounts.yml`](spindle/accounts.yml) has the accounts every Windows has:
@@ -329,3 +361,7 @@ are kept in this tree beside what is generated:
   [`namespaces.yml`](spindle/namespaces.yml) and
   [`accounts.yml`](spindle/accounts.yml), the
   [identity registry](#spindle--how-a-row-gets-its-guid) and what goes with it.
+- [`schema/classes.yml`](schema/classes.yml),
+  [`evidence_rules.yml`](schema/evidence_rules.yml) and
+  [`profiles.yml`](schema/profiles.yml), the
+  [artefact classes and the parser profiles](#the-artefact-classes-and-the-parser-profiles).

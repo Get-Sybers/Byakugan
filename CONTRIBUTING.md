@@ -88,13 +88,14 @@ each directory is):
 | you want to change | edit | then regenerate |
 | --- | --- | --- |
 | an object's field or action, a header column, a column of a relationship, an inferred node or a content node, or where any of them goes in Elasticsearch | the schema: `SSOT/model/car/objects/<object>.yaml`, `SSOT/model/car/header.yaml`, `SSOT/model/relationships/rows.yaml` ([how it is written](SSOT/model/README.md#the-schema)) | `python -m SSOT.utils.generator.build`, then `make regen` (→ the engine's model, the loader's projection, the `elastic/` templates) |
-| a map (the object / action / props / guid of an artefact family), or one of its predicates. Its object, actions and props are the schema's: `gen-ir` refuses any other name, so a new field goes into `SSOT/model/car/objects/` first | `go/internal/authoring/maps_<family>.go`, `go/internal/predicates/predicates_<family>.go` | `make -C go gen-ir` → `python -m SSOT.utils.generator.schema_gen` |
+| a map (the object / action / props / guid of an artefact family), or one of its predicates. Its object, actions and props are the schema's: `gen-ir` refuses any other name, so a new field goes into `SSOT/model/car/objects/` first | `go/internal/authoring/maps_<family>.go`, `go/internal/predicates/predicates_<family>.go` | `make regen` |
 | which file names route to which maps | `irRoutes` / `irEvtxMaps` in `go/internal/authoring/ir_sections.go` (the pipeline reads them back from the IR) | as above |
 | a row identity (the fields a disk-image row's guid is minted from) | `SSOT/model/spindle/spindle.yml` | `make regen` (the build says what is wrong with an entry, and which guid its sample gets) |
 | a relationship rule: what folds, what a row inherits, which rows are linked, an edge's verb | `SSOT/model/relationships/relationships.yml`, `cascade_relationships.yml` beside it | `python -m SSOT.utils.generator.build`, which says what is wrong with a rule, then `make regen` (→ `go/internal/rules/`, and the readable model beside the rules) |
 | the name a row has for a well-known Windows account, or a way a source writes it | `SSOT/model/spindle/accounts.yml` | as above |
 | what a rule may say, or the list of verbs | `SSOT/model/relationships/rules.yaml`, `vocabulary.yaml` beside it | as above |
-| the Artefact Class / Parser Profile seeds | `SSOT/model/schema/classes-seed.yaml`, `SSOT/model/schema/profiles-seed.yaml` | `python -m SSOT.utils.generator.schema_gen` |
+| what a kind of evidence is, what it shows and how surely, or how far that goes | `SSOT/model/schema/classes.yml`, `evidence_rules.yml` beside it | `python -m SSOT.utils.generator.build --check`, which says what is wrong with an entry, then `python -m SSOT.utils.generator.layers` (→ `docs/ingest-sources/`) |
+| what a parser writes: its versions, its home, the fields of its record | `SSOT/model/schema/profiles.yml` | as above |
 | a source's provenance (tool, parser, URL, what it is derived from) | `DERIVATIONS` in `SSOT/utils/generator/sources_model.py` | nothing — the manifests are built from the maps on demand (every build writes its `sources.yaml`; `python -m SSOT.utils.generator.gen_sources --out DIR` exports the set for reading) |
 | what Elasticsearch needs that is not about a column or a field: the constants on every document, the templates' settings | `SSOT/model/projection/elasticsearch.yml` (hand-written) | `python -m SSOT.utils.generator.build` (→ the loader's projection, `elastic/elasticsearch/`, `elastic/kibana/`) |
 | the CAR → STIX projection | `SSOT/model/stix/*.yml` (hand-authored) | `python SSOT/utils/stix_validator/validate.py` |
@@ -104,9 +105,8 @@ Generated — never hand-edited, always committed: `go/internal/ir/ir.json`,
 `go/internal/rules/*.json`, `SSOT/model/superset/`,
 `SSOT/model/relationships/declared.yml` and `derived.yml`,
 `go/internal/authoring/identity.json`, `go/internal/ids/namespaces.go`,
-`SSOT/model/schema/{classes,mappings,profiles,vocab,wire}/`,
-`SSOT/model/schema/conformance.json`, `SSOT/model/schema/constants.yaml`,
-`elastic/elasticsearch/` and `elastic/kibana/`.
+`SSOT/model/schema/wire/`, `docs/ingest-sources/`, `elastic/elasticsearch/` and
+`elastic/kibana/`.
 
 ## Dependencies
 
@@ -145,8 +145,9 @@ make regen                                          # regenerate every generated
 make -C go build test                               # build the parse engine + go vet/test
 make -C go gen-ir                                   # re-serialise ir.json after a map / route / identity change, and rebuild
 python -m SSOT.utils.generator.gen_sources --out DIR            # export the source manifests the maps imply (a reading copy; nothing is committed)
-python -m SSOT.utils.generator.schema_gen                       # regenerate SSOT/model/schema/{classes,mappings,profiles,vocab,wire}
-python -m SSOT.utils.generator.snapshots                            # regenerate SSOT/model/{car,superset,relationships,spindle}
+python -m SSOT.utils.generator.layers                           # regenerate docs/ingest-sources/
+python -m SSOT.utils.generator.schema_gen                       # regenerate SSOT/model/schema/wire/
+python -m SSOT.utils.generator.snapshots                        # regenerate the readable parts of SSOT/model/{superset,relationships}
 pytest -q                                           # the suite (the CAR map tests drive the Go engine)
 ```
 
@@ -223,13 +224,13 @@ of its own; the container is GoDFIR-toolz's `get-sybers/byakugan`.
    SSOT.utils.generator.spindle` refuses a Plaso leaf without an entry and a timed
    identity on an untimed leaf.
 4. Add the source's provenance (`DERIVATIONS` in `SSOT/utils/generator/sources_model.py`)
-   and, for a new artefact class, its seed rows in
-   `SSOT/model/schema/classes-seed.yaml` / `profiles-seed.yaml`.
+   and name the map in the artefact class it reads, in
+   `SSOT/model/schema/classes.yml`: a new kind of evidence is a new class there, and
+   a new parser a new entry in `profiles.yml`. `python -m SSOT.utils.generator.layers`
+   refuses a map that no class has.
 5. Regenerate and commit the outputs: `make regen`. It runs the schema's build,
-   `make -C go gen-ir`, `python -m SSOT.utils.generator.snapshots` and
-   `python -m SSOT.utils.generator.schema_gen`, in that order —
-   `schema_gen` reads the `SSOT/model/` snapshots `snapshots.py` writes — and then
-   every drift gate.
+   `make -C go gen-ir` and what reads the maps, in that order, and then every
+   drift gate.
 6. Add a test under `tests/` (the map tests drive the engine through
    `tests/go_engine.py`); run `make check`.
 

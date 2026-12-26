@@ -188,7 +188,7 @@ Built as the design doc describes, in the repository's own layout:
 
 | the design doc's | here |
 | --- | --- |
-| `schema/*.yaml`, one file per module | `SSOT/model/byakugan.yaml` (the root), `car/header.yaml`, `car/objects/<object>.yaml`, `relationships/rows.yaml`, `relationships/lookup.yaml`; and `relationships/rules.yaml` and `spindle/registry.yaml`, the shapes of the rule files and of the identity registry |
+| `schema/*.yaml`, one file per module | `SSOT/model/byakugan.yaml` (the root), `car/header.yaml`, `car/objects/<object>.yaml`, `relationships/rows.yaml`, `relationships/lookup.yaml`; and `relationships/rules.yaml`, `spindle/registry.yaml` and `schema/layers.yaml`, the shapes of the rule files, of the identity registry and of the lists of the first two layers |
 | `manual/es/`, what the schema cannot say about a target | `SSOT/model/projection/elasticsearch.yml` |
 | `fixtures/valid`, `fixtures/invalid` | `SSOT/fixtures/` |
 | `tools/build.py` | `SSOT/utils/generator/build.py` (`python -m SSOT.utils.generator.build`, `--check`) |
@@ -326,6 +326,26 @@ Things to know:
   words for how sure an edge is. They are in `relationships/rows.yaml` now. Before a
   hand-written check goes, break a row in each way it finds, and see that the
   generated one finds it too.
+- **The canvas's first three layers are two lists, the maps and three pages.**
+  `schema/classes.yml` has the artefact classes with what each shows, and
+  `schema/profiles.yml` the parsers; `layers.yaml` is their shape. They were three
+  "seed" files, and 110 YAML files were generated from them and the maps, which
+  nothing but their own checks read. Those are three pages under
+  `docs/ingest-sources/` now (`layers.py`). What the pages say was compared with
+  the 110 files, entry by entry. All 124 rows of the classes are the same. The rest
+  of the differences were faults of the old generator: it called the action of two
+  maps open, because it took the `upper` of `map_value` for a fallback; in 14
+  profiles it listed 37 names that are Byakugan's own, not the parser's; and it
+  missed what a map reads only for the time or the guid of a row, or only keeps. A
+  new check found a fault in the lists too: a rule was for the time `bounded|none`,
+  as one word. CI skips the Python job for a change to `docs/` alone, so `ci.yml`
+  has a job that runs it for these pages.
+- **What a source's parser is, is still in Python.** `DERIVATIONS`
+  (`sources_model.py`) has each parser's home, developer and evidence, which every
+  tree's `sources.yaml` says. `profiles.yml` has some of the same facts, and the two
+  disagree on the home of `ese_dump` and `prefetch_dump`. Four parsers of ours that
+  a map reads have no profile: `gorb`, `goappcompat`, `goamcache` and `gole`. The
+  table belongs in `profiles.yml`.
 - **The fixtures go into a real Elasticsearch** (`scripts/e2e_elastic.py`, step
   F), which takes every valid one, and each stream's mapping there is compared
   with the schema, field for field.
@@ -363,7 +383,7 @@ What must not change for anyone running Byakugan:
 - The materialised tree: `car_<object>.jsonl`, `car_relationships.jsonl`,
   `car_inferred.jsonl`, byte for byte.
 - Every minted identifier (`ids.py`, `spindle.py`, the five uuid5 namespaces
-  in `SSOT/model/schema/constants.yaml`). These are wire format.
+  in `SSOT/model/spindle/namespaces.yml`). These are wire format.
 
 The order, one pipeline stage at a time, each proven identical to the Python
 it replaces before that Python is deleted:
@@ -903,10 +923,10 @@ updated. What is worth knowing afterwards:
   the rows by hand with bare fuids as guids. Joining on `native.fuid` would
   fix it; it is a rule change, not part of the port, and both engines agree
   on today's behaviour.
-- **Truth still flows from code into the schema in places.** `constants.yaml`
-  takes the extension ids from `objects.py`, the `x_car_*` list is collected by a
-  regex over `stix.py`, and the mapping files are generated from about 4,400 lines
-  of Go tables. LinkML needs the arrow reversed, one layer at a time.
+- **Truth still flows from code into the schema in one place.** The `x_car_*` list
+  and the types of a bundle, in `SSOT/model/schema/wire/`, are collected by regular
+  expressions over `stix.py`. LinkML needs the arrow reversed; that is the STIX
+  layer.
 - **The plan's STIX emitter does not fit yet.** It makes one custom object
   per class with the `stix2` library. Byakugan maps one row to several
   standard objects and does not use `stix2`. The STIX homes in

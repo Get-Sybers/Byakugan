@@ -1,13 +1,11 @@
-"""Phase-1 foundations (epic &1 #130): SSOT/model/schema skeleton + the
-count-and-carry core. The conform CLI's own rules are the gate; these tests
-run them in-process and pin the cross-engine agreements."""
+"""The schemas of a STIX bundle (SSOT/model/schema/): the rules that hold them
+(SSOT/utils/generator/conform.py), the vendored OASIS files, and the ids that
+are published. The lists in the same folder have tests/test_layers.py."""
 
 import json
 import os
 import subprocess
 import sys
-
-import yaml
 
 from SSOT.utils.generator import conform
 
@@ -26,45 +24,17 @@ def test_conform_strict_cli_green():
     assert "0 findings" in out.stdout
 
 
-def test_constants_regenerate_byte_identical():
-    committed = open(os.path.join(conform.SCHEMA_DIR, "constants.yaml"), encoding="utf-8").read()
-    assert committed == conform.render_constants()
+def test_a_finding_leaves_out_an_empty_path():
+    found = conform.Finding(object_id="o", rule="r", message="m", path="p")
+    assert found.as_dict() == {"object_id": "o", "rule": "r", "message": "m", "path": "p"}
+    assert conform.Finding(object_id="o", rule="r", message="m").as_dict() == {"object_id": "o", "rule": "r", "message": "m"}
 
 
-def test_envelope_and_defs_shapes():
-    env = json.load(open(os.path.join(conform.SCHEMA_DIR, "envelope.schema.json")))
-    assert env["$schema"] == "https://json-schema.org/draft/2020-12/schema"
-    assert set(env["required"]) == {"schema_version", "source"}
-    defs = json.load(open(os.path.join(conform.SCHEMA_DIR, "defs.schema.json")))
-    for name in ("semver", "stix-id", "timestamp", "evidence-tier", "time-semantics",
-                 "absence", "external-reference", "finding"):
-        assert name in defs["$defs"], name
-    assert defs["$defs"]["evidence-tier"]["enum"] == ["definitive", "heuristic", "inferred"]
-    assert defs["$defs"]["time-semantics"]["enum"] == ["event-time", "bounded", "none"]
-    # external-reference carries the coverage qualifier
-    cov = defs["$defs"]["external-reference"]["properties"]["coverage"]
-    assert cov["enum"] == ["leaf", "container", "none"]
-
-
-def test_finding_shape_matches_defs_and_go():
-    """The Python Finding, the Go mirror and defs.schema.json agree."""
-    defs = json.load(open(os.path.join(conform.SCHEMA_DIR, "defs.schema.json")))
-    schema_fields = set(defs["$defs"]["finding"]["properties"])
-    py = conform.Finding(object_id="o", rule="r", message="m", path="p").as_dict()
-    assert set(py) == schema_fields == {"object_id", "rule", "message", "path"}
-    assert set(defs["$defs"]["finding"]["required"]) == {"object_id", "rule", "message"}
-    # the Go mirror's wire tags (kept in step by its own test; pinned here too)
-    go_src = open(os.path.join(_ROOT, "go", "internal", "conform", "conform.go")).read()
-    for tag in ('json:"object_id"', 'json:"rule"', 'json:"message"', 'json:"path,omitempty"'):
-        assert tag in go_src, tag
-
-
-def test_constants_yaml_values():
-    doc = yaml.safe_load(open(os.path.join(conform.SCHEMA_DIR, "constants.yaml")))
-    from SSOT.utils.stix_export.exchange.objects import EVIDENCE_EXTENSION_ID, EVIDENCE_EXTENSION_VERSION, EXTENSION_ID
-    assert doc["schema_version"] == EVIDENCE_EXTENSION_VERSION
-    assert doc["extensions"]["dxdfir"] == EXTENSION_ID
-    assert doc["extensions"]["dxdfir-evidence"] == EVIDENCE_EXTENSION_ID
+def test_the_ids_of_the_extensions_never_change():
+    """They are published: a bundle of any version names its extension by one."""
+    from SSOT.utils.stix_export.exchange.objects import EVIDENCE_EXTENSION_ID, EXTENSION_ID
+    assert EXTENSION_ID == "extension-definition--0a37fc5b-cf2b-5ae9-84aa-933110a32190"
+    assert EVIDENCE_EXTENSION_ID == "extension-definition--b8c68e7b-701a-5c99-897d-a1c674311493"
 
 
 def test_vendored_oasis_untouched_shape():
@@ -81,62 +51,21 @@ def test_vendored_oasis_untouched_shape():
     assert "9af1db41b7b86c06324f899649ae83480134f66e" in vendor
 
 
-# --------------------------------------------------------------------------- #
-# phase 2 (#131): the Artefact Class layer
-# --------------------------------------------------------------------------- #
-def test_classes_regenerate_byte_identical():
-    from SSOT.utils.generator import schema_gen
-    assert schema_gen.check() == []
-
-
-def test_every_ir_lane_is_assigned_and_classes_cover_it():
-    from SSOT.utils.generator import schema_gen
-    closure = schema_gen.ir_closure()["closure"]
-    seed = yaml.safe_load(open(schema_gen.SEED_PATH))
-    lanes = [l for spec in seed["families"].values() for l in (spec.get("lanes") or [])]
-    assert len(lanes) == len(set(lanes))            # no double assignment
-    plain = {l for l in lanes if "/" not in l}
-    parents = {l.split("/")[0] for l in lanes if "/" in l}
-    assert {k for k in closure if "/" not in k} <= plain | parents
-
-
-def test_class_rows_carry_overlay_semantics():
-    """The overlay refines the scaffold: prefetch has BOTH the ir pair and the
-    matched row; evtx's 4625 row merged the ir closure with its five sources."""
-    import glob
-    docs = {os.path.basename(f)[:-5]: yaml.safe_load(open(f))
-            for f in glob.glob(os.path.join(conform.SCHEMA_DIR, "classes", "*.yaml"))}
-    pre = {(r["object"], r["action"]): r for r in docs["prefetch"]["evidences"]}
-    assert ("process", "create") in pre and ("process", "execute") in pre
-    assert pre[("process", "execute")]["evidence"] == "heuristic"
-    evtx = [r for r in docs["evtx"]["evidences"]
-            if r.get("when") == "Security 4625"]
-    assert evtx and "byakugan:ir.json" in evtx[0]["sources"] and len(evtx[0]["sources"]) >= 4
-    # held families emit no class (admission rule)
-    assert "scheduled-tasks" not in docs and "journal" not in docs
-
-
-def test_vocab_file_matches_car_model():
-    from SSOT.utils.generator import schema_gen
-    vocab = json.load(open(schema_gen.VOCAB_PATH))
-    legal = schema_gen._legal_actions()  # noqa: SLF001
-    assert vocab["$defs"]["object"]["enum"] == sorted(legal)
-    for o, acts in legal.items():
-        assert vocab["$defs"][f"{o}-actions"]["enum"] == acts
-
-
-# --------------------------------------------------------------------------- #
-# phase 3 (#132): the Identity layer
-# --------------------------------------------------------------------------- #
-def test_object_id_scopes_match_constants():
-    from SSOT.utils.generator import conform as c
-    assert [f.as_dict() for f in c._RULES["identity-object-ids"]()] == []
-
-
-def test_layer_registries_ride_the_one_schema_version():
-    """schema-version-lockstep covers the hand-authored identity scope table: a
-    version bump cannot strand it."""
-    from SSOT.utils.generator import conform as c
-    from SSOT.utils.stix_export.exchange.objects import EVIDENCE_EXTENSION_VERSION
-    doc = yaml.safe_load(open(os.path.join(c.SCHEMA_DIR, "identity", "object-ids.yaml")))
-    assert str(doc["schema_version"]) == EVIDENCE_EXTENSION_VERSION
+def test_an_id_scope_under_no_namespace_is_found(tmp_path, monkeypatch):
+    """identity/object-ids.yaml says under which namespace each kind of object id
+    is made: one of the model's, or the one made for a case."""
+    import shutil
+    assert list(conform._RULES["identity-object-ids"]()) == []     # noqa: SLF001
+    assert list(conform._RULES["schema-version-lockstep"]()) == []     # noqa: SLF001
+    fake = tmp_path / "schema"
+    shutil.copytree(conform.SCHEMA_DIR, fake)
+    path = fake / "identity" / "object-ids.yaml"
+    text = path.read_text(encoding="utf-8")
+    assert text.count("    namespace: CATALOGUE_NS\n") == 1 and text.count('schema_version: "7.0.0"') == 1
+    path.write_text(text.replace("    namespace: CATALOGUE_NS\n", "    namespace: OTHER_NS\n")
+                    .replace('schema_version: "7.0.0"', 'schema_version: "6.0.0"'), encoding="utf-8")
+    monkeypatch.setattr(conform, "SCHEMA_DIR", str(fake))
+    assert [f.path for f in conform._RULES["identity-object-ids"]()] == ["scopes.catalogue.namespace"]     # noqa: SLF001
+    # one version for the evidence extension, its schema and these scopes
+    assert [f.object_id for f in conform._RULES["schema-version-lockstep"]()] == [     # noqa: SLF001
+        "SSOT/model/schema/identity/object-ids.yaml"]

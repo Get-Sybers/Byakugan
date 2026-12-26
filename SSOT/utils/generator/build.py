@@ -35,7 +35,8 @@ uses of the two:
                                                     one of the last two folders holds a file
                                                     that is not generated, or if the schema
                                                     breaks one of its own rules, or if
-                                                    the rules or the identities do
+                                                    the rules, the identities or the lists
+                                                    of the first two layers do
 
 A generated file is never edited: `--check` runs in `make drift` and in CI.
 A target's own hints are annotations with that target's prefix (`ecs_`,
@@ -57,7 +58,7 @@ import sys
 import yaml
 from linkml_runtime.utils.schemaview import SchemaView
 
-from SSOT.utils.generator import elastic_templates, identity_files, kibana_space, row_types, rule_files
+from SSOT.utils.generator import elastic_templates, identity_files, kibana_space, layer_files, row_types, rule_files
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 SCHEMA = os.path.join(ROOT, "SSOT", "model", "byakugan.yaml")
@@ -158,6 +159,7 @@ class Model:
         self.header = list(self.view.get_class(HEADER_CLASS).attributes)
         self.rules = rule_files.Rules(os.path.dirname(path))
         self.identity = identity_files.Identity(os.path.dirname(path))
+        self.lists = layer_files.Lists(os.path.dirname(path))
         self.objects = {}
         for cname, cls in self.view.all_classes().items():
             name = _annotations(cls).get("car_object")
@@ -414,7 +416,8 @@ def problems(model: Model) -> list[str]:
         if len(types) > 1:
             said = "; ".join(f"{t} ({', '.join(sorted(where))})" for t, where in sorted(types.items()))
             found.append(f"{path}: one field in Elasticsearch has one type, and this one is given several: {said}")
-    return found + rule_files.problems(model.rules, model) + identity_files.problems(model.identity, model, ROOT)
+    return [*found, *rule_files.problems(model.rules, model), *identity_files.problems(model.identity, model, ROOT),
+            *layer_files.problems(model.lists, model)]
 
 
 def _range(slot) -> str:

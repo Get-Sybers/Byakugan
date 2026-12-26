@@ -14,17 +14,14 @@ order: `files()`, which SSOT/utils/generator/build.py writes with everything els
 
 from __future__ import annotations
 
-import functools
 import json
 import os
 import re
 
 import yaml
-from linkml.validator import Validator
-from linkml.validator.plugins import JsonschemaValidationPlugin
 from linkml_runtime.utils.schemaview import SchemaView
 
-from SSOT.utils.generator.go_inputs import odd_keys
+from SSOT.utils.generator import shapes
 
 RELATIONSHIPS, CASCADE = "relationships.yml", "cascade_relationships.yml"
 # each file, the class of rules.yaml it is one of, and the copy the engine embeds
@@ -33,11 +30,6 @@ FILES = {RELATIONSHIPS: ("RelationshipRules", os.path.join("go", "internal", "ru
 NATIVE = "native."
 # what an event has for the engine to link it by, besides its columns and what a car.db's header has
 ENGINE_KEYS = {"owning_guid_native"}
-
-
-@functools.lru_cache(maxsize=None)
-def _validator(schema: str) -> Validator:
-    return Validator(schema, validation_plugins=[JsonschemaValidationPlugin(closed=True)])
 
 
 class Rules:
@@ -63,9 +55,7 @@ def files(rules: Rules) -> dict[str, str]:
 def problems(rules: Rules, model) -> list[str]:
     """Everything that is wrong with the two files, over the model (build.Model)."""
     schema = os.path.join(rules.folder, "rules.yaml")
-    found = [problem for name, doc in rules.docs.items() for problem in odd_keys(doc, name)]
-    found = found or [f"{name}: {result.message}" for name, (cname, _) in FILES.items()
-                      for result in _validator(schema).validate(rules.docs[name], cname).results]
+    found = shapes.problems(schema, rules.docs, {name: cname for name, (cname, _) in FILES.items()})
     if found:
         return found                  # a file of another shape cannot be read any further
     names = _Names(model)

@@ -331,6 +331,16 @@ All notable changes are documented here, following
   a node's id), and that an edge is `definitive`, `heuristic` or `inferred`. Removed:
   `SSOT/model/schema/wire/row.schema.json`, and the variable `BYAKUGAN_SCHEMA_DIR`,
   which nothing set.
+- What evidence is and what a parser writes are two lists now,
+  `SSOT/model/schema/classes.yml` and `profiles.yml`, held to the schema
+  (`layers.yaml` beside them). A map that no class has, an action an object does not
+  have, or a ForensicArtifacts definition that does not exist is an error. With the
+  maps they give three pages in `docs/ingest-sources/`: what each kind of evidence
+  shows, what each parser writes, and what the maps make of it. The rules on how far
+  evidence goes are in `evidence_rules.yml`. Removed: the 110 generated files in
+  `SSOT/model/schema/{classes,profiles,mappings}/`, the five JSON Schemas and the
+  vocabulary that described them, `constants.yaml`, `conformance.json`, and the Go
+  package `go/internal/conform`, which nothing used.
 - The names of the accounts every Windows has are written in one file,
   `SSOT/model/spindle/accounts.yml`. The engine had them in Go, and three of them
   again in the relationship rules. Nothing it writes changes. The shared Go module
