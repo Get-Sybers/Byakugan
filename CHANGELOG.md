@@ -10,6 +10,10 @@ Nothing that a program reads has changed.
 
 ### Added
 
+- **The practices of the [OpenSSF](https://openssf.org/).** Its Scorecard runs every
+  week and shows what it finds under *Security, Code scanning*. `SECURITY.md` says by
+  when a report is answered, and GitHub's form for a private report is switched on. The
+  scan reads a clone, because GitHub's archive of this repository leaves out `.github/`.
 - **The schema has layers**, the seven of the model canvas (`SSOT/model/layers.yaml`).
   Each file of the model is in one of them, and the build fails for one that is in none,
   and for a class that refers to a layer it may not: the rows know nothing of the parsers.
