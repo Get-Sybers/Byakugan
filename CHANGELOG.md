@@ -12,6 +12,9 @@ All notable changes are documented here, following
   been out for three days. Dependabot looks for one every day. A skipped gate passes
   only where the plan said that it is not needed. The Python tests have the tags, so
   the test of the published addresses holds each schema to its release.
+- **CI makes the release.** Merging a pull request that gives the changelog a new
+  version is all it takes: once `main` has passed, CI makes the tag `vX.Y.Z`, the
+  GitHub release and the tag `go/vX.Y.Z` of the Go module.
 
 ## [0.3.0] - 2026-12-26
 
