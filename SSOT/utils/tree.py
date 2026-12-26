@@ -315,7 +315,8 @@ def as_written(form: dict, value) -> str | None:
     text = str(value).strip()
     if "words" in form:
         return form["words"].get(text.lower())
-    text = text.strip(form.get("around", ""))
+    while (bare := text.strip(form.get("around", "")).strip()) != text:
+        text = bare                     # `. exe`: the space is at the start once the dot is gone
     if "letters" in form:
         text = text.lower() if form["letters"] == "lower" else text.upper()
     text = text.replace("-", form.get("dash", "-"))

@@ -2,6 +2,7 @@ package pyjson
 
 import (
 	"os"
+	"strings"
 	"testing"
 )
 
@@ -132,9 +133,16 @@ func TestDecodeErrors(t *testing.T) {
 	for _, bad := range []string{
 		"", "{", "[1,]", "{\"a\":1,}", "01", "1.", ".5", "+1", "'x'",
 		"\"\x01\"", "nul", "tru", "[1 2]", "{\"a\" 1}", "1 2", "--1", "1e",
+		"\"a\xff\"", "\"\xc3\"", "\"\xed\xa0\"", // bytes that are not UTF-8, which Python refuses as well
+		strings.Repeat("7", MaxDigits+1), "-" + strings.Repeat("7", MaxDigits+1),
 	} {
 		if _, err := DecodeString(bad); err == nil {
-			t.Errorf("Decode(%q): expected error, got none", bad)
+			t.Errorf("Decode(%.40q): expected error, got none", bad)
+		}
+	}
+	for _, good := range []string{strings.Repeat("7", MaxDigits), "-" + strings.Repeat("7", MaxDigits), "\"\xed\xa0\x80\""} {
+		if _, err := DecodeString(good); err != nil {
+			t.Errorf("Decode(%.40q): %v", good, err)
 		}
 	}
 }

@@ -9,7 +9,6 @@
 package adapt
 
 import (
-	"fmt"
 	"math/big"
 	"regexp"
 	"strings"
@@ -172,37 +171,21 @@ func winevtEidEq(v pyjson.Value, e int64) bool {
 // evtx maps consume. (nil, nil) means "no CAR-relevant layout for this
 // (channel, EventId)" — the caller leaves the row raw.
 //
-// An error is returned only where the Python adapter would raise (a non-string
-// xml_string hits re.search's TypeError): a loud failure beats a silent
-// divergence.
-func Winevt(wrapped *pyjson.Object) (*pyjson.Object, error) {
-	var rec *pyjson.Object
+// A part of the row that is not what it should be, such as an xml_string that is
+// no text, is as good as none.
+func Winevt(wrapped *pyjson.Object) *pyjson.Object {
+	rec := pyjson.NewObject()
 	if wrapped != nil {
 		raw, _ := wrapped.Get("Record")
-		if record.Truthy(raw) { // `wrapped.get("Record") or {}`
-			o, ok := raw.(*pyjson.Object)
-			if !ok {
-				return nil, fmt.Errorf("winevt: Record is not a JSON object")
-			}
+		if o, ok := raw.(*pyjson.Object); ok {
 			rec = o
 		}
-	}
-	if rec == nil {
-		rec = pyjson.NewObject()
 	}
 	get := func(k string) pyjson.Value { v, _ := rec.Get(k); return v }
 
 	eid := get("event_identifier")
 
-	xmlv := get("xml_string")
-	xml := ""
-	if record.Truthy(xmlv) { // `rec.get("xml_string") or ""`
-		s, ok := xmlv.(string)
-		if !ok {
-			return nil, fmt.Errorf("winevt: xml_string is not a string")
-		}
-		xml = s
-	}
+	xml, _ := get("xml_string").(string)
 	channel := ""
 	if m := channelRe.FindStringSubmatch(xml); m != nil {
 		channel = m[1]
@@ -214,7 +197,7 @@ func Winevt(wrapped *pyjson.Object) (*pyjson.Object, error) {
 	}
 	rule := winevtRuleFor(channel, record.PyStr(sourceV), eid)
 	if rule == nil {
-		return nil, nil
+		return nil
 	}
 
 	var strs []pyjson.Value
@@ -293,5 +276,5 @@ func Winevt(wrapped *pyjson.Object) (*pyjson.Object, error) {
 	out.Set("Payload", payload)
 	out.Set("SourceFile", get("display_name"))
 	out.Set("MapDescription", nil)
-	return out, nil
+	return out
 }

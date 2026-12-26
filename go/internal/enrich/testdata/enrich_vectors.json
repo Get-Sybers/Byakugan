@@ -3411,9 +3411,7 @@
     "{\"car_object\": \"user_session\", \"car_action\": \"login\", \"source_host\": NaN, \"guid\": \"S1\", \"_native\": {}, \"login_id\": \"0x1\"}",
     "{\"car_object\": \"user_session\", \"car_action\": \"logout\", \"source_host\": NaN, \"guid\": \"S2\", \"_native\": {}, \"login_id\": \"0x1\"}"
    ]
-  }
- ],
- "error_cases": [
+  },
   {
    "name": "an owning pid that is infinite",
    "events": [
@@ -3426,7 +3424,9 @@
      "owning_pid": Infinity
     }
    ],
-   "raises": "OverflowError"
+   "enriched": [
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"F1\", \"_native\": {}, \"owning_pid\": Infinity}"
+   ]
   },
   {
    "name": "a pid that is infinite",
@@ -3441,8 +3441,79 @@
      "timestamp": "2024-05-01T10:00:00Z"
     }
    ],
-   "raises": "OverflowError"
+   "enriched": [
+    "{\"car_object\": \"process\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"P1\", \"_native\": {}, \"pid\": -Infinity, \"timestamp\": \"2024-05-01T10:00:00Z\"}"
+   ]
   },
+  {
+   "name": "dns answers that are true",
+   "events": [
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "D1",
+     "_native": {
+      "answers": true
+     },
+     "source_artefact": "zeek_dns",
+     "fqdn": "x.example"
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"D1\", \"_native\": {\"answers\": true}, \"source_artefact\": \"zeek_dns\", \"fqdn\": \"x.example\"}"
+   ]
+  },
+  {
+   "name": "dns answers that cannot be iterated",
+   "events": [
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "D1",
+     "_native": {
+      "answers": 5
+     },
+     "source_artefact": "zeek_dns",
+     "fqdn": "x.example"
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"D1\", \"_native\": {\"answers\": 5}, \"source_artefact\": \"zeek_dns\", \"fqdn\": \"x.example\"}"
+   ]
+  },
+  {
+   "name": "a certificate chain that cannot be iterated",
+   "events": [
+    {
+     "car_object": "file",
+     "car_action": "create",
+     "source_host": "H",
+     "guid": "FP1",
+     "_native": {
+      "certificate.subject": "CN=x"
+     },
+     "source_artefact": "zeek_x509"
+    },
+    {
+     "car_object": "flow",
+     "car_action": "flow",
+     "source_host": "H",
+     "guid": "C1",
+     "_native": {
+      "cert_chain_fps": 7
+     },
+     "application_protocol": "tls"
+    }
+   ],
+   "enriched": [
+    "{\"car_object\": \"file\", \"car_action\": \"create\", \"source_host\": \"H\", \"guid\": \"FP1\", \"_native\": {\"certificate.subject\": \"CN=x\"}, \"source_artefact\": \"zeek_x509\"}",
+    "{\"car_object\": \"flow\", \"car_action\": \"flow\", \"source_host\": \"H\", \"guid\": \"C1\", \"_native\": {\"cert_chain_fps\": 7}, \"application_protocol\": \"tls\"}"
+   ]
+  }
+ ],
+ "error_cases": [
   {
    "name": "a native record that is null, on a file whose path a process ran",
    "events": [
@@ -3485,23 +3556,6 @@
      "guid": "O1",
      "_native": {},
      "login_id": "0x1"
-    }
-   ],
-   "raises": "TypeError"
-  },
-  {
-   "name": "dns answers that are true",
-   "events": [
-    {
-     "car_object": "flow",
-     "car_action": "flow",
-     "source_host": "H",
-     "guid": "D1",
-     "_native": {
-      "answers": true
-     },
-     "source_artefact": "zeek_dns",
-     "fqdn": "x.example"
     }
    ],
    "raises": "TypeError"
@@ -3587,49 +3641,6 @@
     }
    ],
    "raises": "AttributeError"
-  },
-  {
-   "name": "dns answers that cannot be iterated",
-   "events": [
-    {
-     "car_object": "flow",
-     "car_action": "flow",
-     "source_host": "H",
-     "guid": "D1",
-     "_native": {
-      "answers": 5
-     },
-     "source_artefact": "zeek_dns",
-     "fqdn": "x.example"
-    }
-   ],
-   "raises": "TypeError"
-  },
-  {
-   "name": "a certificate chain that cannot be iterated",
-   "events": [
-    {
-     "car_object": "file",
-     "car_action": "create",
-     "source_host": "H",
-     "guid": "FP1",
-     "_native": {
-      "certificate.subject": "CN=x"
-     },
-     "source_artefact": "zeek_x509"
-    },
-    {
-     "car_object": "flow",
-     "car_action": "flow",
-     "source_host": "H",
-     "guid": "C1",
-     "_native": {
-      "cert_chain_fps": 7
-     },
-     "application_protocol": "tls"
-    }
-   ],
-   "raises": "TypeError"
   },
   {
    "name": "a logout whose native record is null",

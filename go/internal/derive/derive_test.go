@@ -122,7 +122,7 @@ func TestDeriveVectors(t *testing.T) {
 
 func TestDeriveRefusesWhatThePythonPassRefuses(t *testing.T) {
 	cases := objects(get(vectors(t), "error_cases"))
-	if len(cases) < 10 {
+	if len(cases) < 9 {
 		t.Fatalf("suspiciously few error vectors: %d", len(cases))
 	}
 	for _, c := range cases {

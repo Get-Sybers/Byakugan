@@ -5,15 +5,8 @@
 // {SourceImage, RecordId, Parser, Record, Timestamp} shape the l2t CAR maps
 // consume.
 //
-// RecordId is the record's 1-based PHYSICAL line in the container: blank and
-// unparseable lines are skipped but still counted, so a later fix that makes a
-// bad line parse never renumbers its neighbours.
-//
-// The reader here is deliberately NOT readers.ForEach — l2t_split opens the
-// container with encoding="utf-8" (NOT utf-8-sig) and only str.strip()s each
-// line: no BOM stripping, no trailing-comma rstrip, no "["/"]" skipping. A
-// BOM'd first line therefore fails json.loads and is skipped (but counted), in
-// both engines.
+// RecordId is the number of the record's line in the container, which nothing on
+// another line changes (readers.Records).
 package split
 
 import (
@@ -27,10 +20,18 @@ import (
 
 	"github.com/Get-Sybers/Byakugan/go/internal/markers"
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
+	"github.com/Get-Sybers/Byakugan/go/internal/readers"
 	"github.com/Get-Sybers/Byakugan/go/internal/record"
 )
 
 var nonAlnumRe = regexp.MustCompile(`[^A-Za-z0-9]+`)
+
+// unknownTable has the records whose parser gives no name for a file: there is
+// none, or it is longer than any parser's is. A record says itself which it was.
+const (
+	unknownTable = "L2tUnknown"
+	maxTable     = 64
+)
 
 // TableName is l2t_split.table_name: the top-level parser segment, CamelCased,
 // behind an "L2t" prefix — filestat → L2tFilestat, winreg/appcompatcache →
@@ -53,7 +54,7 @@ func TableName(parser string) string {
 		}
 	}
 	if len(parts) == 0 {
-		return "L2tUnknown"
+		return unknownTable
 	}
 	var b strings.Builder
 	b.WriteString("L2t")
@@ -65,6 +66,9 @@ func TableName(parser string) string {
 		b.WriteByte(c)
 		b.WriteString(p[1:])
 	}
+	if b.Len() > maxTable {
+		return unknownTable
+	}
 	return b.String()
 }
 
@@ -72,15 +76,9 @@ func TableName(parser string) string {
 // record. recordID < 0 means "the caller has none" (Python's `record_id=None`),
 // and the RecordId key is left out. A zero/absent/out-of-range timestamp
 // leaves Timestamp unset (never 1970).
-func Row(rec pyjson.Value, sourceRel string, recordID int) (string, string, error) {
-	o, ok := rec.(*pyjson.Object)
-	if !ok {
-		// Python: rec.get(...) → AttributeError. The live lane only ever
-		// carries objects; fail loudly rather than diverge silently.
-		return "", "", fmt.Errorf("split: record is not a JSON object")
-	}
+func Row(rec *pyjson.Object, sourceRel string, recordID int) (string, string, error) {
 	parser := "unknown"
-	if v, _ := o.Get("parser"); record.Truthy(v) { // `rec.get("parser") or "unknown"`
+	if v, _ := rec.Get("parser"); record.Truthy(v) { // `rec.get("parser") or "unknown"`
 		parser = record.PyStr(v)
 	}
 	row := pyjson.NewObject()
@@ -89,8 +87,8 @@ func Row(rec pyjson.Value, sourceRel string, recordID int) (string, string, erro
 		row.Set("RecordId", pyjson.Int(int64(recordID)))
 	}
 	row.Set("Parser", parser)
-	row.Set("Record", o)
-	if ts, _ := o.Get("timestamp"); isNumber(ts) && positive(ts) {
+	row.Set("Record", rec)
+	if ts, _ := rec.Get("timestamp"); isNumber(ts) && positive(ts) {
 		if f, ok := record.PyFloat(ts); ok {
 			// datetime.fromtimestamp(ts / 1_000_000, utc)
 			//     .strftime("%Y-%m-%dT%H:%M:%S.%fZ")
@@ -143,7 +141,7 @@ type Table struct {
 }
 
 // Result is what SplitL2t produced: the per-table files (in first-seen order)
-// and the number of PHYSICAL lines read from the container.
+// and the number of lines of the container.
 type Result struct {
 	Tables []Table
 	Lines  int
@@ -152,10 +150,6 @@ type Result struct {
 // SplitL2t streams a Plaso json_line file into per-parser table files under
 // outDir, each named "<prefix>.<table>" — l2t_split.split_l2t. Nothing but one
 // record and a handful of file handles is live at a time.
-//
-// A container that cannot be opened yields an empty result and no error
-// (l2t_split's vanish-tolerant `except OSError: return`); callers that want a
-// missing input to be fatal check for it themselves.
 func SplitL2t(path, sourceRel, outDir, prefix string) (*Result, error) {
 	res := &Result{}
 	handles := map[string]*os.File{}
@@ -168,7 +162,7 @@ func SplitL2t(path, sourceRel, outDir, prefix string) (*Result, error) {
 			fh.Close()
 		}
 	}()
-	err := iterNumbered(path, func(lineno int, rec pyjson.Value) error {
+	lines, err := readers.Records(path, func(lineno int, rec *pyjson.Object) error {
 		table, line, err := Row(rec, sourceRel, lineno)
 		if err != nil {
 			return fmt.Errorf("line %d: %w", lineno, err)
@@ -190,10 +184,11 @@ func SplitL2t(path, sourceRel, outDir, prefix string) (*Result, error) {
 			return err
 		}
 		return nil
-	}, &res.Lines)
+	})
 	if err != nil {
 		return nil, err
 	}
+	res.Lines = lines
 	for _, fh := range handles {
 		if err := fh.Close(); err != nil {
 			return nil, err
@@ -201,27 +196,4 @@ func SplitL2t(path, sourceRel, outDir, prefix string) (*Result, error) {
 	}
 	closed = true
 	return res, nil
-}
-
-// Tables is l2t_split.l2t_tables: a streaming dry-run scan → {table: count},
-// in first-seen order.
-func Tables(path string) ([]Table, map[string]int, error) {
-	var order []Table
-	counts := map[string]int{}
-	lines := 0
-	err := iterNumbered(path, func(_ int, rec pyjson.Value) error {
-		table, _, err := Row(rec, "", -1)
-		if err != nil {
-			return err
-		}
-		if _, ok := counts[table]; !ok {
-			order = append(order, Table{Name: table})
-		}
-		counts[table]++
-		return nil
-	}, &lines)
-	if err != nil {
-		return nil, nil, err
-	}
-	return order, counts, nil
 }

@@ -3,7 +3,6 @@ package derive
 import (
 	"errors"
 	"fmt"
-	"math"
 	"strconv"
 	"strings"
 
@@ -17,22 +16,19 @@ import (
 // value itself, the value as the identity has it in a pattern (a logon id becomes
 // user_session-<id>), or the form the artefact mints for it (an offset
 // becomes proc-<hex>). ok is false for a value that has no such guid.
-func (id *identity) asGuid(v pyjson.Value) (guid string, ok bool, err error) {
+func (id *identity) asGuid(v pyjson.Value) (guid string, ok bool) {
 	switch {
 	case id.guidForm == "":
-		return record.PyStr(v), true, nil
+		return record.PyStr(v), true
 	case strings.Contains(id.guidForm, "{value}"):
 		value, ok := id.value(v)
-		return strings.ReplaceAll(id.guidForm, "{value}", value), ok, nil
-	}
-	if f, isFloat := v.(float64); isFloat && math.IsInf(f, 0) {
-		return "", false, errors.New("cannot convert an infinite float to an integer")
+		return strings.ReplaceAll(id.guidForm, "{value}", value), ok
 	}
 	n, ok := record.PyInt(v)
 	if !ok {
-		return "", false, nil
+		return "", false
 	}
-	return strings.ReplaceAll(id.guidForm, "{hex}", n.Text(16)), true, nil
+	return strings.ReplaceAll(id.guidForm, "{hex}", n.Text(16)), true
 }
 
 // inferred is the nodes being reconstructed, and the rules that inferred each.
@@ -124,9 +120,9 @@ func (rule *reconstructRule) infer(in *inferred, ev *pyjson.Object, observed map
 		}
 	}
 	host := get(ev, "source_host")
-	missing, ok, err := rule.identity.asGuid(ref)
-	if err != nil || !ok || missing == record.PyStr(guid) {
-		return nil, err // unusable, or the event refers to itself
+	missing, ok := rule.identity.asGuid(ref)
+	if !ok || missing == record.PyStr(guid) {
+		return nil, nil // unusable, or the event refers to itself
 	}
 	key, err := event.Key(host, rule.node, missing)
 	if err != nil && !errors.Is(err, event.ErrNoKey) {

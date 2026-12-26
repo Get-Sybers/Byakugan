@@ -68,11 +68,14 @@ domain_name:
 - [HOST1.Corp.Example, host1.corp.example]
 - [www.example.com., www.example.com]
 - [.example.com, example.com]
+- [". example.com .", example.com]
 - [192.0.2.5, 192.0.2.5]
 file_extension:
 - [.docx, docx]
 - [EXE, exe]
 - [my ext, my ext]
+- [". exe", exe]
+- [" .exe. ", exe]
 - [tar.gz, null]
 registry_key:
 - [HKEY_LOCAL_MACHINE\System\ControlSet001\Services\BITS, HKLM\System\ControlSet001\Services\BITS]

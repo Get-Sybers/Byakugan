@@ -178,3 +178,36 @@ func TestEveryRegisteredPredicateHasAVector(t *testing.T) {
 			len(bare), bare)
 	}
 }
+
+// A counter that is infinite or no number counts nothing, and an end that no date can
+// be written for is none.
+func TestAConnectionOfOddNumbers(t *testing.T) {
+	for in, want := range map[string]string{
+		`{"orig_pkts": 6, "resp_pkts": 5}`:            `{"_zc_packet_count": 11}`,
+		`{"orig_pkts": 1e999, "resp_pkts": 5}`:        `{"_zc_packet_count": 5}`,
+		`{"orig_pkts": NaN, "resp_pkts": -Infinity}`:  `{}`,
+		`{"orig_pkts": 1.7e308, "resp_pkts": 1e308}`:  `{}`,
+		`{"ts": 1, "duration": 1.5}`:                  `{"_zc_end_time": "1970-01-01T00:00:02.500000Z"}`,
+		`{"ts": 1, "duration": 253402300798}`:         `{"_zc_end_time": "9999-12-31T23:59:59Z"}`,
+		`{"ts": 1, "duration": 253402300799}`:         `{}`,
+		`{"ts": 1, "duration": -99999999999}`:         `{}`,
+		`{"ts": 1, "duration": 99999999999999999999}`: `{}`,
+		`{"ts": 1, "duration": 1e999}`:                `{}`,
+	} {
+		v, err := pyjson.DecodeString(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		rec := record.New(v.(*pyjson.Object))
+		zcDerive(rec)
+		got := pyjson.NewObject()
+		for _, key := range []string{"_zc_packet_count", "_zc_end_time"} {
+			if rec.Has(key) {
+				got.Set(key, rec.Get(key))
+			}
+		}
+		if g := mustDumps(t, got); g != want {
+			t.Errorf("%s gives %s, want %s", in, g, want)
+		}
+	}
+}

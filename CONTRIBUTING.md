@@ -144,6 +144,7 @@ python -m SSOT.utils.generator.build_data_model --write out/    # export the mod
 make check                                          # every drift gate, the Go gate and pytest
 make regen                                          # regenerate every generated layer, in order, then check for drift
 make -C go build test                               # build the parse engine + go vet/test
+go -C go test -run '^$' -fuzz '^FuzzOddValue$' -fuzztime 2m ./internal/pipeline   # look for evidence that breaks a build (go/README.md, Fuzz tests)
 make -C go gen-ir                                   # re-serialise ir.json after a map / route / identity change, and rebuild
 python -m SSOT.utils.generator.gen_sources --out DIR            # export the source manifests the maps imply (a reading copy; nothing is committed)
 python -m SSOT.utils.generator.evidence_pages                   # regenerate docs/ingest-sources/

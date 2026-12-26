@@ -13,6 +13,7 @@ import (
 	"math/big"
 	"sort"
 	"strings"
+	"unicode/utf8"
 )
 
 // Value is one of:
@@ -152,6 +153,18 @@ func appendCodePoint(b *strings.Builder, r rune) {
 		return
 	}
 	b.WriteRune(r)
+}
+
+// codePoint is the length of the code point that s begins with, a lone surrogate
+// included, and 0 when it begins with none.
+func codePoint(s string) int {
+	if r, size := utf8.DecodeRuneInString(s); r != utf8.RuneError || size > 1 {
+		return size
+	}
+	if len(s) > 2 && s[0] == 0xED && s[1] >= 0xA0 && s[1] <= 0xBF && s[2] >= 0x80 && s[2] <= 0xBF {
+		return 3
+	}
+	return 0
 }
 
 // nextRune decodes the next code point of a WTF-8 string, recognising the

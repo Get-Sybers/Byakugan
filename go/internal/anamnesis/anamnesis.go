@@ -88,6 +88,26 @@ func Events(rows []*pyjson.Object, imageName string) ([]*pyjson.Object, error) {
 	return events, nil
 }
 
+// nativeOf is the native record that a row has as JSON text. What is no record is
+// kept in one, as every value is that its column cannot hold.
+func nativeOf(raw pyjson.Value) *pyjson.Object {
+	native := pyjson.NewObject()
+	if s, ok := raw.(string); ok {
+		if v, err := pyjson.DecodeRecord(s); err == nil {
+			raw = v
+		}
+	}
+	if o, ok := raw.(*pyjson.Object); ok {
+		return o
+	}
+	if record.Truthy(raw) {
+		refused := pyjson.NewObject()
+		refused.Set("native", raw)
+		native.Set(kinds.Unconverted, refused)
+	}
+	return native
+}
+
 // present is Python's `v not in (None, "")`.
 func present(v pyjson.Value) bool {
 	return v != nil && v != ""
@@ -101,26 +121,15 @@ func event(table string, row *pyjson.Object, imageName string, header map[string
 		v, _ := row.Get(k)
 		return v
 	}
-	var native pyjson.Value = pyjson.NewObject()
-	if raw := get("native"); record.Truthy(raw) {
-		if s, ok := raw.(string); ok {
-			if v, err := pyjson.DecodeString(s); err == nil {
-				native = v
-			}
-		}
-	}
+	native := nativeOf(get("native"))
 	// Only a definitive link (a resolved _EPROCESS pointer) is handed on as the
 	// signal enrichment's first tier trusts; Anamnesis's own heuristic links are
 	// left for enrichment to derive again.
 	definitive := get("link_confidence") == "definitive"
 	owningGUID, parentGUID := get("owning_guid"), get("parent_guid")
 	if table == "process" && definitive && present(parentGUID) {
-		obj, ok := native.(*pyjson.Object)
-		if !ok {
-			return nil, errors.New("native is not an object, so the parent link cannot be recorded in it")
-		}
-		if _, has := obj.Get("ParentProcessGuid"); !has {
-			obj.Set("ParentProcessGuid", parentGUID)
+		if _, has := native.Get("ParentProcessGuid"); !has {
+			native.Set("ParentProcessGuid", parentGUID)
 		}
 	}
 	var owningNative pyjson.Value

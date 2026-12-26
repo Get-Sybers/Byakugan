@@ -84,7 +84,7 @@ func parsePayload(raw pyjson.Value) (*pyjson.Object, bool, pyjson.Value) {
 	case *pyjson.Object:
 		data = x
 	case string:
-		v, err := pyjson.DecodeString(x)
+		v, err := pyjson.DecodeRecord(x)
 		if err != nil { // json.JSONDecodeError → (None, None)
 			return nil, false, nil
 		}
@@ -148,7 +148,7 @@ func (r *Record) EvtxPayloadField(name string) string {
 	case *pyjson.Object:
 		data = x
 	case string:
-		v, err := pyjson.DecodeString(x)
+		v, err := pyjson.DecodeRecord(x)
 		if err != nil {
 			return ""
 		}

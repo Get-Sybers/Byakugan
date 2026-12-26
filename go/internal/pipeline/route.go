@@ -150,27 +150,22 @@ func Route(path string) ([]string, error) {
 	return []string{}, nil
 }
 
+// errFirst ends the reading of a file at its first record.
+var errFirst = errors.New("the first record")
+
 // IsRawL2T reports whether path is a raw log2timeline json_line file: its
 // first record is a bare Plaso event (a data_type and no Record), not a row
-// of the per-parser tables the maps read. A file that cannot be read, or whose
-// first record is not JSON, is not one. It is pipeline._is_raw_l2t.
-func IsRawL2T(path string) (bool, error) {
+// of the per-parser tables the maps read. A file that cannot be read, or has no
+// record, is not one.
+func IsRawL2T(path string) (raw bool) {
 	if !strings.HasSuffix(path, ".jsonl") {
-		return false, nil
+		return false
 	}
-	line, ok, err := readers.FirstRecordLine(path)
-	if err != nil || !ok {
-		return false, nil
-	}
-	v, err := pyjson.DecodeString(line)
-	if errors.Is(err, pyjson.ErrTooDeep) {
-		return false, fmt.Errorf("pipeline: %s: %w", path, err)
-	}
-	rec, isObject := v.(*pyjson.Object)
-	if err != nil || !isObject {
-		return false, nil
-	}
-	_, hasType := rec.Get("data_type")
-	_, wrapped := rec.Get("Record")
-	return hasType && !wrapped, nil
+	_, _ = readers.Records(path, func(_ int, rec *pyjson.Object) error {
+		_, hasType := rec.Get("data_type")
+		_, wrapped := rec.Get("Record")
+		raw = hasType && !wrapped
+		return errFirst
+	})
+	return raw
 }

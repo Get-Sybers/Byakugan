@@ -1354,10 +1354,6 @@
    "exit": 3,
    "engine": [
     {
-     "source": "windows_logs_BROKEN",
-     "error": "<error>"
-    },
-    {
      "input": "TMP/processed/windows_logs/HOST01_Security.evtx",
      "artefacts": [
       "evtx_security",
@@ -1520,11 +1516,15 @@
      "relationships": 0,
      "relationships_exported": 0,
      "source": "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE"
+    },
+    {
+     "source": "memory_BROKEN",
+     "error": "<error>"
     }
    ],
    "failures": [
     {
-     "item": "windows_logs_BROKEN",
+     "item": "memory_BROKEN",
      "error": "<error>"
     }
    ]

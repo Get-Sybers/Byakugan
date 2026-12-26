@@ -4,7 +4,6 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"strings"
 	"testing"
 
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
@@ -86,22 +85,6 @@ func TestEventsVectors(t *testing.T) {
 				if line != want[i].(string) {
 					t.Errorf("event %d differs from the vector's:\n got %s\nwant %s", i, line, want[i])
 				}
-			}
-		})
-	}
-}
-
-func TestEventsRefusesWhatThePythonReaderRefuses(t *testing.T) {
-	cases := list(vectors(t), "error_cases")
-	if len(cases) == 0 {
-		t.Fatal("no error vectors")
-	}
-	for _, cv := range cases {
-		c := cv.(*pyjson.Object)
-		t.Run(text(c, "name"), func(t *testing.T) {
-			_, err := Events(rows(t, c), "IMG-7")
-			if err == nil || !strings.HasPrefix(err.Error(), "anamnesis: table process row 1: ") {
-				t.Fatalf("got %v, want the row the Python reader refuses (%s)", err, text(c, "raises"))
 			}
 		})
 	}

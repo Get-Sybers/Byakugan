@@ -50,24 +50,19 @@ func at(ev *pyjson.Object, path string) (pyjson.Value, error) {
 
 // values is a join value as a list: a list matches by any of its items, and
 // a list written as JSON text is read as one. Text that is not JSON after all
-// is one value; text nested too deep to read is an error, as it is in Python.
-func values(v pyjson.Value) ([]pyjson.Value, error) {
+// is one value.
+func values(v pyjson.Value) []pyjson.Value {
 	if event.Missing(v) {
-		return nil, nil
+		return nil
 	}
 	if s, ok := v.(string); ok && strings.HasPrefix(s, "[") {
-		decoded, err := pyjson.DecodeString(s)
-		if errors.Is(err, pyjson.ErrTooDeep) {
-			return nil, err
+		if decoded, err := pyjson.DecodeRecord(s); err == nil {
+			v = decoded
 		}
-		if err != nil {
-			return []pyjson.Value{v}, nil
-		}
-		v = decoded
 	}
 	list, ok := v.([]pyjson.Value)
 	if !ok {
-		return []pyjson.Value{v}, nil
+		return []pyjson.Value{v}
 	}
 	out := make([]pyjson.Value, 0, len(list))
 	for _, x := range list {
@@ -75,7 +70,7 @@ func values(v pyjson.Value) ([]pyjson.Value, error) {
 			out = append(out, x)
 		}
 	}
-	return out, nil
+	return out
 }
 
 // object is Python's ev["car_object"]: every event has one.

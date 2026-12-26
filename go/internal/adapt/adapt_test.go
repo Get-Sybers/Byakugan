@@ -59,10 +59,7 @@ func TestWinevtVectors(t *testing.T) {
 		if !ok {
 			t.Fatalf("case %d: wrapped is not an object", i)
 		}
-		got, err := Winevt(obj)
-		if err != nil {
-			t.Fatalf("case %d: Winevt: %v", i, err)
-		}
+		got := Winevt(obj)
 		if want == nil {
 			if got != nil {
 				t.Errorf("case %d: adapt returned a record, Python returned None:\n got: %s",
@@ -134,10 +131,7 @@ func TestJlecmdFlattenVectors(t *testing.T) {
 		if !ok {
 			t.Fatalf("flatten[%d]: rec is not an object", i)
 		}
-		got, err := Jlecmd(rec)
-		if err != nil {
-			t.Fatalf("flatten[%d]: Jlecmd: %v", i, err)
-		}
+		got := Jlecmd(rec)
 		if len(got) != len(want) {
 			t.Errorf("flatten[%d]: Go yielded %d records, Python %d", i, len(got), len(want))
 			continue
@@ -151,6 +145,38 @@ func TestJlecmdFlattenVectors(t *testing.T) {
 	}
 	if total < 5 {
 		t.Fatalf("only %d flattened records across all vectors — coverage collapsed", total)
+	}
+}
+
+// A part of a record that is not what it should be is as good as none: the rest
+// of the record still counts. It used to stop the build of the whole source.
+func TestAPartOfTheWrongKindIsNone(t *testing.T) {
+	decode := func(s string) *pyjson.Object {
+		v, err := pyjson.DecodeString(s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return v.(*pyjson.Object)
+	}
+	flat := Jlecmd(decode(`{"AppId": 1, "SourceFile": "x", "DestListEntries": [7, {"Path": "C:\\a.docx"}]}`))
+	if len(flat) != 1 || ir(flat[0], "Path") != `C:\a.docx` || ir(flat[0], "AppId") != nil || ir(flat[0], "SourceFile") != "x" {
+		t.Errorf("an application that is a number: %s", dumps(t, flat[0]))
+	}
+	if got := Jlecmd(decode(`{"AppId": {"AppId": "a"}, "DestListEntries": "none"}`)); len(got) != 0 {
+		t.Errorf("entries that are no list gave %d records", len(got))
+	}
+	const logon = `"event_identifier": 4624, "source_name": "Microsoft-Windows-Security-Auditing", "strings": ["S-1-5-18"]`
+	whole := Winevt(decode(`{"Record": {` + logon + `, "xml_string": "<Channel>Security</Channel>"}}`))
+	if whole == nil {
+		t.Fatal("the logon of this test has no layout")
+	}
+	for name, row := range map[string]string{
+		"a Record that is a list": `{"Record": [1]}`, "no Record": `{}`,
+		"XML that is a number": `{"Record": {` + logon + `, "xml_string": 5}}`,
+	} {
+		if got := Winevt(decode(row)); got != nil && ir(got, "Channel") == "Security" {
+			t.Errorf("%s: %s", name, dumps(t, got))
+		}
 	}
 }
 

@@ -3,7 +3,6 @@
 package adapt
 
 import (
-	"fmt"
 	"math"
 	"math/big"
 	"regexp"
@@ -48,31 +47,24 @@ func DotnetDate(v pyjson.Value) pyjson.Value {
 // Jlecmd is jlecmd.flatten: one JLECmd AutomaticDestinations record → one flat
 // record per DestListEntry, with the owning application's context merged in.
 // A record with no entries yields nothing (an empty jump list asserts no file
-// interaction).
-func Jlecmd(rec *pyjson.Object) ([]*pyjson.Object, error) {
+// interaction). An application or a list of entries that is something else is
+// as good as none: the rest of the record still counts.
+func Jlecmd(rec *pyjson.Object) []*pyjson.Object {
 	if rec == nil {
-		return nil, nil
+		return nil
 	}
 	app := pyjson.NewObject()
-	if v, _ := rec.Get("AppId"); record.Truthy(v) { // `record.get("AppId") or {}`
-		o, ok := v.(*pyjson.Object)
-		if !ok { // Python: app.get(...) → AttributeError
-			return nil, fmt.Errorf("jlecmd: AppId is not a JSON object")
+	if v, _ := rec.Get("AppId"); v != nil {
+		if o, ok := v.(*pyjson.Object); ok {
+			app = o
 		}
-		app = o
 	}
 	appID, _ := app.Get("AppId")
 	appDesc, _ := app.Get("Description")
 	sourceFile, _ := rec.Get("SourceFile")
 
-	var entries []pyjson.Value
-	if v, _ := rec.Get("DestListEntries"); record.Truthy(v) { // `... or []`
-		lst, ok := v.([]pyjson.Value)
-		if !ok {
-			return nil, fmt.Errorf("jlecmd: DestListEntries is not a JSON list")
-		}
-		entries = lst
-	}
+	listed, _ := rec.Get("DestListEntries")
+	entries, _ := listed.([]pyjson.Value)
 
 	out := make([]*pyjson.Object, 0, len(entries))
 	for _, ev := range entries {
@@ -97,5 +89,5 @@ func Jlecmd(rec *pyjson.Object) ([]*pyjson.Object, error) {
 		flat.Set("SourceFile", sourceFile)
 		out = append(out, flat)
 	}
-	return out, nil
+	return out
 }

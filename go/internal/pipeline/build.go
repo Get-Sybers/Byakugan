@@ -142,13 +142,7 @@ func (c *collector) split(path, outDir string) (err error) {
 		return fmt.Errorf("pipeline: %w", err)
 	}
 	defer func() { _ = os.RemoveAll(tmp) }()
-	fh, err := os.Open(path)
-	if err != nil {
-		return fmt.Errorf("pipeline: %w", err)
-	}
-	_ = fh.Close()
-	base := filepath.Base(path)
-	res, err := split.SplitL2t(path, base, tmp, base)
+	res, err := split.SplitL2t(path, filepath.Base(path), tmp, "l2t")
 	if err != nil {
 		return fmt.Errorf("pipeline: %s: %w", path, err)
 	}
@@ -179,11 +173,8 @@ func collect(inPath, outDir string, opts Options) ([]*pyjson.Object, []string, e
 			}
 			continue
 		}
-		raw, err := IsRawL2T(file)
-		if err != nil {
-			return nil, nil, err
-		}
-		if raw {
+		var err error
+		if IsRawL2T(file) {
 			err = c.split(file, outDir)
 		} else {
 			var keys []string
@@ -215,12 +206,6 @@ func rowCounts(counts []store.Count) (*pyjson.Object, int) {
 	return out, total
 }
 
-// ProcessFile builds one source into outDir and returns what it did: the
-// source's files are parsed by the maps they are routed to (or a car.db is
-// read), the events are enriched against each other and no others, and the
-// tree is written: a car_<object>.jsonl for each object that has rows, the
-// manifests of the sources that contributed, and the relationships between
-// the rows. Nothing but that tree is written. It is pipeline.process_file.
 // Parsed is the events a source's files parse to, as the build hands them to
 // enrichment. Nothing is written under outDir but what splitting a raw
 // log2timeline container writes there.
@@ -232,6 +217,12 @@ func Parsed(inPath, outDir string, opts Options) ([]*pyjson.Object, error) {
 	return events, err
 }
 
+// ProcessFile builds one source into outDir and returns what it did: the
+// source's files are parsed by the maps they are routed to (or a car.db is
+// read), the events are enriched against each other and no others, and the
+// tree is written: a car_<object>.jsonl for each object that has rows, the
+// manifests of the sources that contributed, and the relationships between
+// the rows. Nothing but that tree is written. It is pipeline.process_file.
 func ProcessFile(inPath, outDir string, opts Options) (*pyjson.Object, error) {
 	if err := os.MkdirAll(outDir, 0o777); err != nil {
 		return nil, fmt.Errorf("pipeline: %w", err)
@@ -240,7 +231,13 @@ func ProcessFile(inPath, outDir string, opts Options) (*pyjson.Object, error) {
 	if err != nil {
 		return nil, err
 	}
-	if events, err = enrich.Enrich(events); err != nil {
+	return tree(inPath, outDir, events, used, opts)
+}
+
+// tree makes the tree of the events of one source.
+func tree(inPath, outDir string, events []*pyjson.Object, used []string, opts Options) (*pyjson.Object, error) {
+	events, err := enrich.Enrich(events)
+	if err != nil {
 		return nil, err
 	}
 	rows, err := store.New()

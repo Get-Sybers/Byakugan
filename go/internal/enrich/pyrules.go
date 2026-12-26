@@ -2,8 +2,6 @@ package enrich
 
 import (
 	"errors"
-	"fmt"
-	"math"
 	"math/big"
 	"strconv"
 	"strings"
@@ -63,19 +61,16 @@ func logonID(v pyjson.Value) (string, error) {
 }
 
 // toInt is enrich._to_int: int(v), and failing that int(str(v), 16), because
-// Windows PIDs arrive as hex text. ok is false where Python returns None.
-func toInt(v pyjson.Value) (n *big.Int, ok bool, err error) {
+// Windows PIDs arrive as hex text. ok is false for what is no whole number either
+// way.
+func toInt(v pyjson.Value) (n *big.Int, ok bool) {
 	if v == nil {
-		return nil, false, nil
-	}
-	if f, isFloat := v.(float64); isFloat && math.IsInf(f, 0) {
-		return nil, false, errors.New("cannot convert an infinite float to an integer")
+		return nil, false
 	}
 	if n, ok := record.PyInt(v); ok {
-		return n, true, nil
+		return n, true
 	}
-	n, ok = record.PyIntParse(record.PyStr(v), 16)
-	return n, ok, nil
+	return record.PyIntParse(record.PyStr(v), 16)
 }
 
 // compare orders two timestamps the way Python orders them: two strings by
@@ -93,28 +88,25 @@ func sortByTimestamp(rows []*pyjson.Object) error {
 	return event.SortStable(rows, timestampOrEmpty)
 }
 
-// each is Python's `for x in v or []`: the items of a list, the characters of
-// a string, the keys of a dict. A falsy value yields nothing, and any other
-// value is not iterable.
-func each(v pyjson.Value) ([]pyjson.Value, error) {
-	if !record.Truthy(v) {
-		return nil, nil
-	}
+// each is what a value holds, as Python goes through one: the items of a list,
+// the characters of a text, the keys of an object. A number or a truth value, in
+// the place of a list, holds nothing.
+func each(v pyjson.Value) []pyjson.Value {
 	switch x := v.(type) {
 	case []pyjson.Value:
-		return x, nil
+		return x
 	case string:
 		out := make([]pyjson.Value, 0, len(x))
 		for _, r := range x {
 			out = append(out, string(r))
 		}
-		return out, nil
+		return out
 	case *pyjson.Object:
 		out := make([]pyjson.Value, 0, x.Len())
 		for _, k := range x.Keys() {
 			out = append(out, k)
 		}
-		return out, nil
+		return out
 	}
-	return nil, fmt.Errorf("%s is not iterable", record.PyStr(v))
+	return nil
 }

@@ -92,9 +92,9 @@ func bitsEvent(ev *pyjson.Object) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	eid, ok, err := toInt(get(nat, "EventId"))
-	if err != nil || !ok || !record.Truthy(get(nat, "transferId")) {
-		return 0, err
+	eid, ok := toInt(get(nat, "EventId"))
+	if !ok || !record.Truthy(get(nat, "transferId")) {
+		return 0, nil
 	}
 	for _, want := range []int64{bitsStart, bitsStop} {
 		if eid.Cmp(big.NewInt(want)) == 0 {
@@ -152,9 +152,7 @@ func (ix *indexes) addProcess(ev *pyjson.Object) error {
 			return err
 		}
 	}
-	if pid, ok, err := toInt(get(ev, "pid")); err != nil {
-		return err
-	} else if ok {
+	if pid, ok := toInt(get(ev, "pid")); ok {
 		if err := appendTo(ix.byPID, ev, pid.Text(10)); err != nil {
 			return err
 		}
@@ -250,11 +248,7 @@ func (ix *indexes) addDNS(ev *pyjson.Object) error {
 	if err != nil {
 		return err
 	}
-	answers, err := each(get(nat, "answers"))
-	if err != nil {
-		return err
-	}
-	for _, a := range answers {
+	for _, a := range each(get(nat, "answers")) {
 		ip, ok, err := asColumn("dest_ip", a)
 		if err != nil {
 			return err

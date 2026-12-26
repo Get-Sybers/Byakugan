@@ -252,15 +252,11 @@ func PyInt(v pyjson.Value) (*big.Int, bool) {
 	}
 }
 
-// maxStrDigits is the most digits Python's int() reads in base 10 (its
-// default sys.int_info.default_max_str_digits); a longer number is refused.
-// A base that is a power of two has no limit.
-const maxStrDigits = 4300
-
 // PyIntParse is Python int(s, base) for bases 10 and 16: whitespace
 // stripped, one optional sign, an optional 0x/0X prefix for base 16, digits
 // with single underscores between them (or right after the prefix). A decimal
-// digit of any script counts as the digit it is.
+// digit of any script counts as the digit it is. A number that is longer than
+// pyjson.MaxDigits is none, in either base: no reader takes it.
 func PyIntParse(s string, base int) (*big.Int, bool) {
 	t := asciiDigits(Strip(s))
 	neg := false
@@ -273,7 +269,11 @@ func PyIntParse(s string, base int) (*big.Int, bool) {
 		t = strings.TrimPrefix(t, "_") // int("0x_10", 16) is legal
 	}
 	clean, ok := stripUnderscores(t)
-	if !ok || clean == "" || (base == 10 && len(clean) > maxStrDigits) {
+	most := pyjson.MaxDigits
+	if base == 16 {
+		most = most * 4 / 5 // which is no more than that in base 10
+	}
+	if !ok || clean == "" || len(clean) > most {
 		return nil, false
 	}
 	for i := 0; i < len(clean); i++ {

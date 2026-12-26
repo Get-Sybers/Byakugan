@@ -5,8 +5,8 @@ model; `byakugan-parse anamnesis` starts it and makes the events. Held to the re
 replaced:
 
 - the rows are what Python's own sqlite3 reads, with each value's type;
-- the events are the vectors recorded from the Python reader before it was retired, over real SQLite files,
-  and what that reader refused is refused;
+- the events are the vectors recorded from the Python reader before it was retired, over real SQLite files.
+  A native record that is not an object is kept in one, where that reader stopped or handed it on;
 - the interchange fixture (a real build_car_schema shape) is read as the record holds, and its rows through
   the store are the object files of the build.
 
@@ -71,26 +71,20 @@ def test_the_events_are_the_vectors(case, tmp_path):
     assert (proc.returncode, proc.stdout.splitlines()) == (0, case["events"]), proc.stderr
 
 
-def test_what_the_python_reader_refused_is_refused(tmp_path):
-    for n, case in enumerate(_DOC["error_cases"]):
-        root = tmp_path / str(n)
-        root.mkdir()
-        proc = _events(vectors.anamnesis_db(str(root), _CAR_DBS[case["name"]]))
-        assert proc.returncode == 1 and "anamnesis:" in proc.stderr, case["name"]
+def test_a_file_that_is_not_there_is_refused_and_not_made(tmp_path):
     assert _reader().returncode == 2 and _run([_engine_binary(), "anamnesis"]).returncode == 2
     for read in (lambda path: _reader("--in", path), _events):
         missing = read(str(tmp_path / "absent" / "car.db"))
         assert missing.returncode == 1 and not (tmp_path / "absent").exists()
 
 
-def test_the_side_table_is_not_read(tmp_path):
-    """A table that is not an object's: the engine tells the reader to leave it out, so what it holds cannot
-    stop a build."""
+def test_nothing_is_made_of_the_side_table(tmp_path):
+    """A table that is not an object's is among the rows, and the engine makes no event of it."""
     car_db = vectors.anamnesis_db(str(tmp_path), {"sql": [
         "CREATE TABLE \"driver\" (event_id INTEGER PRIMARY KEY, \"native\", \"driver_name\")",
         "INSERT INTO \"driver\" (\"driver_name\") VALUES ('d1')",
         "CREATE TABLE \"image_context\" (\"key\", \"value\")", "INSERT INTO \"image_context\" VALUES ('blob', x'00ff')"]})
-    assert "a BLOB has no place" in _reader("--in", car_db).stderr
+    assert [json.loads(line)["row"].get("value") for line in _reader("--in", car_db).stdout.splitlines()] == [None, "00ff"]
     proc = _events(car_db)
     assert proc.returncode == 0 and [json.loads(line)["car_object"] for line in proc.stdout.splitlines()] == ["driver"]
 

@@ -187,12 +187,12 @@ def test_build_from_its_variables(both, processed):
 
 
 def test_build_that_does_part_or_nothing(both, processed, tmp_path):
-    bad = processed / "windows_logs" / "BROKEN" / "goevtx.jsonl"      # a record that is not an object
+    bad = processed / "memory" / "BROKEN" / "car.db"
     bad.parent.mkdir(parents=True)
-    bad.write_text('{"EventId": 4624}\n[1, 2, 3]\n', encoding="utf-8")
+    bad.write_bytes(b"not a database, however it is read" * 20)
     partial = both.run(["build"], {"BYAKUGAN_BUILD_INPUT_DIR": str(processed), "BYAKUGAN_BUILD_OUT_DIR": "{root}/car"})
     assert (partial["status"], partial["exit"], partial["failed"]) == ("partial", 3, 1)
-    assert partial["failures"] == [{"item": "windows_logs_BROKEN", "error": "<error>"}]
+    assert partial["failures"] == [{"item": "memory_BROKEN", "error": "<error>"}]
     both.files("car")
 
     empty = tmp_path / "empty"

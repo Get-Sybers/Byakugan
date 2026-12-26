@@ -177,7 +177,7 @@ func valuesAt(ev *pyjson.Object, path string) ([]pyjson.Value, error) {
 	if err != nil {
 		return nil, err
 	}
-	return values(v)
+	return values(v), nil
 }
 
 // disambiguate is the one-to-one rule: one candidate is the link. Several are

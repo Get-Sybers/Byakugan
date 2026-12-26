@@ -96,27 +96,16 @@ func File(path string, artefacts []string, adapter, host string, emit func(*pyjs
 		}
 		return nil
 	}
-	return readers.ForEach(path, func(v pyjson.Value) error {
-		obj, ok := v.(*pyjson.Object)
-		if !ok {
-			// The Python engine crashed on a record that is not an object
-			// too: the JSONL lanes only ever carry objects.
-			return fmt.Errorf("record is not a JSON object")
-		}
+	_, err := readers.Records(path, func(_ int, obj *pyjson.Object) error {
 		switch adapter {
 		case Winevt:
 			// An unmapped (channel, EventId) leaves the row raw: dropped.
-			shaped, err := adapt.Winevt(obj)
-			if err != nil || shaped == nil {
-				return err
+			if shaped := adapt.Winevt(obj); shaped != nil {
+				return events(shaped)
 			}
-			return events(shaped)
+			return nil
 		case Jlecmd:
-			flats, err := adapt.Jlecmd(obj)
-			if err != nil {
-				return err
-			}
-			for _, flat := range flats {
+			for _, flat := range adapt.Jlecmd(obj) {
 				if err := events(flat); err != nil {
 					return err
 				}
@@ -125,4 +114,5 @@ func File(path string, artefacts []string, adapter, host string, emit func(*pyjs
 		}
 		return events(obj)
 	})
+	return err
 }

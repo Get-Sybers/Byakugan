@@ -1901,16 +1901,16 @@
    "raw": false
   },
   {
-   "name": "the first record is not JSON",
+   "name": "a line that is not JSON before the record",
    "file": "bad.jsonl",
    "bytes": "6e6f74206a736f6e0a7b22646174615f74797065223a202277696e646f77733a70726566657463683a657865637574696f6e222c2022706172736572223a20227072656665746368222c202274696d657374616d70223a20317d0a",
-   "raw": false
+   "raw": true
   },
   {
-   "name": "the first record is a list",
+   "name": "a list before the record",
    "file": "list.jsonl",
    "bytes": "5b312c20325d0a7b22646174615f74797065223a202277696e646f77733a70726566657463683a657865637574696f6e222c2022706172736572223a20227072656665746368222c202274696d657374616d70223a20317d0a",
-   "raw": false
+   "raw": true
   },
   {
    "name": "the first record is a string",
@@ -1925,10 +1925,10 @@
    "raw": true
   },
   {
-   "name": "a byte order mark is not stripped",
+   "name": "a byte order mark before the record",
    "file": "bom.jsonl",
    "bytes": "efbbbf7b22646174615f74797065223a202277696e646f77733a70726566657463683a657865637574696f6e222c2022706172736572223a20227072656665746368222c202274696d657374616d70223a20317d0a",
-   "raw": false
+   "raw": true
   },
   {
    "name": "a byte order mark after a blank line",
@@ -1982,7 +1982,7 @@
    "name": "bytes that are not UTF-8 before the record",
    "file": "latin.jsonl",
    "bytes": "fffe0a7b22646174615f74797065223a202277696e646f77733a70726566657463683a657865637574696f6e222c2022706172736572223a20227072656665746368222c202274696d657374616d70223a20317d",
-   "raw": false
+   "raw": true
   },
   {
    "name": "bytes that are not UTF-8 inside the record",
