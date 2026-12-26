@@ -2,7 +2,7 @@
 
 The model's rows are one schema (SSOT/model/byakugan.yaml). What is written by hand besides it, as rules
 or as lists, has a schema beside it that says what an entry is made of: SSOT/model/relationships/rules.yaml,
-SSOT/model/spindle/registry.yaml and SSOT/model/schema/layers.yaml.
+SSOT/model/spindle/registry.yaml and SSOT/model/schema/evidence.yaml.
 """
 
 from __future__ import annotations

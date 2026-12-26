@@ -4,11 +4,6 @@
 # templates are generated from it: python -m SSOT.utils.generator.build
 #
 # The fields and their descriptions began as MITRE's (SSOT/model/sources/car, pinned).
-#
-# CAR to ECS:
-#   CAR `flow` -> ECS 8.x network.* / source.* / destination.*. Header: ../header.yaml.
-#   Perspective: source = the flow initiator (Zeek orig), destination = the
-#   responder; the host-side process that opened the flow is process.*.
 
 id: https://github.com/Get-Sybers/Byakugan/model/car/objects/flow
 name: car_flow
@@ -17,6 +12,8 @@ prefixes:
   car: https://github.com/Get-Sybers/Byakugan/model/car/
 default_prefix: car
 default_range: string
+in_subset:
+- object_model
 imports:
 - linkml:types
 - ../header
@@ -29,6 +26,8 @@ classes:
       car_object: flow
       es_data_stream: logs-car.flow-*
       ecs_category: network
+      ecs_note: 'The source is the end that began the connection, and the destination the one that
+        answered. `process.*` is the process on this host that opened it.'
       attack_elements: network traffic, network traffic flow, ip, port, host
       stix_type: network-traffic
     slot_usage:

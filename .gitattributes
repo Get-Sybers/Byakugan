@@ -25,7 +25,7 @@ docs/** linguist-documentation
 # tests/test_generated_files.py holds it to what the generators write. GitHub folds the files away in a
 # pull request.
 docs/authoritative-sources/Superset.md linguist-generated
-docs/datamodel/Relationships.md linguist-generated
+docs/datamodel/*.md linguist-generated
 docs/ingest-sources/*.md linguist-generated
 elastic/elasticsearch/** linguist-generated
 elastic/kibana/** linguist-generated

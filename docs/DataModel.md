@@ -7,6 +7,9 @@ engine, the loader and the tools use is generated from that. It began as two of
 MITRE's models, CAR and ATT&CK's data sources, which are pinned under
 `SSOT/model/sources/` and never edited.
 
+It has seven layers, from what a kind of evidence is to what identifies a row, and
+[one page](datamodel/Layers.md) shows them all, with what is in each.
+
 ## The 13 objects
 
 They are the objects of MITRE's CAR: `authentication, driver, email, file, flow,
@@ -14,6 +17,8 @@ http, module, process, registry, service, socket, thread, user_session`. Each is
 a module of the schema, `SSOT/model/car/objects/<object>.yaml`. The **fields** are
 CAR's: they are the columns of a row, and of every line of `car_<object>.jsonl`.
 The actions are those of CAR and of ATT&CK together.
+[Every field of every object](datamodel/Objects.md) is on one page, with where it goes
+in Elasticsearch and in STIX.
 
 ## Superset: CAR and ATT&CK's data sources
 

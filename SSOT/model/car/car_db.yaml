@@ -28,6 +28,8 @@ prefixes:
   car: https://github.com/Get-Sybers/Byakugan/model/car/
 default_prefix: car
 default_range: string
+in_subset:
+- object_model
 imports:
 - linkml:types
 - header

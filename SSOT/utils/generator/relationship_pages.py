@@ -12,18 +12,15 @@ from __future__ import annotations
 
 import argparse
 import os
-import subprocess
 import sys
 
-from SSOT.utils.generator import build, build_data_model
+from SSOT.utils.generator import build, build_data_model, forms, layers
 from SSOT.utils.generator.edges import PROCESS, Edge, Edges
-from SSOT.utils.generator.pages import ROOT, code, listed, page, table, write
+from SSOT.utils.generator.pages import code, listed, page, table, write
 
 MODULE = "relationship_pages"
 RELATIONSHIPS = os.path.join("docs", "datamodel", "Relationships.md")
 SUPERSET = os.path.join("docs", "authoritative-sources", "Superset.md")
-CAR = os.path.join("SSOT", "model", "sources", "car")
-ATTACK = os.path.join("SSOT", "model", "sources", "attack-datasources", "attack_data_sources_objects.yaml")
 _IN = {"car": "CAR", "attack": "ATT&CK", "car+attack": "both"}
 
 
@@ -51,6 +48,11 @@ def relationships_page(edges: Edges) -> str:
     def made_from(name: str, edge: Edge) -> str:
         rows = model.rules.edges[name]["edge_on"]
         return edge.target if edge.target in rows else listed(rows)
+
+    def form_of(spec: dict) -> list[str]:
+        """How a value of an identity is written: as it says itself, or as the columns it is read from are."""
+        written = forms.by_column(model)
+        return [spec["value"]] if "value" in spec else list(dict.fromkeys(written[name] for name in spec.get("fields", ()) if name in written))
 
     def tie(rule: dict) -> str:
         join, prefer = rule.get("join"), rule.get("prefer")
@@ -102,10 +104,11 @@ def relationships_page(edges: Edges) -> str:
         "## The identities",
         "What two rows have to share, or what a row says of the other end. One of an `instance` is of one thing on one host. "
         "One of `content` is the same wherever it is seen, and is a node of its own.",
-        table("Identity | Of | Read from | A value matches | Compared in | Written as | The node | And what is known of it",
-              [(code(name), spec["kind"], code(*spec.get("fields", ())), code(*spec.get("accept", ())),
-                f"{spec['normalize']} case" if "normalize" in spec else "", code(spec["guid_form"]) if "guid_form" in spec else "",
-                code(spec["node"]) if "node" in spec else "", code(*spec.get("properties", ())))
+        table("Identity | Of | Read from | [Its form](Objects.md#how-a-value-is-written) | One that counts matches | Its guid | The node | "
+              "And what is known of it",
+              [(code(name), spec["kind"], code(*spec.get("fields", ())), code(*form_of(spec)), code(*spec.get("accept", ())),
+                code(spec["guid_form"]) if "guid_form" in spec else "", code(spec["node"]) if "node" in spec else "",
+                code(*spec.get("properties", ())))
                for name, spec in sorted(derived["identities"].items())]),
         "Who says so matters. A source is one of these:",
         "\n".join(f"- `{name}`: {value.description}" for name, value in
@@ -115,15 +118,6 @@ def relationships_page(edges: Edges) -> str:
                for name, spec in sorted(derived["identities"].items()) for source in spec.get("sources", ())]))
 
 
-def _pins() -> tuple[str, str]:
-    """The commits the two sources are pinned at: CAR's is the submodule's, ATT&CK's is in the file."""
-    # `git ls-files -s` is "<mode> <commit> <stage>\t<path>"
-    entry = subprocess.run(["git", "-C", ROOT, "ls-files", "-s", "--", CAR], capture_output=True, text=True, check=True).stdout
-    with open(os.path.join(ROOT, ATTACK), encoding="utf-8") as fh:
-        pin = next(line for line in fh if "commit:" in line)
-    return entry.split()[1][:7], pin.split("commit:")[1].split()[0][:7]
-
-
 def superset_page(edges: Edges) -> str:
     model = edges.model
     superset, catalogue = build_data_model.build_superset()
@@ -131,7 +125,7 @@ def superset_page(edges: Edges) -> str:
     to: dict[tuple[str, str], list[str]] = {}
     for r in sorted(catalogue, key=lambda r: (r["source"], r["relationship"], r["target"])):
         to.setdefault((r["source"], r["relationship"]), []).append(r["target"])
-    car, attack = _pins()
+    car, attack = (next(s.commit[:7] for s in layers.sources() if s.home.endswith(name)) for name in ("/car", "/attack-datasources"))
 
     def says(o: dict) -> str:
         return o.get("definition") or (model.cls(o["name"]).description if o["name"] in model.objects else "")

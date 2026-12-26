@@ -4,12 +4,6 @@
 # templates are generated from it: python -m SSOT.utils.generator.build
 #
 # The fields and their descriptions began as MITRE's (SSOT/model/sources/car, pinned).
-#
-# CAR to ECS:
-#   CAR `socket` -> ECS 8.x network.* / source.* / destination.*. Header: ../header.yaml.
-#   Perspective (host-centric, as Sysmon 3 / auditd): the LOCAL end of the
-#   socket is source.*, the REMOTE end is destination.* — so a bind/listen row
-#   carries only source.ip/port.
 
 id: https://github.com/Get-Sybers/Byakugan/model/car/objects/socket
 name: car_socket
@@ -18,6 +12,8 @@ prefixes:
   car: https://github.com/Get-Sybers/Byakugan/model/car/
 default_prefix: car
 default_range: string
+in_subset:
+- object_model
 imports:
 - linkml:types
 - ../header
@@ -30,6 +26,8 @@ classes:
       car_object: socket
       es_data_stream: logs-car.socket-*
       ecs_category: network
+      ecs_note: 'The source is the end on this host and the destination the far end, as in Sysmon''s event
+        3. So a socket that only listens has a source and no destination.'
       attack_elements: port
       ecs_outcome_from_field: success
       stix_type: network-traffic

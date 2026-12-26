@@ -6,6 +6,35 @@ All notable changes are documented here, following
 
 ## [Unreleased]
 
+Nothing that a program reads has changed.
+
+### Added
+
+- **The schema has layers**, the seven of the model canvas (`SSOT/model/layers.yaml`).
+  Each file of the model is in one of them, and the build fails for one that is in none,
+  and for a class that refers to a layer it may not: the rows know nothing of the parsers.
+- **Three generated pages show the model to a reader**, in `docs/datamodel/`: its layers
+  with what is in each, every row column by column with where it goes in Elasticsearch and
+  in STIX, and every annotation that the schema may carry.
+
+### Changed
+
+- What decided where the fields of an object go in Elasticsearch is said on the object, in
+  the schema (`ecs_note`). It was in comments and, again, in a table.
+- The shape of the lists of the evidence and the parsers is `SSOT/model/schema/evidence.yaml`
+  (it was `layers.yaml`), and their pages are written by
+  `python -m SSOT.utils.generator.evidence_pages` (it was `layers`).
+
+### Removed
+
+- `docs/design/schema-layers.md`, the plan that the layers were built from. Each of its
+  sections said that it was built another way.
+
+### Fixed
+
+- The page of the relationships says how the value of an identity is written. Since 0.4.0
+  that column was empty.
+
 ## [0.4.0] - 2026-12-26
 
 How a value is written is said once now, in the schema, and everything takes it from

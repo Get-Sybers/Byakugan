@@ -12,7 +12,7 @@ STIX, is somewhere to send a bundle. The tree stays the truth.
 
 | part | where |
 | --- | --- |
-| where a column goes | on the column, in the schema: `stix_path` and the other `stix_` annotations. [The model's README](../README.md#the-schema) lists them |
+| where a column goes | on the column, in the schema: `stix_path` and the other `stix_` annotations. [Annotations.md](../../../docs/datamodel/Annotations.md) lists them |
 | what a row becomes, and what its relationships end on | on the class, in the schema: `stix_type`, `stix_relationship_end` |
 | what a reference leads to, the order of an observation's objects, and the version of the contract | [`conventions.yml`](conventions.yml) |
 | the properties and types that are ours | the schema of the extension, [`dxdfir-evidence.schema.json`](../schema/extensions/dxdfir-evidence.schema.json) |

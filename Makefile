@@ -24,16 +24,17 @@ build: ## the Go engine and its two SQLite readers (go/bin/)
 	$(MAKE) -C go/anamnesis build
 	$(MAKE) -C go/l1physical build
 
-# gen_sources, layers and sigma_fields read the maps that gen-ir writes, and gen-ir what the build
-# writes: each comes after.
+# gen_sources, evidence_pages and sigma_fields read the maps that gen-ir writes, and gen-ir what the
+# build writes: each comes after.
 regen: ## regenerate every generated layer, in dependency order, then run drift
 	$(PYTHON) -m SSOT.utils.generator.build
 	$(PYTHON) SSOT/utils/generator/go_inputs.py
 	$(MAKE) -C go gen-ir
 	$(PYTHON) -m SSOT.utils.generator.gen_sources --write-go
 	$(PYTHON) SSOT/utils/generator/sigma_fields.py
-	$(PYTHON) -m SSOT.utils.generator.layers
+	$(PYTHON) -m SSOT.utils.generator.evidence_pages
 	$(PYTHON) -m SSOT.utils.generator.relationship_pages
+	$(PYTHON) -m SSOT.utils.generator.model_pages
 	$(PYTHON) -m SSOT.utils.generator.l1physical_ddl
 	$(MAKE) drift
 
@@ -49,14 +50,15 @@ drift: ## every drift gate and validator: the generated layers match their sourc
 	$(LINKML_LINT) SSOT/model/byakugan.yaml
 	$(LINKML_LINT) SSOT/model/relationships/rules.yaml
 	$(LINKML_LINT) SSOT/model/spindle/registry.yaml
-	$(LINKML_LINT) SSOT/model/schema/layers.yaml
+	$(LINKML_LINT) SSOT/model/schema/evidence.yaml
 	$(PYTHON) -m SSOT.utils.generator.build --check
 	$(PYTHON) -m SSOT.utils.generator.gen_sources --check-go
 	$(PYTHON) SSOT/utils/generator/go_inputs.py --check
 	$(PYTHON) SSOT/utils/generator/sigma_fields.py --check
 	$(PYTHON) -m SSOT.utils.generator.spindle
-	$(PYTHON) -m SSOT.utils.generator.layers --check
+	$(PYTHON) -m SSOT.utils.generator.evidence_pages --check
 	$(PYTHON) -m SSOT.utils.generator.relationship_pages --check
+	$(PYTHON) -m SSOT.utils.generator.model_pages --check
 	$(PYTHON) rules/validate.py > /dev/null
 
 test-py: build ## the pytest suite (the CAR map tests drive the built engine)

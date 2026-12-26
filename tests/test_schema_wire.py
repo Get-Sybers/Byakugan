@@ -3,9 +3,11 @@ the exporter makes and nothing else, and wirecheck finds what is wrong in a bund
 """
 
 import copy
+import datetime
 import json
 import os
 import re
+import subprocess
 
 import jsonschema
 import pytest
@@ -16,7 +18,7 @@ from SSOT.utils import tree
 from SSOT.utils.stix_export import stix
 
 from SSOT.utils.stix_validator import wirecheck
-from SSOT.utils.generator import build, stix_files
+from SSOT.utils.generator import build, layers, stix_files
 from SSOT.utils.stix_export.exchange.attack_index import load_attack_index
 from SSOT.utils.stix_export.exchange.objects import EVIDENCE_PROPERTIES
 
@@ -257,6 +259,15 @@ def test_catalogue_modified_is_the_later_of_both_pins():
 
     assert stix.catalogue_modified(_Stale()) == stix.CAR_CORPUS["modified"]
     assert stix.catalogue_modified(_Newer()) == "2099-01-01T00:00:00.000Z"
+
+
+def test_the_date_of_the_analytics_is_that_of_the_pinned_commit():
+    """The exporter has it written down, because there is no git where it runs. It moves with the pin."""
+    car = next(s for s in layers.sources() if s.home.endswith("/car"))
+    said = subprocess.run(["git", "-C", os.path.join(_ROOT, car.path), "show", "-s", "--format=%cI", car.commit],
+                          capture_output=True, text=True, check=True).stdout.strip()
+    at = datetime.datetime.fromisoformat(said).astimezone(datetime.UTC)
+    assert stix.CAR_CORPUS == {"commit": car.commit, "modified": at.strftime("%Y-%m-%dT%H:%M:%S.000Z")}
 
 
 # --------------------------------------------------------------------------- #

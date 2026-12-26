@@ -1,6 +1,6 @@
 # Artefact classes
 
-<!-- Made by python -m SSOT.utils.generator.layers. Do not edit: the next run writes over it. -->
+<!-- Made by python -m SSOT.utils.generator.evidence_pages. Do not edit: the next run writes over it. -->
 
 What each kind of evidence is, whichever parser reads it, and what it shows. This is the model's first layer: the classes and their rows are written in `SSOT/model/schema/classes.yml`, and how far a row goes in `evidence_rules.yml` beside it.
 

@@ -1,27 +1,31 @@
 # The shape of the three files beside this one: classes.yml (what each kind of evidence is, and what it
-# shows), evidence_rules.yml (how far that goes) and profiles.yml (what each parser writes). They are
-# the model's first two layers (docs/design/schema-layers.md). The third, the maps, is written in Go.
+# shows), evidence_rules.yml (how far that goes) and profiles.yml (what each parser writes, and which maps
+# read it). They are the model's first three layers (../layers.yaml), but for the maps themselves, which
+# are logic and written in Go.
 #
 # They are data, written by hand. This says what an entry is made of. The build holds the files to it
 # with LinkML's own validator, then checks what a shape cannot say: an object and an action are the
 # model's, a file is of one parser, and a class, a parser or a ForensicArtifacts definition that an entry
-# names is one there is (SSOT/utils/generator/layer_files.py). The engine routes files by the last of the
+# names is one there is (SSOT/utils/generator/evidence_files.py). The engine routes files by the last of the
 # three, which the same build gives it as JSON. That the lists fit the maps is checked with what is
-# generated from both: python -m SSOT.utils.generator.layers
+# generated from both: python -m SSOT.utils.generator.evidence_pages
 #
 # It is a schema of its own, not a module of ../byakugan.yaml: that one describes rows, and what is
 # generated from it is for programs that read or write rows.
 
-id: https://github.com/Get-Sybers/Byakugan/model/schema/layers
-name: car_evidence_layers
+id: https://github.com/Get-Sybers/Byakugan/model/schema/evidence
+name: car_evidence
 description: What the artefact classes, the evidence rules and the parser profiles are made of.
 prefixes:
   linkml: https://w3id.org/linkml/
   car: https://github.com/Get-Sybers/Byakugan/model/car/
 default_prefix: car
 default_range: string
+in_subset:
+- artefact_class
 imports:
 - linkml:types
+- ../layers
 classes:
   ArtefactClasses:
     description: The file classes.yml.
@@ -208,6 +212,8 @@ classes:
         description: The STIX objects that are made from the rows.
         multivalued: true
   ParserProfiles:
+    in_subset:
+    - parser_profile
     description: The file profiles.yml.
     attributes:
       tools:
@@ -217,6 +223,8 @@ classes:
         inlined: true
         required: true
   ParserProfile:
+    in_subset:
+    - parser_profile
     description: What one parser writes.
     attributes:
       tool:
@@ -280,6 +288,8 @@ classes:
         description: What it writes besides, whose names are the source's own.
         pattern: \S
   ParserMap:
+    in_subset:
+    - model_mapping
     description: What one map reads of a parser.
     attributes:
       map:
@@ -301,6 +311,8 @@ classes:
         required: true
         pattern: \S
   StandIn:
+    in_subset:
+    - model_mapping
     description: A tool whose maps read the files of another one.
     attributes:
       tool:
@@ -320,6 +332,8 @@ classes:
           the record is the same.
         pattern: ^[a-z][a-z0-9_]*$
   UnreadFile:
+    in_subset:
+    - model_mapping
     description: A file that is known and that no map reads.
     attributes:
       file:
@@ -330,6 +344,8 @@ classes:
         description: Why no map reads it.
         required: true
   FinishedOutput:
+    in_subset:
+    - parser_profile
     description: Finished CAR.
     attributes:
       source:
@@ -354,6 +370,8 @@ classes:
         description: What it is, in a sentence or two.
         required: true
   RecordField:
+    in_subset:
+    - parser_profile
     description: A field of the record a parser writes.
     attributes:
       name:
@@ -370,6 +388,8 @@ classes:
         required: true
         pattern: ^\S+ \S+:[0-9]+
   TypedField:
+    in_subset:
+    - parser_profile
     description: The kind of a field.
     attributes:
       name:
@@ -437,6 +457,8 @@ enums:
       MUST NOT:
         description: Not to be read from it.
   Transport:
+    in_subset:
+    - parser_profile
     description: The form of a parser's output.
     permissible_values:
       jsonl:
@@ -448,6 +470,8 @@ enums:
       tsv:
         description: Text, with tabs.
   FieldType:
+    in_subset:
+    - parser_profile
     description: The kind of a value in a parser's record.
     permissible_values:
       string:

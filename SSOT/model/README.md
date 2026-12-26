@@ -19,6 +19,18 @@ hands over; and how a value is written, whatever the source
 a value, or where a field goes in Elasticsearch or in STIX, is written there and
 nowhere else.
 
+**The model has seven layers**, from what a kind of evidence is to what identifies a
+row, and [`layers.yaml`](layers.yaml) names them. A module of the schema says which
+one it is of (`in_subset`), and the build holds every file here to that, and to what
+a layer may refer to. Four generated pages show the model to a reader:
+
+| page | what it has |
+| --- | --- |
+| [Layers.md](../../docs/datamodel/Layers.md) | what each layer is for, what there is in it, and where it is written |
+| [Objects.md](../../docs/datamodel/Objects.md) | every row, column by column: what it says, in which form, and where it goes in Elasticsearch and in STIX |
+| [Relationships.md](../../docs/datamodel/Relationships.md) | every relationship the engine can write |
+| [Annotations.md](../../docs/datamodel/Annotations.md) | every annotation the schema may carry |
+
 ```sh
 python -m SSOT.utils.generator.build            # write every file generated from the schema
 python -m SSOT.utils.generator.build --check    # fail if one differs, or the schema breaks a rule
@@ -118,52 +130,8 @@ One module per file. The root, `byakugan.yaml`, only imports them.
   OASIS's own schemas. [`stix/README.md`](stix/README.md#how-a-path-is-written)
   has the notation.
 - **What a target needs to know is an annotation** with that target's prefix.
-  This is the whole vocabulary, and the build fails on any other key:
-
-| annotation | on | meaning |
-| --- | --- | --- |
-| `car_object` | class | the object's name on a row and in file and stream names |
-| `car_rows` | class | for a row that is not an object's: its name in its file's name, `car_<name>.jsonl` |
-| `car_db_table` | class | for a table of a `car.db` that is not an object's: its name |
-| `es_data_stream` | class | the data stream its rows are loaded into |
-| `es_dataset` | class | for a row that is not an object's: its dataset, `car.<short name>` |
-| `es_lookup_index` | class | for the row of a lookup index: the index's name, before its namespace |
-| `es_document_id`, `es_document_id_note` | class | how a document's id is made from the row's columns, and why. Every object's rows take the header class's, in which `<object>` is the object's name |
-| `ecs_category` | class | its `event.category`: one value, or several separated by commas |
-| `ecs_outcome_from_field` | class | the field whose value decides `event.outcome` |
-| `ecs_field` | field | the ECS field the value goes to |
-| `ecs_fallback` | field | `true`: the value goes there only when the field that owns it is empty |
-| `ecs_also` | field | ECS fields the value is copied to as well, separated by commas |
-| `es_also_type` | column | on a column of a row that is not an object's: the Elasticsearch type of its copy |
-| `ecs_note` | field | what a reader of the projection has to know about the field |
-| `es_native` | field | `true`: ECS has no home for it, so it is kept under `car.<object>.<field>` |
-| `es_type` | field or column | the Elasticsearch type of the value where it goes. A field with an `ecs_field` states it when it is not what its range gives; a native field and a column always state it |
-| `es_rationale` | field | why a native field has no ECS home |
-| `es_join_key` | column | on a column of a lookup index's row, `true`: a `LOOKUP JOIN` matches on where it goes |
-| `ecs_separator` | field | for a text that is a list in ECS: what stands between its parts |
-| `ecs_derived_field` | field | an ECS field that is made of this one's word: of each word's `ecs_value` |
-| `ecs_value` | action | what the word is in the `ecs_derived_field` of its column |
-| `ecs_event_type` | action | the `event.type` of a row with this action |
-| `ecs_event_outcome` | action | the `event.outcome` of a row with this action |
-| `es_value` | value of an enum | the number the value is stored as in Elasticsearch, beside the word itself |
-| `stix_type` | class | the type of STIX object that the thing a row is about becomes. The header class's is what every row becomes besides, the observation of it |
-| `stix_relationship_end` | class | `observed-data`, for an object that is an event and not a thing: its relationships end on the observation |
-| `stix_path` | field or column | where the value goes in STIX |
-| `stix_also` | field or column | paths the value goes to as well, separated by commas, where no column of their own fills them |
-| `stix_fallback` | field | `true`: the value goes there only when the column that owns the path is empty |
-| `stix_else` | field | where the value goes when the object that `stix_path` leads to cannot be made |
-| `stix_native` | field or column | `true`: STIX has no property for it, so it is kept on the observation, under `x_car_fields` |
-| `stix_skip` | column | on a column of a row that is not an object's, `true`: it is not in a bundle as such |
-| `stix_time` | action | the property of the row's own object that takes the time of a row with this action |
-| `stix_value` | value of an enum | what the word is in STIX, where it is another word there, a number or a truth value |
-| `stix_native` | value of an enum | `true`: STIX has no such word, so a value that is it is kept on the observation |
-| `letters` | type | `lower` or `upper`: the case that the letters of a value are in |
-| `around` | type | characters that a source may have around a value, which are taken off |
-| `dash` | type | what stands in a value where a source has a dash |
-| `read_as` | type | `address`: a value is an IP address, and is written in the short form of one |
-| `starts_with` | type | the closed set that the first part of a value is a word of, where it is one of them |
-| `es_type` | type | the Elasticsearch type of a field with this range, where it is not a keyword |
-| `attack_elements` | class, or a kind of content node | the data elements of ATT&CK that are the same thing, by their names there, separated by commas. An object without one is not in ATT&CK |
+  [Annotations.md](../../docs/datamodel/Annotations.md) has the whole vocabulary, and
+  the build fails on any other key.
 
 The build's own rules, beyond LinkML's lint: a field has an `ecs_field` or is
 `es_native`, never both; an `ecs_field` is a field ECS has; a home that two
@@ -173,8 +141,9 @@ names its data stream and its category, and each of its actions its
 `event.type`; a field holds one kind of value; a column has one form, and every
 example is of it; one path in Elasticsearch has one type; a document id is made
 from columns the row has; a column has a `stix_path` to a property the standard
-has, of the kind the column holds, or says that it has none; and the standard takes
-each example there.
+has, of the kind the column holds, or says that it has none; the standard takes
+each example there; and what is in a layer refers to nothing that the layer's arrows
+do not lead to.
 
 [`SSOT/fixtures/`](../fixtures/README.md) holds rows the schema must accept
 and rows it must reject, and `tests/test_schema.py` also holds every row the
@@ -240,10 +209,10 @@ by hand:
 The third layer is the maps, which are logic and stay in Go
 (`go/internal/authoring/`).
 
-`schema/layers.yaml` says what an entry is made of: a root of its own, like that of
+`schema/evidence.yaml` says what an entry is made of: a root of its own, like that of
 the relationship rules. The build holds the lists to it, and checks each name in
 them: an action the object does not have, a map in two classes, or a definition
-ForensicArtifacts does not have is an error. `python -m SSOT.utils.generator.layers`
+ForensicArtifacts does not have is an error. `python -m SSOT.utils.generator.evidence_pages`
 then holds them to the maps, and writes a page for each layer:
 [what evidence shows](../../docs/ingest-sources/Artefact-Classes.md),
 [what the parsers write](../../docs/ingest-sources/Parser-Profiles.md) and
@@ -266,46 +235,14 @@ ATT&CK's data sources, whose verbs the relationship rules use.
 [`build_data_model.py`](../utils/generator/build_data_model.py) reads both from
 the pinned files each time.
 
-| pinned file | commit |
-| --- | --- |
-| [`sources/car`](sources/car) (MITRE's CAR data model, a submodule) | `1b922fe1527d956e222a99473472e594f10f610b` |
-| [`sources/attack-datasources/`](sources/attack-datasources/) (ATT&CK's data sources, a copy: upstream is archived) | `5d50f731de441eb09078623a2c29cc3420a01949` (in the header of the file) |
+The files are pinned under [`sources/`](sources/), and
+[the page of the layers](../../docs/datamodel/Layers.md#schema-envelope-7) has the
+commit of each.
 
 A refresh is a **bump of the pin** and then `make regen`, never a hand edit
 ([`docs/DataModel.md`](../../docs/DataModel.md)).
 
-## Layout
-
-```text
-SSOT/model/
-├── byakugan.yaml                    THE SOURCE: the schema's root, which imports its modules
-├── car/
-│   ├── header.yaml                  the row header (source)
-│   ├── car_db.yaml                  the shape of a car.db, finished CAR from Anamnesis (source)
-│   └── objects/<object>.yaml        one module per CAR object (13) (source)
-├── relationships/
-│   ├── rows.yaml                    the relationship, inferred-node and content-node rows (source)
-│   ├── lookup.yaml                  the row of the relationship lookup index (source)
-│   ├── relationships.yml,           the relationship rules (by hand)
-│   │   cascade_relationships.yml
-│   ├── rules.yaml                   the shape of the two, and the edges that have a name (LinkML)
-│   └── vocabulary.yaml              the words the rules and the rows share, the verbs among them (LinkML)
-├── spindle/
-│   ├── spindle.yml                  the row-identity registry: which fields identify a row that
-│   │                                comes without an id, each with a sample and its guid (by hand)
-│   ├── namespaces.yml               the namespaces every id is made under (by hand)
-│   ├── accounts.yml                 the accounts every Windows has, by SID (by hand)
-│   └── registry.yaml                the shape of the three (LinkML)
-└── schema/
-    ├── classes.yml                  the artefact classes, and what each shows (by hand)
-    ├── evidence_rules.yml           how far that goes (by hand)
-    ├── profiles.yml                 the parsers, and what each writes (by hand)
-    ├── layers.yaml                  the shape of the three (LinkML)
-    ├── vendor/                      OASIS's schemas of STIX 2.1, copied unchanged
-    └── extensions/                  the schema of what is ours in STIX, which is published (by hand)
-```
-
-### `spindle/` — how a row gets its guid
+## `spindle/` — how a row gets its guid
 
 A disk-image row has no id of its own. The engine makes its guid from the
 record's own fields:
@@ -333,14 +270,14 @@ enrichment and Anamnesis take it from there.
 How to change what identifies a row, and why its `version` has to rise with it:
 [docs/Spindle-Identity.md](../../docs/Spindle-Identity.md#changing-an-entry-the-change-protocol).
 
-### `stix/` — what a row becomes in STIX
+## `stix/` — what a row becomes in STIX
 
 Where each column goes is written on it, in the schema.
 [`stix/README.md`](stix/README.md) has what a bundle holds, how its ids are made and
 what the export does besides. `stix/conventions.yml` has the little that the build
 needs to read a path, and the version of the contract.
 
-### `projection/` — how a row lands in Elasticsearch
+## `projection/` — how a row lands in Elasticsearch
 
 Where each column and field goes is written on it, in the schema.
 [`projection/README.md`](projection/README.md) has the decisions behind those
@@ -358,26 +295,10 @@ the submodules are checked out and the development dependencies installed:
 git submodule update --init SSOT/model/sources/car   # attack-datasources is vendored (SSOT/model/sources/attack-datasources/)
 pip install -e '.[dev]'
 python -m SSOT.utils.generator.build                 # what the schema generates
+python -m SSOT.utils.generator.model_pages           # the pages of the layers, the rows and the annotations
 python -m SSOT.utils.generator.relationship_pages    # the pages of the relationships and of MITRE's models
-python -m SSOT.utils.generator.layers                # the pages of the first three layers
+python -m SSOT.utils.generator.evidence_pages        # the pages of the evidence, the parsers and the maps
 ```
 
 Each takes `--check`, which writes nothing and fails when a file differs. `make drift`
 runs every such check.
-
-## Inputs that feed the model
-
-These **hand-authored** files drive the relationship and identity layers. They
-are kept in this tree beside what is generated:
-
-- [`relationships/relationships.yml`](relationships/relationships.yml) and
-  [`cascade_relationships.yml`](relationships/cascade_relationships.yml), the
-  [relationship rules](#the-relationship-rules).
-- [`spindle/spindle.yml`](spindle/spindle.yml),
-  [`namespaces.yml`](spindle/namespaces.yml) and
-  [`accounts.yml`](spindle/accounts.yml), the
-  [identity registry](#spindle--how-a-row-gets-its-guid) and what goes with it.
-- [`schema/classes.yml`](schema/classes.yml),
-  [`evidence_rules.yml`](schema/evidence_rules.yml) and
-  [`profiles.yml`](schema/profiles.yml), the
-  [artefact classes and the parser profiles](#the-artefact-classes-and-the-parser-profiles).

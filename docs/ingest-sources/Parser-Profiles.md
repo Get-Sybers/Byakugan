@@ -1,6 +1,6 @@
 # Parser profiles
 
-<!-- Made by python -m SSOT.utils.generator.layers. Do not edit: the next run writes over it. -->
+<!-- Made by python -m SSOT.utils.generator.evidence_pages. Do not edit: the next run writes over it. -->
 
 What each parser writes, for each class of evidence it reads, and which maps read its files. This is the model's second layer: the parsers are written in `SSOT/model/schema/profiles.yml`. For one of ours, every field of its record is listed. For any other, the fields are those that the maps read.
 

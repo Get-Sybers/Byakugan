@@ -1,0 +1,96 @@
+# The layers of the model: what each part of it is for. They are the ones of the model canvas
+# (https://claude.ai/artifact/WuRprwGiqkpAcK4LFwCkcU), and `rank` is their number there.
+#
+# A value goes through four of them on its way from the evidence to a row. A parser writes it (2), in a
+# record of one class of evidence (1). A map puts it in a column (3) of a row (4). Two more act on that:
+# what identifies a row (5), and what is added to it (6). One is around them all: the version of the
+# whole, and where it is from (7). The rows then go out, to Elasticsearch and to STIX (`projection`).
+#
+# A module of the schema names its layer (`in_subset`), and what is in it is of that layer. A class, a
+# closed set or a type of another layer than its module's names its own. A field is of its class's layer.
+#
+#   feeds, acts_on,  the arrows of the canvas. What is in a layer may refer to that layer, and to those its
+#   made_from        arrows lead to, directly or further on: the rows know nothing of the parsers
+#   around           `true` for the layer that is around all the others
+#   written_in       what else of the layer is written by hand, and has no shape in the schema
+#   read_more        the pages about it
+#
+# The build holds every file of the model to this (SSOT/utils/generator/layers.py), and
+# docs/datamodel/Layers.md is made from it.
+
+id: https://github.com/Get-Sybers/Byakugan/model/layers
+name: car_layers
+description: The layers of the model.
+prefixes:
+  linkml: https://w3id.org/linkml/
+  car: https://github.com/Get-Sybers/Byakugan/model/car/
+default_prefix: car
+subsets:
+  artefact_class:
+    rank: 1
+    title: Artefact class
+    description: What a kind of evidence is, whichever parser reads it, and what it shows. Prefetch is
+      prefetch, whoever takes it apart.
+    annotations:
+      feeds: model_mapping
+      read_more: docs/ingest-sources/Artefact-Classes.md
+  parser_profile:
+    rank: 2
+    title: Parser profile
+    description: What one parser writes, down to the fields of a record. Many parsers can read one class
+      of evidence.
+    annotations:
+      feeds: artefact_class
+      read_more: docs/ingest-sources/Parser-Profiles.md
+  model_mapping:
+    rank: 3
+    title: Model mapping
+    description: What becomes of a record, which is a row and what goes into its columns. The maps are
+      logic, so they are written in Go. The schema has which files each of them reads.
+    annotations:
+      feeds: object_model
+      written_in: go/internal/authoring
+      read_more: docs/ingest-sources/Model-Mapping.md
+  object_model:
+    rank: 4
+    title: Object model
+    description: The rows. An object is what happened to one thing, a relationship is what one thing did
+      to another, and a node is a thing that no row of an object is about. Every value in them is
+      written in one way.
+    annotations:
+      read_more: docs/datamodel/Objects.md, docs/DataModel.md
+  identity_rules:
+    rank: 5
+    title: Identity rules
+    description: What identifies a row that comes without an id, what every id is made under, and the
+      one name of each account that every Windows has.
+    annotations:
+      acts_on: model_mapping, object_model
+      read_more: docs/Spindle-Identity.md
+  enrichment_rules:
+    rank: 6
+    title: Enrichment rules
+    description: What the engine adds to the rows of one source. Which of them are the same event, what
+      a row takes from the process or the connection it belongs to, and which rows are linked, how and
+      how surely.
+    annotations:
+      acts_on: object_model
+      read_more: docs/datamodel/Relationships.md, docs/CAR-Relations.md
+  schema_envelope:
+    rank: 7
+    title: Schema envelope
+    description: Which version of the model this is, and which version of each source it was made from.
+    annotations:
+      around: true
+      written_in: SSOT/model/sources, SSOT/model/schema/vendor
+      read_more: docs/authoritative-sources/Superset.md, THIRD_PARTY_NOTICES.md
+  projection:
+    title: Projection
+    description: What a row becomes in Elasticsearch and in STIX. Where a value goes is written on its
+      field, as an annotation with the target's prefix. Here is what a target needs besides, and the one
+      class that is only for a target, the row of the lookup index.
+    annotations:
+      made_from: object_model
+      written_in: SSOT/model/projection/elasticsearch.yml, SSOT/model/stix/conventions.yml,
+        SSOT/model/schema/extensions/dxdfir-evidence.schema.json
+      read_more: SSOT/model/projection/README.md, SSOT/model/stix/README.md

@@ -1,12 +1,14 @@
 """What the generated pages in docs/ are made with: Markdown tables, and a writer that can also check.
 
-Only people read these pages. Each is made from the model by a module of its own: layers.py for
-docs/ingest-sources/, relationship_pages.py for docs/datamodel/ and docs/authoritative-sources/.
+Only people read these pages. Each is made from the model by a module of its own: model_pages.py for the
+layers and the rows (docs/datamodel/), evidence_pages.py for what goes in (docs/ingest-sources/), and
+relationship_pages.py for the relationships and for what MITRE's models have (docs/authoritative-sources/).
 """
 
 from __future__ import annotations
 
 import os
+import re
 from collections.abc import Iterable
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
@@ -22,9 +24,11 @@ def listed(names: list[str]) -> str:
 
 
 def table(head: str, rows: Iterable[Iterable[str]]) -> str:
-    """A Markdown table; a cell's bars and line ends are its own no longer."""
+    """A Markdown table; a cell's bars and line ends are its own no longer, and what is in angle brackets is text."""
     def cell(text: str) -> str:
-        return " " + " ".join(text.replace("|", "\\|").split()) + " " if text else " "
+        # what is in backticks is written as it is
+        shown = "".join(part if i % 2 else re.sub(r"<(?!https?:)", "&lt;", part) for i, part in enumerate(re.split(r"(`[^`]*`)", text)))
+        return " " + " ".join(shown.replace("|", "\\|").split()) + " " if text else " "
 
     lines = [head.split(" | "), ["---" for _ in head.split(" | ")], *rows]
     return "\n".join("|" + "|".join(map(cell, row)) + "|" for row in lines)

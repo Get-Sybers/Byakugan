@@ -1,5 +1,5 @@
 """What is published of the STIX contract, and what is vendored: the ids of the two extensions, and
-OASIS's schemas. The lists in SSOT/model/schema/ have tests/test_layers.py."""
+OASIS's schemas. The lists in SSOT/model/schema/ have tests/test_evidence.py."""
 
 import json
 import os

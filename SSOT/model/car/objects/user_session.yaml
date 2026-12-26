@@ -4,12 +4,6 @@
 # templates are generated from it: python -m SSOT.utils.generator.build
 #
 # The fields and their descriptions began as MITRE's (SSOT/model/sources/car, pinned).
-#
-# CAR to ECS:
-#   CAR `user_session` -> ECS 8.x user.* / related.user / source.* / destination.*.
-#   Header: ../header.yaml. ECS has no session fieldset: the session
-#   specifics (logon id, logon type) go native under car.user_session.* — the
-#   logon id is the LUID join key of the authentication <-> user_session cascade.
 
 id: https://github.com/Get-Sybers/Byakugan/model/car/objects/user_session
 name: car_user_session
@@ -18,6 +12,8 @@ prefixes:
   car: https://github.com/Get-Sybers/Byakugan/model/car/
 default_prefix: car
 default_range: string
+in_subset:
+- object_model
 imports:
 - linkml:types
 - ../header
@@ -30,6 +26,8 @@ classes:
       car_object: user_session
       es_data_stream: logs-car.user_session-*
       ecs_category: session
+      ecs_note: 'ECS has no fields for a session. The id and the kind of a logon are under
+        `car.user_session.*`, and the id is what ties a session to its authentication.'
       attack_elements: logon session
       ecs_outcome_from_field: login_successful
       stix_type: user-account

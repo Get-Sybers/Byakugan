@@ -18,8 +18,11 @@ prefixes:
   car: https://github.com/Get-Sybers/Byakugan/model/car/
 default_prefix: car
 default_range: string
+in_subset:
+- schema_envelope
 imports:
 - linkml:types
+- layers
 - car/types
 - car/header
 - car/car_db

@@ -10,7 +10,7 @@
 # --check regenerates in memory and byte-compares against the committed
 # index. Because the index embeds the submodule commit under
 # generated_from, moving the submodule pin without regenerating fails the
-# check — the staleness gate from docs/design/schema-layers.md.
+# check.
 """Build the structural index of ForensicArtifacts definitions."""
 
 from __future__ import annotations

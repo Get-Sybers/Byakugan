@@ -4,9 +4,6 @@
 # templates are generated from it: python -m SSOT.utils.generator.build
 #
 # The fields and their descriptions began as MITRE's (SSOT/model/sources/car, pinned).
-#
-# CAR to ECS:
-#   CAR `registry` -> ECS 8.x registry.*. Header: ../header.yaml.
 
 id: https://github.com/Get-Sybers/Byakugan/model/car/objects/registry
 name: car_registry
@@ -15,6 +12,8 @@ prefixes:
   car: https://github.com/Get-Sybers/Byakugan/model/car/
 default_prefix: car
 default_range: string
+in_subset:
+- object_model
 imports:
 - linkml:types
 - ../header
@@ -29,6 +28,7 @@ classes:
       car_object: registry
       es_data_stream: logs-car.registry-*
       ecs_category: registry
+      ecs_note: '`process.*` is the process that acted.'
       attack_elements: windows registry key, windows registry key value
       stix_type: windows-registry-key
     slot_usage:

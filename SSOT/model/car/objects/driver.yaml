@@ -4,11 +4,6 @@
 # templates are generated from it: python -m SSOT.utils.generator.build
 #
 # The fields and their descriptions began as MITRE's (SSOT/model/sources/car, pinned).
-#
-# CAR to ECS:
-#   CAR `driver` -> ECS 8.x. Header: ../header.yaml.
-#   ECS has no driver object: the driver image is a file (file.*), exactly as
-#   Elastic's own Sysmon 6 mapping does; kernel-load specifics go native.
 
 id: https://github.com/Get-Sybers/Byakugan/model/car/objects/driver
 name: car_driver
@@ -17,6 +12,8 @@ prefixes:
   car: https://github.com/Get-Sybers/Byakugan/model/car/
 default_prefix: car
 default_range: string
+in_subset:
+- object_model
 imports:
 - linkml:types
 - ../header
@@ -30,6 +27,8 @@ classes:
       car_object: driver
       es_data_stream: logs-car.driver-*
       ecs_category: driver
+      ecs_note: 'ECS has no driver. The image of one is a file (`file.*`), as in Elastic''s own mapping of
+        Sysmon''s event 6.'
       attack_elements: driver
       stix_type: file
     slot_usage:

@@ -1,5 +1,5 @@
 # The parsers: what each one is, which files it writes, which maps read them, and what is in a record.
-# The model's second layer (docs/design/schema-layers.md). Written by hand; layers.yaml beside this file
+# The model's second layer (../layers.yaml). Written by hand; evidence.yaml beside this file
 # says what an entry is made of. This is the one place for all of it:
 #
 #   - the engine routes a file by `files` (go/internal/authoring/parsers.json, generated). The longest one
