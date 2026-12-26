@@ -108,8 +108,8 @@ downstream.
 `case_id` rides on every row so an analysis-layer reader can union several
 per-case registries without mixing scopes; cross-case correlation lives there,
 never by putting two cases in one file (decision 4). This is
-[object-ids.yaml](../SSOT/model/schema/identity/object-ids.yaml) **R2** (the per-case
-instance scope that mints host identities) and
+**R2**, the scope of [the ids of a case](../SSOT/model/stix/README.md#ids), which
+host identities are made under, and
 [CAR-CrossSource.md](CAR-CrossSource.md) **join A**: shared scope is *asserted*
 (the case), never inferred from coincidental key overlap.
 
@@ -136,7 +136,7 @@ canonicalisation byakugan already owns, not a second copy. The rules:
   coincidental host.
 
 R2 mints the case-scoped STIX host identity from `(case, host_id)` under
-object-ids R2; this registry supplies the stable input it reconciles over.
+R2; this registry supplies the stable input it reconciles over.
 
 **Where it is read today.** The cross-source stage
 (`go/internal/crosssource`, [CAR-CrossSource.md](CAR-CrossSource.md)) calls

@@ -11,7 +11,7 @@
 -- One row per artefact/asset (the per-asset key = the flat leaf). It carries
 -- the evidence spindle — host -> disk -> volume -> image — captured at mount/
 -- collection time, stored AS-IS: byakugan R2 reconciles host identity
--- (object-ids.yaml R2 case scope; CAR-CrossSource), no cross-OS unification in
+-- (the ids of a case, SSOT/model/stix/README.md; CAR-CrossSource), no cross-OS unification in
 -- v1. Physical-identity role ONLY (decision 7); uid/gid/network enrichment
 -- stays per-item JSONL.
 

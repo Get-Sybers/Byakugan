@@ -1,27 +1,19 @@
-"""Wire count-and-carry validation (epic &1 phase 4 — #133).
+"""Check a STIX bundle: what is in it is held to OASIS's schemas and the extension's.
 
-Validates a produced STIX bundle against the composed Object Model wire
-schemas (SSOT/model/schema/wire/*, allOf over the verbatim vendored OASIS core)
-and the wire conformance rules — count-and-carry: every violation is a
-neutral ``Finding {object_id, rule, path, message}``, tallied and carried,
-never a crash. This is the Phase 4 decision of record: Python owns wire
-validation of the Go-emitted bundles; the Go engine stays stdlib-only.
+The schemas are in stix/schemas/, generated: OASIS's own, vendored under SSOT/model/schema/vendor/, composed
+with what Byakugan adds. Everything that is wrong is a finding, {object_id, rule, path, message}. All of them
+are reported and counted, and the first does not stop the check.
 
 Rules:
-  wire-schema           the object fails its composed type schema
-  wire-type             a bundle member's type is outside the closed inventory
-  airway                an attack-pattern rides IN the bundle (must be
-                        referenced only — the airway)
-  third-party-marking   a marking-definition member, or an object_marking_ref
-                        outside the four TLP singletons (tallied, never
-                        rejected — Ratification F14)
-  id-namespace          a recomputable catalogue id that does not match its
-                        catalogue_ns recipe (the R3 count-and-carry gate)
-  x-property            a top-level x_ property outside the closed harvested
-                        list, or an x- type outside the declared extension
-                        objects (the R6 count-and-carry gate)
+  wire-schema           the object fails the schema of its type
+  wire-type             a type that a bundle does not hold
+  airway                an attack-pattern in the bundle: it is only referred to, by MITRE's id
+  third-party-marking   a marking-definition in the bundle, or a reference to one that is not one of the
+                        four TLP ones of the standard. Counted, never refused
+  id-namespace          the id of an indicator that is not the one its analytic gives
+  x-property            an `x_` property, or an `x-` type, that the extension does not declare
 
-    python -m SSOT.utils.stix_validator.wirecheck bundle.json            # report + tally
+    python -m SSOT.utils.stix_validator.wirecheck bundle.json            # report and tally
     python -m SSOT.utils.stix_validator.wirecheck bundle.json --strict   # exit 1 on findings
 """
 
@@ -31,12 +23,14 @@ import argparse
 import json
 import os
 import sys
+from dataclasses import asdict, dataclass
 from typing import Iterator
 
-from ..generator.conform import Finding, SCHEMA_DIR
+from .. import tree
 
-WIRE_DIR = os.path.join(SCHEMA_DIR, "wire")
-VENDOR_DIR = os.path.join(SCHEMA_DIR, "vendor", "oasis")
+# what a schema of a bundle may refer to: each other, and OASIS's
+SCHEMAS = os.path.join(tree.REPO, "stix", "schemas")
+VENDOR = os.path.join(tree.MODEL, "schema", "vendor", "oasis")
 
 # The four TLP marking-definition singletons (STIX 2.1 §7.2.1.4) — the only
 # marking refs byakugan itself emits; anything else is third-party (F14).
@@ -48,16 +42,27 @@ TLP_IDS = frozenset({
 })
 
 
-# --------------------------------------------------------------------------- #
-# the composed validator: every schema under SSOT/model/schema is registered where
-# the wire schemas' own addresses ($id) put it, so their relative $refs resolve;
-# every vendored OASIS file ALSO under its upstream $id, so the vendored files'
-# own relative $refs resolve byte-verbatim.
-# --------------------------------------------------------------------------- #
+@dataclass(frozen=True)
+class Finding:
+    """One thing that is wrong, and where."""
+    object_id: str
+    rule: str
+    message: str
+    path: str = ""
+
+    def as_dict(self) -> dict:
+        d = asdict(self)
+        if not d["path"]:
+            del d["path"]
+        return d
+
+
 _validators: dict | None = None
 
 
 def _load_validators() -> dict:
+    """The validators, with every schema where the others look for it: ours by its address (`$id`), OASIS's
+    where ours refer to it from there, and under OASIS's own address too."""
     global _validators
     if _validators is not None:
         return _validators
@@ -65,36 +70,31 @@ def _load_validators() -> dict:
     from referencing import Registry, Resource
     from referencing.jsonschema import DRAFT202012
 
-    objects_schema = json.load(open(os.path.join(WIRE_DIR, "objects.schema.json"),
-                                    encoding="utf-8"))
-    bundle_schema = json.load(open(os.path.join(WIRE_DIR, "bundle.schema.json"),
-                                   encoding="utf-8"))
-    root = objects_schema["$id"].removesuffix("wire/objects.schema.json")
-    resources = []
-    for base, _dirs, names in os.walk(SCHEMA_DIR):
+    ours = {}
+    for name in ("bundle", "objects", "relationship"):
+        with open(os.path.join(SCHEMAS, f"{name}.schema.json"), encoding="utf-8") as fh:
+            ours[name] = json.load(fh)
+    root = ours["objects"]["$id"].removesuffix("stix/schemas/objects.schema.json")
+    resources = [(doc["$id"], Resource.from_contents(doc, default_specification=DRAFT202012)) for doc in ours.values()]
+    for base, _dirs, names in os.walk(VENDOR):
         for name in sorted(names):
             if not name.endswith(".json"):
                 continue
             path = os.path.join(base, name)
-            doc = json.load(open(path, encoding="utf-8"))
-            rel = os.path.relpath(path, SCHEMA_DIR).replace(os.sep, "/")
+            with open(path, encoding="utf-8") as fh:
+                doc = json.load(fh)
             res = Resource.from_contents(doc, default_specification=DRAFT202012)
-            resources.append((root + rel, res))
+            resources.append((root + os.path.relpath(path, tree.REPO).replace(os.sep, "/"), res))
             if doc.get("$id"):
                 resources.append((doc["$id"], res))
-    registry = Registry().with_resources(resources)  # exposed below: the one
-    #            resolution surface every SSOT/model/schema consumer builds on
+    registry = Registry().with_resources(resources)
     _validators = {
-        "registry": registry,
-        "types": frozenset(objects_schema["properties"]["type"]["enum"]),
-        "x_props": frozenset(k for k in objects_schema["$defs"]["overlay"]["properties"]
-                             if k.startswith("x_car_")),
-        "member": jsonschema.Draft202012Validator(
-            {"$ref": objects_schema["$id"]}, registry=registry),
-        # the whole-bundle validator (consumers' entry point; wirecheck itself
-        # walks members so findings carry object ids)
-        "bundle": jsonschema.Draft202012Validator(
-            {"$ref": bundle_schema["$id"]}, registry=registry),
+        "registry": registry, "schemas": ours,
+        "types": frozenset(ours["objects"]["properties"]["type"]["enum"]),
+        "x_props": frozenset(k for k in ours["objects"]["$defs"]["overlay"]["properties"] if k.startswith("x_car_")),
+        "member": jsonschema.Draft202012Validator({"$ref": ours["objects"]["$id"]}, registry=registry),
+        # a whole bundle at once; the check below goes object by object, so that a finding has its id
+        "bundle": jsonschema.Draft202012Validator({"$ref": ours["bundle"]["$id"]}, registry=registry),
     }
     return _validators
 

@@ -30,6 +30,11 @@ default_prefix: car
 default_range: string
 imports:
 - linkml:types
+types:
+  ip_address:
+    description: An IPv4 or IPv6 address, as text.
+    typeof: string
+    base: str
 classes:
   Any:
     class_uri: linkml:Any
@@ -44,6 +49,7 @@ classes:
         with the object's name; the engine folds the rows of one key into one, so a store holds one document
         for each key. A component the row does not have renders as an empty string, and `timestamp` is the
         string as the row has it.
+      stix_type: observed-data
     attributes:
       timestamp:
         description: When the event happened, in UTC. A source's own stamp stays in `native`.
@@ -51,12 +57,15 @@ classes:
           ecs_field: '@timestamp'
           es_type: date
           ecs_note: the CAR event time (UTC). A source's own stamp (e.g. Sysmon UtcTime) stays in car.native.
+          stix_path: observed-data:first_observed
+          stix_also: observed-data:last_observed, observed-data:created, observed-data:modified, observed-data:x_car_timestamp
       car_action:
         description: 'What happened: one action of the object''s own vocabulary.'
         annotations:
           ecs_field: event.action
           es_type: keyword
           ecs_note: the CAR verb verbatim; see rules.event_action for category/type/outcome derivation.
+          stix_path: observed-data:x_car_action
       guid:
         description: The row's identity. A sensor's own id where it has one, an id the map renders, or
           one minted from the fields that identify the record.
@@ -74,6 +83,7 @@ classes:
             index joins on (LOOKUP JOIN on event.id). A registry version bump re-mints every guid of that
             entry: a store rebuilt after a bump is re-loaded, and a rule or lookup written against the
             old guid must be re-keyed.'
+          stix_path: observed-data:x_car_event_id
       owning_guid:
         description: 'The guid of the process that owns this event: the definitive link from a row to
           its process.'
@@ -84,6 +94,8 @@ classes:
             the process.* block on a file/registry/module/flow/... event describes the process that performed
             the action, so the owning process IS process.entity_id. The parent linkage of a process is
             a MITRE process field (parent_guid -> process.parent.entity_id, on the process object).
+          stix_path: observed-data:x_car_process_entity_id
+          stix_also: process[owning_guid]:x_car_entity_id
       volume_guid:
         description: 'The volume''s own identity (`\\?\Volume{GUID}`), lifted from the record: a join
           key across sources of one disk.'
@@ -94,6 +106,7 @@ classes:
             header field (B1). ECS has no volume-GUID home, so it projects to the custom car.volume_guid;
             it ties a row to the USN journal / registry mount / event log / cloud-sync that name the same
             volume.
+          stix_native: true
       mac_address:
         description: 'A hardware MAC address, written in the record or recovered from a version-1 GUID:
           a join key across devices.'
@@ -105,6 +118,7 @@ classes:
             fields are role-specific (source.mac / destination.mac / host.mac); this is a cross-object
             device-linkage key not tied to one role, so it homes at the custom car.mac_address. A per-object
             projection to the role-appropriate ECS mac field is a later refinement.
+          stix_native: true
       device_serial:
         description: 'A USB device''s serial number, from its device-instance path: the key that ties
           the records of one physical device together.'
@@ -115,6 +129,7 @@ classes:
             fourth non-MITRE header field (B3), UPPER-folded. ECS has no device-serial field, so it homes
             at the custom car.device_serial; it is the physical-device join key tying USBSTOR ↔ setupapi
             ↔ DeviceClasses ↔ MountedDevices ↔ EMDMgmt rows that name the same stick.
+          stix_native: true
       link_confidence:
         description: 'How the row was linked to its owning process: by an identity the source states,
           or by a rule of thumb.'
@@ -127,6 +142,7 @@ classes:
             NOT event.risk_score: link confidence measures the quality of the owner/parent join, not the
             risk of the event, and the Detection Engine''s risk_score_mapping would otherwise read it
             as event risk.'
+          stix_path: observed-data:x_car_link_confidence
       source_artefact:
         description: 'The map that made the row: which processor''s output, of which artefact.'
         annotations:
@@ -134,6 +150,7 @@ classes:
           es_type: keyword
           ecs_note: provenance — the artefact family / map that produced the row (evtx_sysmon, zeek_conn,
             plaso_exec_prefetch ...). event.dataset is the constant car.<object>, not this.
+          stix_path: observed-data:x_car_source_artefact
       source_host:
         description: The host the evidence was taken from.
         annotations:
@@ -141,6 +158,7 @@ classes:
           es_type: keyword
           ecs_note: the evidence host — the enrichment scope key. The object's own hostname/fqdn fields
             map to host.hostname / related.hosts (or source.domain on client-side objects) as each object says.
+          stix_path: observed-data:x_car_source_host
       native:
         description: The source record's own fields that the model has no column for, as the source names
           them.
@@ -154,6 +172,7 @@ classes:
             one (coalesced_sources, coalesced_conflicts, contributions, contributed_by), and `unconverted`,
             the values that are not of their column's kind, by column. Keys are verbatim;
             the flattened type makes every key searchable without a mapping per key.
+          stix_path: observed-data:x_car_native
 enums:
   LinkConfidence:
     description: How a row was tied to its owning process.

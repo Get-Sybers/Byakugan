@@ -1,7 +1,6 @@
 """The STIX 2.1 projection: derived from car.db + superset.db at export —
 spec-deterministic global ids for content, case-scoped ids for instances, both
 relationship classes as labelled SROs, inferred ends flagged, never asserted."""
-import importlib.util
 import json
 import os
 import pathlib
@@ -51,13 +50,6 @@ def _bundle(path):
 
 def _of(b, t):
     return [o for o in b["objects"] if o["type"] == t]
-
-
-def _validator():
-    spec = importlib.util.spec_from_file_location("car_stix_validate", ROOT / "SSOT" / "utils" / "stix_validator" / "validate.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
 
 
 # --------------------------------------------------------------------------- #
@@ -226,33 +218,6 @@ def test_thread_src_pid_is_consumed_not_duplicated_in_x_car_fields(tmp_path):
 
 
 # --------------------------------------------------------------------------- #
-# the contract snapshot is in step with the engine
-# --------------------------------------------------------------------------- #
-def test_contract_snapshot_is_in_step_with_the_engine():
-    v = _validator()
-    car = v.load_car_model()
-    conventions, objects = v.load_contract()
-    assert v.validate(car, conventions, objects) == []
-    assert set(objects) == set(stix.OBJECTS) == set(car)
-    for obj, spec in stix.OBJECTS.items():
-        for k in ("sco", "sro_end", "hash_subject", "acting"):
-            assert objects[obj][k] == spec[k], (obj, k)
-    assert conventions["engine_declarations"]["hash_subject"] == \
-        {o: s["hash_subject"] for o, s in stix.OBJECTS.items() if s["hash_subject"]}
-    # drift is caught: a field without a decision, a decision without a field, a wrong join key
-    objects["process"]["properties"].pop("pid")
-    objects["file"]["properties"]["not_a_field"] = "x_car_fields"
-    conventions["engine_declarations"]["native_only_join_keys"][0]["key"] = "native.uid"
-    errors = v.validate(car, conventions, objects)
-    assert any("process.pid" in e and "no projection entry" in e for e in errors)
-    assert any("not_a_field" in e and "orphan" in e for e in errors)
-    assert any("http_file_transfer" in e and "native.uid" in e for e in errors)
-    r = subprocess.run([sys.executable, str(ROOT / "SSOT" / "utils" / "stix_validator" / "validate.py")],
-                       capture_output=True, text=True, check=False)
-    assert r.returncode == 0 and "car-stix projection OK" in r.stdout, r.stdout + r.stderr
-
-
-# --------------------------------------------------------------------------- #
 # the export step: CLI + pipeline flag, on a tiny fixture; bundle integrity
 # --------------------------------------------------------------------------- #
 def _sysmon(eid, rid, data):
@@ -407,14 +372,44 @@ def test_v6_behaviour_catalogue_references_mitre_attack_patterns():
     assert all(v and v.startswith("attack-pattern--") for v in resolved.values())
 
 
-def test_v6_extension_version_lockstep_with_schema_file():
-    # ONE version: the extension-definition's version and the schema file's
-    # render from the same value — hand-edit drift fails here.
-    import json as _json
-    from SSOT.utils.stix_export.exchange import objects as _x
-    doc = _json.load(open(os.path.join(os.path.dirname(__file__), "..",
-                                       "SSOT", "model", "schema", "extensions",
-                                       "dxdfir-evidence.schema.json")))
-    assert doc["version"] == _x.EVIDENCE_EXTENSION_VERSION
-    assert doc["$id"] == _x.EVIDENCE_EXTENSION_SCHEMA_URL
-    assert set(doc["$defs"]["top-level-properties"]["properties"]) == set(_x.EVIDENCE_PROPERTIES)
+# --------------------------------------------------------------------------- #
+# what no property of STIX takes is on the observation, as the row has it
+# --------------------------------------------------------------------------- #
+def _fields_left(row: dict) -> dict:
+    bundle, _ = stix.project([row], case="c")
+    (obs,) = _of(bundle, "observed-data")
+    return obs.get("x_car_fields", {})
+
+
+def test_a_header_column_without_a_home_is_kept():
+    """The volume, the network card and the USB device that tie rows to each other."""
+    keys = {"volume_guid": "09931f21-0000-4000-8000-0123456789ab", "mac_address": "00:11:22:33:44:55", "device_serial": "AA0102"}
+    assert _fields_left(_ev("file", "read", "F1", file_path=r"C:\a.txt", **keys)) == keys
+
+
+def test_a_value_is_kept_when_its_object_cannot_be_made():
+    # a process known by no path, name or hash has no image for the signer to be on
+    assert _fields_left(_proc("P1", pid=7, signer="FooCorp", signature_valid=True)) == {"signer": "FooCorp", "signature_valid": True}
+    assert _fields_left(_proc("P1", pid=7, signer="FooCorp", image_path=r"C:\a.exe")) == {}
+    # and nothing says which process an access was to
+    assert _fields_left(_proc("P1", car_action="access", target_pid=9, target_name="b.exe")) == {"target_pid": 9, "target_name": "b.exe"}
+
+
+def test_a_word_that_is_not_the_standards_is_kept():
+    unix = _ev("socket", "listen", "S1", family="AF_UNIX", local_address="10.0.0.1")
+    bundle, _ = stix.project([unix], case="c")
+    (traffic,), (obs,) = _of(bundle, "network-traffic"), _of(bundle, "observed-data")
+    assert "socket-ext" not in traffic["extensions"] and obs["x_car_fields"] == {"family": "AF_UNIX"}
+    bundle, _ = stix.project([dict(unix, family="af_inet")], case="c")
+    (traffic,) = _of(bundle, "network-traffic")
+    assert traffic["extensions"]["socket-ext"] == {"address_family": "AF_INET", "is_listening": True}
+
+
+def test_a_bundles_bytes_do_not_follow_the_order_of_the_columns(tmp_path):
+    tree = _build(tmp_path, [_proc("P1", image_path=r"C:\a.exe", pid=10, command_line="a", user="alice")])
+    first = pathlib.Path(stix.export(str(tree), case="c")["bundle"]).read_bytes()
+    rows = tree / "car_process.jsonl"
+    row = json.loads(rows.read_text())
+    rows.write_text(json.dumps(dict(reversed(row.items()))) + "\n")
+    assert list(json.loads(rows.read_text())) != list(row)
+    assert pathlib.Path(stix.export(str(tree), case="c")["bundle"]).read_bytes() == first

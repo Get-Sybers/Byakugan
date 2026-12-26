@@ -29,6 +29,7 @@ classes:
       car_object: email
       es_data_stream: logs-car.email-*
       ecs_category: email
+      stix_type: email-message
     slot_usage:
       car_action:
         range: EmailAction
@@ -39,12 +40,14 @@ classes:
         - value: Malformed Message
         annotations:
           ecs_field: event.reason
+          stix_native: true
       attachment_name:
         description: Filename of any email attachment that may exist.
         examples:
         - value: cuddly-cats.pdf
         annotations:
           ecs_field: email.attachments.file.name
+          stix_path: email-message:x_car_attachment_ref.name
       attachment_size:
         description: Filesize of the attachment.
         examples:
@@ -54,20 +57,24 @@ classes:
           ecs_field: email.attachments.file.size
           ecs_note: bytes. MITRE's example is loose text ("567 Kb"), which is not a number; the engine
             keeps such a value in car.native.unconverted.
+          stix_path: email-message:x_car_attachment_ref.size
       attachment_mime_type:
         description: The MIME type of the attachment.
         examples:
         - value: .docx
         annotations:
           ecs_field: email.attachments.file.mime_type
+          stix_path: email-message:x_car_attachment_ref.mime_type
       dest_ip:
         description: The destination IP address for the email.
         examples:
         - value: 221.174.222.111
+        range: ip_address
         annotations:
           ecs_field: destination.ip
-          es_type: ip
           ecs_also: related.ip
+          stix_path: ipv4-addr[dest_ip]:value
+          stix_also: ipv6-addr[dest_ip]:value
       dest_port:
         description: The destination port for the email.
         examples:
@@ -75,6 +82,7 @@ classes:
         range: integer
         annotations:
           ecs_field: destination.port
+          stix_native: true
       dest_address:
         description: Recipient email address, taken from the SMTP "Recipient" field.
         examples:
@@ -84,6 +92,7 @@ classes:
           ecs_field: email.to.address
           ecs_note: the envelope recipient (SMTP RCPT TO) — the real recipient, which is what ECS email.to
             means.
+          stix_native: true
       date:
         description: SMTP date header, which is actually a date time group.
         examples:
@@ -92,6 +101,7 @@ classes:
           ecs_field: email.origination_timestamp
           es_type: date
           ecs_note: the SMTP Date header, parsed to UTC (RFC 5322 date).
+          stix_path: email-message:date
       server_relay:
         description: The Received portion of the SMTP header, which provides the chain of hosts that the
           email passed through during delivery; each link usually contains an IP address, domain, and
@@ -101,6 +111,7 @@ classes:
           es_native: true
           es_type: text
           es_rationale: the Received header chain has no ECS field.
+          stix_native: true
       from:
         description: Displayed sender name from the Message Information header; can be easily forged.
         examples:
@@ -108,12 +119,14 @@ classes:
         annotations:
           ecs_field: email.from.address
           ecs_note: the header From (display sender; forgeable).
+          stix_path: email-message:from_ref.value
       smtp_uid:
         description: Distinct ID used to distinguish emails.
         examples:
         - value: MN2PR09MB4876CCE7F183A83E6BA1C4C1CBF50@PP34399.prod.outlook.com
         annotations:
           ecs_field: email.message_id
+          stix_native: true
       message_links:
         description: URLs extracted from the email body.
         examples:
@@ -123,6 +136,7 @@ classes:
           es_type: keyword
           es_rationale: ECS url.* describes one URL per event; a list of URLs extracted from a body has
             no ECS home.
+          stix_path: email-message:x_car_link_refs[*].value
       src_address:
         description: Email address of the sender, taken from the "Sender" SMTP field.
         examples:
@@ -130,6 +144,7 @@ classes:
         annotations:
           ecs_field: email.sender.address
           ecs_note: the envelope sender (SMTP MAIL FROM) — exactly ECS email.sender.
+          stix_native: true
       src_domain:
         description: The domain portion of the src_address.
         examples:
@@ -139,6 +154,7 @@ classes:
           es_type: keyword
           es_rationale: ECS has no sender-mailbox-domain field; source.domain would describe the sending
             system, not the mailbox.
+          stix_native: true
       return_address:
         description: Email address to which replies should be sent, also known as Return-Path or Reply-To;
           may differ from the src_address.
@@ -146,6 +162,7 @@ classes:
         - value: eve_secondary@example.com
         annotations:
           ecs_field: email.reply_to.address
+          stix_path: email-message:sender_ref.value
       message_body:
         description: Content of the email, not including subject.
         examples:
@@ -154,20 +171,24 @@ classes:
           es_native: true
           es_type: text
           es_rationale: ECS has no message-body field (message is the log line, not the mail body).
+          stix_path: email-message:body
       subject:
         description: Subject line of the email.
         examples:
         - value: Lo0k Younger Whl1e L0slng We19ht!!
         annotations:
           ecs_field: email.subject
+          stix_path: email-message:subject
       src_ip:
         description: Originating IP address.
         examples:
         - value: 172.183.195.200
+        range: ip_address
         annotations:
           ecs_field: source.ip
-          es_type: ip
           ecs_also: related.ip
+          stix_path: ipv4-addr[src_ip]:value
+          stix_also: ipv6-addr[src_ip]:value
       src_port:
         description: Originating port.
         examples:
@@ -175,6 +196,7 @@ classes:
         range: integer
         annotations:
           ecs_field: source.port
+          stix_native: true
       message_type:
         description: Content protocol of the message body
         examples:
@@ -183,6 +205,7 @@ classes:
           ecs_field: email.content_type
           ecs_note: CAR gives the body protocol ("html"); ECS expects the Content-Type header — projected
             verbatim.
+          stix_native: true
       to:
         description: the content of the To field in the email header; does not necessarily match up with
           real recipients.
@@ -194,6 +217,7 @@ classes:
           ecs_fallback: true
           ecs_note: the header To; when the envelope recipient already filled email.to.address it overflows
             to car.email.to (rules.fallback).
+          stix_path: email-message:to_refs[*].value
 enums:
   EmailAction:
     description: 'What can happen to a `email`: the actions a row of it may carry.'

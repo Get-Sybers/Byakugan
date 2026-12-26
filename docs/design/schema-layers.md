@@ -241,7 +241,7 @@ and anamnesis's `internal/enrich/data.yaml` (read-only grounding).
 
 ### Schema Envelope — version and provenance
 
-> The files that carried it are gone, but for `identity/object-ids.yaml`. A
+> The files that carried it are gone. A
 > generated file names what it is made by and from in its first lines, and the
 > model's schema has a version of its own (`SSOT/model/byakugan.yaml`).
 

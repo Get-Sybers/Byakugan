@@ -1,80 +1,21 @@
-"""STIX 2.1 projection — DERIVED from the materialised tree at export (the D4
-exchange layer).
+"""A STIX 2.1 bundle of a built tree.
 
-car_<object>.jsonl holds the OBJECT events (one CAR entry per event, every
-source's properties superset-filled, the homeless values in `native`);
-car_relationships.jsonl holds the RELATIONSHIP instances in both classes
-(declared cascade edges, derived strong-identity links), and car_inferred.jsonl
-the reconstructed `inferred_node` rows (the content-keyed attribution layer is
-recomputed from the events themselves by the engine: tree.content_entities). This module
-reads those — and nothing else, no SQLite anywhere — and projects them as STIX
-2.1 at export time: there is no second extraction path, no parser-side STIX,
-nothing a re-export could disagree with.
+It is made from what the tree holds and from nothing else: the rows of the objects
+(car_<object>.jsonl), the relationships (car_relationships.jsonl) and the nodes no
+record shows (car_inferred.jsonl), and, from the engine, the content that the rows
+share and the analytics that they match.
 
-    SCO             one per ENTITY a CAR row observes (its process, the file at
-                    a path, the registry key, the connection, the account …)
-                    plus the CONTENT entities (the same bytes, the same account)
-    observed-data   one per CAR row that carries an identity and a time: the
-                    observation, timestamped, referencing the row's SCOs,
-                    carrying the CAR header (guid = event.id, owning_guid =
-                    process.entity_id) and `native` verbatim. A row with no
-                    guid keys NOTHING off itself — its content- and path-keyed
-                    SCOs stand, no row-keyed SCO, no record, no observation
-                    (A9; no mapped row is guid-less by design —
-                    spindle.problems refuses a leaf without a guid form)
-    relationship    one SRO per relationship-timeline row, labelled with its
-                    class (declared | derived) and its method
-    x-car-inferred-node
-                    a reconstructed-but-unobserved end (antiforensics / partial
-                    recovery): flagged, corroborated, referenced by derived SROs
-                    only — never an SCO, never inside an observed-data
-
-The BEHAVIOUR layer (the engine's analytics, the third pillar — flag TTPs) is projected
-into the same id space: the finished events are read back through the runnable
-MITRE CAR analytics, and each hit becomes STIX:
-
-    attack-pattern  one per distinct ATT&CK id (technique or subtechnique) the
-                    runnable analytics cover — a CONTENT-KEYED global object
-                    (same technique = same object in every case)
-    indicator       one per runnable CAR analytic (the detection; pattern_type
-                    "car") — content-keyed global, keyed by the analytic id
-    relationship    indicator --indicates--> attack-pattern, one per technique an
-                    analytic covers (content-keyed global)
-    sighting        one per BehaviourHit — a Sighting of the analytic's indicator
-                    over the matched row's observed-data (observed_data_refs),
-                    where_sighted the host, first/last_seen the row's instant;
-                    CASE-SCOPED (keyed on analytic id + guid + timestamp + clause)
-
-So the technique/detection catalogue is GLOBAL content (like the SCOs) and the
-behaviour timeline is CASE-SCOPED evidence (like the observed-data) — identity
-and behaviour share the one STIX-minted id space.
-
-Ids come in two scopes, the D4 rule:
-
-- CONTENT-KEYED entities (a file by hash, an account by real SID, an IP, a
-  domain, a URL, an e-mail address) get the STIX 2.1 §2.9 spec-deterministic
-  GLOBAL id — UUIDv5 over the STIX namespace and the canonical JSON of the
-  ID-contributing properties — so the same content is the same object in every
-  case and for every consumer.
-- INSTANCE / OBSERVATION entities (a process, a file at a path, a key, a
-  connection, every observed-data, every SRO) get a CASE-SCOPED id — UUIDv5
-  under a per-case namespace — so a re-export of the same case is byte-identical
-  and two cases never collide.
-
-The recipe itself (the namespaces, canonical JSON) lives in ids.py: it is the
-same one the CAR row identity — the spindle guid every disk-image row carries —
-is minted with, so an observation keys off a guid built like its own ids are.
-
-The identity conventions mirror the CAR->ECS projection: guid <-> event.id,
-owning_guid -> process.entity_id (the acting process; on a process row the guid
-itself unless owning_guid is set), parent_guid -> the parent, native ->
-car.native (here x_car_native). The contract is SSOT/model/stix/.
+Where each column goes is written in the schema (`stix_path`), and this makes the
+objects by what is generated from there (stix/car_projection.json). What is here is
+what a type asks for besides its columns, how an id is made, and how the parts of a
+bundle hang together: SSOT/model/stix/README.md describes them.
 
     python -m SSOT.utils.stix_export.stix export <car-dir> [--out FILE] [--case ID]
 """
 from __future__ import annotations
 
 import argparse
+import functools
 import glob
 import ipaddress
 import json
@@ -93,8 +34,7 @@ from .exchange.attack_index import load_attack_index
 # the CAR evidence extension (contract v6): the definition object every bundle
 # carries, its id for the per-object `extensions` entries, and the closed
 # top-level property list
-from .exchange.objects import (EVIDENCE_EXTENSION_ID, EVIDENCE_EXTENSION_OBJECTS,
-                               EVIDENCE_PROPERTIES, evidence_extension_definition)
+from .exchange.objects import EVIDENCE_EXTENSION_ID, EVIDENCE_EXTENSION_OBJECTS, evidence_extension_definition
 
 _parse_ts = tree.parse_ts  # the one tolerant ISO-8601 parser
 
@@ -142,49 +82,11 @@ RETIRED_ANALYTICS: dict[str, dict] = {}
 
 # STIX 2.1 §2.9: when `hashes` contributes to an id ONE hash is used, chosen in this order
 HASH_PREFERENCE = ("MD5", "SHA-1", "SHA-256", "SHA-512")
-HASH_FIELDS = {"md5_hash": "MD5", "sha1_hash": "SHA-1", "sha256_hash": "SHA-256"}
 _ALGO_BY_NODE_PREFIX = {"md5": "MD5", "sha1": "SHA-1", "sha256": "SHA-256"}   # derive's node_id prefixes
 _NODE_PREFIX_BY_ALGO = {a: p for p, a in _ALGO_BY_NODE_PREFIX.items()}
-# the pipeline confidence vocabulary -> STIX `confidence` (0-100) on an SRO
-CONFIDENCE = {"definitive": 100, "heuristic": 50, "inferred": 20}
-
-# The projection contract per CAR object — SSOT/model/stix/objects.yml mirrors this
-# table and tests/test_stix.py holds the two in step.
-#   sco           the SCO type the row's ENTITY projects to
-#   sro_end       what a relationship end on this object resolves to: the entity
-#                 `sco`, or the row's `observed-data` when the object is an event
-#                 (an authentication, a session) rather than a thing
-#   hash_subject  which path the row's md5/sha1/sha256 fields hash (per leaf);
-#                 None where the object carries no hash fields
-#   acting        the row's columns that describe the ACTING process (ECS
-#                 process.*): filled onto the owning process SCO when the cascade
-#                 resolved owning_guid, left under x_car_fields when it did not
-#                 (an unresolved owner is derive's inferred node, never a minted SCO)
-OBJECTS = {
-    "authentication": {"sco": "user-account", "sro_end": "observed-data",
-                       "hash_subject": None, "acting": []},
-    "driver": {"sco": "file", "sro_end": "sco", "hash_subject": "image_path", "acting": ["pid"]},
-    "email": {"sco": "email-message", "sro_end": "sco", "hash_subject": None, "acting": []},
-    "file": {"sco": "file", "sro_end": "sco", "hash_subject": "file_path",
-             "acting": ["pid", "ppid", "image_path"]},
-    "flow": {"sco": "network-traffic", "sro_end": "sco", "hash_subject": None,
-             "acting": ["pid", "ppid", "exe", "image_path"]},
-    "http": {"sco": "network-traffic", "sro_end": "sco", "hash_subject": None, "acting": []},
-    "module": {"sco": "file", "sro_end": "sco", "hash_subject": "module_path",
-               "acting": ["pid", "image_path"]},
-    "process": {"sco": "process", "sro_end": "sco", "hash_subject": "image_path", "acting": []},
-    "registry": {"sco": "windows-registry-key", "sro_end": "sco", "hash_subject": None,
-                 "acting": ["pid", "image_path"]},
-    "service": {"sco": "process", "sro_end": "sco", "hash_subject": None, "acting": []},
-    "socket": {"sco": "network-traffic", "sro_end": "sco", "hash_subject": None,
-               "acting": ["pid", "image_path"]},
-    "thread": {"sco": "x-car-thread", "sro_end": "sco", "hash_subject": None, "acting": ["src_pid"]},
-    "user_session": {"sco": "user-account", "sro_end": "observed-data",
-                     "hash_subject": None, "acting": []},
-}
-
 _MISSING = (None, "")
-_HEADER = set(tree.header()) | {"car_object", "native", "event_id"}
+# the types of object that this makes, or the exchange, and that the schema gives no row and no column
+MADE = ("directory", "extension-definition", "identity", "indicator", "sighting", "x-car-record")
 # a relationship row that names no class is one the build declared
 DECLARED = "declared"
 # bundle ordering: identity, the extension definition, SCOs (default 1),
@@ -194,7 +96,6 @@ DECLARED = "declared"
 _ORDER = {"identity": 0, "observed-data": 2,
           "x-car-inferred-node": 3, "relationship": 4, "indicator": 6, "sighting": 7}  # SCOs: 1
 # (the extension-definition is prepended in bundle() beside the producer, never sorted)
-_INTEGRITY = {"low", "medium", "high", "system"}
 
 
 # --------------------------------------------------------------------------- #
@@ -335,7 +236,12 @@ def content_file_id(hashes: dict) -> str | None:
 
 def stix_ts(value) -> str | None:
     """A CAR timestamp as a STIX timestamp (UTC, millisecond precision), or None."""
-    dt = _parse_ts(value)
+    return _stamp(str(value)) if value else None
+
+
+@functools.lru_cache(maxsize=1024)
+def _stamp(text: str) -> str | None:
+    dt = _parse_ts(text)
     if dt is None:
         return None
     return dt.strftime("%Y-%m-%dT%H:%M:%S.") + f"{dt.microsecond // 1000:03d}Z"
@@ -380,67 +286,152 @@ def _fill(cur: dict, new: dict, root: dict, prefix: str = "") -> None:
                 alts.append(v)
 
 
-class _Row:
-    """A CAR row with CONSUMPTION tracking: every column a builder homes is
-    marked; what no SCO property could home lands verbatim under x_car_fields
-    on the observation (the D4 rule: nothing homeless is dropped)."""
+@functools.lru_cache(maxsize=None)
+def _projection() -> dict:
+    """What the rows become (stix/car_projection.json, generated from the schema), made ready to go through for
+    each row: a path is a tuple, `native` is where an event has it, and `lists` are the properties with places."""
+    def ready(node):
+        if isinstance(node, list):
+            return [ready(item) for item in node]
+        if not isinstance(node, dict):
+            return node
+        out = {key: ready(value) for key, value in node.items()}
+        if "to" in out:
+            out.update({"to": tuple(out["to"]), "from": "_native" if out["from"] == "native" else out["from"]})
+        if "fields" in out:
+            out["lists"] = {f["to"][0] for f in out["fields"] if len(f["to"]) > 1 and isinstance(f["to"][1], int)}
+        return out
 
-    def __init__(self, ev: dict):
-        self.ev, self.used = ev, set()
+    doc = ready(tree.stix_projection())
+    for spec in doc["objects"].values():
+        # the objects of an observation in their order: what the row is about, then those it names. The process
+        # that owns the row comes after them, and after the row's record if it has one
+        spec["owner"] = spec["others"].pop("owning_guid", None)
+        spec["parts"] = ([(None, spec["own"])] if "own" in spec else []) + list(spec["others"].items())
+        spec["seen"] = {"fields": doc["observation"] + spec.get("observation", []), "lists": ()}
+    return doc
 
-    def peek(self, f: str):
-        v = self.ev.get(f)
-        return None if v in _MISSING else v
 
-    def get(self, f: str):
-        v = self.peek(f)
-        if v is not None:
-            self.used.add(f)
-        return v
+def _value(v, field: dict):
+    """A column's value as it is written where it goes, None when it cannot be that."""
+    kind = field["as"]
+    if kind == "integer":
+        return tree.to_int(v)                    # hex-tolerant, as the engine reads a process id
+    if kind == "timestamp":
+        return stix_ts(v)
+    if kind == "text":
+        return str(v)
+    if kind == "word":                           # one of a closed set of the standard's, in its case
+        return next((word for word in field["words"] if word.lower() == str(v).lower()), None)
+    if kind == "value":
+        return field["values"].get(str(v))
+    if kind == "hash":
+        rule = tree.identity("hash")             # the rule the engine keys content nodes by
+        return tree.normalize(rule, v) if tree.accepts(rule, v) else None
+    if kind == "address":
+        try:
+            return str(ipaddress.ip_address(str(v).strip()))
+        except ValueError:
+            return None
+    return v
 
-    def int(self, f: str):
-        i = tree.to_int(self.ev.get(f))          # hex-tolerant, as the engine reads pids
-        if i is not None:
-            self.used.add(f)
-        return i                                 # unparseable: stays verbatim under x_car_fields
 
-    def ts(self, f: str):
-        t = stix_ts(self.ev.get(f))
-        if t is not None:
-            self.used.add(f)
-        return t
+def _put_at(o: dict, path, value) -> None:
+    for step in path[:-1]:
+        o = o.setdefault(step, {})
+    o[path[-1]] = value
 
-    def leftovers(self) -> dict:
-        return {k: v for k, v in self.ev.items()
-                if k not in self.used and k not in _HEADER and not k.startswith("_")
-                and v not in _MISSING}
+
+def _filled(row: dict, spec: dict) -> tuple[dict, dict]:
+    """What a row says of one object: its properties, and the field that gave each. A property that a field
+    has filled is taken. An extension without what the standard asks of it is left out."""
+    said: dict[tuple, tuple] = {}
+    for field in spec["fields"]:
+        v = row.get(field["from"])
+        if v not in _MISSING and field["to"] not in said and (v := _value(v, field)) is not None:
+            said[field["to"]] = (field, v)
+    for name, needed in spec.get("needs", {}).items():
+        if not all(("extensions", name, prop) in said for prop in needed):
+            said = {path: got for path, got in said.items() if path[:2] != ("extensions", name)}
+    o: dict = {}
+    for path, (_, v) in said.items():
+        _put_at(o, path, v)
+    for name in spec["lists"]:                   # places in a list: `protocols[0]`
+        if name in o:
+            o[name] = [o[name][place] for place in sorted(o[name])]
+    return o, {path: field for path, (field, _) in said.items()}
+
+
+def _fields(spec: dict):
+    """The fields of an object and of what it refers to."""
+    yield from spec["fields"]
+    for part in spec.get("refs", {}).values():
+        yield from _fields(part)
 
 
 class _Ctx:
-    def __init__(self, ev: dict):
+    def __init__(self, ev: dict, spec: dict):
         self.host = ev.get("source_host")
         self.obj = ev["car_object"]
         self.action = ev.get("car_action")
-        self.guid = ev.get("guid")
+        self.guid = None if ev.get("guid") in _MISSING else ev["guid"]
         # what a row-keyed SCO is keyed by: the guid itself — never the row's
         # position in the export (that would change with every re-export and
         # name nothing in the stores); a guid-less row keys nothing off itself
         self.key = self.guid if self.guid is not None else _NO_KEY
         self.owning_guid = ev.get("owning_guid")
         self.ts = stix_ts(ev.get("timestamp"))
+        self.times = spec.get("times", {})
 
 
-def _hashes(r: _Row) -> dict:
-    """The row's accepted hash fields as STIX `hashes` (lower-case hex), by the
-    same identity rule the engine keys content nodes with."""
-    rule = tree.identity("hash")
-    out = {}
-    for f, algo in HASH_FIELDS.items():
-        v = r.peek(f)
-        if v is not None and tree.accepts(rule, v):
-            out[algo] = tree.normalize(rule, v)
-            r.used.add(f)
-    return out
+def _split(v) -> list[str]:
+    """The values of a column that holds several: a list, a list written as JSON text, or a text with a comma
+    or a semicolon between them."""
+    if isinstance(v, str) and v.startswith("["):
+        try:
+            v = json.loads(v)
+        except ValueError:
+            pass
+    items = v if isinstance(v, (list, tuple)) else [v]
+    return [s.strip() for x in items if x not in _MISSING for s in re.split(r"[;,]", str(x)) if s.strip()]
+
+
+def _key(kind: str, o: dict, c: _Ctx, own: bool, row: tuple) -> tuple | dict | None:
+    """What says which object of its type an object is: a tuple for one of this case, whose id is made from it
+    and the host, or, where the standard makes the same id for everybody, the properties it makes it from.
+    None when nothing in the row says it. `row` is what an object is known by when only its row says it."""
+    if kind == "process":
+        if "x_car_entity_id" in o:
+            return (o["x_car_entity_id"],)
+        service = o.get("extensions", {}).get("windows-service-ext", {}).get("service_name")
+        return None if not own else ("service", service) if service else ("row", *row)
+    if kind == "file":
+        if "x_car_path" in o:
+            return ("path", o["x_car_path"])
+        return ("name", o["name"]) if "name" in o else ("row", *row) if "hashes" in o or own and o else None
+    if kind == "user-account":
+        real = tree.identity("sid")
+        if "user_id" in o and tree.accepts(real, o["user_id"]):
+            return {"user_id": tree.normalize(real, o["user_id"])}
+        return ("id", o["user_id"]) if "user_id" in o else ("name", o["account_login"]) if "account_login" in o else None
+    if kind == "windows-registry-key":
+        return ("key", o["key"]) if "key" in o else ("row", *row)
+    if kind == "network-traffic":
+        return row
+    if kind in ("email-message", "x-car-thread"):
+        return (c.key,)
+    value = o.get("value", "").strip()
+    return {"value": value} if value else None
+
+
+def _sure(word: str) -> int:
+    """How sure a relationship is, by the word for it: from 0 to 100 in STIX."""
+    return _filled({"confidence": word}, _projection()["rows"]["relationships"])[0]["confidence"]
+
+
+def _spec(obj) -> dict:
+    """What the rows of an object become."""
+    return _projection()["objects"].get(obj, {})
 
 
 # --------------------------------------------------------------------------- #
@@ -463,6 +454,7 @@ class Projection:
         self.stats: Counter = Counter()
         self._refs: list[str] = []
         self._roles: dict[str, list] = {}
+        self._used: set[str] = set()                # the row's columns that a property took
 
     # -- registry ------------------------------------------------------------
     def _put(self, o: dict) -> str | None:
@@ -496,65 +488,80 @@ class Projection:
             if role not in roles:
                 roles.append(role)
 
-    # -- content-keyed SCOs (global ids) --------------------------------------
-    def _value_sco(self, sco_type: str, value, role: str | None) -> str | None:
-        if value in _MISSING:
+    # -- an object of a row's observation --------------------------------------
+    def _object(self, ev: dict, c: _Ctx, spec: dict, role: str | None = None, own: bool = False,
+                row: tuple = ()) -> str | None:
+        """One object, after what it refers to: its id. None when the row does not say which object it is, and
+        then no column of it is used."""
+        o, landed = _filled(ev, spec)
+        kind = spec["type"]
+        if isinstance(kind, list):               # an address: which of the two, its value says
+            kind = kind[":" in o.get("value", "")]
+        key = _key(kind, o, c, own, row)
+        if key is None:
             return None
-        v = str(value).strip()
-        if not v:
-            return None
-        sid = global_id(sco_type, {"value": v})
-        self._put({"type": sco_type, "spec_version": SPEC, "id": sid, "value": v})
+        everywhere = isinstance(key, dict)
+        oid = global_id(kind, key) if everywhere else case_id(self.ns, kind, c.host, *key)
+        o.update(key if everywhere else {"x_car_source_host": c.host})
+        self._used.update(field["from"] for field in landed.values())
+        for ref, part in spec.get("refs", {}).items():
+            if part.get("each"):                 # one for each value of the column
+                columns = [field["from"] for field in part["fields"]]
+                o[ref] = [self._value_sco(part["type"], v, column) for column in columns for v in _split(ev.get(column))]
+                self._used.update(columns)
+                continue
+            o[ref] = self._object(ev, c, part, row=(kind, *key))
+            for field in _fields(part) if o[ref] is None else ():
+                if "else" in field and ev.get(field["from"]) not in _MISSING and (v := _value(ev[field["from"]], field)) is not None:
+                    _put_at(o, field["else"], v)
+                    self._used.add(field["from"])
+        self._finish(kind, o, c, everywhere)
+        if own and c.action in c.times:
+            o.setdefault(c.times[c.action], c.ts)
+        self._put({"type": kind, "spec_version": SPEC, "id": oid, **o})
+        if kind == "process" and "x_car_entity_id" in o:
+            self.primary.setdefault((c.host, "process", o["x_car_entity_id"]), oid)
+        if kind == "user-account" and everywhere:
+            self.pure_ids.add(oid)
+        self.ref(oid, role or next((field["role"] for field in landed.values() if "role" in field), None))
+        return oid
+
+    def _finish(self, kind: str, o: dict, c: _Ctx, everywhere: bool) -> None:
+        """What an object of a type has besides its columns: what the standard asks for, or what they imply."""
+        if kind == "file":
+            path = o.get("x_car_path")
+            if path is not None:
+                o["x_car_path"] = path = str(path)
+                o.setdefault("name", _basename(path))
+                folder = _dirname(path)
+                if folder:
+                    o["parent_directory_ref"] = self.directory(c.host, folder)
+            if "hashes" in o:
+                o["x_car_content_ref"] = self.content_ref(o["hashes"])
+        elif kind == "process":
+            if "x_car_entity_id" in o:
+                o["x_car_entity_id"] = str(o["x_car_entity_id"])
+            else:                                # a service, for which STIX has no object of its own
+                o["x_car_object"] = c.obj
+        elif kind == "user-account" and everywhere:
+            # one object for everybody, and `account_login` would count in its id
+            o["display_name"] = o.pop("account_login", None)
+        elif kind == "network-traffic":
+            o["x_car_object"] = c.obj
+            # a protocol is required: an HTTP request has two, and of another connection "ip" is sure
+            said = [str(p).lower() for p in o.get("protocols", ())]
+            o["protocols"] = ["tcp", *(said or ["http"])] if c.obj == "http" else said or ["ip"]
+            if o.get("end"):
+                o["is_active"] = False
+        elif kind == "email-message":
+            o["is_multipart"] = False
+
+    def _value_sco(self, sco_type: str, value: str, role: str) -> str:
+        """The object of a value, one of several in a column."""
+        sid = global_id(sco_type, {"value": value})
+        self._put({"type": sco_type, "spec_version": SPEC, "id": sid, "value": value})
         self.ref(sid, role)
         return sid
-
-    def ip(self, r: _Row, field: str, role: str) -> str | None:
-        v = r.peek(field)
-        if v is None:
-            return None
-        try:
-            a = ipaddress.ip_address(str(v).strip())
-        except ValueError:
-            return None                          # not an address: stays verbatim under x_car_fields
-        r.used.add(field)
-        return self._value_sco("ipv4-addr" if a.version == 4 else "ipv6-addr", str(a), role)
-
-    def domain(self, r: _Row, field: str, role: str) -> str | None:
-        return self._value_sco("domain-name", r.get(field), role)
-
-    def url(self, r: _Row, field: str, role: str) -> str | None:
-        return self._value_sco("url", r.get(field), role)
-
-    def email_addr(self, value, role: str) -> str | None:
-        return self._value_sco("email-addr", value, role)
-
-    def user(self, host, ident, name, role: str) -> str | None:
-        """A user-account: GLOBAL (keyed by the SID alone — account_login would
-        contribute, so the login name goes to display_name) when `ident` is a
-        REAL account SID by derive's identity rule; else a per-host instance."""
-        if ident is None and name is None:
-            return None
-        rule = tree.identity("sid")
-        if ident is not None and tree.accepts(rule, ident):
-            sid = tree.normalize(rule, ident)
-            uid = global_id("user-account", {"user_id": sid})
-            # PURE (contract v6): the global SID-keyed account carries core
-            # properties only; login aggregates stay case-scoped.
-            o = {"type": "user-account", "spec_version": SPEC, "id": uid, "user_id": sid}
-            self.pure_ids.add(uid)
-            if name is not None:
-                o["display_name"] = str(name)
-        else:
-            key = ("id", ident) if ident is not None else ("name", name)
-            uid = case_id(self.ns, "user-account", host, *key)
-            o = {"type": "user-account", "spec_version": SPEC, "id": uid, "x_car_source_host": host}
-            if ident is not None:
-                o["user_id"] = str(ident)
-            if name is not None:
-                o["account_login"] = str(name)
-        self._put(o)
-        self.ref(uid, role)
-        return uid
 
     def content_ref(self, hashes: dict) -> str | None:
         """The global content file the row's hashes belong to — the superset
@@ -565,7 +572,6 @@ class Projection:
                 return self.node_content[nid]
         return content_file_id(hashes)
 
-    # -- instance SCOs (case-scoped ids) -------------------------------------
     def directory(self, host, path) -> str:
         # a value SCO: core-only (the host is already in its case-scoped key),
         # so no evidence-extension entry attaches (conventions extensions.entries)
@@ -573,49 +579,6 @@ class Projection:
         self._put({"type": "directory", "spec_version": SPEC, "id": did, "path": str(path)})
         self.ref(did, None)
         return did
-
-    def file_instance(self, host, path, name, hashes: dict, role, fallback: tuple,
-                      **props) -> str | None:
-        """The file AT A PATH on a host (an instance): keyed by path, else by
-        name, else by the row; its hashes also bind it to the global content file."""
-        props = {k: v for k, v in props.items() if v not in _MISSING}
-        if path is None and name is None and not hashes and not props:
-            return None
-        key = ("path", path) if path is not None else ("name", name) if name is not None \
-            else ("row",) + tuple(fallback)
-        fid = case_id(self.ns, "file", host, *key)
-        o = {"type": "file", "spec_version": SPEC, "id": fid, "x_car_source_host": host}
-        nm = name if name is not None else (_basename(path) if path is not None else None)
-        if nm is not None:
-            o["name"] = str(nm)
-        if path is not None:
-            o["x_car_path"] = str(path)
-            d = _dirname(path)
-            if d:
-                o["parent_directory_ref"] = self.directory(host, d)
-        if hashes:
-            o["hashes"] = dict(hashes)
-            o["x_car_content_ref"] = self.content_ref(hashes)
-        o.update(props)
-        self._put(o)
-        self.ref(fid, role)
-        return fid
-
-    def process(self, host, guid, props: dict | None = None, image_path=None, image_name=None,
-                hashes: dict | None = None, role: str | None = None, **image_props) -> str:
-        """The process ENTITY (host, guid) — every row naming it fills the same SCO."""
-        pid_ = case_id(self.ns, "process", host, guid)
-        o = {"type": "process", "spec_version": SPEC, "id": pid_, "x_car_entity_id": str(guid),
-             "x_car_source_host": host}
-        o.update({k: v for k, v in (props or {}).items() if v not in _MISSING})
-        if image_path is not None or image_name is not None or hashes:
-            o["image_ref"] = self.file_instance(host, image_path, image_name, hashes or {}, None,
-                                                ("process", guid), **image_props)
-        self._put(o)
-        if pid_ is not None:
-            self.primary.setdefault((host, "process", str(guid)), pid_)
-        self.ref(pid_, role)
-        return pid_
 
     def record(self, c: _Ctx) -> str | None:
         """The fallback when a row projects no entity at all: the record itself,
@@ -702,15 +665,18 @@ class Projection:
 
     # -- one CAR row -> its SCOs + its observed-data ------------------------
     def row(self, ev: dict) -> None:
-        obj = ev["car_object"]
-        if obj not in OBJECTS:
+        spec = _spec(ev["car_object"])
+        if not spec:
             self.stats["rows_unknown_object"] += 1
             return
-        r, c = _Row(ev), _Ctx(ev)
-        self._refs, self._roles = [], {}
-        prim = _BUILDERS[obj](self, r, c) or self.record(c)
-        if c.owning_guid and obj != "process":
-            self._acting(r, c)
+        c = _Ctx(ev, spec)
+        self._refs, self._roles, self._used = [], {}, set()
+        made = [self._object(ev, c, part, role or c.obj, role is None, (c.obj, c.key)) for role, part in spec["parts"]]
+        prim = next((oid for (_, part), oid in zip(spec["parts"], made) if oid and part["type"] == spec["type"]), None) \
+            or self.record(c)
+        if spec["owner"] and c.owning_guid:
+            # the cascade found it, so it has rows of its own, and what this one says of it is added to the same object
+            self._object(ev, c, spec["owner"], "owning_guid")
         self.stats["rows"] += 1
         if c.guid is None:
             # A9: a row with no identity keys nothing off itself — its content-
@@ -720,76 +686,40 @@ class Projection:
             # refuses a leaf without a guid form): this is a malformed record.
             self.stats["observations_skipped_no_identity"] += 1
             return
-        self.primary.setdefault((c.host, obj, str(c.guid)), prim)
-        for sco, role in self.record_refs.get((c.host, obj, str(c.guid)), []):
+        self.primary.setdefault((c.host, c.obj, str(c.guid)), prim)
+        for sco, role in self.record_refs.get((c.host, c.obj, str(c.guid)), []):
             self.ref(sco, role)
         if c.ts is None:
             # an observation time is never invented: the SCOs stand, no observed-data
             self.stats["observations_skipped_no_timestamp"] += 1
             return
-        oid = case_id(self.ns, "observed-data", c.host, obj, c.key, c.action, ev.get("timestamp"),
+        oid = case_id(self.ns, "observed-data", c.host, c.obj, c.key, c.action, ev.get("timestamp"),
                       ev.get("target_guid"), ev.get("access_level"))
-        entity = c.owning_guid or (c.guid if obj == "process" else None)
-        self._put({"type": "observed-data", "spec_version": SPEC, "id": oid,
-                   "created": c.ts, "modified": c.ts, "created_by_ref": PRODUCER["id"],
-                   "first_observed": c.ts, "last_observed": c.ts, "number_observed": 1,
-                   "object_refs": list(self._refs), "labels": [f"car:{obj}"],
-                   "x_car_object": obj, "x_car_action": c.action, "x_car_event_id": c.guid,
-                   "x_car_process_entity_id": entity, "x_car_source_host": c.host,
-                   "x_car_source_artefact": ev.get("source_artefact"),
-                   "x_car_link_confidence": ev.get("link_confidence"),
-                   "x_car_timestamp": ev.get("timestamp"), "x_car_roles": dict(self._roles),
-                   "x_car_fields": r.leftovers(), "x_car_native": ev.get("_native") or {}})
-        if c.guid is not None:
-            self.obs[(c.host, obj, str(c.guid))] = oid
-            self.obs_by_guid[(c.host, str(c.guid))].append(oid)
-
-    def _acting(self, r: _Row, c: _Ctx) -> None:
-        """The spoke's acting-process columns fill the OWNING process SCO
-        (additively) — the cascade resolved it, so it exists; never a second
-        process SCO minted from the spoke."""
-        cols = OBJECTS[c.obj]["acting"]
-        props, image_path, image_name = {}, None, None
-        for col in cols:
-            if col in ("pid", "src_pid"):
-                props["pid"] = r.int(col)
-            elif col == "ppid":
-                props["x_car_ppid"] = r.int(col)
-            elif col == "image_path":
-                image_path = r.get(col)
-            elif col == "exe":
-                image_name = r.get(col)
-        self.process(c.host, c.owning_guid, props, image_path=image_path, image_name=image_name,
-                     role="owning_guid")
+        o, landed = _filled(ev, spec["seen"])
+        self._used.update(field["from"] for field in landed.values())
+        self._put({"type": "observed-data", "spec_version": SPEC, "id": oid, "created_by_ref": PRODUCER["id"],
+                   "number_observed": 1, "object_refs": list(self._refs), "labels": [f"car:{c.obj}"],
+                   "x_car_object": c.obj, "x_car_roles": dict(self._roles),
+                   # every column that no property took, as the row has it
+                   "x_car_fields": {k: v for k, v in ev.items() if k not in self._used and k not in ("car_object", "native")
+                                    and not k.startswith("_") and v not in _MISSING}, **o})
+        self.obs[(c.host, c.obj, str(c.guid))] = oid
+        self.obs_by_guid[(c.host, str(c.guid))].append(oid)
 
     # -- inferred nodes and relationships (car_inferred.jsonl / car_relationships.jsonl) --
     def inferred(self, n: dict) -> str:
         """A reconstructed node as a FLAGGED, opinion-style object: never the
         would-be SCO type, never referenced by an observed-data."""
-        host, node_id = n.get("source_host"), n["node_id"]
-        nid = case_id(self.ns, "x-car-inferred-node", host, node_id)
-        fs, ls = stix_ts(n.get("first_seen")), stix_ts(n.get("last_seen"))
-        corr = n.get("corroborated_by") or []
-        if isinstance(corr, str):
-            try:
-                corr = json.loads(corr)
-            except ValueError:
-                corr = [corr]
-        self._put({"type": "x-car-inferred-node", "spec_version": SPEC, "id": nid,
-                   "created": fs or self.as_of, "modified": ls or fs or self.as_of,
-                   "created_by_ref": PRODUCER["id"],
-                   "labels": ["car:inferred", "car:reconstructed"],
-                   "confidence": CONFIDENCE["inferred"],
+        host, corr = n.get("source_host"), n.get("corroborated_by") or []
+        nid = case_id(self.ns, "x-car-inferred-node", host, n["node_id"])
+        o, _ = _filled(n, _projection()["rows"]["inferred"])
+        first = o.get("created") or self.as_of
+        self._put({"type": "x-car-inferred-node", "spec_version": SPEC, "id": nid, "created_by_ref": PRODUCER["id"],
+                   "labels": ["car:inferred", "car:reconstructed"], "confidence": _sure("inferred"),
                    "x_car_inferred": True, "x_car_asserted": False,
-                   "x_car_would_be": OBJECTS.get(n.get("object"), {}).get("sco"),
-                   "x_car_object": n.get("object"), "x_car_node_id": node_id,
-                   "x_car_source_host": host, "x_car_identity_key": n.get("identity_key"),
-                   "x_car_identity_value": n.get("identity_value"), "x_car_method": n.get("method"),
-                   "x_car_reason": n.get("reason"), "x_car_corroborated_by": corr,
-                   "x_car_corroborating_refs": [o for g in corr
-                                                for o in self.obs_by_guid.get((host, str(g)), [])],
-                   "x_car_properties": n.get("properties") or {},
-                   "x_car_first_seen": n.get("first_seen"), "x_car_last_seen": n.get("last_seen")})
+                   "x_car_would_be": _spec(n.get("object")).get("type"),
+                   "x_car_corroborating_refs": [oid for g in corr for oid in self.obs_by_guid.get((host, str(g)), [])],
+                   **o, "created": first, "modified": o.get("modified") or first})
         return nid
 
     def _end(self, host, obj, guid, inferred: bool, e: dict) -> str | None:
@@ -810,7 +740,7 @@ class Projection:
             uid = global_id("user-account", {"user_id": str(guid)[len("sid:"):]})
             return uid if uid in self.objs else None
         key = (host, obj, str(guid))
-        if OBJECTS.get(obj, {}).get("sro_end") == "observed-data":
+        if _spec(obj).get("end") == "observed-data":
             return self.obs.get(key)
         sco = self.primary.get(key)
         if sco is None and obj == "process":
@@ -822,7 +752,7 @@ class Projection:
     def edge(self, e: dict) -> None:
         # the closed vocabulary excludes generics by construction: an edge with
         # an empty/unmappable verb is COUNTED, never emitted as related-to —
-        # doubt is tallied, not modeled (conventions.yml relationships.unmapped).
+        # doubt is tallied, not modeled.
         # Checked BEFORE the ends resolve: _end() mints the inferred node for
         # an inferred leg, and a dropped edge must not strand one on the wire.
         verb = re.sub(r"[^a-z0-9-]+", "-", str(e.get("relationship") or "").lower()).strip("-")
@@ -837,30 +767,12 @@ class Projection:
         if s is None or t is None:
             self.stats["relationships_unresolved"] += 1
             return
-        evidence_ts = stix_ts(e.get("timestamp"))
-        ts = evidence_ts or self.as_of
-        corr = e.get("corroborated_by")
-        if isinstance(corr, str):
-            try:
-                corr = json.loads(corr)
-            except ValueError:
-                corr = [corr]
-        props = e.get("properties")
-        if isinstance(props, str):
-            try:
-                props = json.loads(props)
-            except ValueError:
-                props = None
+        o, _ = _filled(e, _projection()["rows"]["relationships"])
+        when = o.get("start_time") or self.as_of
         rid = case_id(self.ns, "relationship", cls, verb, s, t, e.get("timestamp"), e.get("method"))
-        self._put({"type": "relationship", "spec_version": SPEC, "id": rid, "created": ts,
-                   "modified": ts, "created_by_ref": PRODUCER["id"], "relationship_type": verb,
-                   "source_ref": s, "target_ref": t, "start_time": evidence_ts,
-                   "labels": [f"car:{cls}"] + ([f"car:{e['method']}"] if e.get("method") else []),
-                   "confidence": CONFIDENCE.get(e.get("confidence")),
-                   "x_car_class": cls, "x_car_method": e.get("method"),
-                   "x_car_confidence": e.get("confidence"), "x_car_identity_key": e.get("identity_key"),
-                   "x_car_inferred_end": inf, "x_car_corroborated_by": corr,
-                   "x_car_properties": props, "x_car_source_host": host})
+        self._put({**o, "type": "relationship", "spec_version": SPEC, "id": rid, "created": when, "modified": when,
+                   "created_by_ref": PRODUCER["id"], "relationship_type": verb, "source_ref": s, "target_ref": t,
+                   "labels": [f"car:{cls}"] + ([f"car:{e['method']}"] if e.get("method") else []), "x_car_class": cls})
         self.stats[f"relationships_{cls}"] += 1
 
     # -- the behaviour layer (analytics.py hits over the in-memory events) ------
@@ -980,248 +892,6 @@ class Projection:
 
 
 # --------------------------------------------------------------------------- #
-# Per-object builders: the row's ENTITY SCO(s); return the primary id
-# --------------------------------------------------------------------------- #
-def _b_process(p: Projection, r: _Row, c: _Ctx) -> str | None:
-    entity = c.owning_guid or c.key            # ECS: owning_guid names the ACTING process when set
-    props = {"pid": r.int("pid"), "command_line": r.get("command_line"),
-             "cwd": r.get("current_working_directory")}
-    if c.action == "create":
-        props["created_time"] = c.ts
-    il = r.peek("integrity_level")
-    if il is not None and str(il).lower() in _INTEGRITY:
-        props["extensions"] = {"windows-process-ext": {"integrity_level": str(r.get("integrity_level")).lower()}}
-    parent = r.get("parent_guid")
-    if parent:
-        props["parent_ref"] = p.process(c.host, parent,
-                                        {"pid": r.int("ppid"), "command_line": r.get("parent_command_line")},
-                                        image_path=r.get("parent_image_path"), image_name=r.get("parent_exe"))
-    else:                                       # a parent the cascade did not resolve: what the row says, no SCO
-        pp = {"pid": r.int("ppid"), "image_path": r.get("parent_image_path"), "exe": r.get("parent_exe"),
-              "command_line": r.get("parent_command_line")}
-        props["x_car_parent"] = _clean(pp)
-    ident = r.get("sid")
-    if ident is None:
-        ident = r.get("uid")
-    props["creator_user_ref"] = p.user(c.host, ident, r.get("user"), "sid" if ident is not None else "user")
-    pid_ = p.process(c.host, entity, props, image_path=r.get("image_path"), image_name=r.get("exe"),
-                     hashes=_hashes(r), role="process", x_car_signer=r.get("signer"),
-                     x_car_signature_valid=r.get("signature_valid"))
-    if c.action == "access":
-        tg = r.get("target_guid")
-        if tg:
-            p.process(c.host, tg, {"pid": r.int("target_pid")}, image_path=r.get("target_name"),
-                      role="target_guid")
-    return pid_
-
-
-def _b_file(p: Projection, r: _Row, c: _Ctx) -> str | None:
-    fid = p.file_instance(c.host, r.get("file_path"), r.get("file_name"), _hashes(r), "file",
-                          (c.obj, c.key), ctime=r.ts("creation_time"), mime_type=r.get("mime_type"),
-                          x_car_signer=r.get("signer"), x_car_signature_valid=r.get("signature_valid"))
-    p.user(c.host, r.get("owner_uid"), r.get("owner"), "owner_uid")
-    p.user(c.host, r.get("uid"), r.get("user"), "uid")
-    return fid
-
-
-def _b_module(p: Projection, r: _Row, c: _Ctx) -> str | None:
-    return p.file_instance(c.host, r.get("module_path"), r.get("module_name"), _hashes(r), "module",
-                           (c.obj, c.key), x_car_signer=r.get("signer"),
-                           x_car_signature_valid=r.get("signature_valid"),
-                           x_car_base_address=r.get("base_address"))
-
-
-def _b_driver(p: Projection, r: _Row, c: _Ctx) -> str | None:
-    return p.file_instance(c.host, r.get("image_path"), r.get("module_name"), _hashes(r), "driver",
-                           (c.obj, c.key), x_car_signer=r.get("signer"),
-                           x_car_signature_valid=r.get("signature_valid"),
-                           x_car_base_address=r.get("base_address"))
-
-
-def _b_registry(p: Projection, r: _Row, c: _Ctx) -> str:
-    key = r.get("key")
-    kid = case_id(p.ns, "windows-registry-key", c.host,
-                  *(("key", key) if key is not None else ("row", c.obj, c.key)))
-    o = {"type": "windows-registry-key", "spec_version": SPEC, "id": kid, "x_car_source_host": c.host,
-         "key": str(key) if key is not None else None}
-    if r.peek("value") is not None or r.peek("data") is not None:
-        val = {"name": r.get("value"), "data": r.get("data")}
-        typ = r.peek("type")
-        if typ is not None and str(typ).upper().startswith("REG_"):
-            val["data_type"] = str(r.get("type")).upper()
-        o["values"] = [{k: str(v) for k, v in val.items() if v is not None}]
-    o["creator_user_ref"] = p.user(c.host, None, r.get("user"), "user")
-    p._put(o)  # noqa: SLF001
-    p.ref(kid, "registry")
-    return kid
-
-
-def _network(p: Projection, r: _Row, c: _Ctx, src: str, dst: str, sport: str, dport: str) -> dict:
-    """The network-traffic instance shared by flow/socket: keyed by the row,
-    its ends the GLOBAL address SCOs."""
-    nid = case_id(p.ns, "network-traffic", c.host, c.obj, c.key)
-    return {"type": "network-traffic", "spec_version": SPEC, "id": nid, "x_car_source_host": c.host,
-            "x_car_object": c.obj, "src_ref": p.ip(r, src, src), "dst_ref": p.ip(r, dst, dst),
-            "src_port": r.int(sport), "dst_port": r.int(dport)}
-
-
-def _b_flow(p: Projection, r: _Row, c: _Ctx) -> str:
-    o = _network(p, r, c, "src_ip", "dest_ip", "src_port", "dest_port")
-    protos = [str(v).lower() for v in (r.get("transport_protocol"), r.get("application_protocol")) if v]
-    o.update({"protocols": protos or ["ip"],           # required by the spec; "ip" is the honest floor
-              "src_byte_count": r.int("out_bytes"), "dst_byte_count": r.int("in_bytes"),
-              "start": r.ts("start_time"), "end": r.ts("end_time")})
-    if o["end"]:
-        o["is_active"] = False
-    p._put(o)  # noqa: SLF001
-    p.ref(o["id"], "flow")
-    return o["id"]
-
-
-def _b_socket(p: Projection, r: _Row, c: _Ctx) -> str:
-    o = _network(p, r, c, "local_address", "remote_address", "local_port", "remote_port")
-    proto = r.get("protocol")
-    o["protocols"] = [str(proto).lower()] if proto else ["ip"]
-    fam = r.peek("family")
-    if fam is not None and str(fam).upper().startswith("AF_"):  # address_family is required in the ext
-        o["extensions"] = {"socket-ext": {"address_family": str(r.get("family")).upper(),
-                                          "is_listening": c.action == "listen"}}
-    p._put(o)  # noqa: SLF001
-    p.ref(o["id"], "socket")
-    return o["id"]
-
-
-def _b_http(p: Projection, r: _Row, c: _Ctx) -> str:
-    nid = case_id(p.ns, "network-traffic", c.host, c.obj, c.key)
-    host_hdr = r.peek("url_domain")
-    scheme = r.get("url_scheme")
-    o = {"type": "network-traffic", "spec_version": SPEC, "id": nid, "x_car_source_host": c.host,
-         "x_car_object": c.obj, "src_ref": p.ip(r, "requester_ip_address", "requester_ip_address"),
-         "dst_ref": p.domain(r, "url_domain", "url_domain"),
-         "protocols": ["tcp", str(scheme).lower() if scheme and str(scheme).lower() in ("http", "https") else "http"],
-         "x_car_url_ref": p.url(r, "url_full", "url_full"),
-         "x_car_response_status_code": r.get("response_status_code"),
-         "x_car_response_body_bytes": r.int("response_body_bytes")}
-    value = r.get("url_remainder")
-    if value is None and r.peek("url_full") is not None:
-        value = r.peek("url_full")
-    if value is not None:                     # request_method + request_value are required in the ext
-        ext = {"request_method": str(c.action).lower(), "request_value": str(value),
-               "request_version": r.get("http_version"),
-               "request_header": _clean({"User-Agent": r.get("user_agent_full"),
-                                         "Referer": r.get("request_referrer"), "Host": host_hdr}),
-               "message_body_length": r.int("request_body_bytes")}
-        o["extensions"] = {"http-request-ext": _clean(ext)}
-    p._put(o)  # noqa: SLF001
-    p.ref(nid, "http")
-    return nid
-
-
-def _b_authentication(p: Projection, r: _Row, c: _Ctx) -> str | None:
-    target = p.user(c.host, r.get("target_uid"), r.get("target_user"), "target_uid")
-    subject = p.user(c.host, r.get("uid"), r.get("user"), "uid")
-    return target or subject
-
-
-def _b_user_session(p: Projection, r: _Row, c: _Ctx) -> str | None:
-    u = p.user(c.host, r.get("uid"), r.get("user"), "uid")
-    p.ip(r, "src_ip", "src_ip")
-    p.ip(r, "dest_ip", "dest_ip")
-    return u
-
-
-def _b_service(p: Projection, r: _Row, c: _Ctx) -> str:
-    """STIX has no service SCO: a process with the windows-service-ext, keyed by
-    the service name on the host."""
-    name = r.get("name")
-    sid = case_id(p.ns, "process", c.host, *(("service", name) if name else ("row", c.obj, c.key)))
-    image_path, exe = r.get("image_path"), r.get("exe")
-    o = {"type": "process", "spec_version": SPEC, "id": sid, "x_car_source_host": c.host,
-         "x_car_object": "service", "command_line": r.get("command_line"), "pid": r.int("pid"),
-         "creator_user_ref": p.user(c.host, r.get("uid"), r.get("user"), "uid")}
-    if image_path is not None or exe is not None:
-        o["image_ref"] = p.file_instance(c.host, image_path, exe, {}, None, (c.obj, c.key))
-    if name:
-        o["extensions"] = {"windows-service-ext": {"service_name": str(name)}}
-    p._put(o)  # noqa: SLF001
-    p.ref(sid, "service")
-    return sid
-
-
-def _b_thread(p: Projection, r: _Row, c: _Ctx) -> str:
-    """STIX 2.1 has no thread SCO: the thread observation is carried as an
-    x-car-thread; its processes are the owning process (acting) and, via the
-    declared/derived SROs, the target."""
-    tid = case_id(p.ns, "x-car-thread", c.host, c.key)
-    o = {"type": "x-car-thread", "spec_version": SPEC, "id": tid, "x_car_source_host": c.host,
-         # homed onto the thread SCO, so consume it — otherwise it leaks
-         # (duplicates) into x_car_fields when owning_guid is absent and _acting
-         # never runs to claim it. When it does run, marking twice is idempotent.
-         "src_pid": r.get("src_pid")}
-    for f in ("src_tid", "tgt_pid", "tgt_tid", "start_address", "start_function", "start_module_name",
-              "stack_base", "stack_limit", "user_stack_base", "user_stack_limit"):
-        o[f] = r.get(f)
-    sm = r.get("start_module")
-    if sm is not None:
-        o["start_module_ref"] = p.file_instance(c.host, sm, None, {}, None, (c.obj, c.key))
-    o["creator_user_ref"] = p.user(c.host, r.get("uid"), r.get("user"), "uid")
-    p._put(o)  # noqa: SLF001
-    p.ref(tid, "thread")
-    return tid
-
-
-def _values(v) -> list:
-    """A column's value as a list: a real list, a list written as JSON text,
-    or the one scalar. What is missing is left out."""
-    if v in _MISSING:
-        return []
-    if isinstance(v, str) and v.startswith("["):
-        try:
-            v = json.loads(v)
-        except ValueError:
-            return [v]
-    if isinstance(v, (list, tuple)):
-        return [x for x in v if x not in _MISSING]
-    return [v]
-
-
-def _split(v) -> list:
-    out = []
-    for x in _values(v):
-        out.extend(s.strip() for s in re.split(r"[;,]", str(x)) if s.strip())
-    return out
-
-
-def _b_email(p: Projection, r: _Row, c: _Ctx) -> str:
-    eid = case_id(p.ns, "email-message", c.host, c.key)
-    o = {"type": "email-message", "spec_version": SPEC, "id": eid, "is_multipart": False,
-         "x_car_source_host": c.host, "from_ref": p.email_addr(r.get("from"), "from"),
-         "sender_ref": p.email_addr(r.get("return_address"), "return_address"),
-         "subject": r.get("subject"), "date": r.ts("date"), "body": r.get("message_body")}
-    if r.peek("to") is not None:
-        o["to_refs"] = [x for x in (p.email_addr(v, "to") for v in _split(r.get("to"))) if x]
-    att = r.get("attachment_name")
-    if att is not None:
-        o["x_car_attachment_ref"] = p.file_instance(c.host, None, att, {}, "attachment_name", (c.obj, c.key),
-                                                    mime_type=r.get("attachment_mime_type"),
-                                                    size=r.int("attachment_size"))
-    if r.peek("message_links") is not None:
-        o["x_car_link_refs"] = [x for x in (p._value_sco("url", v, "message_links")  # noqa: SLF001
-                                            for v in _split(r.get("message_links"))) if x]
-    p.ip(r, "src_ip", "src_ip")
-    p.ip(r, "dest_ip", "dest_ip")
-    p._put(o)  # noqa: SLF001
-    p.ref(eid, "email")
-    return eid
-
-
-_BUILDERS = {"authentication": _b_authentication, "driver": _b_driver, "email": _b_email,
-             "file": _b_file, "flow": _b_flow, "http": _b_http, "module": _b_module,
-             "process": _b_process, "registry": _b_registry, "service": _b_service,
-             "socket": _b_socket, "thread": _b_thread, "user_session": _b_user_session}
-
-
-# --------------------------------------------------------------------------- #
 # The pass
 # --------------------------------------------------------------------------- #
 def project(events: list[dict], edges: list[dict] = (), inferred_nodes: list[dict] = (),
@@ -1303,7 +973,8 @@ def export(car_dir: str, out_path: str | None = None, case: str | None = None,
                               content=tree.content_entities(car_dir=car_dir))
     out_path = out_path or os.path.join(car_dir, "stix_bundle.json")
     with open(out_path, "w", encoding="utf-8") as fh:
-        json.dump(bundle, fh, ensure_ascii=False, default=str)
+        # in alphabetical order: what a bundle holds decides its bytes, not the order the schema has the fields in
+        json.dump(bundle, fh, ensure_ascii=False, default=str, sort_keys=True)
         fh.write("\n")
     summary["bundle"] = out_path
     summary["bundle_id"] = bundle["id"]

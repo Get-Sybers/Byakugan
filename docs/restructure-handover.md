@@ -75,10 +75,11 @@ SSOT/                 the source: nothing generated lives here
                       spindle, schema, projection, stix, sources
   fixtures/           rows every target must accept, and rows it must reject
   utils/
-    generator/        writes into elastic/, go/ and docs/ from the model
+    generator/        writes into elastic/, go/, stix/ and docs/ from the model
     stix_validator/
     import/           CTI STIX, Sigma detections, YARA detections
 go/                   the engine, once ported, plus generated Go types
+stix/                 what STIX gets, generated: the export's projection, and the schemas of a bundle
 elastic/              elasticsearch/, kibana/, loader/ (done; logstash/ and beats/ when a generator can write them)
 docs/                 architecture, datamodel, ingest-sources, authoritative-sources, research/
 tests/
@@ -179,11 +180,12 @@ their paths, and CI runs and passes on `SSOT` (section 6).
 3. **`SSOT/model/` holds only the model** (done). Its scripts are under
    `SSOT/utils/`: `import/wellknown_guids.py` and `import/forensicartifacts.py`
    (the two `ingest_*.py`). `generate.py` and the projection's two scripts became
-   part of the schema's build and of the pages (section 5a). The one generated
-   part left in the folder is the STIX schemas (`schema/wire/`).
+   part of the schema's build and of the pages (section 5a). Nothing generated is
+   left in the folder.
    `scripts/e2e_elastic.py` still needs a home (`elastic/` or `SSOT/utils/`).
 4. **Move the remaining layers into the schema**, one at a time, deleting
-   the hand-written definitions as each one moves (issue 158).
+   the hand-written definitions as each one moves (issue 158). STIX was the last with
+   definitions of its own. The tags of the model canvas and the version checks are left.
 
 ## 5a. The schema: where it stands
 
@@ -192,7 +194,8 @@ Built as the design doc describes, in the repository's own layout:
 | the design doc's | here |
 | --- | --- |
 | `schema/*.yaml`, one file per module | `SSOT/model/byakugan.yaml` (the root), `car/header.yaml`, `car/objects/<object>.yaml`, `relationships/rows.yaml`, `relationships/lookup.yaml`; and `relationships/rules.yaml`, `spindle/registry.yaml` and `schema/layers.yaml`, the shapes of the rule files, of the identity registry and of the lists of the first two layers |
-| `manual/es/`, what the schema cannot say about a target | `SSOT/model/projection/elasticsearch.yml` |
+| `manual/es/`, what the schema cannot say about a target | `SSOT/model/projection/elasticsearch.yml` and `SSOT/model/stix/conventions.yml` |
+| `emit_stix`, a class for each type | `stix_files.py`, a projection: one row becomes several objects of the standard, not one of ours |
 | `fixtures/valid`, `fixtures/invalid` | `SSOT/fixtures/` |
 | `tools/build.py` | `SSOT/utils/generator/build.py` (`python -m SSOT.utils.generator.build`, `--check`) |
 | the annotation vocabulary, and the lint that rejects unknown keys | `VOCABULARY` in `build.py`; the table in `SSOT/model/README.md` |
@@ -203,8 +206,8 @@ loader writes. The row header (11 columns), the 13 objects with their 219
 fields and their actions, the relationship, inferred-node and content-node
 rows (14, 11 and 8 columns), and the row of the relationship lookup index (13),
 with where each column and field goes in Elasticsearch (its ECS field, its
-copies, or that it is native and why; each action's `event.type`) and how a
-document's id is made.
+copies, or that it is native and why; each action's `event.type`), how a
+document's id is made, and where each column goes in STIX.
 
 What is generated from it, and who uses it:
 
@@ -366,6 +369,16 @@ Things to know:
   every relationship, rule, identity, object and verb is the same. The old file
   said that a `process/execute` row makes an edge, and none does: the page has
   only what the engine writes, which a test holds it to.
+- **Where a column goes in STIX is on the column** (`stix_path`), as STIX's own patterns
+  write it. The prose of `stix/objects.yml` said it, and the 13 builders of `stix.py`
+  did it again in code. `stix_files.py` looks each path up in OASIS's schemas and
+  writes `stix/car_projection.json`, and one maker in `stix.py` makes every object by
+  it. The old exporter and the new one were run on every row the tests build (3,174),
+  on 12 whole trees and on 146,000 random objects: ids, properties and references are
+  the same, but for what the changelog lists. The property list and the version of the
+  extension are read from its own schema, where they were written a second time in
+  `objects.py`, and the ids of a bundle are described once, in
+  `SSOT/model/stix/README.md`.
 - **The fixtures go into a real Elasticsearch** (`scripts/e2e_elastic.py`, step
   F), which takes every valid one, and each stream's mapping there is compared
   with the schema, field for field.
@@ -939,14 +952,15 @@ updated. What is worth knowing afterwards:
   the rows by hand with bare fuids as guids. Joining on `native.fuid` would
   fix it; it is a rule change, not part of the port, and both engines agree
   on today's behaviour.
-- **Truth still flows from code into the schema in one place.** The `x_car_*` list
-  and the types of a bundle, in `SSOT/model/schema/wire/`, are collected by regular
-  expressions over `stix.py`. LinkML needs the arrow reversed; that is the STIX
-  layer.
-- **The plan's STIX emitter does not fit yet.** It makes one custom object
-  per class with the `stix2` library. Byakugan maps one row to several
-  standard objects and does not use `stix2`. The STIX homes in
-  `SSOT/model/stix/objects.yml` are prose and need a structured form first.
+- **Some objects of a STIX bundle break the standard**, as they always did. Of the
+  3,174 rows in the tests, `wirecheck` finds: a registry key that starts with `HKLM`,
+  where the standard asks for the hive in full; a header of a request that is a text,
+  not a list; a connection that has neither end, from records that name none (SRUM,
+  BITS); a registry key or a file that has neither a name nor what is in it; an IPv6
+  address that maps an IPv4 one. It also refuses a process with nothing but an integrity level, which the
+  standard's text allows: that is a slip in OASIS's schema. The export's `tunnel` is
+  the method `connect`, and a host that is an address is written as a domain name. To
+  correct them changes what a bundle holds, so it is a new version of the contract.
 - **Elasticsearch refused every Windows logon (4624, 4625), in `main` too.** It
   refuses a whole document that writes to an alias. The templates made
   `car.<object>.<field>` an alias for every mapped field, and the loader wrote to

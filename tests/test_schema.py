@@ -130,7 +130,7 @@ def test_the_schema_keeps_its_own_rules(tmp_path):
     assert "Process.command_line: its `es_type` is a number, so its `range` is integer" in found
     assert len(found) == 2      # and the service object's command line goes to the same path, as a keyword
     # a field holds one kind of value: neither "a number or a text", nor a kind the engine does not know
-    one_kind = "a field has one kind of value, its `range`: string, integer, boolean"
+    one_kind = "a field has one kind of value, its `range`: string, integer, boolean, ip_address"
     pid = "        range: integer\n        annotations:\n          ecs_field: process.pid\n"
     for other in ("        range: Any\n        any_of:\n        - range: integer\n        - range: string\n",
                   "        range: datetime\n"):

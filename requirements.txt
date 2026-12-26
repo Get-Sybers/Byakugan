@@ -21,13 +21,7 @@
 #   1. edit the range HERE and in pyproject.toml [project] dependencies — both,
 #      or the sync test fails;
 #   2. pip install -r requirements.txt
-#   3. re-prove the repo:
-#        python -m pytest -q
-#        python -m SSOT.utils.generator.build --check
-#        python SSOT/utils/stix_validator/validate.py
-#        python -m SSOT.utils.generator.spindle --check
-#        ./go/bin/byakugan-parse gen-ir --check go/internal/ir/ir.json
-#        make -C go build test
+#   3. re-prove the repo: make check
 #
 # Python itself: >= 3.10 (pyproject requires-python); proven here on CPython
 # 3.11, and on 3.12 in CI.

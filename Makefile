@@ -35,7 +35,6 @@ regen: ## regenerate every generated layer, in dependency order, then run drift
 	$(PYTHON) -m SSOT.utils.generator.layers
 	$(PYTHON) -m SSOT.utils.generator.relationship_pages
 	$(PYTHON) -m SSOT.utils.generator.l1physical_ddl
-	$(PYTHON) -m SSOT.utils.generator.schema_gen
 	$(MAKE) drift
 
 # Not part of regen: the record is what the engine is held to, so it moves only
@@ -58,9 +57,6 @@ drift: ## every drift gate and validator: the generated layers match their sourc
 	$(PYTHON) -m SSOT.utils.generator.spindle
 	$(PYTHON) -m SSOT.utils.generator.layers --check
 	$(PYTHON) -m SSOT.utils.generator.relationship_pages --check
-	$(PYTHON) -m SSOT.utils.generator.schema_gen --check
-	$(PYTHON) -m SSOT.utils.generator.conform --strict
-	$(PYTHON) SSOT/utils/stix_validator/validate.py
 	$(PYTHON) rules/validate.py > /dev/null
 
 test-py: build ## the pytest suite (the CAR map tests drive the built engine)

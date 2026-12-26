@@ -1,274 +1,218 @@
-# `SSOT/model/stix/` — the CAR → STIX 2.1 projection contract
+# `SSOT/model/stix/` — CAR in STIX 2.1
 
-**Hand-authored. Validated by `validate.py`. Engine: `SSOT/utils/stix_export/stix.py`.**
+How the rows the engine writes become a STIX 2.1 bundle. A bundle is made from a
+built tree and from nothing else: the rows of the objects (`car_<object>.jsonl`),
+the relationships (`car_relationships.jsonl`), the nodes no record shows
+(`car_inferred.jsonl`), and what the engine works out from the same rows, which
+is the content they share and the analytics they match. Exporting the same tree
+again gives the same bundle, byte for byte. OpenCTI, or any other tool that reads
+STIX, is somewhere to send a bundle. The tree stays the truth.
 
-This directory is the one place that decides *how the materialised CAR
-becomes STIX 2.1 at export*. The projection is **derived from CAR** — the
-object events (`car_<object>.jsonl`), the relationship timeline
-(`car_relationships.jsonl`, both classes), the reconstructed nodes
-(`car_inferred.jsonl`), the content-keyed attribution layer (recomputed from
-the same events) and the `native` bag — and from
-nothing else. There is no parser-side STIX and no second extraction path: a
-re-export of the same stores reproduces the same bundle, byte for byte. OpenCTI
-(or any STIX consumer) is an **exchange interface only**; the stores stay the
-truth.
+## Where each part is written
 
-Like `SSOT/model/projection/` (CAR → ECS), nothing here is generated: a projection
-is a *decision* (is a Windows service a `process` with `windows-service-ext`,
-or nothing? — a process), and decisions are authored, reviewed and versioned by
-hand. What is mechanical is keeping them in step with the generated CAR model
-and with the engine — that is `validate.py` plus `tests/test_stix.py`.
+| part | where |
+| --- | --- |
+| where a column goes | on the column, in the schema: `stix_path` and the other `stix_` annotations. [The model's README](../README.md#the-schema) lists them |
+| what a row becomes, and what its relationships end on | on the class, in the schema: `stix_type`, `stix_relationship_end` |
+| what a reference leads to, the order of an observation's objects, and the version of the contract | [`conventions.yml`](conventions.yml) |
+| the properties and types that are ours | the schema of the extension, [`dxdfir-evidence.schema.json`](../schema/extensions/dxdfir-evidence.schema.json) |
+| the namespaces that ids are made under | [`spindle/namespaces.yml`](../spindle/namespaces.yml) |
+| what each version of the contract changed, and why | [`changelog/`](changelog) |
 
-## Layout
+`python -m SSOT.utils.generator.build` checks every path against OASIS's own
+schemas, and writes what the two tools use into [`stix/`](../../../stix/README.md),
+at the root of the repository: the projection that the exporter
+(`SSOT/utils/stix_export/stix.py`) makes objects by, and the schemas that a
+bundle is held to.
 
-```text
-SSOT/model/stix/
-├── README.md          this file — the model, stated as fact
-├── conventions.yml    the id-derivation rules (global vs case-scoped), the identity conventions
-│                      mirrored from CAR -> ECS, observation / relationship / inferred-node shape,
-│                      and the three engine declarations; `contract.version` is the ONE version marker
-├── objects.yml        one entry per CAR object (13): its SCO, its SRO end, its hash subject, its
-│                      acting-process columns, and every object_field's home
-├── changelog/         one file per contract version (`v<N>.md`): the delta record — decisions,
-│                      defect register, migration rules. Rationale lives there, never here
-└── validate.py        the drift check (pyyaml only) — exit 1 on any problem
-```
+### How a path is written
 
-## The two extension-definitions
+The way the patterns of STIX name a property, with one addition of ours: a
+column's name in brackets.
 
-Every property and object outside the STIX core rides one of two §7.3
-extension-definitions; each bundle carries the definitions its objects use,
-and both carry `created_by_ref` → their producer identity.
+| path | the property |
+| --- | --- |
+| `process:command_line` | of the object that the row is about |
+| `process:image_ref.hashes.MD5` | of an object that one refers to |
+| `process[owning_guid]:pid` | of another object of the observation: the one that this column names |
+| `process:creator_user_ref[uid].account_login` | of an object that the column in brackets names, and not the one the path is on |
+| `network-traffic:protocols[0]` | in the first place of a list |
+| `email-message:to_refs[*].value` | of an object for each value of the column |
 
-- **`dxdfir`** — the detection-exchange extension (`extension_type:
-  property-extension`): `detection_id`, `severity`, `status`, `case_id`,
-  `run_id`, `car_guid`, `car_object`, `technique`, `signature`, `source`,
-  `feed`, `alert_ids`, `matched`, `indicator`, `relationship_class` on
-  indicator / sighting / relationship — the closed set in
-  `exchange/extension/dxdfir-extension.schema.json`.
-  Its id is `extension-definition--uuid5(DX_NAMESPACE,
-  'extension-definition|dxdfir')`; `DX_NAMESPACE` is a wire constant.
-- **`dxdfir-evidence`** — the CAR evidence extension (`extension_types:
-  ["toplevel-property-extension", "new-sco", "new-sdo"]`). Its
-  `extension_properties` list declares every `x_car_*` top-level property —
-  the list is closed and generated from the emitted surface
-  (`SSOT/utils/stix_export/stix.py` plus the contract files; 47 names). Its objects are
-  `x-car-thread` and `x-car-record` (new-SCO) and `x-car-inferred-node`
-  (new-SDO). Its id is `extension-definition--uuid5(DX_NAMESPACE,
-  'extension-definition|dxdfir-evidence')`; its definition carries a
-  description and an external reference to this contract; its `schema` is the
-  address of `SSOT/model/schema/extensions/dxdfir-evidence.schema.json`.
-
-Both definitions name files of this repository, and a bundle keeps those
-addresses for good. So each names a **release** that has the file, never a branch,
-where files move ([v8](changelog/v8.md)). When a file changes, its address names
-the next release (`exchange/objects.py`), and
-`tests/test_published_addresses.py` holds every address to its file.
-
-Where the spec predefines an SCO extension, the predefined extension is the
-home: `http` rides `network-traffic` + `http-request-ext`, `socket` rides
-`network-traffic` + `socket-ext`, `service` rides `process` +
-`windows-service-ext`. The dxdfir extensions carry only what no core or
-predefined property home already covers.
+The column in brackets is also what the observation says of that object
+(`x_car_roles`). A value that the property cannot hold is not put there, such as
+a word that is not in the standard's closed set, or an address that is not one.
+It stays on the observation, under `x_car_fields`, as does every column that is
+`stix_native`, and every value whose object the row does not say enough to make.
+Nothing a row says is dropped.
 
 ## What a bundle holds
 
-| STIX object | from | one per |
+| STIX object | one for each |
+| --- | --- |
+| `process`, `file`, `directory`, `windows-registry-key`, `network-traffic`, `user-account`, `ipv4-addr`, `ipv6-addr`, `domain-name`, `url`, `email-addr`, `email-message`, `x-car-thread` | thing that the rows are about or name. Several rows about one thing fill one object |
+| `x-car-record` | row that does not say which object it is about |
+| `file` with nothing but hashes, `user-account` with a real SID | content, or account, that is the same wherever it is seen |
+| `observed-data` | row with an identity and a time |
+| `relationship` | row of the relationship timeline, declared or derived |
+| `x-car-inferred-node` | thing that no record shows, and that others refer to |
+| `indicator`, and `relationship` (`indicates`) | runnable CAR analytic that matched, and technique it covers |
+| `sighting` | match of an analytic |
+| `identity` | producer, and host where an analytic matched |
+| `extension-definition` | bundle: the extension's own |
+
+The objects are in a fixed order: the producer, the extension, the hosts, the things
+by type, the observations by time, the inferred nodes, the relationships by time, the
+indicators, the sightings. An `attack-pattern` is never in a bundle: a
+relationship names it by MITRE's own id, looked up in the pinned ATT&CK index, and
+an id that MITRE has revoked is followed to its successor. Nor are the four TLP
+markings.
+
+Where the standard has an extension for something, that is its place: a request is
+`network-traffic` with `http-request-ext`, a socket has `socket-ext`, and a service
+is a `process` with `windows-service-ext`, because STIX has no object for one.
+
+### An observation
+
+- It refers to every object the row names, the content it shares with others, and
+  each relationship whose two ends it has. So it is always one connected graph.
+- An authentication and a logon session are events and not things: a relationship
+  with one ends on its observation. With any other object, on the object.
+- The columns of a row that say which process did something fill the object of that
+  process only when the engine found its own row (`owning_guid`). Otherwise they
+  stay on the observation, and the process is an inferred node.
+- What two rows say of one object is added up. A property that is set is never
+  overwritten, lists are joined, and a value that disagrees is kept under
+  `x_car_conflicts`.
+- A row whose time cannot be read has its objects and no observation: a time is
+  never made up (`observations_skipped_no_timestamp`). A row without a guid has
+  only the objects that something else identifies, because an id is never made from
+  a row's place in a file (`observations_skipped_no_identity`).
+- `x_car_native` is the row's `native` as it is, with what the engine noted there of
+  the links it made. It says where something came from. No object and no
+  relationship is made from it.
+
+### Relationships
+
+`relationship_type` is the verb of the edge, one of ATT&CK's, in small letters with
+hyphens. Two labels say its class and its method (`car:declared`,
+`car:native_guid`), and `confidence` how sure it is: 100 for `definitive`, 50 for
+`heuristic`, 20 for `inferred`. The facts of the edge itself, such as the access of a
+handle, are in `x_car_properties`. An end that no row backs, and an edge without a
+verb, is counted and left out (`relationships_unresolved`,
+`relationships_unmapped`). The verbs that say nothing (`related-to`,
+`duplicate-of`, `derived-from`) are never used.
+[This page](../../../docs/datamodel/Relationships.md) has every edge there can be.
+
+An object also refers to others by the properties the standard has for it:
+`parent_ref`, `image_ref`, `parent_directory_ref`, `src_ref` and so on. The guids in
+`x_car_corroborated_by` and `x_car_event_id` say where something came from. They are
+data, not references.
+
+### What no record shows
+
+A relationship may end on a thing that was not recorded, or whose record is gone. That
+is an `x-car-inferred-node`: it says so (`x_car_inferred: true`,
+`x_car_asserted: false`, `confidence: 20`), what type it would have been
+(`x_car_would_be`), what the records that refer to it say about it, and which
+observations those are. It is never made into the object it would have been, and no
+observation refers to it.
+
+### Matches of an analytic
+
+The rows are read through the runnable analytics of MITRE CAR. Each one that matched
+has an `indicator` (`pattern_type: car`, its pseudocode the pattern), an `indicates`
+relationship to each technique it covers, and a `sighting` for each match: of the
+indicator, on the host, with the row's observation when it has one. An analytic that
+did not match is not in the bundle. An analytic that is retired is sent once more as
+`revoked: true`, for one version of the contract.
+
+## Ids
+
+| object | its id is made from | the same |
 | --- | --- | --- |
-| SCOs (`process`, `file`, `directory`, `windows-registry-key`, `network-traffic`, `user-account`, `ipv4-addr`/`ipv6-addr`, `domain-name`, `url`, `email-addr`, `email-message`, `x-car-thread`, `x-car-record`) | object event rows | entity a row observes (superset-filled across rows); `x-car-record` anchors a row that projects no entity |
-| content SCOs (`file` by hash, `user-account` by real SID) | superset `content_node` (derive's content pass over the same events) | content |
-| `observed-data` | object event rows | row with an identity and a time — the observation, `x_car_*` extension properties, `x_car_native` verbatim, `x_car_fields` for what no SCO property homed (a guid-less row keys nothing off itself: its content/path SCOs stand, no observation — `observations_skipped_no_identity`) |
-| `relationship` | superset `relationship` | row, both classes, labelled `car:declared` / `car:derived` + `car:<method>`; `relationship_type` is drawn from the closed, generated evidence vocabulary |
-| `x-car-inferred-node` | superset `inferred_node` | reconstructed node — an extension-defined SDO, flagged, `confidence: 20`, never an SCO, never inside an observation |
-| `indicator` | runnable CAR analytic | analytic (the detection, `pattern_type: car`) — **global**, catalogue-keyed |
-| `relationship` (`indicates`) | analytic coverage | `indicator → attack-pattern`, one per technique an analytic covers — **global**, catalogue-keyed; the target is MITRE's authoritative `attack-pattern--<uuid>` |
-| `sighting` | `analytics` over the object events | behaviour hit — a Sighting of the indicator over the row's observed-data — **case-scoped** |
-| `identity` | — | the producer (with `contact_information`); plus one per host (`identity_class: system`) where a behaviour was sighted |
-| `extension-definition` | — | bundle — the `dxdfir-evidence` definition; the exchange's own `dxdfir` definition rides the exchange bundles that use it |
+| `file` with nothing but hashes | one hash: the first there is of MD5, SHA-1, SHA-256, SHA-512 | everywhere, for everybody |
+| `user-account` with a real SID | the SID (`S-1-5-21-…`, `S-1-12-1-…`). Its name is in `display_name`, because `account_login` would count in the id | everywhere, for everybody |
+| `ipv4-addr`, `ipv6-addr`, `domain-name`, `url`, `email-addr` | the value | everywhere, for everybody |
+| `indicator`, `indicates` | the analytic, and the technique | in every bundle of Byakugan |
+| `process` | host, guid of the process | in one case |
+| `process` of a service | host, name of the service | in one case |
+| `file` | host, and its path, or its name if it has no path. One known by its hashes alone: the guid of its row, or of the process it is the program of | in one case |
+| `directory` | host, path | in one case |
+| `windows-registry-key` | host, key | in one case |
+| `user-account` | host, and its id, or its name if it has no id | in one case |
+| `network-traffic`, `email-message`, `x-car-thread`, `x-car-record`, and a key or a service without a name | host, guid of the row, and the object where several have the type | in one case |
+| `observed-data` | host, object, guid, action, time, `target_guid`, `access_level`: what makes two rows the same event | in one case |
+| `relationship` | class, verb, both ends, time, method | in one case |
+| `x-car-inferred-node` | host, `node_id` | in one case |
+| `sighting` | analytic, guid, time, clause | in one case |
+| `identity` of a host | host | in one case |
+| `extension-definition` | its name | everywhere, for everybody |
 
-Not bundle members: MITRE's `attack-pattern` objects — techniques
-are referenced by their MITRE-authoritative ids, resolved through the pinned
-exchange attack index (revoked ids substituted by their successors) — and the
-four TLP `marking-definition` singletons, which are referenced, never emitted.
+All are UUIDv5. The first three rows are what the standard prescribes (section 2.9),
+under its namespace and from its canonical JSON, so another tool makes the same id for
+the same content. Such an object has nothing of ours on it, because an extension would
+count in its id. Paths, names and signers are on the objects of the case, which refer to
+it (`x_car_content_ref`).
 
-## Ids — the scopes
+A case has a namespace of its own, `uuid5(CAR_NS, "case|<case>")`. The case is named
+with `--case`, or is the name of the tree's folder. Exporting it again gives the same
+ids, and two cases never share one. The standard asks for something else here: a
+random id for a process, an observation or a relationship, and one made from the
+properties for a directory, a key, a connection or an e-mail. Those would make a new
+object at each export, or one object of the same path on two hosts.
 
-- **Content-keyed → global, spec-deterministic.** A file by hash, an account by
-  real SID, an IP, a domain, a URL, an e-mail address get the STIX 2.1 §2.9 id:
-  UUIDv5 over the STIX namespace and the canonical JSON of the ID-contributing
-  properties. The STIX namespace mints SCO ids only. For a file *one* hash
-  contributes (MD5, SHA-1, SHA-256, SHA-512 — the first present), and the hash
-  nodes one record co-references are unioned first so the file carries all its
-  hashes. The content file carries its hashes and nothing else — no `name`,
-  no extension entry; names, paths, signers and reference counts ride on the
-  case-scoped instance objects and observations. The same content is the same
-  object in every case, for every consumer.
-- **Instance / observation → case-scoped.** A process, a file at a path, a key,
-  a connection, every `observed-data`, every `sighting`, every evidence SRO,
-  every `x-car-*` object, the host identities and the bundle id get UUIDv5
-  under the per-case namespace
-  `case_ns = uuid5(CAR_NS, "case|<case>")` (`--case`, default the car
-  directory's name). A re-export of the same case is idempotent; two cases
-  never collide; the same path on two hosts never collapses into one object.
-  This deviates from the spec's SHOULDs — UUIDv4 for SDOs/SROs, and the §2.9
-  contributing-property UUIDv5 for `directory` / `windows-registry-key` /
-  `network-traffic` / `email-message` — see
-  `conventions.yml id_derivation.case_scoped.deviation`.
-- **Catalogue → global, producer-deterministic.** `indicator` and the
-  `indicates` SRO get UUIDv5 under
-  `catalogue_ns = uuid5(CAR_NS, "catalogue")` — the same detection is the same
-  object in every case.
-- **SMOs.** Each extension-definition id is
-  `uuid5(DX_NAMESPACE, "extension-definition|<name>")`.
-- **The spindle guid is row identity, never an object id.** It rides in
-  `x_car_event_id` / `native.spindle_key` only; `SPINDLE_NS` sits under
-  `CAR_NS` so row guids and object ids cannot collide.
+A row's own guid is not the id of a STIX object. It is in `x_car_event_id`.
+
+`created` and `modified` are the time of the evidence. Where there is none, they are the
+latest time in the tree, or what `--as-of` says, never the time of the export. An
+indicator's `modified` is that of the pinned analytics or of the pinned ATT&CK index,
+whichever is later.
+
+## The two extensions
+
+Everything that is not the standard's is declared by one of two extension definitions
+(section 7.3):
+
+- **`dxdfir-evidence`** is the export's, and in every bundle of a tree. Its schema has the
+  closed list of the `x_car_` properties (47) and our three types: `x-car-thread` and
+  `x-car-record`, which are things seen, and `x-car-inferred-node`, which is not. An object
+  with such a property has an entry in its `extensions`.
+- **`dxdfir`** is the exchange's, for detections: `detection_id`, `severity`, `case_id`
+  and others, on indicators, sightings and relationships. Its schema is
+  [`dxdfir-extension.schema.json`](../../utils/stix_export/exchange/extension/dxdfir-extension.schema.json),
+  and [docs/STIX-Exchange.md](../../../docs/STIX-Exchange.md) describes it.
+
+A bundle keeps the addresses in them for good, so each names a **release** that has the
+file, never a branch, where files move ([v8](changelog/v8.md)). When a file changes, its
+address names the next release. `tests/test_published_addresses.py` holds every address to
+its file. The ids of the two never change.
 
 ## Markings
 
-TLP is a deployment-level export setting (`exchange` config: `tlp:
-white|green|amber|red|none`, default `amber`; env `BYAKUGAN_STIX_TLP`, CLI
-`--tlp`) — evidence sensitivity is a property of case handling, not of the
-artefact. `object_marking_refs` is attached to SDOs, SROs and `observed-data`;
-SCOs, marking-definitions, extension-definitions and the bundle carry none.
-The four TLP marking-definitions are the spec's fixed singletons —
-`white: marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9`,
-`green: marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da`,
-`amber: marking-definition--f88d31f6-486f-44da-b317-01333bde0b82`,
-`red: marking-definition--5e57c739-391a-4eb3-b6be-7d15ca92d5ed` — referenced,
-never emitted, never bundle members. Byakugan-produced objects reference only
-these four ids; third-party marking refs on merged content are tallied, never
-rejected.
+How far a bundle may be passed on is a property of the case, not of the evidence, so it is
+a setting of the exchange: `tlp: white|green|amber|red|none`, `amber` unless set
+(`BYAKUGAN_STIX_TLP`, `--tlp`). The marking is on observations, relationships and the
+objects that are not things seen. It is a reference to one of the four TLP markings of the
+standard. A marking of somebody else, on content that was merged in, is counted and never
+refused.
 
-## Identity conventions (mirrored from CAR → ECS)
-
-`guid → x_car_event_id` (event.id) and, on a process row without `owning_guid`,
-the process SCO key; `owning_guid → x_car_process_entity_id` (process.entity_id)
-and the acting process the observation references; `parent_guid → parent_ref`;
-`native → x_car_native` (car.native), verbatim; `link_confidence` verbatim on the
-observation and as STIX `confidence` (100 / 50 / 20) on the SRO.
-
-## Embedded references and SROs
-
-Embedded `_ref`/`_refs` properties carry the spec-defined structural links:
-`created_by_ref`, `object_marking_refs`, `observed-data.object_refs` (the
-row's SCOs and their connecting SROs — each observation references a
-connected graph), the
-sighting triple (`sighting_of_ref` / `observed_data_refs` /
-`where_sighted_refs`), `source_ref`/`target_ref`, `process.parent_ref`,
-`process.image_ref`, `file.parent_directory_ref`,
-`network-traffic.src_ref`/`dst_ref`, `email-message.from_ref`/`to_refs`.
-Every analyst- or derivation-level link is an SRO from the relationship
-timeline: the evidence vocabulary (closed, generated — hyphenated verbs with
-pair-wise source/target constraints: ATT&CK's relationships, and
-[the model's own](../../../docs/datamodel/Relationships.md)), `indicates`, and
-`sighting`. Extension-carried ids (`x_car_corroborated_by`,
-`x_car_corroborating_refs`, `x_car_event_id`, `car_guid`) are provenance
-pointers — data, never resolved as graph edges. The generic verbs
-(`related-to`, `duplicate-of`, `derived-from`) are not in the evidence
-vocabulary; the exchange admits them on inbound third-party content only. An
-edge either carries a declared verb with method and confidence, or its
-unresolvable end is counted (`relationships_unresolved`) — doubt is tallied,
-not modeled.
-
-## The three engine declarations
-
-1. **`hash_subject` per leaf** — what a row's `md5/sha1/sha256_hash` hash:
-   `process → image_path`, `file → file_path`, `module → module_path`,
-   `driver → image_path`. The hashes land on that file instance and bind it to
-   the global content file (`x_car_content_ref`).
-2. **The inheritance trace is kept in native.** The cascade's null-only
-   inheritance writes into the spoke's columns with no marker; the only trace of
-   what the cascade / derived pass did is the keys they wrote into `native`
-   (`executed_as_process_guid`, `flow_guid`, `target_session_guid`,
-   `target_process_guid`, `coalesced_sources`, `coalesced_conflicts`, …). The
-   projection carries them verbatim and never re-derives an SRO or a `_ref` from
-   them — every SRO comes from the relationship timeline. A spoke never mints its owner: its
-   acting-process columns fill the owning process SCO only when the cascade
-   resolved `owning_guid`; an unresolved owner is derive's inferred node.
-3. **The two native-only join keys** — `http.native.resp_fuids` (→ `file.guid`,
-   the Zeek fuid; rule `http_file_transfer`) and `thread.native.TargetProcessGuid`
-   (→ `process.guid`, the Sysmon 8 target; rule `injection_target`). They have no
-   CAR column, live in native only, and the projection reads them from nowhere:
-   the derived SROs they yield come from the relationship timeline.
-
-## The behaviour layer — Sightings of ATT&CK techniques
-
-The third pillar (*normalise → relate → **flag TTPs***). After the SCOs,
-observations and SROs are projected, the finished object events are read back
-through the **runnable MITRE CAR analytics** (`go/internal/analytics` — the events
-only, so the "derived from the stores" contract holds) and each hit becomes STIX:
-
-- one **`indicator`** per runnable analytic (the detection; `pattern_type: car`,
-  the analytic's pseudocode the pattern; `indicator_types` and
-  `kill_chain_phases` from the coverage pin; `external_references` →
-  car.mitre.org);
-- an **`indicates`** SRO `indicator → attack-pattern` per covered technique —
-  the target id is MITRE's authoritative `attack-pattern--<uuid>`, resolved
-  through the pinned exchange attack index; kill-chain and tactic vocabulary
-  are generated from the same pin;
-- one **`sighting`** per hit — `sighting_of_ref` the indicator,
-  `observed_data_refs` the matched row's observed-data (by the spindle guid — the
-  same `self.obs` map the observations built; omitted when the row produced none,
-  the sighting still stands), `where_sighted_refs` the host identity,
-  `first_seen`/`last_seen` the row's instant.
-
-The catalogue (indicator, `indicates`) is **global content** — the same
-detection is the same object in every case; its `modified` timestamp derives
-from the pinned corpus version, and a retired analytic emits a
-`revoked: true` tombstone for one contract version — and the sightings are
-**case-scoped evidence**, minted like the observations. It is
-**evidence-driven** — an analytic that did not fire in the case adds nothing —
-and **additive**: a missing analytics corpus leaves the rest of the bundle
-untouched. See `conventions.yml` `behaviour`.
-
-## Inferred ends are flagged, never asserted
-
-A derived relationship may end on a node no source observed (antiforensics,
-partial recovery). That end is an `x-car-inferred-node` — an extension-defined
-SDO with `x_car_inferred: true`, `x_car_asserted: false`, `confidence: 20`,
-`labels: [car:inferred, car:reconstructed]`, carrying what the observed
-records said about it and the `observed-data` that corroborate it. It is never
-a `process` SCO, never in an `observed-data.object_refs`, never a
-`car_<object>` row.
-
-## Validation and running
-
-Each object type validates against a composed schema: the vendored OASIS core
-schema, byte-verbatim, under `allOf` with the byakugan overlay (the two
-`extensions` entries and the `x_car_*` properties), closed by
-`unevaluatedProperties: false`. The bundle schema is the minimal envelope
-(`id`, `type`, `objects: [≥1]`); each member dispatches on its `type` field to
-its per-type schema. Failures and unknown types are count-and-carry findings
-`{object_id, rule, path, message}` — nothing is dropped for being unfamiliar —
-and strict mode fails `--check` on a nonzero tally.
+## Making and checking a bundle
 
 ```sh
-python SSOT/utils/stix_validator/validate.py               # the drift check
-pytest -q tests/test_stix.py                          # + the engine/contract lock-step and the smoke export
+byakugan build --in <src> --out <dir> --derive --stix          # with the build of a tree
 python -m SSOT.utils.stix_export.stix export <car-dir> [--out FILE] [--case ID] [--as-of ISO]
-byakugan build --in <src> --out <dir> --derive --stix       # export as a pipeline step
+python -m SSOT.utils.stix_validator.wirecheck <bundle> [--strict]
 ```
+
+The check reports everything that is wrong, and drops nothing for being unknown.
+`--strict` makes it fail when there is anything.
 
 ## Changing it
 
-- A CAR model refresh that adds or renames a field makes `validate.py` fail
-  until the field has a decision in `objects.yml` — the intended coupling.
-- A mapping decision changes in `objects.yml` **and** in the matching
-  `_b_<object>` builder of `stix.py`; `tests/test_stix.py` fails when the
-  `OBJECTS` table and `objects.yml` disagree on `sco`, `sro_end`, `hash_subject`
-  or `acting`. Bump `contract.version` when an id recipe or a target property
-  changes — ids are what consumers keep.
-- Every contract version gets its delta record in `changelog/v<N>.md` —
-  decisions, defect register, migration rules live there;
-  `conventions.yml contract.version` is the one version marker; this README
-  states the resulting model only.
-- Do not add a native key as an SRO source, and do not project an inferred node
-  as its would-be SCO type.
-
-## What this is not
-
-- Not an OpenCTI connector or data model — the bundle is the interface.
-- Not the CAR → ECS loader contract (`SSOT/model/projection/`) — the two mirror the
-  same identity conventions and are otherwise independent.
-- Not a replacement for the JSONL exports; additive.
+1. Change the annotation in the schema, and run the build. A field that is added to an
+   object needs a home, or `stix_native`: the build fails without one.
+2. If an id is made from something else now, or something goes to another place, raise
+   `contract.version`, the version of the extension's schema and
+   `EVIDENCE_EXTENSION_MODIFIED`, and write `changelog/v<N>.md`. Consumers keep ids.
+3. A property of ours that is new goes into the extension's schema first.

@@ -66,7 +66,7 @@ which the root calls.
 | target | what it does | needs |
 | --- | --- | --- |
 | `make check` | `drift`, `conform` and the pytest suite — run it before every push | Python, Go |
-| `make drift` | every drift gate and validator: `ir.json`, the IR's predicates, the L1 DDL, the spindle snapshot, `SSOT/model/`, `SSOT/model/schema/`, the projection and `elastic/`, the STIX contract, the rules | Python, Go |
+| `make drift` | every drift gate and validator: `ir.json`, the IR's predicates, the L1 DDL, the spindle snapshot, `SSOT/model/`, `SSOT/model/schema/`, `elastic/` and `stix/`, the rules | Python, Go |
 | `make conform` | the Go gate in both modules: gofmt, `go vet`, `go mod tidy -diff`, build, test, the arm64 build, and each module's own drift check (`ir.json`; the L1 DDL) | Go, Python |
 | `make regen` | regenerate every generated layer in dependency order, then `drift` | Python, Go |
 | `make test` | pytest, and `go vet` + `go test` in both modules | Python, Go |
@@ -96,14 +96,14 @@ each directory is):
 | what a kind of evidence is, what it shows and how surely, or how far that goes | `SSOT/model/schema/classes.yml`, `evidence_rules.yml` beside it | `python -m SSOT.utils.generator.build --check`, which says what is wrong with an entry, then `python -m SSOT.utils.generator.layers` (→ `docs/ingest-sources/`) |
 | a parser: its home and versions, the files it writes and which maps read each, the fields of its record | `SSOT/model/schema/profiles.yml` | `make regen` (→ the engine's routing table, every case's `sources.yaml`, `docs/ingest-sources/`) |
 | what Elasticsearch needs that is not about a column or a field: the constants on every document, the templates' settings | `SSOT/model/projection/elasticsearch.yml` (hand-written) | `python -m SSOT.utils.generator.build` (→ the loader's projection, `elastic/elasticsearch/`, `elastic/kibana/`) |
-| the CAR → STIX projection | `SSOT/model/stix/*.yml` (hand-authored) | `python SSOT/utils/stix_validator/validate.py` |
+| where a field or a column goes in STIX, or what the rows of an object become there | the same schema files: `stix_path`, `stix_type` and the other `stix_` annotations. What a reference leads to, and the version of the contract, are in `SSOT/model/stix/conventions.yml` ([when to raise it](SSOT/model/stix/README.md#changing-it)) | `python -m SSOT.utils.generator.build` (→ `stix/`) |
 | a detection rule | `rules/<id>.yml` (+ `PINNED_IDS` in `rules/validate.py`) | `python rules/validate.py` |
 
 Generated — never hand-edited, always committed: `go/internal/ir/ir.json`,
 `go/internal/rules/*.json`, `go/internal/authoring/identity.json`,
-`go/internal/ids/namespaces.go`, `SSOT/model/schema/wire/`,
+`go/internal/ids/namespaces.go`,
 `docs/ingest-sources/`, `docs/datamodel/`, `docs/authoritative-sources/`,
-`elastic/elasticsearch/` and `elastic/kibana/`.
+`elastic/elasticsearch/`, `elastic/kibana/` and `stix/`.
 
 ## Dependencies
 
@@ -143,7 +143,6 @@ make -C go build test                               # build the parse engine + g
 make -C go gen-ir                                   # re-serialise ir.json after a map / route / identity change, and rebuild
 python -m SSOT.utils.generator.gen_sources --out DIR            # export the source manifests the maps imply (a reading copy; nothing is committed)
 python -m SSOT.utils.generator.layers                           # regenerate docs/ingest-sources/
-python -m SSOT.utils.generator.schema_gen                       # regenerate SSOT/model/schema/wire/
 python -m SSOT.utils.generator.relationship_pages               # regenerate docs/datamodel/ and docs/authoritative-sources/
 python -m SSOT.utils.generator.l1physical_ddl                   # regenerate go/l1physical/schema.sql
 pytest -q                                           # the suite (the CAR map tests drive the Go engine)
@@ -259,7 +258,7 @@ A release, step by step:
 1. In a pull request: raise `version`, give the `[Unreleased]` section of
    `CHANGELOG.md` its number and date, and run `make regen` (the schemas a STIX
    bundle is held to name the release, and so does each case's `sources.yaml`). If the schema of a STIX extension changed,
-   its address names this release too (`SSOT/utils/stix_export/exchange/objects.py`):
+   its address, which is its `$id`, names this release too:
    `tests/test_published_addresses.py` compares it with the release it names, in a
    checkout that has the tags.
 2. A maintainer merges it. Once CI has passed on `main`, it makes the tag `vX.Y.Z`

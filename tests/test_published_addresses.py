@@ -13,8 +13,8 @@ import subprocess
 import pytest
 
 from SSOT.utils import tree
-from SSOT.utils.generator.schema_gen import SCHEMA_DIR
 from SSOT.utils.stix_export.exchange import export, objects
+from SSOT.utils.stix_validator import wirecheck
 from go_engine import _REPO
 
 THIS_RELEASE = f"v{tree.version()}"
@@ -66,7 +66,7 @@ def _own_address(file: str) -> tuple[str, str]:
 
 @pytest.mark.parametrize("file", [
     os.path.join(os.path.dirname(objects.__file__), "extension", "dxdfir-extension.schema.json"),
-    os.path.join(SCHEMA_DIR, "extensions", "dxdfir-evidence.schema.json")], ids=os.path.basename)
+    os.path.join(tree.MODEL, "schema", "extensions", "dxdfir-evidence.schema.json")], ids=os.path.basename)
 def test_an_extensions_schema_is_the_one_at_its_address(file):
     """Its `$id` is where it is published. A schema that changes names the next release, with the versions
     and `modified` of the definition that carries it."""
@@ -76,10 +76,10 @@ def test_an_extensions_schema_is_the_one_at_its_address(file):
 
 
 def test_the_schemas_a_bundle_is_held_to_are_this_releases():
-    wire = os.path.join(SCHEMA_DIR, "wire")
-    assert sorted(os.listdir(wire)) == ["bundle.schema.json", "objects.schema.json", "relationship.schema.json"]
-    for name in os.listdir(wire):
-        assert _own_address(os.path.join(wire, name)) == (THIS_RELEASE, f"SSOT/model/schema/wire/{name}")
+    names = sorted(os.listdir(wirecheck.SCHEMAS))
+    assert names == ["bundle.schema.json", "objects.schema.json", "relationship.schema.json"]
+    for name in names:
+        assert _own_address(os.path.join(wirecheck.SCHEMAS, name)) == (THIS_RELEASE, f"stix/schemas/{name}")
 
 
 def test_an_indicator_leads_to_its_rule():

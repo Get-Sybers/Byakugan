@@ -45,6 +45,7 @@ classes:
         is the joiner. `source_object` / `target_object` / `confidence` / `method` / `corroborated_by`
         are deliberately NOT in the key — they describe the edge, they do not distinguish it from another
         edge already fully identified by the seven components above.'
+      stix_type: relationship
     attributes:
       timestamp:
         description: 'When the edge happened, in UTC: the time of the record that shows it.'
@@ -58,12 +59,15 @@ classes:
             at car.rel.timestamp (keyword) too, because the document_id recipe hashes this same string:
             an id must reproduce from the exact bytes it was minted from, not from whatever @timestamp''s
             date parsing/formatting normalises it to.'
+          stix_path: relationship:start_time
+          stix_also: relationship:created, relationship:modified
       source_host:
         description: The host the evidence was taken from.
         annotations:
           ecs_field: host.name
           es_type: keyword
           ecs_note: the evidence host — same convention as every object stream's header source_host.
+          stix_path: relationship:x_car_source_host
       relationship:
         description: 'What the source did to the target: a verb of the ATT&CK relationship vocabulary,
           such as created, loaded or accessed.'
@@ -73,6 +77,7 @@ classes:
           es_type: keyword
           ecs_note: the ATT&CK-vocabulary edge verb (created, loaded, accessed, executed ...; see docs/authoritative-sources/Superset.md).
             ECS has no field for a graph-edge verb.
+          stix_path: relationship:relationship_type
       source_object:
         description: 'The kind of thing at the source end: a CAR object''s name, or user_account.'
         required: true
@@ -81,6 +86,7 @@ classes:
           es_type: keyword
           ecs_note: the CAR object name at the source end (process, file, ...). ECS has no generic edge-endpoint-type
             field.
+          stix_skip: true
       source_guid:
         description: The guid of the row at the source end, or the node_id of the node there.
         required: true
@@ -92,6 +98,7 @@ classes:
             — source_object user_account, guid sid:<SID>) joins logs-car.content-* by node_id instead.
             Not aliased to ECS event.id itself: an edge document names TWO endpoints, and event.id is
             singular per ECS document.'
+          stix_path: relationship:source_ref
       target_object:
         description: 'The kind of thing at the target end: a CAR object''s name, or user_account.'
         required: true
@@ -99,6 +106,7 @@ classes:
           ecs_field: car.rel.target.object
           es_type: keyword
           ecs_note: the CAR object name at the target end. See source_object.
+          stix_skip: true
       target_guid:
         description: The guid of the row at the target end, or the node_id of the node there.
         required: true
@@ -107,6 +115,7 @@ classes:
           es_type: keyword
           ecs_note: the target endpoint's event.id — a join key back to its object (or inferred) row.
             See source_guid.
+          stix_path: relationship:target_ref
       confidence:
         description: How sure the edge is, as a word.
         range: RelationshipConfidence
@@ -116,6 +125,8 @@ classes:
           ecs_note: the pipeline's confidence WORD for this edge (definitive / heuristic from the cascade
             or a derived rule, inferred from a reconstruct edge). Kept a word, unlike the object stream's
             link_confidence, whose words carry a float.
+          stix_path: relationship:x_car_confidence
+          stix_also: relationship:confidence
       method:
         description: 'How the edge was found: the kind of identity that ties the two ends, such as native_guid,
           pid_window or luid, or a derived rule''s name for it.'
@@ -124,6 +135,7 @@ classes:
           es_type: keyword
           ecs_note: how the edge was established (native_guid, pid_window, luid, image_path, or a derived-rule
             identity name) — open vocabulary across declared and derived edges; no ECS enum fits.
+          stix_path: relationship:x_car_method
       class:
         description: Whether the edge was read off a link the records state, or worked out from an identity
           two rows share.
@@ -134,6 +146,7 @@ classes:
           es_type: keyword
           ecs_note: declared | derived (the two classes go/internal/superset writes) — the D4 relationship
             model's provenance tier.
+          stix_path: relationship:x_car_class
       identity_key:
         description: For a derived edge, the field whose shared value ties the two ends. Empty on a declared
           edge.
@@ -142,6 +155,7 @@ classes:
           es_type: keyword
           ecs_note: the shared-identity field name a DERIVED edge converged on (a guid, a hash algorithm,
             a real SID field ...); null on a DECLARED edge. Also one of the document_id recipe's own discriminators.
+          stix_path: relationship:x_car_identity_key
       inferred_end:
         description: Which end, if either, is a node that no record shows.
         range: InferredEnd
@@ -151,6 +165,7 @@ classes:
           ecs_note: source | target | null — which endpoint (if either) is an inferred_node rather than
             an observed row; the join hint that says to resolve that guid against logs-car.inferred-*
             instead of an object stream.
+          stix_path: relationship:x_car_inferred_end
       corroborated_by:
         description: For a derived edge, the guids of the rows that support it.
         multivalued: true
@@ -159,6 +174,7 @@ classes:
           es_type: keyword
           ecs_note: 'the guids corroborating a DERIVED edge (go/internal/superset _JSON_COLS: stored as
             JSON text, decoded on export) — an ECS array of keyword, not a nested object; array-valued.'
+          stix_path: relationship:x_car_corroborated_by
       properties:
         description: 'Facts of the edge itself, not of either end: the access level of a handle, for example.'
         range: Any
@@ -170,6 +186,7 @@ classes:
             _edge_properties). Null on an edge with none. flattened, like car.native / the inferred-node
             properties: shape varies per (object, action), every key searchable without a per-key mapping.
             Descriptive, so NOT a document_id discriminator.'
+          stix_path: relationship:x_car_properties
   InferredNode:
     description: 'A thing no record shows directly, but that other records refer to: a parent process
       whose creation was not logged, for example. It is never written as a row of an object.'
@@ -182,6 +199,7 @@ classes:
         it as the referenced guid itself, or the artefact''s own minted form of it; go/internal/superset:
         "the deterministic handle a derived relationship''s inferred end resolves to"). No hash needed:
         re-deriving the same evidence reconstructs the same node_id, so loading it twice is already idempotent.'
+      stix_type: x-car-inferred-node
     attributes:
       node_id:
         description: 'The node''s identity: the guid the records refer to, or the form of it the artefact''s
@@ -192,12 +210,14 @@ classes:
           es_type: keyword
           ecs_note: kept as ordinary data too, alongside its use as the document_id (a reader should not
             have to decode the id to recover it).
+          stix_path: x-car-inferred-node:x_car_node_id
       source_host:
         description: The host the evidence was taken from.
         annotations:
           ecs_field: host.name
           es_type: keyword
           ecs_note: the evidence host — same convention as every object stream's header source_host.
+          stix_path: x-car-inferred-node:x_car_source_host
       object:
         description: The CAR object the node would have been a row of, had a source recorded it.
         annotations:
@@ -205,12 +225,14 @@ classes:
           es_type: keyword
           ecs_note: the CAR object this node would have been (process, file, ...) had a source observed
             it.
+          stix_path: x-car-inferred-node:x_car_object
       identity_key:
         description: The field through which the records refer to the node.
         annotations:
           ecs_field: car.inferred.identity_key
           es_type: keyword
           ecs_note: the reference field the reconstruction matched on (go/internal/derive rule identity).
+          stix_path: x-car-inferred-node:x_car_identity_key
       identity_value:
         description: 'The value of that field: the node''s own identity.'
         annotations:
@@ -218,6 +240,7 @@ classes:
           es_type: keyword
           ecs_note: the value of that reference (the guid string, the offset, ...) — the reconstructed
             node's own identity.
+          stix_path: x-car-inferred-node:x_car_identity_value
       reason:
         description: 'Why the node exists, as a sentence: which rule made it, and from how many records.'
         annotations:
@@ -227,6 +250,7 @@ classes:
             by N observed record(s) via <identity_key>; no <object> event observed (reconstructed, not
             evidence)") — free text, like the object streams'' own prose fields (car.<object>.content
             / message_body / call_trace), so `text` rather than `keyword`.'
+          stix_path: x-car-inferred-node:x_car_reason
       method:
         description: 'How the node was reconstructed: the rule''s name for it.'
         annotations:
@@ -234,6 +258,7 @@ classes:
           es_type: keyword
           ecs_note: the reconstruction rule's method name (go/internal/derive rule.method) — open vocabulary,
             see the relationship's method.
+          stix_path: x-car-inferred-node:x_car_method
       corroborated_by:
         description: The guids of the records that refer to the node.
         multivalued: true
@@ -242,6 +267,7 @@ classes:
           es_type: keyword
           ecs_note: the observed-record guids that reference this node (go/internal/superset _JSON_COLS)
             — an ECS array of keyword; array-valued.
+          stix_path: x-car-inferred-node:x_car_corroborated_by
       properties:
         description: What the records that refer to the node say about it.
         range: Any
@@ -252,6 +278,7 @@ classes:
             (go/internal/derive reconstruct(): additive, a disagreement kept under a nested `conflicts`
             key rather than overwritten) — shape varies by object and rule, so flattened, exactly like
             the object streams'' car.native.'
+          stix_path: x-car-inferred-node:x_car_properties
       first_seen:
         description: The time of the earliest record that refers to the node, in UTC.
         annotations:
@@ -262,12 +289,16 @@ classes:
           ecs_note: 'the stream''s time axis (earliest corroborating record); no verbatim-string concern
             here (unlike a relationship''s timestamp) since document_id is node_id, not a hash of this
             value — so the also: copy stays a clean date, for range queries scoped to car.inferred.*.'
+          stix_path: x-car-inferred-node:x_car_first_seen
+          stix_also: x-car-inferred-node:created
       last_seen:
         description: The time of the latest record that refers to the node, in UTC.
         annotations:
           ecs_field: car.inferred.last_seen
           es_type: date
           ecs_note: the latest corroborating record's timestamp.
+          stix_path: x-car-inferred-node:x_car_last_seen
+          stix_also: x-car-inferred-node:modified
   ContentNode:
     description: 'The same content wherever it is seen: bytes known by their hash, an account known by
       its SID. It is not tied to one host.'
@@ -362,7 +393,13 @@ enums:
     permissible_values:
       definitive:
         description: By an identity that leaves no doubt.
+        annotations:
+          stix_value: 100
       heuristic:
         description: By a rule of thumb, such as a process id within a window of time.
+        annotations:
+          stix_value: 50
       inferred:
         description: One end is a node that no record shows.
+        annotations:
+          stix_value: 20

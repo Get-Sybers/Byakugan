@@ -28,6 +28,7 @@ classes:
       es_data_stream: logs-car.http-*
       ecs_category: network,web
       attack_elements: web traffic
+      stix_type: network-traffic
     slot_usage:
       car_action:
         range: HttpAction
@@ -35,6 +36,7 @@ classes:
           ecs_derived_field: http.request.method
           ecs_derived_note: the CAR action IS the method — upper-cased per ECS (get -> GET); tunnel ->
             CONNECT.
+          stix_also: network-traffic:extensions.http-request-ext.request_method
     attributes:
       hostname:
         description: hostname on which the request was seen.
@@ -45,6 +47,7 @@ classes:
           ecs_also: related.hosts
           ecs_note: the host on which the request was seen (the Zeek sensor / the client when inherited
             from the flow).
+          stix_native: true
       request_body_bytes:
         description: Integer value corresponding to the total number of bytes in the request.
         examples:
@@ -52,30 +55,35 @@ classes:
         range: integer
         annotations:
           ecs_field: http.request.body.bytes
+          stix_path: network-traffic:extensions.http-request-ext.message_body_length
       http_version:
         description: HTTP version that is specified in the header.
         examples:
         - value: '1.1'
         annotations:
           ecs_field: http.version
+          stix_path: network-traffic:extensions.http-request-ext.request_version
       request_body_content:
         description: Body of the HTTP request; usually specifies the exact content being requested.
         annotations:
           ecs_field: http.request.body.content
+          stix_native: true
       request_referrer:
         description: The URL from which the request was referred, if applicable.
         examples:
         - value: http://cnn.com
         annotations:
           ecs_field: http.request.referrer
+          stix_path: network-traffic:extensions.http-request-ext.request_header.Referer
       requester_ip_address:
         description: IP address from which the request was made.
         examples:
         - value: 10.0.211.200
+        range: ip_address
         annotations:
           ecs_field: source.ip
-          es_type: ip
           ecs_also: related.ip
+          stix_path: network-traffic:src_ref.value
       response_body_bytes:
         description: Integer value corresponding to the total number of bytes in the response.
         examples:
@@ -83,10 +91,12 @@ classes:
         range: integer
         annotations:
           ecs_field: http.response.body.bytes
+          stix_path: network-traffic:x_car_response_body_bytes
       response_body_content:
         description: Content of the response (does not include header).
         annotations:
           ecs_field: http.response.body.content
+          stix_native: true
       response_status_code:
         description: HTTP protocol status code in response header
         examples:
@@ -94,12 +104,15 @@ classes:
         range: integer
         annotations:
           ecs_field: http.response.status_code
+          stix_path: network-traffic:x_car_response_status_code
       url_full:
         description: URL to which the HTTP request was sent
         examples:
         - value: https://www.mitre.org/about/corporate-overview
         annotations:
           ecs_field: url.full
+          stix_path: network-traffic:x_car_url_ref.value
+          stix_also: network-traffic:extensions.http-request-ext.request_value
       url_domain:
         description: Domain portion of the URL.
         examples:
@@ -107,6 +120,8 @@ classes:
         annotations:
           ecs_field: url.domain
           ecs_also: related.hosts
+          stix_path: network-traffic:dst_ref.value
+          stix_also: network-traffic:extensions.http-request-ext.request_header.Host
       url_remainder:
         description: the path after the root domain
         examples:
@@ -116,18 +131,21 @@ classes:
           ecs_note: CAR's "path after the root domain" may carry a query string; ECS url.path excludes
             it — a loader that splits it puts the remainder in url.query, else the value stays verbatim
             in url.path.
+          stix_path: network-traffic:extensions.http-request-ext.request_value
       url_scheme:
         description: type of user that initiated the request.
         examples:
         - value: https
         annotations:
           ecs_field: url.scheme
+          stix_path: network-traffic:protocols[1]
       user_agent_full:
         description: User agent string associated with the request
         examples:
         - value: HOST1\LOCALUSER1
         annotations:
           ecs_field: user_agent.original
+          stix_path: network-traffic:extensions.http-request-ext.request_header.User-Agent
       user_agent_name:
         description: The user agent through which the request was made.
         examples:
@@ -135,12 +153,14 @@ classes:
             like Gecko) Version/4.0 Chrome/58.0.3029.83 Mobile Safari/537.36
         annotations:
           ecs_field: user_agent.name
+          stix_native: true
       user_agent_device:
         description: Device type from which request was made, identified by user_agent substring
         examples:
         - value: SM-G930VC (Samgsung Galaxy S7)
         annotations:
           ecs_field: user_agent.device.name
+          stix_native: true
       user_agent_version:
         description: User Agent Version. Note that some User Agent strings may not label versions in the
           same way.
@@ -148,6 +168,7 @@ classes:
         - value: '4.0'
         annotations:
           ecs_field: user_agent.version
+          stix_native: true
 enums:
   HttpAction:
     description: 'What can happen to a `http`: the actions a row of it may carry.'

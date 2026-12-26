@@ -52,7 +52,7 @@ KEY_COLUMNS = ("case_id", "asset_id")
 # reader can never name a column the other does not.
 COLUMNS: tuple[tuple[str, str, str], ...] = (
     ("case_id", "TEXT NOT NULL",
-     "the asserted investigation scope (object-ids.yaml R2 case scope; "
+     "the asserted investigation scope (the ids of a case, SSOT/model/stix/README.md; "
      "CAR-CrossSource join A — scope is asserted, never inferred)"),
     ("asset_id", "TEXT NOT NULL",
      "the per-asset key = the flat-output leaf: first non-blank of "
@@ -90,7 +90,7 @@ _HEADER = f"""\
 -- One row per artefact/asset (the per-asset key = the flat leaf). It carries
 -- the evidence spindle — host -> disk -> volume -> image — captured at mount/
 -- collection time, stored AS-IS: byakugan R2 reconciles host identity
--- (object-ids.yaml R2 case scope; CAR-CrossSource), no cross-OS unification in
+-- (the ids of a case, SSOT/model/stix/README.md; CAR-CrossSource), no cross-OS unification in
 -- v1. Physical-identity role ONLY (decision 7); uid/gid/network enrichment
 -- stays per-item JSONL.
 """

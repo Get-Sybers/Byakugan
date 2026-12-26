@@ -33,6 +33,7 @@ classes:
       es_data_stream: logs-car.service-*
       ecs_category: configuration
       attack_elements: service
+      stix_type: process
     slot_usage:
       car_action:
         range: ServiceAction
@@ -46,6 +47,7 @@ classes:
           ecs_field: host.hostname
           ecs_fallback: true
           ecs_also: related.hosts
+          stix_native: true
       hostname:
         description: The hostname of the host, without the domain.
         examples:
@@ -53,6 +55,7 @@ classes:
         annotations:
           ecs_field: host.hostname
           ecs_also: related.hosts
+          stix_native: true
       user:
         description: The user token that service was created with.
         examples:
@@ -62,30 +65,35 @@ classes:
           ecs_also: related.user
           ecs_note: the account the service was created with (7045 AccountName / ServiceAccount) — the
             user relevant to the event.
+          stix_path: process:creator_user_ref[uid].account_login
       command_line:
         description: The command line that service is started with.
         examples:
         - value: C:\windows\system32\svchost.exe -k rpcss
         annotations:
           ecs_field: process.command_line
+          stix_path: process:command_line
       exe:
         description: The executable for the service.
         examples:
         - value: svchost.exe
         annotations:
           ecs_field: process.name
+          stix_path: process:image_ref.name
       image_path:
         description: Where in the file system the service executable is located.
         examples:
         - value: C:\path\to\example.exe
         annotations:
           ecs_field: process.executable
+          stix_path: process:image_ref.x_car_path
       name:
         description: The name of the service.
         examples:
         - value: RpcSs
         annotations:
           ecs_field: service.name
+          stix_path: process:extensions.windows-service-ext.service_name
       pid:
         description: The process ID for the process of the service, represented in decimal notation.
         examples:
@@ -93,6 +101,7 @@ classes:
         range: integer
         annotations:
           ecs_field: process.pid
+          stix_path: process:pid
       ppid:
         description: The process ID of the process’s parent or the service, represented in decimal notation.
           In the parent process, this will be the pid field.
@@ -101,12 +110,14 @@ classes:
         range: integer
         annotations:
           ecs_field: process.parent.pid
+          stix_native: true
       uid:
         description: The ID of SID of the user who acted on the service
         examples:
         - value: S-1-5-18
         annotations:
           ecs_field: user.id
+          stix_path: process:creator_user_ref.user_id
 enums:
   ServiceAction:
     description: 'What can happen to a `service`: the actions a row of it may carry.'

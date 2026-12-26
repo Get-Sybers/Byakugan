@@ -8,7 +8,7 @@
 #
 # `grounds` cites rows of classes.yml as "<class>:<when>", and an extract as "<repository>#<row>" or
 # "extract-<repository>.md:<line>". As numbers, in STIX, definitive is 100, heuristic 50 and inferred 20
-# (SSOT/model/stix/conventions.yml).
+# (`stix_value`, in SSOT/model/relationships/rows.yaml).
 rules:
   # ------------------------------------------------ 1. MUST yields (backbone)
   - id: evtx-auth-backbone
@@ -309,7 +309,7 @@ rules:
       the evidencing row's declared tier) under {definitive:100,
       heuristic:50, inferred:20}; an edge from a heuristic-evidence row MUST
       NOT carry 100; from an inferred row MUST NOT exceed 20.
-    grounds: ["SSOT/model/stix/conventions.yml:207", "shimcache:AppCompatCache entry",
+    grounds: ["SSOT/model/relationships/rows.yaml:RelationshipConfidence", "shimcache:AppCompatCache entry",
               "run-keys:Run* value names an executable"]
     enforcement: count-and-carry:evidence-tier
   - id: no-invented-instants
@@ -321,7 +321,7 @@ rules:
       carried in extension fields only); a time:none row MUST NOT mint an
       observed-data at all — it fills SCO/state only (the existing "an
       observation time is never invented" rule extended to bounds).
-    grounds: ["SSOT/model/stix/conventions.yml:182-184",
+    grounds: ["SSOT/model/stix/README.md:An observation",
               "registry-hives:SYSTEM hive services enumeration",
               "run-keys:Run* value names an executable", "retrievir#98"]
     enforcement: count-and-carry:evidence-time

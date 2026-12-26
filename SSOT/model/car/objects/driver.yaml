@@ -31,6 +31,7 @@ classes:
       es_data_stream: logs-car.driver-*
       ecs_category: driver
       attack_elements: driver
+      stix_type: file
     slot_usage:
       car_action:
         range: DriverAction
@@ -46,6 +47,7 @@ classes:
           ecs_also: related.hosts
           ecs_note: fills host.hostname only when the short hostname is absent; always a related.hosts
             pivot.
+          stix_native: true
       hostname:
         description: The hostname of the host, without the domain.
         examples:
@@ -53,6 +55,7 @@ classes:
         annotations:
           ecs_field: host.hostname
           ecs_also: related.hosts
+          stix_native: true
       base_address:
         description: A hex address indicating where the driver is loaded into the kernel.
         examples:
@@ -62,6 +65,7 @@ classes:
           es_type: keyword
           es_rationale: ECS has no load-address field; the value (a kernel address) exceeds signed 64-bit,
             so it is kept as text.
+          stix_path: file:x_car_base_address
       image_path:
         description: The file system location of the driver.
         examples:
@@ -69,6 +73,7 @@ classes:
         annotations:
           ecs_field: file.path
           ecs_note: the driver image on disk (Sysmon 6 ImageLoaded).
+          stix_path: file:x_car_path
       md5_hash:
         description: The MD5 hash of the contents of the file located at `image_path`. The field is in
           hex notation, without the 0x prefix.
@@ -77,6 +82,7 @@ classes:
         annotations:
           ecs_field: file.hash.md5
           ecs_also: related.hash
+          stix_path: file:hashes.MD5
       sha1_hash:
         description: The SHA1 hash of the contents of the file located at `image_path`.
         examples:
@@ -84,6 +90,7 @@ classes:
         annotations:
           ecs_field: file.hash.sha1
           ecs_also: related.hash
+          stix_path: file:hashes.SHA-1
       sha256_hash:
         description: The SHA256 hash of the contents of the file located at `image_path`.
         examples:
@@ -91,18 +98,21 @@ classes:
         annotations:
           ecs_field: file.hash.sha256
           ecs_also: related.hash
+          stix_path: file:hashes.SHA-256
       module_name:
         description: The name of the driver or program.
         examples:
         - value: NvStreamKms.sys
         annotations:
           ecs_field: file.name
+          stix_path: file:name
       signer:
         description: The name of the organization which signed the driver.
         examples:
         - value: Microsoft Corporation
         annotations:
           ecs_field: file.code_signature.subject_name
+          stix_path: file:x_car_signer
       pid:
         description: The Process ID that loaded or unloaded the driver
         examples:
@@ -112,6 +122,7 @@ classes:
           ecs_field: process.pid
           ecs_note: the process that loaded/unloaded the driver, when the source names one (Sysmon 6 does
             not).
+          stix_path: process[owning_guid]:pid
       signature_valid:
         description: Boolean indicator of whether the driver is signed and whether the signature is current
           and not revoked
@@ -122,6 +133,7 @@ classes:
           ecs_field: file.code_signature.valid
           ecs_note: boolean; only a true 'Valid' status maps to true — every other status stays in car.native
             (see mappings/sysmon.py).
+          stix_path: file:x_car_signature_valid
 enums:
   DriverAction:
     description: 'What can happen to a `driver`: the actions a row of it may carry.'

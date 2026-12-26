@@ -30,6 +30,7 @@ classes:
       es_data_stream: logs-car.flow-*
       ecs_category: network
       attack_elements: network traffic, network traffic flow, ip, port, host
+      stix_type: network-traffic
     slot_usage:
       car_action:
         range: FlowAction
@@ -44,6 +45,7 @@ classes:
           ecs_fallback: true
           ecs_also: related.hosts
           ecs_note: the observing host's FQDN.
+          stix_native: true
       hostname:
         description: The hostname of the host, without the domain.
         examples:
@@ -51,6 +53,7 @@ classes:
         annotations:
           ecs_field: host.hostname
           ecs_also: related.hosts
+          stix_native: true
       content:
         description: The ASCII printable characters of the flow. This corresponds to content from PCAP
           data or similar formats.
@@ -60,14 +63,16 @@ classes:
           es_native: true
           es_type: text
           es_rationale: printable flow payload has no ECS field (message is the log line).
+          stix_native: true
       dest_ip:
         description: The destination IP address of the flow.
         examples:
         - value: 192.168.1.5
+        range: ip_address
         annotations:
           ecs_field: destination.ip
-          es_type: ip
           ecs_also: related.ip
+          stix_path: network-traffic:dst_ref.value
       dest_port:
         description: The destination port of the flow.
         examples:
@@ -75,14 +80,16 @@ classes:
         range: integer
         annotations:
           ecs_field: destination.port
+          stix_path: network-traffic:dst_port
       src_ip:
         description: The source IP address of the flow.
         examples:
         - value: 10.0.0.54
+        range: ip_address
         annotations:
           ecs_field: source.ip
-          es_type: ip
           ecs_also: related.ip
+          stix_path: network-traffic:src_ref.value
       src_port:
         description: The source port of the flow.
         examples:
@@ -90,6 +97,7 @@ classes:
         range: integer
         annotations:
           ecs_field: source.port
+          stix_path: network-traffic:src_port
       start_time:
         description: The starting time date stamp, in UTC, of the flow data.
         examples:
@@ -97,6 +105,7 @@ classes:
         annotations:
           ecs_field: event.start
           es_type: date
+          stix_path: network-traffic:start
       end_time:
         description: The datetime stamp, in UTC, when the flow ended.
         examples:
@@ -104,12 +113,14 @@ classes:
         annotations:
           ecs_field: event.end
           es_type: date
+          stix_path: network-traffic:end
       exe:
         description: The basename of the `image_path`. This will need to be collected from the host.
         examples:
         - value: Chrome.exe
         annotations:
           ecs_field: process.name
+          stix_path: process[owning_guid]:image_ref.name
       image_path:
         description: The file system path of the process that opened the flow. This will need to be collected
           from the host.
@@ -117,6 +128,7 @@ classes:
         - value: C:\path\to\example.exe
         annotations:
           ecs_field: process.executable
+          stix_path: process[owning_guid]:image_ref.x_car_path
       packet_count:
         description: The total packet count seen at time of logging.
         examples:
@@ -124,6 +136,7 @@ classes:
         range: integer
         annotations:
           ecs_field: network.packets
+          stix_native: true
       pid:
         description: The total packet count seen at time of logging.
         examples:
@@ -131,6 +144,7 @@ classes:
         range: integer
         annotations:
           ecs_field: process.pid
+          stix_path: process[owning_guid]:pid
       ppid:
         description: The process ID for the process’s parent that owns the socket responsible for the
           flow, represented in decimal notation. This will need to be collected from the host.
@@ -139,6 +153,7 @@ classes:
         range: integer
         annotations:
           ecs_field: process.parent.pid
+          stix_path: process[owning_guid]:x_car_ppid
       proto_info:
         description: A text decoded version of traffic in the flow specific to the protocol. The application
           layer information from the flow parsed according to the protocol in question. For instance,
@@ -151,6 +166,7 @@ classes:
           es_type: text
           es_rationale: decoded application-layer text (SMB request lines, HTTP headers) has no ECS field;
             the http object carries structured HTTP.
+          stix_native: true
       user:
         description: The user that ran the process.
         examples:
@@ -158,6 +174,7 @@ classes:
         annotations:
           ecs_field: user.name
           ecs_also: related.user
+          stix_native: true
       src_fqdn:
         description: The fully qualified domain name that corresponds to `src_ip`.
         examples:
@@ -165,6 +182,7 @@ classes:
         annotations:
           ecs_field: source.domain
           ecs_also: related.hosts
+          stix_native: true
       src_hostname:
         description: The hostname that corresponds to `src_ip`.
         examples:
@@ -175,6 +193,7 @@ classes:
           ecs_also: related.hosts
           ecs_note: fills source.domain only when src_fqdn is absent (ECS source.domain accepts a hostname
             or an FQDN).
+          stix_native: true
       dest_fqdn:
         description: The fully qualified domain name that corresponds to `dest_ip`.
         examples:
@@ -182,6 +201,7 @@ classes:
         annotations:
           ecs_field: destination.domain
           ecs_also: related.hosts
+          stix_native: true
       dest_hostname:
         description: The hostname that corresponds to `dest_ip`.
         examples:
@@ -190,6 +210,7 @@ classes:
           ecs_field: destination.domain
           ecs_fallback: true
           ecs_also: related.hosts
+          stix_native: true
       application_protocol:
         description: Name of the layer 7 protocol contained within the flow.
         examples:
@@ -197,6 +218,7 @@ classes:
         annotations:
           ecs_field: network.protocol
           ecs_note: lower-case per ECS (HTTP -> http).
+          stix_path: network-traffic:protocols[1]
       in_bytes:
         description: Integer value of total number of bytes received.
         examples:
@@ -206,6 +228,7 @@ classes:
           ecs_field: destination.bytes
           ecs_note: bytes received by the initiator = bytes sent by the destination (ECS destination.bytes;
             Zeek resp_bytes).
+          stix_path: network-traffic:dst_byte_count
       out_bytes:
         description: Integer value of total number of bytes sent.
         examples:
@@ -214,6 +237,7 @@ classes:
         annotations:
           ecs_field: source.bytes
           ecs_note: bytes sent by the initiator (ECS source.bytes; Zeek orig_bytes).
+          stix_path: network-traffic:src_byte_count
       network_direction:
         description: Direction of the original of the flow initiator, relative to network perimiter.
         examples:
@@ -222,6 +246,7 @@ classes:
           ecs_field: network.direction
           ecs_note: ECS vocabulary — CAR "in" -> inbound, "out" -> outbound; other values verbatim (internal,
             external, unknown).
+          stix_native: true
       tcp_flags:
         description: flags turned on in the TCP header.
         examples:
@@ -230,6 +255,7 @@ classes:
           es_native: true
           es_type: keyword
           es_rationale: ECS has no TCP-flags field (Zeek history is a custom field in Elastic too).
+          stix_native: true
       transport_protocol:
         description: Layer 4 protocol contained within the flow.
         examples:
@@ -237,12 +263,14 @@ classes:
         annotations:
           ecs_field: network.transport
           ecs_note: lower-case per ECS (TCP -> tcp).
+          stix_path: network-traffic:protocols[0]
       uid:
         description: User ID or SID of the flow-handling entity.
         examples:
         - value: S-1-5-18
         annotations:
           ecs_field: user.id
+          stix_native: true
 enums:
   FlowAction:
     description: 'What can happen to a `flow`: the actions a row of it may carry.'
