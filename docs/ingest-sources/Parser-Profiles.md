@@ -2,16 +2,46 @@
 
 <!-- Made by python -m SSOT.utils.generator.layers. Do not edit: the next run writes over it. -->
 
-What each parser writes, for each class of evidence it reads. This is the model's second layer: the parsers are written in `SSOT/model/schema/profiles.yml`. For one of ours, every field of its record is listed. For any other, the fields are those that the maps read.
+What each parser writes, for each class of evidence it reads, and which maps read its files. This is the model's second layer: the parsers are written in `SSOT/model/schema/profiles.yml`. For one of ours, every field of its record is listed. For any other, the fields are those that the maps read.
 
 - `identity`: it goes into the guid of a row.
 - `column`: it goes into a column of a row.
 - `kept`: it is only kept, in the row's native record.
 - `unread`: no map reads it.
+- `as it is`: it is finished CAR, and goes in without a map.
 
 ## log2timeline / Plaso
 
-Versions `>=20230717`, JSON Lines. Its home is <https://github.com/log2timeline/plaso>.
+log2timeline / Plaso project, <https://github.com/log2timeline/plaso>, versions `>=20230717`. It writes JSON Lines.
+
+The adapter `l2t_winevt` turns some of its files into the record of EvtxECmd.
+
+| In the name of a file | Read by |
+| --- | --- |
+| `.L2tCron` | `plaso_exec_cron` |
+| `.L2tEsedb` | `l2t_srum` |
+| `.L2tFilestat` | `l2t_filestat` |
+| `.L2tFirefoxCache` | `l2t_firefox_cache` |
+| `.L2tFseventsd` | `plaso_fseventsd` |
+| `.L2tJavaIdx` | `l2t_javaidx` |
+| `.L2tLnk` | `l2t_lnk`, `plaso_shellitem` |
+| `.L2tMft` | `l2t_mft` |
+| `.L2tMsiecf` | `l2t_msiecf` |
+| `.L2tOlecf` | `plaso_olecf` |
+| `.L2tPe` | `plaso_pecoff` |
+| `.L2tPrefetch` | `plaso_exec_prefetch` |
+| `.L2tRecycleBin` | `l2t_recyclebin` |
+| `.L2tRecycleBinInfo2` | `l2t_recyclebin` |
+| `.L2tRplog` | no map: restore-point information, and no CAR object |
+| `.L2tSqlite` | `l2t_firefox_places` |
+| `.L2tSyslog` | `plaso_exec_cron`, `l2t_text` |
+| `.L2tText` | `l2t_text` |
+| `.L2tUsnjrnl` | `l2t_usnjrnl` |
+| `.L2tUtmp` | `l2t_utmp` |
+| `.L2tUtmpx` | `l2t_utmpx` |
+| `.L2tWinevt` | `l2t_winevt` |
+| `.L2tWinevtx` | `l2t_winevt` |
+| `.L2tWinreg` | `plaso_exec_winreg`, `plaso_registry`, `plaso_shellitem`, `plaso_services`, `plaso_service_drivers` |
 
 ### plaso--amcache
 
@@ -461,7 +491,11 @@ Versions `>=20230717`, JSON Lines. Its home is <https://github.com/log2timeline/
 
 ## EvtxECmd
 
-Versions `>=1.5`, JSON Lines. Its home is <https://github.com/EricZimmerman/evtx>.
+Eric Zimmerman (EZ Tools), <https://github.com/EricZimmerman/evtx>, versions `>=1.5`. It writes JSON Lines.
+
+| In the name of a file | Read by |
+| --- | --- |
+| `_EvtxECmd_Output` | `evtx_security`, `evtx_security_sessions`, `evtx_process`, `evtx_services`, `evtx_sysmon`, `evtx_bits`, `evtx_rdp`, `evtx_more`, `evtx_kerberos_ntlm` |
 
 ### evtxecmd--evtx
 
@@ -618,9 +652,91 @@ Versions `>=1.5`, JSON Lines. Its home is <https://github.com/EricZimmerman/evtx
 | `transferId` | string | kept |
 | `url` | string | column |
 
+## RECmd
+
+Eric Zimmerman (EZ Tools), <https://github.com/EricZimmerman/RECmd>, versions `>=2.0`. It writes CSV.
+
+| In the name of a file | Read by |
+| --- | --- |
+| `_RECmd_Batch_` | `recmd_batch` |
+| `recmd_batch.json` | `recmd_batch` |
+
+### recmd--registry-hives
+
+| Field | Kind | Use |
+| --- | --- | --- |
+| `Category` | string | kept |
+| `Comment` | string | kept |
+| `Deleted` | string | kept |
+| `Description` | string | kept |
+| `HivePath` | string | identity |
+| `HiveType` | string | column |
+| `Host` | string | kept |
+| `KeyPath` | string | identity |
+| `LastWriteTimestamp` | string | column |
+| `Origin` | string | kept |
+| `Recursive` | string | kept |
+| `ValueData` | string | column |
+| `ValueData2` | string | column |
+| `ValueData3` | string | column |
+| `ValueName` | string | identity |
+| `ValueType` | string | column |
+
+## JLECmd
+
+Eric Zimmerman (EZ Tools), <https://github.com/EricZimmerman/JLECmd>, versions `>=1.5`. It writes CSV.
+
+| In the name of a file | Read by |
+| --- | --- |
+| `jlecmd_AutomaticDestinations` | `jlecmd_dest` |
+| `jlecmd_CustomDestinations` | no map: pinned items, with no time of use |
+
+### jlecmd--lnk-jumplists
+
+| Field | Kind | Use |
+| --- | --- | --- |
+| `AppDescription` | string | kept |
+| `AppId` | string | kept |
+| `CreatedOn` | string | kept |
+| `EntryNumber` | string | identity |
+| `Hostname` | string | column |
+| `InteractionCount` | string | kept |
+| `LastModified` | string | column |
+| `MRUPosition` | string | kept |
+| `MacAddress` | string | kept |
+| `Path` | string | column |
+| `Pinned` | string | kept |
+| `SourceFile` | string | identity |
+| `VolumeDroid` | string | kept |
+
+## LECmd
+
+Eric Zimmerman (EZ Tools), <https://github.com/EricZimmerman/LECmd>. It writes CSV.
+
+| In the name of a file | Read by |
+| --- | --- |
+| `_LECmd_Output` | no map: Plaso's map reads the same shortcuts |
+
 ## Zeek
 
-Versions `>=5.0`, JSON Lines. Its home is <https://zeek.org>.
+The Zeek Project, <https://zeek.org>, versions `>=5.0`. It writes JSON Lines.
+
+| In the name of a file | Read by |
+| --- | --- |
+| `conn.json` | `zeek_conn` |
+| `dhcp.json` | no map: a detail of a flow, and no CAR object of its own |
+| `dns.json` | `zeek_dns` |
+| `files.json` | `zeek_files` |
+| `http.json` | `zeek_http` |
+| `ntp.json` | no map: a detail of a flow, and no CAR object of its own |
+| `ocsp.json` | no map: a detail of a flow, and no CAR object of its own |
+| `packet_filter.json` | no map: a detail of a flow, and no CAR object of its own |
+| `pe.json` | no map: a detail of a flow, and no CAR object of its own |
+| `smtp.json` | `zeek_smtp` |
+| `snmp.json` | no map: a detail of a flow, and no CAR object of its own |
+| `ssl.json` | `zeek_ssl` |
+| `weird.json` | no map: a detail of a flow, and no CAR object of its own |
+| `x509.json` | `zeek_x509` |
 
 ### zeek--zeek-logs
 
@@ -718,118 +834,372 @@ Versions `>=5.0`, JSON Lines. Its home is <https://zeek.org>.
 | `validation_status` | string | kept |
 | `version` | string | column |
 
-## RECmd
+## goprefetch
 
-Versions `>=2.0`, CSV. Its home is <https://github.com/EricZimmerman/RECmd>.
+Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. It writes JSON Lines.
 
-### recmd--registry-hives
+| In the name of a file | Read by |
+| --- | --- |
+| `PrefetchDump_Output` | `prefetch_dump` |
+| `goprefetch.jsonl` | `prefetch_dump` |
 
-| Field | Kind | Use |
-| --- | --- | --- |
-| `Category` | string | kept |
-| `Comment` | string | kept |
-| `Deleted` | string | kept |
-| `Description` | string | kept |
-| `HivePath` | string | identity |
-| `HiveType` | string | column |
-| `Host` | string | kept |
-| `KeyPath` | string | identity |
-| `LastWriteTimestamp` | string | column |
-| `Origin` | string | kept |
-| `Recursive` | string | kept |
-| `ValueData` | string | column |
-| `ValueData2` | string | column |
-| `ValueData3` | string | column |
-| `ValueName` | string | identity |
-| `ValueType` | string | column |
-
-## JLECmd
-
-Versions `>=1.5`, CSV. Its home is <https://github.com/EricZimmerman/JLECmd>.
-
-### jlecmd--lnk-jumplists
-
-| Field | Kind | Use |
-| --- | --- | --- |
-| `AppDescription` | string | kept |
-| `AppId` | string | kept |
-| `CreatedOn` | string | kept |
-| `EntryNumber` | string | identity |
-| `Hostname` | string | column |
-| `InteractionCount` | string | kept |
-| `LastModified` | string | column |
-| `MRUPosition` | string | kept |
-| `MacAddress` | string | kept |
-| `Path` | string | column |
-| `Pinned` | string | kept |
-| `SourceFile` | string | identity |
-| `VolumeDroid` | string | kept |
-
-## prefetch_dump
-
-Versions `==0.2.0`, JSON Lines. Its home is <https://github.com/Get-Sybers/gowindowlicker>.
-
-### prefetch-dump--prefetch
+### goprefetch--prefetch
 
 | Field | Kind | Use | Written by |
 | --- | --- | --- | --- |
-| `SourceFilename` | string | kept | gowindowlicker prefetch/tool.go:52 |
-| `SourceModified` | timestamp | kept | gowindowlicker prefetch/tool.go:53 |
-| `Executable` | string | identity | gowindowlicker prefetch/tool.go:54 |
-| `Path` | string | column | gowindowlicker prefetch/tool.go:55 |
-| `Hash` | string | identity | gowindowlicker prefetch/tool.go:56 |
-| `Version` | string | kept | gowindowlicker prefetch/tool.go:57 |
-| `FileSize` | int | kept | gowindowlicker prefetch/tool.go:58 |
-| `RunCount` | int | kept | gowindowlicker prefetch/tool.go:59 |
-| `LastRun` | timestamp | column | gowindowlicker prefetch/tool.go:60 |
-| `PreviousRuns` | array | kept | gowindowlicker prefetch/tool.go:61 |
-| `FilesAccessed` | array | kept | gowindowlicker prefetch/tool.go:62 |
+| `SourceFilename` | string | kept | gowindowlicker prefetch/tool.go:53 |
+| `SourceModified` | timestamp | kept | gowindowlicker prefetch/tool.go:54 |
+| `Executable` | string | identity | gowindowlicker prefetch/tool.go:55 |
+| `Path` | string | column | gowindowlicker prefetch/tool.go:56 |
+| `Hash` | string | identity | gowindowlicker prefetch/tool.go:57 |
+| `Version` | string | kept | gowindowlicker prefetch/tool.go:58 |
+| `FileSize` | int | kept | gowindowlicker prefetch/tool.go:59 |
+| `RunCount` | int | kept | gowindowlicker prefetch/tool.go:60 |
+| `LastRun` | timestamp | column | gowindowlicker prefetch/tool.go:61 |
+| `PreviousRuns` | array | kept | gowindowlicker prefetch/tool.go:62 |
+| `FilesAccessed` | array | kept | gowindowlicker prefetch/tool.go:63 |
+| `Origin` | object | kept | gowindowlicker origin/origin.go:53 |
+| `Host` | object | kept | gowindowlicker origin/origin.go:54 |
 
-## ese_dump
+## goese
 
-Versions `==0.2.0`, JSON Lines. Its home is <https://github.com/Get-Sybers/gowindowlicker>.
+Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. It writes JSON Lines.
 
 It writes more than its fields: the columns of the ESE table, as go-ese decoded them. They differ from table to table.
 
-### ese-dump--srum
+| In the name of a file | Read by |
+| --- | --- |
+| `ApplicationResourceUsage` | `esedump_srum` |
+| `NetworkDataUsage` | `esedump_srum` |
+| `goese.jsonl` | no map: the index of the tables it wrote |
+
+### goese--srum
 
 | Field | Kind | Use | Written by |
 | --- | --- | --- | --- |
-| `SourceDb` | string | unread | gowindowlicker ese/tool.go:304 |
-| `Table` | string | kept | gowindowlicker ese/tool.go:307 |
-| `TableAlias` | string | kept | gowindowlicker ese/tool.go:308 |
-| `AppIdName` | string | column | gowindowlicker ese/tool.go:230 |
-| `UserIdName` | string | column | gowindowlicker ese/tool.go:230 |
+| `SourceDb` | string | unread | gowindowlicker ese/tool.go:306 |
+| `Table` | string | kept | gowindowlicker ese/tool.go:308 |
+| `TableAlias` | string | kept | gowindowlicker ese/tool.go:310 |
+| `AppIdName` | string | column | gowindowlicker ese/tool.go:225 |
+| `UserIdName` | string | column | gowindowlicker ese/tool.go:225 |
+| `Origin` | object | kept | gowindowlicker ese/tool.go:325 |
+| `Host` | object | kept | gowindowlicker ese/tool.go:328 |
+
+## gorb
+
+Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. It writes JSON Lines.
+
+| In the name of a file | Read by |
+| --- | --- |
+| `gorb.jsonl` | `gorb` |
+
+### gorb--recyclebin
+
+| Field | Kind | Use | Written by |
+| --- | --- | --- | --- |
+| `SourceName` | string | identity | gowindowlicker rb/tool.go:65 |
+| `FileType` | string | kept | gowindowlicker rb/tool.go:66 |
+| `FileName` | string | column | gowindowlicker rb/tool.go:67 |
+| `FileSize` | int | kept | gowindowlicker rb/tool.go:68 |
+| `DeletedOn` | timestamp | column | gowindowlicker rb/tool.go:69 |
+| `Origin` | object | kept | gowindowlicker origin/origin.go:53 |
+| `Host` | object | kept | gowindowlicker origin/origin.go:54 |
+
+## goamcache
+
+Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. It writes JSON Lines.
+
+| In the name of a file | Read by |
+| --- | --- |
+| `goamcache.jsonl` | `goamcache` |
+
+### goamcache--amcache
+
+| Field | Kind | Use | Written by |
+| --- | --- | --- | --- |
+| `FileKeyLastWriteTimestamp` | timestamp | identity | gowindowlicker amcache/tool.go:55 |
+| `ProgramId` | string | kept | gowindowlicker amcache/tool.go:56 |
+| `SHA1` | string | column | gowindowlicker amcache/tool.go:57 |
+| `FullPath` | string | identity | gowindowlicker amcache/tool.go:58 |
+| `Name` | string | kept | gowindowlicker amcache/tool.go:59 |
+| `FileExtension` | string | kept | gowindowlicker amcache/tool.go:60 |
+| `Publisher` | string | kept | gowindowlicker amcache/tool.go:61 |
+| `ProductName` | string | kept | gowindowlicker amcache/tool.go:62 |
+| `Version` | string | kept | gowindowlicker amcache/tool.go:63 |
+| `ProductVersion` | string | kept | gowindowlicker amcache/tool.go:64 |
+| `BinFileVersion` | string | kept | gowindowlicker amcache/tool.go:65 |
+| `BinaryType` | string | kept | gowindowlicker amcache/tool.go:66 |
+| `LinkDate` | string | kept | gowindowlicker amcache/tool.go:67 |
+| `Size` | int | kept | gowindowlicker amcache/tool.go:68 |
+| `Origin` | object | kept | gowindowlicker origin/origin.go:53 |
+| `Host` | object | kept | gowindowlicker origin/origin.go:54 |
+
+## goappcompat
+
+Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. It writes JSON Lines.
+
+| In the name of a file | Read by |
+| --- | --- |
+| `goappcompat.jsonl` | `goappcompat` |
+
+### goappcompat--shimcache
+
+| Field | Kind | Use | Written by |
+| --- | --- | --- | --- |
+| `ControlSet` | int | identity | gowindowlicker appcompat/tool.go:62 |
+| `CacheEntryPosition` | int | identity | gowindowlicker appcompat/tool.go:63 |
+| `Path` | string | column | gowindowlicker appcompat/tool.go:64 |
+| `LastModifiedTimeUTC` | timestamp | column | gowindowlicker appcompat/tool.go:65 |
+| `SourceFile` | string | identity | gowindowlicker appcompat/tool.go:66 |
+| `Origin` | object | kept | gowindowlicker origin/origin.go:53 |
+| `Host` | object | kept | gowindowlicker origin/origin.go:54 |
+
+## gole
+
+Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. It writes JSON Lines.
+
+| In the name of a file | Read by |
+| --- | --- |
+| `gole.jsonl` | `gole_create`, `gole_modify`, `gole_read` |
+
+### gole--lnk-jumplists
+
+| Field | Kind | Use | Written by |
+| --- | --- | --- | --- |
+| `SourceFile` | string | identity | gowindowlicker le/tool.go:56 |
+| `SourceModified` | timestamp | kept | gowindowlicker le/tool.go:62 |
+| `SourceAccessed` | timestamp | kept | gowindowlicker le/tool.go:63 |
+| `TargetCreated` | timestamp | column | gowindowlicker le/tool.go:64 |
+| `TargetModified` | timestamp | column | gowindowlicker le/tool.go:65 |
+| `TargetAccessed` | timestamp | column | gowindowlicker le/tool.go:66 |
+| `FileSize` | int | kept | gowindowlicker le/tool.go:67 |
+| `Name` | string | kept | gowindowlicker le/tool.go:68 |
+| `RelativePath` | string | kept | gowindowlicker le/tool.go:69 |
+| `WorkingDirectory` | string | kept | gowindowlicker le/tool.go:70 |
+| `Arguments` | string | kept | gowindowlicker le/tool.go:71 |
+| `IconLocation` | string | kept | gowindowlicker le/tool.go:72 |
+| `LocalPath` | string | column | gowindowlicker le/tool.go:73 |
+| `CommonPath` | string | kept | gowindowlicker le/tool.go:74 |
+| `TargetIDAbsolutePath` | string | column | gowindowlicker le/tool.go:75 |
+| `HeaderFlags` | string | kept | gowindowlicker le/tool.go:76 |
+| `FileAttributes` | string | kept | gowindowlicker le/tool.go:77 |
+| `Origin` | object | kept | gowindowlicker origin/origin.go:53 |
+| `Host` | object | kept | gowindowlicker origin/origin.go:54 |
+
+## goevtx
+
+Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. It writes JSON Lines.
+
+Its record is that of EvtxECmd, whose maps read it.
+
+| In the name of a file | Read by |
+| --- | --- |
+| `goevtx.jsonl` | `evtx_security`, `evtx_security_sessions`, `evtx_process`, `evtx_services`, `evtx_sysmon`, `evtx_bits`, `evtx_rdp`, `evtx_more`, `evtx_kerberos_ntlm` |
+
+### goevtx--evtx
+
+| Field | Kind | Use | Written by |
+| --- | --- | --- | --- |
+| `EventId` | int | kept | gowindowlicker evtx/tool.go:59 |
+| `Level` | int | unread | gowindowlicker evtx/tool.go:60 |
+| `Provider` | string | kept | gowindowlicker evtx/tool.go:61 |
+| `Channel` | string | identity | gowindowlicker evtx/tool.go:62 |
+| `Computer` | string | identity | gowindowlicker evtx/tool.go:63 |
+| `EventRecordId` | int | identity | gowindowlicker evtx/tool.go:64 |
+| `TimeCreated` | timestamp | column | gowindowlicker evtx/tool.go:65 |
+| `UserId` | string | kept | gowindowlicker evtx/tool.go:66 |
+| `MapDescription` | string | kept | gowindowlicker evtx/tool.go:67 |
+| `SourceFile` | string | kept | gowindowlicker evtx/tool.go:68 |
+| `Payload` | string | identity | gowindowlicker evtx/tool.go:69 |
+| `Origin` | object | kept | gowindowlicker origin/origin.go:53 |
+| `Host` | object | kept | gowindowlicker origin/origin.go:54 |
+
+## gore
+
+Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. It writes JSON Lines.
+
+Its record is that of RECmd, whose maps read it.
+
+| In the name of a file | Read by |
+| --- | --- |
+| `gore.jsonl` | `recmd_batch` |
+
+### gore--registry-hives
+
+| Field | Kind | Use | Written by |
+| --- | --- | --- | --- |
+| `HivePath` | string | identity | gowindowlicker re/tool.go:72 |
+| `HiveType` | string | column | gowindowlicker re/tool.go:73 |
+| `Category` | string | kept | gowindowlicker re/tool.go:74 |
+| `Description` | string | kept | gowindowlicker re/tool.go:75 |
+| `Comment` | string | kept | gowindowlicker re/tool.go:76 |
+| `KeyPath` | string | identity | gowindowlicker re/tool.go:77 |
+| `ValueName` | string | identity | gowindowlicker re/tool.go:78 |
+| `ValueType` | string | column | gowindowlicker re/tool.go:79 |
+| `ValueData` | string | column | gowindowlicker re/tool.go:80 |
+| `LastWriteTimestamp` | timestamp | column | gowindowlicker re/tool.go:81 |
+| `Recursive` | bool | kept | gowindowlicker re/tool.go:82 |
+| `Deleted` | bool | kept | gowindowlicker re/tool.go:83 |
+| `Origin` | object | kept | gowindowlicker origin/origin.go:53 |
+| `Host` | object | kept | gowindowlicker origin/origin.go:54 |
+
+## gojle
+
+Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. It writes JSON Lines.
+
+Its record is that of JLECmd, whose maps read it.
+
+| In the name of a file | Read by |
+| --- | --- |
+| `gojle.jsonl` | `jlecmd_dest` |
+
+### gojle--lnk-jumplists
+
+| Field | Kind | Use | Written by |
+| --- | --- | --- | --- |
+| `AppId.AppId` | string | kept | gowindowlicker jle/tool.go:77 |
+| `AppId.Description` | string | kept | gowindowlicker jle/tool.go:78 |
+| `SourceFile` | string | identity | gowindowlicker jle/tool.go:83 |
+| `DestListEntries.Path` | string | column | gowindowlicker jle/tool.go:64 |
+| `DestListEntries.EntryNumber` | int | identity | gowindowlicker jle/tool.go:65 |
+| `DestListEntries.CreatedOn` | timestamp | kept | gowindowlicker jle/tool.go:66 |
+| `DestListEntries.LastModified` | timestamp | column | gowindowlicker jle/tool.go:67 |
+| `DestListEntries.Hostname` | string | column | gowindowlicker jle/tool.go:68 |
+| `DestListEntries.InteractionCount` | float | kept | gowindowlicker jle/tool.go:69 |
+| `DestListEntries.MRUPosition` | int | kept | gowindowlicker jle/tool.go:70 |
+| `DestListEntries.Pinned` | bool | kept | gowindowlicker jle/tool.go:71 |
+| `DestListEntries.MacAddress` | string | kept | gowindowlicker jle/tool.go:72 |
+| `DestListEntries.VolumeDroid` | string | kept | gowindowlicker jle/tool.go:73 |
+| `Origin` | object | unread | gowindowlicker origin/origin.go:53 |
+| `Host` | object | unread | gowindowlicker origin/origin.go:54 |
+
+## gomft
+
+Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. It writes JSON Lines.
+
+| In the name of a file | Read by |
+| --- | --- |
+| `gomft.jsonl` | no map: an entry of a raw $MFT has no map yet |
+
+### gomft--mft
+
+| Field | Kind | Use | Written by |
+| --- | --- | --- | --- |
+| `EntryNumber` | int | unread | gowindowlicker mft/tool.go:63 |
+| `SequenceNumber` | int | unread | gowindowlicker mft/tool.go:64 |
+| `InUse` | bool | unread | gowindowlicker mft/tool.go:65 |
+| `ParentEntryNumber` | int | unread | gowindowlicker mft/tool.go:66 |
+| `ParentSequenceNumber` | int | unread | gowindowlicker mft/tool.go:67 |
+| `ParentPath` | string | unread | gowindowlicker mft/tool.go:68 |
+| `FileName` | string | unread | gowindowlicker mft/tool.go:69 |
+| `Extension` | string | unread | gowindowlicker mft/tool.go:70 |
+| `FileSize` | int | unread | gowindowlicker mft/tool.go:71 |
+| `ReferenceCount` | int | unread | gowindowlicker mft/tool.go:72 |
+| `IsDirectory` | bool | unread | gowindowlicker mft/tool.go:73 |
+| `HasAds` | bool | unread | gowindowlicker mft/tool.go:74 |
+| `NameType` | string | unread | gowindowlicker mft/tool.go:75 |
+| `SiFlags` | string | unread | gowindowlicker mft/tool.go:76 |
+| `SI<FN` | bool | unread | gowindowlicker mft/tool.go:77 |
+| `uSecZeros` | bool | unread | gowindowlicker mft/tool.go:78 |
+| `LogfileSequenceNumber` | int | unread | gowindowlicker mft/tool.go:79 |
+| `Created0x10` | timestamp | unread | gowindowlicker mft/tool.go:80 |
+| `Created0x30` | timestamp | unread | gowindowlicker mft/tool.go:81 |
+| `LastModified0x10` | timestamp | unread | gowindowlicker mft/tool.go:82 |
+| `LastModified0x30` | timestamp | unread | gowindowlicker mft/tool.go:83 |
+| `LastRecordChange0x10` | timestamp | unread | gowindowlicker mft/tool.go:84 |
+| `LastRecordChange0x30` | timestamp | unread | gowindowlicker mft/tool.go:85 |
+| `LastAccess0x10` | timestamp | unread | gowindowlicker mft/tool.go:86 |
+| `LastAccess0x30` | timestamp | unread | gowindowlicker mft/tool.go:87 |
+| `Origin` | object | unread | gowindowlicker origin/origin.go:53 |
+| `Host` | object | unread | gowindowlicker origin/origin.go:54 |
+
+## gosbe
+
+Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. It writes JSON Lines.
+
+| In the name of a file | Read by |
+| --- | --- |
+| `gosbe.jsonl` | no map: a shellbag has no map yet |
+
+### gosbe--shellbags
+
+| Field | Kind | Use | Written by |
+| --- | --- | --- | --- |
+| `HivePath` | string | unread | gowindowlicker sbe/tool.go:50 |
+| `BagPath` | string | unread | gowindowlicker sbe/tool.go:51 |
+| `Slot` | int | unread | gowindowlicker sbe/tool.go:52 |
+| `NodeSlot` | int | unread | gowindowlicker sbe/tool.go:53 |
+| `MRUPosition` | int | unread | gowindowlicker sbe/tool.go:54 |
+| `ShellType` | string | unread | gowindowlicker sbe/tool.go:55 |
+| `Value` | string | unread | gowindowlicker sbe/tool.go:56 |
+| `AbsolutePath` | string | unread | gowindowlicker sbe/tool.go:57 |
+| `LastWriteTime` | timestamp | unread | gowindowlicker sbe/tool.go:58 |
+| `Origin` | object | unread | gowindowlicker origin/origin.go:53 |
+| `Host` | object | unread | gowindowlicker origin/origin.go:54 |
+
+## gowxt
+
+Get-Sybers, <https://github.com/Get-Sybers/gowindowlicker>, versions `==0.3.1`. It writes JSON Lines.
+
+| In the name of a file | Read by |
+| --- | --- |
+| `gowxt.jsonl` | no map: an activity of the Timeline has no map yet |
+
+### gowxt--activities-timeline
+
+| Field | Kind | Use | Written by |
+| --- | --- | --- | --- |
+| `SourceFile` | string | unread | gowindowlicker wxt/tool.go:54 |
+| `Id` | string | unread | gowindowlicker wxt/tool.go:55 |
+| `Executable` | string | unread | gowindowlicker wxt/tool.go:56 |
+| `DisplayText` | string | unread | gowindowlicker wxt/tool.go:57 |
+| `ContentInfo` | string | unread | gowindowlicker wxt/tool.go:58 |
+| `ActivityType` | int | unread | gowindowlicker wxt/tool.go:59 |
+| `StartTime` | timestamp | unread | gowindowlicker wxt/tool.go:60 |
+| `EndTime` | timestamp | unread | gowindowlicker wxt/tool.go:61 |
+| `Duration` | string | unread | gowindowlicker wxt/tool.go:62 |
+| `LastModifiedTime` | timestamp | unread | gowindowlicker wxt/tool.go:63 |
+| `ExpirationTime` | timestamp | unread | gowindowlicker wxt/tool.go:64 |
+| `IsLocalOnly` | int | unread | gowindowlicker wxt/tool.go:65 |
+| `PlatformDeviceId` | string | unread | gowindowlicker wxt/tool.go:66 |
+| `PackageIdHash` | string | unread | gowindowlicker wxt/tool.go:67 |
+| `ETag` | int | unread | gowindowlicker wxt/tool.go:68 |
+| `Payload` | string | unread | gowindowlicker wxt/tool.go:69 |
+| `ClipboardPayload` | string | unread | gowindowlicker wxt/tool.go:70 |
+| `Origin` | object | unread | gowindowlicker origin/origin.go:53 |
+| `Host` | object | unread | gowindowlicker origin/origin.go:54 |
 
 ## anamnesis (MemProcFS)
 
-Versions `==2.0.0`, JSON. Its home is <https://github.com/Get-Sybers/Anamnesis>.
+Get-Sybers, <https://github.com/Get-Sybers/Anamnesis>, versions `==2.0.0`. It writes JSON.
 
-It has no class yet: it reads memory, and no class is of that domain. Byakugan takes the rows of its car.db as they are (go/anamnesis), without a map.
+It has no class: it reads memory, and no class is of that domain.
+
+Its `car.db` is finished CAR, which goes in without a map.
 
 ### anamnesis--unrouted
 
 | Field | Kind | Use | Written by |
 | --- | --- | --- | --- |
-| `car_object` | string | unread | anamnesis internal/normalize/normalize.go:296 |
-| `car_action` | string | unread | anamnesis internal/normalize/normalize.go:297 |
-| `timestamp` | timestamp | unread | anamnesis internal/normalize/normalize.go:298 |
-| `guid` | string | unread | anamnesis internal/normalize/normalize.go:299 |
-| `owning_pid` | int | unread | anamnesis internal/normalize/normalize.go:300 |
-| `owning_offset` | int | unread | anamnesis internal/normalize/normalize.go:301 |
-| `parent_pid` | int | unread | anamnesis internal/normalize/normalize.go:302 |
-| `owning_guid` | string | unread | anamnesis internal/normalize/normalize.go:303 |
-| `parent_guid` | string | unread | anamnesis internal/normalize/normalize.go:304 |
-| `link_confidence` | string | unread | anamnesis internal/normalize/normalize.go:305 |
-| `source_plugin` | string | unread | anamnesis internal/normalize/normalize.go:306 |
-| `source_image` | string | unread | anamnesis internal/pipeline/pipeline.go:78 |
-| `native` | object | unread | anamnesis internal/store/store.go:134 |
+| `car_object` | string | as it is | anamnesis internal/normalize/normalize.go:296 |
+| `car_action` | string | as it is | anamnesis internal/normalize/normalize.go:297 |
+| `timestamp` | timestamp | as it is | anamnesis internal/normalize/normalize.go:298 |
+| `guid` | string | as it is | anamnesis internal/normalize/normalize.go:299 |
+| `owning_pid` | int | as it is | anamnesis internal/normalize/normalize.go:300 |
+| `owning_offset` | int | as it is | anamnesis internal/normalize/normalize.go:301 |
+| `parent_pid` | int | as it is | anamnesis internal/normalize/normalize.go:302 |
+| `owning_guid` | string | as it is | anamnesis internal/normalize/normalize.go:303 |
+| `parent_guid` | string | as it is | anamnesis internal/normalize/normalize.go:304 |
+| `link_confidence` | string | as it is | anamnesis internal/normalize/normalize.go:305 |
+| `source_plugin` | string | as it is | anamnesis internal/normalize/normalize.go:306 |
+| `source_image` | string | as it is | anamnesis internal/pipeline/pipeline.go:78 |
+| `native` | object | as it is | anamnesis internal/store/store.go:134 |
 
 ## godaemonhunter
 
-Versions `==0.2.0`, JSON Lines. Its home is <https://github.com/Get-Sybers/godaemonhunter>.
+Get-Sybers, <https://github.com/Get-Sybers/godaemonhunter>, versions `==0.2.0`. It writes JSON Lines.
 
-It has no class yet: the class journal is held, because no map reads the binary journal.
+It has no class: the class journal is held, because no map reads the binary journal.
 
 ### godaemonhunter--unrouted
 
@@ -861,9 +1231,9 @@ It has no class yet: the class journal is held, because no map reads the binary 
 
 ## gopinfo
 
-Versions `==0.2.0`, JSON Lines. Its home is <https://github.com/Get-Sybers/gopinfo>.
+Get-Sybers, <https://github.com/Get-Sybers/gopinfo>, versions `==0.2.0`. It writes JSON Lines.
 
-It has no class yet: it is no parser. It is the head that every record of godaemonhunter starts with.
+It has no class: it is no parser. It is the head that every record of godaemonhunter starts with.
 
 ### gopinfo--unrouted
 
@@ -892,61 +1262,3 @@ It has no class yet: it is no parser. It is the head that every record of godaem
 | `Host.MachineID` | string | unread | gopinfo record/record.go:64 |
 | `Host.OS` | string | unread | gopinfo record/record.go:65 |
 | `Host.Timezone` | string | unread | gopinfo record/record.go:66 |
-
-## gowindowlicker_evtx
-
-Versions `==0.2.0`, JSON Lines. Its home is <https://github.com/Get-Sybers/gowindowlicker>.
-
-It can take the place of EvtxECmd; no map reads it yet.
-
-### goevtx--evtx
-
-| Field | Kind | Use | Written by |
-| --- | --- | --- | --- |
-| `EventId` | int | unread | gowindowlicker evtx/tool.go:58 |
-| `Level` | int | unread | gowindowlicker evtx/tool.go:59 |
-| `Provider` | string | unread | gowindowlicker evtx/tool.go:60 |
-| `Channel` | string | unread | gowindowlicker evtx/tool.go:61 |
-| `Computer` | string | unread | gowindowlicker evtx/tool.go:62 |
-| `EventRecordId` | int | unread | gowindowlicker evtx/tool.go:63 |
-| `TimeCreated` | timestamp | unread | gowindowlicker evtx/tool.go:64 |
-| `UserId` | string | unread | gowindowlicker evtx/tool.go:65 |
-| `MapDescription` | string | unread | gowindowlicker evtx/tool.go:66 |
-| `SourceFile` | string | unread | gowindowlicker evtx/tool.go:67 |
-| `Payload` | string | unread | gowindowlicker evtx/tool.go:68 |
-
-## gowindowlicker_mft
-
-Versions `==0.2.0`, JSON Lines. Its home is <https://github.com/Get-Sybers/gowindowlicker>.
-
-It can take the place of log2timeline / Plaso; no map reads it yet.
-
-### gomft--mft
-
-| Field | Kind | Use | Written by |
-| --- | --- | --- | --- |
-| `EntryNumber` | int | unread | gowindowlicker mft/tool.go:62 |
-| `SequenceNumber` | int | unread | gowindowlicker mft/tool.go:63 |
-| `InUse` | bool | unread | gowindowlicker mft/tool.go:64 |
-| `ParentEntryNumber` | int | unread | gowindowlicker mft/tool.go:65 |
-| `ParentSequenceNumber` | int | unread | gowindowlicker mft/tool.go:66 |
-| `ParentPath` | string | unread | gowindowlicker mft/tool.go:67 |
-| `FileName` | string | unread | gowindowlicker mft/tool.go:68 |
-| `Extension` | string | unread | gowindowlicker mft/tool.go:69 |
-| `FileSize` | int | unread | gowindowlicker mft/tool.go:70 |
-| `ReferenceCount` | int | unread | gowindowlicker mft/tool.go:71 |
-| `IsDirectory` | bool | unread | gowindowlicker mft/tool.go:72 |
-| `HasAds` | bool | unread | gowindowlicker mft/tool.go:73 |
-| `NameType` | string | unread | gowindowlicker mft/tool.go:74 |
-| `SiFlags` | string | unread | gowindowlicker mft/tool.go:75 |
-| `SI<FN` | bool | unread | gowindowlicker mft/tool.go:76 |
-| `uSecZeros` | bool | unread | gowindowlicker mft/tool.go:77 |
-| `LogfileSequenceNumber` | int | unread | gowindowlicker mft/tool.go:78 |
-| `Created0x10` | timestamp | unread | gowindowlicker mft/tool.go:79 |
-| `Created0x30` | timestamp | unread | gowindowlicker mft/tool.go:80 |
-| `LastModified0x10` | timestamp | unread | gowindowlicker mft/tool.go:81 |
-| `LastModified0x30` | timestamp | unread | gowindowlicker mft/tool.go:82 |
-| `LastRecordChange0x10` | timestamp | unread | gowindowlicker mft/tool.go:83 |
-| `LastRecordChange0x30` | timestamp | unread | gowindowlicker mft/tool.go:84 |
-| `LastAccess0x10` | timestamp | unread | gowindowlicker mft/tool.go:85 |
-| `LastAccess0x30` | timestamp | unread | gowindowlicker mft/tool.go:86 |

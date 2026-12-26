@@ -362,7 +362,9 @@ name is used once.
 
 `route` prints the files that make up one source and, for each, the maps it
 is routed to and whether it is a raw log2timeline container. Routing is by
-file name, first match wins, from the `routes` table of the embedded IR; a
+file name, from the `routes` table of the embedded IR, which is made from the
+list of parsers (`SSOT/model/schema/profiles.yml`): the longest name in it that
+the file's name holds decides. A
 `.jsonl` file whose own name matches nothing is routed by its parent
 directory, which in the flat layout names the tool.
 

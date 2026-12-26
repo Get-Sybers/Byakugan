@@ -32,6 +32,7 @@ python -m SSOT.utils.generator.build --check    # fail if one differs, or the sc
 | `elastic/loader/car_projection.json` | the Elastic loader projects rows by it: the header, each object, the relationship, inferred-node and content-node rows, and the row of the lookup index |
 | `elastic/elasticsearch/`, `elastic/kibana/` | the 34 templates of the streams and of the lookup index, and the Byakugan Kibana space, which `byakugan load --setup` applies |
 | `go/internal/rules/*.json` | the Go engine embeds the two files of [relationship rules](#the-relationship-rules), as JSON |
+| `go/internal/authoring/parsers.json` | the Go engine embeds which maps read a file, by its name, from the list of [parsers](#the-artefact-classes-and-the-parser-profiles) |
 | `go/internal/authoring/identity.json`, `go/internal/ids/namespaces.go`, `go/internal/rules/accounts.json` | the Go engine embeds the [identity registry](#spindle--how-a-row-gets-its-guid) with its samples, the seeds of the namespaces, and the well-known accounts |
 
 A generated file is never edited: `--check` runs in `make drift` and in CI,
@@ -168,8 +169,10 @@ by hand:
   what a kind of evidence is, whichever parser reads it, which maps read it, and
   what it shows: each action, how surely, and why. How far that goes is in
   [`schema/evidence_rules.yml`](schema/evidence_rules.yml).
-- [`schema/profiles.yml`](schema/profiles.yml): the parsers. One entry says what a
-  parser writes, down to each field of the record for one of ours.
+- [`schema/profiles.yml`](schema/profiles.yml): the parsers. One entry says all
+  there is to say about a parser: its home and its versions, the files it writes and
+  which maps read each, and what is in a record, down to each field for one of ours.
+  The engine routes files by it, and every case says by it where its rows came from.
 
 The third layer is the maps, which are logic and stay in Go
 (`go/internal/authoring/`).

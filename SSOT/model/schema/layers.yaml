@@ -4,9 +4,10 @@
 #
 # They are data, written by hand. This says what an entry is made of. The build holds the files to it
 # with LinkML's own validator, then checks what a shape cannot say: an object and an action are the
-# model's, and a class, a parser or a ForensicArtifacts definition that an entry names is one there is
-# (SSOT/utils/generator/layers.py). That they fit the maps is checked there too, with what is generated
-# from both: python -m SSOT.utils.generator.layers
+# model's, a file is of one parser, and a class, a parser or a ForensicArtifacts definition that an entry
+# names is one there is (SSOT/utils/generator/layer_files.py). The engine routes files by the last of the
+# three, which the same build gives it as JSON. That the lists fit the maps is checked with what is
+# generated from both: python -m SSOT.utils.generator.layers
 #
 # It is a schema of its own, not a module of ../byakugan.yaml: that one describes rows, and what is
 # generated from it is for programs that read or write rows.
@@ -225,9 +226,12 @@ classes:
         description: Its name in the name of a profile.
         required: true
         pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+      developer:
+        description: Who makes it.
+        required: true
+        pattern: \S
       version_range:
         description: The versions its output was read from.
-        required: true
         pattern: ^[=<>]=?[0-9]
       url:
         description: Its home.
@@ -241,6 +245,22 @@ classes:
         description: The form of its output.
         range: Transport
         required: true
+      maps:
+        description: The maps that read what it writes.
+        range: ParserMap
+        multivalued: true
+        inlined: true
+      stands_in_for:
+        description: The tool whose maps read its files.
+        range: StandIn
+      unread:
+        description: The files that are known and that no map reads.
+        range: UnreadFile
+        multivalued: true
+        inlined: true
+      finished:
+        description: Finished CAR that it writes, which goes in without a map.
+        range: FinishedOutput
       fields:
         description: Every field of its record.
         range: RecordField
@@ -256,17 +276,91 @@ classes:
         pattern: \S
       artefact_class:
         description: The class it reads, while no map reads its output.
-      alternate_for:
-        description: The tool it can take the place of.
       dynamic:
         description: What it writes besides, whose names are the source's own.
         pattern: \S
+  ParserMap:
+    description: What one map reads of a parser.
+    attributes:
+      map:
+        description: The map.
+        key: true
+        pattern: ^[a-z][a-z0-9_]*$
+      files:
+        description: What is in the name of a file that it reads.
+        multivalued: true
+        required: true
+        minimum_cardinality: 1
+        pattern: ^\S+$
+      parser:
+        description: The part of the tool that writes it.
+        required: true
+        pattern: \S
+      evidence:
+        description: What that was read from.
+        required: true
+        pattern: \S
+  StandIn:
+    description: A tool whose maps read the files of another one.
+    attributes:
+      tool:
+        description: The tool.
+        required: true
+      files:
+        description: What is in the name of the files.
+        multivalued: true
+        required: true
+        minimum_cardinality: 1
+        pattern: ^\S+$
+      parser:
+        description: The part of the parser that writes them.
+        pattern: \S
+      adapter:
+        description: The adapter of the engine that gives them the other tool's record. Without one,
+          the record is the same.
+        pattern: ^[a-z][a-z0-9_]*$
+  UnreadFile:
+    description: A file that is known and that no map reads.
+    attributes:
+      file:
+        description: What is in its name.
+        key: true
+        pattern: ^\S+$
+      why:
+        description: Why no map reads it.
+        required: true
+  FinishedOutput:
+    description: Finished CAR.
+    attributes:
+      source:
+        description: The name a source manifest has for it.
+        required: true
+      files:
+        description: The names of its files.
+        multivalued: true
+        required: true
+        minimum_cardinality: 1
+      parser:
+        description: What it is.
+        required: true
+      evidence:
+        description: What it was read from.
+        required: true
+      identity:
+        description: The external forms its guids have (../spindle/spindle.yml).
+        multivalued: true
+        required: true
+      description:
+        description: What it is, in a sentence or two.
+        required: true
   RecordField:
     description: A field of the record a parser writes.
     attributes:
       name:
         description: Its name, as it is written.
         required: true
+      known_as:
+        description: The name the maps know it by, when the engine takes the record apart first.
       type:
         description: Its kind.
         range: FieldType

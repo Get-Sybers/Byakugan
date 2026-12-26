@@ -116,8 +116,10 @@ index (naming, scope and citations only).
 ### Parser Profile — what one parser literally emits
 
 > Built another way than planned here. The parsers are one list, written by hand
-> (`SSOT/model/schema/profiles.yml`), held to the same LinkML schema. The profile for
-> each class is made from it and the maps, on [one page](../ingest-sources/Parser-Profiles.md).
+> (`SSOT/model/schema/profiles.yml`), held to the same LinkML schema. An entry also has
+> the binding and the routing: the parser's home, the files it writes, and the maps that
+> read each. The profile for each class is made from it and the maps, on
+> [one page](../ingest-sources/Parser-Profiles.md).
 
 Many per artefact class; the normalisation and automated-ingestion
 wiring. One declaration per (parser, artefact class):

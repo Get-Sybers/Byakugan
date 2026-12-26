@@ -1,27 +1,139 @@
-# The parser profiles: what each parser writes, whatever evidence it reads. The model's second layer
-# (docs/design/schema-layers.md). Written by hand; layers.yaml beside this file says what an entry is made
-# of. A profile for each class a parser reads is made from this and the maps: which fields a map reads,
-# which go into a row's identity, and which are only kept (docs/ingest-sources/Parser-Profiles.md).
+# The parsers: what each one is, which files it writes, which maps read them, and what is in a record.
+# The model's second layer (docs/design/schema-layers.md). Written by hand; layers.yaml beside this file
+# says what an entry is made of. This is the one place for all of it:
 #
-# The key is the name of the tool as a source manifest has it.
+#   - the engine routes a file by `files` (go/internal/authoring/parsers.json, generated). The longest one
+#     that is in a file's name decides, so their order does not matter;
+#   - every case says where its rows came from, by the parser and its home (sources.yaml);
+#   - docs/ingest-sources/Parser-Profiles.md has a table for each class a parser writes something of: which
+#     fields a map reads, which go into the guid of a row, and which are only kept.
+#
+# The key is the name of the tool.
 #   slug           its name in the name of a profile
-#   version_range  the versions its output was read from: for one of ours, the tag
+#   version_range  the versions its output was read from: for one of ours, the release
 #   transport      a csv or tsv file has text only
-#   fields         one of ours only: every field of its record, and the line that writes it
-#                  (read from the tools' repositories, 2026-10-01)
+#   maps           the maps that read what it writes. `files` is what is in the name of a file, `parser` the
+#                  part of the tool that writes it, `evidence` what that was read from. A file that several
+#                  maps read goes through them in this order
+#   stands_in_for  another tool whose maps read its files, because the record is the same, or because an
+#                  `adapter` of the engine makes it so
+#   unread         a file that is known and that no map reads, and why
+#   finished       it writes finished CAR, which goes in without a map
+#   fields         one of ours only: every field of its record, and the line that writes it. `known_as` is
+#                  what the maps know it by, when the engine takes a record apart first
 #   types          any other: the kind of a field that is not text. Which fields there are comes from
 #                  the maps
-#   no_class       why it has no class yet
-#   artefact_class, alternate_for   the class it reads and the tool it can take the place of, while no
-#                  map reads it
+#   artefact_class the class of a parser that no map reads
+#   no_class       why it has none
 #   dynamic        what it writes besides, whose names are the source's own
 tools:
   log2timeline / Plaso:
     slug: plaso
-    version_range: ">=20230717"
+    developer: log2timeline / Plaso project
     url: https://github.com/log2timeline/plaso
+    version_range: ">=20230717"
     in_house: false
     transport: jsonl
+    maps:
+      l2t_filestat:
+        files: [.L2tFilestat]
+        parser: filestat (file-system $STANDARD_INFORMATION times)
+        evidence: disk image / file system
+      l2t_mft:
+        files: [.L2tMft]
+        parser: mft (NTFS $MFT)
+        evidence: disk image (NTFS $MFT)
+      l2t_usnjrnl:
+        files: [.L2tUsnjrnl]
+        parser: usnjrnl (NTFS $UsnJrnl:$J change journal)
+        evidence: disk image (NTFS $UsnJrnl:$J)
+      l2t_lnk:
+        files: [.L2tLnk]
+        parser: lnk (Windows Shortcut)
+        evidence: disk image (LNK shortcut files)
+      l2t_recyclebin:
+        files: [.L2tRecycleBinInfo2, .L2tRecycleBin]
+        parser: recycle_bin / recycle_bin_info2
+        evidence: disk image ($Recycle.Bin)
+      l2t_msiecf:
+        files: [.L2tMsiecf]
+        parser: msiecf (MS IE Cache File / index.dat)
+        evidence: disk image (IE index.dat)
+      l2t_firefox_cache:
+        files: [.L2tFirefoxCache]
+        parser: firefox_cache
+        evidence: disk image (Firefox cache)
+      l2t_firefox_places:
+        files: [.L2tSqlite]
+        parser: sqlite/firefox_history (places.sqlite)
+        evidence: disk image (Firefox places.sqlite)
+      l2t_javaidx:
+        files: [.L2tJavaIdx]
+        parser: java_idx (Java IDX download cache)
+        evidence: disk image (Java IDX cache)
+      l2t_srum:
+        files: [.L2tEsedb]
+        parser: esedb/srum (System Resource Usage Monitor)
+        evidence: disk image (SRUDB.dat ESE database)
+      plaso_exec_cron:
+        files: [.L2tSyslog, .L2tCron]
+        parser: syslog/cron (task-run lines)
+        evidence: disk image (cron/syslog text logs)
+      l2t_text:
+        files: [.L2tSyslog, .L2tText]
+        parser: syslog (text) — SSH login lines
+        evidence: disk image (syslog text logs)
+      l2t_utmp:
+        files: [.L2tUtmp]
+        parser: utmp (Linux login records)
+        evidence: disk image (utmp login database)
+      l2t_utmpx:
+        files: [.L2tUtmpx]
+        parser: utmpx (macOS/BSD login records)
+        evidence: disk image (utmpx login database)
+      plaso_exec_prefetch:
+        files: [.L2tPrefetch]
+        parser: prefetch (Windows Prefetch)
+        evidence: disk image (Windows Prefetch)
+      plaso_exec_winreg:
+        files: [.L2tWinreg]
+        parser: winreg (amcache/userassist/bam/appcompatcache)
+        evidence: disk image (Windows registry hives)
+      plaso_registry:
+        files: [.L2tWinreg]
+        parser: winreg (registry key/value plugins)
+        evidence: disk image (Windows registry hives)
+      plaso_shellitem:
+        files: [.L2tWinreg, .L2tLnk]
+        parser: shell items (embedded, e.g. in lnk/registry)
+        evidence: disk image (embedded shell items)
+      plaso_services:
+        files: [.L2tWinreg]
+        parser: winreg/windows_services (the SYSTEM hive's Services key)
+        evidence: disk image (Windows registry hives)
+      plaso_service_drivers:
+        files: [.L2tWinreg]
+        parser: winreg/windows_services (Services subkeys of Type 1 or 2)
+        evidence: disk image (Windows registry hives)
+      plaso_fseventsd:
+        files: [.L2tFseventsd]
+        parser: fseventsd (macOS FSEvents)
+        evidence: disk image (macOS fseventsd)
+      plaso_olecf:
+        files: [.L2tOlecf]
+        parser: olecf (OLE Compound File summary info)
+        evidence: disk image (OLE compound documents)
+      plaso_pecoff:
+        files: [.L2tPe]
+        parser: pe (PE/COFF metadata)
+        evidence: disk image (PE/COFF executables)
+    stands_in_for:
+      tool: EvtxECmd
+      files: [.L2tWinevt, .L2tWinevtx]
+      parser: winevt/winevtx parser
+      adapter: l2t_winevt
+    unread:
+      .L2tRplog: restore-point information, and no CAR object
     types:
       Timestamp: timestamp
       timestamp: timestamp
@@ -30,22 +142,140 @@ tools:
       offset: int
   EvtxECmd:
     slug: evtxecmd
-    version_range: ">=1.5"
+    developer: Eric Zimmerman (EZ Tools)
     url: https://github.com/EricZimmerman/evtx
+    version_range: ">=1.5"
     in_house: false
     transport: jsonl
+    maps:
+      # Its output has one shape for all of the about 110 channels of Windows, so every map sees every
+      # record, and takes those of its channel and event id. A new channel is a new map here, or a change
+      # to one. The audit events 4663, 4657, 4660, 4670, 4689, 5140, 5145, 5156, 5157, 5158 and 5058 have
+      # none: they are not validated yet (docs/to-be-validated/evtx_audit.yml).
+      evtx_security:
+        files: [_EvtxECmd_Output]
+        parser: Windows Event Log (.evtx) — Security channel (4624/4625/4672)
+        evidence: raw Windows Event Log (.evtx)
+      evtx_security_sessions:
+        files: [_EvtxECmd_Output]
+        parser: Windows Event Log (.evtx) — Security channel (4624/4634/4647/4778/4779/4800/4801)
+        evidence: raw Windows Event Log (.evtx)
+      evtx_process:
+        files: [_EvtxECmd_Output]
+        parser: Windows Event Log (.evtx) — Security channel (4688)
+        evidence: raw Windows Event Log (.evtx)
+      evtx_services:
+        files: [_EvtxECmd_Output]
+        parser: Windows Event Log (.evtx) — System 7045 / Security 4697
+        evidence: raw Windows Event Log (.evtx)
+      evtx_sysmon:
+        files: [_EvtxECmd_Output]
+        parser: Windows Event Log (.evtx) — Microsoft-Windows-Sysmon/Operational
+        evidence: raw Windows Event Log (.evtx)
+      evtx_bits:
+        files: [_EvtxECmd_Output]
+        parser: Windows Event Log (.evtx) — Microsoft-Windows-Bits-Client/Operational (59/60)
+        evidence: raw Windows Event Log (.evtx)
+      evtx_rdp:
+        files: [_EvtxECmd_Output]
+        parser: Windows Event Log (.evtx) — TerminalServices channels (21/24/25)
+        evidence: raw Windows Event Log (.evtx)
+      evtx_more:
+        files: [_EvtxECmd_Output]
+        parser: Windows Event Log (.evtx) — assorted channels (4907/5857/20003/30803/7001/7002/7034)
+        evidence: raw Windows Event Log (.evtx)
+      evtx_kerberos_ntlm:
+        files: [_EvtxECmd_Output]
+        parser: Windows Event Log (.evtx) — Security channel (4768/4769/4771/4776)
+        evidence: raw Windows Event Log (.evtx)
     types:
       EventId: int
       RecordNumber: int
       ProcessId: int
       ThreadId: int
       TimeCreated: timestamp
+  RECmd:
+    slug: recmd
+    developer: Eric Zimmerman (EZ Tools)
+    url: https://github.com/EricZimmerman/RECmd
+    version_range: ">=2.0"
+    in_house: false
+    transport: csv
+    maps:
+      recmd_batch:
+        files: [_RECmd_Batch_, recmd_batch.json]
+        parser: Registry (--json batch output)
+        evidence: disk image (Windows registry hives)
+    types: {}
+  JLECmd:
+    slug: jlecmd
+    developer: Eric Zimmerman (EZ Tools)
+    url: https://github.com/EricZimmerman/JLECmd
+    version_range: ">=1.5"
+    in_house: false
+    transport: csv
+    maps:
+      jlecmd_dest:
+        files: [jlecmd_AutomaticDestinations]
+        parser: Jump Lists (AutomaticDestinations)
+        evidence: disk image (Jump List OLE files)
+    unread:
+      jlecmd_CustomDestinations: pinned items, with no time of use
+    types: {}
+  LECmd:
+    slug: lecmd
+    developer: Eric Zimmerman (EZ Tools)
+    url: https://github.com/EricZimmerman/LECmd
+    in_house: false
+    transport: csv
+    artefact_class: lnk-jumplists
+    unread:
+      _LECmd_Output: Plaso's map reads the same shortcuts
+    types: {}
   Zeek:
     slug: zeek
-    version_range: ">=5.0"
+    developer: The Zeek Project
     url: https://zeek.org
+    version_range: ">=5.0"
     in_house: false
     transport: jsonl
+    maps:
+      zeek_conn:
+        files: [conn.json]
+        parser: conn.log
+        evidence: network capture (pcap / live traffic)
+      zeek_dns:
+        files: [dns.json]
+        parser: dns.log
+        evidence: network capture (pcap / live traffic)
+      zeek_x509:
+        files: [x509.json]
+        parser: x509.log
+        evidence: network capture (pcap / live traffic)
+      zeek_ssl:
+        files: [ssl.json]
+        parser: ssl.log
+        evidence: network capture (pcap / live traffic)
+      zeek_http:
+        files: [http.json]
+        parser: http.log
+        evidence: network capture (pcap / live traffic)
+      zeek_files:
+        files: [files.json]
+        parser: files.log
+        evidence: network capture (pcap / live traffic)
+      zeek_smtp:
+        files: [smtp.json]
+        parser: smtp.log
+        evidence: network capture (pcap / live traffic)
+    unread:
+      dhcp.json: a detail of a flow, and no CAR object of its own
+      ntp.json: a detail of a flow, and no CAR object of its own
+      snmp.json: a detail of a flow, and no CAR object of its own
+      ocsp.json: a detail of a flow, and no CAR object of its own
+      weird.json: a detail of a flow, and no CAR object of its own
+      pe.json: a detail of a flow, and no CAR object of its own
+      packet_filter.json: a detail of a flow, and no CAR object of its own
     types:
       ts: timestamp
       id.orig_p: int
@@ -84,65 +314,348 @@ tools:
       certificate.key_length: int
       certificate.not_valid_after: timestamp
       certificate.not_valid_before: timestamp
-  RECmd:
-    slug: recmd
-    version_range: ">=2.0"
-    url: https://github.com/EricZimmerman/RECmd
-    in_house: false
-    transport: csv
-    types: {}
-  JLECmd:
-    slug: jlecmd
-    version_range: ">=1.5"
-    url: https://github.com/EricZimmerman/JLECmd
-    in_house: false
-    transport: csv
-    types: {}
-  prefetch_dump:
-    slug: prefetch-dump
-    version_range: "==0.2.0"
+  # Get-Sybers/gowindowlicker, one binary with a sub-tool for each artefact. Its lines are those of v0.3.1.
+  goprefetch:
+    slug: goprefetch
+    developer: Get-Sybers
     url: https://github.com/Get-Sybers/gowindowlicker
+    version_range: "==0.3.1"
     in_house: true
     transport: jsonl
-    # gowindowlicker goprefetch `record` struct — one flat object per .pf
-    # (checkout at v0.2.0-7-gdbc6abd; the image pins v0.2.0)
+    maps:
+      prefetch_dump:
+        files: [PrefetchDump_Output, goprefetch.jsonl]
+        parser: Windows Prefetch (.pf)
+        evidence: disk image (Windows Prefetch)
     fields:
-    - {name: SourceFilename, type: string, at: "gowindowlicker prefetch/tool.go:52"}
-    - {name: SourceModified, type: timestamp, at: "gowindowlicker prefetch/tool.go:53"}
-    - {name: Executable, type: string, at: "gowindowlicker prefetch/tool.go:54"}
-    - {name: Path, type: string, at: "gowindowlicker prefetch/tool.go:55"}
-    - {name: Hash, type: string, at: "gowindowlicker prefetch/tool.go:56"}
-    - {name: Version, type: string, at: "gowindowlicker prefetch/tool.go:57"}
-    - {name: FileSize, type: int, at: "gowindowlicker prefetch/tool.go:58"}
-    - {name: RunCount, type: int, at: "gowindowlicker prefetch/tool.go:59"}
-    - {name: LastRun, type: timestamp, at: "gowindowlicker prefetch/tool.go:60"}
-    - {name: PreviousRuns, type: array, at: "gowindowlicker prefetch/tool.go:61"}
-    - {name: FilesAccessed, type: array, at: "gowindowlicker prefetch/tool.go:62"}
-  ese_dump:
-    slug: ese-dump
-    version_range: "==0.2.0"
+    - {name: SourceFilename, type: string, at: "gowindowlicker prefetch/tool.go:53"}
+    - {name: SourceModified, type: timestamp, at: "gowindowlicker prefetch/tool.go:54"}
+    - {name: Executable, type: string, at: "gowindowlicker prefetch/tool.go:55"}
+    - {name: Path, type: string, at: "gowindowlicker prefetch/tool.go:56"}
+    - {name: Hash, type: string, at: "gowindowlicker prefetch/tool.go:57"}
+    - {name: Version, type: string, at: "gowindowlicker prefetch/tool.go:58"}
+    - {name: FileSize, type: int, at: "gowindowlicker prefetch/tool.go:59"}
+    - {name: RunCount, type: int, at: "gowindowlicker prefetch/tool.go:60"}
+    - {name: LastRun, type: timestamp, at: "gowindowlicker prefetch/tool.go:61"}
+    - {name: PreviousRuns, type: array, at: "gowindowlicker prefetch/tool.go:62"}
+    - {name: FilesAccessed, type: array, at: "gowindowlicker prefetch/tool.go:63"}
+    - {name: Origin, type: object, at: "gowindowlicker origin/origin.go:53"}
+    - {name: Host, type: object, at: "gowindowlicker origin/origin.go:54"}
+  goese:
+    slug: goese
+    developer: Get-Sybers
     url: https://github.com/Get-Sybers/gowindowlicker
+    version_range: "==0.3.1"
     in_house: true
     transport: jsonl
-    # gowindowlicker goese: the per-table data row is deliberately
-    # schema-DYNAMIC (raw ESE columns merged verbatim, ese/tool.go:311) —
-    # only the injected keys are statically declared; the goese.jsonl index
-    # struct is fixed (tableIndexEntry, ese/tool.go:508).
-    fields:
-    - {name: SourceDb, type: string, at: "gowindowlicker ese/tool.go:304"}
-    - {name: Table, type: string, at: "gowindowlicker ese/tool.go:307"}
-    - {name: TableAlias, type: string, at: "gowindowlicker ese/tool.go:308"}
-    - {name: AppIdName, type: string, at: "gowindowlicker ese/tool.go:230"}
-    - {name: UserIdName, type: string, at: "gowindowlicker ese/tool.go:230"}
+    maps:
+      esedump_srum:
+        files: [NetworkDataUsage, ApplicationResourceUsage]
+        parser: SRUM (SRUDB.dat ESE database)
+        evidence: disk image (SRUDB.dat ESE database)
+    unread:
+      goese.jsonl: the index of the tables it wrote
     dynamic: the columns of the ESE table, as go-ese decoded them. They differ from table to table
+    fields:
+    - {name: SourceDb, type: string, at: "gowindowlicker ese/tool.go:306"}
+    - {name: Table, type: string, at: "gowindowlicker ese/tool.go:308"}
+    - {name: TableAlias, type: string, at: "gowindowlicker ese/tool.go:310"}
+    - {name: AppIdName, type: string, at: "gowindowlicker ese/tool.go:225"}
+    - {name: UserIdName, type: string, at: "gowindowlicker ese/tool.go:225"}
+    - {name: Origin, type: object, at: "gowindowlicker ese/tool.go:325"}
+    - {name: Host, type: object, at: "gowindowlicker ese/tool.go:328"}
+  gorb:
+    slug: gorb
+    developer: Get-Sybers
+    url: https://github.com/Get-Sybers/gowindowlicker
+    version_range: "==0.3.1"
+    in_house: true
+    transport: jsonl
+    maps:
+      gorb:
+        files: [gorb.jsonl]
+        parser: Recycle Bin $I records
+        evidence: disk image ($Recycle.Bin)
+    fields:
+    - {name: SourceName, type: string, at: "gowindowlicker rb/tool.go:65"}
+    - {name: FileType, type: string, at: "gowindowlicker rb/tool.go:66"}
+    - {name: FileName, type: string, at: "gowindowlicker rb/tool.go:67"}
+    - {name: FileSize, type: int, at: "gowindowlicker rb/tool.go:68"}
+    - {name: DeletedOn, type: timestamp, at: "gowindowlicker rb/tool.go:69"}
+    - {name: Origin, type: object, at: "gowindowlicker origin/origin.go:53"}
+    - {name: Host, type: object, at: "gowindowlicker origin/origin.go:54"}
+  goamcache:
+    slug: goamcache
+    developer: Get-Sybers
+    url: https://github.com/Get-Sybers/gowindowlicker
+    version_range: "==0.3.1"
+    in_house: true
+    transport: jsonl
+    maps:
+      goamcache:
+        files: [goamcache.jsonl]
+        parser: Amcache.hve (InventoryApplicationFile)
+        evidence: disk image (Amcache.hve)
+    fields:
+    - {name: FileKeyLastWriteTimestamp, type: timestamp, at: "gowindowlicker amcache/tool.go:55"}
+    - {name: ProgramId, type: string, at: "gowindowlicker amcache/tool.go:56"}
+    - {name: SHA1, type: string, at: "gowindowlicker amcache/tool.go:57"}
+    - {name: FullPath, type: string, at: "gowindowlicker amcache/tool.go:58"}
+    - {name: Name, type: string, at: "gowindowlicker amcache/tool.go:59"}
+    - {name: FileExtension, type: string, at: "gowindowlicker amcache/tool.go:60"}
+    - {name: Publisher, type: string, at: "gowindowlicker amcache/tool.go:61"}
+    - {name: ProductName, type: string, at: "gowindowlicker amcache/tool.go:62"}
+    - {name: Version, type: string, at: "gowindowlicker amcache/tool.go:63"}
+    - {name: ProductVersion, type: string, at: "gowindowlicker amcache/tool.go:64"}
+    - {name: BinFileVersion, type: string, at: "gowindowlicker amcache/tool.go:65"}
+    - {name: BinaryType, type: string, at: "gowindowlicker amcache/tool.go:66"}
+    - {name: LinkDate, type: string, at: "gowindowlicker amcache/tool.go:67"}
+    - {name: Size, type: int, at: "gowindowlicker amcache/tool.go:68"}
+    - {name: Origin, type: object, at: "gowindowlicker origin/origin.go:53"}
+    - {name: Host, type: object, at: "gowindowlicker origin/origin.go:54"}
+  goappcompat:
+    slug: goappcompat
+    developer: Get-Sybers
+    url: https://github.com/Get-Sybers/gowindowlicker
+    version_range: "==0.3.1"
+    in_house: true
+    transport: jsonl
+    maps:
+      goappcompat:
+        files: [goappcompat.jsonl]
+        parser: ShimCache (AppCompatCache value)
+        evidence: disk image (SYSTEM registry hive)
+    fields:
+    - {name: ControlSet, type: int, at: "gowindowlicker appcompat/tool.go:62"}
+    - {name: CacheEntryPosition, type: int, at: "gowindowlicker appcompat/tool.go:63"}
+    - {name: Path, type: string, at: "gowindowlicker appcompat/tool.go:64"}
+    - {name: LastModifiedTimeUTC, type: timestamp, at: "gowindowlicker appcompat/tool.go:65"}
+    - {name: SourceFile, type: string, at: "gowindowlicker appcompat/tool.go:66"}
+    - {name: Origin, type: object, at: "gowindowlicker origin/origin.go:53"}
+    - {name: Host, type: object, at: "gowindowlicker origin/origin.go:54"}
+  gole:
+    slug: gole
+    developer: Get-Sybers
+    url: https://github.com/Get-Sybers/gowindowlicker
+    version_range: "==0.3.1"
+    in_house: true
+    transport: jsonl
+    maps:
+      gole_create:
+        files: [gole.jsonl]
+        parser: Shell Link (.lnk) target creation time
+        evidence: disk image (LNK shortcut files)
+      gole_modify:
+        files: [gole.jsonl]
+        parser: Shell Link (.lnk) target modification time
+        evidence: disk image (LNK shortcut files)
+      gole_read:
+        files: [gole.jsonl]
+        parser: Shell Link (.lnk) target access time
+        evidence: disk image (LNK shortcut files)
+    fields:
+    - {name: SourceFile, type: string, at: "gowindowlicker le/tool.go:56"}
+    - {name: SourceModified, type: timestamp, at: "gowindowlicker le/tool.go:62"}
+    - {name: SourceAccessed, type: timestamp, at: "gowindowlicker le/tool.go:63"}
+    - {name: TargetCreated, type: timestamp, at: "gowindowlicker le/tool.go:64"}
+    - {name: TargetModified, type: timestamp, at: "gowindowlicker le/tool.go:65"}
+    - {name: TargetAccessed, type: timestamp, at: "gowindowlicker le/tool.go:66"}
+    - {name: FileSize, type: int, at: "gowindowlicker le/tool.go:67"}
+    - {name: Name, type: string, at: "gowindowlicker le/tool.go:68"}
+    - {name: RelativePath, type: string, at: "gowindowlicker le/tool.go:69"}
+    - {name: WorkingDirectory, type: string, at: "gowindowlicker le/tool.go:70"}
+    - {name: Arguments, type: string, at: "gowindowlicker le/tool.go:71"}
+    - {name: IconLocation, type: string, at: "gowindowlicker le/tool.go:72"}
+    - {name: LocalPath, type: string, at: "gowindowlicker le/tool.go:73"}
+    - {name: CommonPath, type: string, at: "gowindowlicker le/tool.go:74"}
+    - {name: TargetIDAbsolutePath, type: string, at: "gowindowlicker le/tool.go:75"}
+    - {name: HeaderFlags, type: string, at: "gowindowlicker le/tool.go:76"}
+    - {name: FileAttributes, type: string, at: "gowindowlicker le/tool.go:77"}
+    - {name: Origin, type: object, at: "gowindowlicker origin/origin.go:53"}
+    - {name: Host, type: object, at: "gowindowlicker origin/origin.go:54"}
+  goevtx:
+    slug: goevtx
+    developer: Get-Sybers
+    url: https://github.com/Get-Sybers/gowindowlicker
+    version_range: "==0.3.1"
+    in_house: true
+    transport: jsonl
+    stands_in_for:
+      tool: EvtxECmd
+      files: [goevtx.jsonl]
+    fields:
+    - {name: EventId, type: int, at: "gowindowlicker evtx/tool.go:59"}
+    - {name: Level, type: int, at: "gowindowlicker evtx/tool.go:60"}
+    - {name: Provider, type: string, at: "gowindowlicker evtx/tool.go:61"}
+    - {name: Channel, type: string, at: "gowindowlicker evtx/tool.go:62"}
+    - {name: Computer, type: string, at: "gowindowlicker evtx/tool.go:63"}
+    - {name: EventRecordId, type: int, at: "gowindowlicker evtx/tool.go:64"}
+    - {name: TimeCreated, type: timestamp, at: "gowindowlicker evtx/tool.go:65"}
+    - {name: UserId, type: string, at: "gowindowlicker evtx/tool.go:66"}
+    - {name: MapDescription, type: string, at: "gowindowlicker evtx/tool.go:67"}
+    - {name: SourceFile, type: string, at: "gowindowlicker evtx/tool.go:68"}
+    - {name: Payload, type: string, at: "gowindowlicker evtx/tool.go:69"}
+    - {name: Origin, type: object, at: "gowindowlicker origin/origin.go:53"}
+    - {name: Host, type: object, at: "gowindowlicker origin/origin.go:54"}
+  gore:
+    slug: gore
+    developer: Get-Sybers
+    url: https://github.com/Get-Sybers/gowindowlicker
+    version_range: "==0.3.1"
+    in_house: true
+    transport: jsonl
+    stands_in_for:
+      tool: RECmd
+      files: [gore.jsonl]
+    fields:
+    - {name: HivePath, type: string, at: "gowindowlicker re/tool.go:72"}
+    - {name: HiveType, type: string, at: "gowindowlicker re/tool.go:73"}
+    - {name: Category, type: string, at: "gowindowlicker re/tool.go:74"}
+    - {name: Description, type: string, at: "gowindowlicker re/tool.go:75"}
+    - {name: Comment, type: string, at: "gowindowlicker re/tool.go:76"}
+    - {name: KeyPath, type: string, at: "gowindowlicker re/tool.go:77"}
+    - {name: ValueName, type: string, at: "gowindowlicker re/tool.go:78"}
+    - {name: ValueType, type: string, at: "gowindowlicker re/tool.go:79"}
+    - {name: ValueData, type: string, at: "gowindowlicker re/tool.go:80"}
+    - {name: LastWriteTimestamp, type: timestamp, at: "gowindowlicker re/tool.go:81"}
+    - {name: Recursive, type: bool, at: "gowindowlicker re/tool.go:82"}
+    - {name: Deleted, type: bool, at: "gowindowlicker re/tool.go:83"}
+    - {name: Origin, type: object, at: "gowindowlicker origin/origin.go:53"}
+    - {name: Host, type: object, at: "gowindowlicker origin/origin.go:54"}
+  gojle:
+    slug: gojle
+    developer: Get-Sybers
+    url: https://github.com/Get-Sybers/gowindowlicker
+    version_range: "==0.3.1"
+    in_house: true
+    transport: jsonl
+    stands_in_for:
+      tool: JLECmd
+      files: [gojle.jsonl]
+    fields:
+    - {name: AppId.AppId, known_as: AppId, type: string, at: "gowindowlicker jle/tool.go:77"}
+    - {name: AppId.Description, known_as: AppDescription, type: string, at: "gowindowlicker jle/tool.go:78"}
+    - {name: SourceFile, type: string, at: "gowindowlicker jle/tool.go:83"}
+    - {name: DestListEntries.Path, known_as: Path, type: string, at: "gowindowlicker jle/tool.go:64"}
+    - {name: DestListEntries.EntryNumber, known_as: EntryNumber, type: int, at: "gowindowlicker jle/tool.go:65"}
+    - {name: DestListEntries.CreatedOn, known_as: CreatedOn, type: timestamp, at: "gowindowlicker jle/tool.go:66"}
+    - {name: DestListEntries.LastModified, known_as: LastModified, type: timestamp, at: "gowindowlicker jle/tool.go:67"}
+    - {name: DestListEntries.Hostname, known_as: Hostname, type: string, at: "gowindowlicker jle/tool.go:68"}
+    - {name: DestListEntries.InteractionCount, known_as: InteractionCount, type: float, at: "gowindowlicker jle/tool.go:69"}
+    - {name: DestListEntries.MRUPosition, known_as: MRUPosition, type: int, at: "gowindowlicker jle/tool.go:70"}
+    - {name: DestListEntries.Pinned, known_as: Pinned, type: bool, at: "gowindowlicker jle/tool.go:71"}
+    - {name: DestListEntries.MacAddress, known_as: MacAddress, type: string, at: "gowindowlicker jle/tool.go:72"}
+    - {name: DestListEntries.VolumeDroid, known_as: VolumeDroid, type: string, at: "gowindowlicker jle/tool.go:73"}
+    - {name: Origin, type: object, at: "gowindowlicker origin/origin.go:53"}
+    - {name: Host, type: object, at: "gowindowlicker origin/origin.go:54"}
+  gomft:
+    slug: gomft
+    developer: Get-Sybers
+    url: https://github.com/Get-Sybers/gowindowlicker
+    version_range: "==0.3.1"
+    in_house: true
+    transport: jsonl
+    artefact_class: mft
+    unread:
+      gomft.jsonl: an entry of a raw $MFT has no map yet
+    fields:
+    - {name: EntryNumber, type: int, at: "gowindowlicker mft/tool.go:63"}
+    - {name: SequenceNumber, type: int, at: "gowindowlicker mft/tool.go:64"}
+    - {name: InUse, type: bool, at: "gowindowlicker mft/tool.go:65"}
+    - {name: ParentEntryNumber, type: int, at: "gowindowlicker mft/tool.go:66"}
+    - {name: ParentSequenceNumber, type: int, at: "gowindowlicker mft/tool.go:67"}
+    - {name: ParentPath, type: string, at: "gowindowlicker mft/tool.go:68"}
+    - {name: FileName, type: string, at: "gowindowlicker mft/tool.go:69"}
+    - {name: Extension, type: string, at: "gowindowlicker mft/tool.go:70"}
+    - {name: FileSize, type: int, at: "gowindowlicker mft/tool.go:71"}
+    - {name: ReferenceCount, type: int, at: "gowindowlicker mft/tool.go:72"}
+    - {name: IsDirectory, type: bool, at: "gowindowlicker mft/tool.go:73"}
+    - {name: HasAds, type: bool, at: "gowindowlicker mft/tool.go:74"}
+    - {name: NameType, type: string, at: "gowindowlicker mft/tool.go:75"}
+    - {name: SiFlags, type: string, at: "gowindowlicker mft/tool.go:76"}
+    - {name: SI<FN, type: bool, at: "gowindowlicker mft/tool.go:77"}
+    - {name: uSecZeros, type: bool, at: "gowindowlicker mft/tool.go:78"}
+    - {name: LogfileSequenceNumber, type: int, at: "gowindowlicker mft/tool.go:79"}
+    - {name: Created0x10, type: timestamp, at: "gowindowlicker mft/tool.go:80"}
+    - {name: Created0x30, type: timestamp, at: "gowindowlicker mft/tool.go:81"}
+    - {name: LastModified0x10, type: timestamp, at: "gowindowlicker mft/tool.go:82"}
+    - {name: LastModified0x30, type: timestamp, at: "gowindowlicker mft/tool.go:83"}
+    - {name: LastRecordChange0x10, type: timestamp, at: "gowindowlicker mft/tool.go:84"}
+    - {name: LastRecordChange0x30, type: timestamp, at: "gowindowlicker mft/tool.go:85"}
+    - {name: LastAccess0x10, type: timestamp, at: "gowindowlicker mft/tool.go:86"}
+    - {name: LastAccess0x30, type: timestamp, at: "gowindowlicker mft/tool.go:87"}
+    - {name: Origin, type: object, at: "gowindowlicker origin/origin.go:53"}
+    - {name: Host, type: object, at: "gowindowlicker origin/origin.go:54"}
+  gosbe:
+    slug: gosbe
+    developer: Get-Sybers
+    url: https://github.com/Get-Sybers/gowindowlicker
+    version_range: "==0.3.1"
+    in_house: true
+    transport: jsonl
+    artefact_class: shellbags
+    unread:
+      gosbe.jsonl: a shellbag has no map yet
+    fields:
+    - {name: HivePath, type: string, at: "gowindowlicker sbe/tool.go:50"}
+    - {name: BagPath, type: string, at: "gowindowlicker sbe/tool.go:51"}
+    - {name: Slot, type: int, at: "gowindowlicker sbe/tool.go:52"}
+    - {name: NodeSlot, type: int, at: "gowindowlicker sbe/tool.go:53"}
+    - {name: MRUPosition, type: int, at: "gowindowlicker sbe/tool.go:54"}
+    - {name: ShellType, type: string, at: "gowindowlicker sbe/tool.go:55"}
+    - {name: Value, type: string, at: "gowindowlicker sbe/tool.go:56"}
+    - {name: AbsolutePath, type: string, at: "gowindowlicker sbe/tool.go:57"}
+    - {name: LastWriteTime, type: timestamp, at: "gowindowlicker sbe/tool.go:58"}
+    - {name: Origin, type: object, at: "gowindowlicker origin/origin.go:53"}
+    - {name: Host, type: object, at: "gowindowlicker origin/origin.go:54"}
+  gowxt:
+    slug: gowxt
+    developer: Get-Sybers
+    url: https://github.com/Get-Sybers/gowindowlicker
+    version_range: "==0.3.1"
+    in_house: true
+    transport: jsonl
+    artefact_class: activities-timeline
+    unread:
+      gowxt.jsonl: an activity of the Timeline has no map yet
+    fields:
+    - {name: SourceFile, type: string, at: "gowindowlicker wxt/tool.go:54"}
+    - {name: Id, type: string, at: "gowindowlicker wxt/tool.go:55"}
+    - {name: Executable, type: string, at: "gowindowlicker wxt/tool.go:56"}
+    - {name: DisplayText, type: string, at: "gowindowlicker wxt/tool.go:57"}
+    - {name: ContentInfo, type: string, at: "gowindowlicker wxt/tool.go:58"}
+    - {name: ActivityType, type: int, at: "gowindowlicker wxt/tool.go:59"}
+    - {name: StartTime, type: timestamp, at: "gowindowlicker wxt/tool.go:60"}
+    - {name: EndTime, type: timestamp, at: "gowindowlicker wxt/tool.go:61"}
+    - {name: Duration, type: string, at: "gowindowlicker wxt/tool.go:62"}
+    - {name: LastModifiedTime, type: timestamp, at: "gowindowlicker wxt/tool.go:63"}
+    - {name: ExpirationTime, type: timestamp, at: "gowindowlicker wxt/tool.go:64"}
+    - {name: IsLocalOnly, type: int, at: "gowindowlicker wxt/tool.go:65"}
+    - {name: PlatformDeviceId, type: string, at: "gowindowlicker wxt/tool.go:66"}
+    - {name: PackageIdHash, type: string, at: "gowindowlicker wxt/tool.go:67"}
+    - {name: ETag, type: int, at: "gowindowlicker wxt/tool.go:68"}
+    - {name: Payload, type: string, at: "gowindowlicker wxt/tool.go:69"}
+    - {name: ClipboardPayload, type: string, at: "gowindowlicker wxt/tool.go:70"}
+    - {name: Origin, type: object, at: "gowindowlicker origin/origin.go:53"}
+    - {name: Host, type: object, at: "gowindowlicker origin/origin.go:54"}
   anamnesis (MemProcFS):
     slug: anamnesis
-    version_range: "==2.0.0"
+    developer: Get-Sybers
     url: https://github.com/Get-Sybers/Anamnesis
+    version_range: "==2.0.0"
     in_house: true
     transport: json
-    no_class: it reads memory, and no class is of that domain. Byakugan takes the rows of its
-      car.db as they are (go/anamnesis), without a map
+    finished:
+      source: memory
+      files: [car.db]
+      parser: memory image (car.db)
+      evidence: memory image
+      identity: [memory_proc_offset]
+      description: >-
+        anamnesis normalises a memory image directly into finished MITRE CAR (its own car.db); the
+        pipeline passes those events through 1:1 (no re-mapping here). Object/action/field coverage is
+        defined by anamnesis, not by this repo's maps, so it is not enumerated here.
+    no_class: it reads memory, and no class is of that domain
     # the CAR-event interchange record byakugan actually reads: the header of
     # a car.db (SSOT/model/car/car_db.yaml; tests/test_schema.py holds this
     # list to it), with where anamnesis sets each column
@@ -162,6 +675,7 @@ tools:
     - {name: native, type: object, at: "anamnesis internal/store/store.go:134"}
   godaemonhunter:
     slug: godaemonhunter
+    developer: Get-Sybers
     version_range: "==0.2.0"
     url: https://github.com/Get-Sybers/godaemonhunter
     in_house: true
@@ -195,6 +709,7 @@ tools:
     - {name: Truncated, type: bool, at: "godaemonhunter journal/tool.go:73"}
   gopinfo:
     slug: gopinfo
+    developer: Get-Sybers
     version_range: "==0.2.0"
     url: https://github.com/Get-Sybers/gopinfo
     in_house: true
@@ -224,57 +739,3 @@ tools:
     - {name: Host.MachineID, type: string, at: "gopinfo record/record.go:64"}
     - {name: Host.OS, type: string, at: "gopinfo record/record.go:65"}
     - {name: Host.Timezone, type: string, at: "gopinfo record/record.go:66"}
-  gowindowlicker_evtx:
-    slug: goevtx
-    version_range: "==0.2.0"
-    url: https://github.com/Get-Sybers/gowindowlicker
-    in_house: true
-    transport: jsonl
-    artefact_class: evtx
-    alternate_for: EvtxECmd     # same record shape; no ir lane routes it yet
-    fields:
-    - {name: EventId, type: int, at: "gowindowlicker evtx/tool.go:58"}
-    - {name: Level, type: int, at: "gowindowlicker evtx/tool.go:59"}
-    - {name: Provider, type: string, at: "gowindowlicker evtx/tool.go:60"}
-    - {name: Channel, type: string, at: "gowindowlicker evtx/tool.go:61"}
-    - {name: Computer, type: string, at: "gowindowlicker evtx/tool.go:62"}
-    - {name: EventRecordId, type: int, at: "gowindowlicker evtx/tool.go:63"}
-    - {name: TimeCreated, type: timestamp, at: "gowindowlicker evtx/tool.go:64"}
-    - {name: UserId, type: string, at: "gowindowlicker evtx/tool.go:65"}
-    - {name: MapDescription, type: string, at: "gowindowlicker evtx/tool.go:66"}
-    - {name: SourceFile, type: string, at: "gowindowlicker evtx/tool.go:67"}
-    - {name: Payload, type: string, at: "gowindowlicker evtx/tool.go:68"}
-  gowindowlicker_mft:
-    slug: gomft
-    version_range: "==0.2.0"
-    url: https://github.com/Get-Sybers/gowindowlicker
-    in_house: true
-    transport: jsonl
-    artefact_class: mft
-    alternate_for: log2timeline / Plaso    # no ir lane routes it yet
-    fields:
-    - {name: EntryNumber, type: int, at: "gowindowlicker mft/tool.go:62"}
-    - {name: SequenceNumber, type: int, at: "gowindowlicker mft/tool.go:63"}
-    - {name: InUse, type: bool, at: "gowindowlicker mft/tool.go:64"}
-    - {name: ParentEntryNumber, type: int, at: "gowindowlicker mft/tool.go:65"}
-    - {name: ParentSequenceNumber, type: int, at: "gowindowlicker mft/tool.go:66"}
-    - {name: ParentPath, type: string, at: "gowindowlicker mft/tool.go:67"}
-    - {name: FileName, type: string, at: "gowindowlicker mft/tool.go:68"}
-    - {name: Extension, type: string, at: "gowindowlicker mft/tool.go:69"}
-    - {name: FileSize, type: int, at: "gowindowlicker mft/tool.go:70"}
-    - {name: ReferenceCount, type: int, at: "gowindowlicker mft/tool.go:71"}
-    - {name: IsDirectory, type: bool, at: "gowindowlicker mft/tool.go:72"}
-    - {name: HasAds, type: bool, at: "gowindowlicker mft/tool.go:73"}
-    - {name: NameType, type: string, at: "gowindowlicker mft/tool.go:74"}
-    - {name: SiFlags, type: string, at: "gowindowlicker mft/tool.go:75"}
-    - {name: 'SI<FN', type: bool, at: "gowindowlicker mft/tool.go:76"}
-    - {name: uSecZeros, type: bool, at: "gowindowlicker mft/tool.go:77"}
-    - {name: LogfileSequenceNumber, type: int, at: "gowindowlicker mft/tool.go:78"}
-    - {name: Created0x10, type: timestamp, at: "gowindowlicker mft/tool.go:79"}
-    - {name: Created0x30, type: timestamp, at: "gowindowlicker mft/tool.go:80"}
-    - {name: LastModified0x10, type: timestamp, at: "gowindowlicker mft/tool.go:81"}
-    - {name: LastModified0x30, type: timestamp, at: "gowindowlicker mft/tool.go:82"}
-    - {name: LastRecordChange0x10, type: timestamp, at: "gowindowlicker mft/tool.go:83"}
-    - {name: LastRecordChange0x30, type: timestamp, at: "gowindowlicker mft/tool.go:84"}
-    - {name: LastAccess0x10, type: timestamp, at: "gowindowlicker mft/tool.go:85"}
-    - {name: LastAccess0x30, type: timestamp, at: "gowindowlicker mft/tool.go:86"}

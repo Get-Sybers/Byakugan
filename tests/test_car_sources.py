@@ -14,12 +14,6 @@ from engine import carmodel
 
 
 
-def test_registry_is_consistent_with_maps_and_routing():
-    # every map has a derivation, every derivation is a real map, every source
-    # is reachable from the routing table
-    assert sources_model.verify_registry() == []
-
-
 def test_every_map_has_a_source_doc():
     for key in mappings.MAPPINGS:
         assert key in sources_model.DERIVATIONS, f"{key} missing provenance"
@@ -65,14 +59,26 @@ def test_end_to_end_provenance_present():
         assert doc["input_pattern"], f"{source_id}: no input pattern"
 
 
-def test_evtx_family_records_both_derivations():
-    # EvtxECmd is primary; the Plaso winevt adapter is the alternate route, and
-    # both input patterns must be present for traceability
+def test_a_source_names_every_parser_its_rows_can_be_from():
+    # EvtxECmd's maps also read goevtx, whose record is the same, and Plaso's
+    # event-log tables, by way of an adapter: each with its input pattern
     doc = sources_model.build_source_doc("evtx_sysmon")
     assert doc["extractor"]["tool"] == "EvtxECmd"
-    assert any("winevt" in a.lower() for a in doc["extractor"]["alternates"])
-    assert "_EvtxECmd_Output" in doc["input_pattern"]
-    assert any(p in (".L2tWinevt", ".L2tWinevtx") for p in doc["input_pattern"])
+    assert doc["extractor"]["alternates"] == [
+        "log2timeline / Plaso winevt/winevtx parser (via the l2t_winevt adapter)", "goevtx"]
+    assert doc["input_pattern"] == [".L2tWinevt", ".L2tWinevtx", "_EvtxECmd_Output", "goevtx.jsonl"]
+    assert sources_model.build_source_doc("recmd_batch")["extractor"]["alternates"] == ["gore"]
+    assert sources_model.build_source_doc("jlecmd_dest")["extractor"]["alternates"] == ["gojle"]
+    assert "alternates" not in sources_model.build_source_doc("gorb")["extractor"]
+
+
+def test_a_source_has_its_parser_from_the_list():
+    # one home for each parser (SSOT/model/schema/profiles.yml)
+    doc = sources_model.build_source_doc("prefetch_dump")
+    assert (doc["extractor"]["tool"], doc["sensor_url"]) == ("goprefetch", "https://github.com/Get-Sybers/gowindowlicker")
+    assert doc["derived_from"] == "disk image (Windows Prefetch)" and doc["sensor_developer"] == "Get-Sybers"
+    memory = sources_model.build_passthrough_doc("memory")
+    assert memory["extractor"]["tool"] == "anamnesis (MemProcFS)" and memory["input_pattern"] == ["car.db"]
 
 
 def test_action_resolver_covers_marker_shapes():

@@ -95,6 +95,8 @@ func writeTree(t *testing.T, root string, entries pyjson.Value) {
 	}
 }
 
+// The vectors are what the Python pipeline answered, but for the four names with
+// .L2tUtmpx in them: it took those for .L2tUtmp, which came first in its table.
 func TestRouteVectors(t *testing.T) {
 	for _, c := range cases(t, "routes", 300) {
 		got, err := Route(text(c, "path"))
@@ -102,7 +104,7 @@ func TestRouteVectors(t *testing.T) {
 			t.Fatal(err)
 		}
 		if want := dumps(t, get(c, "artefacts")); dumps(t, values(got)) != want {
-			t.Errorf("Route(%q) = %v, the Python pipeline routes it to %s", text(c, "path"), got, want)
+			t.Errorf("Route(%q) = %v, want %s", text(c, "path"), got, want)
 		}
 	}
 	maps, err := EvtxMaps()

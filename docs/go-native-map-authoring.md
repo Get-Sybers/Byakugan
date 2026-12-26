@@ -9,9 +9,11 @@ this page records where the *authoring* side stands.
 ## Done
 
 - **Authoring is Go.** The map tables live in `go/internal/authoring/maps_<family>.go`,
-  the predicates in `go/internal/predicates/predicates_<family>.go`, the static
-  sections (marker kinds, routes, evtx_maps, adapters) in
-  `go/internal/authoring/ir_sections.go`. `byakugan-parse gen-ir`
+  the predicates in `go/internal/predicates/predicates_<family>.go`, the marker
+  kinds and the adapters in `go/internal/authoring/ir_sections.go`. Which maps read
+  a file is data, in the list of parsers (`SSOT/model/schema/profiles.yml`), and so
+  is what identifies a row (`SSOT/model/spindle/spindle.yml`); the schema's build
+  gives the authoring package both as JSON. `byakugan-parse gen-ir`
   serialises them to the embedded `go/internal/ir/ir.json`; `gen-ir --check`
   and `ir-check` gate drift and completeness in CI.
 - **Python reads the IR.** `SSOT/utils/generator/mappings/` is `_from_ir.py`
@@ -36,7 +38,7 @@ this page records where the *authoring* side stands.
 
 | what | where | status |
 | --- | --- | --- |
-| the source manifests | `SSOT/utils/generator/sources_model.py` (`DERIVATIONS` — tool / parser / URL provenance; `gen_sources.py` exports what it builds) | provenance the IR does not carry. Nothing is committed: every build writes its own `sources.yaml`. |
+| the source manifests | `SSOT/utils/generator/sources_model.py`, from the maps and the list of parsers (`gen_sources.py` exports what it builds) | provenance the IR does not carry. Nothing is committed: every build writes its own `sources.yaml`. |
 | the marker DSL constructors + value normalisers | `go/internal/normalize` | the introspection substrate for `sources_model`, `spindle` and `sigma`; the resolver that runs the markers is `go/internal/markers`. |
 | the generators and gates of the model | `SSOT/utils/generator/`; `SSOT/utils/stix_validator/` | Python owns the schema side by decision (the Go engine stays stdlib-only). |
 

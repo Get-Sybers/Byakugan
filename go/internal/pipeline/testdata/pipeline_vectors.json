@@ -1685,25 +1685,25 @@
   {
    "path": ".L2tUtmpx",
    "artefacts": [
-    "l2t_utmp"
+    "l2t_utmpx"
    ]
   },
   {
    "path": "HOST_.L2tUtmpx",
    "artefacts": [
-    "l2t_utmp"
+    "l2t_utmpx"
    ]
   },
   {
    "path": "/data/processed/x/.L2tUtmpx",
    "artefacts": [
-    "l2t_utmp"
+    "l2t_utmpx"
    ]
   },
   {
    "path": ".L2tUtmpx.bak",
    "artefacts": [
-    "l2t_utmp"
+    "l2t_utmpx"
    ]
   },
   {
