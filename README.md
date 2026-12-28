@@ -226,8 +226,10 @@ Setup (submodules + dev install), commands, code style, and the branch/release
 flow are in [CONTRIBUTING.md](CONTRIBUTING.md). `make check` proves a checkout:
 every drift gate, the Go gate and the test suite; `make` lists the targets.
 
-Dependencies are traced in three files, each carrying its own upgrade path:
+Dependencies are traced in four files, each carrying its own upgrade path:
 [`requirements.txt`](requirements.txt) (runtime — the same list as
 `pyproject.toml`, held to it by a test), [`requirements-dev.txt`](requirements-dev.txt)
-(the exact test/lint versions the repo is proven against) and
+(the exact test/lint versions the repo is proven against),
+[`requirements-lock.txt`](requirements-lock.txt) (both of them with every package
+that comes along and its checksums, which is what CI installs) and
 [`go/go.mod`](go/go.mod) for the parse engine, which is stdlib-only.

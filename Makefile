@@ -9,15 +9,20 @@ LINKML_LINT := $(PYTHON) -m linkml.linter.cli --config .github/linkmllint.yaml
 GO_MODULES := go go/l1physical go/anamnesis
 
 .DEFAULT_GOAL := help
-.PHONY: help setup build regen drift golden test test-py test-go conform lint docs-lint check ci clean
+.PHONY: help setup deps build regen drift golden test test-py test-go conform lint docs-lint check ci clean
 
 help: ## list the targets
 	@awk -F':.*## ' '/^[a-z-]+:.*## /{printf "  %-10s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 setup: ## the CAR submodule, the dev install and the parse engine
 	git submodule update --init SSOT/model/sources/car
-	$(PYTHON) -m pip install -e '.[dev]'
+	$(MAKE) deps
 	$(MAKE) build
+
+deps: ## the Python packages, each held to its checksums, and this package itself
+	$(PYTHON) -m pip install --require-hashes -r requirements-build.txt
+	$(PYTHON) -m pip install --require-hashes --no-build-isolation -r requirements-lock.txt
+	$(PYTHON) -m pip install --no-deps --no-build-isolation -e .
 
 build: ## the Go engine and its two SQLite readers (go/bin/)
 	$(MAKE) -C go build

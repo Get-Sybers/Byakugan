@@ -1,0 +1,6 @@
+# What CI and `make deps` install. requirements-lock.txt is compiled from this
+# file, with the command at its top, and holds every package that comes along,
+# each at one version and with its checksums. pip takes nothing else.
+# Compile it again after a change to a requirements file.
+-r requirements-dev.txt
+-c requirements-build.txt
