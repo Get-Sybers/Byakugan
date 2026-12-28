@@ -10,7 +10,9 @@ hold them to each other:
   dropping or re-ranging a dependency in one file only fails here;
 * the DEV set must hold the same packages as the `dev` extra, with every exact
   pin satisfying the floor the extra declares (the extra stays loose for
-  contributors; the requirements file is the reproducible pin).
+  contributors; the requirements file is the reproducible pin);
+* `requirements-lock.txt`, which CI installs, must hold every pin of the DEV set
+  and every RUNTIME package, and each entry of it a checksum.
 
 The Go side has no equivalent test: `go/go.mod` IS the Go requirements file and
 it is stdlib-only (no `require` block, no go.sum) — `make -C go build` on a
@@ -105,6 +107,24 @@ def test_dev_requirements_include_the_runtime_file():
         body = fh.read()
     assert re.search(r"^-r\s+requirements\.txt\s*$", body, re.M), (
         "requirements-dev.txt must include `-r requirements.txt`")
+
+
+def test_lock_holds_every_pin_with_its_checksums():
+    """requirements-lock.txt is what CI installs: compiled from the lists above."""
+    with open(os.path.join(REPO, "requirements-lock.txt"), encoding="utf-8") as fh:
+        entries = re.sub(r"\\\n", " ", fh.read()).splitlines()
+    locked = {}
+    for entry in entries:
+        found = re.match(r"([A-Za-z0-9][A-Za-z0-9._-]*)==([^ ;]+)", entry)
+        if found:
+            locked[_canon(found.group(1))] = found.group(2)
+            assert "--hash=sha256:" in entry, f"{found.group(1)}: no checksum"
+    for name, spec in _requirements("requirements-dev.txt").items():
+        assert locked.get(name) == spec.removeprefix("=="), (
+            f"requirements-lock.txt has {name} {locked.get(name)}, and requirements-dev.txt "
+            f"pins {spec}: compile it again with the command at its top")
+    missing = set(_requirements("requirements.txt")) - set(locked)
+    assert not missing, f"requirements-lock.txt lacks {sorted(missing)}"
 
 
 def test_go_module_is_stdlib_only():

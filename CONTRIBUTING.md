@@ -111,13 +111,15 @@ by hand to it is found.
 
 ## Dependencies
 
-Every module Byakugan depends on is declared in one of three traced files, so an
+Every module Byakugan depends on is declared in one of five traced files, so an
 upgrade is a diff in a known place rather than an archaeology exercise:
 
 | file | what | upgrade |
 | --- | --- | --- |
 | [`requirements.txt`](requirements.txt) | runtime (`pyyaml` + `jsonschema` — everything else is the stdlib) | edit the range here **and** in `pyproject.toml` `[project] dependencies`, then `pip install -r requirements.txt` |
 | [`requirements-dev.txt`](requirements-dev.txt) | the exact `pytest` / `yamale` / `yamllint` versions this repo is proven against (`pyproject`'s `dev` extra keeps the loose floors) | bump the pin, then `pip install -r requirements-dev.txt` |
+| [`requirements-lock.txt`](requirements-lock.txt) | what CI and `make deps` install: both lists above and every package that comes along, each with its checksums | run the command at its top after a change to one of them |
+| [`requirements-build.txt`](requirements-build.txt) | the setuptools that builds what has no wheel, so that pip fetches nothing for a build | run the command at its top |
 | [`go/go.mod`](go/go.mod) | the parse engine — **stdlib-only**, no `require` block and no `go.sum` | bump the `go` directive (CI reads it), then `make -C go build test` |
 
 After ANY dependency change, re-prove the repo:
@@ -128,7 +130,8 @@ make check
 
 `tests/test_requirements_sync.py` keeps the files honest: it fails if
 `requirements.txt` and `pyproject.toml` disagree on a package or a range, if the
-dev pins drift from the `dev` extra or fall below its floors, or if the Go module
+dev pins drift from the `dev` extra or fall below its floors, if
+`requirements-lock.txt` is behind one of them, or if the Go module
 ever gains a third-party dependency.
 
 ## Everyday commands

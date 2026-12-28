@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -10,7 +10,8 @@ version = "0.4.2"
 description = "Byakugan — normalise raw DFIR processor output (EvtxECmd, log2timeline, Zeek, Anamnesis) into finished MITRE CAR: a materialised per-source JSONL tree, the relationship cascade, and the CAR→ECS / CAR→STIX projections."
 readme = "README.md"
 requires-python = ">=3.10"
-license = {file = "LICENSE"}
+license = "MIT"
+license-files = ["LICENSE"]
 keywords = ["dfir", "mitre-car", "mitre-attack", "forensics", "timeline",
             "car", "normalisation", "incident-response"]
 dependencies = ["pyyaml>=6", "jsonschema>=4.18"]

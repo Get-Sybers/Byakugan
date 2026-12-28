@@ -21,3 +21,7 @@
 /pyproject.toml                     @Get-Sybers
 /requirements.txt                   @Get-Sybers
 /requirements-dev.txt               @Get-Sybers
+/requirements-build.in              @Get-Sybers
+/requirements-build.txt             @Get-Sybers
+/requirements-lock.in               @Get-Sybers
+/requirements-lock.txt              @Get-Sybers

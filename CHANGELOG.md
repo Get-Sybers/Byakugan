@@ -6,6 +6,12 @@ All notable changes are documented here, following
 
 ## [Unreleased]
 
+### Security
+
+- CI and `make deps` install the Python packages from `requirements-lock.txt`: every
+  package, those that come along included, at one version and with its checksums. They
+  took the newest versions that `pyproject.toml` allows.
+
 ## [0.4.2] - 2026-12-26
 
 No row changes, so a case that is loaded stays as it is.

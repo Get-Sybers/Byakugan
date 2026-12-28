@@ -1,0 +1,4 @@
+--only-binary :all:
+# Installed before requirements-lock.txt: what has no wheel (antlr4-python3-runtime,
+# for linkml) and this package itself are built with it. pip fetches nothing for a build.
+setuptools

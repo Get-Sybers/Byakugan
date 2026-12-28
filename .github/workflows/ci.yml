@@ -69,9 +69,7 @@ jobs:
           go-version-file: go/go.mod
           cache: false
       - name: Install
-        run: |
-          python -m pip install --upgrade pip
-          pip install -e '.[dev]'
+        run: make deps
       # The command is the one of a workstation, so CI has no list of its own to fall behind it.
       - name: Make every generated file again, and fail if one is not the same
         run: make drift
@@ -128,9 +126,7 @@ jobs:
           go-version-file: go/go.mod
           cache: false
       - name: Install
-        run: |
-          python -m pip install --upgrade pip
-          pip install -e '.[dev]'
+        run: make deps
       - name: Build the parse engine
         working-directory: go
         run: go build -o bin/byakugan-parse ./cmd/byakugan-parse
