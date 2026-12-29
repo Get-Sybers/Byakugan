@@ -138,8 +138,8 @@ cannot alter or delete a document it has written, nor touch templates or
 Kibana. It needs `auto_configure` to start a case, because a stream's first
 document sets the stream's constants, which Elasticsearch counts as a change of
 the mapping. The stack creates that identity: DX_DFIR's `dxdfir_stack` role does
-on deploy, and the [`elastic-e2e`](../.github/workflows/elastic-e2e.yml)
-workflow makes the same two `_security` calls against its throwaway cluster.
+on deploy, and CI's job `elastic` ([ci.yml](../.github/workflows/ci.yml)) makes the
+same two `_security` calls against its throwaway cluster.
 
 **The templates have to be there first.** Elasticsearch makes a stream at its
 first document. Without the templates it guesses the type of every field, and
@@ -184,7 +184,6 @@ A projection decision changes on a header column or a field in the schema
 tree is generated again and committed with it. `--check` refuses a missing,
 drifted or orphan file under `elasticsearch/` and `kibana/` (`loader/` and this
 README are hand-written). The live proof — real templates, the real space,
-a real least-privilege re-push — is `scripts/e2e_elastic.py`, run by the
-`elastic-e2e` workflow against a throwaway Elasticsearch + Kibana started with
-plain `docker run`: this repository ships no compose file, Dockerfile or stack
-of its own.
+a real least-privilege re-push — is `scripts/e2e_elastic.py`, which CI's job
+`elastic` runs against a throwaway Elasticsearch + Kibana started with plain
+`docker run`: this repository ships no compose file, Dockerfile or stack of its own.

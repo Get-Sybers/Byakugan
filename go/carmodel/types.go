@@ -1018,3 +1018,27 @@ type RelationshipEnd struct {
 	// When the edge happened, as the edge has it.
 	Timestamp *string `json:"timestamp,omitempty"`
 }
+
+// One asset of a case, which is a disk, a volume, an image or a file. It says what the asset is by the ids that a disk and a machine have of their own, whatever a tool called them.
+type EvidenceSpindle struct {
+	// The case that the asset is of. Whoever writes the row says which one it is, and nobody works it out.
+	CaseId string `json:"case_id"`
+	// What the asset is called in the case, and the name of the file with its records.
+	AssetId string `json:"asset_id"`
+	// The id that the operating system gave its machine. It is the MachineGuid of Windows, the machine-id of Linux or the hardware UUID of macOS.
+	HostId *string `json:"host_id,omitempty"`
+	// What the machine is called, by whoever wrote the row. One machine has many names, so this is never a key.
+	HostLabel *string `json:"host_label,omitempty"`
+	// The serial number of the disk.
+	DiskSerial *string `json:"disk_serial,omitempty"`
+	// The GUID of the volume.
+	VolumeGuid *string `json:"volume_guid,omitempty"`
+	// The SHA-256 hash of the image that the disk was acquired as.
+	ImageSha256 *string `json:"image_sha256,omitempty"`
+	// The name of the file that was parsed. It is what an asset without any of the three ids is known by.
+	Name *string `json:"name,omitempty"`
+	// When the asset was first registered, in UTC.
+	RegisteredAt string `json:"registered_at"`
+	// When its row was last written, in UTC.
+	UpdatedAt string `json:"updated_at"`
+}

@@ -10,11 +10,8 @@ import (
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
 	"github.com/Get-Sybers/Byakugan/go/internal/pypath"
 	"github.com/Get-Sybers/Byakugan/go/internal/record"
+	"github.com/Get-Sybers/Byakugan/go/internal/registry"
 )
-
-// RegistryFile is the name of a case's L1-physical registry. It starts with a
-// dot so that no walk for sources enters it.
-const RegistryFile = ".L1-physical.db"
 
 // RegistryBinEnv names the registry reader to run, where it is not beside
 // this binary or on PATH.
@@ -34,7 +31,7 @@ var reader = helper.Program{
 func RegistryPath(caseDir, given string) string {
 	path := given
 	if path == "" {
-		path = pypath.Join(caseDir, RegistryFile)
+		path = pypath.Join(caseDir, registry.File)
 	}
 	if _, err := os.Stat(path); err != nil {
 		return ""
@@ -83,7 +80,7 @@ func ReconcileHosts(rows []*pyjson.Object) []*HostGroup {
 	byID := map[string]*HostGroup{}
 	for _, row := range rows {
 		id := ""
-		if v := get(row, "host_id"); record.Truthy(v) {
+		if v := get(row, registry.HostID); record.Truthy(v) {
 			id = record.Strip(record.PyStr(v))
 		}
 		h, ok := byID[id]
@@ -92,14 +89,14 @@ func ReconcileHosts(rows []*pyjson.Object) []*HostGroup {
 			byID[id] = h
 			out = append(out, h)
 		}
-		h.Assets = append(h.Assets, record.PyStr(get(row, "asset_id")))
-		if label := get(row, "host_label"); !blank(label) {
+		h.Assets = append(h.Assets, record.PyStr(get(row, registry.AssetID)))
+		if label := get(row, registry.HostLabel); !blank(label) {
 			h.Labels = add(h.Labels, record.Strip(record.PyStr(label)))
 		}
-		if volume, ok := nativeids.Canonical(get(row, "volume_guid")); ok && volume != "" {
+		if volume, ok := nativeids.Canonical(get(row, registry.VolumeGUID)); ok && volume != "" {
 			h.VolumeGUIDs = add(h.VolumeGUIDs, volume)
 		}
-		if serial, ok := nativeids.AsSerial(get(row, "disk_serial")); ok && serial != "" {
+		if serial, ok := nativeids.AsSerial(get(row, registry.DiskSerial)); ok && serial != "" {
 			h.DiskSerials = add(h.DiskSerials, serial)
 		}
 	}

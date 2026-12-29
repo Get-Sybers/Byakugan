@@ -1,0 +1,454 @@
+{
+ "anamnesis": {
+  "directory": {
+   "ids": "3 lines, sha256 1de71a94b156c83ba18348e1c11dcf4d9c7449d4099e51c064d2c049954b74b0",
+   "says": "3 lines, sha256 02a728cc0650cae5b97a336c993a978f98e86c0ae8cadb4f2764ba3db68bc3e6"
+  },
+  "extension-definition": {
+   "ids": "1 lines, sha256 62e01b99ef45634aed9be520c278d1bcd6fca4ea0ecc3d68cae9a419e98d4dc8",
+   "says": "1 lines, sha256 dc983706c372992b6051e317dc3e56cc1b80d0ad16219a7440320bcc5e4932bd"
+  },
+  "file": {
+   "ids": "5 lines, sha256 9069f857afc2100c8b2b6bf42a7b88d0f65e386d340d8c7a81896dffb22cd26b",
+   "says": "5 lines, sha256 c44cb058dee70f4bf1038af26f5a466f441fee621f4ec1cdc965253022fe56c5"
+  },
+  "identity": {
+   "ids": "1 lines, sha256 fc972ecfd622c70ee90dba8ff69f79ef57a0c872effb3bf0f30d49a2e7e8a8bd",
+   "says": "1 lines, sha256 9cbf13a67ec6e4b1244e7710f4df8d130962dc89d7e6aa1162f07ea144ed06c3"
+  },
+  "observed-data": {
+   "ids": "4 lines, sha256 b16f79f536a60931595fb7ecf2ed2b410e1eae489e4fe2366c99b975532db5c0",
+   "says": "4 lines, sha256 3a705c1722a76323318acad4bc03ffd7e2e7888c2c8cef75f11418fe3115f78b"
+  },
+  "process": {
+   "ids": "2 lines, sha256 1c4b0d53e341d60ad0328cab295394212e310b273985a59d7a29394db52a11ad",
+   "says": "2 lines, sha256 c0f6cdf6a5543e1069fdb1125f31d55af66aa774e945b6a0882a7dfae436aa84"
+  },
+  "relationship": {
+   "ids": "2 lines, sha256 f24c3825c3550654964061b7229d2eed0befad34d271955999be391f97b22cd5",
+   "says": "2 lines, sha256 edea845ff9fa49e6742f4ea94833685522cb4e3fd7be9e26c6bfc0fa86ba507c"
+  },
+  "user-account": {
+   "ids": "2 lines, sha256 59db84d4399880eb0c8c009ff3eff11644a6435c522eade80216bbb28d3082c6",
+   "says": "2 lines, sha256 d8196fe6e38d68a5e244250b2e1721afbc74476abb159882f9f0b310081d9eff"
+  }
+ },
+ "detections": {
+  "domain-name": {
+   "ids": "1 lines, sha256 749032434947a21cac2ab6a775e6110f4cf536a24b1a069e893ce408f3b98036",
+   "says": "1 lines, sha256 75bf579eed4025cc0fb53e88ce6b9fc805435b727e1338f2b6360799c80354dd"
+  },
+  "extension-definition": {
+   "ids": "1 lines, sha256 a496bc4029c9c44a1999abd130a1b03428132e0b08d3971993c29c022ad377fc",
+   "says": "1 lines, sha256 a1f2605690b53543e04515e92b7161c3bc2301bfaf2ae51ee12d7869b2b95427"
+  },
+  "file": {
+   "ids": "5 lines, sha256 344364582939b2d5ea1008c5dedc78ea825235b9a585efa0e745749ffe1a7f0d",
+   "says": "5 lines, sha256 1240ea4d204accfe892b94d6e51bc8a9d9795ccb57567f9b3cfb1de0102bcd69"
+  },
+  "identity": {
+   "ids": "3 lines, sha256 646a0babcee911d2308763d82410a9febb699f2912b3044263af47f5a8d01779",
+   "says": "3 lines, sha256 cc08d45461d9084270331e361dbcffe474d50e6dc3dfeee4164fa15e879a6c5f"
+  },
+  "ipv4-addr": {
+   "ids": "3 lines, sha256 4a809060cd2b1c9c1eda6503396ff496e7fe9755635fb373d042932d78cd9043",
+   "says": "3 lines, sha256 0563d120c24208f06aab14c6c3d2846d3d4c28c9bebe267b49b3aed057f5c7c6"
+  },
+  "ipv6-addr": {
+   "ids": "2 lines, sha256 4cb516a3089f3b79e083e2783b05772b65c848f3bb227fe4a3b48a219fce86cd",
+   "says": "2 lines, sha256 b7b76312f402858128bf6a2aeff1f4dcbacc770aec894dfa56c775d0e68c8e89"
+  },
+  "network-traffic": {
+   "ids": "2 lines, sha256 f82d80fba040aa06b97c6d937a1fdef7465072173472cc0da1e11a302ac441a4",
+   "says": "2 lines, sha256 92347f0e2358b8db73b530912d74154eecb93a165154b54cf5cf3612867048f3"
+  },
+  "observed-data": {
+   "ids": "8 lines, sha256 2f6b02273ba3437f549c5b5e0a1baf65d054964498a8d3e9dbb0dd61b1528ef8",
+   "says": "8 lines, sha256 29cfa6867d39803436cf94f7838a58f23cd77001b11f42302a39cf2fad98bfd2"
+  },
+  "sighting": {
+   "ids": "9 lines, sha256 a92992094be4406ce556d5a842ebcfcd7e057902a22d137b11d28a250cea9e75",
+   "says": "9 lines, sha256 d754f1ed67385a34389021b59b634652d50bd8f725944cf15c1bc40cd20bd5ee"
+  }
+ },
+ "godfir_toolz_goese_img_Windows_System32_sru_SRUDB.dat": {
+  "extension-definition": {
+   "ids": "1 lines, sha256 62e01b99ef45634aed9be520c278d1bcd6fca4ea0ecc3d68cae9a419e98d4dc8",
+   "says": "1 lines, sha256 dc983706c372992b6051e317dc3e56cc1b80d0ad16219a7440320bcc5e4932bd"
+  },
+  "identity": {
+   "ids": "1 lines, sha256 fc972ecfd622c70ee90dba8ff69f79ef57a0c872effb3bf0f30d49a2e7e8a8bd",
+   "says": "1 lines, sha256 9cbf13a67ec6e4b1244e7710f4df8d130962dc89d7e6aa1162f07ea144ed06c3"
+  },
+  "observed-data": {
+   "ids": "1 lines, sha256 fca0dc8dfc033b4ba97d58603a58ce66cb712f73da78ecb1c45ea249bc98b4a2",
+   "says": "1 lines, sha256 8dfcaeac2c75e8eea36af080289e2ccff46486ae66e83012fe56b5429a984cab"
+  },
+  "x-car-record": {
+   "ids": "1 lines, sha256 73c9f2f33eeb5e2745e87c217de2693a3334efeb1c79724698077fe7c8f15660",
+   "says": "1 lines, sha256 f2a5df6e20ef8212340f48986b342429355d7ac07253698b5bf9c405caae0e8e"
+  }
+ },
+ "godfir_toolz_gojle_img_export_AutomaticDestinations_fb3b0dbfee58fac8.automaticDestinations-ms": {
+  "directory": {
+   "ids": "1 lines, sha256 5391b7710fcb4ed244eea6430df50045a6e10c4467370b63ed405b4390dd1eaa",
+   "says": "1 lines, sha256 f69ad816c39c90a1728592680704d25570c2981f3bb6f419442ce654924bea68"
+  },
+  "extension-definition": {
+   "ids": "1 lines, sha256 62e01b99ef45634aed9be520c278d1bcd6fca4ea0ecc3d68cae9a419e98d4dc8",
+   "says": "1 lines, sha256 dc983706c372992b6051e317dc3e56cc1b80d0ad16219a7440320bcc5e4932bd"
+  },
+  "file": {
+   "ids": "1 lines, sha256 28e36f33bd7d90dd0c52ccd4a8ff321a24793add703c2745be5bb8ebb283f903",
+   "says": "1 lines, sha256 6e89818ad41ef6d6bb8bf5113c47c956f9c5b540c32a32b1b4630685a74e43c1"
+  },
+  "identity": {
+   "ids": "1 lines, sha256 fc972ecfd622c70ee90dba8ff69f79ef57a0c872effb3bf0f30d49a2e7e8a8bd",
+   "says": "1 lines, sha256 9cbf13a67ec6e4b1244e7710f4df8d130962dc89d7e6aa1162f07ea144ed06c3"
+  },
+  "observed-data": {
+   "ids": "1 lines, sha256 3acc997253a2dffed23a4cd6b2e826c6261285914b040687674bc8117aaf8488",
+   "says": "1 lines, sha256 cbf0acc56fc09b4a8e23432c6f71ddd1d9c4f8e697017665c7104a90ee5c807c"
+  }
+ },
+ "godfir_toolz_gomft_img_MFT": {
+  "extension-definition": {
+   "ids": "1 lines, sha256 62e01b99ef45634aed9be520c278d1bcd6fca4ea0ecc3d68cae9a419e98d4dc8",
+   "says": "1 lines, sha256 dc983706c372992b6051e317dc3e56cc1b80d0ad16219a7440320bcc5e4932bd"
+  },
+  "identity": {
+   "ids": "1 lines, sha256 fc972ecfd622c70ee90dba8ff69f79ef57a0c872effb3bf0f30d49a2e7e8a8bd",
+   "says": "1 lines, sha256 9cbf13a67ec6e4b1244e7710f4df8d130962dc89d7e6aa1162f07ea144ed06c3"
+  }
+ },
+ "godfir_toolz_goprefetch_img_Windows_Prefetch_EVIL.EXE-4E6085D4.pf": {
+  "directory": {
+   "ids": "1 lines, sha256 9876ddee2e752f6ae12ee8cdba961d3ac9ea8b4dd9b264bdfebf491b547cdb98",
+   "says": "1 lines, sha256 0bc56a7e36e63a82af70f7a8fc02a6d6e8128188305686f27c1adaf9e07bf25f"
+  },
+  "extension-definition": {
+   "ids": "1 lines, sha256 62e01b99ef45634aed9be520c278d1bcd6fca4ea0ecc3d68cae9a419e98d4dc8",
+   "says": "1 lines, sha256 dc983706c372992b6051e317dc3e56cc1b80d0ad16219a7440320bcc5e4932bd"
+  },
+  "file": {
+   "ids": "1 lines, sha256 0c778ad8bd368dbb316017c97f607ab28857b0a9ac8e0ecea5c1b28367dc4f6e",
+   "says": "1 lines, sha256 a662447986ad2ba9d7f5d4803afb9c945112f5e7635d16ba5d506c37a7988ac9"
+  },
+  "identity": {
+   "ids": "1 lines, sha256 fc972ecfd622c70ee90dba8ff69f79ef57a0c872effb3bf0f30d49a2e7e8a8bd",
+   "says": "1 lines, sha256 9cbf13a67ec6e4b1244e7710f4df8d130962dc89d7e6aa1162f07ea144ed06c3"
+  },
+  "observed-data": {
+   "ids": "1 lines, sha256 d2b96cbf68df5d294fb7d63b90a571085045b9f97fa82531a8d73cadfa0501a2",
+   "says": "1 lines, sha256 68160ec34fa4c2752ae26f1dbd03daf878b7a550e0d8d41ece5fc69731672bf1"
+  },
+  "process": {
+   "ids": "1 lines, sha256 01d84f2dc6b909027e4028d9cd5cf114970404dbe39996776d6ed3e4c77ba71e",
+   "says": "1 lines, sha256 78ef8a9d6e8281734dcf2ccd4ba34b224d516a10bd798e08919151aff9ceab7d"
+  }
+ },
+ "godfir_toolz_gore_img_Windows_System32_config_SOFTWARE": {
+  "extension-definition": {
+   "ids": "1 lines, sha256 62e01b99ef45634aed9be520c278d1bcd6fca4ea0ecc3d68cae9a419e98d4dc8",
+   "says": "1 lines, sha256 dc983706c372992b6051e317dc3e56cc1b80d0ad16219a7440320bcc5e4932bd"
+  },
+  "identity": {
+   "ids": "1 lines, sha256 fc972ecfd622c70ee90dba8ff69f79ef57a0c872effb3bf0f30d49a2e7e8a8bd",
+   "says": "1 lines, sha256 9cbf13a67ec6e4b1244e7710f4df8d130962dc89d7e6aa1162f07ea144ed06c3"
+  },
+  "observed-data": {
+   "ids": "1 lines, sha256 969aa1cb99565985ab12b137cd4e83bd8cd73cbbfe4fba4f66bf1f98b36c796c",
+   "says": "1 lines, sha256 195b7224399565c1e0a6472ef5f79df9a919fcc289a3e39f6795dfd46bcfe6fa"
+  },
+  "windows-registry-key": {
+   "ids": "1 lines, sha256 615c8499fc5a7c5470b5c8a76e06c7c186438067e53165b2025869a22cdb38cd",
+   "says": "1 lines, sha256 def7e1b313d4c3a02a15e26399460ba371bda29a6aa15631ab427ee7a234fb19"
+  }
+ },
+ "l2t_M57-JO.E01": {
+  "extension-definition": {
+   "ids": "1 lines, sha256 62e01b99ef45634aed9be520c278d1bcd6fca4ea0ecc3d68cae9a419e98d4dc8",
+   "says": "1 lines, sha256 dc983706c372992b6051e317dc3e56cc1b80d0ad16219a7440320bcc5e4932bd"
+  },
+  "file": {
+   "ids": "1 lines, sha256 f3caf59df9b618215c2b0041edb1dd78a711b9de992f4818a842006dd69233ef",
+   "says": "1 lines, sha256 f29245aaba8e145e55ee5f14da6157059afe43bce62875e57e6112a1bf4edec1"
+  },
+  "identity": {
+   "ids": "1 lines, sha256 fc972ecfd622c70ee90dba8ff69f79ef57a0c872effb3bf0f30d49a2e7e8a8bd",
+   "says": "1 lines, sha256 9cbf13a67ec6e4b1244e7710f4df8d130962dc89d7e6aa1162f07ea144ed06c3"
+  },
+  "observed-data": {
+   "ids": "1 lines, sha256 8c2ce40413a64ff8fb005f44da7997b8fd63e4eec69423556a189191dbc82556",
+   "says": "1 lines, sha256 ea88bdedc08cdebbf04955e53c6f7a2881f5076d2942f77c5eba330f987c59f0"
+  },
+  "process": {
+   "ids": "1 lines, sha256 f5786d1d8fdf2972f36ae813b6d37b452cc3be406b6fda03efc8d304510118a9",
+   "says": "1 lines, sha256 521df147f6fed6113a5a7dc41c049d7a626bae0799b43908be2e23c0d5d0f73a"
+  }
+ },
+ "links-host": {
+  "directory": {
+   "ids": "3 lines, sha256 75592099fc88a8ca95dbd8951859f28d66424e76547e4158135fd9742e7ed62d",
+   "says": "3 lines, sha256 b9091fe9c1a6a28fe09930036979b77d895dfff8ae68cb7784f50830f8324291"
+  },
+  "domain-name": {
+   "ids": "1 lines, sha256 b572316cedbca6290685401c81a468178fb5d3693dcd8df77cb565f3bf701a8f",
+   "says": "1 lines, sha256 2160d6664e6f2aa373f6025d45dcd469707ae592dfd4dd4cf0b4d47b1f8254c2"
+  },
+  "extension-definition": {
+   "ids": "1 lines, sha256 62e01b99ef45634aed9be520c278d1bcd6fca4ea0ecc3d68cae9a419e98d4dc8",
+   "says": "1 lines, sha256 dc983706c372992b6051e317dc3e56cc1b80d0ad16219a7440320bcc5e4932bd"
+  },
+  "file": {
+   "ids": "11 lines, sha256 69cd2624f60cb065a98573f06ab344620b61bf77016e5c1e09ee356e38b910cf",
+   "says": "11 lines, sha256 cdc3ef1f02375ffe43eeaa88c316cd6014c71716f548e13861e67e5f4be2b3e5"
+  },
+  "identity": {
+   "ids": "2 lines, sha256 27e87c25853f127e90407087b9df63962e2429d2e619f26b2637106215f39b49",
+   "says": "2 lines, sha256 2ec5e7396ade3800849cb24f0522a2bd9b29fcbdd0efeb1b35c7fb4e0bf31094"
+  },
+  "indicator": {
+   "ids": "1 lines, sha256 04ec0b4b69042f7477525403aae001928d71dbc87f04d71860ea2abe88e872f1",
+   "says": "1 lines, sha256 634bc12028404f5d6e7adfc308e81da81d55352608933d3134139f94869dd5d1"
+  },
+  "ipv4-addr": {
+   "ids": "3 lines, sha256 dbce86f1844f736f5310f3cfe0dee60328c231d0a099c6b473c3132cd4582183",
+   "says": "3 lines, sha256 917f47a332fb32de762653a3ef6885575780854fcdce136ecb4ec9e561105965"
+  },
+  "network-traffic": {
+   "ids": "3 lines, sha256 5ced07bcf1907add10afa47e4403b077d8a4180645db9d67e1bf79a7eb00e82b",
+   "says": "3 lines, sha256 07ad1e6a8feb0fd98aab60d766f77ce45d7e60211e37a88feadfe3f237b8a96f"
+  },
+  "observed-data": {
+   "ids": "23 lines, sha256 c5f2b9db46bd719ee73beff5cc1b8d6580390da1ddca4f532cbc95db326979fe",
+   "says": "23 lines, sha256 d0296c1cee2e227ea989a0c6d19ccd94aef1df1a9ae33a682d8bfe5a6e095035"
+  },
+  "process": {
+   "ids": "6 lines, sha256 7566f3eb8a9424a6fd1abd4fa5209bd8f652cea0f1848b49c86523f982605fee",
+   "says": "6 lines, sha256 0878b0fa850a9fc69282e63d638590080175b9ed9c5d1309401e6caad8897efc"
+  },
+  "relationship": {
+   "ids": "31 lines, sha256 b84f0e58cd7ef8ca321b380fa31f1b31262bc40fadf13970be40c6f243ecc68e",
+   "says": "31 lines, sha256 74afc69bfd5491c3be9393cd9caa4b0263a3b60b97c62814d1b66f2c603f65c0"
+  },
+  "sighting": {
+   "ids": "1 lines, sha256 cea790865e449fba82fb2198493045cfe934d3aa47b55656f1d34e4ca0deccbe",
+   "says": "1 lines, sha256 5bbb9b687c5afaa3945e3cfb3ef7fd9d990b5c5b2734c2dc203f989dad9fabf3"
+  },
+  "url": {
+   "ids": "1 lines, sha256 3f01ffd756d639ec8545b065a929456b1e57579327749fa6a300e8b8799fd2d6",
+   "says": "1 lines, sha256 931aae62a63117556c55e2237e7e572fe3319e275c84941d983bb829c22c4c24"
+  },
+  "user-account": {
+   "ids": "5 lines, sha256 ff23227c9786e7e8166775b411fbb13563903eeeb452b13a2700c56cd7d79395",
+   "says": "5 lines, sha256 169bdc9573acdea45993739d856ac21e6c8da5f42308d5651b584ac365de485f"
+  },
+  "windows-registry-key": {
+   "ids": "1 lines, sha256 8f4c9bc62a4041de0dc946c0da47d720f77c6ed24688b24cbced72911bd13006",
+   "says": "1 lines, sha256 c37c0c6b2946ea1389d16c17c83e8996b3ef0712258bc4ff897344152d801773"
+  },
+  "x-car-inferred-node": {
+   "ids": "3 lines, sha256 40001f7eb8b2ca313bbbf99c2450c8b91b95346939fdbe98b4d435b1d5f01a4e",
+   "says": "3 lines, sha256 443067757a4a9dac9333bca8e8f46423365fd4c1f4f7fa43b8dc1b19f09b13a3"
+  },
+  "x-car-thread": {
+   "ids": "2 lines, sha256 cfac1c5fb0e62e4542bd9aef8c963af06bf07c2879a6021e2e7fc21a65582f87",
+   "says": "2 lines, sha256 6752548e33ed54b5b8376df33283ffd65116f425f930781e32ae237f4be9dbe2"
+  }
+ },
+ "links-memory": {
+  "directory": {
+   "ids": "3 lines, sha256 8e8d41407b20842f64b9c3dcb6f7a7db834c1696380b8b546eaf104947ba599f",
+   "says": "3 lines, sha256 a9bf3a77ea63fb0b91db0a3a2b9b541aaf9b9b77b6e95434e84cadee0d11fddd"
+  },
+  "extension-definition": {
+   "ids": "1 lines, sha256 62e01b99ef45634aed9be520c278d1bcd6fca4ea0ecc3d68cae9a419e98d4dc8",
+   "says": "1 lines, sha256 dc983706c372992b6051e317dc3e56cc1b80d0ad16219a7440320bcc5e4932bd"
+  },
+  "file": {
+   "ids": "6 lines, sha256 8c94c862294db0bdb45455c8798d5af321ae1fc4a0e623af65ce230a6b814131",
+   "says": "6 lines, sha256 b54ecad470cb8023323d31f5c0d63b08ceefd96c8da27a261e7c12b66892814a"
+  },
+  "identity": {
+   "ids": "1 lines, sha256 fc972ecfd622c70ee90dba8ff69f79ef57a0c872effb3bf0f30d49a2e7e8a8bd",
+   "says": "1 lines, sha256 9cbf13a67ec6e4b1244e7710f4df8d130962dc89d7e6aa1162f07ea144ed06c3"
+  },
+  "observed-data": {
+   "ids": "5 lines, sha256 1cf46aef889862d36b9da84553914a387276cb91414594164892c9d49173beb6",
+   "says": "5 lines, sha256 4787b94c7c1aab7d138ed283b104af6adeef618d894ec3c69c18a384002a12a0"
+  },
+  "process": {
+   "ids": "2 lines, sha256 1c4b0d53e341d60ad0328cab295394212e310b273985a59d7a29394db52a11ad",
+   "says": "2 lines, sha256 c0f6cdf6a5543e1069fdb1125f31d55af66aa774e945b6a0882a7dfae436aa84"
+  },
+  "relationship": {
+   "ids": "3 lines, sha256 9f6c57570d1a56f471cc489857fe81aeb6c6a0f206229a84c86f93929597920c",
+   "says": "3 lines, sha256 3ef2a965ddb5b0665513fc6452827792f6264013cb4f506482a820b3d40c0390"
+  },
+  "user-account": {
+   "ids": "2 lines, sha256 59db84d4399880eb0c8c009ff3eff11644a6435c522eade80216bbb28d3082c6",
+   "says": "2 lines, sha256 d8196fe6e38d68a5e244250b2e1721afbc74476abb159882f9f0b310081d9eff"
+  },
+  "x-car-inferred-node": {
+   "ids": "1 lines, sha256 bd0fcbd98572e6c0055b9f4cd37a2df7cfa26819f4f5214d5c7053320d7feb8a",
+   "says": "1 lines, sha256 383ea0978797a19cbd8e760e6d059e35e00a18022dd8a4715db44844694305d7"
+  }
+ },
+ "links-zeek": {
+  "domain-name": {
+   "ids": "1 lines, sha256 948acf18eea1395acc1e75ad875b11c7911e8277f54bfe54f17a84a5d86c3c39",
+   "says": "1 lines, sha256 2f18b69dba6733ad3a97420a7bec1e1fee0e3f926e194a5881060be5da65742f"
+  },
+  "extension-definition": {
+   "ids": "1 lines, sha256 62e01b99ef45634aed9be520c278d1bcd6fca4ea0ecc3d68cae9a419e98d4dc8",
+   "says": "1 lines, sha256 dc983706c372992b6051e317dc3e56cc1b80d0ad16219a7440320bcc5e4932bd"
+  },
+  "file": {
+   "ids": "4 lines, sha256 2c2daa4d717fba123bc36e760a8ebe25a794309bce46dbb2997dfb6df10559e0",
+   "says": "4 lines, sha256 1a85234dd69ed9d52fc64aaecd04e34393deddffb24d59ca5bc9e570d0812932"
+  },
+  "identity": {
+   "ids": "1 lines, sha256 fc972ecfd622c70ee90dba8ff69f79ef57a0c872effb3bf0f30d49a2e7e8a8bd",
+   "says": "1 lines, sha256 9cbf13a67ec6e4b1244e7710f4df8d130962dc89d7e6aa1162f07ea144ed06c3"
+  },
+  "ipv4-addr": {
+   "ids": "5 lines, sha256 2755b24ef28b85ed007e68ed51ae7904f8a384c5e4a877d5a9f7dff294dd1c88",
+   "says": "5 lines, sha256 da770b1235c35f55fceca5983d2cb0dbc46aa7c4f8a5bb2e85b60dd5551b5abc"
+  },
+  "network-traffic": {
+   "ids": "5 lines, sha256 ca97bdf0f5a31dea45a47611e623cf3bbac052d33a1ad52676dd675d5a634b04",
+   "says": "5 lines, sha256 eea98e568d9aeb2f8b79a0b79af886ad710c1d4a26ee34248dd1d4a2174a05fc"
+  },
+  "observed-data": {
+   "ids": "9 lines, sha256 7409c29bbe35828ea9d4fc0080d170130e11bba7d7e91c9b12edb4a09521832a",
+   "says": "9 lines, sha256 1a8be0bb19351c0e157bca7dc3fd4fcd402d669a60f77fb47e248d3f9a7e99ca"
+  },
+  "relationship": {
+   "ids": "2 lines, sha256 08ecfa9d447c2850ba9625078ae94188abc74590fab2d169031b5f0d88eb86d5",
+   "says": "2 lines, sha256 2e02373b26b34750d581b56a9aab23973849f29380e9116fe8a6e284971fb161"
+  },
+  "url": {
+   "ids": "1 lines, sha256 d7b57a826ae50a79032f29bca99589aa8b6cdb3d335d9f22f942cf96310ef7ad",
+   "says": "1 lines, sha256 58e9be7ff595fcd6f22675e49063393212cd4199ff130d0f75b6beeabf3b6fef"
+  }
+ },
+ "sysmon": {
+  "directory": {
+   "ids": "2 lines, sha256 911d2b71666a1d0b59ed0e2f30e06b63d4cd0c4b89437a77328f67516f7c99cb",
+   "says": "2 lines, sha256 9dcd08e66e06cafee7ecb9edbca897b74cb49156a23df84a15410e4e5a040138"
+  },
+  "extension-definition": {
+   "ids": "1 lines, sha256 62e01b99ef45634aed9be520c278d1bcd6fca4ea0ecc3d68cae9a419e98d4dc8",
+   "says": "1 lines, sha256 dc983706c372992b6051e317dc3e56cc1b80d0ad16219a7440320bcc5e4932bd"
+  },
+  "file": {
+   "ids": "4 lines, sha256 6171a9c045a4926598aeff72b33eba7fd64f10b72f271d935c965d0e038cc82f",
+   "says": "4 lines, sha256 b12369c64eadc1cf084b97cae481c32ad9bab6c7163141c07d6abdd9388bce70"
+  },
+  "identity": {
+   "ids": "1 lines, sha256 fc972ecfd622c70ee90dba8ff69f79ef57a0c872effb3bf0f30d49a2e7e8a8bd",
+   "says": "1 lines, sha256 9cbf13a67ec6e4b1244e7710f4df8d130962dc89d7e6aa1162f07ea144ed06c3"
+  },
+  "ipv4-addr": {
+   "ids": "2 lines, sha256 6e8548d7ffac8ecfea4365d5d178581d8e53f528419c20bbfe9d584ca6b63909",
+   "says": "2 lines, sha256 93c745534679c34153134cece52a7055a9d3b2c9ba4aefa88c47108776fbca3c"
+  },
+  "network-traffic": {
+   "ids": "1 lines, sha256 624ed2cd25374320e1b22b560c34bcd18e0dc847ecd75e38f81ef5f88edc802e",
+   "says": "1 lines, sha256 c911563f2ce8d4880d2986008eebc6cf69dbf0486f155877aac97d2fc62ce7c6"
+  },
+  "observed-data": {
+   "ids": "5 lines, sha256 99275fd3e7a5478a93fb15fe75d84f0f90f5b2ad3c241b395c1763480a8efd0e",
+   "says": "5 lines, sha256 6d18e939fb7ded89bc80686a90ef9de1555c5f6efdec643a3753fb4c1084673e"
+  },
+  "process": {
+   "ids": "1 lines, sha256 af1d55c611fac448f7b69db596c4f9c35628458adc8e7512431f4cc6afada9cf",
+   "says": "1 lines, sha256 98d8e430e2b69230d97d6718eee3a736c1de98057565868e0cc05ecd05f175cd"
+  },
+  "relationship": {
+   "ids": "5 lines, sha256 343cf3ccfac5049f17e55839bb4b0cd518a459e1b3b95f693414f6df13bfe238",
+   "says": "5 lines, sha256 2f2b7d6349c4ae4babd7e00a8165e80557f35b9812c9c28e4c8446389f6a94de"
+  },
+  "user-account": {
+   "ids": "1 lines, sha256 8a4123ee0a2095eaacec53fda2c9d74ac39ad7d0bdb29a82011e67149b080f0a",
+   "says": "1 lines, sha256 402dcda90aa910f57fa62aae7f1981df45e3363c07deec3f1cdfcf4ba0e4fb76"
+  },
+  "windows-registry-key": {
+   "ids": "1 lines, sha256 8f4c9bc62a4041de0dc946c0da47d720f77c6ed24688b24cbced72911bd13006",
+   "says": "1 lines, sha256 c27bedbdcb2d9e3be0011ac0ac9e31e4c4e93d4b57bb68bb2de6adbdeab10ced"
+  },
+  "x-car-inferred-node": {
+   "ids": "1 lines, sha256 959e44a458304cf7496112ab963671b83a148806ff52d4f0411b377a2e3c3ef4",
+   "says": "1 lines, sha256 673366c833c1f184f4bc325cff6d913c1fb03a2ac9544c8483bfc608bb168189"
+  }
+ },
+ "windows_logs_HOST01_Security.evtx": {
+  "extension-definition": {
+   "ids": "1 lines, sha256 62e01b99ef45634aed9be520c278d1bcd6fca4ea0ecc3d68cae9a419e98d4dc8",
+   "says": "1 lines, sha256 dc983706c372992b6051e317dc3e56cc1b80d0ad16219a7440320bcc5e4932bd"
+  },
+  "identity": {
+   "ids": "1 lines, sha256 fc972ecfd622c70ee90dba8ff69f79ef57a0c872effb3bf0f30d49a2e7e8a8bd",
+   "says": "1 lines, sha256 9cbf13a67ec6e4b1244e7710f4df8d130962dc89d7e6aa1162f07ea144ed06c3"
+  },
+  "observed-data": {
+   "ids": "2 lines, sha256 478b1aa8c6de1885e4e4b152ea836f4066c471bc7750ca204f9f3f76aa0fe70f",
+   "says": "2 lines, sha256 239b382d0cdda45a6bc7ca4f1568eef1ca9a84d8d3ec479b713f83b4109f3405"
+  },
+  "relationship": {
+   "ids": "2 lines, sha256 c1c7fe28933598359a5d31869b99bc2af214e85ce727e3cddb92a5086ce0bb80",
+   "says": "2 lines, sha256 df955a1c9de973d0500de0f849460f16d9bd7ff4f80abc01b0e3754ce9574f91"
+  },
+  "user-account": {
+   "ids": "2 lines, sha256 3df91c257694ff5c7018b8ef991ec57558b4b694899b1d9b601c58852ee6992f",
+   "says": "2 lines, sha256 beb7125d31a7d48df80fb52ea7115308d9e0858ebae0927491392f95e44f5a39"
+  }
+ },
+ "written by hand": {
+  "directory": {
+   "ids": "1 lines, sha256 5d38ff6eb7f7a687218f7f4f9decb87d881ea1d18d1d9fb4ccb186d70ea90eb8",
+   "says": "1 lines, sha256 7c19416719797ea51565c271a5ecdfae612dc5869cf474e2bc9e67292f4fb006"
+  },
+  "email-addr": {
+   "ids": "2 lines, sha256 120408ea16dceb3ee3a5567807c35fcd941ed2b5d542d60e62c825de5ab01434",
+   "says": "2 lines, sha256 c53990171bc361e2121eba974d1525818f16a11dbb12538f37183ff01294816c"
+  },
+  "email-message": {
+   "ids": "1 lines, sha256 6f7708f8d5798f5da2a44ea9d2276bacbf61144d584428472c9eef5a9c44e0be",
+   "says": "1 lines, sha256 cec342e33f1b20f9c3c9b00464a98d8cdc223367b983b0c87a099ee257bfe2c6"
+  },
+  "extension-definition": {
+   "ids": "1 lines, sha256 62e01b99ef45634aed9be520c278d1bcd6fca4ea0ecc3d68cae9a419e98d4dc8",
+   "says": "1 lines, sha256 dc983706c372992b6051e317dc3e56cc1b80d0ad16219a7440320bcc5e4932bd"
+  },
+  "file": {
+   "ids": "4 lines, sha256 1f67ad2a7228f8bd144534503bbd818c2bd88e8e4226b1d71bc768468efd091e",
+   "says": "4 lines, sha256 8d0fe2b4d8e91b0d6efc8a30535670f56087169579dbbeca86e4b7369ee5001e"
+  },
+  "identity": {
+   "ids": "1 lines, sha256 fc972ecfd622c70ee90dba8ff69f79ef57a0c872effb3bf0f30d49a2e7e8a8bd",
+   "says": "1 lines, sha256 9cbf13a67ec6e4b1244e7710f4df8d130962dc89d7e6aa1162f07ea144ed06c3"
+  },
+  "observed-data": {
+   "ids": "5 lines, sha256 5dde864745e2d6210d783230af7435010d9317f21666b0a207102e0a7f04710d",
+   "says": "5 lines, sha256 23d8d03acc0e4b3b4944dd31a890e82ad8bce126daece5ec4fb5e1be6d86f961"
+  },
+  "process": {
+   "ids": "3 lines, sha256 1fedf02e9b666e1093ec3880bebd709e2815f8e5dd5ebccfefcfbe5d41e8862d",
+   "says": "3 lines, sha256 a5395d8946acd983074d6c1413586f58de1883fd422fdd50ca09f153c4e78d7f"
+  },
+  "relationship": {
+   "ids": "3 lines, sha256 9324e6274057e21d9f906acb6b769891b4759bf9a33d29900ecac94894106988",
+   "says": "3 lines, sha256 4fd9c9e20b253bcaf0560b16e966ff43da9ca2da47022c5552ad0e5f8b87f51c"
+  },
+  "user-account": {
+   "ids": "1 lines, sha256 d0da6dd484e06391834f915072e72981df93ba94b3c60b1ddf27ffabc51af3af",
+   "says": "1 lines, sha256 e050349f43293613b363e2e35aea3cd219ea30bf4f7133230040d1c2cbc3393f"
+  },
+  "x-car-inferred-node": {
+   "ids": "1 lines, sha256 3f9c7f91ea2f6fce1d197de67951f425039afdb97cd1327f6ecb73f977c4b9af",
+   "says": "1 lines, sha256 db035cf5d3400de6728e19c68af2e31390b1d3bfdb9db16da8a96723177c9fcf"
+  }
+ }
+}

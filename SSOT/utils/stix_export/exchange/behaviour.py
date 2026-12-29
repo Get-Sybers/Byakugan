@@ -53,9 +53,9 @@ from .export import make_bundle, summarise, validate_bundle
 # offline. They are not a second definition of the schema; the model is the
 # source of truth. Only these three objects carry a joinable subject.
 _FLOW_COLS = ("guid", "timestamp", "hostname", "fqdn", "src_ip", "dest_ip", "src_port",
-              "dest_port", "transport_protocol", "application_protocol", "dest_fqdn", "src_fqdn")
-_PROCESS_COLS = ("guid", "timestamp", "hostname", "fqdn", "pid", "command_line", "exe",
-                 "image_path", "user", "sid", "md5_hash", "sha1_hash", "sha256_hash")
+              "dest_port", "transport_protocol", "application_protocol", "dest_fqdn")
+_PROCESS_COLS = ("guid", "timestamp", "hostname", "fqdn", "pid", "exe", "image_path",
+                 "md5_hash", "sha1_hash", "sha256_hash")
 _FILE_COLS = ("guid", "timestamp", "hostname", "fqdn", "file_name", "file_path",
               "md5_hash", "sha1_hash", "sha256_hash")
 

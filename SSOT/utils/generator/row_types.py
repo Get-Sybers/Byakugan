@@ -35,12 +35,12 @@ ROW_SCHEMA = os.path.join("elastic", "loader", "car_rows.schema.json")
 GENERATED_BY = "python -m SSOT.utils.generator.build (from SSOT/model/byakugan.yaml). DO NOT EDIT."
 
 
-def _gofmt(text: str) -> str:
+def gofmt(text: str) -> str:
     """LinkML's Go is not gofmt-clean."""
-    gofmt = shutil.which("gofmt")
-    if gofmt is None:
+    program = shutil.which("gofmt")
+    if program is None:
         raise SystemExit("gofmt is not on PATH: the Go types are generated with it, so install Go")
-    return subprocess.run([gofmt], input=text, capture_output=True, text=True, check=True).stdout
+    return subprocess.run([program], input=text, capture_output=True, text=True, check=True).stdout
 
 
 def go_types(schema: str) -> str:
@@ -50,7 +50,7 @@ def go_types(schema: str) -> str:
     if text.count(empty) != 1:
         raise SystemExit("gen-golang no longer writes `Any` as an empty struct: see row_types.py")
     # the generator's mark, right above the package, would be read as the package's documentation
-    return _gofmt(text.replace(empty, "type Any = any\n").replace("\npackage carmodel\n", "\n\npackage carmodel\n", 1))
+    return gofmt(text.replace(empty, "type Any = any\n").replace("\npackage carmodel\n", "\n\npackage carmodel\n", 1))
 
 
 def python_models(schema: str) -> str:

@@ -2,10 +2,12 @@ package crosssource
 
 import (
 	"os"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
 
+	"github.com/Get-Sybers/Byakugan/go/internal/carmodel"
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
 	"github.com/Get-Sybers/Byakugan/go/internal/spindle"
 	"github.com/Get-Sybers/Byakugan/go/internal/treetest"
@@ -62,6 +64,36 @@ func written(t *testing.T, c *pyjson.Object) string {
 		t.Fatal(err)
 	}
 	return root
+}
+
+// The lists written by hand here name objects and columns of the model.
+func TestTheListsNameWhatTheModelHas(t *testing.T) {
+	model, err := carmodel.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name := range hashed {
+		object, _ := model.Get(name)
+		for _, column := range hashFields {
+			if !slices.Contains(object.Fields, column) {
+				t.Errorf("%s has no column %s", name, column)
+			}
+		}
+		if to, shared := contentBucket[name]; shared && !hashed[to] {
+			t.Errorf("%s shares the content of %s, which has none", name, to)
+		}
+	}
+	for name := range imaged {
+		if object, _ := model.Get(name); !slices.Contains(object.Fields, "image_path") {
+			t.Errorf("%s has no column image_path", name)
+		}
+	}
+	own := []string{"event_id", "_row_index", "car_object", "_native", "_source"} // what a row has here besides its columns
+	for column := range meta {
+		if !model.InHeader(column) && !slices.Contains(own, column) {
+			t.Errorf("no row has a column %s", column)
+		}
+	}
 }
 
 func TestCasesConvergeAsThePythonStageConvergesThem(t *testing.T) {

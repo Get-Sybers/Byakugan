@@ -52,6 +52,17 @@ def _load(group: str) -> dict:
         return json.load(fh)
 
 
+def bundle(doc: dict) -> dict:
+    """A STIX bundle, as the record holds it: by kind of object, the ids, and what the objects say. An id that is
+    another one is another object to whoever has the last bundle."""
+    kinds: dict[str, list] = {}
+    for o in sorted(doc["objects"], key=lambda o: o["id"]):
+        kinds.setdefault(o["type"], []).append(o)
+    return {kind: {"ids": digest("".join(o["id"] + "\n" for o in objects)),
+                   "says": digest("".join(json.dumps(o, sort_keys=True) + "\n" for o in objects))}
+            for kind, objects in sorted(kinds.items())}
+
+
 def record(group: str, name: str):
     """What the record holds under `name`."""
     return _load(group)[name]

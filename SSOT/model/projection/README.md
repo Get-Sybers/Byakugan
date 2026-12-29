@@ -174,7 +174,7 @@ rules backwards, by the same contract). Three things a document no longer says:
   holds every row the engine and the loader really make to it.
 - **`tests/test_projection.py`**, `tests/test_projection_rel_lookup.py` and
   `tests/test_kibana_assets.py` hold the loader and the Kibana space to it.
-- **The `elastic-e2e` workflow** loads the model's fixtures into a real
+- **CI's job `elastic`** loads the model's fixtures into a real
   Elasticsearch, and compares what each stream maps there with the schema, field
   for field.
 

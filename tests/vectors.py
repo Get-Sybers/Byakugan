@@ -13,8 +13,6 @@ import json
 import os
 import sqlite3
 
-from SSOT.utils.generator import l1physical_ddl
-
 _GO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "go"))
 _PACKAGE = {"fold": os.path.join("internal", "enrich")}
 
@@ -57,8 +55,9 @@ def reg(asset_id, host_id=None, host_label=None, **kw) -> dict:
 def write_registry(path: str, rows: list[dict]) -> None:
     """An L1 physical registry holding the rows."""
     conn = sqlite3.connect(path)
-    conn.executescript(l1physical_ddl.render_ddl())
-    names = [name for name, _decl, _purpose in l1physical_ddl.COLUMNS]
+    with open(os.path.join(_GO, "l1physical", "schema.sql"), encoding="utf-8") as fh:      # as the Go module makes one
+        conn.executescript(fh.read())
+    names = [row[1] for row in conn.execute("PRAGMA table_info(spindle)")]
     for r in rows:
         conn.execute(f"INSERT INTO spindle ({', '.join(names)}) VALUES ({', '.join(':' + n for n in names)})", r)  # noqa: S608
     conn.commit()

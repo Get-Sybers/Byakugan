@@ -43,8 +43,10 @@ go/internal/ids/namespaces.go linguist-generated
 go/internal/ir/ir.json linguist-generated
 go/internal/nativeids/wellknown_guid_nodes.json linguist-generated
 go/internal/pipeline/source_manifests.json linguist-generated
+go/internal/registry/registry.go linguist-generated
 go/internal/rules/*.json linguist-generated
 go/internal/sigma/sigma_fields.json linguist-generated
 go/l1physical/schema.sql linguist-generated
+go/l1physical/spindle.go linguist-generated
 stix/car_projection.json linguist-generated
 stix/schemas/** linguist-generated

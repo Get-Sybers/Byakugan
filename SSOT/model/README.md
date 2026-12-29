@@ -15,20 +15,22 @@ relationship lookup index ([`relationships/lookup.yaml`](relationships/lookup.ya
 which the Elastic loader makes from the relationships, and the shape of a
 `car.db` ([`car/car_db.yaml`](car/car_db.yaml)), the finished CAR Anamnesis
 hands over; and how a value is written, whatever the source
-([`car/types.yaml`](car/types.yaml)). A field, a closed set of values, the form of
-a value, or where a field goes in Elasticsearch or in STIX, is written there and
-nowhere else.
+([`car/types.yaml`](car/types.yaml)); and the table of the registry of a case's
+evidence ([`spindle/l1_physical.yaml`](spindle/l1_physical.yaml)). A field, a closed
+set of values, the form of a value, or where a field goes in Elasticsearch or in
+STIX, is written there and nowhere else.
 
 **The model has seven layers**, from what a kind of evidence is to what identifies a
 row, and [`layers.yaml`](layers.yaml) names them. A module of the schema says which
 one it is of (`in_subset`), and the build holds every file here to that, and to what
-a layer may refer to. Four generated pages show the model to a reader:
+a layer may refer to. Five generated pages show the model to a reader:
 
 | page | what it has |
 | --- | --- |
 | [Layers.md](../../docs/datamodel/Layers.md) | what each layer is for, what there is in it, and where it is written |
 | [Objects.md](../../docs/datamodel/Objects.md) | every row, column by column: what it says, in which form, and where it goes in Elasticsearch and in STIX |
 | [Relationships.md](../../docs/datamodel/Relationships.md) | every relationship the engine can write |
+| [Evidence-Registry.md](../../docs/datamodel/Evidence-Registry.md) | the table of the registry of a case's evidence, column by column |
 | [Annotations.md](../../docs/datamodel/Annotations.md) | every annotation the schema may carry |
 
 ```sh
@@ -49,6 +51,7 @@ python -m SSOT.utils.generator.build --check    # fail if one differs, or the sc
 | `go/internal/rules/*.json` | the Go engine embeds the two files of [relationship rules](#the-relationship-rules), as JSON |
 | `go/internal/authoring/parsers.json` | the Go engine embeds which maps read a file, by its name, from the list of [parsers](#the-artefact-classes-and-the-parser-profiles) |
 | `go/internal/authoring/identity.json`, `go/internal/ids/namespaces.go`, `go/internal/rules/accounts.json` | the Go engine embeds the [identity registry](#spindle--how-a-row-gets-its-guid) with its samples, the seeds of the namespaces, and the well-known accounts |
+| `go/l1physical/schema.sql`, `go/l1physical/spindle.go`, `go/internal/registry/registry.go` | the Go module that writes and reads the registry of a case's evidence: what makes its table, and a row as a Go type. And the engine: the names of the columns |
 
 A generated file is never edited: `--check` runs in `make drift` and in CI,
 and fails too on a file in `elastic/elasticsearch/`, `elastic/kibana/` or
@@ -86,6 +89,11 @@ One module per file. The root, `byakugan.yaml`, only imports them.
   that is not an object's. It is read, not loaded into Elasticsearch, so its
   columns state no home. The reader here and Anamnesis's store both take it
   from what is generated.
+- **The registry of a case's evidence is a class too**: `EvidenceSpindle`, in
+  `spindle/l1_physical.yaml`, one asset of a case. Its rows are in a SQLite file
+  of their own, and the class says which (`sqlite_file`, `sqlite_table`), with the
+  version of the table and its index. Its key is in `unique_keys`. A column that
+  the module fills by itself is `readonly`, and says how.
 - **A header column states its home and its type** (`ecs_field`, `es_type`),
   on the column, in `car/header.yaml`. An object may add to a column's home
   for its own rows (`ecs_also`, `ecs_fallback`, `ecs_note`), on the column, in
@@ -169,7 +177,9 @@ in CI, so the pull request that breaks something raises the version, and says in
 version of its own besides (`contract` in
 [`projection/elasticsearch.yml`](projection/elasticsearch.yml) and in
 [`stix/conventions.yml`](stix/conventions.yml)): it goes up when a value goes to another
-place there, and the check holds it to that.
+place there, and the check holds it to that. So does the table of the registry
+(`sqlite_version` in [`spindle/l1_physical.yaml`](spindle/l1_physical.yaml)), because a
+case's file keeps the table that it was made with.
 
 A new word of a closed set is no breaking change, so a program that goes by the words
 needs a branch for one that it does not know. The name of a field that was removed is
@@ -292,6 +302,11 @@ was ever written depends on one.
 [`spindle/accounts.yml`](spindle/accounts.yml) has the accounts every Windows has:
 the one name a row's `user` has for each, whatever the source wrote. The maps, the
 enrichment and Anamnesis take it from there.
+
+[`spindle/l1_physical.yaml`](spindle/l1_physical.yaml) is another kind of identity,
+that of the evidence: which disk, volume and image an asset of a case is, and which
+machine it is of. It is the table of `L1-physical.db`
+([what it is for](../../docs/L1-Physical-Registry.md)).
 
 How to change what identifies a row, and why its `version` has to rise with it:
 [docs/Spindle-Identity.md](../../docs/Spindle-Identity.md#changing-an-entry-the-change-protocol).
