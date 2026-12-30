@@ -1,5 +1,7 @@
 # CAR `http` — FILESYSTEM/DISK provenance audit (unmined web-history universe)
 
+> **Record, made before October 2026** (the day is not written down). An audit of the LoneWolf disk image against the Python engine of that day, which the Go engine replaced on 2026-12-25: "today" below is that day, and a path under `byakugan/` or a `.py` file is of then. What of it is done and what is still open: [BACKLOG.md](BACKLOG.md).
+
 **Scope.** Every canonical field of CAR `http`, versus the **on-disk browser + download
 artefacts** that could fill it — the filesystem web-history universe (Chrome/Edge History &
 Cache & Downloads SQLite, IE/legacy WebCacheV01.dat ESE, Java IDX, registry TypedURLs, ADS

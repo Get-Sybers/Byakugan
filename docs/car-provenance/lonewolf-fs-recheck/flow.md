@@ -1,5 +1,7 @@
 # CAR `flow` — FILESYSTEM / DISK Provenance Audit (dead-box, no pcap)
 
+> **Record, made before October 2026** (the day is not written down). An audit of the LoneWolf disk image against the Python engine of that day, which the Go engine replaced on 2026-12-25: "today" below is that day, and a path under `byakugan/` or a `.py` file is of then. What of it is done and what is still open: [BACKLOG.md](BACKLOG.md).
+
 **Object:** `flow` — *"A sequence of packets from a source computer to a destination… may be captured at network or host level."*
 **Actions:** `start`, `message`, `end`.
 **Fields audited (26 + image_path):** application_protocol, content, dest_fqdn, dest_hostname, dest_ip, dest_port, end_time, exe, fqdn, hostname, (image_path), in_bytes, network_direction, out_bytes, packet_count, pid, ppid, proto_info, src_fqdn, src_hostname, src_ip, src_port, start_time, tcp_flags, transport_protocol, uid, user.
@@ -109,7 +111,7 @@ Legend — **mined?**: **mapped-0** = an active map exists but has no input rows
 
 - Real data: `data_store/processed/log2timeline/jsonl/DESKTOP-PM6C56D.jsonl` (data_type inventory tallied over that file).
 - Mapped-but-empty SRUM: `byakugan/byakugan/mappings/plaso_srum.py:73`; source decl `byakugan/byakugan/sources_model.py:120`; SRUM two-step lane `ansible/collections/get_sybers.dxdfir/roles/dxdfir_zimmerman/` (output `data_store/processed/zimmerman/` — empty).
-- Plaso lane (no `--parsers`, default preset): `python/get_sybers_get-sybers/plaso.py:312`; argv `roles/dxdfir_plaso/defaults/main.yml`.
+- Plaso lane (no `--parsers`, default preset): `python/get_sybers_dxdfir/plaso.py:312` (DX_DFIR's, of that day); argv `roles/dxdfir_plaso/defaults/main.yml`.
 - NetworkList mis-route: `byakugan/byakugan/mappings/plaso_registry.py` (`plaso_is_registry`, all `windows:registry:*`).
 - Browser maps (no chrome handler): `byakugan/byakugan/mappings/plaso_web.py`.
 - BITS via EVTX only: `byakugan/byakugan/mappings/evtx_extra.py:48`.

@@ -342,7 +342,7 @@
     {
      "car": "signature_valid",
      "ecs": "file.code_signature.valid",
-     "note": "boolean; only a true 'Valid' status maps to true — every other status stays in car.native (see mappings/sysmon.py)."
+     "note": "boolean; only a true 'Valid' status maps to true — every other status stays in car.native (see go/internal/authoring/maps_sysmon.go)."
     }
    ]
   },
@@ -1091,7 +1091,7 @@
      "also": [
       "file.code_signature.valid"
      ],
-     "note": "boolean; only a true 'Valid' status maps to true (see mappings/sysmon.py)."
+     "note": "boolean; only a true 'Valid' status maps to true (see go/internal/authoring/maps_sysmon.go)."
     }
    ]
   },
@@ -1863,7 +1863,7 @@
      "car": "properties",
      "ecs": "car.rel.properties",
      "type": "flattened",
-     "note": "the association's OWN properties — facts of the process->object edge, not of either endpoint object (a File handle's access_level = GrantedAccess, and handle_value; see go/internal/superset _edge_properties). Null on an edge with none. flattened, like car.native / the inferred-node properties: shape varies per (object, action), every key searchable without a per-key mapping. Descriptive, so NOT a document_id discriminator."
+     "note": "the association's OWN properties — facts of the process->object edge, not of either endpoint object (a File handle's access_level = GrantedAccess, and handle_value; see edgeProperties in go/internal/superset). Null on an edge with none. flattened, like car.native / the inferred-node properties: shape varies per (object, action), every key searchable without a per-key mapping. Descriptive, so NOT a document_id discriminator."
     }
    ]
   },

@@ -1,4 +1,4 @@
-"""The STIX 2.1 projection: derived from car.db + superset.db at export —
+"""The STIX 2.1 projection of a built tree —
 spec-deterministic global ids for content, case-scoped ids for instances, both
 relationship classes as labelled SROs, inferred ends flagged, never asserted."""
 import json
@@ -12,6 +12,7 @@ import uuid
 import golden
 import port_sources
 from SSOT.utils.stix_export import stix
+from SSOT.utils.stix_export.exchange import export as exchange
 from engine import derive, enrich, pipeline, store, superset
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -167,6 +168,8 @@ def test_declared_and_derived_relationships_are_sros_labelled_by_class(tmp_path)
     fobs = next(o for o in _of(b, "observed-data") if o["x_car_object"] == "file")
     assert fobs["x_car_native"]["executed_as_process_guid"] == "P1"
     assert len(rels) == 3
+    # the exchange merges such a bundle through, and counts each relationship in the class it says
+    assert exchange.summarise(b)["relationship_classes"] == {"declared": 2, "derived": 1}
 
 
 # --------------------------------------------------------------------------- #

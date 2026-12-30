@@ -1,13 +1,12 @@
-// Package authoring is the Go-native map-authoring layer that will replace the
-// Python SSOT/utils/generator/mappings + byakugan/export_ir tables (DX_DFIR #188, initiative
-// 1; docs/go-native-map-authoring.md). Maps are declared here as Go values whose
-// Encode() produces the SAME pyjson structure `export_ir.py` emits for the IR
-// `mappings` section — so the engine (which already consumes the decoded IR) is
-// unchanged, and the migration is proven by semantic equality against the
-// committed ir.json (authoring_test.go), then Python is retired.
+// Package authoring is where the maps are written: Go values whose Encode()
+// produces the pyjson structure of the IR's `mappings` section, which the
+// engine embeds and the Python generators decode. It replaced the Python
+// tables (SSOT/utils/generator/mappings/<family>.py and byakugan/export_ir.py,
+// both deleted), and where a comment here names one of those, it names what a
+// map or an encoding was ported from.
 //
-// The builders mirror byakugan/normalize.py's marker DSL and export_ir's
-// encoding contract (_VARIADIC/_UNARY/_FIXED, the {"!":[kind,...]} envelope, the
+// The builders are the marker DSL of the deleted byakugan/normalize.py in
+// export_ir's encoding (_VARIADIC/_UNARY/_FIXED, the {"!":[kind,...]} envelope, the
 // guid forms, the fixed leaf key order). A field-name source is a bare Go
 // string; a marker is an envelope object; a literal action is a bare string.
 package authoring

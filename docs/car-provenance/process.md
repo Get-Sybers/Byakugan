@@ -1,5 +1,7 @@
 # PROPERTY-PROVENANCE CATALOGUE — MITRE CAR `process`
 
+> **Record of 2026-09-07.** An audit made in DX_DFIR against the Python engine of that day, which the Go engine replaced on 2026-12-25: "today" below is that day, and a path under `byakugan/`, `mappings/` or `sources/` is of then ([README.md](README.md) says what each is now). What has been mapped since is in [COMPLETENESS-BACKLOG.md](COMPLETENESS-BACKLOG.md), and what each map fills now is on the generated page [Model-Mapping.md](../ingest-sources/Model-Mapping.md).
+
 **Object:** `process` — "A running program on a computer." The single most important CAR object:
 **67 of 102** CAR analytics (66%) reference it, and its `create` action alone is cited **132×**
 across their `data_model_references`. If any object must be complete, it is this one.

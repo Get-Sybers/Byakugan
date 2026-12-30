@@ -1,7 +1,9 @@
 # Windows GUID sources — the enrichment table & structural dissection
 
-**Status:** research. Step 1 of the order of attack, the noise gate that fixes
-F1, is implemented (see **F1 — what shipped**); the rest is not.
+**Status:** research, written before October 2026. Step 1 of the order of
+attack, the noise gate that fixes F1, is implemented (see **F1 — what
+shipped**); the rest is not. "Today" and "live" below are of the commits under
+**Ground truth**.
 **Ground truth:** Byakugan @ `c9c6104`, GoDFIR-toolz @ `ee688cf`;
 [davehull/Resolve-WindowsGUID.ps1](https://gist.github.com/davehull/b6c119e3afd63053bb92)
 @ `01768fb`;
@@ -35,7 +37,7 @@ transform/inference?
   `byakugan/native_ids.py`. **Workstream B** generalises the v1-node→MAC
   decode we already do into a full GUID *dissector* (variant → version →
   timestamp / clock-seq / node) feeding new derive and cross-source classes.
-- **The gate is urgent — F1 is a live bug.** `mac_from_v1_guid()` extracts
+- **The gate was urgent — F1 was a live bug** (fixed: **F1 — what shipped**). `mac_from_v1_guid()` extracted
   vendor MACs out of well-known COM CLSIDs (they are v1 GUIDs with real
   1990s NIC nodes), `enrich` lifts them into `mac_address`, and `crosssource`
   joins unrelated sources on them at the `definitive_native_id` tier — the
@@ -51,7 +53,8 @@ transform/inference?
   licensed (CC-BY-4.0 — vendorable with attribution). Elmue and both gists
   carry no licence: re-derive their facts from primary sources where
   possible, keep the rest as cross-check corpora. Either way this work forces
-  the NOTICE/attribution convention the repo does not yet have.
+  the NOTICE/attribution convention, which the repo has since
+  (`THIRD_PARTY_NOTICES.md`).
 
 ## The five sources, verified
 
@@ -212,7 +215,7 @@ window from Workstream B), plus the unmodified CLSID as a regression test.
 ### F1 — what shipped
 
 `native_ids` now treats a version-1 GUID's node as a hardware MAC only when
-all three hold (`byakugan/native_ids.py`, tests in `tests/test_native_ids.py`
+all three hold (`go/internal/nativeids/nativeids.go`, tests in `tests/test_native_ids.py`
 and `tests/test_crosssource.py` on the unmodified GUIDs):
 
 1. the GUID is RFC-variant (the fourth group opens with `8`, `9`, `a` or `b`);
@@ -226,7 +229,7 @@ Three things differ from the plan above, each because of a measurement.
   them version-1), a membership set misses both the Default Domain Policy GPO
   and the very CLSID this section reproduces: neither is in either corpus.
   The node of every version-1 GUID in the corpora (931 nodes,
-  `byakugan/wellknown_guid_nodes.json`) catches the GPO, because other
+  `SSOT/model/sources/wellknown_guid_nodes.json`) catches the GPO, because other
   published GUIDs were minted on the same machine. A node listed there minted
   a published constant, so it is never an evidence host's NIC.
 - **A floor of 2000, not about 1995.** The reproduced CLSID
@@ -249,8 +252,8 @@ says the GUID is host-minted (a droid field, a `Volume{…}` token, an
 interface key) would, and is the natural form of step 4 below.
 
 The stevemk14ebr header dump was not used: it carries no licence. Rebuild the
-node set with `model/ingest_wellknown_guids.py`; the sources and their pins
-are in `THIRD_PARTY_NOTICES.md`.
+node set with `python SSOT/utils/import/wellknown_guids.py --guidmapping DIR
+--win32json DIR`; the sources and their pins are in `THIRD_PARTY_NOTICES.md`.
 
 ## Workstream A — the tiered well-known-GUID table
 
@@ -304,8 +307,8 @@ never silently.
   text; and the per-build class→DLL baseline turns that into a
   COM-hijack analytic for `analytics.py`.
 
-**Licensing/attribution.** The repo is MIT with **no NOTICE or THIRD_PARTY
-convention** — this workstream forces creating one. CC-BY-4.0 (win32 docs) is
+**Licensing/attribution.** The repo was MIT with **no NOTICE or THIRD_PARTY
+convention** — this workstream forced creating one (`THIRD_PARTY_NOTICES.md`). CC-BY-4.0 (win32 docs) is
 straightforward; the pinned-snapshot-with-provenance-header pattern is
 already ours; unlicensed sources (Elmue, both gists) are re-derived from
 primary sources where possible and credited as cross-checks otherwise.

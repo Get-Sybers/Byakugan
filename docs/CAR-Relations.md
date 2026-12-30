@@ -1,10 +1,12 @@
 # CAR relations — identity, joins, inheritance, limits
 
-The relational discipline of [Anamnesis](https://github.com/Get-Sybers/Anamnesis)'s `car-store.md` §3, applied to the CAR
+The relational discipline of §3 of Anamnesis's
+[`car-store.md`](https://github.com/Get-Sybers/Anamnesis/blob/main/docs/design/car-store.md),
+applied to the CAR
 objects the **memory artefact cannot supply** — determined from MITRE's own doc
 pages (car.mitre.org, field semantics read verbatim) and ratified against real
-evidence. The ten memory-fed objects are governed by
-Anamnesis's own `docs/design/car-store.md` (github.com/Get-Sybers/Anamnesis); this document covers
+evidence. The ten memory-fed objects are governed by that document of
+Anamnesis's; this document covers
 **authentication**, **http**, and **email**, and the engine rules they added.
 
 The test, unchanged: *a property may be attributed across objects only via a key
@@ -73,7 +75,8 @@ files.log) via `resp_fuids`/`orig_fuids` — definitive within the capture (a
 file-in-transit, not a host filesystem file). → process/user_session: **none** —
 a pcap carries no endpoint identity.
 
-**Inheritance.** None today; kept keys (`uid`, fuids) carry the future joins.
+**Inheritance.** `requester_ip_address` and `hostname` from the connection the
+request is linked to by `uid`, where the row has none (R3 below).
 
 **Limits.**
 
@@ -89,16 +92,20 @@ a pcap carries no endpoint identity.
 - `request_referrer`/`user_agent_*` are client-supplied strings — never proof
   of provenance or real client software.
 - The CAR action set (get/post/put/tunnel) is deliberately incomplete — the
-  car_http table is **not** a complete web-traffic record; absence proves
+  `car_http.jsonl` is **not** a complete web-traffic record; absence proves
   nothing (HEAD/OPTIONS/… stay raw).
 
-## email (no artefact yet — principles recorded for the first mapper)
+## email (← Zeek smtp.log)
 
-**Identity.** `(source_host, smtp_uid, action, time)` — `smtp_uid` is the
-server-**local** queue/transaction id (MITRE's designated discriminator), *not*
-the RFC 5322 Message-ID: it re-assigns per relay hop and **never joins across
-hosts**. Multiple actions on one message at one server (deliver→delete) share
-it — definitive within that server's log.
+**Identity.** One event is one message of one SMTP connection that a sensor
+saw: `guid = email-<uid>-<trans_depth>`, run-scoped as for http. That is the
+one map there is (`zeek_smtp`, `email`/`deliver`), and it makes a row only when
+the record has content. A mail server's own log would be known by
+`(source_host, smtp_uid, action, time)`, and no map reads one yet: `smtp_uid`
+is the server-**local** queue/transaction id (MITRE's designated
+discriminator), *not* the RFC 5322 Message-ID. It re-assigns per relay hop and
+**never joins across hosts**. Multiple actions on one message at one server
+(deliver→delete) share it — definitive within that server's log.
 
 **Joins.** → flow via a shared capture uid (definitive within the capture) or
 4-tuple+window (heuristic). → file (attachments) via zeek fuids (definitive
@@ -114,7 +121,8 @@ is the *client's* header — never the event timestamp; `server_relay` is
 trustworthy only from the observing server inward; `attachment_mime_type` is
 declared, not actual; only `deliver` means delivery reached the recipient
 server-side — nothing implies a human read it. The one real smtp capture on
-hand is STARTTLS-encrypted — an empty `car_email` table is the honest output.
+hand is STARTTLS-encrypted, so it has no content and makes no row: no
+`car_email.jsonl` is the honest output.
 
 ## Engine rules added by this pass
 
@@ -134,7 +142,7 @@ hand is STARTTLS-encrypted — an empty `car_email` table is the honest output.
 
 - **file → process by image path (CAR-2014-02-001)** — a file whose `file_path`
   equals a process's `image_path` on the same `source_host` is the binary that
-  process executed. Implemented in `enrich.py` (`_link_file_to_process`):
+  process executed. Implemented in `go/internal/enrich` (`linkFileToProcess`):
   surfaces `_native.executed_as_process_guid` (+ `_link` = heuristic — path
   equality, not instance identity; `_count` when several processes ran the
   path). This is MITRE CAR's own correlation, ported as a within-source edge.
@@ -146,7 +154,7 @@ hand is STARTTLS-encrypted — an empty `car_email` table is the honest output.
 These rules mine each per-source event collection for join keys the base
 cascade does not already exploit. Every rule is **within one source**
 (scoped per `source_host`) and grounded in a concrete key in the evidence,
-implemented in `enrich.py` + `relationships.yml` — **except R7, which is
+implemented in `go/internal/enrich` + `relationships.yml` — **except R7, which is
 specified here but not implemented** (the relationship-model gap register §7
 flagged the drift; it stays in the table as a spec, honestly labelled, until
 built or struck). Cross-source correlation
@@ -156,12 +164,12 @@ built or struck). Cross-source correlation
 The CAR model has no session/process `end_time` field, so R1/R2 surface the
 lifetime in `_native` (never a fabricated column); R2's real gain is
 **window-bounding** — a pid-reuse match now rejects an owner that had already
-terminated (`enrich._alive_at`), improving owner/parent link correctness.
+terminated (`aliveAt` in `go/internal/enrich`), improving owner/parent link correctness.
 
 | # | rule | join key (tier) | fills |
 | --- | --- | --- | --- |
 | R1 | **user_session lifecycle** — pair logout→login, close the session | TS id24 by `SessionID`; Security 4634 by `TargetLogonId` LUID (definitive within window; well-known LUID heuristic) | `_native.session_login_guid` / `session_logout_guid` / `session_end` |
-| R2 | **process lifetime bounding** — index terminate/exit; reject a pid-owner that had already exited before the spoke ts | ProcessGuid (definitive) / pid+window (heuristic) | tightens owner/parent pid-window (`_alive_at`) |
+| R2 | **process lifetime bounding** — index terminate/exit; reject a pid-owner that had already exited before the spoke ts | ProcessGuid (definitive) / pid+window (heuristic) | tightens owner/parent pid-window (`aliveAt`) |
 | R3 | **zeek uid spoke→flow** — link each http/file to its connection | `uid` (definitive within capture); `fuid` = file identity | http/file inherit `from_owning_flow` (requester_ip, hostname); `_native.flow_guid` |
 | R5 | **thread injection dual-link** — link BOTH source and target process | source + target ProcessGuid (both native, definitive) | owner = source; `_native.target_process_guid` = injected target |
 | R6 | **auth caller-process owner** — link an auth to the process that requested it | 4624/4625 Payload `ProcessId` → owning_pid (heuristic pid+window) | auth `owning_guid` (previously auth linked only to its *session* via LUID) |
@@ -172,6 +180,13 @@ Beside a guid that a link puts in `native` there is a key that says how sure the
 link is, `definitive` or `heuristic`: `flow_link`, `target_session_link`,
 `subject_session_link`, `target_process_link`, `transfer_link`,
 `executed_as_process_link`.
+
+Three more things are put on a flow row from other rows of its source, and are
+not in the table: the name that DNS resolved for its address, the server name
+of its TLS handshake as `dest_fqdn`, and the subject of the server's
+certificate in `native` (`stampFlow`). Every key the engine adds to `native`
+is listed, generated, in
+[datamodel/Objects.md](datamodel/Objects.md#what-the-engine-adds-to-native).
 
 Every relationship the engine can write, with its verb, whether ATT&CK has it
 and the facts it carries, is on one page:
@@ -184,12 +199,21 @@ service↔registry service-key writes (evtx and registry are separate sources),
 host-rename lineage (a host-identity call across scopes), and any `community_id`
 zeek↔host-flow bridge.
 
+## The record of two coverage passes
+
+The two sections below are a record of two passes over the maps, made before
+October 2026, with the counts measured then. What is mapped today is on the
+generated page [ingest-sources/Model-Mapping.md](ingest-sources/Model-Mapping.md).
+What is still true and said nowhere else is why some events have no row.
+
 ### Coverage pass — ingest more event-log + registry CAR content
 
 A triage over the real lonewolf image (55k records / 842 distinct
 Channel+EventId) added maps for every event that has a CLEAN canonical CAR home
-(`go/internal/authoring/maps_evtx_more.go`, wired into `EVTX_MAPS` so it also serves the
-`l2t_winevt` Plaso adapter). lonewolf coverage rose **2808 → 4852 events (+73%)**:
+(`go/internal/authoring/maps_evtx_more.go`, listed with EvtxECmd's maps in
+`SSOT/model/schema/profiles.yml`, so the `l2t_winevt` adapter runs it too).
+lonewolf coverage rose **2808 → 4852 events (+73%)**. The map has one more row
+since, System 7040 → service / modify:
 
 | (Channel, EventId) | → object/action | count |
 | --- | --- | --- |
@@ -200,7 +224,7 @@ Channel+EventId) added maps for every event that has a CLEAN canonical CAR home
 | System 7001 / 7002 (Winlogon) | user_session / login, logout | 7 |
 | System 7034 (SCM) | service / stop (crash = involuntary) | 1 |
 
-Registry (`recmd.py`): `registry.type` ← `ValueType` (4969/4969) and
+Registry (`recmd_batch`, `go/internal/authoring/maps_recmd.go`): `registry.type` ← `ValueType` (4969/4969) and
 `new_content` set for parity with the Sysmon registry map.
 
 **Honest nulls — deliberately left raw** (no CAR object in the 13-object model;
@@ -217,7 +241,7 @@ wrong object. PowerShell script-block (4104) and WMI event-consumer persistence
 Goal (owner): **populate as many CAR object/action/property rows as possible**
 (null or duplicate properties are fine) so the end-stage cascade has the most to
 relate. Relationship joins are NOT done at map time — maps only normalise and
-surface join keys; joining stays in `enrich.py` (the end stage).
+surface join keys; joining stays in `go/internal/enrich` (the end stage).
 
 Verified, measured:
 
@@ -234,16 +258,17 @@ Verified, measured:
   into M57's **190,718 file rows** (filestat + usn + lnk + shell + recycle).
 - M57 total: **~192k → 691,934 CAR events**.
 
-Schema-grounded, INERT until the audit subcategory is enabled (`evtx_audit`,
-absent from current corpora — field names from the documented Windows schema,
-action DECISIONS keyed on the STABLE numeric AccessMask, smoke-tested on
-synthetic records): Security **4663** object-access → file read/write/delete,
+Specified and not in the engine
+([to-be-validated/evtx_audit.yml](to-be-validated/evtx_audit.yml)), until a
+capture with the audit subcategory enabled confirms them. The maps were taken
+out of the engine on 2026-08-30; the field names are from the documented
+Windows schema, and the action DECISIONS are keyed on the STABLE numeric
+AccessMask: Security **4663** object-access → file read/write/delete,
 **4660** → file/delete, **4670** → file/acl_modify, **4657** → registry
 add/value_edit/remove, **4689** → process/terminate, **5140/5145** share →
 file, **5156/5157** WFP → flow start/message, **5158** → socket/bind, **5058**
-key-file → file/read. Each is gated on Channel+EventId so it never touches a
-non-matching record; confirm the decision maps against a real audit-enabled
-capture before relying on the read/write split.
+key-file → file/read. Confirm the decision maps against a real audit-enabled
+capture before any of them goes back in.
 
 **Still genuinely raw — no object exists in the 13-object model** (not
 conservatism; there is no row type to instantiate): account/group **lifecycle**

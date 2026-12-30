@@ -2,8 +2,8 @@
 
 The contract by which [Anamnesis](https://github.com/Get-Sybers/Anamnesis)'s
 memory `car.db` becomes input to Byakugan — consumption mode 2 of the three
-the top-level [README.md](../README.md) describes ("fed by Anamnesis output
-alone"), and the same route memory takes when Anamnesis and Byakugan are both
+the top-level [README.md](../README.md) describes ("Fed by Anamnesis alone"),
+and the same route memory takes when Anamnesis and Byakugan are both
 embedded in DX_DFIR. Anamnesis already emits **finished** MITRE CAR (its own
 memory-lane enrichment resolves owner/parent links before anything reaches
 disk); Byakugan's job is translation and re-integration, never re-deriving
@@ -12,9 +12,9 @@ memory forensics from scratch.
 ## Discovery
 
 A materialised Anamnesis output tree contributes one source per image:
-`memory/<image>/car.db`. `byakugan --batch <processed_dir>` discovers every
-such file exactly like it discovers any other framework layout (see the
-top-level README's "Quickstart" — `--batch discovers ... memory/<image>/car.db`);
+`anamnesis/…/<image>/car.db` (the older `memory/` is still read).
+`byakugan build --batch <processed_dir>` discovers every such file exactly as
+it discovers any other layout (the top-level README, under "Quickstart");
 `byakugan build --in` also accepts one `car.db` path directly.
 
 ## The producer schema
@@ -120,9 +120,8 @@ what it does, not what seems sensible):
 ### The guid form
 
 A CAR `process` event's `guid` is minted by Anamnesis as `"proc-" +
-hex(_EPROCESS virtual address)` — `internal/normalize/normalize.go`'s
-`ProcGUID`: *"synthesizes the CAR process guid from an `_EPROCESS` virtual
-address — `proc-<hex>`, the same convention the pipeline keys on."* Lower-case
+hex(_EPROCESS virtual address)` — `procGUID` in its
+`internal/normalize/normalize.go`. Lower-case
 hex, no `0x` prefix, no padding (Go `strconv.FormatUint(v, 16)`). A spoke's
 `owning_guid` — once Anamnesis's own enrichment has resolved it — is that
 same string for whichever process it names as owner; nothing about the
@@ -132,7 +131,7 @@ same string for whichever process it names as owner; nothing about the
 
 The build (`go/internal/pipeline`) routes a `car.db`-named input
 straight to the translation (the passthrough), then runs the translated
-events through **exactly the same** `enrich.enrich()` cascade every other
+events through **exactly the same** `enrich.Enrich` cascade (`go/internal/enrich`) every other
 source's events go through — fold, null-only inheritance, owner/parent
 resolution, relationship-edge materialisation — never a special case. This
 is deliberate (the rationale, stated in
@@ -166,10 +165,11 @@ What actually happens, precisely (verified by
   **only when that link was `"definitive"`** (see "The producer schema" /
   "The translation" above) — Anamnesis's own strongest tier, a resolved
   `_EPROCESS` pointer, the memory-lane equivalent of a natively-carried
-  Sysmon `ProcessGuid`/`ParentProcessGuid`. `enrich.py`'s tier-1 check (a
+  Sysmon `ProcessGuid`/`ParentProcessGuid`. The first tier of
+  `go/internal/enrich` (a
   definitively-carried native guid on the spoke's own record, or on the
-  process's own record for a parent link) then finds it — via
-  `enrich._resolve_owner`/the process-create parent block, exactly as it
+  process's own record for a parent link) then finds it — in
+  `linkOwner` and `linkParent`, exactly as it
   would a Sysmon row — and stamps `link_confidence = "definitive"` again,
   never falling to **its own tier 2** (the `(owning_pid`/`parent_pid`,
   create-time-window) heuristic match) for these rows. A NON-definitive
@@ -183,9 +183,9 @@ What actually happens, precisely (verified by
     translation batch (the common case) — tier 1 finds it, so
     `owning_guid`/`parent_guid` **confirm the identical value** Anamnesis
     already named AND `link_confidence` **stays `"definitive"`** — no
-    longer re-stamped `"heuristic"`. `edges_from_events`
+    longer re-stamped `"heuristic"`. `EdgesFromEvents`
     (`go/internal/superset`) then also resolves the edge's `method` as
-    `native_guid` (`superset._method`), not `pid_window`.
+    `native_guid`, not `pid_window`.
   - it does not (e.g. a host mismatch, or the named process was never its
     own row) — tier 1 finds nothing, so the row falls through to tier 2
     exactly as an unfixed (non-definitive) row would: a candidate found
@@ -198,25 +198,26 @@ What actually happens, precisely (verified by
   anything: `--derive`'s reconstruction stage (`relationships.yml`'s
   `reconstruct: owning_process_memory`, `identity: offset`, `method:
   memory_offset`) can mint an `inferred_node` from `owning_offset` alone. It
-  never runs as part of the base `enrich()` pass this section describes.
+  never runs as part of the base `Enrich` pass this section describes.
 
   Either way: **a link Anamnesis minted is never overwritten with a
   DIFFERENT value.** It is either confirmed (tier 1, identical guid AND
   confidence — the fixed path — or tier 2, identical guid, relabelled
-  confidence) or left alone. `edges_from_events` (`go/internal/superset`)
+  confidence) or left alone. `EdgesFromEvents` (`go/internal/superset`)
   reads `owning_guid`/`parent_guid` *after* this pass to materialise the
   relationship-timeline edges (`car_relationships.jsonl`), so those edges
   reference the surviving (Anamnesis-identical) guids either way, with
   whichever confidence/method tier actually resolved them.
-- **The B1/B3 native-id lifts** (`volume_guid`, `mac_address`,
+- **The native-id lifts** (`volume_guid`, `mac_address`,
   `device_serial` — pulled out of `_native` into first-class header columns)
   run over an Anamnesis row's `_native` blob exactly like any other row's;
   whether they fire depends only on whether that blob happens to carry a
   recognisable pattern, same as any source.
 - **`owning_pid` / `owning_offset` / `parent_pid` / `owning_guid_native`
   never reach the exported JSONL.** They are transient enrichment inputs
-  only (`go/internal/store`'s own header comment says so explicitly); once
-  `enrich()` has used them, only `owning_guid`, `parent_guid` (a `process`
+  only: the stored header (`SSOT/model/car/header.yaml`) has none of them, and
+  `go/internal/store` writes the header and the object's fields and nothing
+  else. Once `Enrich` has used them, only `owning_guid`, `parent_guid` (a `process`
   object field), `link_confidence`, `source_artefact`, `source_host`,
   `native`, and the object's own CAR fields persist. The
   `_native["ParentProcessGuid"]` this fix injects on a definitively-parented
@@ -245,7 +246,8 @@ sides think it is:
 - `tests/test_anamnesis_interchange.py::test_load_anamnesis_car_translation_rules`
   and `::test_anamnesis_passthrough_survives_the_full_pipeline` — a fixture
   `car.db` of the schema's shape exercises every translation rule above, then the full
-  `pipeline.process_file` passthrough, asserting the minted
+  build (`pipeline.ProcessFile`, which the test calls as
+  `pipeline.process_file`), asserting the minted
   guids/`owning_guid`/`parent_guid` survive into `car_<object>.jsonl` and
   that `car_relationships.jsonl`'s edges reference them.
 
@@ -254,6 +256,6 @@ side reads/writes it, is a change to this contract.**
 A change to the shape of a `car.db` is a change to `car_db.yaml`, followed by
 a raise of the pin in Anamnesis. A Byakugan change to the translation
 (`go/internal/anamnesis`) or to enrichment's owner/parent cascade, or an Anamnesis
-change to `ProcGUID` or to its own enrichment's confidence tiering, is a
+change to `procGUID` or to its own enrichment's confidence tiering, is a
 change here too, and the tests above are how it gets caught instead of
 silently drifting. Update this document in the same change.

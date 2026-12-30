@@ -10,14 +10,26 @@ STIX 2.1 specification.
 
 ```bash
 byakugan stix-export --hits detections.jsonl --rules-dir rules/ --out bundle.json
-byakugan stix-export --hits alerts.json --bundle stix_bundle.json --case CASE-17 --push
+byakugan stix-export --hits alerts.json --rules-dir rules/ --bundle stix_bundle.json --case CASE-17 --push
 ```
 
 In the container the same verbs run env-driven (the multi-tool batch
-contract): `BYAKUGAN_STIX_EXPORT_*`, `BYAKUGAN_STIX_BEHAVIOUR_*`,
-`BYAKUGAN_CTI_PULL_*`, `BYAKUGAN_CTI_SIGHTINGS_*` — see `go/internal/contract`'s
-module docstring for each block; the flags below are their pass-through
-equivalents.
+contract). Each reads `_INPUT_DIR`, `_OUT_DIR`, `_LOG_LEVEL` and `_ARGS` of its
+own block, and the flags below are what the variables become (`exchangeArgv`
+in `go/internal/contract`):
+
+- `BYAKUGAN_STIX_EXPORT_*`: every file under `_INPUT_DIR` is a `--hits`, and
+  every `stix_bundle.json` under `_BUNDLES_DIR` a `--bundle`. `_RULES_DIR`
+  (`/rules` where the image has it), `_CASE`, `_TLP`, `_CONFIG`, `_PUSH`. Writes
+  `<OUT_DIR>/bundle.json`.
+- `BYAKUGAN_STIX_BEHAVIOUR_*`: `_INPUT_DIR` is `--car`. `_DETECTIONS_DIR` and
+  `_CASE` are required. `_TLP`, `_PRODUCER`, `_ATTACK_INDEX`. Writes
+  `<OUT_DIR>/behaviour-sightings.json`.
+- `BYAKUGAN_CTI_PULL_*`: needs no input. `_SINCE`, `_INDEX`, `_FROM_BUNDLE`,
+  `_BUNDLE_OUT`, `_CONFIG`, `_PAGE_SIZE`, `_MAX_PAGES`. Writes
+  `<OUT_DIR>/cti-bulk.ndjson`.
+- `BYAKUGAN_CTI_SIGHTINGS_*`: every file under `_INPUT_DIR` is an `--alerts`.
+  `_CASE`, `_TLP`, `_CONFIG`, `_PUSH`. Writes `<OUT_DIR>/sightings.json`.
 
 ## What a hit becomes
 
@@ -46,8 +58,10 @@ counted, never guessed.
   relationships — uuid5 under the DX_DFIR namespace (the spec's SHOULD is
   UUIDv4; deterministic ids make a re-export merge on the platform instead
   of duplicating, as the platform itself does; the SCO namespace is never
-  used for them) — and every SCO (§2.9). The namespace seeds are wire-format
-  constants frozen in [`objects.py`](../SSOT/utils/stix_export/exchange/objects.py):
+  used for them) — and every SCO (§2.9). The namespaces are the model's,
+  written once in `SSOT/model/spindle/namespaces.yml` (`DX_NAMESPACE`, and
+  `STIX_NS` for an observable), and
+  [`objects.py`](../SSOT/utils/stix_export/exchange/objects.py) reads them:
   changing one forks every previously exported object.
 - **Case-scoped**: sighting and observed-data — uuid5 under a namespace derived
   from `--case` (default: the hits' run id). Re-exporting a case is idempotent;
@@ -73,7 +87,7 @@ bundle and whose JSON schema is
 | object | extension properties |
 | --- | --- |
 | `indicator` | `detection_id`, `severity`, `status` (`ported` / `stub`) |
-| `sighting` | `case_id`, `run_id`, `detection_id`, `severity`, `source`, `car_guid`; an indicator-match sighting also carries `feed`, `matched {field, atomic, index, id}`, `indicator {type, name, provider}`, `alert_ids` |
+| `sighting` | `case_id`, `run_id`, `detection_id`, `severity`, `source`, `car_guid`; an indicator-match sighting also carries `feed`, `matched {field, atomic, index, id}`, `indicator {type, name, provider}`, `alert_ids`; a behaviour sighting carries `car_object`, `technique`, `signature`, and in `matched` what its lane matched (`ips`, `signature_id` for Suricata; the record's `record_id`, `channel` and the rest for Hayabusa; `rule`, `yara_source`, `target` for YARA) |
 | `relationship` | `relationship_class`: `declared` (by a rule author) / `derived` (from evidence) |
 
 Bump `EXTENSION_VERSION` and `EXTENSION_MODIFIED` in
@@ -106,8 +120,8 @@ against — a deployment pins its own).
 
 The engine projects its CAR stores (the materialised CAR JSONL + native) to
 STIX itself (`SSOT.utils.stix_export.stix`, `stix_bundle.json` per source) — SCOs,
-observed-data, and SROs for both relationship classes, labelled `declared` /
-`derived`. A projection bundle is merged object-for-object with ids
+observed-data, and SROs for both relationship classes, labelled `car:declared` /
+`car:derived` (and `x_car_class`). A projection bundle is merged object-for-object with ids
 untouched; a duplicate id keeps the newest `modified`. The summary counts
 relationships per class (the exchange's from the extension, the projection's
 from its labels).

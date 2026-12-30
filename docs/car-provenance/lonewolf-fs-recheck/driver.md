@@ -1,5 +1,7 @@
 # MITRE CAR `driver` — FILESYSTEM / disk provenance pass
 
+> **Record, made before October 2026** (the day is not written down). An audit of the LoneWolf disk image against the Python engine of that day, which the Go engine replaced on 2026-12-25: "today" below is that day, and a path under `byakugan/` or a `.py` file is of then. What of it is done and what is still open: [BACKLOG.md](BACKLOG.md).
+
 **Object:** `driver` — "software that runs in the operating system kernel."
 **Canonical fields (11):** `base_address`, `fqdn`, `hostname`, `image_path`, `md5_hash`, `module_name`, `pid`, `sha1_hash`, `sha256_hash`, `signature_valid`, `signer`
 **Actions (2):** `load`, `unload`

@@ -1,5 +1,7 @@
 # CAR `email` — Property-Provenance Catalogue
 
+> **Record of 2026-09-07.** An audit made in DX_DFIR against the Python engine of that day, which the Go engine replaced on 2026-12-25: "today" below is that day, and a path under `byakugan/`, `mappings/` or `sources/` is of then ([README.md](README.md) says what each is now). What has been mapped since is in [COMPLETENESS-BACKLOG.md](COMPLETENESS-BACKLOG.md), and what each map fills now is on the generated page [Model-Mapping.md](../ingest-sources/Model-Mapping.md).
+
 Authoritative "find once, done" map of every canonical `email` field to every artefact/source that can supply it, what the Byakugan engine maps **today**, and what an unmapped field **would** need. Grounded in-repo; honest about the gaps.
 
 - **Object semantics:** `byakugan/third_party/car/data_model/email.yaml`, `.../docs/data_model/email.md`, `python model/car/objects/email.yml`, `python model/projection/objects/email.yml` (ECS projection).

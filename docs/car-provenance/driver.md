@@ -1,5 +1,7 @@
 # MITRE CAR `driver` — Property-Provenance Catalogue
 
+> **Record of 2026-09-07.** An audit made in DX_DFIR against the Python engine of that day, which the Go engine replaced on 2026-12-25: "today" below is that day, and a path under `byakugan/`, `mappings/` or `sources/` is of then ([README.md](README.md) says what each is now). What has been mapped since is in [COMPLETENESS-BACKLOG.md](COMPLETENESS-BACKLOG.md), and what each map fills now is on the generated page [Model-Mapping.md](../ingest-sources/Model-Mapping.md).
+
 **Object:** `driver` — "software that runs in the operating system kernel."
 **Canonical fields (11):** `base_address`, `fqdn`, `hostname`, `image_path`, `md5_hash`, `module_name`, `pid`, `sha1_hash`, `sha256_hash`, `signature_valid`, `signer`
 **Actions (2):** `load`, `unload`

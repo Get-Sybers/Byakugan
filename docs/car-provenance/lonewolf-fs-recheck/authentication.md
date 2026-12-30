@@ -1,5 +1,7 @@
 # CAR `authentication` — FILESYSTEM/disk provenance audit
 
+> **Record, made before October 2026** (the day is not written down). An audit of the LoneWolf disk image against the Python engine of that day, which the Go engine replaced on 2026-12-25: "today" below is that day, and a path under `byakugan/` or a `.py` file is of then. What of it is done and what is still open: [BACKLOG.md](BACKLOG.md).
+
 **Scope of THIS pass:** what a **dead disk image** (registry hives, Credential Manager,
 scheduled tasks — no live event stream) can genuinely contribute to the CAR
 `authentication` object, and which of it the pipeline has **not mined**. READ-ONLY.
@@ -39,7 +41,7 @@ covered by the prior event-log audit (`docs/car-provenance/authentication.md`).
   authentication`.** No plaso/registry/disk source routes to `authentication` at all.
 - Governing law: `docs/CAR-Extraction-Rules.md` §1 (extract every field the artefact
   can supply) & §3 (one authoritative artefact per object, tied to identity);
-  `docs/CAR-Relations.md` §14 (authentication ← Security 4624/4625, identity =
+  `docs/CAR-Relations.md`, section `authentication` (authentication ← Security 4624/4625, identity =
   `Computer`+`Channel`+`EventRecordId`).
 
 ---
@@ -190,7 +192,7 @@ field — keep native). **Caveats that must ride with it:**
 
 - It is **console/interactive local logon only** (the SAM F-value counter); network/
   RunAs/service logons don't touch it.
-- It is a **snapshot state, not an event** — it has no CAR-Relations §14 event
+- It is a **snapshot state, not an event** — it has no event of CAR-Relations' `authentication` section
   identity (`EventRecordId`); its natural identity is the hive-key snapshot, which is
   why it currently lands as a `registry` `key_edit`. Emitting it as `authentication`
   would be a **second authoritative artefact** for the object (tension with

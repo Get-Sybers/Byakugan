@@ -1,5 +1,7 @@
 # Identity-Linkage Hunt: SIDs & Usernames as Cross-Artefact Convergence Keys
 
+> **Record, made before October 2026** (the day is not written down). A hunt over DX_DFIR's processed data store with the engine of that day: `data_store/` and the files named under DX_DFIR are that repository's. What became of its steps B1 to B5 is in [research/cross-source-linkage/](../../research/cross-source-linkage/README.md).
+
 Dataset: `data_store/processed/` — READ-ONLY hunt. All values below are real, pulled from the processed data.
 
 ## TL;DR

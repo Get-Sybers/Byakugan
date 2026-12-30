@@ -1,13 +1,11 @@
 # CAR extraction rules
 
-The MITRE CAR data model is Byakugan's extraction target. The CAR objects, their
-fields and their canonical actions are reconstructed live from the pinned CAR
-model (the forked MITRE model we own), baked into the hardened
-`get-sybers/byakugan` image at build time
-([GoDFIR-toolz/byakugan](https://github.com/Get-Sybers/GoDFIR-toolz/tree/main/byakugan)) —
-no committed copy, no host checkout — and the engine
-([Byakugan](https://github.com/Get-Sybers/Byakugan))
-normalises every artefact into finished CAR events against it. These four
+The MITRE CAR data model is Byakugan's extraction target. The CAR objects and
+their fields are MITRE's, and the canonical actions are CAR's and ATT&CK's
+together. They are written once, in the schema under `SSOT/model/`
+([DataModel.md](DataModel.md)), which began as a copy of the pinned MITRE
+model and is held to it. The engine embeds what is generated from the schema,
+and normalises every artefact into finished CAR events against it. These four
 principles govern how each CAR object is built.
 
 ## 1. CAR is the extraction goal — exhaustively, per artefact
@@ -26,7 +24,7 @@ Filling the canonical fields is the goal, not a rule that strips the row. Each
 event carries its canonical CAR fields **plus** its native evidence — the latter
 in the `native` object, never lost. Data an artefact has but CAR has no field for
 stays in `native`; it is never dressed up as a canonical-looking column. Use the
-exact canonical names (`tgt_pid`, not `target_pid`; `image_path`, not
+exact canonical names (`tgt_pid` on thread, not `target_pid`, which is process's; `image_path`, not
 `module_path` on service/driver), and `car_action` must be one of the object's
 canonical actions.
 

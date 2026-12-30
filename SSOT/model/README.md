@@ -348,17 +348,18 @@ settings of the templates. The build writes the rest, the repo-root
 
 ## Regenerating
 
-`make regen` runs every generator in order. By hand, from the repo root, after
-the submodules are checked out and the development dependencies installed:
+`make regen` runs every generator in order, after `make setup` (the CAR
+submodule, and LinkML at its pinned version: another version writes the types
+another way). The four that write from the schema and its lists can be run
+alone, from the repo root:
 
 ```sh
-git submodule update --init SSOT/model/sources/car   # attack-datasources is vendored (SSOT/model/sources/attack-datasources/)
-pip install -e '.[dev]'
 python -m SSOT.utils.generator.build                 # what the schema generates
-python -m SSOT.utils.generator.model_pages           # the pages of the layers, the rows and the annotations
+python -m SSOT.utils.generator.model_pages           # the pages of the layers, the rows, the annotations and the evidence registry
 python -m SSOT.utils.generator.relationship_pages    # the pages of the relationships and of MITRE's models
 python -m SSOT.utils.generator.evidence_pages        # the pages of the evidence, the parsers and the maps
 ```
 
 Each takes `--check`, which writes nothing and fails when a file differs. `make drift`
-runs every such check.
+runs every such check. The Go inputs, `ir.json`, the source manifests and the Sigma
+field map are made by the other steps of `make regen`.

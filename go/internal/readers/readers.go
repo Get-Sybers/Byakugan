@@ -9,8 +9,8 @@
 //     comma), skip blank / "[" / "]" lines, skip undecodable-JSON lines
 //     silently.
 //
-// tests/parity/gen_reader_vectors.py records the Python behaviour on crafted
-// byte inputs; readers_test.go replays it.
+// The vectors under testdata/ record what the Python reader did on crafted
+// byte inputs; readers_test.go replays them.
 package readers
 
 import (

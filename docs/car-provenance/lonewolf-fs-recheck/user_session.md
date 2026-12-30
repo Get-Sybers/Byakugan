@@ -1,5 +1,7 @@
 # CAR `user_session` — FILESYSTEM / dead-box provenance (unmined disk artefacts)
 
+> **Record, made before October 2026** (the day is not written down). An audit of the LoneWolf disk image against the Python engine of that day, which the Go engine replaced on 2026-12-25: "today" below is that day, and a path under `byakugan/` or a `.py` file is of then. What of it is done and what is still open: [BACKLOG.md](BACKLOG.md).
+
 Deep audit of the MITRE CAR **`user_session`** object for **filesystem / disk artefacts** (dead-box, no
 event logs) that *could* fill its properties but the pipeline has **not mined** yet. Companion to the
 event-log-centric `docs/car-provenance/user_session.md` (that pass covered S1–S7: Security evtx, RDP
@@ -71,7 +73,7 @@ currently drowns it as a `registry/key_edit`. Everything a login row needs is on
 data_type: windows:registry:sam_users   parser: winreg/windows_sam_users
 display_name: NTFS:\Windows\System32\config\SAM     image_hostname: DESKTOP-PM6C56D
 username: jcloudy   account_rid: 1001   login_count: 23
-timestamp_desc: "Last Login Time"   ts: 1523017587572470  (2018-04-06T13:46:27Z)
+timestamp_desc: "Last Login Time"   ts: 1523017587572470  (2018-04-06T12:26:27Z)
 ```
 
 Map → `user_session` login: `user`=username, `uid`=RID→SID, `login_successful=True` (login_count>0),

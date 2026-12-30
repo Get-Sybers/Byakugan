@@ -1,7 +1,48 @@
 # Relationship-model gap register — #109 stage 1
 
-The research pass [issue #109](https://github.com/Get-Sybers/Byakugan/-/issues/109)
-calls for before the relationship model is built out: **what the model does not
+> **How to read this.** Sections 0 to 7 are the findings of 2026-09-22, before
+> the relationship model was built out: "today" there is that day, the counts
+> are of that day, and most of what they find missing has been declared since.
+> Sections 8 to 10 say what was ruled and what was done about each. Issue #109
+> was closed on 2026-10-08. The rule files point here by section number for
+> the reason behind a rule, and that reasoning stands.
+>
+> **What a path here is now.** `byakugan/cascade_relationships.yml`,
+> `byakugan/relationships.yml` and `byakugan/spindle.yml` are under
+> `SSOT/model/relationships/` and `SSOT/model/spindle/`. `third_party/` is
+> `SSOT/model/sources/`. The engine's `superset.py`, `derive.py`, `enrich.py`
+> and `verify.py` are the Go packages of those names under `go/internal/`, and
+> `stix.py` is `SSOT/utils/stix_export/stix.py`. The generated
+> `model/superset/relationship-types.yml` and `model/relationships/declared.yml`
+> and `derived.yml` are two generated pages now:
+> [Superset.md](../authoritative-sources/Superset.md) and
+> [Relationships.md](../datamodel/Relationships.md). That last page is what the
+> engine can write today, edge by edge.
+>
+> **Open now** (2026-12-30):
+>
+> - R7, a service linked to a run of its binary, is a specification and is not
+>   built ([CAR-Relations.md](../CAR-Relations.md)).
+> - The derived link `http_file_transfer` cannot be made. It joins an http
+>   row's `native.resp_fuids` to a file row's `guid`, and the Zeek files map
+>   makes that guid as `file-<fuid>`, so the two are never equal: a capture
+>   with a request and the file it carried gets no such edge.
+> - `modifier_process_guid` is read by the engine and written by no map, so no
+>   `process --modified--> registry` edge comes from a source yet.
+> - `requested access to` (3.2.3) is in no rule. Certificate identity (3.2.7),
+>   the joins of an email (3.2.8) and socket→flow (3.2.6) are not declared.
+> - A mailbox is tied to no SID, and the count of a thread's suspensions is not
+>   an association property (section 8).
+> - How Anamnesis writes a file object's offset
+>   ([Anamnesis#43](https://github.com/Get-Sybers/Anamnesis/issues/43), open).
+> - The typing tier is not enforced by a test (D6, deferred).
+>
+> **Decided against:** an edge from a module or a driver to its file (3.2.2),
+> an edge between the two rows of one session (D4), an edge for
+> `process/terminate`, and a local fix of an upstream slip (section 7).
+
+The research pass [issue #109](https://github.com/Get-Sybers/Byakugan/issues/109)
+called for before the relationship model is built out: **what the model does not
 yet declare**, determined from the pinned upstream research — never from what a
 current artefact happens to carry. Objects, actions and scalar fields are
 upstream-pinned and are **not changed** by anything in this register; every gap
@@ -71,7 +112,7 @@ owner edge currently reads `process --accessed--> socket` where ATT&CK's own
 triple is `process --listened on--> port`.
 
 Recommended verb per pair — every recommendation is a verb **already in the
-243-verb catalogue** (no vocabulary change); "exact" means the (source, verb,
+catalogue of 243 triples (55 verbs)** (no vocabulary change); "exact" means the (source, verb,
 target) triple exists in ATT&CK under the element aliasing of §2:
 
 | object/action | today | recommend | typing | grounding (component) |
@@ -356,18 +397,11 @@ or external form.
   relationships).
 - *(2026-12-19: R4 is built as a start/stop pairing by `transferId`; R7 is
   still a spec; 7040 is mapped to `service/modify`.)*
-- **R4/R7 doc-engine drift**: CAR-Relations.md's rule table marks R4 (BITS
-  `transferId` assembly) and R7 (7045→4688 service image join, weak) as
-  implemented; neither exists in `enrich.py` (the BITS map in
-  `mappings/evtx_extra.py` maps single events, no correlation; nothing joins
-  a service to a process). Stage 2: implement both (no new verbs needed —
-  R7 only populates `owning_guid`, the existing service spoke verbs cover it)
-  or strike them from the table; either way the doc stops overclaiming.
-- **Stale rationale in `mappings/evtx_extra.py`**: its header refuses System
-  7040 because "the CAR service object has no `modify` action" — true pre-
-  superset, false now (`service/modify` is a legal action; §1 declares its
-  verb). Mapping 7040 is stage-3 (mappings) work; the stale comment is worth
-  a line when the file is next touched.
+- **R4/R7 doc-engine drift** (found then; closed since, as the line above
+  says): CAR-Relations.md's rule table marked R4 (BITS `transferId` assembly)
+  and R7 (7045→4688 service image join, weak) as implemented, and neither
+  existed. R4 is built, R7 is labelled a specification there, and System 7040,
+  which the map of then refused, is `service/modify`.
 
 ---
 
@@ -376,10 +410,11 @@ or external form.
 Status: items 1–7 shipped in the first branch (merged as #110); item 8 — the
 decision set — was **ruled by the owner and shipped in the decisions round**
 (§9–§10): all eight held verbs declared (the pin set is now empty), the
-ACTOR edges landed (D3), and the content stream shipped (D5). Still open:
-R4/R7 implement-or-strike, the Anamnesis hex/decimal alignment issue, and
-the evidence-blocked follow-ons §10 names (mailbox↔SID, the suspend-count
-association, an impersonation verb if a future pin adds one).
+ACTOR edges landed (D3), and the content stream shipped (D5). R4 is built
+since. Still open: R7, the Anamnesis hex/decimal alignment (filed as
+Anamnesis#43), and the evidence-blocked follow-ons §10 names (mailbox↔SID, the
+suspend-count association). An impersonation verb will not come from a pin:
+the upstream is archived and the file is frozen.
 
 1. ✅ **Complete `spoke_owner`** — the 35 pairs of §1 minus the eight
    decision-flagged ones (email ×5, service/pause, socket/close,
@@ -396,23 +431,22 @@ association, an impersonation verb if a future pin adds one).
 4. ✅/⏳ **`luid` identity + auth→session reconstruct** shipped (§3.2.4) —
    including the accept gate (null/well-known LUIDs never mint) and a fix
    for a latent bug it exposed: every reconstruct rule's `on:` scope had
-   been parsed as YAML-1.1 boolean True and silently ignored. **R4/R7
-   remain specs**: CAR-Relations.md now labels them honestly; implement or
-   strike is still open.
+   been parsed as YAML-1.1 boolean True and silently ignored. R4 is built
+   since; **R7 remains a spec**, and CAR-Relations.md labels it so.
 5. ✅/⏳ **Spindle externals** — the eleven interchange declarations of §5
-   shipped (`carried_by:` is the registry's third holder). Open: file the
-   Anamnesis hex/decimal alignment as an Anamnesis issue (its fix re-mints
+   shipped (`carried_by:` is the registry's third holder). Open: the
+   Anamnesis hex/decimal alignment, filed as Anamnesis#43 (its fix re-mints
    filescan guids → coordinated bump).
 6. ✅ **STIX `x_car_properties`** — contract v5 (§6.1).
-7. ✅ **The readable rendering** — generated `model/relationships/`
-   (declared.yml + derived.yml, typing-tiered) + the `verify.py`
+7. ✅ **The readable rendering** — then generated `model/relationships/`
+   (declared.yml + derived.yml, typing-tiered), now the page
+   [Relationships.md](../datamodel/Relationships.md) + the `verify`
    relationship gates (class-aware confidence, model-declared verbs,
    registry-declared property names) + the CAR-Relations refresh (§6.3–6.4).
-8. ⏳ **Owner decisions** (§9), then their fallout.
+8. ✅ **Owner decisions** (§9), ruled and shipped as the status above says.
 
-Validation per increment, as #109 specifies: `python model/generate.py` ·
-`python model/stix/validate.py` · `python model/projection/validate.py` ·
-`python -m byakugan.spindle --check` · `pytest -q`.
+Validation per increment was a list of commands of then. Today it is
+`make regen` and `make check`.
 
 ## 9. Decisions — RULED by the owner (2026-09-22); how each landed
 
@@ -480,7 +514,7 @@ before reaching for a new verb.
 Per the ruling, the user is the **SID** (with the username as its rendering)
 — exactly the existing `derived.identities.sid` real-account gate, whose
 content node (`sid:<SID>`) is already the attribution layer. The ACTOR edges
-(`relationships.yml derived.actors`, engine `derive.actor_edges`) make that
+(`relationships.yml derived.actors`, engine `ActorEdges` in `go/internal/derive`) make that
 dimension visible in the relationship timeline:
 
 - `user_account(sid) --created--> process` — from a process/create row's
@@ -490,7 +524,7 @@ dimension visible in the relationship timeline:
 - `user_account(subject) --attempted to authenticate--> user_account(target)`
   — from an authentication row where subject and target are BOTH real,
   DIFFERENT SIDs: the **logged-in-as / impersonation transaction** the
-  ruling names. `impersonated` is not in the 243-verb catalogue, so the
+  ruling names. `impersonated` is not among the catalogue's verbs, so the
   attempt family types it (`application --attempted to authenticate-->
   user` is the borrowed pattern); if a future pin adds an impersonation
   verb, this is the one rule to retype. Subject == target (a normal
@@ -518,7 +552,7 @@ two things. Standing default unless the owner says otherwise.
 
 ### 10.5 D6 — typing enforcement, deferred with a marker
 
-Ruling: defer. The typing tier stays render-only (`model/relationships/`),
+Ruling: defer. The typing tier stays render-only ([Relationships.md](../datamodel/Relationships.md)),
 and the candidate is noted for later: **as real data fills the model**, the
 observed mix of exact vs extension edges per object becomes a measurable
 signal — a pin bump that silently downgrades an exact-typed edge to
@@ -534,6 +568,6 @@ strongest first, each classed issuer | computed | recorded | observed |
 mapping — the analogue of uSaid's register-key order and its
 verified-keys-only rule. Declared as `sources:` on
 `relationships.yml derived.identities` (sid — the ruling's exemplar — plus
-hash and luid today), rendered in `model/relationships/derived.yml`. New
+hash and luid today). New
 maps grow the spindle by naming which declared source their artefact
 carries; a source not yet listed is declared before it is used.

@@ -1,10 +1,13 @@
 # ATT&CK data-model alignment — research & course of action
 
-**Status:** research (issue-grade COA). One piece exists: the exchange's
-committed ATT&CK index (`byakugan/exchange/attack_index.py`,
-`data/attack-index.json`, format 1: tactics and techniques only). The format-2
+**Status:** research of September 2026 (issue-grade COA), and the paths in its
+body are those of then. Two pieces exist: the exchange's committed ATT&CK index
+(`SSOT/utils/stix_export/exchange/attack_index.py`, `data/attack-index.json`,
+format 1: tactics and techniques only), and the vendored file of ATT&CK's 243
+relationships (`SSOT/model/sources/attack-datasources/`). The format-2
 extension this document plans (data components, log sources, analytics,
-detection strategies) is not built.
+detection strategies) is not built, and neither are its other seams. A STIX
+bundle refers to MITRE's attack-patterns and ships none.
 **Ground truth:** ATT&CK v19.2 (enterprise, 2026-08-05, spec 3.3.0), read from
 `mitre-attack/attack-stix-data@6cda5ad`; the pinned submodules at their current
 pins; the `attack-data-model`, `mitreattack-python` and

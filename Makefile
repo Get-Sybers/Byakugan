@@ -14,7 +14,7 @@ GO_MODULES := go go/l1physical go/anamnesis
 help: ## list the targets
 	@awk -F':.*## ' '/^[a-z-]+:.*## /{printf "  %-10s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-setup: ## the CAR submodule, the dev install and the parse engine
+setup: ## the CAR submodule, the Python packages and the Go engine
 	git submodule update --init SSOT/model/sources/car
 	$(MAKE) deps
 	$(MAKE) build

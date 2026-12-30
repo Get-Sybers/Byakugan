@@ -1,5 +1,7 @@
 # FILESYSTEM Property-Provenance Audit — MITRE CAR `service`
 
+> **Record, made before October 2026** (the day is not written down). An audit of the LoneWolf disk image against the Python engine of that day, which the Go engine replaced on 2026-12-25: "today" below is that day, and a path under `byakugan/` or a `.py` file is of then. What of it is done and what is still open: [BACKLOG.md](BACKLOG.md).
+
 Deep-audit of **disk/filesystem** artefacts that could fill the CAR `service` object but
 which the DX_DFIR pipeline has **not mined into a service object yet**. Companion to the
 LS24 memory/live catalogue (`docs/car-provenance/service.md`); this pass is disk-only,

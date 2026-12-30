@@ -1,5 +1,11 @@
 # Unmined filesystem-artefact backlog — all 13 CAR objects (LoneWolf-grounded)
 
+> **A list made before October 2026** (the day is not written down), against the
+> Python engine of that day, which the Go engine replaced on 2026-12-25. Its
+> status is kept below. Where an item names `crosssource.py`, `pipeline.py` or a
+> `mappings/` file, that is `go/internal/crosssource`, the parsers' list in
+> `SSOT/model/schema/profiles.yml` or `go/internal/authoring/maps_<family>.go` now.
+
 A "find once, done" sweep of every CAR object for Windows filesystem/disk artefacts
 the pipeline does NOT yet turn into the right CAR row — grounded in the real
 LoneWolf Win10 image (`DESKTOP-PM6C56D`, plaso 4.17M events, VSS included).
@@ -8,11 +14,11 @@ property-provenance catalogues in the parent directory are the priors this build
 
 ## Status
 
-Checked against the code on 2026-12-19.
+Checked against the code on 2026-12-30.
 
 - **Done:** A1 (user from path), A3 (amcache SHA-1 from `file_identifier`),
-  A7 (Chrome and Edge history), and the `crosssource.py` half of A4 (module
-  and driver joined into the content-hash collapse).
+  A7 (Chrome and Edge history), and the cross-source half of A4 (module
+  and driver joined into the content-hash collapse of `go/internal/crosssource`).
 - **Done, with a different action than proposed:** A2. The Services key is
   emitted as `service/metadata` with no timestamp, not `service/create`: the
   matched-evidences matrix rules it a state assertion. The Services Type 1/2
@@ -23,7 +29,9 @@ Checked against the code on 2026-12-19.
   the Zimmerman EZ output are still routed to nothing.
 - **Open:** the amcache `InventoryDriverBinary` half of A4 and A6 (both need
   the `values` list to be indexable), prefetch `mapped_files` → module (needs
-  a record that fans out into several events), A5, A9, A10, A11.
+  a record that fans out into several events), the `module_path`↔`file_path`
+  join key of A4, the route of `.L2tChromeCache` and the webmail address of A7,
+  A5, A9, A10, A11.
 
 ## The five recurring patterns (this is the real finding)
 
@@ -83,7 +91,7 @@ already parsed**, not new tooling:
 - **A10 · Firewall rules → `socket/bind`** (config confidence, `success` null); `Svc=`→service join.
 - **A11 · WebCache `response_headers` → `http`** (the ONLY on-disk source of `response_status_code`/`http_version`).
 
-## Collection-lane / new-parser gaps (epic #134 — not map defects)
+## Collection-lane / new-parser gaps (DX_DFIR's epic #134, closed 2026-09-05 — not map defects)
 
 - **$MFT absent** (`fs:ntfs:mft`=0): blocks `timestomp`, `previous_creation_time`, resident `$DATA` content, `$I30` deleted names, and NTFS `$Secure` owner/ACL — 5 `file` fields at once. The `l2t_mft` map is already well-formed; the disk lane just isn't extracting `$MFT`.
 - **SRUM empty** (`windows:srum:*`=0): SRUDB.dat is a dirty ESE db libesedb skips + the Zimmerman SRUM step is unwired → the only disk source of `flow` in/out bytes yields nothing.
@@ -98,9 +106,10 @@ already parsed**, not new tooling:
 
 ## Bottom line
 
-On a Windows dead-box image *full* of user-attributable execution, access, service, driver, and
-web evidence, the pipeline today emits CAR rows with null `user` and misses whole objects
-(`service`/`driver`/`email` = 0 from disk). The bulk of the fix is **re-emitting data plaso already
-parsed to the correct object + deriving `user` from the path** — cheap, and it lights up the whole
-image. The rest is collection-lane extraction ($MFT, SRUM, mail stores, ActivitiesCache) tracked
-under epic #134.
+When this was written: on a Windows dead-box image *full* of user-attributable execution, access,
+service, driver, and web evidence, the pipeline emitted CAR rows with null `user` and missed whole
+objects (`service`/`driver`/`email` = 0 from disk). The bulk of the fix was **re-emitting data plaso
+already parsed to the correct object + deriving `user` from the path**, and that part is done (see
+the status): `service` and `driver` come from a dead disk now, and `email` still does not. The rest
+is collection-lane extraction ($MFT, SRUM, mail stores, ActivitiesCache), which was tracked under
+DX_DFIR's epic #134.

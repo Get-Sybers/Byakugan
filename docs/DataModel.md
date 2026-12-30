@@ -115,11 +115,11 @@ the object. Two rules keep it honest:
   keys the model lacks**, nullable, filled by enrich from the in-memory
   `_native` blob before it is serialised into the `native` column:
   - `owning_guid` — the definitive link from a spoke to its owning process;
-  - `volume_guid` (B1) — the globally-unique volume identity
+  - `volume_guid` — the globally-unique volume identity
     (`\\?\Volume{GUID}`), the strongest cross-source key on a disk image
     (USN ↔ evtx ↔ registry ↔ mount table ↔ cloud-sync);
-  - `mac_address` (B3) — a hardware MAC, literal or recovered from the
+  - `mac_address` — a hardware MAC, literal or recovered from the
     node of a version-1 (time+MAC) GUID, a device-linkage join key;
-  - `device_serial` (B3) — the USB iSerialNumber from a USBSTOR
+  - `device_serial` — the USB iSerialNumber from a USBSTOR
     device-instance path, the physical-device key tying USBSTOR ↔
     setupapi ↔ DeviceClasses ↔ MountedDevices ↔ EMDMgmt to one stick.

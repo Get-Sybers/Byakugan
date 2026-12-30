@@ -1,5 +1,7 @@
 # Property-Provenance Catalogue — MITRE CAR `socket`
 
+> **Record of 2026-09-07.** An audit made in DX_DFIR against the Python engine of that day, which the Go engine replaced on 2026-12-25: "today" below is that day, and a path under `byakugan/`, `mappings/` or `sources/` is of then ([README.md](README.md) says what each is now). What has been mapped since is in [COMPLETENESS-BACKLOG.md](COMPLETENESS-BACKLOG.md), and what each map fills now is on the generated page [Model-Mapping.md](../ingest-sources/Model-Mapping.md).
+
 **Object:** `socket` — *"Socket events are low-level events that may or may not result in a flow. Socket
 listening events in particular can be helpful in detecting malicious activity."*
 **Canonical fields (10):** `family`, `image_path`, `local_address`, `local_path`, `local_port`, `pid`,
@@ -132,7 +134,7 @@ Legend — **action**: which socket action the row carries. **mapped?**: `yes+wh
 | **`bind`** | Security 5158 WFP | **INERT** — `docs/to-be-validated/evtx_audit.yml` | Schema-grounded, not sample-verified; absent from all corpora. |
 | **`close`** | — | **NO SOURCE** | No producer emits `close`: a memory snapshot can't observe a close transition; no WFP close EID is mapped; osquery upstream has it but isn't ingested. |
 
-Minor: the cascade verb map (`byakugan/byakugan/cascade_relationships.yml:38`) declares only `socket: bind: "bound to"` — the **active `listen`** action falls through to `default_spoke_verb: accessed`. Cosmetic (STIX/relations narration), not a data gap.
+Minor: the cascade verb map (`byakugan/byakugan/cascade_relationships.yml:38`) declared only `socket: bind: "bound to"` — the **active `listen`** action fell through to `default_spoke_verb: accessed`. (Since: `listen: listened on` is declared, in `SSOT/model/relationships/cascade_relationships.yml`.) Cosmetic (STIX/relations narration), not a data gap.
 
 ---
 

@@ -46,7 +46,7 @@ Content-quality caveats that shape the ingest:
 Fit rationale: the repo's event-id references land in the **evtx**
 artefact family (crosswalk seed table row: `evtx | windows | winevt |
 evtx_* (8 lanes)`); each row binds an event id to a legal (CAR object,
-action) pair from `model/car/objects/*.yml`. All rows are
+action) pair from `SSOT/model/car/objects/*.yaml`. All rows are
 definitive/event-time because the evtx record natively attests the
 action with its own timestamp — but every one is conditional on
 collection being enabled (Sysmon deployed and its rule-filtered config

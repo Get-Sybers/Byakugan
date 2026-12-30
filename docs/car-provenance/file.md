@@ -1,5 +1,7 @@
 # CAR `file` object — Property-Provenance Catalogue
 
+> **Record of 2026-09-07.** An audit made in DX_DFIR against the Python engine of that day, which the Go engine replaced on 2026-12-25: "today" below is that day, and a path under `byakugan/`, `mappings/` or `sources/` is of then ([README.md](README.md) says what each is now). What has been mapped since is in [COMPLETENESS-BACKLOG.md](COMPLETENESS-BACKLOG.md), and what each map fills now is on the generated page [Model-Mapping.md](../ingest-sources/Model-Mapping.md).
+
 Authoritative "find once, done" map of **every canonical field → every artefact/source that can supply it**, grounded in the Byakugan engine as it stands today. READ-ONLY analysis.
 
 - **Object semantics:** `byakugan/third_party/car/data_model/file.yaml`; `car_data_model.json` (canonical field list confirmed identical to the task).

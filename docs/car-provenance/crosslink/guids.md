@@ -1,10 +1,12 @@
 # GUID cross-artefact linkage hunt — DX_DFIR processed dataset
 
+> **Record, made before October 2026** (the day is not written down). A hunt over DX_DFIR's processed data store with the engine of that day: `data_store/` and the files named under DX_DFIR are that repository's. What became of its steps B1 to B5 is in [research/cross-source-linkage/](../../research/cross-source-linkage/README.md).
+
 READ-ONLY scan (rg / python sqlite3) over the processed tree `data_store/processed/`.
 
-## Dataset reality: three distinct hosts (linkage is WITHIN a host)
+## Dataset reality: four distinct hosts, three Windows and one Linux (linkage is WITHIN a host)
 
-The processed tree mixes three unrelated images. A GUID converges *inside* one host's
+The processed tree mixes four unrelated sets of evidence. A GUID converges *inside* one host's
 artefacts; it does not (and should not) cross between them.
 
 | host / identity | lane(s) | anchor evidence |

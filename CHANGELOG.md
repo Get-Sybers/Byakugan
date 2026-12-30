@@ -6,6 +6,39 @@ All notable changes are documented here, following
 
 ## [Unreleased]
 
+### Fixed
+
+- The summary of `stix-export` counts the relationships of a tree's bundle that it
+  merges through in their class, `declared` or `derived`. It looked for the bare word
+  among their labels, and the projection writes `car:declared` and `x_car_class`, so it
+  counted every one as `unlabelled`. No bundle changes.
+
+### Changed
+
+- Every document was read against the engine as it is, and corrected. They no longer
+  describe the Python engine as running, name its files as present, or give a command
+  that is gone: the README, the contributing guide, the pages under `docs/`, the READMEs
+  of `go/`, `elastic/`, `rules/` and `SSOT/`, and the comments of the hand-written model
+  files.
+- `go/DESIGN.md` keeps what the engine still holds to: the format of `ir.json`, the
+  contracts of the packages and the numbered deltas from Python. Its plan of a parity
+  harness and its porting recipe are gone, and the engine's messages point to
+  `CONTRIBUTING.md` instead.
+- The property-provenance catalogue (`docs/car-provenance/`) and the research pages
+  (`docs/research/`) say at their top that they are records, of which day, and what has
+  been done since. Their backlogs are brought up to date.
+- `THIRD_PARTY_NOTICES.md` has an entry for each committed file that is made from MITRE
+  CAR, ForensicArtifacts and MITRE ATT&CK.
+
+### Removed
+
+- Three documents of plans that were carried out: `docs/restructure-handover.md`,
+  `docs/Elastic-Store-Plan.md` and `docs/go-native-map-authoring.md`. What only they
+  said and is still true is in `docs/Architecture.md` (why the served store is
+  Elasticsearch), `elastic/README.md` (no rollover, and what a load's `ok` says) and
+  `go/README.md` (how a vector is changed).
+- `docs/research/ideas/`: two notes on things that were decided against.
+
 ## [0.4.3] - 2026-12-30
 
 No row changes and no id of a STIX object moves, so a case that is built and loaded stays

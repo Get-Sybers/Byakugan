@@ -6,7 +6,7 @@ sources: each one can fill an (object, action) field the same way other
 sources fill object property fields — no special authority attaches to
 them. Method, per the owner: **string search an object name and the action
 verb** — the object terms and the declared verbs come straight from the
-model (`cascade_relationships.yml`), so the map is typed by the same
+model (`SSOT/model/relationships/cascade_relationships.yml`), so the map is typed by the same
 vocabulary the engine emits.
 
 The full table is [`event-warrant-map.csv`](event-warrant-map.csv) beside
@@ -44,8 +44,9 @@ fill that edge, so no per-action caps and no one-best-action dedup.
 ## Coverage
 
 2,086 rows; 1,951 `verify: ok` / 135 `pending`; 63 of 72 (object, action)
-pairs; 1,606 rows are persisted-log tier. The `already_mapped` column flags
-event IDs Byakugan's maps already consume (advisory).
+pairs; 1,606 rows are persisted-log tier. The `already_mapped` column was
+meant to flag event IDs Byakugan's maps already consume. It is not filled in:
+every row says `False`.
 
 | object | rows | | object | rows |
 | --- | --- | --- | --- | --- |
@@ -64,8 +65,8 @@ event IDs Byakugan's maps already consume (advisory).
   template's own field names.
 - Failure wordings ("failed to load", "could not be created") are kept
   deliberately — a failed action is a legitimate warrant of the attempt.
-- Promoting a row into a map is the mapping stage (#109: mappings come
-  after the model). A row grants no authority: it is one more place the
+- Promoting a row into a map is the mapping stage (#109, closed 2026-10-08:
+  mappings come after the model). No issue tracks it. A row grants no authority: it is one more place the
   (object, action) can be filled from.
 
 ## Bounds

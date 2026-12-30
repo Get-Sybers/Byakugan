@@ -1,5 +1,7 @@
 # FILESYSTEM/disk provenance pass — MITRE CAR `module`
 
+> **Record, made before October 2026** (the day is not written down). An audit of the LoneWolf disk image against the Python engine of that day, which the Go engine replaced on 2026-12-25: "today" below is that day, and a path under `byakugan/` or a `.py` file is of then. What of it is done and what is still open: [BACKLOG.md](BACKLOG.md).
+
 **Object:** `module` — executable/loadable content (DLLs, shared libs) mapped into a
 process address space. **Actions:** `load`, `unload`.
 **Fields (13):** `base_address, fqdn, hostname, image_path, md5_hash, module_name,

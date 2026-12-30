@@ -3,8 +3,8 @@
 *Companion docs: [CAR-Relations.md](CAR-Relations.md) (per-object
 identity/join/inheritance/limit rules), [CAR-Extraction-Rules.md](CAR-Extraction-Rules.md)
 (the extraction principles), [CAR-CrossSource.md](CAR-CrossSource.md) (the
-cross-source aggregate stage) and [DataModel.md](DataModel.md) (the CAR + ATT&CK
-superset, reconstructed live from the pinned CAR + ATT&CK model).*
+cross-source aggregate stage) and [DataModel.md](DataModel.md) (the model: 13
+objects, their relationships and the row header, written once as a schema).*
 
 ## 1. What it is
 
@@ -16,17 +16,18 @@ ingestion (DX_DFIR ships it to Elastic).
 
 The design is deliberately small and **repeatable**, and the engine is
 **elastic**: it holds a source's events in memory for the duration of a build
-and writes only the materialised JSONL tree — no SQLite anywhere. One recipe,
+and writes only the materialised JSONL tree — no SQLite store of its own. One recipe,
 run per source:
 
 ```text
 input source ──▶ artefact map(s) ──▶ normalize ──▶ enrich (self- ──▶ in-memory
-   (a file        (object/action/      (raw row →     contained,        CarStore +
-    or a dir)      property rules)      CAR event)     within-source)   SupersetStore
+   (a file        (object/action/      (raw row →     contained,        store.Store +
+    or a dir)      property rules)      CAR event)     within-source)   superset.Store
                                                                           │
                                                         JSON out ◀────────┘
-                                              car_<object>.jsonl + car_relationships.jsonl
-                                              → downstream ingest
+                                 car_<object>.jsonl + sources.yaml + car_relationships.jsonl
+                                 (with --derive: car_inferred.jsonl, car_content.jsonl)
+                                 → downstream ingest
 ```
 
 It is the pipeline-wide application of what shipped in **Anamnesis v1.0.0** for
@@ -47,7 +48,7 @@ evidence set:
 | GoDFIR-toolz | one Go-tool item (`windowlicker/` or `daemonhunter/` `[<collection>/]<tool>/<host>/<item>/<tool>.jsonl` — a hive, a `.pf`, a SRUM database, a journal; the older `godfir-toolz/<tool>/<item>/` too), OR an older `godfir-toolz/<host>/` tree |
 | memory | Anamnesis's finished `car.db` (passed through 1:1) |
 
-`--batch` discovers these under a processed tree (`pipeline.discover_sources`);
+`--batch` discovers these under a processed tree (`pipeline.DiscoverSources`);
 a lane's `_`-prefixed staging directory (the image exports the tools parse) is
 never a source.
 
@@ -59,7 +60,7 @@ Run it:
 
 ```sh
 byakugan build --in <file-or-dir> --out <dir> [--host NAME] [--artefacts k1,k2]
-# → <dir>/car_<object>.jsonl (one JSONL per populated object) + car_relationships.jsonl
+# → <dir>/car_<object>.jsonl (one JSONL per populated object) + sources.yaml + car_relationships.jsonl
 ```
 
 ## 3. Components
@@ -69,11 +70,11 @@ Python (`SSOT/utils/generator/`).
 
 | where | role |
 | --- | --- |
-| `go/internal/carmodel` | the 13 CAR objects, embedded as `car_model.json`, which `build_data_model` writes from the pinned CAR model (`make drift` holds the two together) |
-| `SSOT/utils/generator/build_data_model.py` | builds the CAR (13) + the CAR+ATT&CK superset (~38) + the relationship catalogue live from the pinned CAR + ATT&CK model — no committed copy |
+| `go/internal/carmodel` | the model as the engine has it, embedded as `car_model.json`, which `python -m SSOT.utils.generator.build` writes from the schema (`make drift` holds the two together) |
+| `SSOT/utils/generator/build_data_model.py` | reads MITRE's two pinned models: CAR's 13 objects, and what CAR and ATT&CK have together (38), with ATT&CK's relationships. The schema began as a copy of the first, and `tests/test_schema.py` fails when they differ |
 | `SSOT/utils/generator/mappings/` | decodes the per-artefact map tables from `go/internal/ir/ir.json` (authored in `go/internal/authoring/`) for the generators that walk them. It runs no map |
-| `go/internal/markers`, `go/internal/normalize` | the marker DSL a map is written in, the resolver that runs it over a record, and the value normalisers |
-| `../go/` (`byakugan-parse`) | the **parse engine**: raw file → pre-enrichment CAR events. Holds the line reader, the winevt adapter (Plaso winevt(x) record → EvtxECmd shape, so the evtx maps run unchanged), the jlecmd flatten, the l2t container splitter (→ per-parser wrapped tables: `SourceImage`, `RecordId`, `Timestamp`, `Parser`, `Record`), the marker resolver and the spindle identity — reading the mapping tables through the embedded `internal/ir/ir.json` (authored in `internal/authoring`, serialised by `make -C go gen-ir`) |
+| `go/internal/authoring`, `go/internal/markers`, `go/internal/normalize`, `go/internal/kinds` | the builders a map is written with, the resolver that runs a marker over a record, the making of one event from one record, and the kind and the form each column's value is given |
+| `../go/` (`byakugan-parse parse`) | the **parse stage**: raw file → pre-enrichment CAR events. Holds the line reader, the winevt adapter (Plaso winevt(x) record → EvtxECmd shape, so the evtx maps run unchanged), the jlecmd flatten, the l2t container splitter (→ per-parser wrapped tables: `SourceImage`, `RecordId`, `Timestamp`, `Parser`, `Record`), the marker resolver and the spindle identity — reading the mapping tables through the embedded `internal/ir/ir.json` (authored in `internal/authoring`, serialised by `make -C go gen-ir`) |
 | `go/internal/ids`, `SSOT/utils/generator/ids.py` | the one id recipe — canonical JSON + the namespaces (`STIX_NS`, `CAR_NS`, `SPINDLE_NS`) — shared by the STIX projection and the spindle row guid |
 | `go/internal/enrich` | the relationship + inheritance cascade (identity, joins, inheritance, dedupe, canonical accounts) |
 | `go/internal/nativeids` | the one miner of the native join keys no CAR field carries — a `Volume{GUID}`, a hardware MAC, a USB serial — shared by `enrich` (which lifts them to header columns) and `crosssource` (which joins on them) |
@@ -85,33 +86,44 @@ Python (`SSOT/utils/generator/`).
 
 ## 4. The CAR data model (13 objects)
 
-The CAR object/field/action set is a **verified exact match** to `car.mitre.org`
-— every object, action, and field (diffed 13/13, 0 missing, 0 extra),
-reconstructed live from the pinned CAR model — no committed copy. That model is
-materialised inside the hardened `get-sybers/byakugan` image at build time (a
-recursive clone; see [GoDFIR-toolz/byakugan](https://github.com/Get-Sybers/GoDFIR-toolz/tree/main/byakugan)),
-so there is no host model checkout at runtime. The 13 objects:
+The objects and their fields are MITRE CAR's, exactly (13 of 13:
+`tests/test_schema.py` holds the schema to the pinned model). The actions are
+CAR's and ATT&CK's together. The model is the schema under `SSOT/model/`, and
+the engine embeds what is generated from it, so the image
+([GoDFIR-toolz/byakugan](https://github.com/Get-Sybers/GoDFIR-toolz/tree/main/byakugan))
+needs no model checkout: its clone of this repository is not recursive. The
+13 objects:
 authentication, driver, email, file, flow, http, module, process, registry,
 service, socket, thread, user_session.
 
-The engine keeps **one in-memory collection per object** (`store.CarStore`).
+The engine keeps **one in-memory collection per object** (`store.Store`).
 Each row = one CAR event: a minimal header (`timestamp, car_action, guid,
-owning_guid, link_confidence, source_artefact, source_host, native`) + that
+owning_guid, volume_guid, mac_address, device_serial, link_confidence,
+source_artefact, source_host, native`) + that
 object's MITRE fields. Header columns beyond MITRE are the deliberate,
 labelled additions a materialized multi-source store needs; `parent_guid` is a
-process-only column (MITRE defines it only there); `owning_guid` is the one
-non-MITRE field we add — the definitive spoke→process link. `native` (JSON)
+process-only column (MITRE defines it only there); `owning_guid`, the
+definitive spoke→process link, and the three join keys (`volume_guid`,
+`mac_address`, `device_serial`) are the non-MITRE columns we add
+([DataModel.md](DataModel.md#the-stored-header)). `native` (JSON)
 holds evidence with no CAR home — never faked into a canonical column.
 
 ## 5. Artefact coverage (source → CAR objects)
+
+Every map, with the object, the actions and the columns it fills, is on the
+generated page [ingest-sources/Model-Mapping.md](ingest-sources/Model-Mapping.md)
+(49 maps). The families, in short:
 
 | artefact | map(s) | CAR objects filled |
 | --- | --- | --- |
 | **Windows event logs** (goevtx, EvtxECmd *and* Plaso winevtx — same maps) | `evtx_security`, `evtx_kerberos_ntlm`, `evtx_security_sessions`, `evtx_process`, `evtx_services`, `evtx_bits`, `evtx_rdp`, `evtx_sysmon`, `evtx_more` | authentication, user_session, process, service, http (BITS), module, driver, thread, registry, file, flow |
 | **Zeek** | `zeek_conn`, `zeek_dns`, `zeek_ssl`, `zeek_http`, `zeek_smtp`, `zeek_files`, `zeek_x509` | flow (conn, plus the DNS query and the TLS handshake as flows), http, email, file (transferred files and certificates) |
-| **Plaso execution** | `plaso_exec_prefetch/winreg/cron` | process |
+| **Plaso execution** | `plaso_exec_prefetch/winreg/cron` | process (`plaso_exec_winreg` also a file row, the Amcache link time) |
 | **Plaso filesystem + Linux** | `l2t_filestat/mft/usnjrnl/utmp/utmpx/text` | file, user_session |
 | **Plaso registry: the Services key** | `plaso_services`, `plaso_service_drivers` | service, driver (state rows: `metadata`, no timestamp) |
+| **Plaso registry, shell items, PE, OLE, FSEvents** | `plaso_registry`, `plaso_shellitem`, `plaso_pecoff`, `plaso_olecf`, `plaso_fseventsd` | registry, file |
+| **Plaso browser, shortcuts, recycle bin, SRUM** | `l2t_msiecf`, `l2t_firefox_places`, `l2t_firefox_cache`, `l2t_javaidx`, `l2t_lnk`, `l2t_recyclebin`, `l2t_srum` | http, file, flow, process |
+| **Jump lists** (JLECmd output) | `jlecmd_dest` | file |
 | **Registry batch + SRUM + Prefetch** (gore / goese / goprefetch output) | `recmd_batch`, `esedump_srum`, `prefetch_dump` | registry, flow, process |
 | **Recycle Bin, ShimCache, Amcache, shortcuts** (gorb / goappcompat / goamcache / gole output) | `gorb`, `goappcompat`, `goamcache`, `gole_create` / `gole_modify` / `gole_read` | file, process |
 | **Memory** (Anamnesis) | passthrough | all 10 memory objects (finished CAR) |
@@ -139,6 +151,8 @@ objects): the CAR `object`, `action`, `ts`, the identity that becomes `guid`,
 `props` (CAR field → source), `keep`/`native_extract` (native evidence + join
 keys), and a `host` (the enrich scope). **Markers** do the small transforms and
 nest freely: `first`, `const`, `basename`, `ext`, `lower`, `regex1`,
+`replace`, `unescape_backslashes`, `user_canon`, `win_program_name`,
+`win_program_path`,
 `domain_of`, `epoch_ts`, `map_value`, `concat`, `exe_path`, `hex_int`,
 `hex_str` (one rendering for a hex-typed field: EvtxECmd writes a logon id as
 `0x3E7`, Plaso as `0x00000000000003e7`, goevtx as `999` — all become `0x3e7`),
@@ -153,7 +167,7 @@ explicit-credential logon records the attempt, never its outcome). Companion eve
 entries (e.g. 4672 → authentication with `user_role=administrator`); the cascade
 sorts out how they relate.
 
-## 7. The enrichment cascade (`enrich.py`)
+## 7. The enrichment cascade (`go/internal/enrich`)
 
 Runs once over the whole (per-source) store — data enriching itself, Anamnesis
 style. All joins are **scoped per evidence host**, never across hosts.
@@ -222,8 +236,8 @@ data in the registry, `SSOT/model/spindle/spindle.yml`, which the engine has as 
 the **kind** (`record` — a record-numbered / journal key that asserts the
 *same record*: `l2t_mft`, `l2t_usnjrnl`, `plaso_fseventsd`; `entity` — a
 content-like key that asserts records that *coincide*: every other entry,
-including the time-free PE / amcache Link Time ones); the `scope`
-(`intrinsic`); the identity-key **version** (hashed as `_v`); what it is
+including the time-free PE / amcache Link Time ones); the identity-key
+**version** (hashed as `_v`); what it is
 **`validated_against`** (`[plaso]` for every entry today — cross-run *within
 the tool*; a tool joins the list only when its map renders a byte-identical
 key on at least one real record — the label makes no cross-tool claim the
@@ -262,7 +276,7 @@ events never collapse, and true duplicates (the same record parsed twice) do.
 `RecordId` — its physical line in the container, minted from the input like
 the EVTX record id (stable across re-splits of the same json_line file, not
 across a re-run of the parser). A row whose intrinsic identity is incomplete
-(a blank component) falls back to `{"_obj", "SourceImage", "RecordId"}` and is
+(a blank component) falls back to `{"_obj", "_v", "SourceImage", "RecordId"}` and is
 flagged `native.spindle_scope = "positional"`: deterministic, but valid only
 inside this source, so a cross-source pass must skip it. Every minted row —
 intrinsic or positional — also carries `native.spindle_ref`
@@ -284,7 +298,7 @@ row-identity **only** on exact equality of
 kind `record` | `entity`, both keys at the same `_v` (a store pair at mixed
 versions is refused, never bridged); a `positional` identity is never equated;
 an external form equates by exact value. The boundary is the **case** — the
-batch tree (`--case`, default its basename); no header field is added.
+directory the cross-source stage is pointed at; no header field is added.
 `EquatableAcrossSources` in `go/internal/spindle` is the predicate.
 
 **Change protocol.** What identifies an entry's rows changes only with a raised
@@ -293,7 +307,7 @@ batch tree (`--case`, default its basename); no header field is added.
 [Spindle-Identity.md](Spindle-Identity.md#changing-an-entry-the-change-protocol).
 The build refuses a guid that moved without its version, and any move of the
 recipe vector (that would move every guid: a new spindle, not a bump). **The P7 rule:** every
-timestamp-less leaf (`ts: None` — a PE stamp, an amcache Link Time) MUST name
+timestamp-less leaf (`Ts: nil` — a PE stamp, an amcache Link Time) MUST name
 a time-free `kind: entity` entry; a timed identity on an untimed leaf is
 refused, and a Plaso leaf without an entry is refused. The shapes not yet
 confirmed against a multi-tool corpus (cross-tool renderings of
@@ -303,8 +317,8 @@ until that corpus is processed the component is complete *within Plaso*.
 
 ## 8. Output contract (per-object JSONL)
 
-`store.export_jsonl()` writes one `car_<object>.jsonl` per populated object (plus
-`superset.SupersetStore.export_jsonl()`'s `car_relationships.jsonl` for the
+`(*store.Store).ExportJSONL` writes one `car_<object>.jsonl` per populated object (plus
+`(*superset.Store).ExportJSONL`'s `car_relationships.jsonl` for the
 relationship edges); each line is a flat CAR event (`native` kept as a JSON
 object). This JSONL is the downstream
 ingest contract: a downstream consumer — e.g. DX_DFIR, which ships it to Elastic —
@@ -317,8 +331,8 @@ over a materialised CAR tree: each exercised object populated, values sane
 to one artefact, relationship edges naming real endpoints. It exits non-zero on a
 failed check (2 when no CAR is present). The vocabulary is the engine's own model,
 so the object model never leaves the engine — a consumer runs the gate inside the
-image rather than reimplementing it: `byakugan verify` (the `verify` sub-tool of
-`cli.py`) runs the same run-through over `BYAKUGAN_VERIFY_INPUT_DIR`, prints one
+image rather than reimplementing it: `byakugan verify` (the `verify` sub-tool,
+`go/internal/contract`) runs the same run-through over `BYAKUGAN_VERIFY_INPUT_DIR`, prints one
 JSON summary line (`failed` = the failed checks, named in `failures`), writes
 the report to stderr and to `<BYAKUGAN_VERIFY_OUT_DIR>/verify.txt`, and exits 0
 when the gate passed, 1 when it failed or no CAR is present, 2 on a config error.
@@ -332,6 +346,3 @@ sources at four tiers (the same record, the same content hash, a shared
 native id, the same binary on one host) and never mutates a per-source tree.
 Still open there: the user-context join by SID, and a narrow process join by
 pid and create time.
-
-The **payload-parse cache** this section once listed as a performance item
-is in the engine (`go/internal/record`, one parse per record and field).

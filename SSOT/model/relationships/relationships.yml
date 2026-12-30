@@ -1,6 +1,6 @@
 ---
 # The relationship & inheritance rules the cascade applies — DATA, not code
-# (enrich.py implements the mechanics). The reasoning behind every rule is
+# (go/internal/enrich implements the mechanics). The reasoning behind every rule is
 # docs/CAR-Relations.md: change the rule here; change the reasoning there.
 
 # ---------------------------------------------------------------------------
@@ -35,7 +35,7 @@ inheritance:
 
 # ---------------------------------------------------------------------------
 # Deduplication: two rows are the SAME event when `key` matches — and they
-# FOLD into one row (engine: enrich.fold). `fold: additive` (the default —
+# FOLD into one row (engine: go/internal/enrich, fold.go). `fold: additive` (the default —
 # the D4 superset rule): the first row is the base, every later row fills the
 # properties it lacks, a disagreeing value is kept in native under
 # coalesced_conflicts (never overwritten, never nulled), the contributing
@@ -70,7 +70,7 @@ joins:
     null_luids: ["0x0"]
 
 # ---------------------------------------------------------------------------
-# DERIVED relationships (class=derived; engine: derive.py). Everything above
+# DERIVED relationships (class=derived; engine: go/internal/derive). Everything above
 # is the DECLARED cascade — validated rules whose edges are credible for
 # inference. A DERIVED link is data-driven: two parsed records that clearly list
 # the same properties tied to the same event/entity, joined 1:1 on a SHARED

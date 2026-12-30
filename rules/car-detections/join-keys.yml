@@ -58,7 +58,7 @@ stamped_fields:
   - threat.technique.id
   - threat.technique.name
 
-# WHO WRITES: a sweep step (the phase-2 runner) reads the Detection Engine's
+# WHO WRITES: nothing yet. As specified, a sweep step reads the Detection Engine's
 # alerts (.alerts-security.alerts-*) and upserts one document per
 # (detection, guid), _id "<detection.id>:<event.id>". A rule whose evidence
 # line already carries event.id (it ran over logs-car.*) resolves the key

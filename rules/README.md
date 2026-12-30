@@ -83,16 +83,22 @@ exchange).
 
 ## Data streams and ECS fields
 
-Rules read the Byakugan data streams: **`logs-dxdfir.<type>-<namespace>`** for
-delivered native evidence (`<type>` = the processed lane: `evtx`, `plaso`,
-`zeek`, `volatility`, `hayabusa`, `suricata`, `yara` — the directory name the
-shipper stamps into `labels.type`) and **`logs-car.<object>-<namespace>`** for
+Rules read two families of data streams: **`logs-dxdfir.<type>-<namespace>`** for
+delivered native evidence (`<type>` is the directory name DX_DFIR's shipper
+stamps into `labels.type`) and **`logs-car.<object>-<namespace>`** for
 CAR (`logs-car.*-*` reads every object). Rules are written in **ECS** terms
 (`event.code`, `winlog.channel`, `dns.question.name`, ...): each rule's `fields`
 block records which native lane field each ECS field comes from, which is the
-contract the ECS-normalisation ingest pipelines (a later phase) must satisfy.
-Until those pipelines exist the streams hold native field names and the ported
-rules match nothing — the rules are the specification, not the pipelines.
+contract an ECS-normalisation ingest pipeline must satisfy.
+
+**The rules name the lanes of the stack they were ported for**: `evtx`,
+`plaso`, `zeek`, `memory`, `hayabusa`, `suricata`, `yara`. DX_DFIR's lanes are
+named after its tools now (`windowlicker`, `log2timeline`, `zeek`, `anamnesis`,
+`daemonhunter`, `detections`, ...), each with an ingest pipeline of its own in
+DX_DFIR's `elastic/` tree. Of the ten rules only the two over `logs-dxdfir.zeek-*`
+read a stream that stack writes under that name, and no rule here has been run
+against it. Until a rule's `index` and `fields` are brought to those lanes, the
+rules are the specification of what to detect, and match nothing.
 
 ## The `car-detections` lookup index and `LOOKUP JOIN`
 
@@ -126,7 +132,8 @@ the owning process guid under the same name. `LOOKUP JOIN` emits one row per
 matching lookup row, so a guid hit by two detections yields two stamped lines;
 `STATS ... BY event.id` collapses them when one row per CAR event is wanted.
 
-**Writer.** A sweep step (the phase-2 runner) reads the Detection Engine's
+**Writer.** Not built: nothing in this repository or in DX_DFIR writes the
+index yet. As specified, a sweep step reads the Detection Engine's
 alerts (`.alerts-security.alerts-*`) and upserts one document per
 (detection, guid). A rule that ran over `logs-car.*` has `event.id` on its
 evidence line already (`car_join.via: direct`); a rule over native evidence
@@ -187,9 +194,10 @@ name in `source`, so nothing is silently dropped.
 
 - **Pushing rules into Kibana.** The YAML is one `to_kibana()` away from the
   Detection Engine's NDJSON (`rule_id`, `type`/`language`, `query`, `index`,
-  `threat`, `severity`, `risk_score`); that exporter and the deploy step land
-  with the runner in phase 2.
-- **Ingest pipelines** (native -> ECS) for the `logs-dxdfir.*` streams — the
-  `fields` blocks are their specification.
-- **Sigma compiled to Elastic at build time** — a later phase; it will add rule
+  `threat`, `severity`, `risk_score`); no such exporter or deploy step is
+  written.
+- **The writer of `car-detections`**, above.
+- **Ingest pipelines** (native -> ECS) are DX_DFIR's, in its own `elastic/`
+  tree. The `fields` blocks here say what a rule needs of them.
+- **Sigma compiled to Elastic at build time.** Not written. It would add rule
   files here in the same shape.
