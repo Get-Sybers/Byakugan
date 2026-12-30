@@ -6,6 +6,13 @@ All notable changes are documented here, following
 
 ## [Unreleased]
 
+## [0.4.4] - 2026-12-30
+
+Fixes, and every document brought up to the engine as it is. Nothing in the model
+changes, no row changes and no id moves. A tree that is built again with `--derive`
+from a Zeek capture gains the edge between a request and the file it carried, and a
+Sysmon log with event 26 gains those rows.
+
 ### Fixed
 
 - **A request is linked to the file it carried.** With `--derive`, an http row and the
@@ -445,7 +452,8 @@ this and the earlier tags.
 
 ## [0.1.0] - 2026-08-30
 
-[Unreleased]: https://github.com/Get-Sybers/Byakugan/compare/v0.4.3...HEAD
+[Unreleased]: https://github.com/Get-Sybers/Byakugan/compare/v0.4.4...HEAD
+[0.4.4]: https://github.com/Get-Sybers/Byakugan/compare/v0.4.3...v0.4.4
 [0.4.3]: https://github.com/Get-Sybers/Byakugan/compare/v0.4.2...v0.4.3
 [0.4.2]: https://github.com/Get-Sybers/Byakugan/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/Get-Sybers/Byakugan/compare/v0.4.0...v0.4.1
