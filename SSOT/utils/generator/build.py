@@ -6,6 +6,8 @@ Elasticsearch and in STIX is written. What the two need besides is in one small
 hand-written file each, `SSOT/model/projection/elasticsearch.yml` and
 `SSOT/model/stix/conventions.yml`. This writes what each consumer uses of them:
 
+    go/internal/notes/notes.go              the names of what the engine adds to a row's `native`
+                                            (note_files.py)
     go/internal/carmodel/car_model.json     the Go engine's model: the header, each object's
                                             fields and actions, how the values of a column are
                                             written (forms.py), the columns of the
@@ -17,7 +19,8 @@ hand-written file each, `SSOT/model/projection/elasticsearch.yml` and
                                             testdata/fixtures.json, the fixtures for its test
     elastic/loader/car_models.py            a Pydantic model for each class (row_types.py)
     elastic/loader/car_rows.schema.json     the JSON Schema of each kind of stored row, which
-                                            the loader checks a row against (row_types.py)
+                                            the loader checks a row against (row_types.py), with
+                                            the kind of each note in its `native`
     elastic/loader/car_projection.json      the loader's projection to ECS of the header, of
                                             each object's fields, of those three rows and of
                                             the row of the relationship lookup index
@@ -70,8 +73,8 @@ import yaml
 from linkml_runtime.utils.schemaview import SchemaView
 
 from SSOT.utils import tree
-from SSOT.utils.generator import (elastic_templates, evidence_files, forms, identity_files, kibana_space, layers, registry_files,
-                                  row_types, rule_files, stix_files, stix_schemas)
+from SSOT.utils.generator import (elastic_templates, evidence_files, forms, identity_files, kibana_space, layers, note_files,
+                                  registry_files, row_types, rule_files, stix_files, stix_schemas)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 SCHEMA = os.path.join(ROOT, "SSOT", "model", "byakugan.yaml")
@@ -98,6 +101,7 @@ VOCABULARY = {
                           "header class's, in which `<object>` is the object's name",
         "es_document_id_note": "why the document id is made that way",
         "car_db_table": "for a table of a car.db that is not an object's: its name",
+        "car_notes": "for what the engine adds to a source's own record: the column of the header that the record is in",
         "sqlite_file": "for the row of a SQLite file of its own: the file's name",
         "sqlite_table": "for such a row: the name of its table",
         "sqlite_version": "for such a row: the version of its table, which the file has as its `user_version`. It goes up "
@@ -137,6 +141,8 @@ VOCABULARY = {
         "stix_skip": "true: on a column of a row that is not an object's: it is not in a bundle as such",
         "stamped": "true: on a column of the registry of a case's evidence: a record of the asset is given its value, where "
                    "it has none of its own",
+        "noted_on": "on a note of the engine: the objects whose rows can have it, separated by commas. Without it, a row "
+                    "of any object can",
     },
     "value": {
         "ecs_event_type": "the `event.type` of a row with this action: one value, or several separated by commas",
@@ -502,7 +508,13 @@ def problems(model: Model) -> list[str]:
             if check(where, slot, "slot"):
                 found.append(f"{where}: a car.db is read, not loaded into Elasticsearch: its columns state no home")
     check(registry_files.CLASS, model.view.get_class(registry_files.CLASS), "class")
-    found += [*registry_files.problems(model), *_settings_problems(model.elasticsearch)]
+    found += [*registry_files.problems(model), *note_files.problems(model), *_settings_problems(model.elasticsearch)]
+    if note_files.misread(model):
+        return found                        # the rules are held to the notes
+    noted = note_files.class_of(model)
+    check(noted, model.view.get_class(noted), "class")
+    for name, slot in note_files.notes(model).items():
+        check(f"{noted}.{name}", slot, "slot")
     for where, es_type in _stated_types(model):
         if es_type not in ES_TYPES:
             found.append(f"{where}: `es_type` {es_type} is not one of {', '.join(ES_TYPES)}")
@@ -779,11 +791,12 @@ def outputs(model: Model) -> dict[str, str]:
             row_types.GO_FIXTURES: row_types.fixtures(FIXTURES, model.fixture_class),
             FORM_FIXTURES: json.dumps({"generated_by": GENERATED_BY, "values": forms.fixtures(FIXTURES)}, indent=1) + "\n",
             row_types.PYTHON_MODELS: row_types.python_models(model.path),
-            row_types.ROW_SCHEMA: row_types.row_schema(model.path, model.objects, model.rows),
+            row_types.ROW_SCHEMA: row_types.row_schema(model.path, model.objects, model.rows,
+                                                       {note_files.column(model): functools.partial(note_files.kinds, model)}),
             PROJECTION: json.dumps(doc, indent=1, ensure_ascii=False) + "\n",
             **stix_files.files(model, GENERATED_BY), **stix_schemas.files(model),
             **rule_files.files(model.rules), **identity_files.files(model.identity), **evidence_files.files(model.lists),
-            **registry_files.files(model, row_types.gofmt),
+            **registry_files.files(model, row_types.gofmt), **note_files.files(model, row_types.gofmt),
             **{os.path.join("elastic", *rel.split("/")): text
                for rel, text in {**templates.files(), **kibana_space.files()}.items()}}
 

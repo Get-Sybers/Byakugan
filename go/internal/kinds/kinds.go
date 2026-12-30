@@ -19,6 +19,7 @@ import (
 
 	"github.com/Get-Sybers/Byakugan/go/internal/carmodel"
 	"github.com/Get-Sybers/Byakugan/go/internal/event"
+	"github.com/Get-Sybers/Byakugan/go/internal/notes"
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
 	"github.com/Get-Sybers/Byakugan/go/internal/record"
 )
@@ -26,7 +27,7 @@ import (
 // Unconverted is the key of an event's native record that holds, by column,
 // each value its column cannot: "N/A" for a process id, say. The column is then
 // empty, and what the source said is kept as it said it.
-const Unconverted = "unconverted"
+const Unconverted = notes.Unconverted
 
 // Apply gives the event's columns their kinds and forms, in place. It goes last,
 // after the event has its guid: an identity is made from the values as they

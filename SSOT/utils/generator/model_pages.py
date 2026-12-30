@@ -3,7 +3,8 @@
     docs/datamodel/Layers.md         what each layer of the model is for, what it has, and where it is written
                                      (layers.py)
     docs/datamodel/Objects.md        every row the engine writes: its columns, what each says and in which form,
-                                     and where it goes in Elasticsearch and in STIX
+                                     and where it goes in Elasticsearch and in STIX; and what the engine adds to
+                                     a row's own record of its source (note_files.py)
     docs/datamodel/Annotations.md    every annotation that the schema may carry (`VOCABULARY` in build.py)
     docs/datamodel/Evidence-Registry.md    the columns of the registry of a case's evidence (registry_files.py)
 
@@ -19,7 +20,7 @@ import re
 import sys
 from collections import Counter
 
-from SSOT.utils.generator import build, layers, registry_files
+from SSOT.utils.generator import build, layers, note_files, registry_files
 from SSOT.utils.generator.build import _list, _truthy
 from SSOT.utils.generator.pages import code, listed, page, table, write
 
@@ -198,6 +199,28 @@ def _object(model: build.Model, obj: str) -> list[str]:
             _columns(model, _own(model, obj), f"car.{obj}.")]
 
 
+def _notes(model: build.Model) -> list[str]:
+    """What the engine adds to the record that a row has of its source."""
+    of, on = note_files.column(model), note_files.noted_on(model)
+    cls = model.view.get_class(note_files.class_of(model))
+    home = model.annotations(model.header_slot(of))
+
+    def kind(slot) -> str:
+        if str(slot.range) == note_files.ANY:
+            return "a list of records" if slot.multivalued else "a record"
+        return _kind(slot)
+
+    return [f"## What the engine adds to `{of}`",
+            f"`{of}` is the source's own record, under the names that the source gives its fields. The engine writes there "
+            "too, under names of its own, what it worked out and no column holds. These are all of them. Every other key "
+            "is the source's.",
+            table("Note | What it says | It is | A row of", [(code(name), slot.description, kind(slot), listed([f"[{obj}](#{obj})" for obj in on[name]]) or "any object")
+                                                             for name, slot in cls.attributes.items()]),
+            f"A note goes where `{of}` goes: under `{home['ecs_field']}` in Elasticsearch, and under `{home['stix_path'].split(':', 1)[1]}` "
+            f"of the observation in STIX. The notes are written in `{layers.MODEL}car/native.yaml`. What an [edge that has a name]"
+            "(Relationships.md) is made by is a column or one of them, and so is the link that a relationship rule waits for."]
+
+
 def _forms(model: build.Model) -> list[str]:
     view, actions = model.view, {model.action_enum(obj).name for obj in model.objects}
     return ["## How a value is written",
@@ -226,6 +249,7 @@ def objects_page(model: build.Model) -> str:
                 "kept on the observation of the row, under `x_car_fields`.",
                 "## Every row of an object", "These columns come first, whatever the object.",
                 _columns(model, {name: model.header_slot(name) for name in model.header}),
+                *_notes(model),
                 "## The objects", *(part for obj in model.objects for part in _object(model, obj)),
                 "## The other rows", *other, *_forms(model))
 

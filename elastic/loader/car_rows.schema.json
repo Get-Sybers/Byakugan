@@ -91,7 +91,175 @@
       "null"
      ]
     },
-    "native": true,
+    "native": {
+     "properties": {
+      "coalesced_conflicts": true,
+      "coalesced_sources": {
+       "items": {
+        "type": "string"
+       },
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "contributed_by": {
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "contributions": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "executed_as_process_count": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "executed_as_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "executed_as_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "flow_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "flow_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "modifier_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "modifier_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "server_cert_subject": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_end": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_login_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_logout_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "spindle_key": true,
+      "spindle_ref": true,
+      "spindle_scope": {
+       "enum": [
+        "intrinsic",
+        "positional",
+        null
+       ]
+      },
+      "subject_session_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "subject_session_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "target_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "target_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "target_session_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "target_session_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "transfer_end": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "transfer_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "transfer_start_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "transfer_stop_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "unconverted": true
+     }
+    },
     "owning_guid": {
      "type": [
       "string",
@@ -275,7 +443,175 @@
       "null"
      ]
     },
-    "native": true,
+    "native": {
+     "properties": {
+      "coalesced_conflicts": true,
+      "coalesced_sources": {
+       "items": {
+        "type": "string"
+       },
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "contributed_by": {
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "contributions": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "executed_as_process_count": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "executed_as_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "executed_as_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "flow_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "flow_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "modifier_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "modifier_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "server_cert_subject": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_end": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_login_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_logout_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "spindle_key": true,
+      "spindle_ref": true,
+      "spindle_scope": {
+       "enum": [
+        "intrinsic",
+        "positional",
+        null
+       ]
+      },
+      "subject_session_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "subject_session_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "target_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "target_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "target_session_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "target_session_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "transfer_end": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "transfer_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "transfer_start_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "transfer_stop_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "unconverted": true
+     }
+    },
     "owning_guid": {
      "type": [
       "string",
@@ -464,7 +800,175 @@
       "null"
      ]
     },
-    "native": true,
+    "native": {
+     "properties": {
+      "coalesced_conflicts": true,
+      "coalesced_sources": {
+       "items": {
+        "type": "string"
+       },
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "contributed_by": {
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "contributions": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "executed_as_process_count": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "executed_as_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "executed_as_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "flow_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "flow_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "modifier_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "modifier_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "server_cert_subject": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_end": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_login_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_logout_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "spindle_key": true,
+      "spindle_ref": true,
+      "spindle_scope": {
+       "enum": [
+        "intrinsic",
+        "positional",
+        null
+       ]
+      },
+      "subject_session_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "subject_session_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "target_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "target_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "target_session_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "target_session_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "transfer_end": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "transfer_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "transfer_start_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "transfer_stop_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "unconverted": true
+     }
+    },
     "owning_guid": {
      "type": [
       "string",
@@ -703,7 +1207,175 @@
       "null"
      ]
     },
-    "native": true,
+    "native": {
+     "properties": {
+      "coalesced_conflicts": true,
+      "coalesced_sources": {
+       "items": {
+        "type": "string"
+       },
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "contributed_by": {
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "contributions": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "executed_as_process_count": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "executed_as_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "executed_as_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "flow_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "flow_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "modifier_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "modifier_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "server_cert_subject": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_end": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_login_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_logout_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "spindle_key": true,
+      "spindle_ref": true,
+      "spindle_scope": {
+       "enum": [
+        "intrinsic",
+        "positional",
+        null
+       ]
+      },
+      "subject_session_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "subject_session_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "target_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "target_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "target_session_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "target_session_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "transfer_end": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "transfer_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "transfer_start_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "transfer_stop_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "unconverted": true
+     }
+    },
     "owner": {
      "type": [
       "string",
@@ -929,7 +1601,175 @@
       "null"
      ]
     },
-    "native": true,
+    "native": {
+     "properties": {
+      "coalesced_conflicts": true,
+      "coalesced_sources": {
+       "items": {
+        "type": "string"
+       },
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "contributed_by": {
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "contributions": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "executed_as_process_count": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "executed_as_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "executed_as_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "flow_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "flow_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "modifier_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "modifier_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "server_cert_subject": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_end": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_login_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_logout_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "spindle_key": true,
+      "spindle_ref": true,
+      "spindle_scope": {
+       "enum": [
+        "intrinsic",
+        "positional",
+        null
+       ]
+      },
+      "subject_session_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "subject_session_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "target_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "target_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "target_session_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "target_session_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "transfer_end": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "transfer_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "transfer_start_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "transfer_stop_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "unconverted": true
+     }
+    },
     "network_direction": {
      "enum": [
       "ingress",
@@ -1120,7 +1960,175 @@
       "null"
      ]
     },
-    "native": true,
+    "native": {
+     "properties": {
+      "coalesced_conflicts": true,
+      "coalesced_sources": {
+       "items": {
+        "type": "string"
+       },
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "contributed_by": {
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "contributions": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "executed_as_process_count": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "executed_as_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "executed_as_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "flow_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "flow_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "modifier_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "modifier_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "server_cert_subject": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_end": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_login_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_logout_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "spindle_key": true,
+      "spindle_ref": true,
+      "spindle_scope": {
+       "enum": [
+        "intrinsic",
+        "positional",
+        null
+       ]
+      },
+      "subject_session_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "subject_session_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "target_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "target_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "target_session_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "target_session_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "transfer_end": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "transfer_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "transfer_start_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "transfer_stop_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "unconverted": true
+     }
+    },
     "owning_guid": {
      "type": [
       "string",
@@ -1335,7 +2343,175 @@
       "null"
      ]
     },
-    "native": true,
+    "native": {
+     "properties": {
+      "coalesced_conflicts": true,
+      "coalesced_sources": {
+       "items": {
+        "type": "string"
+       },
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "contributed_by": {
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "contributions": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "executed_as_process_count": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "executed_as_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "executed_as_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "flow_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "flow_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "modifier_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "modifier_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "server_cert_subject": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_end": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_login_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_logout_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "spindle_key": true,
+      "spindle_ref": true,
+      "spindle_scope": {
+       "enum": [
+        "intrinsic",
+        "positional",
+        null
+       ]
+      },
+      "subject_session_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "subject_session_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "target_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "target_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "target_session_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "target_session_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "transfer_end": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "transfer_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "transfer_start_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "transfer_stop_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "unconverted": true
+     }
+    },
     "owning_guid": {
      "type": [
       "string",
@@ -1526,7 +2702,175 @@
       "null"
      ]
     },
-    "native": true,
+    "native": {
+     "properties": {
+      "coalesced_conflicts": true,
+      "coalesced_sources": {
+       "items": {
+        "type": "string"
+       },
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "contributed_by": {
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "contributions": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "executed_as_process_count": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "executed_as_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "executed_as_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "flow_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "flow_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "modifier_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "modifier_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "server_cert_subject": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_end": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_login_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_logout_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "spindle_key": true,
+      "spindle_ref": true,
+      "spindle_scope": {
+       "enum": [
+        "intrinsic",
+        "positional",
+        null
+       ]
+      },
+      "subject_session_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "subject_session_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "target_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "target_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "target_session_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "target_session_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "transfer_end": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "transfer_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "transfer_start_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "transfer_stop_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "unconverted": true
+     }
+    },
     "owning_guid": {
      "type": [
       "string",
@@ -1752,7 +3096,175 @@
       "null"
      ]
     },
-    "native": true,
+    "native": {
+     "properties": {
+      "coalesced_conflicts": true,
+      "coalesced_sources": {
+       "items": {
+        "type": "string"
+       },
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "contributed_by": {
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "contributions": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "executed_as_process_count": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "executed_as_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "executed_as_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "flow_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "flow_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "modifier_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "modifier_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "server_cert_subject": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_end": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_login_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_logout_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "spindle_key": true,
+      "spindle_ref": true,
+      "spindle_scope": {
+       "enum": [
+        "intrinsic",
+        "positional",
+        null
+       ]
+      },
+      "subject_session_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "subject_session_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "target_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "target_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "target_session_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "target_session_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "transfer_end": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "transfer_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "transfer_start_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "transfer_stop_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "unconverted": true
+     }
+    },
     "new_content": {
      "type": [
       "string",
@@ -1914,7 +3426,175 @@
       "null"
      ]
     },
-    "native": true,
+    "native": {
+     "properties": {
+      "coalesced_conflicts": true,
+      "coalesced_sources": {
+       "items": {
+        "type": "string"
+       },
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "contributed_by": {
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "contributions": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "executed_as_process_count": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "executed_as_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "executed_as_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "flow_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "flow_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "modifier_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "modifier_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "server_cert_subject": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_end": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_login_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_logout_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "spindle_key": true,
+      "spindle_ref": true,
+      "spindle_scope": {
+       "enum": [
+        "intrinsic",
+        "positional",
+        null
+       ]
+      },
+      "subject_session_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "subject_session_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "target_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "target_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "target_session_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "target_session_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "transfer_end": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "transfer_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "transfer_start_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "transfer_stop_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "unconverted": true
+     }
+    },
     "owning_guid": {
      "type": [
       "string",
@@ -2050,7 +3730,175 @@
       "null"
      ]
     },
-    "native": true,
+    "native": {
+     "properties": {
+      "coalesced_conflicts": true,
+      "coalesced_sources": {
+       "items": {
+        "type": "string"
+       },
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "contributed_by": {
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "contributions": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "executed_as_process_count": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "executed_as_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "executed_as_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "flow_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "flow_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "modifier_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "modifier_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "server_cert_subject": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_end": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_login_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_logout_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "spindle_key": true,
+      "spindle_ref": true,
+      "spindle_scope": {
+       "enum": [
+        "intrinsic",
+        "positional",
+        null
+       ]
+      },
+      "subject_session_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "subject_session_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "target_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "target_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "target_session_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "target_session_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "transfer_end": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "transfer_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "transfer_start_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "transfer_stop_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "unconverted": true
+     }
+    },
     "owning_guid": {
      "type": [
       "string",
@@ -2168,7 +4016,175 @@
       "null"
      ]
     },
-    "native": true,
+    "native": {
+     "properties": {
+      "coalesced_conflicts": true,
+      "coalesced_sources": {
+       "items": {
+        "type": "string"
+       },
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "contributed_by": {
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "contributions": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "executed_as_process_count": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "executed_as_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "executed_as_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "flow_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "flow_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "modifier_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "modifier_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "server_cert_subject": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_end": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_login_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_logout_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "spindle_key": true,
+      "spindle_ref": true,
+      "spindle_scope": {
+       "enum": [
+        "intrinsic",
+        "positional",
+        null
+       ]
+      },
+      "subject_session_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "subject_session_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "target_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "target_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "target_session_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "target_session_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "transfer_end": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "transfer_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "transfer_start_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "transfer_stop_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "unconverted": true
+     }
+    },
     "owning_guid": {
      "type": [
       "string",
@@ -2375,7 +4391,175 @@
       "null"
      ]
     },
-    "native": true,
+    "native": {
+     "properties": {
+      "coalesced_conflicts": true,
+      "coalesced_sources": {
+       "items": {
+        "type": "string"
+       },
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "contributed_by": {
+       "type": [
+        "array",
+        "null"
+       ]
+      },
+      "contributions": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "executed_as_process_count": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "executed_as_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "executed_as_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "flow_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "flow_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "modifier_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "modifier_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "server_cert_subject": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_end": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_login_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "session_logout_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "spindle_key": true,
+      "spindle_ref": true,
+      "spindle_scope": {
+       "enum": [
+        "intrinsic",
+        "positional",
+        null
+       ]
+      },
+      "subject_session_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "subject_session_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "target_process_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "target_process_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "target_session_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "target_session_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "transfer_end": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "transfer_link": {
+       "enum": [
+        "definitive",
+        "heuristic",
+        null
+       ]
+      },
+      "transfer_start_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "transfer_stop_guid": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "unconverted": true
+     }
+    },
     "owning_guid": {
      "type": [
       "string",

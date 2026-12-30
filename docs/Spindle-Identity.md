@@ -83,7 +83,9 @@ the same in every run over the source, and says nothing about another one.
 
 ## What a minted row carries
 
-It is a row like any other, with three more keys in `native`:
+It is a row like any other, with three more keys in `native`. They are notes of
+the engine, and the schema has them with all its others
+([Objects.md](datamodel/Objects.md#what-the-engine-adds-to-native)):
 
 | key | what it is |
 | --- | --- |

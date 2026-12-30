@@ -77,6 +77,16 @@ const (
 	LinkConfidenceHeuristic LinkConfidence = "heuristic"
 )
 
+// What the guid of a row is made from, where the source gave the record no id.
+type IdentityScope string
+
+const (
+	// What the record says of itself. The same record has the same guid, whichever source it is read from.
+	IdentityScopeIntrinsic IdentityScope = "intrinsic"
+	// Where the record is in its file, because it does not say enough of itself. No other row is ever held to be the same.
+	IdentityScopePositional IdentityScope = "positional"
+)
+
 // What can happen to a `authentication`: the actions a row of it may carry.
 type AuthenticationAction string
 
@@ -351,8 +361,70 @@ type CarRow struct {
 	SourceArtefact *string `json:"source_artefact,omitempty"`
 	// The host the evidence was taken from.
 	SourceHost *string `json:"source_host,omitempty"`
-	// The source record's own fields that the model has no column for, as the source names them.
+	// The source record's own fields that the model has no column for, as the source names them. The engine adds its notes to them, under names of its own (`NativeNotes`).
 	Native *Any `json:"native,omitempty"`
+}
+
+// What the engine adds to the `native` of a row, beside the source's own fields. Each is a note of something it worked out and the model has no column for.
+type NativeNotes struct {
+	// What the guid of the row was made from, where the source gave the record no id. It has the object, the version of the identity, and each value by its name, as text.
+	SpindleKey *Any `json:"spindle_key,omitempty"`
+	// Whether the guid is made from what the record says of itself, or from where it is in its file.
+	SpindleScope IdentityScope `json:"spindle_scope,omitempty"`
+	// Where the record is in the file it was read from. Every row with a guid that was made has it, whatever the guid was made from.
+	SpindleRef *Any `json:"spindle_ref,omitempty"`
+	// The values that are not of the kind or the form of their column, by column, as the source wrote them. The column itself is empty.
+	Unconverted *Any `json:"unconverted,omitempty"`
+	// The artefacts of the rows that were folded into this one because they are the same event, its own first.
+	CoalescedSources []string `json:"coalesced_sources,omitempty"`
+	// What a row that was folded into this one said otherwise, by column. Each entry has the value, and the artefact it is from. A key of `native` is under `native.<key>`.
+	CoalescedConflicts *Any `json:"coalesced_conflicts,omitempty"`
+	// How many rows were folded into this one, itself among them.
+	Contributions *int `json:"contributions,omitempty"`
+	// The rows that were folded into this one, itself among them. Each has its artefact, and its `spindle_ref` if it has one. No more than 64 are kept.
+	ContributedBy []Any `json:"contributed_by,omitempty"`
+	// On a logon that succeeded, the guid of the session it opened.
+	TargetSessionGuid *string `json:"target_session_guid,omitempty"`
+	// How sure that is. A logon id that every Windows has makes it a rule of thumb.
+	TargetSessionLink LinkConfidence `json:"target_session_link,omitempty"`
+	// On a logon, the guid of the session it was asked from.
+	SubjectSessionGuid *string `json:"subject_session_guid,omitempty"`
+	// How sure that is. A logon id that every Windows has makes it a rule of thumb.
+	SubjectSessionLink LinkConfidence `json:"subject_session_link,omitempty"`
+	// On a request or a file that a sensor of the network saw, the guid of the connection it rode on.
+	FlowGuid *string `json:"flow_guid,omitempty"`
+	// How sure that is. The sensor names the connection, so it is always definitive.
+	FlowLink LinkConfidence `json:"flow_link,omitempty"`
+	// On the row that ends a BITS transfer, the guid of the row that started it.
+	TransferStartGuid *string `json:"transfer_start_guid,omitempty"`
+	// On the row that starts a BITS transfer, the guid of the row that ended it.
+	TransferStopGuid *string `json:"transfer_stop_guid,omitempty"`
+	// On the row that starts a BITS transfer, when the transfer ended.
+	TransferEnd *string `json:"transfer_end,omitempty"`
+	// How sure it is that the two rows are of one transfer. Both name the transfer, so it is always definitive.
+	TransferLink LinkConfidence `json:"transfer_link,omitempty"`
+	// On a TLS connection, the subject of the first certificate of its chain that a sensor saw.
+	ServerCertSubject *string `json:"server_cert_subject,omitempty"`
+	// On a file, the guid of the process that ran exactly this path on the same machine. It is the first of them where there are several.
+	ExecutedAsProcessGuid *string `json:"executed_as_process_guid,omitempty"`
+	// How sure that is. A path that is the same is a rule of thumb.
+	ExecutedAsProcessLink LinkConfidence `json:"executed_as_process_link,omitempty"`
+	// How many processes ran this path, where there is more than one.
+	ExecutedAsProcessCount *int `json:"executed_as_process_count,omitempty"`
+	// On a logout or a disconnect, the guid of the login that it closes.
+	SessionLoginGuid *string `json:"session_login_guid,omitempty"`
+	// On a login, the guid of the logout or the disconnect that closed it.
+	SessionLogoutGuid *string `json:"session_logout_guid,omitempty"`
+	// On a login, when the session ended. The model has no column for the end of a session.
+	SessionEnd *string `json:"session_end,omitempty"`
+	// On a thread that one process started in another, the guid of that other process.
+	TargetProcessGuid *string `json:"target_process_guid,omitempty"`
+	// How sure that is. The source names the process, so it is always definitive.
+	TargetProcessLink LinkConfidence `json:"target_process_link,omitempty"`
+	// On a process that was tampered with, the guid of the process that did it. The engine reads it, to make the edge between the two. Whoever makes such a row writes it, and no map does yet.
+	ModifierProcessGuid *string `json:"modifier_process_guid,omitempty"`
+	// How sure that is.
+	ModifierProcessLink LinkConfidence `json:"modifier_process_link,omitempty"`
 }
 
 // The start of a row in an object's table of a car.db: its key, then its header, in stored order.

@@ -15,10 +15,11 @@ relationship lookup index ([`relationships/lookup.yaml`](relationships/lookup.ya
 which the Elastic loader makes from the relationships, and the shape of a
 `car.db` ([`car/car_db.yaml`](car/car_db.yaml)), the finished CAR Anamnesis
 hands over; and how a value is written, whatever the source
-([`car/types.yaml`](car/types.yaml)); and the table of the registry of a case's
-evidence ([`spindle/l1_physical.yaml`](spindle/l1_physical.yaml)). A field, a closed
-set of values, the form of a value, or where a field goes in Elasticsearch or in
-STIX, is written there and nowhere else.
+([`car/types.yaml`](car/types.yaml)); what the engine adds to a row's own record of
+its source ([`car/native.yaml`](car/native.yaml)); and the table of the registry of
+a case's evidence ([`spindle/l1_physical.yaml`](spindle/l1_physical.yaml)). A field, a
+closed set of values, the form of a value, or where a field goes in Elasticsearch or
+in STIX, is written there and nowhere else.
 
 **The model has seven layers**, from what a kind of evidence is to what identifies a
 row, and [`layers.yaml`](layers.yaml) names them. A module of the schema says which
@@ -43,7 +44,7 @@ python -m SSOT.utils.generator.build --check    # fail if one differs, or the sc
 | `go/internal/carmodel/car_model.json` | the Go engine embeds it: the header, each object's fields and actions, and the columns of the relationship, inferred-node and content-node rows. The Python tools read the same file. A Go program outside this repository has it from the package `github.com/Get-Sybers/Byakugan/go/carmodel`, at the version of the engine's module that it pins. Anamnesis does, instead of keeping a copy |
 | `go/carmodel/types.go` | Go types in that package, for a program that handles rows: a struct for each class, and constants for each closed set (`ProcessActionCreate`). The fixtures go with it (`testdata/fixtures.json`), for the package's own test |
 | `elastic/loader/car_models.py` | Python types: a [Pydantic](https://docs.pydantic.dev/) model for each class. Needs pydantic, which nothing that runs in the image does |
-| `elastic/loader/car_rows.schema.json` | the Elastic loader checks every row against it: the columns of its class, each of its kind, and no other. A row that does not conform is loaded all the same, and counted in the load's report |
+| `elastic/loader/car_rows.schema.json` | the Elastic loader checks every row against it: the columns of its class, each of its kind, and no other, and in `native` each note of the engine of its kind. A row that does not conform is loaded all the same, and counted in the load's report |
 | `elastic/loader/car_projection.json` | the Elastic loader projects rows by it: the header, each object, the relationship, inferred-node and content-node rows, and the row of the lookup index |
 | `stix/car_projection.json` | the STIX export makes a bundle by it: for the rows of each object, what they become, and the property that each column fills |
 | `stix/schemas/` | whoever checks a STIX bundle: `wirecheck` does. What the model says of each object, and OASIS's own schemas for the rest |
@@ -51,6 +52,7 @@ python -m SSOT.utils.generator.build --check    # fail if one differs, or the sc
 | `go/internal/rules/*.json` | the Go engine embeds the two files of [relationship rules](#the-relationship-rules), as JSON |
 | `go/internal/authoring/parsers.json` | the Go engine embeds which maps read a file, by its name, from the list of [parsers](#the-artefact-classes-and-the-parser-profiles) |
 | `go/internal/authoring/identity.json`, `go/internal/ids/namespaces.go`, `go/internal/rules/accounts.json` | the Go engine embeds the [identity registry](#spindle--how-a-row-gets-its-guid) with its samples, the seeds of the namespaces, and the well-known accounts |
+| `go/internal/notes/notes.go` | the Go engine: the names of what it adds to a row's `native`. It writes and reads a note by its name there, and has no other |
 | `go/l1physical/schema.sql`, `go/l1physical/spindle.go`, `go/internal/registry/registry.go` | the Go module that writes and reads the registry of a case's evidence: what makes its table, and a row as a Go type. And the engine: the names of the columns |
 
 A generated file is never edited: `--check` runs in `make drift` and in CI,
@@ -89,6 +91,17 @@ One module per file. The root, `byakugan.yaml`, only imports them.
   that is not an object's. It is read, not loaded into Elasticsearch, so its
   columns state no home. The reader here and Anamnesis's store both take it
   from what is generated.
+- **What the engine adds to `native` is a class too**: `NativeNotes`, in
+  `car/native.yaml`. `native` is the source's own record, under the source's
+  names. The engine writes there under names of its own what it worked out and
+  no column holds: the row it linked this one to and how surely, the rows it
+  folded into this one, what the row's guid was made from, and a value that its
+  column could not hold. Each is a note, with its kind, and the class says which
+  column the notes are in (`car_notes`). A note states no home, because it goes
+  where `native` goes. `noted_on` names the objects whose rows can have it.
+  [Objects.md](../../docs/datamodel/Objects.md#what-the-engine-adds-to-native)
+  lists them. Every other key of `native` is the source's, and the schema says
+  nothing of it.
 - **The registry of a case's evidence is a class too**: `EvidenceSpindle`, in
   `spindle/l1_physical.yaml`, one asset of a case. Its rows are in a SQLite file
   of their own, and the class says which (`sqlite_file`, `sqlite_table`), with the
@@ -150,7 +163,8 @@ names its data stream and its category, and each of its actions its
 example is of it; one path in Elasticsearch has one type; a document id is made
 from columns the row has; a column has a `stix_path` to a property the standard
 has, of the kind the column holds, or says that it has none; the standard takes
-each example there; and what is in a layer refers to nothing that the layer's arrows
+each example there; a note of the engine has a kind and no home, and is the name of
+no column; and what is in a layer refers to nothing that the layer's arrows
 do not lead to.
 
 [`SSOT/fixtures/`](../fixtures/README.md) holds rows the schema must accept
@@ -208,11 +222,16 @@ add it there.
 Seven edges have a name in the engine, such as `parent_process`. The schema
 says of each which objects are at its ends (`edge_from`, `edge_to`), which rows
 make it (`edge_on`), and what such a row has of the other end (`edge_by`), in
-the enum `SpecialEdge` of `rules.yaml`.
+the enum `SpecialEdge` of `rules.yaml`. That is a column, or a note of the engine
+in the row's `native` (`native.flow_guid`).
 
 The build holds both files to it with LinkML's own validator, and then checks
 what a shape cannot say. A rule may only name an object, an action, a field or
-an identity that exists. Every action of every object but the process has its
+an identity that exists. What an edge with a name is made by, and the link that
+a rule waits for (`unless_linked`), is a column or a
+[note of the engine](../../docs/datamodel/Objects.md#what-the-engine-adds-to-native),
+on a row that can have it. Any other key of `native` is the source's own, and no
+name of it is known here. Every action of every object but the process has its
 verb. A mistake reads like this:
 
 ```text

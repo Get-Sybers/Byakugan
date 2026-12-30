@@ -1,0 +1,170 @@
+# What the engine adds to the `native` of a row.
+#
+# `native` is the source's own record: the fields of it that the model has no column for, under the
+# names the source gives them (header.yaml). The engine writes there too, under names of its own, what
+# it works out and the model has no column for either: which row it linked this one to and how surely,
+# which rows it folded into this one, what the row's guid was made from, and a value that its column
+# could not hold.
+#
+# This file is the source of those names. The engine has them from what is generated
+# (go/internal/notes/notes.go) and writes none of its own. A row is held to the kind of each when it is
+# loaded (elastic/loader/car_rows.schema.json). A relationship rule that waits for a link, and an edge
+# that has a name, may only read a note that is here: python -m SSOT.utils.generator.build
+#
+# A note states no home. It goes where `native` goes: `car.native` in Elasticsearch, and `x_car_native`
+# in STIX. Every other key of `native` is the source's own, and nothing here says anything of it.
+#
+# `noted_on` names the objects whose rows can have a note. One without it can be on a row of any object.
+
+id: https://github.com/Get-Sybers/Byakugan/model/car/native
+name: car_native
+prefixes:
+  linkml: https://w3id.org/linkml/
+  car: https://github.com/Get-Sybers/Byakugan/model/car/
+default_prefix: car
+default_range: string
+in_subset:
+- object_model
+imports:
+- linkml:types
+- header
+classes:
+  NativeNotes:
+    description: What the engine adds to the `native` of a row, beside the source's own fields. Each
+      is a note of something it worked out and the model has no column for.
+    annotations:
+      car_notes: native
+    attributes:
+      spindle_key:
+        description: What the guid of the row was made from, where the source gave the record no id.
+          It has the object, the version of the identity, and each value by its name, as text.
+        range: Any
+      spindle_scope:
+        description: Whether the guid is made from what the record says of itself, or from where it
+          is in its file.
+        range: IdentityScope
+      spindle_ref:
+        description: Where the record is in the file it was read from. Every row with a guid that
+          was made has it, whatever the guid was made from.
+        range: Any
+      unconverted:
+        description: The values that are not of the kind or the form of their column, by column, as
+          the source wrote them. The column itself is empty.
+        range: Any
+      coalesced_sources:
+        description: The artefacts of the rows that were folded into this one because they are the
+          same event, its own first.
+        multivalued: true
+      coalesced_conflicts:
+        description: What a row that was folded into this one said otherwise, by column. Each entry
+          has the value, and the artefact it is from. A key of `native` is under `native.<key>`.
+        range: Any
+      contributions:
+        description: How many rows were folded into this one, itself among them.
+        range: integer
+      contributed_by:
+        description: The rows that were folded into this one, itself among them. Each has its
+          artefact, and its `spindle_ref` if it has one. No more than 64 are kept.
+        range: Any
+        multivalued: true
+      target_session_guid:
+        description: On a logon that succeeded, the guid of the session it opened.
+        annotations:
+          noted_on: authentication
+      target_session_link:
+        description: How sure that is. A logon id that every Windows has makes it a rule of thumb.
+        range: LinkConfidence
+        annotations:
+          noted_on: authentication
+      subject_session_guid:
+        description: On a logon, the guid of the session it was asked from.
+        annotations:
+          noted_on: authentication
+      subject_session_link:
+        description: How sure that is. A logon id that every Windows has makes it a rule of thumb.
+        range: LinkConfidence
+        annotations:
+          noted_on: authentication
+      flow_guid:
+        description: On a request or a file that a sensor of the network saw, the guid of the
+          connection it rode on.
+        annotations:
+          noted_on: http, file
+      flow_link:
+        description: How sure that is. The sensor names the connection, so it is always definitive.
+        range: LinkConfidence
+        annotations:
+          noted_on: http, file
+      transfer_start_guid:
+        description: On the row that ends a BITS transfer, the guid of the row that started it.
+      transfer_stop_guid:
+        description: On the row that starts a BITS transfer, the guid of the row that ended it.
+      transfer_end:
+        description: On the row that starts a BITS transfer, when the transfer ended.
+      transfer_link:
+        description: How sure it is that the two rows are of one transfer. Both name the transfer,
+          so it is always definitive.
+        range: LinkConfidence
+      server_cert_subject:
+        description: On a TLS connection, the subject of the first certificate of its chain that a
+          sensor saw.
+        annotations:
+          noted_on: flow
+      executed_as_process_guid:
+        description: On a file, the guid of the process that ran exactly this path on the same
+          machine. It is the first of them where there are several.
+        annotations:
+          noted_on: file
+      executed_as_process_link:
+        description: How sure that is. A path that is the same is a rule of thumb.
+        range: LinkConfidence
+        annotations:
+          noted_on: file
+      executed_as_process_count:
+        description: How many processes ran this path, where there is more than one.
+        range: integer
+        annotations:
+          noted_on: file
+      session_login_guid:
+        description: On a logout or a disconnect, the guid of the login that it closes.
+        annotations:
+          noted_on: user_session
+      session_logout_guid:
+        description: On a login, the guid of the logout or the disconnect that closed it.
+        annotations:
+          noted_on: user_session
+      session_end:
+        description: On a login, when the session ended. The model has no column for the end of a
+          session.
+        annotations:
+          noted_on: user_session
+      target_process_guid:
+        description: On a thread that one process started in another, the guid of that other process.
+        annotations:
+          noted_on: thread
+      target_process_link:
+        description: How sure that is. The source names the process, so it is always definitive.
+        range: LinkConfidence
+        annotations:
+          noted_on: thread
+      modifier_process_guid:
+        description: On a process that was tampered with, the guid of the process that did it. The
+          engine reads it, to make the edge between the two. Whoever makes such a row writes it, and
+          no map does yet.
+        annotations:
+          noted_on: process
+      modifier_process_link:
+        description: How sure that is.
+        range: LinkConfidence
+        annotations:
+          noted_on: process
+enums:
+  IdentityScope:
+    description: What the guid of a row is made from, where the source gave the record no id.
+    permissible_values:
+      intrinsic:
+        description: What the record says of itself. The same record has the same guid, whichever
+          source it is read from.
+      positional:
+        description: Where the record is in its file, because it does not say enough of itself. No
+          other row is ever held to be the same.

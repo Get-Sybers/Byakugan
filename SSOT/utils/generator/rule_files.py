@@ -6,7 +6,10 @@ the facts it carries). `problems()` says what is wrong with them:
 
 - their shape, by LinkML's own validator, against rules.yaml beside them;
 - what a shape cannot say: an object, an action or a field that a rule names is one the model has,
-  a rule goes by an identity that is declared, and every action of every object has its verb.
+  a rule goes by an identity that is declared, and every action of every object has its verb;
+- a key of the native record that the engine itself writes there is one of its notes (car/native.yaml),
+  on a row that can have it. Those are what an edge with a name is made by, and what a rule waits for
+  as the link that was made. Any other key of the native record is the source's, and is not known here.
 
 The engine has no YAML reader, so it embeds each file as JSON with the same content in the same
 order: `files()`, which SSOT/utils/generator/build.py writes with everything else.
@@ -21,7 +24,7 @@ import re
 import yaml
 from linkml_runtime.utils.schemaview import SchemaView
 
-from SSOT.utils.generator import forms, shapes
+from SSOT.utils.generator import forms, note_files, shapes
 
 RELATIONSHIPS, CASCADE = "relationships.yml", "cascade_relationships.yml"
 # each file, the class of rules.yaml it is one of, and the copy the engine embeds
@@ -81,9 +84,11 @@ class _Names:
     """The names of the model, and what the rules say that is not one of them."""
 
     def __init__(self, model):
-        self.columns = {obj: {*model.header, *model.fields(obj)} - {"native"} for obj in model.objects}
+        # the source's own record is no column to go by: a rule names what is in it, as `native.<key>`
+        self.columns = {obj: {*model.header, *model.fields(obj)} - {note_files.column(model)} for obj in model.objects}
         self.actions = {obj: model.actions(obj) for obj in model.objects}
         self.keys = {*model.car_db, *ENGINE_KEYS}
+        self.notes = note_files.noted_on(model)
         self.forms, self.written_as = model.forms, forms.by_column(model)
         self.found: list[str] = []
 
@@ -94,6 +99,14 @@ class _Names:
         """`name` is a column of one of the objects, or a key of the native record."""
         if not name.startswith(NATIVE) and not any(name in self.columns[obj] for obj in objects):
             self.say(where, f"{name} is not a field of {' or '.join(objects) if len(objects) < 4 else 'any such object'}")
+
+    def noted(self, where: str, objects: list[str], name: str) -> None:
+        """`name` is a note of the engine in the native record, and a row of each of the objects can have it."""
+        note = name.removeprefix(NATIVE)
+        if note not in self.notes:
+            self.say(where, f"{name} is not a note of the engine (car/native.yaml)")
+        elif self.notes[note] and (others := [obj for obj in objects if obj not in self.notes[note]]):
+            self.say(where, f"{name} is not on a row of {' or '.join(others)}")
 
     def scope(self, where: str, on: str) -> list[str]:
         """The objects a rule is for: those `on` names. A name the model lacks is reported."""
@@ -118,8 +131,8 @@ class _Names:
                 if obj not in self.columns:
                     self.say(where, f"{obj} is not an object")
             made_by = [obj for on in said["edge_on"] for obj in self.scope(where, on)]
-            for column in said["edge_by"]:
-                self.known(where, made_by, column)
+            for column in said["edge_by"]:        # what the engine wrote on the row: a column, or a note
+                (self.noted if column.startswith(NATIVE) else self.known)(where, made_by, column)
 
     def relationships(self, doc: dict) -> None:
         everywhere, inherits = list(self.columns), doc["inheritance"]
@@ -196,6 +209,8 @@ class _Names:
         for path in [rule["reference"], rule.get("unless_linked"), *rule["properties"].values()]:
             if path and path not in self.keys and scope:
                 self.known(where, scope, path)
+        if scope and rule.get("unless_linked", "").startswith(NATIVE):        # the link that the engine made
+            self.noted(where, scope, rule["unless_linked"])
         for column in rule["properties"] if node else ():
             self.known(where, node, column)
         if observed := rule.get("observed"):

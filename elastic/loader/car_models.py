@@ -172,6 +172,20 @@ class LinkConfidence(str, Enum):
     """
 
 
+class IdentityScope(str, Enum):
+    """
+    What the guid of a row is made from, where the source gave the record no id.
+    """
+    intrinsic = "intrinsic"
+    """
+    What the record says of itself. The same record has the same guid, whichever source it is read from.
+    """
+    positional = "positional"
+    """
+    Where the record is in its file, because it does not say enough of itself. No other row is ever held to be the same.
+    """
+
+
 class AuthenticationAction(str, Enum):
     """
     What can happen to a `authentication`: the actions a row of it may carry.
@@ -498,7 +512,42 @@ class CarRow(ConfiguredBaseModel):
     link_confidence: Optional[LinkConfidence] = Field(default=None, description="""How the row was linked to its owning process: by an identity the source states, or by a rule of thumb.""")
     source_artefact: Optional[str] = Field(default=None, description="""The map that made the row: which processor's output, of which artefact.""")
     source_host: Optional[str] = Field(default=None, description="""The host the evidence was taken from.""")
-    native: Optional[Any] = Field(default=None, description="""The source record's own fields that the model has no column for, as the source names them.""")
+    native: Optional[Any] = Field(default=None, description="""The source record's own fields that the model has no column for, as the source names them. The engine adds its notes to them, under names of its own (`NativeNotes`).""")
+
+
+class NativeNotes(ConfiguredBaseModel):
+    """
+    What the engine adds to the `native` of a row, beside the source's own fields. Each is a note of something it worked out and the model has no column for.
+    """
+    spindle_key: Optional[Any] = Field(default=None, description="""What the guid of the row was made from, where the source gave the record no id. It has the object, the version of the identity, and each value by its name, as text.""")
+    spindle_scope: Optional[IdentityScope] = Field(default=None, description="""Whether the guid is made from what the record says of itself, or from where it is in its file.""")
+    spindle_ref: Optional[Any] = Field(default=None, description="""Where the record is in the file it was read from. Every row with a guid that was made has it, whatever the guid was made from.""")
+    unconverted: Optional[Any] = Field(default=None, description="""The values that are not of the kind or the form of their column, by column, as the source wrote them. The column itself is empty.""")
+    coalesced_sources: Optional[list[str]] = Field(default=None, description="""The artefacts of the rows that were folded into this one because they are the same event, its own first.""")
+    coalesced_conflicts: Optional[Any] = Field(default=None, description="""What a row that was folded into this one said otherwise, by column. Each entry has the value, and the artefact it is from. A key of `native` is under `native.<key>`.""")
+    contributions: Optional[int] = Field(default=None, description="""How many rows were folded into this one, itself among them.""")
+    contributed_by: Optional[list[Any]] = Field(default=None, description="""The rows that were folded into this one, itself among them. Each has its artefact, and its `spindle_ref` if it has one. No more than 64 are kept.""")
+    target_session_guid: Optional[str] = Field(default=None, description="""On a logon that succeeded, the guid of the session it opened.""")
+    target_session_link: Optional[LinkConfidence] = Field(default=None, description="""How sure that is. A logon id that every Windows has makes it a rule of thumb.""")
+    subject_session_guid: Optional[str] = Field(default=None, description="""On a logon, the guid of the session it was asked from.""")
+    subject_session_link: Optional[LinkConfidence] = Field(default=None, description="""How sure that is. A logon id that every Windows has makes it a rule of thumb.""")
+    flow_guid: Optional[str] = Field(default=None, description="""On a request or a file that a sensor of the network saw, the guid of the connection it rode on.""")
+    flow_link: Optional[LinkConfidence] = Field(default=None, description="""How sure that is. The sensor names the connection, so it is always definitive.""")
+    transfer_start_guid: Optional[str] = Field(default=None, description="""On the row that ends a BITS transfer, the guid of the row that started it.""")
+    transfer_stop_guid: Optional[str] = Field(default=None, description="""On the row that starts a BITS transfer, the guid of the row that ended it.""")
+    transfer_end: Optional[str] = Field(default=None, description="""On the row that starts a BITS transfer, when the transfer ended.""")
+    transfer_link: Optional[LinkConfidence] = Field(default=None, description="""How sure it is that the two rows are of one transfer. Both name the transfer, so it is always definitive.""")
+    server_cert_subject: Optional[str] = Field(default=None, description="""On a TLS connection, the subject of the first certificate of its chain that a sensor saw.""")
+    executed_as_process_guid: Optional[str] = Field(default=None, description="""On a file, the guid of the process that ran exactly this path on the same machine. It is the first of them where there are several.""")
+    executed_as_process_link: Optional[LinkConfidence] = Field(default=None, description="""How sure that is. A path that is the same is a rule of thumb.""")
+    executed_as_process_count: Optional[int] = Field(default=None, description="""How many processes ran this path, where there is more than one.""")
+    session_login_guid: Optional[str] = Field(default=None, description="""On a logout or a disconnect, the guid of the login that it closes.""")
+    session_logout_guid: Optional[str] = Field(default=None, description="""On a login, the guid of the logout or the disconnect that closed it.""")
+    session_end: Optional[str] = Field(default=None, description="""On a login, when the session ended. The model has no column for the end of a session.""")
+    target_process_guid: Optional[str] = Field(default=None, description="""On a thread that one process started in another, the guid of that other process.""")
+    target_process_link: Optional[LinkConfidence] = Field(default=None, description="""How sure that is. The source names the process, so it is always definitive.""")
+    modifier_process_guid: Optional[str] = Field(default=None, description="""On a process that was tampered with, the guid of the process that did it. The engine reads it, to make the edge between the two. Whoever makes such a row writes it, and no map does yet.""")
+    modifier_process_link: Optional[LinkConfidence] = Field(default=None, description="""How sure that is.""")
 
 
 class CarDbRow(ConfiguredBaseModel):
@@ -562,7 +611,7 @@ class Authentication(CarRow):
     link_confidence: Optional[LinkConfidence] = Field(default=None, description="""How the row was linked to its owning process: by an identity the source states, or by a rule of thumb.""")
     source_artefact: Optional[str] = Field(default=None, description="""The map that made the row: which processor's output, of which artefact.""")
     source_host: Optional[str] = Field(default=None, description="""The host the evidence was taken from.""")
-    native: Optional[Any] = Field(default=None, description="""The source record's own fields that the model has no column for, as the source names them.""")
+    native: Optional[Any] = Field(default=None, description="""The source record's own fields that the model has no column for, as the source names them. The engine adds its notes to them, under names of its own (`NativeNotes`).""")
 
 
 class Driver(CarRow):
@@ -590,7 +639,7 @@ class Driver(CarRow):
     link_confidence: Optional[LinkConfidence] = Field(default=None, description="""How the row was linked to its owning process: by an identity the source states, or by a rule of thumb.""")
     source_artefact: Optional[str] = Field(default=None, description="""The map that made the row: which processor's output, of which artefact.""")
     source_host: Optional[str] = Field(default=None, description="""The host the evidence was taken from.""")
-    native: Optional[Any] = Field(default=None, description="""The source record's own fields that the model has no column for, as the source names them.""")
+    native: Optional[Any] = Field(default=None, description="""The source record's own fields that the model has no column for, as the source names them. The engine adds its notes to them, under names of its own (`NativeNotes`).""")
 
 
 class Email(CarRow):
@@ -628,7 +677,7 @@ class Email(CarRow):
     link_confidence: Optional[LinkConfidence] = Field(default=None, description="""How the row was linked to its owning process: by an identity the source states, or by a rule of thumb.""")
     source_artefact: Optional[str] = Field(default=None, description="""The map that made the row: which processor's output, of which artefact.""")
     source_host: Optional[str] = Field(default=None, description="""The host the evidence was taken from.""")
-    native: Optional[Any] = Field(default=None, description="""The source record's own fields that the model has no column for, as the source names them.""")
+    native: Optional[Any] = Field(default=None, description="""The source record's own fields that the model has no column for, as the source names them. The engine adds its notes to them, under names of its own (`NativeNotes`).""")
 
 
 class File(CarRow):
@@ -671,7 +720,7 @@ class File(CarRow):
     link_confidence: Optional[LinkConfidence] = Field(default=None, description="""How the row was linked to its owning process: by an identity the source states, or by a rule of thumb.""")
     source_artefact: Optional[str] = Field(default=None, description="""The map that made the row: which processor's output, of which artefact.""")
     source_host: Optional[str] = Field(default=None, description="""The host the evidence was taken from.""")
-    native: Optional[Any] = Field(default=None, description="""The source record's own fields that the model has no column for, as the source names them.""")
+    native: Optional[Any] = Field(default=None, description="""The source record's own fields that the model has no column for, as the source names them. The engine adds its notes to them, under names of its own (`NativeNotes`).""")
 
 
 class Flow(CarRow):
@@ -715,7 +764,7 @@ class Flow(CarRow):
     link_confidence: Optional[LinkConfidence] = Field(default=None, description="""How the row was linked to its owning process: by an identity the source states, or by a rule of thumb.""")
     source_artefact: Optional[str] = Field(default=None, description="""The map that made the row: which processor's output, of which artefact.""")
     source_host: Optional[str] = Field(default=None, description="""The host the evidence was taken from.""")
-    native: Optional[Any] = Field(default=None, description="""The source record's own fields that the model has no column for, as the source names them.""")
+    native: Optional[Any] = Field(default=None, description="""The source record's own fields that the model has no column for, as the source names them. The engine adds its notes to them, under names of its own (`NativeNotes`).""")
 
 
 class Http(CarRow):
@@ -749,7 +798,7 @@ class Http(CarRow):
     link_confidence: Optional[LinkConfidence] = Field(default=None, description="""How the row was linked to its owning process: by an identity the source states, or by a rule of thumb.""")
     source_artefact: Optional[str] = Field(default=None, description="""The map that made the row: which processor's output, of which artefact.""")
     source_host: Optional[str] = Field(default=None, description="""The host the evidence was taken from.""")
-    native: Optional[Any] = Field(default=None, description="""The source record's own fields that the model has no column for, as the source names them.""")
+    native: Optional[Any] = Field(default=None, description="""The source record's own fields that the model has no column for, as the source names them. The engine adds its notes to them, under names of its own (`NativeNotes`).""")
 
 
 class Module(CarRow):
@@ -779,7 +828,7 @@ class Module(CarRow):
     link_confidence: Optional[LinkConfidence] = Field(default=None, description="""How the row was linked to its owning process: by an identity the source states, or by a rule of thumb.""")
     source_artefact: Optional[str] = Field(default=None, description="""The map that made the row: which processor's output, of which artefact.""")
     source_host: Optional[str] = Field(default=None, description="""The host the evidence was taken from.""")
-    native: Optional[Any] = Field(default=None, description="""The source record's own fields that the model has no column for, as the source names them.""")
+    native: Optional[Any] = Field(default=None, description="""The source record's own fields that the model has no column for, as the source names them. The engine adds its notes to them, under names of its own (`NativeNotes`).""")
 
 
 class Process(CarRow):
@@ -824,7 +873,7 @@ class Process(CarRow):
     link_confidence: Optional[LinkConfidence] = Field(default=None, description="""How the row was linked to its owning process: by an identity the source states, or by a rule of thumb.""")
     source_artefact: Optional[str] = Field(default=None, description="""The map that made the row: which processor's output, of which artefact.""")
     source_host: Optional[str] = Field(default=None, description="""The host the evidence was taken from.""")
-    native: Optional[Any] = Field(default=None, description="""The source record's own fields that the model has no column for, as the source names them.""")
+    native: Optional[Any] = Field(default=None, description="""The source record's own fields that the model has no column for, as the source names them. The engine adds its notes to them, under names of its own (`NativeNotes`).""")
 
 
 class Registry(CarRow):
@@ -852,7 +901,7 @@ class Registry(CarRow):
     link_confidence: Optional[LinkConfidence] = Field(default=None, description="""How the row was linked to its owning process: by an identity the source states, or by a rule of thumb.""")
     source_artefact: Optional[str] = Field(default=None, description="""The map that made the row: which processor's output, of which artefact.""")
     source_host: Optional[str] = Field(default=None, description="""The host the evidence was taken from.""")
-    native: Optional[Any] = Field(default=None, description="""The source record's own fields that the model has no column for, as the source names them.""")
+    native: Optional[Any] = Field(default=None, description="""The source record's own fields that the model has no column for, as the source names them. The engine adds its notes to them, under names of its own (`NativeNotes`).""")
 
 
 class Service(CarRow):
@@ -879,7 +928,7 @@ class Service(CarRow):
     link_confidence: Optional[LinkConfidence] = Field(default=None, description="""How the row was linked to its owning process: by an identity the source states, or by a rule of thumb.""")
     source_artefact: Optional[str] = Field(default=None, description="""The map that made the row: which processor's output, of which artefact.""")
     source_host: Optional[str] = Field(default=None, description="""The host the evidence was taken from.""")
-    native: Optional[Any] = Field(default=None, description="""The source record's own fields that the model has no column for, as the source names them.""")
+    native: Optional[Any] = Field(default=None, description="""The source record's own fields that the model has no column for, as the source names them. The engine adds its notes to them, under names of its own (`NativeNotes`).""")
 
 
 class Socket(CarRow):
@@ -906,7 +955,7 @@ class Socket(CarRow):
     link_confidence: Optional[LinkConfidence] = Field(default=None, description="""How the row was linked to its owning process: by an identity the source states, or by a rule of thumb.""")
     source_artefact: Optional[str] = Field(default=None, description="""The map that made the row: which processor's output, of which artefact.""")
     source_host: Optional[str] = Field(default=None, description="""The host the evidence was taken from.""")
-    native: Optional[Any] = Field(default=None, description="""The source record's own fields that the model has no column for, as the source names them.""")
+    native: Optional[Any] = Field(default=None, description="""The source record's own fields that the model has no column for, as the source names them. The engine adds its notes to them, under names of its own (`NativeNotes`).""")
 
 
 class Thread(CarRow):
@@ -938,7 +987,7 @@ class Thread(CarRow):
     link_confidence: Optional[LinkConfidence] = Field(default=None, description="""How the row was linked to its owning process: by an identity the source states, or by a rule of thumb.""")
     source_artefact: Optional[str] = Field(default=None, description="""The map that made the row: which processor's output, of which artefact.""")
     source_host: Optional[str] = Field(default=None, description="""The host the evidence was taken from.""")
-    native: Optional[Any] = Field(default=None, description="""The source record's own fields that the model has no column for, as the source names them.""")
+    native: Optional[Any] = Field(default=None, description="""The source record's own fields that the model has no column for, as the source names them. The engine adds its notes to them, under names of its own (`NativeNotes`).""")
 
 
 class UserSession(CarRow):
@@ -965,7 +1014,7 @@ class UserSession(CarRow):
     link_confidence: Optional[LinkConfidence] = Field(default=None, description="""How the row was linked to its owning process: by an identity the source states, or by a rule of thumb.""")
     source_artefact: Optional[str] = Field(default=None, description="""The map that made the row: which processor's output, of which artefact.""")
     source_host: Optional[str] = Field(default=None, description="""The host the evidence was taken from.""")
-    native: Optional[Any] = Field(default=None, description="""The source record's own fields that the model has no column for, as the source names them.""")
+    native: Optional[Any] = Field(default=None, description="""The source record's own fields that the model has no column for, as the source names them. The engine adds its notes to them, under names of its own (`NativeNotes`).""")
 
 
 class Relationship(ConfiguredBaseModel):
@@ -1057,6 +1106,7 @@ class EvidenceSpindle(ConfiguredBaseModel):
 # Model rebuild
 # see https://pydantic-docs.helpmanual.io/usage/models/#rebuilding-a-model
 CarRow.model_rebuild()
+NativeNotes.model_rebuild()
 CarDbRow.model_rebuild()
 CarDbImageContext.model_rebuild()
 Authentication.model_rebuild()

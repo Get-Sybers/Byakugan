@@ -13,17 +13,19 @@ import (
 
 	"github.com/Get-Sybers/Byakugan/go/internal/ids"
 	"github.com/Get-Sybers/Byakugan/go/internal/ir"
+	"github.com/Get-Sybers/Byakugan/go/internal/notes"
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
 	"github.com/Get-Sybers/Byakugan/go/internal/record"
 )
 
-// The native keys a minted row carries, and its two scopes (docs/Spindle-Identity.md).
+// The notes a minted row carries in its native record, and its two scopes (docs/Spindle-Identity.md).
+// Their names are the schema's (SSOT/model/car/native.yaml).
 const (
-	NativeKey   = "spindle_key"
-	NativeScope = "spindle_scope"
-	NativeRef   = "spindle_ref"
-	Intrinsic   = "intrinsic"
-	Positional  = "positional"
+	NativeKey   = notes.SpindleKey
+	NativeScope = notes.SpindleScope
+	NativeRef   = notes.SpindleRef
+	Intrinsic   = notes.IdentityScopeIntrinsic
+	Positional  = notes.IdentityScopePositional
 )
 
 type identityField struct {

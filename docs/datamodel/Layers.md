@@ -93,6 +93,7 @@ And what is not an object:
 | Row | Columns | What it is |
 | --- | --- | --- |
 | `CarRow` | 11 | A CAR row: one event of one object. Every object's class extends this one. |
+| `NativeNotes` | 29 | What the engine adds to the `native` of a row, beside the source's own fields. Each is a note of something it worked out and the model has no column for. |
 | `CarDbRow` | 13 | The start of a row in an object's table of a car.db: its key, then its header, in stored order. |
 | `CarDbImageContext` | 3 | What a plugin gave that has no place in the model, such as the image's version. The producer keeps it beside the events, and the engine does not read it. |
 | `Relationship` | 14 | One edge of a source's relationship timeline: what one thing did to another, when, and how that is known. Each end is a row of an object, an inferred node or a content node, named by its guid. |

@@ -22,7 +22,45 @@ These columns come first, whatever the object.
 | `link_confidence` | How the row was linked to its owning process: by an identity the source states, or by a rule of thumb. | [`LinkConfidence`](#how-a-value-is-written) | `car.link_confidence`, and `labels.link_confidence` | `observed-data:x_car_link_confidence` |
 | `source_artefact` | The map that made the row: which processor's output, of which artefact. | text | `event.provider` | `observed-data:x_car_source_artefact` |
 | `source_host` | The host the evidence was taken from. | text | `host.name` | `observed-data:x_car_source_host` |
-| `native` | The source record's own fields that the model has no column for, as the source names them. | as the source has it | `car.native` | `observed-data:x_car_native` |
+| `native` | The source record's own fields that the model has no column for, as the source names them. The engine adds its notes to them, under names of its own (`NativeNotes`). | as the source has it | `car.native` | `observed-data:x_car_native` |
+
+## What the engine adds to `native`
+
+`native` is the source's own record, under the names that the source gives its fields. The engine writes there too, under names of its own, what it worked out and no column holds. These are all of them. Every other key is the source's.
+
+| Note | What it says | It is | A row of |
+| --- | --- | --- | --- |
+| `spindle_key` | What the guid of the row was made from, where the source gave the record no id. It has the object, the version of the identity, and each value by its name, as text. | a record | any object |
+| `spindle_scope` | Whether the guid is made from what the record says of itself, or from where it is in its file. | [`IdentityScope`](#how-a-value-is-written) | any object |
+| `spindle_ref` | Where the record is in the file it was read from. Every row with a guid that was made has it, whatever the guid was made from. | a record | any object |
+| `unconverted` | The values that are not of the kind or the form of their column, by column, as the source wrote them. The column itself is empty. | a record | any object |
+| `coalesced_sources` | The artefacts of the rows that were folded into this one because they are the same event, its own first. | a list of texts | any object |
+| `coalesced_conflicts` | What a row that was folded into this one said otherwise, by column. Each entry has the value, and the artefact it is from. A key of `native` is under `native.<key>`. | a record | any object |
+| `contributions` | How many rows were folded into this one, itself among them. | a whole number | any object |
+| `contributed_by` | The rows that were folded into this one, itself among them. Each has its artefact, and its `spindle_ref` if it has one. No more than 64 are kept. | a list of records | any object |
+| `target_session_guid` | On a logon that succeeded, the guid of the session it opened. | text | [authentication](#authentication) |
+| `target_session_link` | How sure that is. A logon id that every Windows has makes it a rule of thumb. | [`LinkConfidence`](#how-a-value-is-written) | [authentication](#authentication) |
+| `subject_session_guid` | On a logon, the guid of the session it was asked from. | text | [authentication](#authentication) |
+| `subject_session_link` | How sure that is. A logon id that every Windows has makes it a rule of thumb. | [`LinkConfidence`](#how-a-value-is-written) | [authentication](#authentication) |
+| `flow_guid` | On a request or a file that a sensor of the network saw, the guid of the connection it rode on. | text | [http](#http) and [file](#file) |
+| `flow_link` | How sure that is. The sensor names the connection, so it is always definitive. | [`LinkConfidence`](#how-a-value-is-written) | [http](#http) and [file](#file) |
+| `transfer_start_guid` | On the row that ends a BITS transfer, the guid of the row that started it. | text | any object |
+| `transfer_stop_guid` | On the row that starts a BITS transfer, the guid of the row that ended it. | text | any object |
+| `transfer_end` | On the row that starts a BITS transfer, when the transfer ended. | text | any object |
+| `transfer_link` | How sure it is that the two rows are of one transfer. Both name the transfer, so it is always definitive. | [`LinkConfidence`](#how-a-value-is-written) | any object |
+| `server_cert_subject` | On a TLS connection, the subject of the first certificate of its chain that a sensor saw. | text | [flow](#flow) |
+| `executed_as_process_guid` | On a file, the guid of the process that ran exactly this path on the same machine. It is the first of them where there are several. | text | [file](#file) |
+| `executed_as_process_link` | How sure that is. A path that is the same is a rule of thumb. | [`LinkConfidence`](#how-a-value-is-written) | [file](#file) |
+| `executed_as_process_count` | How many processes ran this path, where there is more than one. | a whole number | [file](#file) |
+| `session_login_guid` | On a logout or a disconnect, the guid of the login that it closes. | text | [user_session](#user_session) |
+| `session_logout_guid` | On a login, the guid of the logout or the disconnect that closed it. | text | [user_session](#user_session) |
+| `session_end` | On a login, when the session ended. The model has no column for the end of a session. | text | [user_session](#user_session) |
+| `target_process_guid` | On a thread that one process started in another, the guid of that other process. | text | [thread](#thread) |
+| `target_process_link` | How sure that is. The source names the process, so it is always definitive. | [`LinkConfidence`](#how-a-value-is-written) | [thread](#thread) |
+| `modifier_process_guid` | On a process that was tampered with, the guid of the process that did it. The engine reads it, to make the edge between the two. Whoever makes such a row writes it, and no map does yet. | text | [process](#process) |
+| `modifier_process_link` | How sure that is. | [`LinkConfidence`](#how-a-value-is-written) | [process](#process) |
+
+A note goes where `native` goes: under `car.native` in Elasticsearch, and under `x_car_native` of the observation in STIX. The notes are written in `SSOT/model/car/native.yaml`. What an [edge that has a name](Relationships.md) is made by is a column or one of them, and so is the link that a relationship rule waits for.
 
 ## The objects
 
@@ -615,6 +653,7 @@ And these are one word of a list:
 | `IntegrityLevel` | How far Windows trusts a process. The aliases are the SIDs of its mandatory label. | `untrusted`, `low`, `medium`, `high`, `system` |
 | `NetworkDirection` | Which way a flow goes, as ECS has it, seen from a host or from the edge of a network. | `ingress`, `egress`, `inbound`, `outbound`, `internal`, `external`, `unknown` |
 | `LinkConfidence` | How a row was tied to its owning process. | `definitive`, `heuristic` |
+| `IdentityScope` | What the guid of a row is made from, where the source gave the record no id. | `intrinsic`, `positional` |
 | `RelationshipClass` | How a relationship is known. | `declared`, `derived` |
 | `RelationshipConfidence` | How sure a relationship is. | `definitive`, `heuristic`, `inferred` |
 | `ContentKind` | What a content node is. | `file_content`, `user_account` |

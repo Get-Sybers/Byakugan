@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/Get-Sybers/Byakugan/go/internal/event"
+	"github.com/Get-Sybers/Byakugan/go/internal/notes"
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
 	"github.com/Get-Sybers/Byakugan/go/internal/record"
 	"github.com/Get-Sybers/Byakugan/go/internal/rules"
@@ -25,14 +26,14 @@ const (
 
 const (
 	contributorsCap = 64 // contributed_by entries kept on a folded row
-	nativeRef       = "spindle_ref"
+	nativeRef       = notes.SpindleRef
 )
 
 // foldNative is the native keys the fold writes itself, and the per-record
 // provenance. They are never merged as evidence and are never a conflict.
 var foldNative = map[string]bool{
-	"coalesced_sources": true, "coalesced_conflicts": true, "contributions": true,
-	"contributed_by": true, nativeRef: true,
+	notes.CoalescedSources: true, notes.CoalescedConflicts: true, notes.Contributions: true,
+	notes.ContributedBy: true, nativeRef: true,
 }
 
 // The Python behaviours of reading an event are shared with the later stages
@@ -162,7 +163,7 @@ func foldInto(rows []*pyjson.Object) error {
 			return err
 		}
 		n := big.NewInt(1)
-		if c := get(rn, "contributions"); record.Truthy(c) {
+		if c := get(rn, notes.Contributions); record.Truthy(c) {
 			ci, ok := c.(*big.Int)
 			if !ok {
 				return errors.New("native.contributions is not an integer")
@@ -170,7 +171,7 @@ func foldInto(rows []*pyjson.Object) error {
 			n = ci
 		}
 		total.Add(total, n)
-		if prior := get(rn, "contributed_by"); record.Truthy(prior) {
+		if prior := get(rn, notes.ContributedBy); record.Truthy(prior) {
 			list, ok := prior.([]pyjson.Value)
 			if !ok {
 				return errors.New("native.contributed_by is not a list")
@@ -183,8 +184,8 @@ func foldInto(rows []*pyjson.Object) error {
 	if len(by) > contributorsCap {
 		by = by[:contributorsCap]
 	}
-	nat.Set("contributions", total)
-	nat.Set("contributed_by", by)
+	nat.Set(notes.Contributions, total)
+	nat.Set(notes.ContributedBy, by)
 	return nil
 }
 
@@ -211,7 +212,7 @@ func mergeInto(base, other *pyjson.Object) error {
 	}
 	artefact := get(other, "source_artefact")
 	sources := []pyjson.Value{get(base, "source_artefact")}
-	if prior := get(nat, "coalesced_sources"); record.Truthy(prior) {
+	if prior := get(nat, notes.CoalescedSources); record.Truthy(prior) {
 		list, ok := prior.([]pyjson.Value)
 		if !ok {
 			return errors.New("native.coalesced_sources is not a list")
@@ -221,10 +222,10 @@ func mergeInto(base, other *pyjson.Object) error {
 	if !record.PyIn(artefact, sources) {
 		sources = append(sources, artefact)
 	}
-	nat.Set("coalesced_sources", sources)
+	nat.Set(notes.CoalescedSources, sources)
 
 	conflicts := pyjson.NewObject()
-	if prior := get(nat, "coalesced_conflicts"); record.Truthy(prior) {
+	if prior := get(nat, notes.CoalescedConflicts); record.Truthy(prior) {
 		o, ok := prior.(*pyjson.Object)
 		if !ok {
 			return errors.New("native.coalesced_conflicts is not an object")
@@ -276,7 +277,7 @@ func mergeInto(base, other *pyjson.Object) error {
 		}
 	}
 	if conflicts.Len() > 0 {
-		nat.Set("coalesced_conflicts", conflicts)
+		nat.Set(notes.CoalescedConflicts, conflicts)
 	}
 	return nil
 }

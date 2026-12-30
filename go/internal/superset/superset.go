@@ -23,6 +23,7 @@ import (
 
 	"github.com/Get-Sybers/Byakugan/go/internal/carmodel"
 	"github.com/Get-Sybers/Byakugan/go/internal/event"
+	"github.com/Get-Sybers/Byakugan/go/internal/notes"
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
 	"github.com/Get-Sybers/Byakugan/go/internal/record"
 	"github.com/Get-Sybers/Byakugan/go/internal/rules"
@@ -307,7 +308,7 @@ func processEdges(ev *pyjson.Object, object pyjson.Value, native *pyjson.Object)
 		}
 		links = append(links, link{verb, process(owner), process(target), get(ev, "link_confidence"), how, props})
 	case "modify":
-		modifier := get(native, "modifier_process_guid")
+		modifier := get(native, notes.ModifierProcessGUID)
 		if !other(modifier, guid) {
 			break
 		}
@@ -316,7 +317,7 @@ func processEdges(ev *pyjson.Object, object pyjson.Value, native *pyjson.Object)
 			return nil, err
 		}
 		links = append(links, link{verb, process(modifier), process(guid),
-			get(native, "modifier_process_link"), "native_guid", nil})
+			get(native, notes.ModifierProcessLink), "native_guid", nil})
 	}
 	return links, nil
 }
@@ -336,22 +337,22 @@ func named(name string, ev *pyjson.Object) (verb, how pyjson.Value, err error) {
 func nativeEdges(ev *pyjson.Object, object pyjson.Value, native *pyjson.Object) ([]link, error) {
 	guid, owner := get(ev, "guid"), get(ev, "owning_guid")
 	var links []link
-	if flow := get(native, "flow_guid"); object != "flow" && other(flow, guid) {
+	if flow := get(native, notes.FlowGUID); object != "flow" && other(flow, guid) {
 		verb, err := edgeVerb("flow_contains")
 		if err != nil {
 			return nil, err
 		}
-		links = append(links, link{verb, end{"flow", flow}, end{object, guid}, get(native, "flow_link"), "capture_uid", nil})
+		links = append(links, link{verb, end{"flow", flow}, end{object, guid}, get(native, notes.FlowLink), "capture_uid", nil})
 	}
-	if ran := get(native, "executed_as_process_guid"); other(ran, guid) {
+	if ran := get(native, notes.ExecutedAsProcessGUID); other(ran, guid) {
 		verb, err := edgeVerb("file_executed")
 		if err != nil {
 			return nil, err
 		}
 		links = append(links, link{verb, process(ran), end{"file", guid},
-			get(native, "executed_as_process_link"), "image_path", nil})
+			get(native, notes.ExecutedAsProcessLink), "image_path", nil})
 	}
-	if target := get(native, "target_process_guid"); other(target, owner) {
+	if target := get(native, notes.TargetProcessGUID); other(target, owner) {
 		verb, err := edgeVerb("thread_injection")
 		if err != nil {
 			return nil, err
@@ -361,7 +362,7 @@ func nativeEdges(ev *pyjson.Object, object pyjson.Value, native *pyjson.Object) 
 			return nil, err
 		}
 		links = append(links, link{verb, process(owner), process(target),
-			get(native, "target_process_link"), "native_guid", props})
+			get(native, notes.TargetProcessLink), "native_guid", props})
 	}
 	return links, nil
 }
@@ -373,7 +374,7 @@ func sessionEdges(ev *pyjson.Object, object pyjson.Value, native *pyjson.Object)
 	guid := get(ev, "guid")
 	var links []link
 	// the keys enrichment links the sessions under: the guid, and how sure
-	for _, keys := range [][2]string{{"target_session_guid", "target_session_link"}, {"subject_session_guid", "subject_session_link"}} {
+	for _, keys := range [][2]string{{notes.TargetSessionGUID, notes.TargetSessionLink}, {notes.SubjectSessionGUID, notes.SubjectSessionLink}} {
 		session := get(native, keys[0])
 		if !other(session, guid) || (len(links) > 0 && record.PyEq(session, links[0].to.guid)) {
 			continue
