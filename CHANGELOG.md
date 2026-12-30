@@ -8,6 +8,17 @@ All notable changes are documented here, following
 
 ### Fixed
 
+- **A request is linked to the file it carried.** With `--derive`, an http row and the
+  row of a file that Zeek saw in its response get the edge `http --contained--> file`
+  (`http_file_transfer`). The rule compared the file id with the file row's guid, which
+  is written `file-<id>`, so it never made one. A tree that is built again with
+  `--derive` from a capture with both logs has these edges; no row changes.
+- **Sysmon event 26** (a file delete that is logged and not archived) is a `file` /
+  `delete` row, as event 23 is. It stayed raw.
+- The detection rules read the streams that DX_DFIR writes: `logs-dxdfir.windowlicker-*`
+  for event logs, `log2timeline` for Plaso, `anamnesis` for memory and `detections` for
+  Hayabusa, Suricata and YARA. Eight of the ten named streams of an earlier layout that
+  no longer exist. Their queries are the same, and their `updated` date moves.
 - The summary of `stix-export` counts the relationships of a tree's bundle that it
   merges through in their class, `declared` or `derived`. It looked for the bare word
   among their labels, and the projection writes `car:declared` and `x_car_class`, so it
@@ -27,8 +38,8 @@ All notable changes are documented here, following
 - The property-provenance catalogue (`docs/car-provenance/`) and the research pages
   (`docs/research/`) say at their top that they are records, of which day, and what has
   been done since. Their backlogs are brought up to date.
-- `THIRD_PARTY_NOTICES.md` has an entry for each committed file that is made from MITRE
-  CAR, ForensicArtifacts and MITRE ATT&CK.
+- `THIRD_PARTY_NOTICES.md` has a line for each committed file that is made from MITRE
+  CAR, ForensicArtifacts and MITRE ATT&CK, with a link to its source and to its terms.
 
 ### Removed
 
