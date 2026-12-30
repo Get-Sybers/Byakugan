@@ -6,9 +6,9 @@ severity: high
 attack: [T1543.003]
 tactics: [TA0003, TA0004]
 created: "2026-09-02"
-updated: "2026-09-02"
+updated: "2026-12-30"
 language: esql
-index: [logs-dxdfir.evtx-*]
+index: [logs-dxdfir.windowlicker-*]
 # DetectRaptor win_sus_service: 7045 (System) / 4697 (Security) whose image is a
 # shell one-liner, a user-writable path, or an admin share. The image path is
 # ImagePath on 7045 and ServiceFileName on 4697 (winlog.event_data.* is the ECS
@@ -17,7 +17,7 @@ index: [logs-dxdfir.evtx-*]
 # KQL's `\.bat\b|\.ps1\b` becomes "followed by end-of-string or a non-alnum".
 # The triple-quoted literal keeps the backslashes verbatim.
 query: |
-  FROM logs-dxdfir.evtx-* METADATA _id, _index, _version
+  FROM logs-dxdfir.windowlicker-* METADATA _id, _index, _version
   | WHERE (event.code == "7045" AND TO_LOWER(winlog.channel) == "system")
        OR (event.code == "4697" AND TO_LOWER(winlog.channel) == "security")
   | EVAL service.executable = COALESCE(winlog.event_data.ImagePath, winlog.event_data.ServiceFileName)

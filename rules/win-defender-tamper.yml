@@ -6,15 +6,15 @@ severity: medium
 attack: [T1562.001]
 tactics: [TA0005]
 created: "2026-09-02"
-updated: "2026-09-02"
+updated: "2026-12-30"
 language: esql
-index: [logs-dxdfir.evtx-*]
+index: [logs-dxdfir.windowlicker-*]
 # DetectRaptor win_disable_defender (5001/5010/5012) + 5007 (configuration
 # changed — how exclusions land in the log). METADATA _id/_index/_version makes
 # the Detection Engine raise one alert per matched document, carrying every
 # source field plus the EVAL'd threat.* / rule.* — the tagged evidence line.
 query: |
-  FROM logs-dxdfir.evtx-* METADATA _id, _index, _version
+  FROM logs-dxdfir.windowlicker-* METADATA _id, _index, _version
   | WHERE winlog.channel == "Microsoft-Windows-Windows Defender/Operational"
       AND event.code IN ("5001", "5007", "5010", "5012")
   | EVAL rule.id = "win-defender-tamper",

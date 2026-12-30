@@ -6,9 +6,9 @@ severity: high
 attack: [T1070.001]
 tactics: [TA0005]
 created: "2026-09-02"
-updated: "2026-09-02"
+updated: "2026-12-30"
 language: eql
-index: [logs-dxdfir.evtx-*]
+index: [logs-dxdfir.windowlicker-*]
 # DetectRaptor Evtx.yaml win_eventlog_clear: 1102 (Security) / 104 (System); 517
 # is the pre-Vista Security-cleared id. Channel-scoped, exactly as the KQL: many
 # modern Operational channels reuse 104/1102 for unrelated events. EQL `:` is the

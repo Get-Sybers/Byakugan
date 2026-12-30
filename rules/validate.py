@@ -30,7 +30,7 @@ Rule file shape (``rules/README.md`` documents the model in full)::
     created: "2026-09-02"             # ISO date the rule was authored (the STIX export needs it)
     updated: "2026-09-02"             # optional; the last material change, defaults to created
     language: esql | eql
-    index: [logs-dxdfir.evtx-*]         # the data streams the query reads
+    index: [logs-dxdfir.windowlicker-*] # the data streams the query reads
     query: |                          # ported only; null/absent for a stub
     evidence:                         # the tagged-evidence-line contract
       shape: line | aggregate

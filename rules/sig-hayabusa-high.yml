@@ -6,16 +6,16 @@ severity: high
 attack: []
 tactics: []
 created: "2026-09-02"
-updated: "2026-09-02"
+updated: "2026-12-30"
 language: esql
-index: [logs-dxdfir.hayabusa-*]
+index: [logs-dxdfir.detections-*]
 query: null
 # Hayabusa (Sigma over EVTX) already scored the event and is the model for the
 # whole tagged-evidence-line idea: its output line IS the evidence with the
 # rule and ATT&CK tags inline. The rule only promotes high/critical lines.
 todo:
   query: |
-    FROM logs-dxdfir.hayabusa-* METADATA _id, _index, _version
+    FROM logs-dxdfir.detections-* METADATA _id, _index, _version
     | WHERE TO_LOWER(hayabusa.level) IN ("high", "critical", "crit")
     | EVAL rule.id = "sig-hayabusa-high",
            rule.name = "Hayabusa high/critical Sigma detection",

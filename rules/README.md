@@ -91,14 +91,17 @@ CAR (`logs-car.*-*` reads every object). Rules are written in **ECS** terms
 block records which native lane field each ECS field comes from, which is the
 contract an ECS-normalisation ingest pipeline must satisfy.
 
-**The rules name the lanes of the stack they were ported for**: `evtx`,
-`plaso`, `zeek`, `memory`, `hayabusa`, `suricata`, `yara`. DX_DFIR's lanes are
-named after its tools now (`windowlicker`, `log2timeline`, `zeek`, `anamnesis`,
-`daemonhunter`, `detections`, ...), each with an ingest pipeline of its own in
-DX_DFIR's `elastic/` tree. Of the ten rules only the two over `logs-dxdfir.zeek-*`
-read a stream that stack writes under that name, and no rule here has been run
-against it. Until a rule's `index` and `fields` are brought to those lanes, the
-rules are the specification of what to detect, and match nothing.
+**The streams are the ones DX_DFIR writes**, each named after the tool that
+made the evidence: Windows event logs are in `logs-dxdfir.windowlicker-*`
+(goevtx), Plaso's timeline in `logs-dxdfir.log2timeline-*`, Zeek's logs in
+`logs-dxdfir.zeek-*`, a memory image in `logs-dxdfir.anamnesis-*`, and what
+Hayabusa, Suricata and YARA found in `logs-dxdfir.detections-*`. The fields are
+another matter. A rule's `fields` block is still the contract of its pipeline,
+and DX_DFIR's pipelines do not meet all of it: they set `event.code` and
+`winlog.channel`, which the two rules over an event's id and channel read, but
+put an event's data under `winlog.data`, not `winlog.event_data`, and give a
+Plaso row no `plaso.prefetch` dataset. No rule here has been run against that
+stack.
 
 ## The `car-detections` lookup index and `LOOKUP JOIN`
 
@@ -175,16 +178,16 @@ and the image build fail if one goes missing):
 
 | registry id | Kusto source | Elastic | reads | status | note |
 | --- | --- | --- | --- | --- | --- |
-| `win-eventlog-cleared` | `host.EvtxEcmdJson` | EQL | `logs-dxdfir.evtx-*` | **ported** | `any where` over `event.code` / `winlog.channel` (`:` = the KQL `=~`); engine-stamped |
-| `win-defender-tamper` | `host.EvtxEcmdJson` | ES\|QL line | `logs-dxdfir.evtx-*` | **ported** | `WHERE ... IN`, inline `threat.*` via `EVAL` |
-| `win-service-suspicious-path` | `host.EvtxEcmdJson` | ES\|QL line | `logs-dxdfir.evtx-*` | **ported** | `COALESCE(winlog.event_data.ImagePath, ServiceFileName)`; KQL `(?i)` regex -> `TO_LOWER` + Lucene `RLIKE` (no `\b`: end-or-non-alnum instead) |
-| `win-prefetch-dualuse-tool` | `host.L2tPrefetch` | ES\|QL line | `logs-dxdfir.plaso-*` | **ported** | anchored regex -> `TO_UPPER(process.name) IN (...)`; two techniques as multi-value |
+| `win-eventlog-cleared` | `host.EvtxEcmdJson` | EQL | `logs-dxdfir.windowlicker-*` | **ported** | `any where` over `event.code` / `winlog.channel` (`:` = the KQL `=~`); engine-stamped |
+| `win-defender-tamper` | `host.EvtxEcmdJson` | ES\|QL line | `logs-dxdfir.windowlicker-*` | **ported** | `WHERE ... IN`, inline `threat.*` via `EVAL` |
+| `win-service-suspicious-path` | `host.EvtxEcmdJson` | ES\|QL line | `logs-dxdfir.windowlicker-*` | **ported** | `COALESCE(winlog.event_data.ImagePath, ServiceFileName)`; KQL `(?i)` regex -> `TO_LOWER` + Lucene `RLIKE` (no `\b`: end-or-non-alnum instead) |
+| `win-prefetch-dualuse-tool` | `host.L2tPrefetch` | ES\|QL line | `logs-dxdfir.log2timeline-*` | **ported** | anchored regex -> `TO_UPPER(process.name) IN (...)`; two techniques as multi-value |
 | `zeek-notice-promoted` | `network.Zeek (notice)` | ES\|QL line | `logs-dxdfir.zeek-*` | **ported** | `event.dataset == "zeek.notice"`; no ATT&CK, identity stamp only |
 | `zeek-dns-oversized-query` | `network.Zeek (dns)` | ES\|QL aggregate | `logs-dxdfir.zeek-*` | **ported** | `summarize by` -> `STATS ... BY source.ip`; `take_any()` -> `MAX()` |
-| `mem-malfind-injection` | `memory.MemoryJson` | ES\|QL aggregate | `logs-dxdfir.memory-*` | stub | `make_set()` -> `VALUES()` (technical preview); `memory.*` projection not yet defined |
-| `sig-hayabusa-high` | `signatures/hayabusa` (jsonl) | ES\|QL line | `logs-dxdfir.hayabusa-*` | stub | promotion of `hayabusa.level`; per-hit `MitreTags` -> `threat.technique.id` belongs in the ingest pipeline |
-| `sig-suricata-alert` | `signatures/suricata` (jsonl) | ES\|QL line | `logs-dxdfir.suricata-*` | stub | `suricata.eve.event_type == "alert"`; `mitre_technique_id` lift belongs in the ingest pipeline |
-| `sig-yara-match` | `signatures/yara` (jsonl) | ES\|QL line | `logs-dxdfir.yara-*` | stub | `yara.*` projection and `strings[].data` trimming not yet defined |
+| `mem-malfind-injection` | `memory.MemoryJson` | ES\|QL aggregate | `logs-dxdfir.anamnesis-*` | stub | `make_set()` -> `VALUES()` (technical preview); `memory.*` projection not yet defined |
+| `sig-hayabusa-high` | `signatures/hayabusa` (jsonl) | ES\|QL line | `logs-dxdfir.detections-*` | stub | promotion of `hayabusa.level`; per-hit `MitreTags` -> `threat.technique.id` belongs in the ingest pipeline |
+| `sig-suricata-alert` | `signatures/suricata` (jsonl) | ES\|QL line | `logs-dxdfir.detections-*` | stub | `suricata.eve.event_type == "alert"`; `mitre_technique_id` lift belongs in the ingest pipeline |
+| `sig-yara-match` | `signatures/yara` (jsonl) | ES\|QL line | `logs-dxdfir.detections-*` | stub | `yara.*` projection and `strings[].data` trimming not yet defined |
 
 6 ported (5 ES|QL, 1 EQL), 4 stubs. A stub keeps the intended query in
 `todo.query`, says why in `todo.blockers`, and keeps the source KQL / matcher
