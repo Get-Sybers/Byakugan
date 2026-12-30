@@ -132,7 +132,7 @@ Windows event-log EventIds covered: Security 4624/4625/4634/4647/4672/4688,
 4768/4769/4771/4776 (Kerberos and NTLM credential checks), 4778/4779,
 4800/4801 (lock and unlock), 4907; System 7045/7034/7040/7001/7002/20003 and
 Security 4697 (service and session); BITS 59/60; TerminalServices 21/24/25;
-WMI-Activity 5857; SmbClient 30803; Sysmon 1/3/5/6/7/8/10/11/12/13/14/23.
+WMI-Activity 5857; SmbClient 30803; Sysmon 1/3/5/6/7/8/10/11/12/13/14/23/26.
 **The same maps serve goevtx, EvtxECmd and log2timeline** —
 a Plaso record is adapted to the EvtxECmd shape and run through the identical
 maps (verified: Plaso-parsed LoneWolf → byte-identical CAR to the EvtxECmd run,

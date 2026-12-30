@@ -153,8 +153,7 @@ func init() {
 					{"overwrite", TsBefore(sysPl("CreationUtcTime"), sysPl("UtcTime"))},
 				},
 			}},
-			// 5: file delete (EID 23). EID 26, the delete that is logged and not
-			// archived, has no predicate: it stays raw.
+			// 5: file delete (EID 23, and 26, the delete that is logged and not archived).
 			{Pred: "sysmon_file_delete", Leaf: &Leaf{
 				Object: "file", Action: "delete", Ts: "TimeCreated",
 				Guid:       GuidFields("Computer", "Channel", "EventRecordId"),

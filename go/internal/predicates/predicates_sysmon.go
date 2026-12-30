@@ -22,7 +22,8 @@ func init() {
 	Register("sysmon_thread_remote", func(r *record.Record) bool { return sysmonEIDIs(r, 8) })
 	Register("sysmon_proc_access", func(r *record.Record) bool { return sysmonEIDIs(r, 10) })
 	Register("sysmon_file_create", func(r *record.Record) bool { return sysmonEIDIs(r, 11) })
-	Register("sysmon_file_delete", func(r *record.Record) bool { return sysmonEIDIs(r, 23) })
+	// 23 is a delete whose file was archived, 26 one that was only logged: the same record but for IsArchived
+	Register("sysmon_file_delete", func(r *record.Record) bool { return sysmonEIDIs(r, 23) || sysmonEIDIs(r, 26) })
 
 	// EID 12 is 'RegistryEvent (Object create and delete)': EventType
 	// Create*→add, Delete*→remove; any other EventType falls through to the

@@ -532,6 +532,18 @@
    "predicate": "sysmon_file_delete",
    "rec": {
     "Provider": "Microsoft-Windows-Sysmon",
+    "EventId": 26
+   },
+   "result": true,
+   "rec_after": {
+    "Provider": "Microsoft-Windows-Sysmon",
+    "EventId": 26
+   }
+  },
+  {
+   "predicate": "sysmon_file_delete",
+   "rec": {
+    "Provider": "Microsoft-Windows-Sysmon",
     "EventId": 11
    },
    "result": false,
