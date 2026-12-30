@@ -494,14 +494,15 @@ def validate_bundle(bundle, *, external_ids: Iterable[str] = ()) -> tuple[list[s
 
 def relationship_class(obj: dict) -> str:
     """``declared`` / ``derived`` from an SRO's DX_DFIR extension — or from
-    the labels a pass-through producer (Byakugan) set; ``unlabelled`` when
-    nobody said."""
-    cls = o.extension_of(obj).get("relationship_class")
-    if cls in o.RELATIONSHIP_CLASSES:
-        return cls
+    what a pass-through producer set: the projection of a tree writes
+    ``x_car_class`` and the label ``car:<class>``. ``unlabelled`` when nobody
+    said."""
+    for cls in (o.extension_of(obj).get("relationship_class"), obj.get("x_car_class")):
+        if cls in o.RELATIONSHIP_CLASSES:
+            return cls
     labels = obj.get("labels") if isinstance(obj.get("labels"), list) else []
     for cls in o.RELATIONSHIP_CLASSES:
-        if cls in labels:
+        if cls in labels or f"car:{cls}" in labels:
             return cls
     return "unlabelled"
 
