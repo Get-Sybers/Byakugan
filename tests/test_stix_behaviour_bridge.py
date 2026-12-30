@@ -11,11 +11,14 @@ where-sighted identity, and the bundle validates clean with ATT&CK ids as the
 permitted non-local references.
 """
 import json
+import os
 import uuid
 
 import pytest
 
 import golden
+from SSOT.utils import tree
+from SSOT.utils.stix_export import stix
 from SSOT.utils.stix_export.exchange import attack_index, behaviour, export, objects
 
 # Real techniques that resolve in the committed ATT&CK index.
@@ -220,7 +223,7 @@ def test_the_bundle_is_the_recorded_one(tmp_path, car_and_detections):
     car_dir, det_dir = car_and_detections
     other = tmp_path / "another-source"
     other.mkdir()
-    nothing = dict.fromkeys(behaviour._FLOW_COLS + behaviour._PROCESS_COLS + behaviour._FILE_COLS)
+    nothing = dict.fromkeys(column for kind in ("flow", "process", "file") for column in behaviour.columns(kind))
     row = {**nothing, "timestamp": WHEN, "fqdn": f"{HOST}.example.com"}
     _write_jsonl(other / "car_flow.jsonl", [{**row, "guid": "f2", "src_ip": "2001:db8::1", "dest_ip": "2001:db8::2", "src_port": 1, "dest_port": 2,
                                              "transport_protocol": "udp", "application_protocol": "dns"},
@@ -241,6 +244,50 @@ def test_the_bundle_is_the_recorded_one(tmp_path, car_and_detections):
     golden.check("stix", "detections", golden.bundle(bundle))
     # and the name of a row that a person reads
     assert [idx.match(d)[0].label for d in found] == ["2001:db8::1 -> 2001:db8::2", "203.0.113.7 -> ?", "y", "z", "one", "two"]
+    # and of a process and a file of which no name is known
+    assert [behaviour.CarRow(kind, "g9", None, None, {**nothing, "pid": 79}).label for kind in ("process", "file")] == ["pid 79", "g9"]
+
+
+def test_where_a_column_goes_is_the_schemas_to_say(tmp_path, monkeypatch, car_and_detections):
+    """The export has no name of its own for a column of a connection, a process or a file. In a projection that
+    gives each of them another name, rows under those names make the bundle that the rows make today."""
+    car_dir, det_dir = car_and_detections
+
+    def bundle_of(folder):
+        idx = behaviour.CarIndex()
+        idx.add_store(folder)
+        return behaviour.build_behaviour_bundle(behaviour.load_detections(det_dir), idx, case_id="case-1")
+
+    (today, report), header = bundle_of(car_dir), set(tree.header())
+    assert report["sightings"] >= 2 and report["entities"] == 2
+
+    def renamed(node):
+        if isinstance(node, list):
+            return [renamed(item) for item in node]
+        if isinstance(node, dict):
+            return {key: f"another_{value}" if key == "from" and value not in header else renamed(value) for key, value in node.items()}
+        return node
+
+    other = tmp_path / "under-other-names"
+    other.mkdir()
+    for kind in ("flow", "process"):
+        own = set(tree.object_fields(kind)) - header - {"hostname", "fqdn"}
+        with open(os.path.join(car_dir, f"car_{kind}.jsonl"), encoding="utf-8") as fh:
+            _write_jsonl(other / f"car_{kind}.jsonl", [{f"another_{k}" if k in own else k: v for k, v in json.loads(line).items()} for line in fh])
+    (other / "car_relationships.jsonl").write_text("")
+    doc = tree.stix_projection()
+    monkeypatch.setattr(tree, "stix_projection", lambda: {**doc, "objects": renamed(doc["objects"])})
+    stix._projection.cache_clear()
+    try:
+        assert bundle_of(str(other)) == (today, report)
+        # and the rows under the names of today say nothing any more: no connection has an address and no process
+        # a pid. The process is still found by its guid, and has no program to be seen as
+        unread, said = bundle_of(car_dir)
+        assert not [x for x in unread["objects"] if x["type"] in ("observed-data", "sighting")]
+        assert said["skipped"]["no_car_entity"] == 2 and said["skipped"]["entity_not_observable"] == 1
+    finally:
+        monkeypatch.undo()
+        stix._projection.cache_clear()
 
 
 def test_ids_are_deterministic(car_and_detections):

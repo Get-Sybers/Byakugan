@@ -57,7 +57,7 @@ Python: it is not part of the engine's port to Go.
 | file | what it does | how it is used |
 | --- | --- | --- |
 | `stix.py` | makes a STIX bundle of the rows of a built tree. Where each column goes it reads from `stix/car_projection.json`, which is generated from the schema; [`SSOT/model/stix/`](../model/stix/README.md) describes the rest | `python -m SSOT.utils.stix_export.stix export <car-dir>`; the `--stix` step of a build |
-| `exchange/` | the detection exchange: bundles of hits and behaviours, the object helpers and identifiers, the ATT&CK index, the sightings sent back to OpenCTI, and its command line | the `stix-export`, `stix-behaviour`, `cti-pull` and `cti-sightings` sub-tools; `python -m SSOT.utils.stix_export.exchange` |
+| `exchange/` | the detection exchange: bundles of hits and behaviours, the object helpers and identifiers, the ATT&CK index, the sightings sent back to OpenCTI, and its command line. A behaviour bundle reads the row that a detection leads to by `stix/car_projection.json` too, so it has no list of columns of its own | the `stix-export`, `stix-behaviour`, `cti-pull` and `cti-sightings` sub-tools; `python -m SSOT.utils.stix_export.exchange` |
 
 `SSOT/utils/stix_export/stix.py` and `SSOT/utils/stix_export/exchange` are links to these, so the import
 names, the sub-tools and the image are unchanged. Neither imports the Python

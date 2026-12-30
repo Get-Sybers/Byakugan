@@ -31,10 +31,15 @@ Join keys (offline, against the materialised CAR JSONL (``car_<object>.jsonl``)
 directly — the Elastic-native provenance join of ``detect/rules/*.car_join`` is
 a later phase):
 
-    suricata  alert src/dest IP        -> CAR ``flow`` (src_ip / dest_ip)
+    suricata  alert src/dest IP        -> CAR ``flow`` (the address of either end)
     hayabusa  Sysmon ProcessGuid       -> CAR ``process`` (guid), else (host, pid)
     yara      memory match PID (+host) -> CAR ``process`` (pid)
-              file/disk match hash     -> CAR ``file`` (sha256 / md5 / sha1)
+              file/disk match hash     -> CAR ``file`` (any of its hashes)
+
+A row is read as the export of the evidence reads it (:mod:`..stix`): by where
+the schema puts each of its columns in STIX (``stix/car_projection.json``,
+generated). The objects are still the exchange's own (:mod:`.objects`), with the
+ids that the standard gives them.
 """
 from __future__ import annotations
 
@@ -43,28 +48,33 @@ import os
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 
+from .. import stix
 from . import objects as o
 from .attack_index import AttackIndex, load_attack_index
 from .export import make_bundle, summarise, validate_bundle
 
-# The car_<object>.jsonl schema is the engine's CAR object model. These tuples
-# are only the exchange's READ view of that contract — the keys this join
-# extracts from each JSONL line, read from the materialised per-object store
-# offline. They are not a second definition of the schema; the model is the
-# source of truth. Only these three objects carry a joinable subject.
-_FLOW_COLS = ("guid", "timestamp", "hostname", "fqdn", "src_ip", "dest_ip", "src_port",
-              "dest_port", "transport_protocol", "application_protocol", "dest_fqdn")
-_PROCESS_COLS = ("guid", "timestamp", "hostname", "fqdn", "pid", "exe", "image_path",
-                 "md5_hash", "sha1_hash", "sha256_hash")
-_FILE_COLS = ("guid", "timestamp", "hostname", "fqdn", "file_name", "file_path",
-              "md5_hash", "sha1_hash", "sha256_hash")
+# A detection leads to the row of a connection, of a process or of a file. Where a column of such a row goes is
+# the schema's to say, so none of those columns is named here: a row says what it says in the properties of
+# STIX. They are the two ends of a connection with its ports and its protocols, the pid of a process, and the
+# name, the path and the hashes of a file, which for a process is its program.
+_OBJECTS = ("flow", "process", "file")
+# What every row has, and what a row has of the machine it is from. None of them is a property of a thing in STIX.
+_GUID, _TIMESTAMP, _HOST = "guid", "timestamp", ("hostname", "fqdn")
+_ADDRESSES, _NAME = ("ipv4-addr", "ipv6-addr"), "domain-name"
+_MISSING = (None, "")
+
+
+def columns(object_type: str) -> list[str]:
+    """The columns of a row that are read: what the row is known by, and what the thing it is about is made from."""
+    return list(dict.fromkeys([_GUID, _TIMESTAMP, *_HOST, *stix.columns(stix.thing(object_type))]))
 
 
 # --------------------------------------------------------------------- CAR entities
 @dataclass(frozen=True)
 class CarRow:
     """One matched CAR entity: its spindle ``guid``, its object table, the host it
-    belongs to, the observation instant and the columns the SCO builders need."""
+    belongs to, the observation instant and the columns that say what it is
+    (:func:`columns`)."""
     object_type: str                     # flow / process / file
     guid: str
     host: str | None
@@ -74,13 +84,50 @@ class CarRow:
     @property
     def label(self) -> str:
         """A short human name for the entity (for a sighting's description)."""
-        c = self.cols
         if self.object_type == "flow":
-            dst = c.get("dest_fqdn") or c.get("dest_ip")
-            return f"{c.get('src_ip') or '?'} -> {dst or '?'}"
+            src, dst = _ends(self)
+            return f"{_address(src) or '?'} -> {dst.get(_NAME) or _address(dst) or '?'}"
         if self.object_type == "process":
-            return os.path.basename(str(c.get("exe") or c.get("image_path") or "")) or f"pid {c.get('pid')}"
-        return os.path.basename(str(c.get("file_path") or c.get("file_name") or "")) or self.guid
+            return _file_name(self) or f"pid {_thing(self).get('pid')}"
+        return _file_name(self) or self.guid
+
+
+def _thing(row: CarRow) -> dict:
+    """What a row says of the thing it is about, in the properties of that thing."""
+    return stix.said(row.cols, stix.thing(row.object_type))
+
+
+def _end(row: CarRow, ref: str) -> dict[str, str]:
+    """What a row says one end of a connection is: an address, a name, or both, each under the type that it is
+    of in STIX."""
+    part, kinds = stix.thing(row.object_type)["refs"][ref], {}
+    for column in part["fields"]:
+        v = row.cols.get(column["from"])
+        if v not in _MISSING and (v := stix.written(v, column)) is not None:
+            kinds.setdefault(stix.type_of(part["type"], v), v)
+    return kinds
+
+
+def _ends(row: CarRow) -> tuple[dict[str, str], dict[str, str]]:
+    return _end(row, "src_ref"), _end(row, "dst_ref")
+
+
+def _address(end: dict[str, str]) -> str | None:
+    return next((end[kind] for kind in _ADDRESSES if kind in end), None)
+
+
+def _file(row: CarRow) -> dict:
+    """What a row says of a file: of the one it is about, or of the program of the process it is about."""
+    thing = stix.thing(row.object_type)
+    return stix.said(row.cols, thing if thing["type"] == "file" else next(
+        part for part in thing["refs"].values() if part["type"] == "file"))
+
+
+def _file_name(row: CarRow) -> str | None:
+    """The name a file is known by: of a program its name before its path, of any other file its path before."""
+    file = _file(row)
+    first, then = ("name", "x_car_path") if row.object_type == "process" else ("x_car_path", "name")
+    return os.path.basename(str(file.get(first) or file.get(then) or "")) or None
 
 
 def _norm_ip(value) -> str | None:
@@ -110,19 +157,17 @@ class CarIndex:
         file at all — nothing to add, not an error (the same as an empty
         table used to be)."""
         self.stores.append(car_dir)
-        for object_type, cols, add in (
-            ("flow", _FLOW_COLS, self._add_flow),
-            ("process", _PROCESS_COLS, self._add_process),
-            ("file", _FILE_COLS, self._add_file),
-        ):
+        for object_type in _OBJECTS:
             path = os.path.join(car_dir, f"car_{object_type}.jsonl")
             if not os.path.isfile(path):
                 continue
-            for row in self._rows(path, cols):
-                add(row)
+            add = getattr(self, f"_add_{object_type}")
+            for cols in self._rows(path, columns(object_type)):
+                if (row := self._row(object_type, cols)) is not None:
+                    add(row)
 
     @staticmethod
-    def _rows(path: str, cols: tuple[str, ...]) -> Iterable[dict]:
+    def _rows(path: str, cols: list[str]) -> Iterable[dict]:
         """Each JSONL line -> this object's READ view: exactly ``cols``,
         honest-null (a key the line does not carry reads as ``None``, same as
         an unpopulated SQLite column used to)."""
@@ -130,44 +175,34 @@ class CarIndex:
             yield {c: rec.get(c) for c in cols}
 
     def _row(self, object_type: str, c: dict) -> CarRow | None:
-        guid = c.get("guid")
+        guid = c.get(_GUID)
         if not guid:
             return None
-        host = c.get("hostname") or c.get("fqdn")
+        host = next((c[name] for name in _HOST if c.get(name)), None)
         return CarRow(object_type, str(guid), str(host) if host else None,
-                      o.stix_timestamp(c.get("timestamp")), c)
+                      o.stix_timestamp(c.get(_TIMESTAMP)), c)
 
-    def _add_flow(self, c: dict) -> None:
-        row = self._row("flow", c)
-        if row is None:
-            return
-        src, dst = _norm_ip(c.get("src_ip")), _norm_ip(c.get("dest_ip"))
+    def _add_flow(self, row: CarRow) -> None:
+        src, dst = (_norm_ip(_address(end)) for end in _ends(row))
         for ip in (src, dst):
             if ip:
                 self.flows_by_ip.setdefault(ip, []).append(row)
         if src and dst:
             self.flows_by_pair.setdefault(frozenset((src, dst)), []).append(row)
 
-    def _add_process(self, c: dict) -> None:
-        row = self._row("process", c)
-        if row is None:
-            return
+    def _add_process(self, row: CarRow) -> None:
         # ProcessGuid is the strongest key; keep the FIRST (a process's create wins
         # over its later spoke events, which repeat the guid).
         self.process_by_guid.setdefault(row.guid.lower(), row)
-        pid = _int(c.get("pid"))
+        pid = _thing(row).get("pid")
         if pid is not None:
             self.process_by_pid.setdefault(pid, []).append(row)
             if row.host:
                 self.process_by_host_pid.setdefault((row.host.lower(), pid), row)
 
-    def _add_file(self, c: dict) -> None:
-        row = self._row("file", c)
-        if row is None:
-            return
-        for h in (c.get("sha256_hash"), c.get("sha1_hash"), c.get("md5_hash")):
-            if h:
-                self.file_by_hash.setdefault(str(h).lower(), row)
+    def _add_file(self, row: CarRow) -> None:
+        for h in _file(row).get("hashes", {}).values():
+            self.file_by_hash.setdefault(str(h).lower(), row)
 
     # -- query ---------------------------------------------------------------
     def match(self, det: "Detection") -> list[CarRow]:
@@ -331,33 +366,28 @@ def _entity_observation(row: CarRow, case: str, put, created_by: str) -> str | N
     when = row.timestamp
     if not when:
         return None
-    c = row.cols
     if row.object_type == "flow":
-        src, dst = o.ip_address(c.get("src_ip")), o.ip_address(c.get("dest_ip"))
+        said, (source, target) = _thing(row), _ends(row)
+        src, dst = o.ip_address(_address(source)), o.ip_address(_address(target))
         if not (src or dst):
             return None
         graph: list[str] = []
         if src and dst:
             base = "ipv6" if dst["type"] == "ipv6-addr" else "ipv4"
-            protos = [base] + [p for p in (c.get("transport_protocol"), c.get("application_protocol")) if p]
-            traffic = o.network_traffic(put(src), put(dst), src_port=_int(c.get("src_port")),
-                                        dst_port=_int(c.get("dest_port")), protocols=protos)
+            traffic = o.network_traffic(put(src), put(dst), src_port=said.get("src_port"), dst_port=said.get("dst_port"),
+                                        protocols=[base, *said.get("protocols", ())])
             graph += [put(traffic), src["id"], dst["id"]]
         else:
             graph.append(put(src or dst))
         # the spindle-resolved name on the flow — the "expand the alert beyond its
         # source": the C2 IP read as its domain (DNS + SNI, cross-source).
-        dom = o.domain_name(c.get("dest_fqdn"))
+        dom = o.domain_name(target.get(_NAME))
         if dom and dst:
             dom["resolves_to_refs"] = [dst["id"]]
             graph.append(put(dom))
         return put(o.observed_data(case, row.guid, "network", graph, when, when, created_by=created_by))
     if row.object_type in ("process", "file"):
-        name = os.path.basename(str(c.get("exe") or c.get("image_path") or c.get("file_path")
-                                    or c.get("file_name") or "")) or None
-        hashes = {k: c.get(v) for k, v in (("MD5", "md5_hash"), ("SHA-1", "sha1_hash"),
-                                           ("SHA-256", "sha256_hash")) if c.get(v)}
-        f = o.file_observable(name, hashes)
+        f = o.file_observable(_file_name(row), _file(row).get("hashes"))
         if f is None:
             return None
         return put(o.observed_data(case, row.guid, row.object_type, [put(f)], when, when, created_by=created_by))
