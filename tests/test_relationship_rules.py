@@ -53,7 +53,7 @@ def test_the_rules_keep_to_their_shape_and_to_the_model():
      "relationships.yml: rule auth_subject_target: target_id is not a field of authentication"),
     (RULES, "    - name: http_file_transfer\n      identity: guid\n", "    - name: http_file_transfer\n      identity: fuid\n",
      "relationships.yml: rule http_file_transfer: fuid is not an identity"),
-    (RULES, "      join: {source: native.resp_fuids, target: guid}", "      # join: {source: native.resp_fuids, target: guid}",
+    (RULES, "      join: {source: native.resp_fuids, target: native.fuid}", "      # join: {source: native.resp_fuids, target: native.fuid}",
      "relationships.yml: rule http_file_transfer: guid is not content, so the rule says where each end holds it (`join`)"),
     (RULES, "    - name: http_file_transfer\n", "    - name: process_image_content\n",
      "relationships.yml: two rules are called process_image_content"),

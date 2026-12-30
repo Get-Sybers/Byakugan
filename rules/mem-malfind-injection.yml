@@ -6,16 +6,16 @@ severity: high
 attack: [T1055]
 tactics: [TA0005, TA0004]
 created: "2026-09-02"
-updated: "2026-09-02"
+updated: "2026-12-30"
 language: esql
-index: [logs-dxdfir.memory-*]
+index: [logs-dxdfir.anamnesis-*]
 query: null
 # One hit per process per memory image; the raw regions stay in the lane. The
 # aggregate shape of the KQL (summarize by SourceFile, Proc, Pid) carries over
 # as STATS BY; make_set() is VALUES().
 todo:
   query: |
-    FROM logs-dxdfir.memory-*
+    FROM logs-dxdfir.anamnesis-*
     | WHERE memory.plugin == "windows.malfind"
     | STATS regions = COUNT(*),
             protections = VALUES(memory.protection)

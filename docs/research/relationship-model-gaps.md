@@ -23,10 +23,6 @@
 >
 > - R7, a service linked to a run of its binary, is a specification and is not
 >   built ([CAR-Relations.md](../CAR-Relations.md)).
-> - The derived link `http_file_transfer` cannot be made. It joins an http
->   row's `native.resp_fuids` to a file row's `guid`, and the Zeek files map
->   makes that guid as `file-<fuid>`, so the two are never equal: a capture
->   with a request and the file it carried gets no such edge.
 > - `modifier_process_guid` is read by the engine and written by no map, so no
 >   `process --modified--> registry` edge comes from a source yet.
 > - `requested access to` (3.2.3) is in no rule. Certificate identity (3.2.7),

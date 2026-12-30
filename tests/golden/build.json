@@ -1539,14 +1539,14 @@
  },
  "derived/links-zeek": {
   "code": 0,
-  "printed": "{\"input\": \"ROOT/links-zeek\", \"artefacts\": [\"zeek_conn\", \"zeek_dns\", \"zeek_files\", \"zeek_http\", \"zeek_ssl\", \"zeek_x509\"], \"events\": 9, \"objects\": {\"file\": 2, \"flow\": 6, \"http\": 1}, \"exported\": {\"file\": 2, \"flow\": 6, \"http\": 1}, \"car_dir\": \"OUT\", \"sources\": [\"zeek_conn\", \"zeek_dns\", \"zeek_files\", \"zeek_http\", \"zeek_ssl\", \"zeek_x509\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 2, \"relationships_exported\": 2, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 3, \"entity_refs\": 3, \"inferred_exported\": 0, \"content_exported\": 3}\n",
+  "printed": "{\"input\": \"ROOT/links-zeek\", \"artefacts\": [\"zeek_conn\", \"zeek_dns\", \"zeek_files\", \"zeek_http\", \"zeek_ssl\", \"zeek_x509\"], \"events\": 9, \"objects\": {\"file\": 2, \"flow\": 6, \"http\": 1}, \"exported\": {\"file\": 2, \"flow\": 6, \"http\": 1}, \"car_dir\": \"OUT\", \"sources\": [\"zeek_conn\", \"zeek_dns\", \"zeek_files\", \"zeek_http\", \"zeek_ssl\", \"zeek_x509\"], \"source_manifests\": \"OUT/sources.yaml\", \"source_issues\": [], \"relationships\": 3, \"relationships_exported\": 3, \"derived\": 1, \"inferred_nodes\": 0, \"content_nodes\": 3, \"entity_refs\": 3, \"inferred_exported\": 0, \"content_exported\": 3}\n",
   "tree": {
    "car_content.jsonl": "3 lines, sha256 263f6a4f58f95a1eb4cf67b687cecf563f504278534988134f09ff3dfbd92d8b",
    "car_file.jsonl": "2 lines, sha256 50adcec51867bab35994272acda867544acee83f0a6543c944c7d538d66e4584",
    "car_flow.jsonl": "6 lines, sha256 0d07e72bb6c1c22ee41dbb904f46fae610d428b601ce105a3a9b15f8a1eaf1ca",
    "car_http.jsonl": "1 lines, sha256 6241ec9f172e98e2d1ef4043a542eb965b2e4dc67b5101d0c191daedf8282890",
    "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "car_relationships.jsonl": "2 lines, sha256 05f79fc5c2c588d08b56d1359e90a1c13c7a960bddf85fa831a346350c25502d",
+   "car_relationships.jsonl": "3 lines, sha256 8be8398c2adfeeafd9163ea62b77dc758bb54fdc179594da29e039c18ba567f6",
    "sources.yaml": "376 lines, sha256 4a4de7b1ebdd3709a4e462437ce4ac06a1a68a7eb08751990cec7e1db4ca17b0"
   }
  },

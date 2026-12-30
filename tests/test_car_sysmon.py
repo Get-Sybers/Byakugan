@@ -130,6 +130,15 @@ def test_eid11_file_create_and_eid23_delete_hashes():
     assert delete["car_action"] == "delete"
     assert delete["md5_hash"] == "64fdbd98584331982a15b1f2df7f08da"   # lowercased
     assert delete.get("creation_time") is None      # deletion proves no create time
+    # EID 26 (FileDeleteDetected) is the same delete, logged without the file being archived: also synthetic
+    detected = go_normalize("evtx_sysmon", _rec(26, {
+        "UtcTime": "2020-02-10 08:31:00.000", "ProcessGuid": _GUID,
+        "ProcessId": "2780", "User": "IEWIN7\\IEUser",
+        "Image": r"C:\Windows\System32\cmd.exe",
+        "TargetFilename": r"C:\Users\IEUser\Desktop\other.sys",
+        "Hashes": _HASHES, "IsExecutable": "true"}))
+    assert (detected["car_object"], detected["car_action"]) == ("file", "delete")
+    assert detected["file_name"] == "other.sys" and detected["owning_guid_native"] == _GUID
 
 
 def test_eid11_fresh_create_is_not_an_overwrite_and_missing_stamp_is_null():

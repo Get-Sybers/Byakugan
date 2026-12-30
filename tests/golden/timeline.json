@@ -217,9 +217,9 @@
  },
  "every-tree (no filter)": {
   "code": 0,
-  "printed": "{\"car_dir\": \"ROOT\", \"timeline\": \"OUT\", \"entries\": 1507, \"objects\": 698, \"relationships\": 809, \"first\": \"2009-11-20T09:31:29.671875Z\", \"last\": \"2024-06-01T00:00:09Z\", \"out_of_range\": 1084}\n",
+  "printed": "{\"car_dir\": \"ROOT\", \"timeline\": \"OUT\", \"entries\": 1508, \"objects\": 698, \"relationships\": 810, \"first\": \"2009-11-20T09:31:29.671875Z\", \"last\": \"2024-06-01T00:00:09Z\", \"out_of_range\": 1084}\n",
   "stderr": "",
-  "written": "1507 lines, sha256 9e956be28da86e8dc0c749d47045d7986cf2ff04cb91ea15a3a78cc470979509"
+  "written": "1508 lines, sha256 4c4d5d48ec4480e28a5d09bf5cac48adf426e5e41a3bcff1ebab44bacd887e03"
  },
  "every-tree --after 2020-01-01T00:00:05+00:00 --before 2020-01-01T00:00:20Z": {
   "code": 0,
@@ -229,9 +229,9 @@
  },
  "every-tree --after 2020-01-01T00:00:10Z": {
   "code": 0,
-  "printed": "{\"car_dir\": \"ROOT\", \"timeline\": \"OUT\", \"entries\": 272, \"objects\": 134, \"relationships\": 138, \"first\": \"2020-01-01T00:00:10Z\", \"last\": \"2024-06-01T00:00:09Z\", \"out_of_range\": 0}\n",
+  "printed": "{\"car_dir\": \"ROOT\", \"timeline\": \"OUT\", \"entries\": 273, \"objects\": 134, \"relationships\": 139, \"first\": \"2020-01-01T00:00:10Z\", \"last\": \"2024-06-01T00:00:09Z\", \"out_of_range\": 0}\n",
   "stderr": "",
-  "written": "272 lines, sha256 a47cab24af654b73ff4791a2b941287793b3212e4b7bca48a62384066ea0a7c3"
+  "written": "273 lines, sha256 d447e4b2902eec940be5a558dbbdfd14b42dab2492f95d6482f4f1aed99b1c77"
  },
  "every-tree --after yesterday": {
   "code": 1,
@@ -253,9 +253,9 @@
  },
  "every-tree --edges-only": {
   "code": 0,
-  "printed": "{\"car_dir\": \"ROOT\", \"timeline\": \"OUT\", \"entries\": 809, \"objects\": 0, \"relationships\": 809, \"first\": \"2020-01-01T00:00:00.0000000Z\", \"last\": \"2024-06-01T00:00:09Z\", \"out_of_range\": 592}\n",
+  "printed": "{\"car_dir\": \"ROOT\", \"timeline\": \"OUT\", \"entries\": 810, \"objects\": 0, \"relationships\": 810, \"first\": \"2020-01-01T00:00:00.0000000Z\", \"last\": \"2024-06-01T00:00:09Z\", \"out_of_range\": 592}\n",
   "stderr": "",
-  "written": "809 lines, sha256 a5624c953a446497156e7cbbb14086496b47cb2e3c5ca4dcd8fc42656bf33e1f"
+  "written": "810 lines, sha256 607ef27cc16194a35460cf969e6b2875a19a21f98770aa489fd8cb961c662dab"
  },
  "every-tree --host ": {
   "code": 1,
@@ -271,9 +271,9 @@
  },
  "every-tree --in-range-only": {
   "code": 0,
-  "printed": "{\"car_dir\": \"ROOT\", \"timeline\": \"OUT\", \"entries\": 423, \"objects\": 206, \"relationships\": 217, \"first\": \"2009-11-20T09:31:29.671875Z\", \"last\": \"2024-06-01T00:00:09Z\", \"out_of_range\": 1084}\n",
+  "printed": "{\"car_dir\": \"ROOT\", \"timeline\": \"OUT\", \"entries\": 424, \"objects\": 206, \"relationships\": 218, \"first\": \"2009-11-20T09:31:29.671875Z\", \"last\": \"2024-06-01T00:00:09Z\", \"out_of_range\": 1084}\n",
   "stderr": "",
-  "written": "423 lines, sha256 6352c2d4343fbc5505dbc751ca0a909ec53af600ec205408da974f64e0957f39"
+  "written": "424 lines, sha256 70b6bcdaebf2bcc3acd87dd20a6df048ae4b9123d13c26a92364e2a679b40118"
  },
  "every-tree --in-range-only --objects-only": {
   "code": 0,
@@ -865,9 +865,9 @@
  },
  "links-zeek (no filter)": {
   "code": 0,
-  "printed": "{\"car_dir\": \"ROOT/car-10\", \"timeline\": \"OUT\", \"entries\": 11, \"objects\": 9, \"relationships\": 2, \"first\": \"2024-04-21T06:34:47.141718Z\", \"last\": \"2024-04-21T06:35:01.000000Z\", \"out_of_range\": 0}\n",
+  "printed": "{\"car_dir\": \"ROOT/car-10\", \"timeline\": \"OUT\", \"entries\": 12, \"objects\": 9, \"relationships\": 3, \"first\": \"2024-04-21T06:34:47.141718Z\", \"last\": \"2024-04-21T06:35:01.000000Z\", \"out_of_range\": 0}\n",
   "stderr": "",
-  "written": "11 lines, sha256 dccf7398b172eb052d6d7029e20068f3a9fcce05b357428ccd1deeed98b24386"
+  "written": "12 lines, sha256 88798c68b7daba945dfd4ae215df88bd50890abf107f54d8c50582efa2f5bf98"
  },
  "links-zeek --after 2020-01-01T00:00:05+00:00 --before 2020-01-01T00:00:20Z": {
   "code": 1,
@@ -877,9 +877,9 @@
  },
  "links-zeek --after 2020-01-01T00:00:10Z": {
   "code": 0,
-  "printed": "{\"car_dir\": \"ROOT/car-10\", \"timeline\": \"OUT\", \"entries\": 11, \"objects\": 9, \"relationships\": 2, \"first\": \"2024-04-21T06:34:47.141718Z\", \"last\": \"2024-04-21T06:35:01.000000Z\", \"out_of_range\": 0}\n",
+  "printed": "{\"car_dir\": \"ROOT/car-10\", \"timeline\": \"OUT\", \"entries\": 12, \"objects\": 9, \"relationships\": 3, \"first\": \"2024-04-21T06:34:47.141718Z\", \"last\": \"2024-04-21T06:35:01.000000Z\", \"out_of_range\": 0}\n",
   "stderr": "",
-  "written": "11 lines, sha256 dccf7398b172eb052d6d7029e20068f3a9fcce05b357428ccd1deeed98b24386"
+  "written": "12 lines, sha256 88798c68b7daba945dfd4ae215df88bd50890abf107f54d8c50582efa2f5bf98"
  },
  "links-zeek --after yesterday": {
   "code": 1,
@@ -901,9 +901,9 @@
  },
  "links-zeek --edges-only": {
   "code": 0,
-  "printed": "{\"car_dir\": \"ROOT/car-10\", \"timeline\": \"OUT\", \"entries\": 2, \"objects\": 0, \"relationships\": 2, \"first\": \"2024-04-21T06:35:00.593202Z\", \"last\": \"2024-04-21T06:35:01.000000Z\", \"out_of_range\": 0}\n",
+  "printed": "{\"car_dir\": \"ROOT/car-10\", \"timeline\": \"OUT\", \"entries\": 3, \"objects\": 0, \"relationships\": 3, \"first\": \"2024-04-21T06:35:00.593202Z\", \"last\": \"2024-04-21T06:35:01.000000Z\", \"out_of_range\": 0}\n",
   "stderr": "",
-  "written": "2 lines, sha256 0751deb90ecf11e030a165d519a20dc2680be6513bd12c27b04e1ab933d7accc"
+  "written": "3 lines, sha256 6d6c7b0e3b1622f5fede7d9ee6e20ea48d304ba0c40ba34d9615e2e90ff0c546"
  },
  "links-zeek --host ": {
   "code": 1,
@@ -919,9 +919,9 @@
  },
  "links-zeek --in-range-only": {
   "code": 0,
-  "printed": "{\"car_dir\": \"ROOT/car-10\", \"timeline\": \"OUT\", \"entries\": 11, \"objects\": 9, \"relationships\": 2, \"first\": \"2024-04-21T06:34:47.141718Z\", \"last\": \"2024-04-21T06:35:01.000000Z\", \"out_of_range\": 0}\n",
+  "printed": "{\"car_dir\": \"ROOT/car-10\", \"timeline\": \"OUT\", \"entries\": 12, \"objects\": 9, \"relationships\": 3, \"first\": \"2024-04-21T06:34:47.141718Z\", \"last\": \"2024-04-21T06:35:01.000000Z\", \"out_of_range\": 0}\n",
   "stderr": "",
-  "written": "11 lines, sha256 dccf7398b172eb052d6d7029e20068f3a9fcce05b357428ccd1deeed98b24386"
+  "written": "12 lines, sha256 88798c68b7daba945dfd4ae215df88bd50890abf107f54d8c50582efa2f5bf98"
  },
  "links-zeek --in-range-only --objects-only": {
   "code": 0,

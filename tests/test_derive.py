@@ -110,14 +110,16 @@ def test_derived_link_on_shared_hash_and_content_entities(tmp_path):
 
 
 def test_derived_link_on_shared_guid_zeek_fuid():
+    """The guids are as the Zeek maps make them: a file's is `file-<fuid>`, so the two rows meet on the
+    file id each has in its native record, and not on the guid."""
     events = [
-        _ev("http", "get", "C1-1", url_domain="x.example", _native={"uid": "C1", "resp_fuids": ["Fabc", "Fdef"]}),
-        _ev("file", "create", "Fabc", file_name="payload.bin", _native={"fuid": "Fabc", "uid": "C1"}),
+        _ev("http", "get", "http-C1-1", url_domain="x.example", _native={"uid": "C1", "resp_fuids": ["Fabc", "Fdef"]}),
+        _ev("file", "create", "file-Fabc", file_name="payload.bin", _native={"fuid": "Fabc", "uid": "C1"}),
     ]
     edges = derive.link_edges(events)
     assert len(edges) == 1
     e = edges[0]
-    assert (e["source_guid"], e["relationship"], e["target_guid"]) == ("C1-1", "contained", "Fabc")
+    assert (e["source_guid"], e["relationship"], e["target_guid"]) == ("http-C1-1", "contained", "file-Fabc")
     assert e["class"] == "derived" and e["method"] == "shared_fuid"
     assert e["identity_key"] == "native.resp_fuids" and e["inferred_end"] is None
 

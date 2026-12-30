@@ -6,16 +6,16 @@ severity: medium
 attack: []
 tactics: []
 created: "2026-09-02"
-updated: "2026-09-02"
+updated: "2026-12-30"
 language: esql
-index: [logs-dxdfir.suricata-*]
+index: [logs-dxdfir.detections-*]
 query: null
 # The eve.jsonl also carries flow/dns/... context events — only
 # event_type=alert is a detection. Field names follow Elastic's own Suricata
 # integration (suricata.eve.*), the reference projection for the lane.
 todo:
   query: |
-    FROM logs-dxdfir.suricata-* METADATA _id, _index, _version
+    FROM logs-dxdfir.detections-* METADATA _id, _index, _version
     | WHERE suricata.eve.event_type == "alert"
     | EVAL rule.id = "sig-suricata-alert",
            rule.name = "Suricata IDS alert",

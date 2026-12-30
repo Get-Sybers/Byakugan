@@ -6,9 +6,9 @@ severity: medium
 attack: []
 tactics: []
 created: "2026-09-02"
-updated: "2026-09-02"
+updated: "2026-12-30"
 language: esql
-index: [logs-dxdfir.yara-*]
+index: [logs-dxdfir.detections-*]
 query: null
 # Every YARA match is a detection by definition — the rule already encodes the
 # judgement. The jsonl matcher trims string captures to ids/offsets because the
@@ -16,7 +16,7 @@ query: null
 # pipeline so the evidence line never carries binary blobs.
 todo:
   query: |
-    FROM logs-dxdfir.yara-* METADATA _id, _index, _version
+    FROM logs-dxdfir.detections-* METADATA _id, _index, _version
     | WHERE yara.tool == "yara" AND yara.rule IS NOT NULL
     | EVAL rule.id = "sig-yara-match",
            rule.name = "YARA rule match",

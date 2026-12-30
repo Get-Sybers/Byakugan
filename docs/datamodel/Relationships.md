@@ -101,7 +101,7 @@ Of the actions of a process, access, create and modify make one of these, and ex
 | Rule | From | Verb | To | In ATT&CK | Identity | Found by | How sure | Tied by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `process_image_content` | process | executed | file | | hash | `shared_hash` | definitive | of several, the one whose `file_path` is the `image_path` of the first |
-| `http_file_transfer` | http | contained | file | | guid | `shared_fuid` | definitive | `native.resp_fuids` of the first has `guid` of the second |
+| `http_file_transfer` | http | contained | file | | guid | `shared_fuid` | definitive | `native.resp_fuids` of the first has `native.fuid` of the second |
 
 ## From an account
 

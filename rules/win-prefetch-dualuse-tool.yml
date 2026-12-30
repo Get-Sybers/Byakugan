@@ -6,15 +6,15 @@ severity: medium
 attack: [T1059, T1053.005]
 tactics: [TA0002]
 created: "2026-09-02"
-updated: "2026-09-02"
+updated: "2026-12-30"
 language: esql
-index: [logs-dxdfir.plaso-*]
+index: [logs-dxdfir.log2timeline-*]
 # DetectRaptor's MFT/Evtx lists of offensive + recon + RMM tooling, cut to names
 # with prefetch-visible execution semantics. The anchored, case-insensitive KQL
 # regex is an exact-name IN list over the upper-cased executable. Two techniques
 # ride on one line as a multi-value threat.technique.id (MV_APPEND).
 query: |
-  FROM logs-dxdfir.plaso-* METADATA _id, _index, _version
+  FROM logs-dxdfir.log2timeline-* METADATA _id, _index, _version
   | WHERE event.dataset == "plaso.prefetch"
       AND TO_UPPER(process.name) IN (
             "PSEXEC.EXE", "PSEXESVC.EXE", "MIMIKATZ.EXE", "PROCDUMP.EXE", "LAZAGNE.EXE",
