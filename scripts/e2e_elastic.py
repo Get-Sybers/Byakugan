@@ -7,7 +7,7 @@ tree promise. `tests/test_load.py` (a stdlib `http.server` stand-in) and
 `tests/test_timeline_elastic.py` already prove the WIRE PROTOCOL against a
 stub; this proves the CLUSTER — real templates, a real Kibana space, real
 aliases, a real least-privilege identity, a real re-push — which only CI
-(GitHub's ubuntu-latest, `.github/workflows/elastic-e2e.yml`: a throwaway
+(the job `elastic` of `.github/workflows/ci.yml`: a throwaway
 Elasticsearch + Kibana started with plain `docker run`, no compose file or
 stack of this repo's own) can run, since this sandbox has no Docker daemon.
 
@@ -585,7 +585,7 @@ def main(argv: list[str] | None = None) -> int:
         description="the live-Elasticsearch end-to-end gate: a real elastic.loader.load push, "
                     "the CAR-name aliases, the byakugan_loader least-privilege identity, an "
                     "idempotent re-push and a byte-identical go/internal/timeline --elastic, against "
-                    "a real Elasticsearch + Kibana (.github/workflows/elastic-e2e.yml, in CI).")
+                    "a real Elasticsearch + Kibana (the job elastic of .github/workflows/ci.yml).")
     ap.add_argument("--es-url", default="", help="Elasticsearch base URL (e.g. http://127.0.0.1:9200)")
     ap.add_argument("--kibana-url", default="", help="Kibana base URL (e.g. http://127.0.0.1:5601)")
     ap.add_argument("--es-user", default="elastic", help="superuser for --setup + the first push (step B)")

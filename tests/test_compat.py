@@ -112,6 +112,26 @@ def test_where_a_value_goes_is_told_for_each_target(released, copy):
         "and something in STIX is not where it was"]
 
 
+REGISTRY = "SSOT/model/spindle/l1_physical.yaml"
+
+
+@pytest.mark.parametrize("edit, what", [
+    (("      host_label:\n", "      bios_uuid:\n        description: The id in its firmware.\n      host_label:\n"), "EvidenceSpindle.bios_uuid"),
+    (("        - asset_id\n", "        - asset_id\n        - registered_at\n"), "EvidenceSpindle"),
+    (("idx_spindle_host (case_id, host_id)", "idx_spindle_host (host_id)"), "EvidenceSpindle"),
+])
+def test_another_table_of_the_registry_has_another_version(released, copy, edit, what):
+    _edit(copy, REGISTRY, edit)
+    new = compat.Release(str(copy))
+    assert list(_said(released, new)) == [what]
+    still = "the table of EvidenceSpindle is not the one of v1.2.3, and its `sqlite_version` is still 1"
+    assert compat.problems(released, new, "v1.2.3", "2.0.0") == [still]
+    _edit(copy, REGISTRY, ("sqlite_version: 1\n", "sqlite_version: 2\n"))
+    new = compat.Release(str(copy))
+    assert _said(released, new)["EvidenceSpindle"][0] == BREAKS                 # a file that is there has the table of version 1
+    assert compat.problems(released, new, "v1.2.3", "2.0.0") == []
+
+
 @pytest.mark.parametrize("released_as, kinds, needs", [
     ((0, 4, 1), [], (0, 4, 1)), ((0, 4, 1), [ADDS], (0, 4, 2)), ((0, 4, 1), [ADDS, BREAKS], (0, 5, 0)),
     ((1, 4, 1), [], (1, 4, 1)), ((1, 4, 1), [ADDS], (1, 5, 0)), ((1, 4, 1), [BREAKS], (2, 0, 0)),

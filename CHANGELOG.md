@@ -6,6 +6,55 @@ All notable changes are documented here, following
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-30
+
+No row changes and no id of a STIX object moves, so a case that is built and loaded stays
+as it is. Three more things are written once, in the schema: what the engine adds to a
+row's `native`, the table of a case's evidence registry, and, for the export of the
+detections, where a column goes in STIX.
+
+### Added
+
+- **What the engine adds to a row's `native` is in the schema**, as the class
+  `NativeNotes` (`SSOT/model/car/native.yaml`): the 29 keys under which it notes the
+  links it made and how sure each is, the rows it folded into one, what a guid was made
+  from, and a value that its column could not hold. Their names were in Go alone.
+  [The page of the rows](docs/datamodel/Objects.md#what-the-engine-adds-to-native) lists
+  them, and `go/carmodel` has their type.
+- The loader's check of a row holds each of those notes to its kind. A row that does not
+  conform is counted and loaded all the same, as before.
+- **The table of `L1-physical.db` is in the schema**, as the class `EvidenceSpindle`
+  (`SSOT/model/spindle/l1_physical.yaml`), and in `go/carmodel` with it. The table itself
+  is the same, so every registry that is there can be read and written as before.
+  `docs/datamodel/Evidence-Registry.md` lists its columns.
+
+### Changed
+
+- The engine writes and reads a note in `native` by the name that is generated from the
+  schema (`go/internal/notes`). The rows it writes are the same.
+- The build holds the relationship rules to those notes. What an edge that has a name is
+  made by (`edge_by`), and the link that a rule waits for (`unless_linked`), is a column,
+  or a note that a row of that object can have.
+- The STIX export of the detections (`stix-behaviour`) reads the row that a detection
+  leads to by where the schema puts its columns in STIX (`stix/car_projection.json`). It
+  had a list of its own for connections, processes and files. Its bundle is the same.
+- What `go/l1physical` has of the registry's table is generated from the schema, with the
+  type of a row, `Spindle`. The module is used as before. Another table needs the next
+  `sqlite_version`, and CI says so.
+- Nothing goes into `main` that CI has not passed. GitHub refuses the merge, whoever
+  merges: that is the ruleset `protect main`, and `.github/rulesets/main.json` has it as
+  it is in force. CI's job `rules` fails when the two are not the same. The test against a
+  real Elasticsearch and Kibana is one of the checks a merge waits for.
+- The bundles that the two STIX exports make are recorded (`tests/golden/stix.json`), so an
+  id that moves fails CI. No id has moved.
+
+### Removed
+
+- `SSOT/utils/generator/l1physical_ddl.py`, which had the columns of the registry's table.
+  The build writes what it wrote.
+- The workflow `elastic-e2e`. Its job is `elastic` in `ci.yml` now, and runs for every
+  pull request that changes more than documentation.
+
 ### Security
 
 - CI and `make deps` install the Python packages from `requirements-lock.txt`: every
@@ -352,7 +401,8 @@ this and the earlier tags.
 
 ## [0.1.0] - 2026-08-30
 
-[Unreleased]: https://github.com/Get-Sybers/Byakugan/compare/v0.4.2...HEAD
+[Unreleased]: https://github.com/Get-Sybers/Byakugan/compare/v0.4.3...HEAD
+[0.4.3]: https://github.com/Get-Sybers/Byakugan/compare/v0.4.2...v0.4.3
 [0.4.2]: https://github.com/Get-Sybers/Byakugan/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/Get-Sybers/Byakugan/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/Get-Sybers/Byakugan/compare/v0.3.0...v0.4.0

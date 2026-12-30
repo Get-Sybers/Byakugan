@@ -95,7 +95,7 @@
   "native": {
    "ecs": "car.native",
    "type": "flattened",
-   "note": "the JSON bag of source evidence with no CAR home (EvtxECmd Payload, ExecutableInfo, Sysmon UtcTime, TargetProcessGUID, executed_as_process_guid ...), plus the row identity's own keys on a minted row (spindle_key, spindle_scope, spindle_ref) and the fold's on a folded one (coalesced_sources, coalesced_conflicts, contributions, contributed_by), and `unconverted`, the values that are not of their column's kind, by column. Keys are verbatim; the flattened type makes every key searchable without a mapping per key."
+   "note": "the JSON bag of source evidence with no CAR home (EvtxECmd Payload, ExecutableInfo, Sysmon UtcTime, TargetProcessGUID ...), plus what the engine notes there itself (car/native.yaml) - the links it made, the rows it folded into this one, what the row's guid was made from, and `unconverted`, the values that are not of their column's kind, by column. Keys are verbatim; the flattened type makes every key searchable without a mapping per key."
   }
  },
  "objects": {

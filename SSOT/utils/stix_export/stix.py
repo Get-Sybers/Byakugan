@@ -383,6 +383,23 @@ def _fields(spec: dict):
         yield from _fields(part)
 
 
+# What another export needs to read a row as this one does: by where the schema puts each column.
+def thing(obj: str) -> dict:
+    """The part of the projection for the thing that a row of an object is about, with what it refers to under
+    `refs`. {} for an object whose rows are about no thing of their own."""
+    return _spec(obj).get("own", {})
+
+
+def said(row: dict, part: dict) -> dict:
+    """What a row says of one object, in the properties that the object has in STIX."""
+    return _filled(row, part)[0]
+
+
+def columns(part: dict) -> list[str]:
+    """The columns that an object, and what it refers to, is made from."""
+    return list(dict.fromkeys(field["from"] for field in _fields(part)))
+
+
 class _Ctx:
     def __init__(self, ev: dict, spec: dict):
         self.host = ev.get("source_host")

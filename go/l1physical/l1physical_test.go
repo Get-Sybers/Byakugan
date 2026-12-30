@@ -2,6 +2,8 @@ package l1physical
 
 import (
 	"path/filepath"
+	"reflect"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -148,6 +150,43 @@ func TestRegisterLookupUpsert(t *testing.T) {
 	got, _, _ = db.Lookup("case-A", "SER123")
 	if got.HostLabel != "DESKTOP-PM6C56D" {
 		t.Fatalf("upsert did not refresh host_label: %q", got.HostLabel)
+	}
+}
+
+// What the model has in the table goes through this module as it is: no line here
+// changes for a column that is new.
+func TestEveryColumnIsWrittenAndReadBack(t *testing.T) {
+	db := openTemp(t)
+	want := Spindle{CaseID: "case-A"}
+	for _, c := range want.columns() {
+		*c.value = "its " + c.name
+	}
+	for v, i := reflect.ValueOf(want), 0; i < v.NumField(); i++ {
+		if v.Field(i).String() == "" {
+			t.Errorf("no column has %s", v.Type().Field(i).Name)
+		}
+	}
+	for range 2 { // new, and over the one that is there
+		if err := db.Register(want); err != nil {
+			t.Fatalf("Register: %v", err)
+		}
+		if got, ok, err := db.Get(want); err != nil || !ok || got != want {
+			t.Fatalf("registered %+v, looked up %+v, %v, %v", want, got, ok, err)
+		}
+	}
+	rows, err := db.Rows(nil)
+	if err != nil || len(rows) != 1 {
+		t.Fatalf("Rows: %d rows, %v", len(rows), err)
+	}
+	for i, value := range rows[0].Values {
+		if value == nil {
+			t.Errorf("nothing was written to %s", rows[0].Columns[i])
+		}
+	}
+	for _, field := range StampFields {
+		if !slices.Contains(rows[0].Columns, field) {
+			t.Errorf("%s is stamped, and is not a column", field)
+		}
 	}
 }
 

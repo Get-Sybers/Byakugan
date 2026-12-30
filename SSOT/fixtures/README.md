@@ -22,7 +22,7 @@ forms.yaml  values as sources write them, and what each is in a row
 | the engine's run-through (`byakugan verify`), over the rows of the objects as one tree | passes | fails on the action the model does not have |
 | the Python models (`elastic/loader/car_models.py`) | go in and come back the same | refused, but for a text that is not in its form: the schema's alone to reject |
 | the Go types (`go/carmodel/types.go`, tested in that package) | go in and come back the same | refused when a column is unknown or a value is of the wrong kind |
-| a real Elasticsearch, through the loader (`scripts/e2e_elastic.py`, the `elastic-e2e` workflow) | every row is taken, and each stream's mapping there is the schema's | not sent |
+| a real Elasticsearch, through the loader (`scripts/e2e_elastic.py`, CI's job `elastic`) | every row is taken, and each stream's mapping there is the schema's | not sent |
 
 Every column of a row holds one kind of value, the range its field has in the
 schema, written in the one form that range has, whatever the source wrote

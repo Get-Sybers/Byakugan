@@ -93,6 +93,7 @@ And what is not an object:
 | Row | Columns | What it is |
 | --- | --- | --- |
 | `CarRow` | 11 | A CAR row: one event of one object. Every object's class extends this one. |
+| `NativeNotes` | 29 | What the engine adds to the `native` of a row, beside the source's own fields. Each is a note of something it worked out and the model has no column for. |
 | `CarDbRow` | 13 | The start of a row in an object's table of a car.db: its key, then its header, in stored order. |
 | `CarDbImageContext` | 3 | What a plugin gave that has no place in the model, such as the image's version. The producer keeps it beside the events, and the engine does not read it. |
 | `Relationship` | 14 | One edge of a source's relationship timeline: what one thing did to another, when, and how that is known. Each end is a row of an object, an inferred node or a content node, named by its guid. |
@@ -103,7 +104,7 @@ Written in [`SSOT/model/car/`](../../SSOT/model/car/), [`SSOT/model/relationship
 
 ## Identity rules (5)
 
-What identifies a row that comes without an id, what every id is made under, and the one name of each account that every Windows has.
+What identifies a row that comes without an id, what every id is made under, the one name of each account that every Windows has, and what the disks and the machines of a case are known by.
 
 | What it has | How many | What one is |
 | --- | --- | --- |
@@ -114,7 +115,13 @@ What identifies a row that comes without an id, what every id is made under, and
 | `IdNamespace` | 5 | What ids of one kind are made under. |
 | `WellKnownAccount` | 16 | One account or group every Windows has. |
 
-Written in [`SSOT/model/spindle/`](../../SSOT/model/spindle/). More on it: [`docs/Spindle-Identity.md`](../Spindle-Identity.md).
+And the rows of a file that each case has:
+
+| Row | Columns | What it is |
+| --- | --- | --- |
+| `EvidenceSpindle` | 10 | One asset of a case, which is a disk, a volume, an image or a file. It says what the asset is by the ids that a disk and a machine have of their own, whatever a tool called them. |
+
+Written in [`SSOT/model/spindle/`](../../SSOT/model/spindle/). More on it: [`docs/Spindle-Identity.md`](../Spindle-Identity.md) and [`docs/L1-Physical-Registry.md`](../L1-Physical-Registry.md).
 
 ## Enrichment rules (6)
 
@@ -142,7 +149,7 @@ Written in [`SSOT/model/relationships/cascade_relationships.yml`](../../SSOT/mod
 
 Which version of the model this is, and which version of each source it was made from.
 
-The schema is that of release 0.4.2. A generated file says in its first lines what made it, and from what.
+The schema is that of release 0.4.3. A generated file says in its first lines what made it, and from what.
 
 The model was made from these, each at one commit:
 

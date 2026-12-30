@@ -8,6 +8,7 @@ import (
 
 	"github.com/Get-Sybers/Byakugan/go/internal/carmodel"
 	"github.com/Get-Sybers/Byakugan/go/internal/nativeids"
+	"github.com/Get-Sybers/Byakugan/go/internal/notes"
 	"github.com/Get-Sybers/Byakugan/go/internal/pyjson"
 	"github.com/Get-Sybers/Byakugan/go/internal/record"
 	"github.com/Get-Sybers/Byakugan/go/internal/rules"
@@ -241,13 +242,12 @@ var lifts = []struct {
 // (TargetLogonId, only when it succeeded) and the session it was asked from
 // (SubjectLogonId). A match on a well-known LUID is only heuristic, because a
 // LUID is unique per boot.
-// sessionKeys are the native keys an authentication's sessions are linked
-// under, by the side of the logon the session is on: the session's guid, and
-// how sure the link is. They are written out in full, so that a search for a
-// key finds where it is written.
+// sessionKeys are the notes an authentication's sessions are linked under, by
+// the side of the logon the session is on: the session's guid, and how sure
+// the link is.
 var sessionKeys = map[string][2]string{
-	"target":  {"target_session_guid", "target_session_link"},
-	"subject": {"subject_session_guid", "subject_session_link"},
+	"target":  {notes.TargetSessionGUID, notes.TargetSessionLink},
+	"subject": {notes.SubjectSessionGUID, notes.SubjectSessionLink},
 }
 
 func (l *linker) linkAuthSessions(ev *pyjson.Object) error {
@@ -300,8 +300,8 @@ func (l *linker) linkSpokeToFlow(ev *pyjson.Object, fields map[string]bool) erro
 	if err != nil || !found {
 		return err
 	}
-	nat.Set("flow_guid", get(flow, "guid"))
-	nat.Set("flow_link", "definitive")
+	nat.Set(notes.FlowGUID, get(flow, "guid"))
+	nat.Set(notes.FlowLink, "definitive")
 	for _, dst := range l.rules.fromFlow.Keys() {
 		src, _ := get(l.rules.fromFlow, dst).(string)
 		if fields[dst] && missing(get(ev, dst)) && !missing(get(flow, src)) {
@@ -330,15 +330,15 @@ func (l *linker) pairBITSTransfer(ev *pyjson.Object) error {
 	if err != nil || start == nil {
 		return err
 	}
-	nat.Set("transfer_start_guid", get(start, "guid"))
-	nat.Set("transfer_link", "definitive")
+	nat.Set(notes.TransferStartGUID, get(start, "guid"))
+	nat.Set(notes.TransferLink, "definitive")
 	startNat, err := nativeOrEmpty(start)
 	if err != nil {
 		return err
 	}
-	startNat.Set("transfer_stop_guid", get(ev, "guid"))
-	startNat.Set("transfer_end", get(ev, "timestamp"))
-	startNat.Set("transfer_link", "definitive")
+	startNat.Set(notes.TransferStopGUID, get(ev, "guid"))
+	startNat.Set(notes.TransferEnd, get(ev, "timestamp"))
+	startNat.Set(notes.TransferLink, "definitive")
 	return nil
 }
 
@@ -404,7 +404,7 @@ func (l *linker) stampFlowCert(ev *pyjson.Object) error {
 			if err != nil {
 				return err
 			}
-			target.Set("server_cert_subject", subject)
+			target.Set(notes.ServerCertSubject, subject)
 			break
 		}
 	}
@@ -427,10 +427,10 @@ func (l *linker) linkFileToProcess(ev *pyjson.Object) error {
 	if err != nil {
 		return err
 	}
-	nat.Set("executed_as_process_guid", get(procs[0], "guid"))
-	nat.Set("executed_as_process_link", "heuristic")
+	nat.Set(notes.ExecutedAsProcessGUID, get(procs[0], "guid"))
+	nat.Set(notes.ExecutedAsProcessLink, "heuristic")
 	if len(procs) > 1 {
-		nat.Set("executed_as_process_count", big.NewInt(int64(len(procs))))
+		nat.Set(notes.ExecutedAsProcessCount, big.NewInt(int64(len(procs))))
 	}
 	return nil
 }
@@ -464,13 +464,13 @@ func (l *linker) pairSessionLifecycle(ev *pyjson.Object) error {
 	if login == nil || login == ev {
 		return nil
 	}
-	nat.Set("session_login_guid", get(login, "guid"))
+	nat.Set(notes.SessionLoginGUID, get(login, "guid"))
 	loginNat, err := setdefaultNative(login)
 	if err != nil {
 		return err
 	}
-	loginNat.Set("session_logout_guid", get(ev, "guid"))
-	loginNat.Set("session_end", get(ev, "timestamp"))
+	loginNat.Set(notes.SessionLogoutGUID, get(ev, "guid"))
+	loginNat.Set(notes.SessionEnd, get(ev, "timestamp"))
 	return nil
 }
 
@@ -663,7 +663,7 @@ func (l *linker) linkThreadTarget(ev, owner *pyjson.Object) error {
 	if err != nil {
 		return err
 	}
-	into.Set("target_process_guid", get(target, "guid"))
-	into.Set("target_process_link", "definitive")
+	into.Set(notes.TargetProcessGUID, get(target, "guid"))
+	into.Set(notes.TargetProcessLink, "definitive")
 	return nil
 }

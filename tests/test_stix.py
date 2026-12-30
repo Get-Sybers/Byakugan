@@ -9,6 +9,8 @@ import subprocess
 import sys
 import uuid
 
+import golden
+import port_sources
 from SSOT.utils.stix_export import stix
 from engine import derive, enrich, pipeline, store, superset
 
@@ -403,6 +405,30 @@ def test_a_word_that_is_not_the_standards_is_kept():
     bundle, _ = stix.project([dict(unix, family="af_inet")], case="c")
     (traffic,) = _of(bundle, "network-traffic")
     assert traffic["extensions"]["socket-ext"] == {"address_family": "AF_INET", "is_listening": True}
+
+
+def test_the_bundles_are_the_recorded_ones(tmp_path):
+    """Of the real sources, and of what they do not have: a process that opens another, a service, an e-mail, and an
+    end of a relationship that nothing else names."""
+    trees = {build.name: build.car_dir for build in port_sources.builds(tmp_path, derive_pass=True)}
+    trees["written by hand"] = str(_build(tmp_path / "by-hand", [
+        _proc("P1", image_path=r"C:\a.exe", pid=10, user="alice", sid="S-1-5-21-1-2-3-1001"),
+        _ev("process", "access", "P1", target_guid="P2", target_pid=20, access_level="0x1410"),
+        _ev("file", "create", "F1", owning_guid="P1", file_path=r"C:\b.txt", file_name="b.txt", sha256_hash=_SHA),
+        _ev("service", "create", "S1", name="svc", image_path=r"C:\svc.exe", command_line="svc -k"),
+        _ev("email", "deliver", "E1", to=["b@example.com"], subject="hello", **{"from": "A <a@example.com>"})]))
+    with open(os.path.join(trees["written by hand"], "car_relationships.jsonl"), "a", encoding="utf-8") as fh:
+        fh.write(json.dumps({"source_host": _H, "relationship": "created", "class": "derived", "confidence": "heuristic", "method": "by hand",
+                             "source_object": "process", "source_guid": "P9", "target_object": "process", "target_guid": "P1",
+                             "inferred_end": "source", "identity_key": "guid", "corroborated_by": ["P1"], "timestamp": _T0}) + "\n")
+    kinds = set()
+    for name, tree in trees.items():
+        bundle = _bundle(stix.export(tree, case="golden")["bundle"])
+        golden.check("stix", name, golden.bundle(bundle))
+        kinds |= {o["type"] for o in bundle["objects"]}
+    assert kinds >= {"observed-data", "relationship", "sighting", "indicator", "process", "file", "directory", "user-account", "network-traffic",
+                     "ipv4-addr", "domain-name", "url", "email-message", "email-addr", "windows-registry-key",
+                     "x-car-inferred-node", "x-car-record", "x-car-thread"}
 
 
 def test_a_bundles_bytes_do_not_follow_the_order_of_the_columns(tmp_path):

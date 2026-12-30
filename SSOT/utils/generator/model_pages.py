@@ -3,8 +3,10 @@
     docs/datamodel/Layers.md         what each layer of the model is for, what it has, and where it is written
                                      (layers.py)
     docs/datamodel/Objects.md        every row the engine writes: its columns, what each says and in which form,
-                                     and where it goes in Elasticsearch and in STIX
+                                     and where it goes in Elasticsearch and in STIX; and what the engine adds to
+                                     a row's own record of its source (note_files.py)
     docs/datamodel/Annotations.md    every annotation that the schema may carry (`VOCABULARY` in build.py)
+    docs/datamodel/Evidence-Registry.md    the columns of the registry of a case's evidence (registry_files.py)
 
     python -m SSOT.utils.generator.model_pages            # write them
     python -m SSOT.utils.generator.model_pages --check    # exit 1 if one is out of step
@@ -18,13 +20,14 @@ import re
 import sys
 from collections import Counter
 
-from SSOT.utils.generator import build, layers
+from SSOT.utils.generator import build, layers, note_files, registry_files
 from SSOT.utils.generator.build import _list, _truthy
 from SSOT.utils.generator.pages import code, listed, page, table, write
 
 MODULE = "model_pages"
 FOLDER = "docs/datamodel"
 LAYERS, OBJECTS, ANNOTATIONS = f"{FOLDER}/Layers.md", f"{FOLDER}/Objects.md", f"{FOLDER}/Annotations.md"
+REGISTRY = f"{FOLDER}/Evidence-Registry.md"
 # the layers whose content is not in files of data
 ROWS, ENVELOPE, PROJECTION = "object_model", "schema_envelope", "projection"
 KINDS = {"string": "text", "integer": "a whole number", "boolean": "true or false", "Any": "as the source has it"}
@@ -99,10 +102,10 @@ def _diagram(of: layers.Layers) -> str:
 def _has(model: build.Model, layer: str, n: Counter) -> list[str]:
     """What there is in a layer."""
     of = model.layers.of
+    other = [(code(name), str(len(cls.attributes)), cls.description) for name, cls in model.view.all_classes().items()
+             if of.get(name) == layer and name not in model.objects.values()]
     if layer == ROWS:
         rows = [(f"[{obj}](Objects.md#{obj})", len(_own(model, obj)), len(model.actions(obj)), model.cls(obj).description) for obj in model.objects]
-        other = [(code(name), str(len(cls.attributes)), cls.description) for name, cls in model.view.all_classes().items()
-                 if of.get(name) == layer and name not in model.objects.values()]
         return [f"The {len(rows)} objects, with {sum(row[1] for row in rows)} fields and {sum(row[2] for row in rows)} actions:",
                 table("Object | Fields | Actions | What it is", [(name, str(fields), str(actions), text) for name, fields, actions, text in rows]),
                 "And what is not an object:", table("Row | Columns | What it is", other)]
@@ -117,7 +120,8 @@ def _has(model: build.Model, layer: str, n: Counter) -> list[str]:
                 table("To | Version | In the words of", [("Elasticsearch", str(elastic["contract"]["version"]), f"ECS {elastic['constants']['ecs.version']}"),
                                                           ("STIX", str(stix["contract"]["version"]), "STIX 2.1")])]
     return [table("What it has | How many | What one is", [(code(name), str(n[name]), said["description"])
-                                                           for _, name, said in model.layers.elements() if n[name] and of[name] == layer])]
+                                                           for _, name, said in model.layers.elements() if n[name] and of[name] == layer]),
+            *(["And the rows of a file that each case has:", table("Row | Columns | What it is", other)] if other else [])]
 
 
 def layers_page(model: build.Model) -> str:
@@ -195,6 +199,28 @@ def _object(model: build.Model, obj: str) -> list[str]:
             _columns(model, _own(model, obj), f"car.{obj}.")]
 
 
+def _notes(model: build.Model) -> list[str]:
+    """What the engine adds to the record that a row has of its source."""
+    of, on = note_files.column(model), note_files.noted_on(model)
+    cls = model.view.get_class(note_files.class_of(model))
+    home = model.annotations(model.header_slot(of))
+
+    def kind(slot) -> str:
+        if str(slot.range) == note_files.ANY:
+            return "a list of records" if slot.multivalued else "a record"
+        return _kind(slot)
+
+    return [f"## What the engine adds to `{of}`",
+            f"`{of}` is the source's own record, under the names that the source gives its fields. The engine writes there "
+            "too, under names of its own, what it worked out and no column holds. These are all of them. Every other key "
+            "is the source's.",
+            table("Note | What it says | It is | A row of", [(code(name), slot.description, kind(slot), listed([f"[{obj}](#{obj})" for obj in on[name]]) or "any object")
+                                                             for name, slot in cls.attributes.items()]),
+            f"A note goes where `{of}` goes: under `{home['ecs_field']}` in Elasticsearch, and under `{home['stix_path'].split(':', 1)[1]}` "
+            f"of the observation in STIX. The notes are written in `{layers.MODEL}car/native.yaml`. What an [edge that has a name]"
+            "(Relationships.md) is made by is a column or one of them, and so is the link that a relationship rule waits for."]
+
+
 def _forms(model: build.Model) -> list[str]:
     view, actions = model.view, {model.action_enum(obj).name for obj in model.objects}
     return ["## How a value is written",
@@ -223,8 +249,27 @@ def objects_page(model: build.Model) -> str:
                 "kept on the observation of the row, under `x_car_fields`.",
                 "## Every row of an object", "These columns come first, whatever the object.",
                 _columns(model, {name: model.header_slot(name) for name in model.header}),
+                *_notes(model),
                 "## The objects", *(part for obj in model.objects for part in _object(model, obj)),
                 "## The other rows", *other, *_forms(model))
+
+
+# --------------------------------------------------------------------------- #
+# the registry of a case's evidence
+# --------------------------------------------------------------------------- #
+def registry_page(model: build.Model) -> str:
+    of = registry_files.registry(model)
+    always = [code(name) for name, slot in of.columns.items() if slot.required]
+    return page("The registry of a case's evidence", MODULE,
+                f"Each case has one, `{of.file}` in its folder. It is a SQLite file with the table `{of.table}`, and [L1-physical]"
+                "(../L1-Physical-Registry.md) says what it is for, and who writes and reads it.",
+                of.description,
+                table("Column | What it says | Where its value is from | Records of the asset have it",
+                      [(code(name), slot.description, slot.readonly or "Whoever registers the asset gives it.",
+                        "where they have none of their own" if "stamped" in model.annotations(slot) else "") for name, slot in of.columns.items()]),
+                f"Every value is a text. {listed(always)} are always there, and the others where somebody knows them. A row is found by its "
+                f"{listed([code(name) for name in of.key])}. This is version {of.version} of the table, which the file has as its `user_version`.",
+                f"The table is written in `{layers.MODEL}spindle/l1_physical.yaml`.")
 
 
 # --------------------------------------------------------------------------- #
@@ -246,7 +291,7 @@ def annotations_page() -> str:
 def pages() -> dict[str, str]:
     """{path below the repository's root: the text}."""
     model = build.Model()
-    return {LAYERS: layers_page(model), OBJECTS: objects_page(model), ANNOTATIONS: annotations_page()}
+    return {LAYERS: layers_page(model), OBJECTS: objects_page(model), ANNOTATIONS: annotations_page(), REGISTRY: registry_page(model)}
 
 
 def main(argv: list[str] | None = None) -> int:

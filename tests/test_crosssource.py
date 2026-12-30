@@ -7,12 +7,12 @@ gives the command line + hash, memory the pid + recovered command line, a disk
 execution artefact the run — converged into more than any one source held.
 """
 import os
-import sqlite3
 
 import pytest
 
-from SSOT.utils.generator import ids, l1physical_ddl as l1physical
-from engine import crosssource, store
+import vectors
+from SSOT.utils.generator import ids
+from engine import crosssource, l1physical, store
 
 
 def _store(case_dir, source, events):
@@ -360,17 +360,7 @@ _MACHINE_GUID = "8b9b9f31-6016-4b10-83ef-324b62a37898"       # LoneWolf's Machin
 def _registry(case_dir, rows):
     """A per-case L1-physical registry, written as the Go module writes it."""
     path = os.path.join(case_dir, l1physical.DB_FILE_NAME)
-    conn = sqlite3.connect(path)
-    conn.executescript(l1physical.render_ddl())
-    for r in rows:
-        conn.execute(
-            "INSERT INTO spindle (case_id, asset_id, host_id, host_label, disk_serial, "
-            "volume_guid, image_sha256, name, registered_at, updated_at) VALUES "
-            "(:case_id, :asset_id, :host_id, :host_label, NULL, NULL, NULL, NULL, :ts, :ts)",
-            {"case_id": "lonewolf", "host_id": None, "host_label": None,
-             "ts": "2026-10-21T00:00:00Z", **r})
-    conn.commit()
-    conn.close()
+    vectors.write_registry(path, [vectors.reg(**r) for r in rows])
     return path
 
 

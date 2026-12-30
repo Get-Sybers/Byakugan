@@ -16,6 +16,11 @@ What the schema says besides what LinkML has a word for is an annotation. One th
 | `es_document_id` | how a document's id is made from the row's columns. Every object's rows take the header class's, in which `<object>` is the object's name |
 | `es_document_id_note` | why the document id is made that way |
 | `car_db_table` | for a table of a car.db that is not an object's: its name |
+| `car_notes` | for what the engine adds to a source's own record: the column of the header that the record is in |
+| `sqlite_file` | for the row of a SQLite file of its own: the file's name |
+| `sqlite_table` | for such a row: the name of its table |
+| `sqlite_version` | for such a row: the version of its table, which the file has as its `user_version`. It goes up when anything of the table changes |
+| `sqlite_index` | for such a row: the index of its table, by its name, with its columns in brackets |
 | `ecs_category` | its `event.category`: one value, or several separated by commas |
 | `ecs_outcome_from_field` | the field whose value decides `event.outcome` |
 | `ecs_note` | for an object: what decided the homes of its fields |
@@ -44,6 +49,8 @@ What the schema says besides what LinkML has a word for is an annotation. One th
 | `stix_else` | where the value goes when the object that `stix_path` leads to cannot be made |
 | `stix_native` | `true`: STIX has no property for it, so it is kept on the observation, under `x_car_fields` |
 | `stix_skip` | `true`: on a column of a row that is not an object's: it is not in a bundle as such |
+| `stamped` | `true`: on a column of the registry of a case's evidence: a record of the asset is given its value, where it has none of its own |
+| `noted_on` | on a note of the engine: the objects whose rows can have it, separated by commas. Without it, a row of any object can |
 
 ## On an action, or another word of a closed set
 

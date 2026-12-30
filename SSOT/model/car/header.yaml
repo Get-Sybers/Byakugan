@@ -162,16 +162,15 @@ classes:
           stix_path: observed-data:x_car_source_host
       native:
         description: The source record's own fields that the model has no column for, as the source names
-          them.
+          them. The engine adds its notes to them, under names of its own (`NativeNotes`).
         range: Any
         annotations:
           ecs_field: car.native
           es_type: flattened
           ecs_note: the JSON bag of source evidence with no CAR home (EvtxECmd Payload, ExecutableInfo,
-            Sysmon UtcTime, TargetProcessGUID, executed_as_process_guid ...), plus the row identity's
-            own keys on a minted row (spindle_key, spindle_scope, spindle_ref) and the fold's on a folded
-            one (coalesced_sources, coalesced_conflicts, contributions, contributed_by), and `unconverted`,
-            the values that are not of their column's kind, by column. Keys are verbatim;
+            Sysmon UtcTime, TargetProcessGUID ...), plus what the engine notes there itself (car/native.yaml)
+            - the links it made, the rows it folded into this one, what the row's guid was made from,
+            and `unconverted`, the values that are not of their column's kind, by column. Keys are verbatim;
             the flattened type makes every key searchable without a mapping per key.
           stix_path: observed-data:x_car_native
 enums:

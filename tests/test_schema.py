@@ -35,8 +35,9 @@ import test_anamnesis_interchange as interchange
 from engine import superset
 from go_engine import _REPO, _binary
 from SSOT.utils import tree
-from SSOT.utils.generator import build, build_data_model
+from SSOT.utils.generator import build, build_data_model, note_files
 from elastic.loader import car_models, projection
+from elastic.loader import load as elload
 
 FIXTURES = os.path.join(_REPO, "SSOT", "fixtures")
 
@@ -360,6 +361,9 @@ def test_every_row_the_engine_builds_is_valid_against_the_schema(tmp_path):
                                      str(tmp_path / "car-bulk"), derive_pass=True))
     rows, objects, wrong = 0, set(), []
     others, ends = dict.fromkeys(_model().rows, 0), 0
+    # what the engine added to a row's own record of its source: each note of its kind (the loader's check
+    # has them), and on a row that can have it
+    noted_on, noted = note_files.noted_on(_model()), {}
     for b in builds:
         for obj in tree.objects():
             for row in tree.read_jsonl(os.path.join(b.car_dir, f"car_{obj}.jsonl")):
@@ -367,6 +371,9 @@ def test_every_row_the_engine_builds_is_valid_against_the_schema(tmp_path):
                 objects.add(obj)
                 assert row["car_object"] == obj
                 wrong += [f"{b.name} {obj} {e}" for e in _errors(row)]
+                wrong += [f"{b.name} {obj} {e}" for e in [elload.jsonschema_first_error(elload._row_validator(f"car_{obj}.jsonl"), row)] if e]
+                for note in noted_on.keys() & (row.get("native") or {}).keys():
+                    noted.setdefault(note, set()).add(obj)
                 _typed(_model().objects[obj], row)
         for kind in others:
             for row in tree.read_jsonl(os.path.join(b.car_dir, f"car_{kind}.jsonl")):
@@ -380,8 +387,10 @@ def test_every_row_the_engine_builds_is_valid_against_the_schema(tmp_path):
                     assert set(end) == set(_model().lookup())
                     wrong += [f"{b.name} {build.LOOKUP_CLASS} {e.message}" for e in _validator(build.LOOKUP_CLASS).iter_errors(end)]
     assert wrong == [], wrong[:5]
-    # the claim is about real rows, of most of the objects and of each other kind of row
+    assert {note: sorted(on - set(noted_on[note])) for note, on in noted.items() if noted_on[note] and on - set(noted_on[note])} == {}
+    # the claim is about real rows, of most of the objects and of each other kind of row, with most of the notes
     assert rows >= 3000 and len(objects) >= 9, (rows, sorted(objects))
+    assert len(noted) >= 20, sorted(noted)
     assert others["relationships"] >= 3000 and others["inferred"] >= 5 and others["content"] >= 20, others
     assert ends >= 6000, ends
 

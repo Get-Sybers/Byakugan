@@ -123,6 +123,12 @@ directories (or a tree to walk), `--detections` the detection-lane output
 dir, `--case` is required; the join keys and skip accounting live in
 [`behaviour.py`](../SSOT/utils/stix_export/exchange/behaviour.py)'s module docstring.
 
+The row that a detection leads to is read as the export of the evidence reads it:
+by where the schema puts each of its columns in STIX
+([`stix/car_projection.json`](../stix/README.md), generated). The export names no
+column of a connection, a process or a file itself. Its objects are the exchange's
+own, with the ids that the standard gives them.
+
 ## Validation
 
 `validate_bundle()` gates every export and push: structure is an error (ids,
