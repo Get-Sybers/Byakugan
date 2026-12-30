@@ -186,7 +186,7 @@ derived:
       relationship: contained
       method: shared_fuid
       confidence: definitive
-      join: {source: native.resp_fuids, target: guid}   # Zeek's file id on both records
+      join: {source: native.resp_fuids, target: native.fuid}   # Zeek's file id on both records (a file's guid is file-<fuid>)
 
   # RECONSTRUCTION: an observed record natively references a node (by a strong
   # identity) that NO source observed — the process a spoke names by ProcessGuid

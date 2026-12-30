@@ -224,7 +224,7 @@
     "confidence": "definitive",
     "join": {
      "source": "native.resp_fuids",
-     "target": "guid"
+     "target": "native.fuid"
     }
    }
   ],

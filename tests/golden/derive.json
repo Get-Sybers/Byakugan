@@ -64,9 +64,9 @@
   }
  },
  "again/links-zeek": {
-  "printed": "{\"relationships\": 2, \"derived\": 0, \"inferred_nodes\": 0, \"content_nodes\": 3, \"entity_refs\": 3, \"relationships_exported\": 2, \"inferred_exported\": 0, \"content_exported\": 3}\n",
+  "printed": "{\"relationships\": 3, \"derived\": 1, \"inferred_nodes\": 0, \"content_nodes\": 3, \"entity_refs\": 3, \"relationships_exported\": 3, \"inferred_exported\": 0, \"content_exported\": 3}\n",
   "files": {
-   "car_relationships.jsonl": "2 lines, sha256 05f79fc5c2c588d08b56d1359e90a1c13c7a960bddf85fa831a346350c25502d",
+   "car_relationships.jsonl": "3 lines, sha256 8be8398c2adfeeafd9163ea62b77dc758bb54fdc179594da29e039c18ba567f6",
    "car_inferred.jsonl": "0 lines, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "car_content.jsonl": "3 lines, sha256 263f6a4f58f95a1eb4cf67b687cecf563f504278534988134f09ff3dfbd92d8b"
   }

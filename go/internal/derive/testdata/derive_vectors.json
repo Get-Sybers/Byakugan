@@ -1447,13 +1447,19 @@
      "car_action": "create",
      "source_host": "H",
      "guid": "Fa",
-     "timestamp": "2024-05-01T10:00:05Z"
+     "timestamp": "2024-05-01T10:00:05Z",
+     "_native": {
+      "fuid": "Fa"
+     }
     },
     {
      "car_object": "file",
      "car_action": "create",
      "source_host": "H",
-     "guid": "Fb"
+     "guid": "Fb",
+     "_native": {
+      "fuid": "Fb"
+     }
     },
     {
      "car_object": "http",
@@ -1470,7 +1476,10 @@
      "car_action": "create",
      "source_host": "H",
      "guid": "Fc",
-     "timestamp": "2024-05-01T10:00:00Z"
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "fuid": "Fc"
+     }
     },
     {
      "car_object": "http",
@@ -1487,14 +1496,20 @@
      "car_action": "create",
      "source_host": "H",
      "guid": "Fd",
-     "timestamp": "2024-05-01T10:00:00Z"
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "fuid": "Fd"
+     }
     },
     {
      "car_object": "file",
      "car_action": "create",
      "source_host": "OTHER",
      "guid": "Fe",
-     "timestamp": "2024-05-01T10:00:00Z"
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "fuid": "Fe"
+     }
     },
     {
      "car_object": "http",
@@ -1538,7 +1553,10 @@
      "car_action": "create",
      "source_host": "H",
      "guid": "Ff",
-     "timestamp": "2024-05-01T10:00:00Z"
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "fuid": "Ff"
+     }
     },
     {
      "car_object": "http",
@@ -1559,21 +1577,30 @@
      "car_action": "create",
      "source_host": "H",
      "guid": 7,
-     "timestamp": "2024-05-01T10:00:00Z"
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "fuid": 7
+     }
     },
     {
      "car_object": "file",
      "car_action": "create",
      "source_host": "H",
      "guid": "7",
-     "timestamp": "2024-05-01T10:00:00Z"
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "fuid": "7"
+     }
     },
     {
      "car_object": "file",
      "car_action": "create",
      "source_host": "H",
      "guid": "True",
-     "timestamp": "2024-05-01T10:00:00Z"
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "fuid": "True"
+     }
     }
    ],
    "links": [
@@ -1933,112 +1960,160 @@
      "car_action": "create",
      "source_host": "H",
      "guid": "F1",
-     "timestamp": "2024-05-01T10:00:00Z"
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "fuid": "F1"
+     }
     },
     {
      "car_object": "file",
      "car_action": "create",
      "source_host": "H",
      "guid": "F2",
-     "timestamp": "2024-05-01T10:00:00Z"
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "fuid": "F2"
+     }
     },
     {
      "car_object": "file",
      "car_action": "create",
      "source_host": "H",
      "guid": 0,
-     "timestamp": "2024-05-01T10:00:00Z"
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "fuid": 0
+     }
     },
     {
      "car_object": "file",
      "car_action": "create",
      "source_host": "H",
      "guid": 1,
-     "timestamp": "2024-05-01T10:00:00Z"
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "fuid": 1
+     }
     },
     {
      "car_object": "file",
      "car_action": "create",
      "source_host": "H",
      "guid": 10,
-     "timestamp": "2024-05-01T10:00:00Z"
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "fuid": 10
+     }
     },
     {
      "car_object": "file",
      "car_action": "create",
      "source_host": "H",
      "guid": 1.0,
-     "timestamp": "2024-05-01T10:00:00Z"
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "fuid": 1.0
+     }
     },
     {
      "car_object": "file",
      "car_action": "create",
      "source_host": "H",
      "guid": true,
-     "timestamp": "2024-05-01T10:00:00Z"
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "fuid": true
+     }
     },
     {
      "car_object": "file",
      "car_action": "create",
      "source_host": "H",
      "guid": "1",
-     "timestamp": "2024-05-01T10:00:00Z"
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "fuid": "1"
+     }
     },
     {
      "car_object": "file",
      "car_action": "create",
      "source_host": "H",
      "guid": "[F1]",
-     "timestamp": "2024-05-01T10:00:00Z"
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "fuid": "[F1]"
+     }
     },
     {
      "car_object": "file",
      "car_action": "create",
      "source_host": "H",
      "guid": "[",
-     "timestamp": "2024-05-01T10:00:00Z"
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "fuid": "["
+     }
     },
     {
      "car_object": "file",
      "car_action": "create",
      "source_host": "H",
      "guid": "['F1']",
-     "timestamp": "2024-05-01T10:00:00Z"
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "fuid": "['F1']"
+     }
     },
     {
      "car_object": "file",
      "car_action": "create",
      "source_host": "H",
      "guid": " [\"F1\"]",
-     "timestamp": "2024-05-01T10:00:00Z"
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "fuid": " [\"F1\"]"
+     }
     },
     {
      "car_object": "file",
      "car_action": "create",
      "source_host": "H",
      "guid": "\u00e9",
-     "timestamp": "2024-05-01T10:00:00Z"
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "fuid": "\u00e9"
+     }
     },
     {
      "car_object": "file",
      "car_action": "create",
      "source_host": "H",
      "guid": "\ud83d\ude00",
-     "timestamp": "2024-05-01T10:00:00Z"
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "fuid": "\ud83d\ude00"
+     }
     },
     {
      "car_object": "file",
      "car_action": "create",
      "source_host": "H",
      "guid": "tab\there",
-     "timestamp": "2024-05-01T10:00:00Z"
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "fuid": "tab\there"
+     }
     },
     {
      "car_object": "file",
      "car_action": "create",
      "source_host": "H",
      "guid": "A",
-     "timestamp": "2024-05-01T10:00:00Z"
+     "timestamp": "2024-05-01T10:00:00Z",
+     "_native": {
+      "fuid": "A"
+     }
     }
    ],
    "links": [
@@ -3241,7 +3316,10 @@
      "file_path": "C:\\a.exe",
      "owning_guid": "P1",
      "link_confidence": "definitive",
-     "owner_uid": "S-1-5-21-1-2-3-1002"
+     "owner_uid": "S-1-5-21-1-2-3-1002",
+     "_native": {
+      "fuid": "F1"
+     }
     },
     {
      "car_object": "file",
@@ -3250,7 +3328,10 @@
      "guid": "F2",
      "timestamp": "2024-05-01T10:00:09Z",
      "owning_guid_native": "{P-9}",
-     "owning_pid": 900
+     "owning_pid": 900,
+     "_native": {
+      "fuid": "F2"
+     }
     },
     {
      "car_object": "module",
@@ -3317,7 +3398,10 @@
      "source_host": "OTHER",
      "guid": "F3",
      "sha256_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-     "owning_guid_native": "{P-9}"
+     "owning_guid_native": "{P-9}",
+     "_native": {
+      "fuid": "F3"
+     }
     }
    ],
    "links": [
