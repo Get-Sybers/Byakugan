@@ -15,10 +15,12 @@ cases collide — silent contamination").
 
 Scope is the **artefact spindle only** — the *physical* identity. It is not a
 CAR object (see [DataModel.md](DataModel.md)); it is a registry *beside* the CAR
-model that names output and fills identity onto CAR rows. The uid/gid/network
-enrichment is the *other* half of Layer 1 and stays per-item JSONL, out of scope
-here. Tracked as **byakugan#136**; this is step 1 and gates the downstream
-repos.
+model that names output and fills identity onto the records of an asset. The
+uid/gid/network enrichment is the *other* half of Layer 1 and stays per-item
+JSONL, out of scope here. Tracked as
+[#136](https://github.com/Get-Sybers/Byakugan/issues/136), which is open: what
+this document describes is its step 1 and is built here, and the steps after it
+are in the repositories that use the module.
 
 > **Two spindles, one word.** [Spindle-Identity.md](Spindle-Identity.md) is the
 > **row-identity** spindle — the deterministic guid *minted from a record's own
@@ -42,12 +44,12 @@ stays — because an artefact's physical identity is the same whoever parses it,
 both engines register into **one** per-case store rather than one each.
 
 **Stored as-is.** The registry is a faithful record: it never canonicalises at
-write time. Reconciliation is R2's job, at read time (see **Host-identity
-reconciliation**). This is decision 3.
+write time. Reconciliation is done at read time (see **Host-identity
+reconciliation**).
 
 **Not the CAR row's `device_serial`.** A CAR event row already carries
 `volume_guid`, `device_serial` and `mac_address` columns
-([Spindle-Identity.md](Spindle-Identity.md), `go/internal/nativeids`), but
+([DataModel.md](DataModel.md#the-stored-header), `go/internal/nativeids`), but
 `device_serial` there is the *USB* iSerialNumber mined from artefact text — a
 different thing from this registry's `disk_serial`, which is the *evidence
 disk's* serial from the gomount manifest. The names `volume_guid` and
@@ -63,7 +65,7 @@ disk_serial  >  volume_guid  >  image_sha256  >  cleaned(name)
 
 — exactly the leaf that names the flat output. The cleaned-name rung is the
 fallback when no stable physical id was captured: a filesystem-safe basename
-(`CleanName`). A blank value — `None`, `""`, whitespace, `-` or dots alone — never
+(`CleanName`). A blank value — `""`, whitespace, `-` or dots alone — never
 wins a rung. A disk says its own serial number and can say anything, so a slash, a
 backslash or a control character of an id is a `_`. `AssetID()` is the authoritative
 computation of this key; the registry is therefore the one place that decides
@@ -95,13 +97,13 @@ downstream.
 **One db per case** — the db file *is* the asserted investigation scope. A
 `case_id` rides on every row so an analysis-layer reader can union several
 per-case registries without mixing scopes; cross-case correlation lives there,
-never by putting two cases in one file (decision 4). This is
-**R2**, the scope of [the ids of a case](../SSOT/model/stix/README.md#ids), which
+never by putting two cases in one file. This is
+the scope of [the ids of a case](../SSOT/model/stix/README.md#ids), which
 host identities are made under, and
 [CAR-CrossSource.md](CAR-CrossSource.md) **join A**: shared scope is *asserted*
 (the case), never inferred from coincidental key overlap.
 
-## Host-identity reconciliation (R2, at read time)
+## Host-identity reconciliation (at read time)
 
 The master blocker ([CAR-CrossSource.md](CAR-CrossSource.md) §1) is that the
 *same* physical host renders under many `source_host` strings across lanes
@@ -110,25 +112,27 @@ The master blocker ([CAR-CrossSource.md](CAR-CrossSource.md) §1) is that the
 for the same machine. The fragmented human names are kept in `host_label` for
 reference, never as a key.
 
-byakugan **R2 reconciles at read time** — `reconcile_hosts` groups a case's
+Byakugan **reconciles at read time** — `ReconcileHosts`
+(`go/internal/crosssource`) groups a case's
 assets by `host_id` and collects their labels and their *canonical* volume GUIDs
-and serials, reusing `go/internal/nativeids` (`canonical` / `as_serial`) — the
+and serials, reusing `go/internal/nativeids` (`Canonical` / `AsSerial`) — the
 canonicalisation byakugan already owns, not a second copy. The rules:
 
 - **As-is in, canonical out.** Rows are stored raw; canonicalisation happens
-  only when R2 reconciles.
-- **No cross-OS unification in v1** (decision 3). A MachineGuid and a
+  only when they are reconciled.
+- **No cross-OS unification in v1.** A MachineGuid and a
   `machine-id` are stored and reconciled as the opaque values they are.
 - **Empty host is un-joinable.** Rows with no `host_id` group under `""` and are
   never fused — CAR-CrossSource's refusal to invent a join from an empty or
   coincidental host.
 
-R2 mints the case-scoped STIX host identity from `(case, host_id)` under
-R2; this registry supplies the stable input it reconciles over.
+The STIX export does not read the registry: it still makes a host's identity
+from the case and the row's `source_host`. Making it from `(case, host_id)` is
+not built.
 
 **Where it is read today.** The cross-source stage
 (`go/internal/crosssource`, [CAR-CrossSource.md](CAR-CrossSource.md)) calls
-`reconcile_hosts` over the registry in the case directory (or `--registry`)
+`ReconcileHosts` over the registry in the case directory (or `--registry`)
 and scopes its host-scoped join keys by `host_id`: the id a parser stamped on
 the record, else the id registered for the source's evidence asset (a
 flat-lane source is named `<lane>_<subtool>_<asset-id>`), else the one id the
@@ -153,19 +157,21 @@ column carries it.
   to the artefact and shipped first; the broader CASE/UCO graph stays the design
   horizon.
 - **To the CAR object model** ([DataModel.md](DataModel.md),
-  [CAR-Relations.md](CAR-Relations.md)) — not a CAR object. It *stamps* its
-  physical-identity fields onto CAR rows **beside** native values, fill-only
-  (gopinfo decision 14): the authoritative form of what the Origin stamp does
-  today from the manifest.
+  [CAR-Relations.md](CAR-Relations.md)) — not a CAR object. `Stamp` puts its
+  physical-identity fields on the records of the asset, **beside** their own
+  values and fill-only: the authoritative form of what a parser's Origin stamp
+  does from the manifest. Nothing in this repository calls it, and no CAR row
+  gets those fields from the registry yet (see "Where it is read today").
 
 ## Access surfaces
 
-**The file.** `.L1-physical.db` — the logical `L1-physical.db`, **dot-prefixed**
-so it stays outside byakugan's source-discovery walk (the `.registry.db` /
-`_scratch` lesson), one per case. Opened with WAL + `busy_timeout` because the
-lanes are separate, possibly-overlapping processes (decision 5), on the pure-Go
+**The file.** `.L1-physical.db` — the logical `L1-physical.db`, dot-prefixed as
+DX_DFIR's own collection registry (`.registry.db`) is, one per case. The
+engine's discovery never takes it as a source: it takes a file by the name its
+tool writes. Opened with WAL + `busy_timeout` because the
+lanes are separate, possibly-overlapping processes, on the pure-Go
 `modernc.org/sqlite` driver (no cgo — FROM-scratch safe), `?mode=ro` to read and
-foreign keys on to write — the `.registry.db` open discipline.
+foreign keys on to write, as DX_DFIR opens its `.registry.db`.
 
 **The Go shared module** — [`../go/l1physical`](../go/l1physical), import path
 `github.com/Get-Sybers/Byakugan/go/l1physical`. What makes the table (`schema.sql`) and the type of a row (`spindle.go`) are
@@ -176,12 +182,13 @@ generated from the data model, and the module carries the mechanics:
 | `Open(path)` / `OpenRead(path)` | open-or-create read-write / existing read-only |
 | `Register(Spindle)` | per-asset upsert, keyed `(case_id, asset_id)` |
 | `Lookup(caseID, assetID)` / `Get(Spindle)` | read one row |
+| `Rows(caseID)` | read every row of a case, which is what `byakugan-l1physical spindles` prints |
 | `Stamp(rec, Spindle)` | fill-only stamp of `host_id`/`disk_serial`/`volume_guid`/`image_sha256` |
 | `AssetID` / `CleanName` | the flat-leaf key and its name-rung cleaner |
 | `Path(caseDir)` / `FileName` | the dot-prefixed per-case path |
 
 It is its **own** Go module (own `go.mod`/`go.sum`) so pulling the SQLite
-dependency never touches the deliberately stdlib-only parse engine at `go/`;
+dependency never touches the deliberately stdlib-only engine at `go/`;
 consumers (DX, both engines) import it directly.
 
 **The read path.** `byakugan-l1physical` opens the registry read-only, and the
@@ -192,11 +199,13 @@ engine has the names of the file and of its columns from the data model, too
 
 ## Scope & boundary
 
-- **Physical-identity role only** (decision 7): `gohost` `host.id` + the gomount
+- **Physical-identity role only**: `gohost` `host.id` + the gomount
   disk/volume/image. The uid/gid/network enrichment stays per-item JSONL.
 - **Forward-only** schema (`PRAGMA user_version`); no backfiller — re-process. A table
   that is not the one of the last release needs the next version, and CI says so
   ([the rules](../SSOT/model/README.md#versions)).
-- The downstream consumers (DX `internal/collection` convergence, the engines'
-  registration, the gopinfo stdlib-safe hook) are later phases, unblocked by this
-  step. See [Architecture.md](Architecture.md) for where this sits in the engine.
+- What uses the module is in other repositories and is not built yet: DX_DFIR's
+  convergence of its collection registry, the registration by godaemonhunter and
+  gowindowlicker, and gopinfo's hook. That is the rest of
+  [#136](https://github.com/Get-Sybers/Byakugan/issues/136). See
+  [Architecture.md](Architecture.md) for where this sits in the engine.

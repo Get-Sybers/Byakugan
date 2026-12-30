@@ -1,5 +1,7 @@
 # Property-Provenance Catalogue — MITRE CAR `module`
 
+> **Record of 2026-09-07.** An audit made in DX_DFIR against the Python engine of that day, which the Go engine replaced on 2026-12-25: "today" below is that day, and a path under `byakugan/`, `mappings/` or `sources/` is of then ([README.md](README.md) says what each is now). What has been mapped since is in [COMPLETENESS-BACKLOG.md](COMPLETENESS-BACKLOG.md), and what each map fills now is on the generated page [Model-Mapping.md](../ingest-sources/Model-Mapping.md).
+
 **Object:** `module` — "executable (and potentially non-executable) content, loaded as a contiguous region of memory into the address space of a process. Each process has the main image plus shared libraries (DLLs in Windows) and their dependencies."
 **Actions:** `load`, `unload`
 **Fields (12):** `base_address, fqdn, hostname, image_path, md5_hash, module_name, module_path, pid, sha1_hash, sha256_hash, signature_valid, signer, tid`

@@ -9,7 +9,7 @@
 CAR's `guid` is the one cross-source join key: it travels to Elastic as ECS
 `event.id` on every object and `process.entity_id` on process rows, and
 `LOOKUP JOIN car-detections ON event.id|process.entity_id` is the entire
-convergence contract (`python/get_sybers_dxdfir/detect/rules/car-detections/join-keys.yml`).
+convergence contract (then in DX_DFIR; now `rules/car-detections/join-keys.yml` here).
 
 The cross-dataset value hunt ([`../../car-provenance/crosslink/`](../../car-provenance/crosslink/))
 found that key holds **nothing real**. Of **44,327** non-null values across the
@@ -67,13 +67,16 @@ disk image, previously thrown away.
 
 ## Follow-ups
 
-The rest of B1 remains open (tracked in
-[`crosslink/SUMMARY.md`](../../car-provenance/crosslink/SUMMARY.md)):
+The rest of B1, as it stood then (from
+[`crosslink/SUMMARY.md`](../../car-provenance/crosslink/SUMMARY.md)), and what has become of it:
 
-- lift **MachineGuid → `host.id`** and stamp it on every CAR row of the image;
+- lift **MachineGuid → `host.id`** and stamp it on every CAR row of the image.
+  Done another way: a parser stamps it on its records, it reaches a row as
+  `native.Host.MachineID`, and the cross-source stage scopes hosts by it. No
+  header column has it;
 - in an evtx→CAR projection, map Sysmon **ProcessGuid → `process.entity_id`**
-  and **ParentProcessGuid → `parent_guid`**;
-- populate **`owning_guid` on registry and file rows** — currently NULL on all
+  and **ParentProcessGuid → `parent_guid`**. Done;
+- still open: populate **`owning_guid` on registry and file rows** — currently NULL on all
   12,171 registry and 31,828 file rows, so the synthetic tree is still
   incomplete.
 

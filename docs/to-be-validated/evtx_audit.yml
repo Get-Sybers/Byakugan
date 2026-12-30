@@ -5,7 +5,7 @@
 # auditpol subcategory enabled, so no real record has exercised them (except 5058,
 # which is present in lonewolf but whose ACTION is an inference — see its note).
 #
-# They are quarantined here (out of the active mappings/ package) so the technical
+# They are quarantined here (out of the active maps, go/internal/authoring/) so the technical
 # inferences are not lost, but the live pipeline never treats an unvalidated
 # read/write/delete decision as trusted. Field @Names are the documented Windows
 # EventData schema; action DECISIONS key on the STABLE numeric AccessMask, never
@@ -209,7 +209,7 @@ mappings:
     object: file
     action: read
     status_note: >
-      PRESENT in lonewolf (26 records) so the map runs, but the ACTION is a
+      PRESENT in lonewolf (26 records), so a map would make rows, but the ACTION is a
       best-effort inference: Operation is an unresolved %%-token and the acting
       process is usually SYSTEM/absent. Validate whether read vs write before
       trusting. This is why it sits here despite producing rows.

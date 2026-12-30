@@ -135,7 +135,7 @@ classes:
         annotations:
           ecs_field: file.code_signature.valid
           ecs_note: boolean; only a true 'Valid' status maps to true — every other status stays in car.native
-            (see mappings/sysmon.py).
+            (see go/internal/authoring/maps_sysmon.go).
           stix_path: file:x_car_signature_valid
 enums:
   DriverAction:

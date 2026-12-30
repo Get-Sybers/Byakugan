@@ -19,8 +19,8 @@ gives names, systems and groups, and says nothing of fields.
 ## The refresh-time pattern
 
 The submodule is read only when the index is refreshed. The engine and the
-tests never read it, and CI does not check it out. The committed index is what
-counts.
+tests never read it. CI checks it out with the CAR submodule, reads nothing of
+it, and does not run `--check`. The committed index is what counts.
 
 ```text
 bump pin        git -C SSOT/model/sources/forensicartifacts fetch && git -C SSOT/model/sources/forensicartifacts checkout <new>

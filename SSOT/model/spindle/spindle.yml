@@ -29,7 +29,7 @@ positional:
 # goes into the key; what it is read from is a path on the normalized event: a field of the object,
 # `timestamp`, `owning_pid`, or a key of the native record (`native.<key>`).
 identities:
-  # ---- Plaso filesystem (go/internal/authoring/maps_plaso_linux.go)
+  # ---- Plaso filesystem (go/internal/authoring/maps_plasolinux.go)
   l2t_filestat:
     object: file
     kind: entity
@@ -69,7 +69,7 @@ identities:
       source: real          # M57-JO usnjrnl row (tests/test_spindle_ids.py _USN)
       values: {usn: '1048576', file_reference: '281474976727294'}
       guid: e9e7f63e-c0a2-53b0-8a13-eb628df6843b
-  # ---- Linux sessions (go/internal/authoring/maps_plaso_linux.go)
+  # ---- Linux sessions (go/internal/authoring/maps_plasolinux.go)
   l2t_utmp:
     object: user_session
     kind: entity
@@ -108,7 +108,7 @@ identities:
       source: real
       values: {pid: '3756', user: insec, event_time: '2020-09-16T13:14:30.462820Z'}
       guid: e1a0dee2-1e31-5f03-8c97-e8d5bcedb9ac
-  # ---- Windows file artefacts (go/internal/authoring/maps_plaso_artifacts.go, plaso_shellitem.go)
+  # ---- Windows file artefacts (go/internal/authoring/maps_plaso_artifacts.go, maps_plaso_shellitem.go)
   l2t_lnk:
     object: file
     kind: entity

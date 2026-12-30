@@ -1,5 +1,7 @@
 # CAR `email` — FILESYSTEM / disk provenance audit (unmined mail stores)
 
+> **Record, made before October 2026** (the day is not written down). An audit of the LoneWolf disk image against the Python engine of that day, which the Go engine replaced on 2026-12-25: "today" below is that day, and a path under `byakugan/` or a `.py` file is of then. What of it is done and what is still open: [BACKLOG.md](BACKLOG.md).
+
 Deep-audit of the MITRE CAR `email` object against **on-disk mail artefacts** — the
 class the pipeline has *never* touched. Companion to the network-focused
 `docs/car-provenance/email.md` (LS24: only `zeek_smtp`, STARTTLS → empty).

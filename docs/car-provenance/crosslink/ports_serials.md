@@ -1,5 +1,7 @@
 # Ports & Serials as Cross-Artefact Linkage Keys — DX_DFIR processed dataset
 
+> **Record, made before October 2026** (the day is not written down). A hunt over DX_DFIR's processed data store with the engine of that day: `data_store/` and the files named under DX_DFIR are that repository's. What became of its steps B1 to B5 is in [research/cross-source-linkage/](../../research/cross-source-linkage/README.md).
+
 **Scope:** READ-ONLY hunt across `data_store/processed/` for serial numbers (volume/USB/disk), MAC
 addresses, and port numbers usable as cross-artefact device/flow linkage keys, plus an audit of which
 of these reach a normalised CAR field.

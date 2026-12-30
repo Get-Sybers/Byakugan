@@ -2,7 +2,7 @@
 
 > Part of the CAR cross-source linkage & detection research arc — see [README](README.md) for the full map.
 
-**Status:** merged (PR #153)
+**Status:** merged in DX_DFIR (its PR #153)
 
 ## The gap
 
@@ -36,8 +36,10 @@ to normalize.
 
 ## The fix
 
-**PR #153** added the `--extract_winreg_binary` flag to the `log2timeline`
-invocation in `run_plaso` (`python/get_sybers_get-sybers/plaso.py`). With the flag
+**DX_DFIR's PR #153** added the `--extract_winreg_binary` flag to the `log2timeline`
+invocation in `run_plaso`, in its Python runner of that day
+(`python/get_sybers_dxdfir/plaso.py`; DX_DFIR has no `python/` folder now).
+With the flag
 set, `log2timeline` retains the raw bytes, and because the JSON output module
 already base64url-encodes `bytes` values, the bytes now survive intact through
 to the JSON we ingest.

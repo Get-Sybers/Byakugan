@@ -2,28 +2,29 @@
 #
 # Mirrors pyproject.toml's [project.optional-dependencies] dev extra, with the
 # EXACT versions this repo was last proven against rather than the extra's
-# floors: `pip install -e '.[dev]'` is the loose install for contributors,
-# `pip install -r requirements-dev.txt` is the reproducible one for CI and for
-# reproducing a result. tests/test_requirements_sync.py asserts that the two
-# lists hold the same packages and that every pin here satisfies the floor
-# declared in pyproject.toml.
+# floors: `pip install -e '.[dev]'` is the loose install for contributors.
+# What CI and `make deps` install is requirements-lock.txt, which is compiled
+# from this file and has every package that comes along, with its checksums.
+# tests/test_requirements_sync.py asserts that this list and the extra hold the
+# same packages, that every pin here satisfies the floor declared in
+# pyproject.toml, and that the lock has every pin of this file.
 #
-#     pip install -r requirements-dev.txt     # tooling
-#     pip install -e .                        # the package itself, editable
+#     make deps     # the lock, each package held to its checksums, then this package
 #
 # The Go toolchain is a dev prerequisite too and is NOT installable from here:
-# Go >= 1.27.5 (go/go.mod), then `make -C go build` — the test suite's parity
-# stage builds and runs go/bin/byakugan-parse.
+# Go >= 1.27.5 (go/go.mod), then `make build` — the tests run the binaries of
+# go/bin/.
 #
 # TO UPGRADE a tool:
 #   1. bump the pin HERE (and the floor in pyproject.toml only if the new
 #      version is now the minimum that works);
-#   2. pip install -r requirements-dev.txt
+#   2. compile requirements-lock.txt again with the command at its top, and
+#      install it: make deps
 #   3. re-prove the repo: make check
 
 -r requirements.txt
 
-pytest==9.2.0            # the suite (tests/, incl. the Go byte-parity harness)
+pytest==9.2.0            # the suite (tests/, which runs the Go engine)
 yamale==6.1.0            # the source manifests validated against SSOT/model/sources/car_source_schema.yaml (tests/test_car_sources.py)
 yamllint==1.38.0         # style gate for docs/to-be-validated/
 linkml==1.12.2           # the schema (SSOT/model/) and its build: lint, generators, fixtures. Pinned: upgrade it alone,

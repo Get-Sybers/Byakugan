@@ -226,9 +226,11 @@ The check reports everything that is wrong, and drops nothing for being unknown.
 
 ## Changing it
 
-1. Change the annotation in the schema, and run the build. A field that is added to an
+1. Change the annotation in the schema, and run `make regen`. A field that is added to an
    object needs a home, or `stix_native`: the build fails without one.
 2. If an id is made from something else now, or something goes to another place, raise
    `contract.version`, the version of the extension's schema and
-   `EVIDENCE_EXTENSION_MODIFIED`, and write `changelog/v<N>.md`. Consumers keep ids.
+   `EVIDENCE_EXTENSION_MODIFIED`, and write `changelog/v<N>.md`. The schema's `$id` and
+   `EVIDENCE_EXTENSION_DOC_URL` name the release that will have them, and that file.
+   Consumers keep ids.
 3. A property of ours that is new goes into the extension's schema first.

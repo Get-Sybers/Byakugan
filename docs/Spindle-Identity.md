@@ -73,8 +73,8 @@ The event time is part of the identity wherever one entity has several
 same-action events (a prefetch's eight last-run times, a key's successive
 snapshots, an `$MFT` entry's `$SI` and `$FN` times): distinct events never
 collapse, true duplicates (the same record parsed twice) do. A row that
-asserts **no** event (`ts` None — a PE's compile stamp, an amcache Link
-Time) is an *entity* record: the artefact's entity key with no time, so
+asserts **no** event (its map gives no time, `Ts: nil` — a PE's compile stamp,
+an amcache Link Time) is an *entity* record: the artefact's entity key with no time, so
 rows differing only in native stamps share it (`kind: entity`).
 
 A row whose identity is not complete, because a component is blank, gets its
@@ -115,8 +115,9 @@ no map here makes it.
 Two rows of two sources are the same row only when the case, the host, the
 object and the guid are exactly equal, and then only when both are `intrinsic`
 with the same `_v`. A `positional` row is never held to be the same as another. An
-id a sensor or a tool gave is compared as it is. The case is the batch tree
-(`--case`, by default its folder's name). The engine's rule is
+id a sensor or a tool gave is compared as it is. The case is the directory the
+cross-source stage is given (`byakugan-parse crosssource <case-dir>`): every
+source's tree under it. The engine's rule is
 `EquatableAcrossSources` in `go/internal/spindle`.
 
 ## Golden samples

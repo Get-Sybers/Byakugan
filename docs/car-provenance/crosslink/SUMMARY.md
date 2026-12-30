@@ -1,5 +1,7 @@
 # Cross-dataset value hunt — synthesis (GUIDs, SIDs/users, hosts/IPs, cmdlines, ports/serials)
 
+> **Record, made before October 2026** (the day is not written down). A hunt over DX_DFIR's processed data store with the engine of that day: `data_store/` and the files named under DX_DFIR are that repository's. What became of its steps B1 to B5 is in [research/cross-source-linkage/](../../research/cross-source-linkage/README.md).
+
 Grepped unambiguous values across the whole `data_store/processed/` tree to reveal
 (a) the same value in ≥2 artefacts = a convergence key, and (b) values in raw/native
 no CAR field lifted = unmined. Per-class detail: `guids.md`, `identity.md`,

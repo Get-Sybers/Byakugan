@@ -2,7 +2,7 @@
 # generated_from: https://github.com/mitre-attack/attack-datasources
 #   commit: 5d50f731de441eb09078623a2c29cc3420a01949 (docs/attack_data_sources_objects.yaml, byte-verbatim below)
 # This file is the permanent, owned source of the ATT&CK data-source objects
-# the superset build consumes (byakugan/build_data_model.py). The LIVING
+# the superset build consumes (SSOT/utils/generator/build_data_model.py). The LIVING
 # successor of this content is the x-mitre-data-source / x-mitre-data-component
 # objects in the enterprise-attack STIX bundle (exchange attack index).
 - name: Active Directory

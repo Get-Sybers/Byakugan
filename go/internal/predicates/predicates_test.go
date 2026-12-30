@@ -133,8 +133,8 @@ func TestRegistryAgainstIR(t *testing.T) {
 	// the completeness gate: every IR predicate name has a Go port
 	if missing := Missing(irNames); len(missing) > 0 {
 		t.Errorf("%d IR predicate(s) not registered in Go: %v\n"+
-			"port each in predicates_<family>.go with vectors "+
-			"(go/DESIGN.md → \"Per-family porting recipe\")", len(missing), missing)
+			"write each in predicates_<family>.go with vectors "+
+			"(CONTRIBUTING.md → \"Adding a map\")", len(missing), missing)
 	}
 	// ...and nothing is registered twice under a different spelling: the two
 	// sets must be the same size once both inclusions above hold.

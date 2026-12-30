@@ -153,7 +153,7 @@ classes:
         annotations:
           ecs_field: dll.code_signature.valid
           ecs_also: file.code_signature.valid
-          ecs_note: boolean; only a true 'Valid' status maps to true (see mappings/sysmon.py).
+          ecs_note: boolean; only a true 'Valid' status maps to true (see go/internal/authoring/maps_sysmon.go).
           stix_path: file:x_car_signature_valid
 enums:
   ModuleAction:

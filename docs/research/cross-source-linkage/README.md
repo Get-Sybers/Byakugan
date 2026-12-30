@@ -1,5 +1,14 @@
 # CAR cross-source linkage & detection — research journey
 
+> **Record, written before October 2026.** The steps were made against the
+> Python engine of that day, which the Go engine replaced on 2026-12-25, and
+> half of them in DX_DFIR: a file under `byakugan/`, `python/` or a `.py` file
+> is of then, `car.db` and `superset.db` were that engine's stores (a tree of
+> JSONL files now), and a pull-request number is of the repository the **PR
+> ledger** below gives it to. What stands today is in
+> [CAR-CrossSource.md](../../CAR-CrossSource.md) and
+> [STIX-Exchange.md](../../STIX-Exchange.md).
+
 This directory records, one doc per step, the arc of work that turned the
 Byakugan engine from *"emits CAR objects"* into *"resolves entities across
 sources and lines threat detections up against them."* It is the narrative
@@ -48,7 +57,7 @@ raw evidence ─▶ per-source maps ─▶ CAR objects (spindle identity)
         (Steps 1–4)                  │
                                      ▼
                           cross-source convergence  ─▶  one entity, many artefacts
-                                     │                    (crosssource.py)
+                                     │                    (go/internal/crosssource)
                                      ▼
                           behaviour timeline (Step 6)  ◀── the north-star view
                                      ▲
@@ -66,8 +75,10 @@ rows and lining detections up against them. A separate design note works the lay
 | --- | --- |
 | [Evidence Spine — a raw-evidence ownership graph (CASE/UCO)](../evidence-spine.md) | a compact CASE/UCO graph (host → disk → volume → file → extraction) for the raw-data layer; decoupled from `car.db`/`superset.db`, meeting the analysis graph only at the processed artefact |
 
-It is a proposal (no code yet), and it is where the spindle identity the arc above
+It is a proposal, and it is where the spindle identity the arc above
 *mines out of CAR `native`* would instead be recorded authoritatively at intake.
+Its first step is built: the registry of a case's evidence
+([L1-Physical-Registry.md](../../L1-Physical-Registry.md)).
 
 ## Provenance & scope caveat
 

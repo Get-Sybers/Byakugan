@@ -9,14 +9,16 @@ the way DX_DFIR's own `elastic/` tree is — *configuration as data*, a folder f
 each Elastic product: templates by kind, a Kibana space as a directory — so the
 same walk deploys either.
 
-One folder here is not generated: [`loader/`](loader/__init__.py) is the hand-written
+One folder here is written by hand: [`loader/`](loader/__init__.py) is the
 Python that projects CAR rows to ECS and loads them (`byakugan load`). It is
-the package `elastic.loader`, named by its path.
+the package `elastic.loader`, named by its path. The build writes three files
+into it: `car_projection.json`, `car_rows.schema.json` and `car_models.py`.
 
 ```text
 elastic/
-├── loader/                    # hand-written, not generated: the Elastic runtime (elastic.loader):
-│                              #   projection.py, inverse_projection.py, load.py, _http.py
+├── loader/                    # hand-written: the Elastic runtime (elastic.loader):
+│                              #   projection.py, inverse_projection.py, load.py, entries.py, _http.py
+│                              #   (generated into it: car_projection.json, car_rows.schema.json, car_models.py)
 ├── elasticsearch/
 │   └── templates/
 │       ├── component/         # component templates, one logs-car@<model> each:
@@ -43,6 +45,14 @@ component template (Elastic's own `<type>@<name>` convention, the one DX_DFIR's
 operator-owned customization slot every index template composes last, with
 `ignore_missing_component_templates` so the templates apply before it exists
 (DX_DFIR's risk-gate remedy hook — retention, `lifecycle: {}`).
+
+**Nothing is deleted, and no stream rolls over.** Evidence is not logs: the
+templates give no lifecycle, and a case goes when someone deletes its streams
+(the two calls under "After an upgrade" below). A document's `_id` is made
+from its row, which is what makes a second load of a case change nothing, and
+Elasticsearch holds an `_id` to be unique within one backing index only. So a
+`logs-car.*` stream that is given a rollover policy, in `logs-car@custom` or
+by hand, stores a row a second time at the next load.
 
 There are no ingest pipelines: the CAR → ECS projection happens engine-side
 (`elastic.loader.projection`), so a `logs-car.*` document arrives already
@@ -83,7 +93,7 @@ The relationships Byakugan derives reach Elastic two ways, and the second is
   and threads it owns (the car-detections cascade key). The index carries no
   `@timestamp` (a lookup row's would overwrite the joined object's own through
   `LOOKUP JOIN`); the edge's observed time is kept verbatim at
-  `car.related.timestamp`. Requires `LOOKUP JOIN` (GA since Elasticsearch 9.0).
+  `car.related.timestamp`. Requires `LOOKUP JOIN` (a technical preview in Elasticsearch 9.0, generally available since 9.1).
 
 `byakugan load` populates it from the same `car_relationships.jsonl` the edge
 stream reads (deterministic `_id`, 409-tolerant, like every other stream), and
@@ -112,6 +122,16 @@ applies it on a push-mode run with `--setup` (`BYAKUGAN_LOAD_SETUP=1`):
 The space is then at `<kibana>/s/byakugan/app/dashboards` — open the
 **CAR timeline** dashboard once the load finishes. `byakugan timeline --elastic`
 reads the same streams back into `timeline.jsonl`.
+
+**What a load's `ok` says.** After a push the loader asks each stream how many
+of the ids it sent are there, and a stream that is short makes the load
+`partial` or `failed`. That finds a document that is missing. It does not find
+one that was changed after it was stored: nothing reads a document back and
+compares it. A setup that fails is in the report (`setup.ok`, `setup.errors`)
+and does not change the status by itself: a load of a new case then fails on
+the streams that were made without their templates, as below, but where older
+templates are in place, or only Kibana could not be reached, the load ends
+`ok`. Read `setup` in the summary of a `--setup` run.
 
 ```sh
 # from a checkout (any Elasticsearch + Kibana, http or https):
@@ -182,8 +202,8 @@ A projection decision changes on a header column or a field in the schema
 (`SSOT/model/car/`, `SSOT/model/relationships/`), or in
 `SSOT/model/projection/elasticsearch.yml` for what is not about either; this
 tree is generated again and committed with it. `--check` refuses a missing,
-drifted or orphan file under `elasticsearch/` and `kibana/` (`loader/` and this
-README are hand-written). The live proof — real templates, the real space,
+drifted or orphan file under `elasticsearch/` and `kibana/` (this README and
+`loader/` are hand-written, but for the three files the build writes into it). The live proof — real templates, the real space,
 a real least-privilege re-push — is `scripts/e2e_elastic.py`, which CI's job
 `elastic` runs against a throwaway Elasticsearch + Kibana started with plain
 `docker run`: this repository ships no compose file, Dockerfile or stack of its own.

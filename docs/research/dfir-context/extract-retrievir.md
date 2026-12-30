@@ -169,7 +169,7 @@ value.
 - **parsing_config.json / ParseIR**: names parser tooling per evidence
   type (MFTECmd, PECmd, AmcacheParser, browser SQLite, etc.) —
   corroborates byakugan's existing family↔parser lanes, states no yields;
-  the design doc already sources typed yields from parser record structs.
+  the design doc of then (`docs/design/schema-layers.md` at v0.4.0) already sourced typed yields from parser record structs.
 
 ## Pipeline verdict
 

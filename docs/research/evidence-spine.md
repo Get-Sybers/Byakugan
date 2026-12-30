@@ -9,7 +9,7 @@
 > up against them. This note works the layer *beneath* it: the physical/logical
 > structure of the evidence itself.
 
-**Status:** proposal / design, no code yet. A course of action, not a merged step.
+**Status:** proposal / design, written before October 2026. Its first step is built another way: the per-asset registry of a case's evidence, a SQLite file that is authoritative, not an index of CASE bundles ([L1-Physical-Registry.md](../L1-Physical-Registry.md)). The CASE/UCO graph is not built. `collection.py`, `go/internal/collection/` and `go/internal/lanes/` below are DX_DFIR's.
 
 ---
 

@@ -160,8 +160,9 @@ So the seconds field spans the *second and third* text groups read as one
   logon time the same way (to validate). These are derive-rule candidates
   with the plausibility window guard guid-sources.md already mandates.
 - The machine field (`DFAE8213`) is only checkable once `MachineGuid` is
-  mined — the exact gap `crosssource.py:85-94` already flags; the two
-  validations land together.
+  mined — the gap the cross-source stage flagged when this was written. It
+  reaches a row since, as `native.Host.MachineID`, which the stage scopes
+  hosts by (`go/internal/crosssource`); the check itself is not made.
 - Unvalidated and quarantined per the parent doc: the counter/tail
   semantics, and every claim above on *other* Sysmon versions —
   `docs/to-be-validated/` fixtures decide, never the layout doc alone.
@@ -270,7 +271,7 @@ The six-step order stands; the sources under it change:
 4. *Droid dissection* — now spec-backed (§2.5); add the MFT `$OBJECT_ID`
    join class alongside the birth-timestamp decode.
 5. *Provider map* — unchanged three-layer plan; the derivation dictionary is
-   implemented and validated (§2.2).
+   written and validated here (§2.2). Nothing in the engine uses it.
 6. *CLSID tier* — unchanged; add §1.2's `HKCR\CLSID` harvest as its
    per-host `definitive` layer and 4662/ADSchema naming (§1.1) as a sibling
    consumer.

@@ -1,16 +1,22 @@
-# Byakugan Go parse engine
+# Byakugan Go engine
 
-The parsing-hot seam of the Byakugan pipeline — raw processor files →
-pre-enrichment CAR event stream — implemented in Go against the design
-contract in [DESIGN.md](DESIGN.md). The map tables are authored in Go
-(`internal/authoring`) and serialized to the embedded `internal/ir/ir.json` by
-`byakugan-parse gen-ir`; Python keeps everything after normalize (routing,
-enrichment, spindle, STIX) and decodes those same tables from ir.json.
+The engine: raw processor files in, a tree of CAR rows out, and the stages
+that read a tree. The map tables are authored in Go (`internal/authoring`) and
+serialized to the embedded `internal/ir/ir.json` by `byakugan-parse gen-ir`.
+What is Python is around the engine: the generators, which decode those same
+tables from ir.json, the STIX export and the Elastic loader.
+
+Every stage was ported from a Python engine (`byakugan/`), which is deleted.
+Where this file or a comment in the code names `byakugan/<module>.py`, it names
+the Python module a package was ported from, and "the Python" is that engine:
+the last commit that has it is the parent of the one that deleted the folder
+(`eb1ac48`, 2026-12-25). What is said of it here is the record of the port.
+The contract the parse stage was built against is [DESIGN.md](DESIGN.md).
 
 ## Build
 
 ```sh
-make -C go build     # -> go/bin/byakugan-parse
+make -C go build     # -> go/bin/byakugan-parse and go/bin/byakugan
 make -C go test      # go vet + go test ./...
 make -C go fmt
 make -C go conform   # the gate: gofmt, vet, tidy, test, the two IR checks, the arm64 build
@@ -27,6 +33,9 @@ Python drift gates and the test suite.
 | `internal/ids` | the identity recipe of `SSOT/utils/generator/ids.py`: uuid5 chain, `Mint`, `GuidOf`, `Render`, `FieldsGuid` — held to the samples in `SSOT/model/spindle/spindle.yml` via the IR |
 | `internal/pyre` | Python-regex adapter: RE2 compile + the start-anchored negative-lookahead idiom as {deny, accept} pairs, `re.search` and `re.match`; vectors under `testdata/` |
 | `internal/ir` | embedded IR load + validation |
+| `internal/authoring` | the maps, one `maps_<family>.go` a family, and the builders a map is written with; `gen-ir` serialises them, with the model's sections (`identity.json`, `parsers.json`), to `internal/ir/ir.json` |
+| `internal/notes` | the names of what the engine adds to a row's `native`, generated from `SSOT/model/car/native.yaml` |
+| `internal/registry` | the file and the columns of a case's evidence registry, generated from `SSOT/model/spindle/l1_physical.yaml` |
 | `internal/record` | the input-record type: ordered object, blank rule, Python str()/truthiness/strip/int()/float(), EvtxECmd Payload lazy parse (stripped view) + `EvtxPayloadField` (unstripped gating view) |
 | `internal/readers` | `iter_jsonl` semantics: utf-8-sig, errors='replace' maximal subparts, universal newlines, line cleaning; a line that is no record is skipped, and counts; byte-level vectors under `testdata/` |
 | `internal/markers` | the 23-kind resolver (the Python marker DSL's `_resolve`), `parse_ts`, `_clean_ts`, epoch/isoformat rendering; vectors globbed from `testdata/marker_vectors/*.json` (`core.json` = the engine-wide set) |
@@ -60,7 +69,7 @@ Python drift gates and the test suite.
 | `internal/helper` | finds and runs the binaries of the sibling modules that read SQLite for the engine: `byakugan-anamnesis` and `byakugan-l1physical` |
 | `internal/store` | the row store, ported from `byakugan/store.py`: events in, the `car_<object>.jsonl` tree out, and the readers of a written tree; vectors under `testdata/` |
 | `cmd/byakugan` | the command the container runs: see [The command](#the-command-byakugan) |
-| `cmd/byakugan-parse` | CLI: `parse` (adapters `none`/`winevt`/`jlecmd`, adapter-route-key fan-out) emits PyDumps event lines in input order; `split-l2t` writes the per-parser table files + a JSON summary; `ir-check` validates the embedded IR, byte-compares `--in`, and FAILS on any unported IR predicate; `store-export` and `store-read` write and read the row tree; `enrich` runs the whole enrichment stage over one source's events; `fold` folds the rows of one event into one; `native-ids` prints the identifiers each row's native record carries; `relationships` writes a source's relationship timeline, and `derive` works it out again over a written tree; `discover` lists the sources of a processed tree and `route` says how one source's files are read; `anamnesis` prints the events of a memory image's `car.db`; `build` is every stage in one process, a source in and its tree out; `verify` and `timeline` read a written tree, and `crosssource` every tree of a case; `analytics` and `sigma` flag behaviour in one |
+| `cmd/byakugan-parse` | CLI: `parse` (adapters `none`/`winevt`/`jlecmd`, adapter-route-key fan-out) emits PyDumps event lines in input order; `split-l2t` writes the per-parser table files + a JSON summary; `ir-check` validates the embedded IR, byte-compares `--in`, and FAILS on any unported IR predicate; `store-export` and `store-read` write and read the row tree; `enrich` runs the whole enrichment stage over one source's events; `fold` folds the rows of one event into one; `native-ids` prints the identifiers each row's native record carries; `relationships` writes a source's relationship timeline, and `derive` works it out again over a written tree; `discover` lists the sources of a processed tree and `route` says how one source's files are read; `anamnesis` prints the events of a memory image's `car.db`; `build` is every stage in one process, a source in and its tree out; `verify` and `timeline` read a written tree, and `crosssource` every tree of a case; `analytics` and `sigma` flag behaviour in one; `gen-ir` writes or checks `ir.json`, and `resolve` runs one marker over records |
 
 ## The command: `byakugan`
 
@@ -80,7 +89,7 @@ Each sub-tool reads its own variables (`BYAKUGAN_<SUBTOOL>_INPUT_DIR`,
 `_OUT_DIR`, `_FORCE`, `_LOG_LEVEL`, `_ARGS` and its own) and prints exactly
 one JSON summary line on stdout; progress and errors go to stderr. It exits
 0 when it did its work, 1 when there was nothing to do or a check failed, 2
-on a bad variable or mount, and 3 when a build did part of its work. A
+on a bad variable or mount, and 3 when a build or a load did part of its work. A
 sub-tool followed by arguments is the engine's own command, with its own
 output: `byakugan timeline <car_dir> [flags]`, `byakugan verify [car_dir]`,
 `byakugan [build] --batch DIR ...`.
@@ -132,12 +141,11 @@ Two deliberate differences from the Python command:
   with the API key and the password in them. The Go command never has them
   in the arguments, so they are not logged.
 
-The Python command (`byakugan/cli.py`) is deleted, so the image has to run
-this one. That is a change to the image (GoDFIR-toolz): build the binaries of
-`go/bin/`, make `byakugan` the entry point, and keep Python, with this
-repository on `PYTHONPATH`, for the tools in the table above. Its import
-check has to name those tools' modules (`elastic.loader.load`,
-`SSOT.utils.stix_export.exchange`) in place of the engine's.
+The image (GoDFIR-toolz) runs this command: it builds the binaries of
+`go/bin/`, has `byakugan` as its entry point, and keeps Python, with this
+repository on `PYTHONPATH`, for the tools in the table above. Its import check
+names those tools' modules (`elastic.loader.load`,
+`SSOT.utils.stix_export.exchange` and the rest).
 
 ## How a build uses the stages
 
@@ -165,9 +173,8 @@ and the Elastic loader read a finished tree.
 
 ## The row store
 
-`internal/store` is the first stage of the engine port that follows the
-parse stage: it holds a source's events and writes and reads the
-`car_<object>.jsonl` tree, byte for byte as `byakugan/store.py` does.
+`internal/store` holds a source's events and writes and reads the
+`car_<object>.jsonl` tree, byte for byte as `byakugan/store.py` did.
 
 ```sh
 byakugan-parse store-export --in EVENTS.jsonl --out-dir CAR_DIR
@@ -332,8 +339,8 @@ or a list is refused, as in enrichment.
 the other stages run on, and runs them. It is what `byakugan build` runs.
 
 ```sh
-byakugan-parse build --in FILE|DIR --out DIR [--artefacts k1,k2] [--host H] [--derive]
-byakugan-parse build --batch DIR [--out ROOT] [--force] [--derive]
+byakugan-parse build --in FILE|DIR --out DIR [--artefacts k1,k2] [--host H] [--derive] [--stix]
+byakugan-parse build --batch DIR [--out ROOT] [--force] [--derive] [--stix]
 byakugan-parse discover --processed DIR
 byakugan-parse route --in FILE|DIR
 ```
@@ -348,7 +355,7 @@ each other and no others, and writes the tree:
 - `car_relationships.jsonl`, and with `--derive` the derived edges in it,
   `car_inferred.jsonl` and `car_content.jsonl`.
 
-Stdout gets one line of JSON, the summary the Python pipeline prints, and
+Stdout gets one line of JSON, the summary the Python pipeline printed, and
 the exit code is the same: 0 when something was built, 1 when nothing was.
 `--batch` builds every source under a processed tree into
 `<out>/<source name>`, one after another. A source that is built already
@@ -376,15 +383,15 @@ Three things the build needs that are not Go code of this module:
 
 - **The manifests.** A manifest says how a source's rows were derived, and
   depends only on the maps. `python -m SSOT.utils.generator.gen_sources --write-go`
-  renders each as the YAML document the Python pipeline writes, into
+  renders each as the YAML document the Python pipeline wrote, into
   `internal/pipeline/source_manifests.json`, which is embedded; `make regen`
   runs it and `make drift` checks it. The engine has no YAML writer.
 - **The `car.db` reader.** It is another module's binary, because it needs
   SQLite. The build runs `byakugan-anamnesis`: the one `$BYAKUGAN_ANAMNESIS_BIN`
-  names, else the one beside `byakugan-parse`, else one on `PATH`.
-- **The STIX export.** It is Python and stays Python, so `build` has no
-  `--stix`: whatever runs a build calls `python -m SSOT.utils.stix_export.stix export`
-  after it.
+  names, else the one beside the engine's own binary, else one on `PATH`.
+- **The STIX export.** It is Python and stays Python: `build --stix` starts
+  `python -m SSOT.utils.stix_export.stix export` on each finished tree and puts
+  its summary in the build's, under `stix`.
 
 How it is held to the Python pipeline it replaced:
 
@@ -401,19 +408,20 @@ How it is held to the Python pipeline it replaced:
 
 Deliberate differences from the Python pipeline:
 
-- The sub-directories of a source are read in name order. Python reads them
+- The sub-directories of a source are read in name order. Python read them
   in whatever order the file system lists them, so the order of a nested
   source's rows could differ from one machine to another; a directory's own
   files were always in name order.
-- A failed source's error is Go's text. Python's is `<ExceptionName>:
+- A failed source's error is Go's text. Python's was `<ExceptionName>:
   <message>`.
 - A host directory's name is upper-cased by Go's rules (delta 9 in
   [DESIGN.md](DESIGN.md)).
 
-On a source of 40,000 records (42,000 events, 51,000 relationships) the
-build takes about 9 seconds here, against 12 to 17 for the Python pipeline
-with this binary as its parser. Most of what is left is JSON encoding and
-garbage collection; none of it has been tuned.
+Measured once, before the Python pipeline was deleted: on a source of 40,000
+records (42,000 events, 51,000 relationships) the build took about 9 seconds,
+against 12 to 17 for the Python pipeline with this binary as its parser. Most
+of what is left is JSON encoding and garbage collection; none of it has been
+tuned.
 
 ## Reading a written tree: verify and timeline
 
@@ -425,6 +433,7 @@ ports, `internal/verify` of `byakugan/verify.py` and `internal/timeline` of
 byakugan-parse verify [CAR_DIR]
 byakugan-parse timeline CAR_DIR [--out FILE] [--host H] [--after ISO] [--before ISO]
                         [--objects-only | --edges-only] [--in-range-only]
+                        [--entries FILE|- | --elastic URL [--namespace NS] [--es-...]]
 ```
 
 `verify` is the run-through over a tree, or over every tree under a
@@ -432,7 +441,7 @@ directory: each object that has rows has its key fields filled and its
 values sane (an IP is an IP, a port a port, a SID a SID, an action one the
 model gives the object), every row names the one artefact it came from, and
 every edge names both ends and a verb the rules declare. It prints the
-report the Python module prints, line for line, and exits the same way: 0
+report the Python module printed, line for line, and exits the same way: 0
 when every check passed, 1 when one failed, 2 when the directory holds no
 tree.
 
@@ -445,10 +454,11 @@ when the timeline has entries and 1 when it has none. The order depends on
 the entries alone: the instant a timestamp names, however it is written; an
 object before its edges; then the entry's own JSON with its keys in order.
 
-The Python timeline has a second source, Elasticsearch, read back through
-the loader's inverse projection. That part belongs to the Elastic loader
-and stays Python. `--entries FILE|-` is where its entries come in: entries
-made elsewhere are filtered, ordered and written exactly as a tree's are.
+The timeline has a second source, Elasticsearch, read back through the
+loader's inverse projection. That reader belongs to the Elastic loader and
+stays Python: `--elastic URL` starts it (`python -m elastic.loader.entries`),
+and `--entries FILE|-` takes entries made elsewhere. Both are filtered,
+ordered and written exactly as a tree's are.
 
 Both lean on `internal/pypath`, which holds the part of `os.path`,
 `os.walk` and `glob` the Python engine was written against, so a path one
@@ -476,13 +486,13 @@ How they are held to the Python modules they replaced:
 Deliberate differences from the Python modules:
 
 - A directory whose path holds `[`, `*` or `?` is read as it is named. The
-  Python timeline hands the path to `glob`, which reads those as a pattern
+  Python timeline handed the path to `glob`, which reads those as a pattern
   and finds nothing.
 - Two timestamps that cannot be read as an instant are ordered as text, or
   as numbers; the timeline refuses a pair that is a list or a NaN, which
-  Python orders somehow (the same rule as enrichment).
+  Python ordered somehow (the same rule as enrichment).
 - A line nested deeper than the decoder reads is passed over by `verify`,
-  where the Python module stops.
+  where the Python module stopped.
 - `--objects-only` with `--edges-only` is refused with exit code 2, in
   Go's words.
 
@@ -530,7 +540,7 @@ The registry is a SQLite file (`.L1-physical.db` in the case directory, or
 the one `--registry` names), so it is read by another module's binary, as a
 memory image is: `byakugan-l1physical spindles --db PATH` prints its rows as
 they are stored, and the engine reconciles them. The engine runs the one
-`$BYAKUGAN_L1PHYSICAL_BIN` names, else the one beside `byakugan-parse`, else
+`$BYAKUGAN_L1PHYSICAL_BIN` names, else the one beside its own binary, else
 one on `PATH`; `make -C go/l1physical build` builds it. A case with no
 registry never asks for it.
 
@@ -547,11 +557,11 @@ How it is held to the Python stage it replaced:
 
 Deliberate differences from the Python stage:
 
-- Host names are matched by Go's lower-casing, where Python uses
-  `casefold`: `ß` and `ss` are one name to Python and two here, and a
-  dotted capital `İ` is `i` here and `i` with a dot to Python.
+- Host names are matched by Go's lower-casing, where Python used
+  `casefold`: `ß` and `ss` were one name to Python and are two here, and a
+  dotted capital `İ` is `i` here and was `i` with a dot to Python.
 - A case that has a registry needs `byakugan-l1physical`, and fails without
-  it. The Python stage reads the registry itself.
+  it. The Python stage read the registry itself.
 
 ## Behaviour: the MITRE analytics and Sigma rules
 
@@ -576,7 +586,7 @@ which is embedded. The package compiles an analytic's CAR-native pseudocode
 Only one search with its filters compiles: an analytic that needs a join, an
 aggregation, an object the model lacks, or whose pseudocode does not read is
 recognised and not run, with the reason. `analytics` prints how much of the
-corpus runs (43 of 102 today), as the Python module does; with `--car-dir`
+corpus runs (43 of 102 today), as the Python module did; with `--car-dir`
 it runs them over a tree and prints the hits, one JSON object a line, and
 with `--in` over rows given one a line, each with its `car_object`.
 `--catalogue` prints the analytics themselves, one a line: what each is, its
@@ -591,7 +601,7 @@ exclude lists, and `sigma` compiles them to the same analytic shape. A
 rule's `logsource.category` names the object it runs over, its fields are
 resolved through `sigma_fields.json`, the map the engine's own artefact maps
 give (generated by `SSOT/utils/generator/sigma_fields.py`), and its tags are
-its coverage. `sigma` prints the Python module's report, and with
+its coverage. `sigma` prints the report the Python module printed, and with
 `--car-dir` what the rules scored; `--hits` prints the hits themselves.
 
 How they are held to the Python modules they replaced:
@@ -620,10 +630,13 @@ Deliberate differences from the Python modules:
 - Rules reach the engine as JSON, so a rule Python stops on because of a
   YAML type JSON does not have (a key that is a number) compiles here.
 
-Two things the port settled for every stage that compares text: Python's
-`str.lower()` is `record.PyLower` (the dotted capital I, and the capital
-sigma that ends a word, are lower-cased as Python does), and a case-blind
-pattern takes the dotted and the dotless i for an i, as Python's does.
+Two things the port settled for the stages that came last (the forms of the
+model, the analytics, Sigma, the cross-source stage): Python's `str.lower()`
+is `record.PyLower` (the dotted capital I, and the capital sigma that ends a
+word, are lower-cased as Python does), and a case-blind pattern takes the
+dotted and the dotless i for an i, as Python's does. Enrichment, the derived
+pass and the markers still lower-case by Go's rules (delta 9 in
+[DESIGN.md](DESIGN.md)).
 
 ## The `car.db` reader
 
@@ -692,10 +705,7 @@ tests (`pytest -q`), which drive this binary through `tests/go_engine.py`
 (the maps) and `tests/engine.py` (every other stage).
 
 There is no second engine to compare against any more: the Python engine
-(`byakugan/`) is deleted. Where this file or a comment in the code names
-`byakugan/<module>.py`, it names the Python module a package was ported from;
-the last commit that has them is the parent of the one that deleted the
-folder. Two records hold this engine to that one:
+(`byakugan/`) is deleted. Two records hold this engine to that one:
 
 - **The vectors** under each package's `testdata/`: what each Python stage
   returned for inputs written to reach every branch. They are frozen:
@@ -710,8 +720,12 @@ folder. Two records hold this engine to that one:
 A change to what the engine writes fails `tests/test_go_*.py`. When the
 change is meant, `make golden` records it again, and the diff of
 `tests/golden/` says which files of which builds moved. A vector that a
-meant change moves has to be changed with it, by hand: see the open decisions
-in `docs/restructure-handover.md`.
+meant change moves has to be changed with it, by hand, because nothing
+records the vectors again: a new field of an object, which the store writes as
+a column, moves the events of every vector that has that object. An update
+mode in the Go tests, which writes what the engine returns back into the
+vector, would make each vector a second golden file. Whether to have one is not
+decided.
 
 ### Fuzz tests
 
@@ -810,8 +824,10 @@ Code that needs a third-party module lives in a sibling module with its own
 `go.mod` and `go.sum`: `go/l1physical` and `go/anamnesis`, both for SQLite.
 Each builds a small binary the engine runs when it has a SQLite file to
 read (`byakugan-l1physical` for a case's registry, `byakugan-anamnesis` for
-a memory image's `car.db`), so an image that runs the engine ships three
-binaries from `go/bin/`. `make build` at the repository root builds them.
+a memory image's `car.db`), so an image that runs the engine ships four
+binaries from `go/bin/`: `byakugan`, `byakugan-parse`, which the Python tools
+ask for a tree's analytics and content, and the two readers. `make build` at
+the repository root builds them.
 
 Neither depends on this module, nor this module on them: a module that is
 released on its own is built from what is published, so one that needed another
@@ -851,15 +867,14 @@ make regen                 # the schema's build, gen-ir, every other generator, 
 
 The Go predicate/marker replay vectors under
 `go/internal/predicates/testdata/` and `go/internal/markers/testdata/` are
-committed static fixtures (the Python↔Go parity harness that once generated them
-was retired in phase 4c once the CAR tests moved onto the Go engine). The CAR
-behaviour is exercised end to end by the Python map tests, which now drive
-`byakugan-parse` directly (tests/go_engine.py).
+committed static fixtures: nothing generates them, and a new case is written
+by hand. The CAR behaviour is exercised end to end by the Python map tests,
+which drive `byakugan-parse` directly (tests/go_engine.py).
 
 ## Known, deliberate deltas from Python
 
-The complete, numbered list is in [DESIGN.md](DESIGN.md) ("Stage A/B adjustments");
-the ones that bite most often:
+The parse stage's are numbered in [DESIGN.md](DESIGN.md) ("The deltas"); those
+of the later stages are in the sections above. The ones that bite most often:
 
 - `pyre`: Go's `\d`/`\w`/`\b` are ASCII-only where Python 3's are
   Unicode-aware. No mapping pattern relies on non-ASCII digits/words; the

@@ -1,5 +1,7 @@
 # PROPERTY-PROVENANCE CATALOGUE — MITRE CAR `process`, **UNMINED FILESYSTEM ARTEFACTS**
 
+> **Record, made before October 2026** (the day is not written down). An audit of the LoneWolf disk image against the Python engine of that day, which the Go engine replaced on 2026-12-25: "today" below is that day, and a path under `byakugan/` or a `.py` file is of then. What of it is done and what is still open: [BACKLOG.md](BACKLOG.md).
+
 ## Grounded in the REAL LoneWolf Windows-10 disk image (plaso timeline)
 
 **Object:** `process`. This pass is the *filesystem-artefact* sweep — the on-disk residue that names

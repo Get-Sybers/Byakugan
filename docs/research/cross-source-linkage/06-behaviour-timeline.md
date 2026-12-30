@@ -7,8 +7,9 @@
 ## The gap
 
 The north star for this arc is **a timeline based on behaviour rather than
-artefacts**. `byakugan/timeline.py` builds it from `car.db` (with
-`superset.db`): it walks the normalized CAR objects and the relationship edges
+artefacts**. `byakugan/timeline.py` built it from `car.db` (with
+`superset.db`); `byakugan timeline` (`go/internal/timeline`) builds it from a
+tree of JSONL files now. It walks the normalized CAR objects and the relationship edges
 between them and emits them time-ordered — a behaviour view, not a per-parser
 event dump.
 
@@ -60,6 +61,8 @@ the enrichment paying for itself across the whole image.
 
 - A handful of artefacts carry epoch-zero / far-future timestamps that widen
   the raw span (**1970 → 2105**). A cheap sanity-clamp on out-of-range
-  timestamps is worth adding so the span reflects real activity.
+  timestamps is worth adding so the span reflects real activity. Done since:
+  the timeline counts an entry stamped before 1980 or after the run, keeps it
+  out of the extent, and leaves it out altogether with `--in-range-only`.
 - The behaviour timeline is the substrate the detection work reads from — see
   [Step 07](07-detection-lane-wiring.md).

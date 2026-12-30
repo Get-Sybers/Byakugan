@@ -1,5 +1,7 @@
 # Command-line cross-artefact linkage hunt — DX_DFIR processed dataset
 
+> **Record, made before October 2026** (the day is not written down). A hunt over DX_DFIR's processed data store with the engine of that day: `data_store/` and the files named under DX_DFIR are that repository's. What became of its steps B1 to B5 is in [research/cross-source-linkage/](../../research/cross-source-linkage/README.md).
+
 READ-ONLY analysis over the processed dataset `data_store/processed/`.
 Command-bearing artefacts extracted by a single streaming pass over the 6.6 GB
 LoneWolf disk timeline plus targeted reads of the Sysmon evtx, Hayabusa timeline,

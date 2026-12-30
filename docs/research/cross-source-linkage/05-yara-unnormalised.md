@@ -2,7 +2,7 @@
 
 > Part of the CAR cross-source linkage & detection research arc — see [README](README.md) for the full map.
 
-**Status:** merged (PR #152, Copilot fixes in PR #154)
+**Status:** merged in DX_DFIR (its PR #152, Copilot fixes in its PR #154)
 
 ## The gap
 

@@ -11,9 +11,10 @@ introspecting :data:`SSOT.utils.generator.mappings.MAPPINGS` (decoded from the I
 routing table, and from the list of parsers (SSOT/model/schema/profiles.yml). Output is
 deterministic (sorted keys, stable field order), so an export is idempotent.
 
-Nothing is committed: the manifests are built from the IR on demand — every
-build writes its own ``<out>/sources.yaml`` (go/internal/pipeline) and the tests
-validate them against ``car_source_schema.yaml``. This exporter is for reading them.
+The manifests are built from the IR. What is committed is the form the Go build
+embeds (``go/internal/pipeline/source_manifests.json``, ``--write-go``): every
+build writes its own ``<out>/sources.yaml`` from it, and the tests validate
+them against ``car_source_schema.yaml``. ``--out`` is for reading them.
 
 The Go build cannot introspect the maps as this module does, and has no YAML
 writer. ``--write-go`` gives it each source's manifest as the YAML the

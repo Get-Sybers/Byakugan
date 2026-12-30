@@ -28,9 +28,9 @@ Consequence — the correctness risk that dominates every join below:
   (LOCAL/NETWORK SERVICE), the RID-`500` Administrator, RID-`501` Guest, the
   BUILTIN aliases — all byte-identical on every Windows install ever made.
   Joining two sources on such a SID **fabricates** a relationship between
-  unrelated evidence. (These are exactly the SIDs `relationships.yml`
-  canonicalises *within* a source — within-source they dedupe an account;
-  cross-source they are poison.)
+  unrelated evidence. (These are exactly the accounts
+  `SSOT/model/spindle/accounts.yml` gives one name *within* a source —
+  within-source they dedupe an account; cross-source they are poison.)
 - **Empty host collides.** The Linux/appliance sources all carry
   `source_host == ""`; a naive host-scoped join would fuse them into one
   phantom host.
@@ -44,6 +44,9 @@ default is **no cross-source join** until scope is established. Every "possible"
 verdict below is conditional on that.
 
 ## Data assessment (measured on the real per-source stores)
+
+Measured before October 2026, on the trees the engine of then built. What is
+built since is in "What is built", below.
 
 Nine real per-source materialised trees from the batch run, plus the memory
 and godfir-toolz sources. Key facts, measured:
@@ -71,7 +74,9 @@ Measured `guid` forms for a process create:
 - event logs: `process-DESKTOP-PM6C56D-Security-2623` (audit-record identity)
 - Sysmon: `dfae8213-70eb-5cdd-0000-0010f66d0a00` (the real ProcessGuid)
 - memory: `proc-<_EPROCESS offset>`
-- SRUM (godfir-toolz): **None** — SRUM has no process-instance identity at all
+- SRUM (godfir-toolz): none when this was measured. A SRUM row has a guid
+  now, made from `AppId`, `UserId` and `TimeStamp`: the id of the usage
+  record. SRUM has no process-instance identity at all
 
 ⇒ **No definitive cross-lane process-instance join exists.** A process seen in
 two lanes cannot be proven the same instance by identity — only heuristically
@@ -118,7 +123,7 @@ SIDs are excluded. Everything process-instance-level is either heuristic and
 narrow (C) or impossible (D, E-instance, G). Definitive linkage is a
 WITHIN-source property (guid) and must stay there.
 
-## Recommended scope for the enrichment stage (when built)
+## Recommended scope for the enrichment stage
 
 1. **Establish scope + host disambiguation first** (join A) — take an explicit
    case/investigation grouping (which sources belong together) rather than
@@ -145,7 +150,7 @@ key, and which source supplied each property. No per-source tree is touched.
 
 | tier | join key | scope |
 | --- | --- | --- |
-| `definitive_record` | the same spindle identity at the same version | host |
+| `definitive_record` | the same guid for the same object: an id that a sensor or a tool gave, or a spindle identity (`intrinsic`) at the same version | host |
 | `definitive_content` | the same content hash (sha256, sha1, md5) | none: the same bytes anywhere |
 | `definitive_native_id` | a `Volume{GUID}`, a hardware MAC or a USB serial | none: globally unique |
 | `heuristic_image` | the same binary name | host |
@@ -179,7 +184,10 @@ constant (a COM CLSID, a GPO, the CatRoot subsystem GUID) carries a vendor
 machine's NIC and would otherwise join every host that mentions it. See
 [research/guid-sources.md](research/guid-sources.md), F1.
 
-## Still to measure (Phase E field-coverage audit)
+## Not measured
 
-A per-(artefact × object) fill-rate audit across the full real corpus — pairs
-with this assessment; not required to scope the joins above.
+How often each field of each object is filled, artefact by artefact, over the
+whole real corpus. No such audit has been made. What there is says which
+source *can* fill a field, not how often one does:
+[car-provenance/](car-provenance/README.md). It is not needed to scope the
+joins above.

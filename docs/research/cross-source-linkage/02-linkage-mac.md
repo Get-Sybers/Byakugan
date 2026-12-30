@@ -31,7 +31,8 @@ The node decodes cleanly to real hardware MACs (see
 - **`{3869c27a-31b8-11e8-9b12-ecf4bb487fed}` → `EC:F4:BB:48:7F:ED`** — a real
   Dell MAC leaked by the MountPoints2 volume GUID.
 
-Not every v1-shaped node is a hardware MAC, so three families are excluded:
+Not every v1-shaped node is a hardware MAC, so three families are excluded
+(the rule is stricter since: [guid-sources.md](../guid-sources.md), F1):
 
 - the OLE/COM node `000000000046` (the `…-c000-000000000046` family);
 - the RFC synthetic placeholder `806e6f6e6963` (e.g.
@@ -71,6 +72,7 @@ Two device-linkage gaps from the same hunt remain (see
   bytes are emitted only as `(6 bytes)` / `(224 bytes)` summaries, so the raw
   MAC/serial is dropped by the parser before any normalisation could recover it
   (a lane/parser-config fix, upstream of this decoder).
-- a **device-serial** CAR field still does not exist, though USB iSerials and
+- a **device-serial** CAR field did not exist then (it does since: the header
+  column `device_serial`), though USB iSerials and
   USBSTOR/MountedDevices bind USB devices to volume GUIDs (e.g. the SanDisk
   Extreme serials seen 2,470× across the disk host).

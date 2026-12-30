@@ -1,5 +1,7 @@
 # B4 — plaso drops REG_BINARY values before the pipeline can normalise them
 
+> **Record, made before October 2026** (the day is not written down). A hunt over DX_DFIR's processed data store with the engine of that day: `data_store/` and the files named under DX_DFIR are that repository's. What became of its steps B1 to B5 is in [research/cross-source-linkage/](../../research/cross-source-linkage/README.md).
+
 **Status:** fixed at extraction time (see the fix below). Downstream decoding of the
 recovered bytes into serial/MAC/disk-signature fields is still open (out of B4's scope).
 
@@ -79,7 +81,8 @@ come back as their full byte streams (device-instance / volume-serial bytes), wh
 
 ## The fix
 
-`python/get_sybers_get-sybers/plaso.py` — add `--extract_winreg_binary` to the `log2timeline`
+In DX_DFIR's Python runner of that day, `python/get_sybers_dxdfir/plaso.py` (DX_DFIR has no
+`python/` folder now) — add `--extract_winreg_binary` to the `log2timeline`
 argv in `run_plaso`. One option, no new dependency, no plaso patch. Covered by
 `python/tests/test_plaso.py::test_run_plaso_log2timeline_extracts_winreg_binary`.
 

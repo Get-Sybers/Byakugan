@@ -28,7 +28,7 @@ The data this tool touches is usually sensitive and sometimes legally
 significant.
 
 - Work on copies, and verify hashes before and after processing.
-- Treat every input as hostile: the parsers read on-disk structures from the
-  evidence, and a crafted file can make them misbehave.
+- Treat every input as hostile: the engine reads what the parsers wrote from
+  the evidence, and a crafted record can make it misbehave.
 - Nothing here is written to preserve chain of custody on its own. If your
   work needs to stand up in a legal context, this tool is not sufficient alone.

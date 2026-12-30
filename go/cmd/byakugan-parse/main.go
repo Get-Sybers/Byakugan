@@ -1,4 +1,4 @@
-// byakugan-parse — the Go parse engine's CLI (go/DESIGN.md CLI contract).
+// byakugan-parse — the engine one stage at a time (go/README.md).
 //
 //	byakugan-parse parse --in FILE --artefacts k1,k2 [--host H] [--adapter none|winevt|jlecmd]
 //	byakugan-parse split-l2t --in RAW.jsonl --out-dir DIR
@@ -307,8 +307,8 @@ func cmdIrCheck(args []string) int {
 	}
 	if err := predicates.Check(irNames); err != nil {
 		fmt.Fprintf(os.Stderr, "byakugan-parse ir-check: %v\n"+
-			"  (port each in go/internal/predicates/predicates_<family>.go — "+
-			"see go/DESIGN.md \"Per-family porting recipe\")\n", err)
+			"  (write each in go/internal/predicates/predicates_<family>.go — "+
+			"see CONTRIBUTING.md \"Adding a map\")\n", err)
 		return 1
 	}
 	if *in != "" {

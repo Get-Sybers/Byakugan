@@ -1,5 +1,7 @@
 # Property-Provenance Catalogue — MITRE CAR `http`
 
+> **Record of 2026-09-07.** An audit made in DX_DFIR against the Python engine of that day, which the Go engine replaced on 2026-12-25: "today" below is that day, and a path under `byakugan/`, `mappings/` or `sources/` is of then ([README.md](README.md) says what each is now). What has been mapped since is in [COMPLETENESS-BACKLOG.md](COMPLETENESS-BACKLOG.md), and what each map fills now is on the generated page [Model-Mapping.md](../ingest-sources/Model-Mapping.md).
+
 **Scope.** Every canonical field of the CAR `http` object, and every artefact/source in this
 repo (and its realistic universe) that can supply it. Grounded in the CAR data model, the
 Byakugan engine maps (`byakugan.mappings`), the generated `sources/*.yaml`, the repo's

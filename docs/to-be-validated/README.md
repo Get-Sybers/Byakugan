@@ -1,7 +1,7 @@
 # to-be-validated
 
 CAR mapping **inferences that are not yet sample-verified**. They are kept here
-as YAML specs — out of the active `byakugan/mappings/` package, so the live
+as YAML specs — out of the active maps (`go/internal/authoring/`), so the live
 pipeline never runs an unvalidated mapping — but preserved so the technical work
 is not lost.
 
@@ -20,8 +20,9 @@ the family as a Go map (`go/internal/authoring/maps_<family>.go`, its predicates
   Platform 5156/5157/5158, crypto key-file 5058). Schema-grounded from the
   documented Windows EventData schema; action decisions key on stable numeric
   AccessMask. Absent from all current corpora (except 5058, whose action is still
-  an inference). The prior working Python implementation is in git history
-  (`mappings/evtx_audit.py`, removed when this was quarantined).
+  an inference). The Python implementation of before the quarantine is in git
+  history: `piiat_mitrecar/mappings/evtx_audit.py`, in the parent of commit
+  `70a9b7c` (2026-08-30), which removed it.
 - `plaso_fseventsd_flags.yml` — the macOS FSEvents change-flag decode (`Created` →
   file/create, `Removed` → file/delete, …) behind the active `plaso_fseventsd` map,
   which ingests every record as the generic file/modify with the raw `flags` kept in

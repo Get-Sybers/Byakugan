@@ -65,7 +65,12 @@ where ECS *lacks* a field is the point: a bad mapping is worse than an honest
   `car.*`: ECS has no field for a volume GUID or a device serial, and its mac
   fields each belong to one role.
 - **Native.** `native → car.native` (`flattened`): the source evidence that has
-  no CAR home, keys verbatim. **Nothing homeless is dropped.**
+  no CAR home, keys verbatim. **Nothing homeless is dropped.** One limit is
+  Elasticsearch's: by its documentation a `flattened` field takes 20 levels of
+  nesting unless the mapping sets `depth_limit`, and the templates do not set
+  it, so a row whose native record nests deeper is refused and counted as
+  failed. No source here writes one
+  ([#189](https://github.com/Get-Sybers/Byakugan/issues/189)).
 
 ### The objects
 

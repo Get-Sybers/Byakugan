@@ -1,8 +1,13 @@
 # ForensicArtifacts crosswalk — seeding the Artefact Class layer
 
-**Inputs:** `model/sources/forensicartifacts/` at pin `7272630` (732
-definitions; structural index at `model/sources/forensicartifacts.index.json`),
-gomount `materialise-sets.yml` (17 sets), byakugan `sources/*.yaml` +
+**Status:** the research the artefact-class layer was seeded from, written
+before October 2026. The layer is written since: 31 classes in
+`SSOT/model/schema/classes.yml`, which replace the seed table below. Of the
+verdicts below, `aliases` and `urls` were not taken up: a class has neither.
+
+**Inputs:** `SSOT/model/sources/forensicartifacts/` at pin `7272630` (732
+definitions; structural index at `SSOT/model/sources/forensicartifacts.index.json`),
+gomount `materialise-sets.yml` (17 sets), the source manifests of then +
 `car_source_schema.yaml`, and [the design doc](https://github.com/Get-Sybers/Byakugan/blob/v0.4.0/docs/design/schema-layers.md).
 Method: four independent readers (format spec + tooling, windows, unix/mac,
 apps/groups), a crosswalk pass, and an adversarial gapcheck; every claim
@@ -60,7 +65,7 @@ below survived verification, and the gapcheck's corrections are applied.
 | `sources[]` typed attributes | **REJECT** | the asymmetry: FA declares where evidence *lives*; the class layer declares what it *is and yields*. Geography already lives in gomount's globs |
 | `%%variable%%` grammar | **REJECT** | it solves live-collection portability; a mounted image is enumerable, so gomount's `Users/*/…` wildcard replaces the entire engine, and spindle proves identity needs only post-parse row values. Sole residue: a machine\|user scope facet *derived* from `%%users.*%%` usage (derivation rule for mixed artifacts still undecided) |
 
-## Family seed table (28 rows)
+## Family seed table (28 rows, as proposed)
 
 FA provenance per family; container-only citations are marked — FA has
 **no leaf** for userassist/shellbags/RecentDocs/TypedURLs/TaskCache, so
@@ -135,6 +140,10 @@ keys, WindowsPersistenceRegistryKeys 66 members, and 16 (not 14)
 `index.json` regardless.
 
 ## Open questions before seeding
+
+Answered since, in `SSOT/model/schema/evidence.yaml`: 1 (a `platform` facet),
+5 (`coverage`: `leaf`, `container` or `none`) and 6 (the fields are the
+parser profiles'). Not built: 2, 3 and 4.
 
 1. **Platform facet:** `domain` stays acquisition-domain; where does OS
    scoping live — a new two-word facet (`platform`), or family naming?

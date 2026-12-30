@@ -3,8 +3,13 @@
 **Status: ruled 2026-09-30** (owner-delegated; investigation over
 mitre-attack/attack-data-model, attack-datasources `contribution/*.yml`,
 and mitreattack-python at their current tips). Implementation: D-B and the
-exchange-validator fix land immediately; D-A lands with epic
-[&1](https://github.com/Get-Sybers) Phase 2 (#131).
+exchange-validator fix landed with the ruling. D-A landed at the schema layer:
+the three objects are `promoted:` in `SSOT/model/schema/classes.yml`, and no
+map writes them. The paths below are those of 2026-09-30:
+`byakugan/build_data_model.py` is `SSOT/utils/generator/build_data_model.py`,
+`model/superset/model-objects.yml` is the generated
+`docs/authoritative-sources/Superset.md`, and `model/sources/` is
+`SSOT/model/sources/`.
 
 ## The decisive finding
 
@@ -71,8 +76,9 @@ are amended at adoption time, not deleted — the forbidden targets remain
 ONLY onto the adopted objects.
 
 **Implementation scoping (phase 2b):** the promotion lands at the SCHEMA
-layer — the three objects enter the generated vocabulary
-(`byakugan/schema_gen.py PROMOTED`, superset-sourced, `authenticate`
+layer — the three objects enter the vocabulary
+(then `byakugan/schema_gen.py PROMOTED`; now written by hand as `promoted:`
+in `SSOT/model/schema/classes.yml`; `authenticate`
 dropped), the ruling's event-id bindings ride the matched overlay as
 evidences rows, and the two constraints carry the scoped lift. The RUNTIME
 promotion (store tables, stix builders, spindle entries, emitting ir

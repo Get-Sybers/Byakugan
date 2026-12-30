@@ -1,5 +1,7 @@
 # Property-Provenance Catalogue — MITRE CAR `authentication`
 
+> **Record of 2026-09-07.** An audit made in DX_DFIR against the Python engine of that day, which the Go engine replaced on 2026-12-25: "today" below is that day, and a path under `byakugan/`, `mappings/` or `sources/` is of then ([README.md](README.md) says what each is now). What has been mapped since is in [COMPLETENESS-BACKLOG.md](COMPLETENESS-BACKLOG.md), and what each map fills now is on the generated page [Model-Mapping.md](../ingest-sources/Model-Mapping.md).
+
 **Object:** `authentication` — "An authentication event occurs whenever a user or process attempts to access a privileged system resource. Examples include logging into a system, or elevating privilege."
 **Actions:** `success` · `failure` · `error`
 **Canonical fields (19):** ad_domain, app_name, auth_service, auth_target, decision_reason, fqdn, hostname, method, response_time, target_ad_domain, target_uid, target_user, target_user_role, target_user_type, uid, user, user_agent, user_role, user_type

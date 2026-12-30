@@ -292,7 +292,7 @@ we moved to Microsoft threat protection community", i.e. Azure/Azure-Sentinel)
 and its last commit is 2022-02-17. There is nothing to poll; any recurring
 DFIR-context feed should target the Azure-Sentinel repo's
 `Hunting Queries/Microsoft 365 Defender` tree instead, where this corpus's
-successors live. Yield here was low by design — 15 rows across 6 families
+successors live. Yield here was low by design — 16 rows across 6 families
 (run-keys, registry-hives, scheduled-tasks, evtx, mft/usnjrnl, prefetch) from
 ~260 queries, with the bulk of the corpus failing the fit test at the
 telemetry-table level.
